@@ -1,0 +1,7 @@
+{
+  "heading": "A player",
+  "lead": "The animal in its medallion, placed and never restyled.",
+  "basket": "The animal in the basket, no name",
+  "noName": "A quiz has one person, so it carries no name.",
+  "alone": "The name in two lines of at most {n} characters"
+}

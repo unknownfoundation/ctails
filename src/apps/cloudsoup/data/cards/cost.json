@@ -1,0 +1,3146 @@
+[
+  {
+    "checkedOn": {
+      "day": "2026-11-26",
+      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].checked_on"
+    },
+    "definitions": [
+      {
+        "claim": {
+          "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=definition-1].claim",
+          "text": "A set of tools for handling invoices, examining AWS costs, and planning or organizing spend"
+        },
+        "folded": false,
+        "heading": {
+          "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=definition-1].heading",
+          "text": "Definition"
+        },
+        "id": "definition-1",
+        "kind": "definition",
+        "label": {
+          "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=definition-1].heading",
+          "text": "Definition"
+        },
+        "level": 1,
+        "quote": {
+          "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-what-is",
+          "id": "quote-1",
+          "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-1].text",
+          "text": "provides a suite of features to help you set up your billing"
+        },
+        "quotes": [
+          {
+            "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-what-is",
+            "id": "quote-1",
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-1].text",
+            "text": "provides a suite of features to help you set up your billing"
+          },
+          {
+            "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-what-is",
+            "id": "quote-2",
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-2].text",
+            "text": "analyze, organize, plan, and optimize your costs"
+          },
+          {
+            "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features",
+            "id": "quote-3",
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-3].text",
+            "text": "Understand your monthly charges, view and pay invoices, and manage preferences for billing, invoices, tax, and payments."
+          },
+          {
+            "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+            "id": "quote-4",
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-4].text",
+            "text": "Analyze your costs, export detailed cost and usage data, and forecast your spending."
+          }
+        ],
+        "reason": null,
+        "situation": null,
+        "target": null
+      }
+    ],
+    "formerNames": [],
+    "group": "billing-and-cost-management",
+    "icon": null,
+    "id": "aws-billing-and-cost-management",
+    "name": {
+      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].name",
+      "text": "AWS Billing and Cost Management"
+    },
+    "notes": [],
+    "numbers": [],
+    "pageCount": {
+      "count": 5,
+      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].page_count"
+    },
+    "panels": {
+      "choose": [
+        {
+          "form": "use",
+          "id": "use",
+          "lines": [
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=use-1].claim",
+                "text": "See this month's estimated charges and final charges from prior months"
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=use-1].heading",
+                "text": "When to use"
+              },
+              "id": "use-1",
+              "kind": "use",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=use-1].heading",
+                "text": "When to use"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill",
+                "id": "quote-9",
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-9].text",
+                "text": "At any time, you can view estimated charges for the current month and final charges for previous months."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill",
+                  "id": "quote-9",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-9].text",
+                  "text": "At any time, you can view estimated charges for the current month and final charges for previous months."
+                }
+              ],
+              "reason": null,
+              "situation": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=use-1].situation",
+                "text": "You need to check charges before and after a month closes"
+              },
+              "target": null
+            },
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=use-2].claim",
+                "text": "Group by cost category or by resource labels with active cost allocation tags."
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=use-2].heading",
+                "text": "When to use"
+              },
+              "id": "use-2",
+              "kind": "use",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=use-2].heading",
+                "text": "When to use"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-organization-features",
+                "id": "quote-10",
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-10].text",
+                "text": "Cost categories – Map costs to teams, applications, or environments"
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-organization-features",
+                  "id": "quote-10",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-10].text",
+                  "text": "Cost categories – Map costs to teams, applications, or environments"
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-organization-features",
+                  "id": "quote-11",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-11].text",
+                  "text": "Cost allocation tags – Use resource tags to organize, and then view costs by cost allocation tag in Cost Explorer and data exports."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html#cost-alloc-tags",
+                  "id": "quote-35",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-35].text",
+                  "text": "After you activate cost allocation tags, AWS uses the cost allocation tags to organize your resource costs on your cost allocation report"
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-what-is",
+                  "id": "quote-52",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-52].text",
+                  "text": "You can allocate your costs to teams, applications, or environments by using cost categories or cost allocation tags"
+                }
+              ],
+              "reason": null,
+              "situation": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=use-2].situation",
+                "text": "You need to sort spend by team, application, or environment"
+              },
+              "target": null
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=use-1].heading",
+            "text": "When to use"
+          }
+        }
+      ],
+      "cost": [
+        {
+          "form": "rules",
+          "id": "what-is-paid-for",
+          "lines": [
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=pays-for-1].claim",
+                "text": "Usage and recurring charges appear on AWS invoices"
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=pays-for-1].heading",
+                "text": "Cost"
+              },
+              "id": "pays-for-1",
+              "kind": "pays-for",
+              "label": {
+                "word": "panel.paysFor"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill",
+                "id": "quote-15",
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-15].text",
+                "text": "You receive AWS invoices monthly for usage charges and recurring fees."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill",
+                  "id": "quote-15",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-15].text",
+                  "text": "You receive AWS invoices monthly for usage charges and recurring fees."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            }
+          ],
+          "name": {
+            "word": "panel.paysFor"
+          }
+        },
+        {
+          "form": "rules",
+          "id": "what-makes-the-bill-grow",
+          "lines": [
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=grows-when-1].claim",
+                "text": "An All Upfront Reserved Instance purchase is a one-time fee, charged as it happens"
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=grows-when-1].heading",
+                "text": "Cost"
+              },
+              "id": "grows-when-1",
+              "kind": "grows-when",
+              "label": {
+                "word": "panel.growsWhen"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill",
+                "id": "quote-16",
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-16].text",
+                "text": "For one-time fees, such as fees for purchasing an All Upfront Reserved Instance, you're charged immediately."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill",
+                  "id": "quote-16",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-16].text",
+                  "text": "For one-time fees, such as fees for purchasing an All Upfront Reserved Instance, you're charged immediately."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            }
+          ],
+          "name": {
+            "word": "panel.growsWhen"
+          }
+        }
+      ],
+      "parts": [
+        {
+          "component": null,
+          "form": "settings",
+          "id": "analysis-features",
+          "items": [
+            {
+              "default": null,
+              "id": "aws-billing-and-cost-management/cost-analysis",
+              "legacyId": "aws-billing-and-cost-management--cost-analysis",
+              "lines": [
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-1].claim",
+                    "text": "Cost analysis forecasts costs and exports detailed usage data"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-1].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "cost-analysis-1",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-1].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+                    "id": "quote-4",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-4].text",
+                    "text": "Analyze your costs, export detailed cost and usage data, and forecast your spending."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+                      "id": "quote-4",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-4].text",
+                      "text": "Analyze your costs, export detailed cost and usage data, and forecast your spending."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-2].claim",
+                    "text": "Use Cost Explorer to examine cost and usage data by visuals, filters, and groupings"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-2].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "cost-analysis-2",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-2].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+                    "id": "quote-29",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-29].text",
+                    "text": "AWS Cost Explorer – Analyze your cost and usage data with visuals, filtering, and grouping. You can forecast your costs and create custom reports."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+                      "id": "quote-29",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-29].text",
+                      "text": "AWS Cost Explorer – Analyze your cost and usage data with visuals, filtering, and grouping. You can forecast your costs and create custom reports."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-3].claim",
+                    "text": "In Cost Explorer you can forecast costs and make custom reports."
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-3].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "cost-analysis-3",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-3].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+                    "id": "quote-29",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-29].text",
+                    "text": "AWS Cost Explorer – Analyze your cost and usage data with visuals, filtering, and grouping. You can forecast your costs and create custom reports."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+                      "id": "quote-29",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-29].text",
+                      "text": "AWS Cost Explorer – Analyze your cost and usage data with visuals, filtering, and grouping. You can forecast your costs and create custom reports."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-4].claim",
+                    "text": "Export data to a preferred data warehouse or business intelligence tool"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-4].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "cost-analysis-4",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-4].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-what-is",
+                    "id": "quote-30",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-30].text",
+                    "text": "You can also export data to your preferred data warehouse or business intelligence tool."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-what-is",
+                      "id": "quote-30",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-30].text",
+                      "text": "You can also export data to your preferred data warehouse or business intelligence tool."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-5].claim",
+                    "text": "Cost Anomaly Detection sends configured alerts when AWS spots unusual spending."
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-5].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "cost-analysis-5",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-5].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+                    "id": "quote-31",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-31].text",
+                    "text": "Cost Anomaly Detection – Set up automated alerts when AWS detects a cost anomaly"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+                      "id": "quote-31",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-31].text",
+                      "text": "Cost Anomaly Detection – Set up automated alerts when AWS detects a cost anomaly"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-6].claim",
+                    "text": "Free tier tracking watches present and projected use of services in the free tier"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-6].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "cost-analysis-6",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-6].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+                    "id": "quote-32",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-32].text",
+                    "text": "Monitor current and forecasted usage of free tier services"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+                      "id": "quote-32",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-32].text",
+                      "text": "Monitor current and forecasted usage of free tier services"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-7].claim",
+                    "text": "Cost Management preferences control member data access and account data granularity"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-7].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "cost-analysis-7",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-analysis-7].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+                    "id": "quote-33",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-33].text",
+                    "text": "Cost Management preferences – Manage what data that member accounts can view, change account data granularity"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+                      "id": "quote-33",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-33].text",
+                      "text": "Cost Management preferences – Manage what data that member accounts can view, change account data granularity"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                }
+              ],
+              "name": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].parts.capabilities[id=aws-billing-and-cost-management/cost-analysis].name",
+                "text": "Cost analysis"
+              },
+              "options": []
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].parts.capability_groups[id=analysis-features].name",
+            "text": "Cost analysis"
+          }
+        },
+        {
+          "component": null,
+          "form": "settings",
+          "id": "billing-features",
+          "items": [
+            {
+              "default": null,
+              "id": "aws-billing-and-cost-management/billing-and-payments",
+              "legacyId": "aws-billing-and-cost-management--billing-and-payments",
+              "lines": [
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=billing-and-payments-1].claim",
+                    "text": "Understand charges, pay invoices, and manage billing preferences"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=billing-and-payments-1].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "billing-and-payments-1",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=billing-and-payments-1].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features",
+                    "id": "quote-3",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-3].text",
+                    "text": "Understand your monthly charges, view and pay invoices, and manage preferences for billing, invoices, tax, and payments."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features",
+                      "id": "quote-3",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-3].text",
+                      "text": "Understand your monthly charges, view and pay invoices, and manage preferences for billing, invoices, tax, and payments."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=billing-and-payments-2].claim",
+                    "text": "The Bills page shows detailed monthly charge data"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=billing-and-payments-2].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "billing-and-payments-2",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=billing-and-payments-2].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features",
+                    "id": "quote-8",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-8].text",
+                    "text": "Bills page – Download invoices and view detailed monthly billing data to understand how your charges were calculated."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features",
+                      "id": "quote-8",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-8].text",
+                      "text": "Bills page – Download invoices and view detailed monthly billing data to understand how your charges were calculated."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=billing-and-payments-3].claim",
+                    "text": "Invoices appear when a month closes or after subscriptions and one-time purchases"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=billing-and-payments-3].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "billing-and-payments-3",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=billing-and-payments-3].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#invoice",
+                    "id": "quote-23",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-23].text",
+                    "text": "Invoices are generated when a monthly billing period closes (the billing status appears as Issued), or when subscriptions or one-time purchases are made."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#invoice",
+                      "id": "quote-23",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-23].text",
+                      "text": "Invoices are generated when a monthly billing period closes (the billing status appears as Issued), or when subscriptions or one-time purchases are made."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=billing-and-payments-4].claim",
+                    "text": "The Savings tab shows billing-period savings from Savings Plans, credits, and other discounts."
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=billing-and-payments-4].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "billing-and-payments-4",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=billing-and-payments-4].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#invoice",
+                    "id": "quote-24",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-24].text",
+                    "text": "The Savings tab summarizes your savings during the billing period as the outcome of Savings Plans, credits, or other discount programs."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#invoice",
+                      "id": "quote-24",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-24].text",
+                      "text": "The Savings tab summarizes your savings during the billing period as the outcome of Savings Plans, credits, or other discount programs."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                }
+              ],
+              "name": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].parts.capabilities[id=aws-billing-and-cost-management/billing-and-payments].name",
+                "text": "Billing and payments"
+              },
+              "options": []
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].parts.capability_groups[id=billing-features].name",
+            "text": "Billing and payments"
+          }
+        },
+        {
+          "component": null,
+          "form": "settings",
+          "id": "budgeting-features",
+          "items": [
+            {
+              "default": null,
+              "id": "aws-billing-and-cost-management/budgeting-and-planning",
+              "legacyId": "aws-billing-and-cost-management--budgeting-and-planning",
+              "lines": [
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=budgeting-and-planning-1].claim",
+                    "text": "Estimate the cost of planned workloads and create budgets"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=budgeting-and-planning-1].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "budgeting-and-planning-1",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=budgeting-and-planning-1].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features",
+                    "id": "quote-6",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-6].text",
+                    "text": "Estimate the cost of a planned workload"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features",
+                      "id": "quote-6",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-6].text",
+                      "text": "Estimate the cost of a planned workload"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features",
+                      "id": "quote-17",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-17].text",
+                      "text": "Set custom budgets for cost and usage to govern costs across your organization and receive alerts"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=budgeting-and-planning-2].claim",
+                    "text": "The in-console calculator includes discounts and commitments in estimates"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=budgeting-and-planning-2].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "budgeting-and-planning-2",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=budgeting-and-planning-2].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features",
+                    "id": "quote-25",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-25].text",
+                    "text": "In-console Pricing calculator – Use this feature to estimate your planned cloud costs using your discount and purchase commitments."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features",
+                      "id": "quote-25",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-25].text",
+                      "text": "In-console Pricing calculator – Use this feature to estimate your planned cloud costs using your discount and purchase commitments."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=budgeting-and-planning-3].claim",
+                    "text": "Use the public calculator when the estimate should use On-Demand rates"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=budgeting-and-planning-3].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "budgeting-and-planning-3",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=budgeting-and-planning-3].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features",
+                    "id": "quote-26",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-26].text",
+                    "text": "Public Pricing calculator website – Create cost estimates for using AWS services with On-Demand rates."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features",
+                      "id": "quote-26",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-26].text",
+                      "text": "Public Pricing calculator website – Create cost estimates for using AWS services with On-Demand rates."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                }
+              ],
+              "name": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].parts.capabilities[id=aws-billing-and-cost-management/budgeting-and-planning].name",
+                "text": "Budgeting and planning"
+              },
+              "options": []
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].parts.capability_groups[id=budgeting-features].name",
+            "text": "Budgeting and planning"
+          }
+        },
+        {
+          "component": null,
+          "form": "settings",
+          "id": "commitment-features",
+          "items": [
+            {
+              "default": null,
+              "id": "aws-billing-and-cost-management/savings-and-commitments",
+              "legacyId": "aws-billing-and-cost-management--savings-and-commitments",
+              "lines": [
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=savings-and-commitments-1].claim",
+                    "text": "Use flexible pricing models such as Savings Plans to lower your bill."
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=savings-and-commitments-1].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "savings-and-commitments-1",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=savings-and-commitments-1].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features",
+                    "id": "quote-7",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-7].text",
+                    "text": "Savings Plans – Reduce your bill compared to On-Demand prices with flexible pricing models."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features",
+                      "id": "quote-7",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-7].text",
+                      "text": "Savings Plans – Reduce your bill compared to On-Demand prices with flexible pricing models."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features",
+                      "id": "quote-53",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-53].text",
+                      "text": "Optimize resource usage and use flexible pricing models to lower your bill."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=savings-and-commitments-2].claim",
+                    "text": "Cost Optimization Hub recommends removing unused resources, rightsizing, Savings Plans, and reservations"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=savings-and-commitments-2].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "savings-and-commitments-2",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=savings-and-commitments-2].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features",
+                    "id": "quote-41",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-41].text",
+                    "text": "AWS Cost Optimization Hub – Identify savings opportunities with tailored recommendations including deleting unused resources, rightsizing, Savings Plans, and reservations."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features",
+                      "id": "quote-41",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-41].text",
+                      "text": "AWS Cost Optimization Hub – Identify savings opportunities with tailored recommendations including deleting unused resources, rightsizing, Savings Plans, and reservations."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=savings-and-commitments-3].claim",
+                    "text": "Savings Plans reduce bills compared with On-Demand prices"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=savings-and-commitments-3].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "savings-and-commitments-3",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=savings-and-commitments-3].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features",
+                    "id": "quote-7",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-7].text",
+                    "text": "Savings Plans – Reduce your bill compared to On-Demand prices with flexible pricing models."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features",
+                      "id": "quote-7",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-7].text",
+                      "text": "Savings Plans – Reduce your bill compared to On-Demand prices with flexible pricing models."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=savings-and-commitments-4].claim",
+                    "text": "Reservations offer discounted rates for selected AWS services"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=savings-and-commitments-4].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "savings-and-commitments-4",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=savings-and-commitments-4].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features",
+                    "id": "quote-43",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-43].text",
+                    "text": "Reserve capacity at discounted rates for Amazon Elastic Compute Cloud (Amazon EC2), Amazon Relational Database Service (Amazon RDS), Amazon Redshift, Amazon DynamoDB, and more."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features",
+                      "id": "quote-43",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-43].text",
+                      "text": "Reserve capacity at discounted rates for Amazon Elastic Compute Cloud (Amazon EC2), Amazon Relational Database Service (Amazon RDS), Amazon Redshift, Amazon DynamoDB, and more."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                }
+              ],
+              "name": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].parts.capabilities[id=aws-billing-and-cost-management/savings-and-commitments].name",
+                "text": "Savings and commitments"
+              },
+              "options": []
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].parts.capability_groups[id=commitment-features].name",
+            "text": "Savings and commitments"
+          }
+        },
+        {
+          "component": null,
+          "form": "settings",
+          "id": "organization-features",
+          "items": [
+            {
+              "default": null,
+              "id": "aws-billing-and-cost-management/cost-organization",
+              "legacyId": "aws-billing-and-cost-management--cost-organization",
+              "lines": [
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-1].claim",
+                    "text": "Organize costs across teams, applications, or end customers"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-1].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "cost-organization-1",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-1].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-organization-features",
+                    "id": "quote-5",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-5].text",
+                    "text": "Organize your costs across teams, applications, or end customers."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-organization-features",
+                      "id": "quote-5",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-5].text",
+                      "text": "Organize your costs across teams, applications, or end customers."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-2].claim",
+                    "text": "Use cost categories to map costs to an internal business structure"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-2].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "cost-organization-2",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-2].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#manage-cost-categories",
+                    "id": "quote-34",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-34].text",
+                    "text": "Cost categories is a cost allocation service to help you map your AWS costs, to your unique internal business structures."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#manage-cost-categories",
+                      "id": "quote-34",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-34].text",
+                      "text": "Cost categories is a cost allocation service to help you map your AWS costs, to your unique internal business structures."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-3].claim",
+                    "text": "Once activated, cost allocation tags let resource labels organize costs in the report"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-3].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "cost-organization-3",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-3].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html#cost-alloc-tags",
+                    "id": "quote-35",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-35].text",
+                    "text": "After you activate cost allocation tags, AWS uses the cost allocation tags to organize your resource costs on your cost allocation report"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html#cost-alloc-tags",
+                      "id": "quote-35",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-35].text",
+                      "text": "After you activate cost allocation tags, AWS uses the cost allocation tags to organize your resource costs on your cost allocation report"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-4].claim",
+                    "text": "Use an inherited value when a category should take values from a dimension"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-4].heading",
+                    "text": "How it works"
+                  },
+                  "id": "cost-organization-4",
+                  "kind": "constraint",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-4].heading",
+                    "text": "How it works"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#cost-categories-rule-types",
+                    "id": "quote-36",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-36].text",
+                    "text": "Inherited Value This rule type adds the flexibility of defining a rule that dynamically inherits the cost category value from the dimension value defined."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#cost-categories-rule-types",
+                      "id": "quote-36",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-36].text",
+                      "text": "Inherited Value This rule type adds the flexibility of defining a rule that dynamically inherits the cost category value from the dimension value defined."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-5].claim",
+                    "text": "A regular cost category rule assigns fixed values to costs that match its dimension rules"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-5].heading",
+                    "text": "How it works"
+                  },
+                  "id": "cost-organization-5",
+                  "kind": "constraint",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-5].heading",
+                    "text": "How it works"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#cost-categories-rule-types",
+                    "id": "quote-37",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-37].text",
+                    "text": "Regular Rule This rule type adds statically defined cost category values that categorize costs based on the defined dimension rules."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#cost-categories-rule-types",
+                      "id": "quote-37",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-37].text",
+                      "text": "Regular Rule This rule type adds statically defined cost category values that categorize costs based on the defined dimension rules."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-6].claim",
+                    "text": "Cost categories apply from the month's start, including after mid-month rule changes"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-6].heading",
+                    "text": "How it works"
+                  },
+                  "id": "cost-organization-6",
+                  "kind": "constraint",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-6].heading",
+                    "text": "How it works"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#manage-cost-categories",
+                    "id": "quote-38",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-38].text",
+                    "text": "Cost categories are effective at the start of the current month."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#manage-cost-categories",
+                      "id": "quote-38",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-38].text",
+                      "text": "Cost categories are effective at the start of the current month."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#manage-cost-categories",
+                      "id": "quote-45",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-45].text",
+                      "text": "If you create or update your cost category in the middle of the month"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#manage-cost-categories",
+                      "id": "quote-46",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-46].text",
+                      "text": "your change is automatically applied to cost and usage from the start of the month."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-7].claim",
+                    "text": "Category updates may take up to 24 hours to show in cost reports"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-7].heading",
+                    "text": "How it works"
+                  },
+                  "id": "cost-organization-7",
+                  "kind": "constraint",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-7].heading",
+                    "text": "How it works"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#cost-categories-stat",
+                    "id": "quote-39",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-39].text",
+                    "text": "After you create or edit a cost category, it can take up to 24 hours before it has categorized your cost and usage information"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#cost-categories-stat",
+                      "id": "quote-39",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-39].text",
+                      "text": "After you create or edit a cost category, it can take up to 24 hours before it has categorized your cost and usage information"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#cost-categories-stat",
+                      "id": "quote-50",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-50].text",
+                      "text": "categorized your cost and usage information in the AWS Cost and Usage Report, Cost Explorer, and other cost management products."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-8].claim",
+                    "text": "Keep sensitive details out of tags"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-8].heading",
+                    "text": "Best practices"
+                  },
+                  "id": "cost-organization-8",
+                  "kind": "practice",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=cost-organization-8].heading",
+                    "text": "Best practices"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html#cost-alloc-tags",
+                    "id": "quote-40",
+                    "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-40].text",
+                    "text": "As a best practice, don't include sensitive information in tags."
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html#cost-alloc-tags",
+                      "id": "quote-40",
+                      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-40].text",
+                      "text": "As a best practice, don't include sensitive information in tags."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                }
+              ],
+              "name": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].parts.capabilities[id=aws-billing-and-cost-management/cost-organization].name",
+                "text": "Cost organization"
+              },
+              "options": []
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].parts.capability_groups[id=organization-features].name",
+            "text": "Cost organization"
+          }
+        }
+      ],
+      "rules": [
+        {
+          "form": "rules",
+          "id": "how-it-works",
+          "lines": [
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=constraint-1].claim",
+                "text": "AWS sends invoices each month for usage and recurring charges; one-time fees land immediately"
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=constraint-1].heading",
+                "text": "How it works"
+              },
+              "id": "constraint-1",
+              "kind": "constraint",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=constraint-1].heading",
+                "text": "How it works"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill",
+                "id": "quote-15",
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-15].text",
+                "text": "You receive AWS invoices monthly for usage charges and recurring fees."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill",
+                  "id": "quote-15",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-15].text",
+                  "text": "You receive AWS invoices monthly for usage charges and recurring fees."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill",
+                  "id": "quote-16",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-16].text",
+                  "text": "For one-time fees, such as fees for purchasing an All Upfront Reserved Instance, you're charged immediately."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            },
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=constraint-2].claim",
+                "text": "A current-month total is an estimate until the billing period closes and AWS calculates final charges"
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=constraint-2].heading",
+                "text": "How it works"
+              },
+              "id": "constraint-2",
+              "kind": "constraint",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=constraint-2].heading",
+                "text": "How it works"
+              },
+              "level": 2,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill",
+                "id": "quote-9",
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-9].text",
+                "text": "At any time, you can view estimated charges for the current month and final charges for previous months."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill",
+                  "id": "quote-9",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-9].text",
+                  "text": "At any time, you can view estimated charges for the current month and final charges for previous months."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#accessing-your-monthly-charges",
+                  "id": "quote-27",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-27].text",
+                  "text": "The summary isn't an invoice until the month's activity closes and AWS calculates the final charges."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            },
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=constraint-3].claim",
+                "text": "During billing transfer, the account receiving the invoices controls which costs the source account sees on the Bills page."
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=constraint-3].heading",
+                "text": "How it works"
+              },
+              "id": "constraint-3",
+              "kind": "constraint",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=constraint-3].heading",
+                "text": "How it works"
+              },
+              "level": 2,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#invoice",
+                "id": "quote-28",
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-28].text",
+                "text": "the bill transfer account controls the cost data."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#invoice",
+                  "id": "quote-28",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-28].text",
+                  "text": "the bill transfer account controls the cost data."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#invoice",
+                  "id": "quote-49",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-49].text",
+                  "text": "The Bills page doesn't show invoices for the bill source account or its linked accounts because these are sent to the bill transfer account."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#invoice",
+                  "id": "quote-51",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-51].text",
+                  "text": "When you sign in as a bill source account, the bill transfer account controls the cost data shown on the Bills page."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=constraint-1].heading",
+            "text": "How it works"
+          }
+        },
+        {
+          "form": "rules",
+          "id": "access",
+          "lines": [
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=access-1].claim",
+                "text": "The Bills page shows detailed monthly billing data"
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=access-1].heading",
+                "text": "Access"
+              },
+              "id": "access-1",
+              "kind": "access",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=access-1].heading",
+                "text": "Access"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features",
+                "id": "quote-8",
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-8].text",
+                "text": "Bills page – Download invoices and view detailed monthly billing data to understand how your charges were calculated."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features",
+                  "id": "quote-8",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-8].text",
+                  "text": "Bills page – Download invoices and view detailed monthly billing data to understand how your charges were calculated."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            },
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=access-2].claim",
+                "text": "Users and roles have no permissions by default. An IAM administrator attaches policies to roles that users can assume."
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=access-2].heading",
+                "text": "Access"
+              },
+              "id": "access-2",
+              "kind": "access",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=access-2].heading",
+                "text": "Access"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/security-iam.html#security_iam_access-manage",
+                "id": "quote-20",
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-20].text",
+                "text": "By default, users and roles have no permissions. An IAM administrator creates IAM policies and adds them to roles, which users can then assume."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/security-iam.html#security_iam_access-manage",
+                  "id": "quote-20",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-20].text",
+                  "text": "By default, users and roles have no permissions. An IAM administrator creates IAM policies and adds them to roles, which users can then assume."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            },
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=access-3].claim",
+                "text": "By default, the management account owner controls billing resources of that account only and sees member activity in its billing reports."
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=access-3].heading",
+                "text": "Access"
+              },
+              "id": "access-3",
+              "kind": "access",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=access-3].heading",
+                "text": "Access"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/security-iam.html#security_iam_audience",
+                "id": "quote-21",
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-21].text",
+                "text": "Has full control of all Billing and Cost Management resources for the management account only."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/security-iam.html#security_iam_audience",
+                  "id": "quote-21",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-21].text",
+                  "text": "Has full control of all Billing and Cost Management resources for the management account only."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/security-iam.html#security_iam_audience",
+                  "id": "quote-44",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-44].text",
+                  "text": "Views the activity of member accounts in the billing reports for the management account."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/security-iam.html#security_iam_audience",
+                  "id": "quote-47",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-47].text",
+                  "text": "This table summarizes the default actions that are permitted in Billing for each type of billing user."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            },
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=access-4].claim",
+                "text": "By default, an organization member account owner can review usage reports and activity only for that account."
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=access-4].heading",
+                "text": "Access"
+              },
+              "id": "access-4",
+              "kind": "access",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=access-4].heading",
+                "text": "Access"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/security-iam.html#security_iam_audience",
+                "id": "quote-22",
+                "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-22].text",
+                "text": "Doesn't have permission to review any usage reports or account activity except for its own."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/security-iam.html#security_iam_audience",
+                  "id": "quote-22",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-22].text",
+                  "text": "Doesn't have permission to review any usage reports or account activity except for its own."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/security-iam.html#security_iam_audience",
+                  "id": "quote-47",
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-47].text",
+                  "text": "This table summarizes the default actions that are permitted in Billing for each type of billing user."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=access-1].heading",
+            "text": "Access"
+          }
+        }
+      ]
+    },
+    "partNotes": [],
+    "pictures": [
+      {
+        "claim": {
+          "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=picture-1].claim",
+          "text": "The suite puts AWS invoices beside tools for examining, grouping, and planning spend. Cost Explorer analyzes costs, and the suite also handles payments and workload estimates."
+        },
+        "folded": false,
+        "heading": {
+          "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=picture-1].heading",
+          "text": "Picture"
+        },
+        "id": "picture-1",
+        "kind": "picture",
+        "label": {
+          "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].statements[id=picture-1].heading",
+          "text": "Picture"
+        },
+        "level": 1,
+        "quote": {
+          "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features",
+          "id": "quote-3",
+          "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-3].text",
+          "text": "Understand your monthly charges, view and pay invoices, and manage preferences for billing, invoices, tax, and payments."
+        },
+        "quotes": [
+          {
+            "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features",
+            "id": "quote-3",
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-3].text",
+            "text": "Understand your monthly charges, view and pay invoices, and manage preferences for billing, invoices, tax, and payments."
+          },
+          {
+            "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+            "id": "quote-4",
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-4].text",
+            "text": "Analyze your costs, export detailed cost and usage data, and forecast your spending."
+          },
+          {
+            "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-organization-features",
+            "id": "quote-5",
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-5].text",
+            "text": "Organize your costs across teams, applications, or end customers."
+          },
+          {
+            "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features",
+            "id": "quote-6",
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-6].text",
+            "text": "Estimate the cost of a planned workload"
+          },
+          {
+            "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features",
+            "id": "quote-29",
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-29].text",
+            "text": "AWS Cost Explorer – Analyze your cost and usage data with visuals, filtering, and grouping. You can forecast your costs and create custom reports."
+          },
+          {
+            "href": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-what-is",
+            "id": "quote-48",
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quotes[id=quote-48].text",
+            "text": "AWS Billing and Cost Management provides a suite of features to help you set up your billing, retrieve and pay invoices,"
+          }
+        ],
+        "reason": null,
+        "situation": null,
+        "target": null
+      }
+    ],
+    "pricingPage": {
+      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].pricing_page",
+      "text": "https://aws.amazon.com/aws-cost-management/pricing/"
+    },
+    "quoteCount": {
+      "count": 47,
+      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].quote_count"
+    },
+    "shortName": {
+      "ref": "cloudsoup/areas/cost.json#services[id=aws-billing-and-cost-management].short_name",
+      "text": "AWS Billing and Cost Management"
+    },
+    "unfold": null
+  },
+  {
+    "checkedOn": {
+      "day": "2026-11-26",
+      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].checked_on"
+    },
+    "definitions": [
+      {
+        "claim": {
+          "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=definition-1].claim",
+          "text": "A pricing commitment to a fixed hourly spend on eligible AWS usage, such as compute, in return for lower rates"
+        },
+        "folded": false,
+        "heading": {
+          "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=definition-1].heading",
+          "text": "Definition"
+        },
+        "id": "definition-1",
+        "kind": "definition",
+        "label": {
+          "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=definition-1].heading",
+          "text": "Definition"
+        },
+        "level": 1,
+        "quote": {
+          "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+          "id": "quote-1",
+          "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-1].text",
+          "text": "commitment of using a specified amount of compute power (measured per hour) for a one or three year period"
+        },
+        "quotes": [
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "id": "quote-1",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-1].text",
+            "text": "commitment of using a specified amount of compute power (measured per hour) for a one or three year period"
+          },
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "id": "quote-16",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-16].text",
+            "text": "Savings Plans provide savings beyond On-Demand rates"
+          },
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "id": "quote-20",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-20].text",
+            "text": "Savings Plans provide savings beyond On-Demand rates in exchange for a commitment of using a specified amount of compute power"
+          },
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#scenario-4",
+            "id": "quote-31",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-31].text",
+            "text": "You purchase a one-year, partial upfront Compute Savings Plan with an $18.20/hour commitment."
+          },
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#sp-applying",
+            "id": "quote-32",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-32].text",
+            "text": "If you have active Savings Plans, they apply automatically to your eligible AWS usage to reduce your bill."
+          }
+        ],
+        "reason": null,
+        "situation": null,
+        "target": null
+      }
+    ],
+    "formerNames": [],
+    "group": "savings-commitments",
+    "icon": "Arch_Savings-Plans_64.svg",
+    "id": "savings-plans",
+    "name": {
+      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].name",
+      "text": "Savings Plans"
+    },
+    "notes": [],
+    "numbers": [],
+    "pageCount": {
+      "count": 5,
+      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].page_count"
+    },
+    "panels": {
+      "choose": [
+        {
+          "form": "use",
+          "id": "use",
+          "lines": [
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=use-1].claim",
+                "text": "Savings Plans exchange that commitment for lower rates than On-Demand"
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=use-1].heading",
+                "text": "When to use"
+              },
+              "id": "use-1",
+              "kind": "use",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=use-1].heading",
+                "text": "When to use"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                "id": "quote-1",
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-1].text",
+                "text": "commitment of using a specified amount of compute power (measured per hour) for a one or three year period"
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                  "id": "quote-1",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-1].text",
+                  "text": "commitment of using a specified amount of compute power (measured per hour) for a one or three year period"
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                  "id": "quote-16",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-16].text",
+                  "text": "Savings Plans provide savings beyond On-Demand rates"
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#scenario-4",
+                  "id": "quote-31",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-31].text",
+                  "text": "You purchase a one-year, partial upfront Compute Savings Plan with an $18.20/hour commitment."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                  "id": "quote-20",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-20].text",
+                  "text": "Savings Plans provide savings beyond On-Demand rates in exchange for a commitment of using a specified amount of compute power"
+                }
+              ],
+              "reason": null,
+              "situation": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=use-1].situation",
+                "text": "You can commit to a fixed hourly spend on compute for a term"
+              },
+              "target": null
+            },
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=use-2].claim",
+                "text": "Compute Savings Plans still discount eligible usage after the move."
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=use-2].heading",
+                "text": "When to use"
+              },
+              "id": "use-2",
+              "kind": "use",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=use-2].heading",
+                "text": "When to use"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                "id": "quote-2",
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-2].text",
+                "text": "These plans automatically apply to your EC2 instance usage, regardless of instance family"
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                  "id": "quote-2",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-2].text",
+                  "text": "These plans automatically apply to your EC2 instance usage, regardless of instance family"
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                  "id": "quote-3",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-3].text",
+                  "text": "They also apply to your Fargate and Lambda usage."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                  "id": "quote-13",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-13].text",
+                  "text": "Region (for example, us-east-1, us-east-2, etc.)"
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                  "id": "quote-15",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-15].text",
+                  "text": "You can continue to benefit from the low prices provided by Compute Savings Plans as you make these changes."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                  "id": "quote-36",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-36].text",
+                  "text": "or migrate your application from Amazon EC2 to Amazon ECS using Fargate at any time."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                  "id": "quote-38",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-38].text",
+                  "text": "Compute Savings Plans provide lower prices on Amazon EC2 instance usage regardless of instance family, instance size, OS, tenancy, or AWS Region."
+                }
+              ],
+              "reason": null,
+              "situation": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=use-2].situation",
+                "text": "A workload may move across EC2 families or Regions, or from EC2 to Fargate"
+              },
+              "target": null
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=use-1].heading",
+            "text": "When to use"
+          }
+        },
+        {
+          "form": "else",
+          "id": "else",
+          "lines": [
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=instead-1].claim",
+                "text": "AWS Pricing Calculator estimates workload costs before you build."
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=instead-1].heading",
+                "text": "When to use something else"
+              },
+              "id": "instead-1",
+              "kind": "instead",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=instead-1].heading",
+                "text": "When to use something else"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                "id": "quote-1",
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-1].text",
+                "text": "commitment of using a specified amount of compute power (measured per hour) for a one or three year period"
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                  "id": "quote-1",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-1].text",
+                  "text": "commitment of using a specified amount of compute power (measured per hour) for a one or three year period"
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html#what-is-pricing-calculator",
+                  "id": "quote-10",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-10].text",
+                  "text": "AWS Pricing Calculator is a free web-based planning tool that you can use to create cost estimates for using AWS services."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html#what-is-pricing-calculator",
+                  "id": "quote-34",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-34].text",
+                  "text": "Model your solutions before building them"
+                }
+              ],
+              "reason": null,
+              "situation": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=instead-1].situation",
+                "text": "You are estimating a workload before deciding whether to commit"
+              },
+              "target": {
+                "area": "cost",
+                "name": {
+                  "ref": "cloudsoup/areas/cost.json#services[id=aws-pricing-calculator].short_name",
+                  "text": "AWS Pricing Calculator"
+                },
+                "service": "aws-pricing-calculator"
+              }
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=instead-1].heading",
+            "text": "When to use something else"
+          }
+        }
+      ],
+      "cost": [
+        {
+          "form": "rules",
+          "id": "what-is-paid-for",
+          "lines": [
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=pays-for-1].claim",
+                "text": "You commit to a fixed hourly spend for the plan term."
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=pays-for-1].heading",
+                "text": "Cost"
+              },
+              "id": "pays-for-1",
+              "kind": "pays-for",
+              "label": {
+                "word": "panel.paysFor"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                "id": "quote-1",
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-1].text",
+                "text": "commitment of using a specified amount of compute power (measured per hour) for a one or three year period"
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                  "id": "quote-1",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-1].text",
+                  "text": "commitment of using a specified amount of compute power (measured per hour) for a one or three year period"
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#scenario-4",
+                  "id": "quote-31",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-31].text",
+                  "text": "You purchase a one-year, partial upfront Compute Savings Plan with an $18.20/hour commitment."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            }
+          ],
+          "name": {
+            "word": "panel.paysFor"
+          }
+        },
+        {
+          "form": "rules",
+          "id": "what-makes-the-bill-grow",
+          "lines": [
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=grows-when-1].claim",
+                "text": "Eligible use beyond the plan commitment is charged at On-Demand rates"
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=grows-when-1].heading",
+                "text": "Cost"
+              },
+              "id": "grows-when-1",
+              "kind": "grows-when",
+              "label": {
+                "word": "panel.growsWhen"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#calc-bills-sp",
+                "id": "quote-8",
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-8].text",
+                "text": "Savings Plans continue to apply until no eligible usage remains or the commitment is used up. Any remaining usage is charged at On-Demand rates."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#calc-bills-sp",
+                  "id": "quote-8",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-8].text",
+                  "text": "Savings Plans continue to apply until no eligible usage remains or the commitment is used up. Any remaining usage is charged at On-Demand rates."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            }
+          ],
+          "name": {
+            "word": "panel.growsWhen"
+          }
+        }
+      ],
+      "parts": [
+        {
+          "component": null,
+          "defaultType": null,
+          "form": "types",
+          "id": "savings-plan-types",
+          "items": [
+            {
+              "default": null,
+              "id": "savings-plans/compute-savings-plan",
+              "legacyId": "savings-plans--compute-savings-plan",
+              "lines": [
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=compute-savings-plan-definition-1].claim",
+                    "text": "The Savings Plans type with the broadest flexibility"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=compute-savings-plan-definition-1].heading",
+                    "text": "Definition"
+                  },
+                  "id": "compute-savings-plan-definition-1",
+                  "kind": "definition",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=compute-savings-plan-definition-1].heading",
+                    "text": "Definition"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                    "id": "quote-17",
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-17].text",
+                    "text": "Compute Savings Plans provide the most flexibility"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-17",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-17].text",
+                      "text": "Compute Savings Plans provide the most flexibility"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=compute-savings-plan-1].claim",
+                    "text": "Applies across EC2 instance families and Regions, and also covers Fargate and Lambda use"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=compute-savings-plan-1].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "compute-savings-plan-1",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=compute-savings-plan-1].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                    "id": "quote-2",
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-2].text",
+                    "text": "These plans automatically apply to your EC2 instance usage, regardless of instance family"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-2",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-2].text",
+                      "text": "These plans automatically apply to your EC2 instance usage, regardless of instance family"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-3",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-3].text",
+                      "text": "They also apply to your Fargate and Lambda usage."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-13",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-13].text",
+                      "text": "Region (for example, us-east-1, us-east-2, etc.)"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                      "id": "quote-38",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-38].text",
+                      "text": "Compute Savings Plans provide lower prices on Amazon EC2 instance usage regardless of instance family, instance size, OS, tenancy, or AWS Region."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                }
+              ],
+              "name": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].parts.type_groups[id=savings-plan-types].types[id=savings-plans/compute-savings-plan].name",
+                "text": "Compute Savings Plans"
+              },
+              "options": []
+            },
+            {
+              "default": null,
+              "id": "savings-plans/database-savings-plan",
+              "legacyId": "savings-plans--database-savings-plan",
+              "lines": [
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=database-savings-plan-definition-1].claim",
+                    "text": "A Savings Plans type for eligible AWS database services"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=database-savings-plan-definition-1].heading",
+                    "text": "Definition"
+                  },
+                  "id": "database-savings-plan-definition-1",
+                  "kind": "definition",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=database-savings-plan-definition-1].heading",
+                    "text": "Definition"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                    "id": "quote-4",
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-4].text",
+                    "text": "Database Savings Plans provide flexibility to use AWS database services while reducing costs"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-4",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-4].text",
+                      "text": "Database Savings Plans provide flexibility to use AWS database services while reducing costs"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-21",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-21].text",
+                      "text": "on Aurora, RDS, DynamoDB, ElastiCache, DocumentDB, Timestream, Neptune, Keyspaces, DMS, and Amazon OpenSearch Service"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=database-savings-plan-1].claim",
+                    "text": "Covers eligible AWS database services"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=database-savings-plan-1].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "database-savings-plan-1",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=database-savings-plan-1].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                    "id": "quote-4",
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-4].text",
+                    "text": "Database Savings Plans provide flexibility to use AWS database services while reducing costs"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-4",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-4].text",
+                      "text": "Database Savings Plans provide flexibility to use AWS database services while reducing costs"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-21",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-21].text",
+                      "text": "on Aurora, RDS, DynamoDB, ElastiCache, DocumentDB, Timestream, Neptune, Keyspaces, DMS, and Amazon OpenSearch Service"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                }
+              ],
+              "name": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].parts.type_groups[id=savings-plan-types].types[id=savings-plans/database-savings-plan].name",
+                "text": "Database Savings Plans"
+              },
+              "options": []
+            },
+            {
+              "default": null,
+              "id": "savings-plans/ec2-instance-savings-plan",
+              "legacyId": "savings-plans--ec2-instance-savings-plan",
+              "lines": [
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=ec2-instance-savings-plan-definition-1].claim",
+                    "text": "A Savings Plans type tied to an instance family in one Region"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=ec2-instance-savings-plan-definition-1].heading",
+                    "text": "Definition"
+                  },
+                  "id": "ec2-instance-savings-plan-definition-1",
+                  "kind": "definition",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=ec2-instance-savings-plan-definition-1].heading",
+                    "text": "Definition"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                    "id": "quote-5",
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-5].text",
+                    "text": "a commitment to a specific instance family in a chosen AWS Region"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-5",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-5].text",
+                      "text": "a commitment to a specific instance family in a chosen AWS Region"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-30",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-30].text",
+                      "text": "Compute Savings Plans, Database Savings Plans, EC2 Instance Savings Plans, and SageMaker AI Savings Plans"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=ec2-instance-savings-plan-1].claim",
+                    "text": "Applies to one instance family and Region across sizes, operating systems, and tenancy"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=ec2-instance-savings-plan-1].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "ec2-instance-savings-plan-1",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=ec2-instance-savings-plan-1].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                    "id": "quote-5",
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-5].text",
+                    "text": "a commitment to a specific instance family in a chosen AWS Region"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-5",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-5].text",
+                      "text": "a commitment to a specific instance family in a chosen AWS Region"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-22",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-22].text",
+                      "text": "regardless of instance size (for example, m5.xlarge, m5.2xlarge, etc.), OS (for example, Windows, Linux, etc.), and tenancy (Host, Dedicated, Default)"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                }
+              ],
+              "name": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].parts.type_groups[id=savings-plan-types].types[id=savings-plans/ec2-instance-savings-plan].name",
+                "text": "EC2 Instance Savings Plans"
+              },
+              "options": []
+            },
+            {
+              "default": null,
+              "id": "savings-plans/sagemaker-ai-savings-plan",
+              "legacyId": "savings-plans--sagemaker-ai-savings-plan",
+              "lines": [
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=sagemaker-ai-savings-plan-definition-1].claim",
+                    "text": "A Savings Plans type for SageMaker AI instance use"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=sagemaker-ai-savings-plan-definition-1].heading",
+                    "text": "Definition"
+                  },
+                  "id": "sagemaker-ai-savings-plan-definition-1",
+                  "kind": "definition",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=sagemaker-ai-savings-plan-definition-1].heading",
+                    "text": "Definition"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                    "id": "quote-11",
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-11].text",
+                    "text": "SageMaker AI instance usage regardless of instance family"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-11",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-11].text",
+                      "text": "SageMaker AI instance usage regardless of instance family"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-30",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-30].text",
+                      "text": "Compute Savings Plans, Database Savings Plans, EC2 Instance Savings Plans, and SageMaker AI Savings Plans"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                },
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=sagemaker-ai-savings-plan-1].claim",
+                    "text": "Applies across SageMaker AI instance families"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=sagemaker-ai-savings-plan-1].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "sagemaker-ai-savings-plan-1",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=sagemaker-ai-savings-plan-1].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                    "id": "quote-11",
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-11].text",
+                    "text": "SageMaker AI instance usage regardless of instance family"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                      "id": "quote-11",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-11].text",
+                      "text": "SageMaker AI instance usage regardless of instance family"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                }
+              ],
+              "name": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].parts.type_groups[id=savings-plan-types].types[id=savings-plans/sagemaker-ai-savings-plan].name",
+                "text": "SageMaker AI Savings Plans"
+              },
+              "options": []
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].parts.type_groups[id=savings-plan-types].name",
+            "text": "Savings Plans types"
+          },
+          "table": null
+        },
+        {
+          "component": null,
+          "form": "settings",
+          "id": "plan-settings",
+          "items": [
+            {
+              "default": null,
+              "id": "savings-plans/commitment-amount",
+              "legacyId": "savings-plans--commitment-amount",
+              "lines": [
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=commitment-amount-1].claim",
+                    "text": "Sets how much you commit to spend on eligible usage each hour."
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=commitment-amount-1].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "commitment-amount-1",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=commitment-amount-1].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                    "id": "quote-1",
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-1].text",
+                    "text": "commitment of using a specified amount of compute power (measured per hour) for a one or three year period"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                      "id": "quote-1",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-1].text",
+                      "text": "commitment of using a specified amount of compute power (measured per hour) for a one or three year period"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#scenario-4",
+                      "id": "quote-31",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-31].text",
+                      "text": "You purchase a one-year, partial upfront Compute Savings Plan with an $18.20/hour commitment."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#sp-applying",
+                      "id": "quote-32",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-32].text",
+                      "text": "If you have active Savings Plans, they apply automatically to your eligible AWS usage to reduce your bill."
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                }
+              ],
+              "name": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].parts.capabilities[id=savings-plans/commitment-amount].name",
+                "text": "Hourly commitment"
+              },
+              "options": []
+            },
+            {
+              "default": null,
+              "id": "savings-plans/commitment-term",
+              "legacyId": "savings-plans--commitment-term",
+              "lines": [
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=commitment-term-1].claim",
+                    "text": "The commitment lasts one or three years"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=commitment-term-1].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "commitment-term-1",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=commitment-term-1].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                    "id": "quote-18",
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-18].text",
+                    "text": "for a one or three year period"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                      "id": "quote-18",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-18].text",
+                      "text": "for a one or three year period"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                }
+              ],
+              "name": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].parts.capabilities[id=savings-plans/commitment-term].name",
+                "text": "Commitment term"
+              },
+              "options": []
+            },
+            {
+              "default": null,
+              "id": "savings-plans/payment-option",
+              "legacyId": "savings-plans--payment-option",
+              "lines": [
+                {
+                  "claim": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=payment-option-1].claim",
+                    "text": "You can pay the commitment all upfront, partly upfront, or with no upfront payment"
+                  },
+                  "folded": false,
+                  "heading": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=payment-option-1].heading",
+                    "text": "Purpose"
+                  },
+                  "id": "payment-option-1",
+                  "kind": "purpose",
+                  "label": {
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=payment-option-1].heading",
+                    "text": "Purpose"
+                  },
+                  "level": 2,
+                  "quote": {
+                    "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                    "id": "quote-19",
+                    "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-19].text",
+                    "text": "All upfront, Partial upfront, or No upfront payment options"
+                  },
+                  "quotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                      "id": "quote-19",
+                      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-19].text",
+                      "text": "All upfront, Partial upfront, or No upfront payment options"
+                    }
+                  ],
+                  "reason": null,
+                  "situation": null,
+                  "target": null
+                }
+              ],
+              "name": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].parts.capabilities[id=savings-plans/payment-option].name",
+                "text": "Payment option"
+              },
+              "options": []
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].parts.capability_groups[id=plan-settings].name",
+            "text": "Plan settings"
+          }
+        }
+      ],
+      "rules": [
+        {
+          "form": "rules",
+          "id": "how-it-works",
+          "lines": [
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=constraint-1].claim",
+                "text": "EC2 Instance Savings Plans are applied ahead of Compute Savings Plans because Compute plans cover a wider range of usage"
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=constraint-1].heading",
+                "text": "How it works"
+              },
+              "id": "constraint-1",
+              "kind": "constraint",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=constraint-1].heading",
+                "text": "How it works"
+              },
+              "level": 2,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#calc-bills-sp",
+                "id": "quote-25",
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-25].text",
+                "text": "EC2 Instance Savings Plans are applied before Compute Savings Plans because Compute Savings Plans have broader applicability."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#calc-bills-sp",
+                  "id": "quote-25",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-25].text",
+                  "text": "EC2 Instance Savings Plans are applied before Compute Savings Plans because Compute Savings Plans have broader applicability."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            },
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=constraint-2].claim",
+                "text": "When both discounts could cover the same usage, AWS applies EC2 Reserved Instances before Savings Plans."
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=constraint-2].heading",
+                "text": "How it works"
+              },
+              "id": "constraint-2",
+              "kind": "constraint",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=constraint-2].heading",
+                "text": "How it works"
+              },
+              "level": 2,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#calc-bills-sp",
+                "id": "quote-26",
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-26].text",
+                "text": "Savings Plans apply to your usage after the Amazon EC2 Reserved Instances (RI) are applied."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#calc-bills-sp",
+                  "id": "quote-26",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-26].text",
+                  "text": "Savings Plans apply to your usage after the Amazon EC2 Reserved Instances (RI) are applied."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#scenario-4",
+                  "id": "quote-33",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-33].text",
+                  "text": "First, the RI covers two of the r5.4xlarge instances. Then, the Savings Plans rate is applied to the remaining r5.4xlarge"
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=constraint-1].heading",
+            "text": "How it works"
+          }
+        },
+        {
+          "form": "rules",
+          "id": "access",
+          "lines": [
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=access-1].claim",
+                "text": "Cost Explorer offers plan recommendations and management"
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=access-1].heading",
+                "text": "Access"
+              },
+              "id": "access-1",
+              "kind": "access",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=access-1].heading",
+                "text": "Access"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                "id": "quote-6",
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-6].text",
+                "text": "You can manage your plans by using recommendations, performance reporting, and budget alerts in AWS Cost Explorer."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                  "id": "quote-6",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-6].text",
+                  "text": "You can manage your plans by using recommendations, performance reporting, and budget alerts in AWS Cost Explorer."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            },
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=access-2].claim",
+                "text": "In consolidated billing, the owning account goes first. Unused commitment follows sharing preferences, defaulting to organization accounts with sharing on."
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=access-2].heading",
+                "text": "Access"
+              },
+              "id": "access-2",
+              "kind": "access",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=access-2].heading",
+                "text": "Access"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#calc-bills-sp",
+                "id": "quote-23",
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-23].text",
+                "text": "In a consolidated billing family, Savings Plans apply first to usage in the account that owns them."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#calc-bills-sp",
+                  "id": "quote-23",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-23].text",
+                  "text": "In a consolidated billing family, Savings Plans apply first to usage in the account that owns them."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#calc-bills-sp",
+                  "id": "quote-24",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-24].text",
+                  "text": "Open sharing (default) – All sharing-activated accounts in the organization."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#calc-bills-sp",
+                  "id": "quote-37",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-37].text",
+                  "text": "Any remaining commitment applies to other accounts according to your sharing preferences:"
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=access-1].heading",
+            "text": "Access"
+          }
+        },
+        {
+          "form": "rules",
+          "id": "limits",
+          "lines": [
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=limit-1].claim",
+                "text": "The terms you commit to stay fixed after you buy a plan"
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=limit-1].heading",
+                "text": "Limits"
+              },
+              "id": "limit-1",
+              "kind": "limit",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=limit-1].heading",
+                "text": "Limits"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                "id": "quote-9",
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-9].text",
+                "text": "The terms of the commitment can't be changed after purchase."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+                  "id": "quote-9",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-9].text",
+                  "text": "The terms of the commitment can't be changed after purchase."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            },
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=limit-2].claim",
+                "text": "With billing transfer, buy plans only where they apply. Sharing stays inside the AWS organization that bought them."
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=limit-2].heading",
+                "text": "Limits"
+              },
+              "id": "limit-2",
+              "kind": "limit",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=limit-2].heading",
+                "text": "Limits"
+              },
+              "level": 1,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-purchase.html#sp-purchase",
+                "id": "quote-27",
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-27].text",
+                "text": "When you use billing transfer, you can purchase Savings Plans and Reserved Instances only in the AWS Organizations where they apply."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-purchase.html#sp-purchase",
+                  "id": "quote-27",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-27].text",
+                  "text": "When you use billing transfer, you can purchase Savings Plans and Reserved Instances only in the AWS Organizations where they apply."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-purchase.html#sp-purchase",
+                  "id": "quote-28",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-28].text",
+                  "text": "Savings Plans and Reserved Instances can't be shared outside the purchasing organization."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=limit-1].heading",
+            "text": "Limits"
+          }
+        },
+        {
+          "form": "rules",
+          "id": "best-practices",
+          "lines": [
+            {
+              "claim": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=practice-1].claim",
+                "text": "Start with the recommendation, which uses your past usage to size the commitment."
+              },
+              "folded": false,
+              "heading": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=practice-1].heading",
+                "text": "Best practices"
+              },
+              "id": "practice-1",
+              "kind": "practice",
+              "label": {
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=practice-1].heading",
+                "text": "Best practices"
+              },
+              "level": 2,
+              "quote": {
+                "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-purchase.html#sp-purchase",
+                "id": "quote-29",
+                "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-29].text",
+                "text": "We suggest that you use the Recommendations page to see Savings Plans recommendations based on your past usage."
+              },
+              "quotes": [
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-purchase.html#sp-purchase",
+                  "id": "quote-29",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-29].text",
+                  "text": "We suggest that you use the Recommendations page to see Savings Plans recommendations based on your past usage."
+                },
+                {
+                  "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+                  "id": "quote-35",
+                  "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-35].text",
+                  "text": "You can customize the recommendation to meet your needs and then purchase your Savings Plan."
+                }
+              ],
+              "reason": null,
+              "situation": null,
+              "target": null
+            }
+          ],
+          "name": {
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=practice-1].heading",
+            "text": "Best practices"
+          }
+        }
+      ]
+    },
+    "partNotes": [],
+    "pictures": [
+      {
+        "claim": {
+          "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=picture-1].claim",
+          "text": "You commit to spending a fixed amount each hour for lower rates on eligible usage. Compute Savings Plans span EC2 families and cover Fargate and Lambda. EC2 Instance Savings Plans stay within one family in one Region."
+        },
+        "folded": false,
+        "heading": {
+          "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=picture-1].heading",
+          "text": "Picture"
+        },
+        "id": "picture-1",
+        "kind": "picture",
+        "label": {
+          "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].statements[id=picture-1].heading",
+          "text": "Picture"
+        },
+        "level": 1,
+        "quote": {
+          "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+          "id": "quote-1",
+          "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-1].text",
+          "text": "commitment of using a specified amount of compute power (measured per hour) for a one or three year period"
+        },
+        "quotes": [
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "id": "quote-1",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-1].text",
+            "text": "commitment of using a specified amount of compute power (measured per hour) for a one or three year period"
+          },
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+            "id": "quote-2",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-2].text",
+            "text": "These plans automatically apply to your EC2 instance usage, regardless of instance family"
+          },
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+            "id": "quote-3",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-3].text",
+            "text": "They also apply to your Fargate and Lambda usage."
+          },
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+            "id": "quote-5",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-5].text",
+            "text": "a commitment to a specific instance family in a chosen AWS Region"
+          },
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "id": "quote-16",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-16].text",
+            "text": "Savings Plans provide savings beyond On-Demand rates"
+          },
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+            "id": "quote-30",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-30].text",
+            "text": "Compute Savings Plans, Database Savings Plans, EC2 Instance Savings Plans, and SageMaker AI Savings Plans"
+          },
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#scenario-4",
+            "id": "quote-31",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-31].text",
+            "text": "You purchase a one-year, partial upfront Compute Savings Plan with an $18.20/hour commitment."
+          },
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#sp-applying",
+            "id": "quote-32",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-32].text",
+            "text": "If you have active Savings Plans, they apply automatically to your eligible AWS usage to reduce your bill."
+          },
+          {
+            "href": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "id": "quote-20",
+            "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quotes[id=quote-20].text",
+            "text": "Savings Plans provide savings beyond On-Demand rates in exchange for a commitment of using a specified amount of compute power"
+          }
+        ],
+        "reason": null,
+        "situation": null,
+        "target": null
+      }
+    ],
+    "pricingPage": {
+      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].pricing_page",
+      "text": "https://aws.amazon.com/savingsplans/pricing/"
+    },
+    "quoteCount": {
+      "count": 35,
+      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].quote_count"
+    },
+    "shortName": {
+      "ref": "cloudsoup/areas/cost.json#services[id=savings-plans].short_name",
+      "text": "Savings Plans"
+    },
+    "unfold": null
+  },
+  {
+    "checkedOn": {
+      "day": "2026-11-26",
+      "ref": "cloudsoup/areas/cost.json#services[id=aws-pricing-calculator].checked_on"
+    },
+    "definitions": [
+      {
+        "claim": {
+          "ref": "cloudsoup/areas/cost.json#services[id=aws-pricing-calculator].statements[id=definition-1].claim",
+          "text": "A web-based tool for estimating the cost of planned AWS workloads"
+        },
+        "folded": false,
+        "heading": {
+          "ref": "cloudsoup/areas/cost.json#services[id=aws-pricing-calculator].statements[id=definition-1].heading",
+          "text": "Definition"
+        },
+        "id": "definition-1",
+        "kind": "definition",
+        "label": {
+          "ref": "cloudsoup/areas/cost.json#services[id=aws-pricing-calculator].statements[id=definition-1].heading",
+          "text": "Definition"
+        },
+        "level": 1,
+        "quote": {
+          "href": "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html#what-is-pricing-calculator",
+          "id": "quote-1",
+          "ref": "cloudsoup/areas/cost.json#services[id=aws-pricing-calculator].quotes[id=quote-1].text",
+          "text": "AWS Pricing Calculator is a free web-based planning tool that you can use to create cost estimates for using AWS services."
+        },
+        "quotes": [
+          {
+            "href": "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html#what-is-pricing-calculator",
+            "id": "quote-1",
+            "ref": "cloudsoup/areas/cost.json#services[id=aws-pricing-calculator].quotes[id=quote-1].text",
+            "text": "AWS Pricing Calculator is a free web-based planning tool that you can use to create cost estimates for using AWS services."
+          }
+        ],
+        "reason": null,
+        "situation": null,
+        "target": null
+      }
+    ],
+    "formerNames": [],
+    "group": "cost-estimation",
+    "icon": null,
+    "id": "aws-pricing-calculator",
+    "name": {
+      "ref": "cloudsoup/areas/cost.json#services[id=aws-pricing-calculator].name",
+      "text": "AWS Pricing Calculator"
+    },
+    "notes": [],
+    "numbers": [],
+    "pageCount": {
+      "count": 1,
+      "ref": "cloudsoup/areas/cost.json#services[id=aws-pricing-calculator].page_count"
+    },
+    "panels": {
+      "choose": [],
+      "cost": [],
+      "parts": [],
+      "rules": []
+    },
+    "partNotes": [],
+    "pictures": [],
+    "pricingPage": null,
+    "quoteCount": {
+      "count": 1,
+      "ref": "cloudsoup/areas/cost.json#services[id=aws-pricing-calculator].quote_count"
+    },
+    "shortName": {
+      "ref": "cloudsoup/areas/cost.json#services[id=aws-pricing-calculator].short_name",
+      "text": "AWS Pricing Calculator"
+    },
+    "unfold": null
+  }
+]

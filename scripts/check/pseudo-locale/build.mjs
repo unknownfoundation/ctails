@@ -1,0 +1,61 @@
+// Run the normal entry in an independent copy. System reads the other products' locales and built styles and
+// sounds. Preserve those dependencies, but always start the site being judged with an empty output folder.
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
+import { read, walk } from '../lib.mjs';
+import { reviewBuildEnvironment } from '../../build/review-addresses.mjs';
+import { pseudoLocale } from './locale.mjs';
+
+export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = false, onLocales = () => {} }) {
+  const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'pseudo-locale-')));
+  const close = () => rmSync(scratch, { recursive: true, force: true });
+  try {
+    const originalDist = join(root, 'src/apps', site, 'dist');
+    for (const input of ['src/apps', 'src/family', 'scripts', 'LICENSE', 'LICENSE-CONTENT']) {
+      cpSync(join(root, input), join(scratch, input), { recursive: true, dereference: true, filter: path => path !== originalDist });
+    }
+    const family = join(scratch, 'src/family/locales');
+    const own = join(scratch, 'src/apps', site, 'locales');
+    const locales = site === 'system'
+      ? readdirSync(join(scratch, 'src/apps')).map(app => join(scratch, 'src/apps', app, 'locales'))
+      : [own];
+    let files = 0;
+    for (const dir of [family, ...locales]) {
+      const inputs = walk(dir, name => name.endsWith('.json'));
+      if (!inputs.length) throw new Error(relative(scratch, dir) + ': no locale files');
+      for (const file of inputs) {
+        const value = pseudoLocale(JSON.parse(read(file)), relative(scratch, file), reorder, site);
+        writeFileSync(file, JSON.stringify(value));
+        files++;
+      }
+    }
+    onLocales(files);
+    const build = spawnSync(process.execPath, [join(scratch, 'scripts/build/build.mjs'), site], {
+      cwd: scratch, encoding: 'utf8', env: reviewBuildEnvironment(process.env, { reviewAddresses }),
+    });
+    if (build.error) throw build.error;
+    if (build.status !== 0) {
+      const lines = (build.stderr.trim() || build.stdout.trim()).replaceAll(scratch + '/', '').replaceAll('file://', '').split('\n');
+      const reason = [...new Set([lines[0], lines.find(line => /^\w*Error:/.test(line))].filter(Boolean))].join(' ');
+      throw new Error(`pseudo build exited ${build.status ?? build.signal} after substituting ${files} locale files: ${reason}`);
+    }
+    const app = join(scratch, 'src/apps', site);
+    const dist = join(app, 'dist');
+    if (!existsSync(dist)) throw new Error('the build wrote no dist');
+    return { root: scratch, dist, build: JSON.parse(read(join(app, 'build.json'))), close };
+  } catch (error) {
+    close();
+    throw error;
+  }
+}
+
+export function withPseudoBuild(options, inspect) {
+  const built = openPseudoBuild(options);
+  try {
+    return inspect(built);
+  } finally {
+    built.close();
+  }
+}

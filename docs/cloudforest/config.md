@@ -1,0 +1,108 @@
+# Cloud Forest Configuration
+
+Cloud Forest’s settings determine what the table offers in setup, how each game plays and which examples review addresses open. The deck and sound settings control how cards and cues appear.
+
+## Site Settings
+
+The [site settings](../../src/apps/cloudforest/config/site.json) supply the shared setup defaults. Each game’s rules restrict which shared choices a table can use.
+
+| Key | Effect |
+|---|---|
+| `firstGame`, `games` | Select the initial game and list every game ID used by the rule book and review addresses. |
+| `seats` | Sets the offered and initially selected seat counts. |
+| `answers.chosen` | Sets the initially selected mode in the setup markup. The live setup selects the game’s first allowed mode. |
+| `timer` | Sets the answer durations, default, warning and final ticks in seconds. Sets the game clock's colon cycle in milliseconds. |
+| `seatNames` | Sets the bounds of the suggestion list, the words per suggestion and the character cap of the input. |
+| `owl.minimumVariants`, `awards.durationMs` | Set the minimum number of prompts per entry and the time before the awards animation closes. |
+| `handSize`, `stock` | Set the shared opening hand size and stock batch size. |
+| `wrongChoiceCount` | Sets the number of distractors in a pick or shared question. Every reachable card must supply that many. |
+| `starterAdvance`, `firstPlace` | Set the starter step where a game advances its starter and the first rank used for competition places. Ladder passes to the next occupied seat. |
+| `keepScreenAwake` | Requests a screen wake lock during active play. |
+| `namesWithFigures` | Allows digits in the listed names when the build checks locale text. |
+| `soupArea` | Sets the area used by Cloud Soup links on the sample cards. |
+
+Ladder offers three heights for any selected area. Flash cards uses its seat count to choose the board size and the number of boards. Collect deals one set of hands and lists.
+
+### Answer Clock
+
+The build’s game-rules validation requires an increasing, nonempty list of answer times from 60 through 180 seconds in 60-second steps: one, two or three minutes. New tables begin with the configured default, which must appear in the menu. Checkpoints retain the timer for the table that was saved. Warning thresholds descend and each is shorter than the longest duration.
+
+The table shows its warning as the time left crosses a configured threshold. A warning sounds only when it is shorter than the time chosen, so a one-minute answer has no one-minute warning. A game starts the clock at the action described in its rules. Pause, an open rules or leave cover, and a hidden tab hold the clock. The time of an answer is chosen during setup. The game clock and each seat’s turn time settle at the same instant and exclude time spent under a cover or away from a saved game.
+
+## Review Settings
+
+Review settings choose the examples opened by registered addresses.
+
+| File or Key | Effect |
+|---|---|
+| `cardReviews` | Chooses review card faces and hand slots for Last card. |
+| `deckReview` | Chooses the area and suit for the deck sheet that shows empty slots. |
+
+## Deck Settings
+
+The [deck settings](../../src/apps/cloudforest/config/deck.json) order the suits and creatures and choose the print treatment of each rank. The local rules book supplies the rank bands used in play.
+
+| Key | Effect |
+|---|---|
+| `suits` | Orders the suit marks used by the deck. |
+| `ranks` | Assigns the light, half or solid print treatment to each rank. |
+| `creatures` | Orders the creatures on the deck sheet and chooses the picture of each band. |
+
+## Table Layout
+
+The [table layout](../../src/apps/cloudforest/config/table-layout.json) supplies the model for the wide table. The layout module `features/table-layout.mjs` returns positions in pixels. The page writes them as custom properties. Each setting is described in the file. The schema beside it validates the model.
+
+The screen manager reads the ordered phone, tablet, small-desktop and desktop bounds before the first paint. The phone row also sets the widths at which the suit keys need less space and the Leave actions need smaller labels. The build checks their order. [Screen classes](../../src/apps/cloudforest/config/screen-classes.json)
+
+| Key | Effect |
+|---|---|
+| `bark`, `designWidth`, `lowTableBelow` | Define the bark ellipse, the reference width for scaling the table and the height at which the model uses low-table face sizes. |
+| `places`, `seatPlaces`, `seatShifts`, `ring` | Place the occupied seats on the ring and reserve space for their longest hands. |
+| `cardSteps`, `leastCardWidth`, `leastStepShare` | Set the available face widths and the least exposed rank step. |
+| `hand`, `games` | Set the default phone face width, the reference hand, the bars under the plates and Flash’s board sizes. |
+| `plate`, `plateBar`, `head` | Reserve space for the plates, their progress bars, the title and the tools. |
+| `centre`, `air`, `airToMiddle` | Size the deck, lantern, clock and suit marker. Reserve a gap between objects and a larger gap between a hand and the middle. |
+| `turnLight`, `creatures` | Extend the light around its hand and place the owl, speech, hedgehog and mushroom. |
+
+See the [wide and narrow table specimens](ui-design-system.html#table) for hand fitting and turn light.
+
+## Game Rules
+
+The [game settings](../../src/apps/cloudforest/config/rules/) have a schema beside each game. The build validates the settings and their relationships before using them in setup, the table and the rule sheets.
+
+<!-- Written by scripts/generate/rules.mjs from config/rules/; not edited by hand. -->
+
+| Key | Effect |
+|---|---|
+| `seats` | Allows the individual seat counts for a game. |
+| `ways` | Allows the game’s answer modes. |
+| `caption` | Chooses the area or service caption used on the game’s cards. |
+| `answerBandsByType` | Matches each difficulty type to exported bands. Ladder assigns each exported band to exactly one type. |
+| `handSize` | Sets the number of cards in each opening hand. |
+| `wrongDrawCount`, `jackSkipCount`, `queenExtraCount`, `kingDrawCount`, `aceReplaySeatCount` | Set the penalty and the effects of a right special card in Last card. |
+| `captionShown` | Sets the initial visibility of area captions in Last card, Ladder and Flash cards. |
+| `heights`, `base` | Set the Ladder heights above the base, where each seat begins. The middle height is the default. |
+| `numberWeight`, `courtWeight`, `aceWeight` | Set how many rungs a right answer rises or a miss falls for each card kind, bounded by the base and the top. |
+| `boardSizeBySeats` | Sets the number of cards laid once for each Flash seat count. |
+| `hardPlacesPerBoard` | Reserves at least this many independent hard questions on each Flash board. |
+| `pointsByPrintedBand` | Sets the points printed on each band of Flash cards. |
+| `initialScore`, `scoreFloor` | Set the starting score and the lowest score after a miss or expiry in Flash. |
+| `jokerCount` | Sets how many jokers Last card and Collect add to the deck. |
+
+The compact rule sheets fill their slots with validated settings. [Rules locale](../../src/apps/cloudforest/locales/rules.json)
+
+## Sound Settings
+
+The [sound settings](../../src/apps/cloudforest/config/sounds.json) define each cue and its layers. The build includes the settings in the product’s sound resource so it can play independently. The [sound duration tokens](../../src/apps/cloudforest/cloudforest.tokens.json) set the lengths.
+
+| Key | Effect |
+|---|---|
+| `bar`, `tick` | Set each tone’s relative pitch, level and duration. |
+| `deal` | Sets a card’s swish duration, frequency band and level. Successive cards use a lower pitch and quieter level, down to a configured floor. |
+| `glide` | Sets the fraction of a tone over which its pitch changes. |
+| `horn` | Sets the time-up horn’s level, hold, reed pitches and waveform. |
+| `knock` | Sets the falling tones and the click that make up the knock on wood. |
+| `limiter`, `lowpass` | Set the output limiter and the frequency cutoff for soft noise bursts. |
+| `silence` | Sets the positive floor for exponential volume ramps. |
+| `sounds` | Maps cue names to layers and gives their pitches, length tokens, levels and delays. The build checks the cues named by the game. |
+| `volume` | Sets the overall output level. |

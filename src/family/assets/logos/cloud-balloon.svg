@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">Cloud Balloon</title>
+  <!-- The family's rule: the cloud is the ground, the product's item stands in front of it.
+       Cloud Balloon: a hot-air balloon — envelope, a throat, two ropes and a basket — before the family cloud
+       (64 grid, lowered by 8). -->
+  <style>
+    .fine { display: inline; }
+    .whole { display: none; }
+    @media (max-width: 40px) { .fine { display: none; } .whole { display: inline; } }
+  </style>
+  <defs>
+    <path id="cloud" d="M19 47H56V34H49.75A15 15 0 1 0 21.26 25.24A11 11 0 1 0 19 47Z"/>
+    <path id="envelope" d="M50.81 26.5 45.8 18.51A8.5 8.5 0 1 1 60.2 18.51L55.19 26.5Z"/>
+    <clipPath id="in-envelope"><use href="#envelope"/></clipPath>
+  </defs>
+  <use href="#cloud" transform="translate(0 8)" fill="#3a93dd"/>
+  <g transform="translate(44 3) scale(1.15) translate(-53 -2)">
+    <use href="#envelope" fill="#ffc83d"/>
+    <g fill="#1f3566" clip-path="url(#in-envelope)">
+      <path d="M53 2C47.5 8 47.5 22 53 30C49.6 24 49.6 9 53 2Z"/>
+      <path d="M53 2C58.5 8 58.5 22 53 30C56.4 24 56.4 9 53 2Z"/>
+      <rect x="44" y="24.9" width="18" height="1.6"/>
+    </g>
+    <g class="fine" stroke="#1f3566" stroke-width="1.2">
+      <path d="M51.4 26.4 51 31.2M54.6 26.4 55 31.2"/>
+    </g>
+    <rect x="50" y="31" width="6" height="4.4" rx="0.7" fill="#1f3566"/>
+  </g>
+</svg>

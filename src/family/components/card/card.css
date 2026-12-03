@@ -1,0 +1,6 @@
+/* ---------- the card that holds a question, a verdict, an open entry ---------- */
+.c-card { display: grid; gap: var(--s-4); padding: var(--s-5) var(--panel-padding); border-radius: var(--r-3) var(--r-3) 0 var(--r-3);
+  box-shadow: var(--s-2) var(--s-2) 0 var(--shadow); }
+.c-card > * { margin: 0; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); font-weight: var(--label-w); }
+.stem { font: var(--type-section); }

@@ -1,0 +1,160 @@
+{
+  "bowlNames": [
+    "SMS",
+    "SES"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "contact-centers",
+      "name": {
+        "ref": "cloudsoup/areas/business-applications.json#groups[id=contact-centers].name",
+        "text": "Contact centers"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/business-applications.json#groups[id=contact-centers].statement",
+        "text": "Customer calls and chats routed to contact center agents."
+      },
+      "table": null
+    },
+    {
+      "id": "messaging",
+      "name": {
+        "ref": "cloudsoup/areas/business-applications.json#groups[id=messaging].name",
+        "text": "Mobile messaging"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/business-applications.json#groups[id=messaging].statement",
+        "text": "Applications send text and multimedia messages to mobile phone numbers."
+      },
+      "table": null
+    },
+    {
+      "id": "email-delivery",
+      "name": {
+        "ref": "cloudsoup/areas/business-applications.json#groups[id=email-delivery].name",
+        "text": "Email delivery"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/business-applications.json#groups[id=email-delivery].statement",
+        "text": "Application email sent or received under its own addresses or domains."
+      },
+      "table": null
+    },
+    {
+      "id": "desktop-access",
+      "name": {
+        "ref": "cloudsoup/areas/business-applications.json#groups[id=desktop-access].name",
+        "text": "Desktop access"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/business-applications.json#groups[id=desktop-access].statement",
+        "text": "Persistent desktops for individual users or desktops and apps streamed for a session."
+      },
+      "table": null
+    }
+  ],
+  "id": "business-applications",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=business-applications].lead",
+    "text": "Contact centers route calls and chats to agents. Mobile messaging sends texts to phone numbers. Email delivery sends and receives mail from your own domain. Desktop access gives users their own persistent desktops or streams programs and temporary desktops for a session."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/business-applications.json#name",
+    "text": "Business applications"
+  },
+  "terms": [
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/business-applications.json#terms[id=persistent-desktop].definition",
+        "text": "A virtual desktop that stays assigned to one user between sessions."
+      },
+      "expansion": null,
+      "id": "persistent-desktop",
+      "matters": {
+        "ref": "cloudsoup/areas/business-applications.json#terms[id=persistent-desktop].matters",
+        "text": "WorkSpaces Personal keeps an assigned desktop. WorkSpaces Applications can supply a temporary desktop for each session."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/business-applications.json#terms[id=persistent-desktop].name",
+        "text": "Persistent desktop"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/workspaces/latest/adminguide/amazon-workspaces.html#amazon-workspaces",
+        "id": "personal-desktop",
+        "ref": "cloudsoup/areas/business-applications.json#term_quotes[id=personal-desktop].text",
+        "text": "persistent virtual desktops that are tailored for users who need a highly-personalized desktop provisioned for their exclusive use."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/workspaces/latest/adminguide/amazon-workspaces.html#amazon-workspaces",
+          "id": "personal-desktop",
+          "ref": "cloudsoup/areas/business-applications.json#term_quotes[id=personal-desktop].text",
+          "text": "persistent virtual desktops that are tailored for users who need a highly-personalized desktop provisioned for their exclusive use."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/workspaces/latest/adminguide/wsp-pools-end-of-support.html#wsp-pools-eos-alternative",
+          "id": "temporary-desktop",
+          "ref": "cloudsoup/areas/business-applications.json#term_quotes[id=temporary-desktop].text",
+          "text": "instant access to their desktop applications and non-persistent virtual desktops from anywhere."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/business-applications.json#terms[id=sandbox].definition",
+        "text": "An account’s restricted mode for testing a sending service in one AWS Region before production access there."
+      },
+      "expansion": null,
+      "id": "sandbox",
+      "matters": {
+        "ref": "cloudsoup/areas/business-applications.json#terms[id=sandbox].matters",
+        "text": "SES can reach verified recipients or its mailbox simulator. AWS End User Messaging SMS can reach verified phone numbers."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/business-applications.json#terms[id=sandbox].name",
+        "text": "Sandbox"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html#request-production-access",
+        "id": "ses-sandbox",
+        "ref": "cloudsoup/areas/business-applications.json#term_quotes[id=ses-sandbox].text",
+        "text": "The sandbox status for your account is unique per each AWS Region."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html#request-production-access",
+          "id": "ses-sandbox",
+          "ref": "cloudsoup/areas/business-applications.json#term_quotes[id=ses-sandbox].text",
+          "text": "The sandbox status for your account is unique per each AWS Region."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html#request-production-access",
+          "id": "ses-test-recipients",
+          "ref": "cloudsoup/areas/business-applications.json#term_quotes[id=ses-test-recipients].text",
+          "text": "You can only send mail to verified email addresses and domains, or to the Amazon SES mailbox simulator."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/sms-voice/latest/userguide/sandbox.html#sandbox-sms",
+          "id": "sms-test-numbers",
+          "ref": "cloudsoup/areas/business-applications.json#term_quotes[id=sms-test-numbers].text",
+          "text": "You can send SMS and MMS messages only to verified destination phone numbers."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/sms-voice/latest/userguide/sandbox.html#sandbox-sms",
+          "id": "sms-production-access",
+          "ref": "cloudsoup/areas/business-applications.json#term_quotes[id=sms-production-access].text",
+          "text": "You can remove these restrictions by requesting production access."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/sms-voice/latest/userguide/sandbox.html#sandbox-sms-move-to-production",
+          "id": "sms-sandbox-region",
+          "ref": "cloudsoup/areas/business-applications.json#term_quotes[id=sms-sandbox-region].text",
+          "text": "If your account is in multiple AWS Regions, you must submit a support request for each Region."
+        }
+      ]
+    }
+  ]
+}

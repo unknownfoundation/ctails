@@ -1,0 +1,80 @@
+// Fixed terminal positions let review addresses exercise every possible sharing of places.
+import {endOutcomes,FOUR_SEATS} from './end-reviews.mjs';
+import {JOKER_KIND_ID} from '../lib/deck.mjs';
+import {missedCardRow} from '../lib/table.mjs';
+import {rankedReportRows} from '../lib/table-rank.mjs';
+
+export function scoreBands(count,outcome){
+  const indices=Array.from({length:count},(_,index)=>index);
+  switch(outcome){
+    case 'one': case 'one-seat': return indices;
+    case 'all-tied': return indices.map(()=>0);
+    case 'shared-first-2': return indices.map(index=>Math.max(0,index-1));
+    case 'shared-first-3': return indices.map(index=>Math.max(0,index-2));
+    case 'shared-second': return indices.map(index=>Math.min(1,index));
+    default: throw new Error('Unknown end outcome '+outcome);
+  }
+}
+
+function collectScoreHands(table,scores){
+  const supply=Object.values(table.cardPlaces);
+  // a seat that scores n holds the first n services of its list, then cards that fill none of it
+  const hands=table.seats.map(({id},index)=>{
+    const list=table.collect.aims[id];
+    const hand=[];
+    for(let i=0;i<scores[index];i++){
+      const slot=supply.findIndex(face=>face.service===list[i]);
+      if(slot<0) throw new Error('Insufficient Collect cards for '+list[i]);
+      hand.push(supply.splice(slot,1)[0].id);
+    }
+    return hand;
+  });
+  for(const [index,{id}] of table.seats.entries()){
+    const hand=hands[index];
+    while(hand.length<table.rules.game.handSize){
+      const slot=supply.findIndex(face=>face.kind!==JOKER_KIND_ID && !table.collect.aims[id].includes(face.service));
+      if(slot<0) throw new Error('Insufficient unmatched Collect cards for '+id);
+      hand.push(supply.splice(slot,1)[0].id);
+    }
+    table.zones['hand:'+id]=hand;
+  }
+  table.zones.deck=supply.map(({id})=>id);
+}
+
+export function scriptedEnd(opening,rule,{end,outcome,cards}){
+  const table=structuredClone(opening);
+  if(!endOutcomes(table.seats.length).includes(outcome)) throw new Error('Unreachable end outcome '+outcome);
+  const bands=scoreBands(table.seats.length,outcome);
+  if(table.collect && end==='decks' && outcome==='shared-first-2' && bands.length===FOUR_SEATS) {
+    [bands[1],bands[2]]=[bands[2],bands[1]];
+  }
+  const winners=table.seats.filter((_,index)=>bands[index]===0).map(({id})=>id);
+  const early=end==='early';
+  if(!early && end!=='decks') throw new Error('Unknown end reason '+end);
+  const highest=table.collect?table.rules.game.fixedListEntries-Number(!early):table.ladder?table.height-Number(!early):table.seats.length;
+  const scores=bands.map(band=>highest-band);
+  if(table.collect) collectScoreHands(table,scores);
+  for(const [index,{id}] of table.seats.entries()){
+    if(table.ladder) table.ladder.rungs[id]=scores[index]+table.rules.game.base;
+    if(table.lastCard && early && winners.includes(id)){
+      const hand=table.zones['hand:'+id];
+      for(const card of hand) delete table.cardQuestions[card];
+      table.zones.pile.push(...hand.splice(0));
+    }
+    table.answerCounts[id].rightAnswers=scores[index];
+  }
+  if(!early){
+    table.zones.pile.push(...table.zones.deck.splice(0));
+    table.rebuilds=table.rules.game.deckRebuildLimit-1;
+  }
+  const seat=table.starter;
+  const card=cards.find(card=>Object.hasOwn(table.ledger.questions,card.id));
+  const misses=[missedCardRow({seat,id:card.id,count:1},card)];
+  table.answerCounts[seat].missedAnswers=1;
+  table.completedTurns=Object.values(table.answerCounts).reduce((sum,counts)=>sum+counts.rightAnswers+counts.missedAnswers,0);
+  table.finishingRound=early?{reached:winners,toPlay:[]}:null;
+  table.endReason=early?rule.endReasons[0]:'decks-spent';
+  table.report={reason:table.endReason,completedTurns:table.completedTurns,activeMs:table.activeMs,misses,places:rankedReportRows(table,rule)};
+  table.runningSince=null;
+  return table;
+}

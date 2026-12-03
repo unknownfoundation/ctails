@@ -1,0 +1,25 @@
+/* ---------- the layer a part sits on ---------- */
+[data-product] {
+  --l-bg: var(--ground); --l-ink: var(--ink); --l-soft: var(--ink-soft); --l-edge: var(--edge);
+  --l-focus: var(--focus); --l-link: var(--link); --l-well: var(--surface); --l-backing: var(--backing);
+  --l-act-edge: var(--act-edge);
+  color: var(--ink); font-family: var(--face-text); font-size: var(--t-1); line-height: var(--lh-text);
+  /* a tap on a phone draws no box of the browser's over what it pressed; the ring is the keyboard's (:focus-visible) */
+  -webkit-tap-highlight-color: transparent;
+}
+.c-card, .c-panel {
+  --l-bg: var(--raised); --l-ink: var(--card-ink); --l-soft: var(--card-soft); --l-edge: var(--card-edge);
+  --l-focus: var(--card-focus); --l-link: var(--card-link); --l-well: var(--well); --l-backing: var(--card-backing);
+  --l-act-edge: var(--card-act-edge);
+  background: var(--l-bg); color: var(--l-ink);
+}
+.family-sheet {
+  --l-bg: var(--sheet); --l-ink: var(--card-ink); --l-soft: var(--card-soft); --l-edge: var(--card-edge);
+  --l-focus: var(--card-focus); --l-link: var(--card-link); --l-well: var(--sheet-well); --l-backing: var(--card-backing);
+  --l-act-edge: var(--card-act-edge);
+  background: var(--l-bg); color: var(--l-ink);
+}
+
+.vh { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.soft { color: var(--l-soft); }
+.mk { inline-size: var(--family-verdict-mark); block-size: var(--family-verdict-mark); flex: none; fill: currentColor; }

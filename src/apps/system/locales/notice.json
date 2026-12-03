@@ -1,0 +1,8 @@
+{
+  "heading": "The notice of a blocked or full store",
+  "lead": "One sentence, shown once a visit under the page’s head, when the browser keeps nothing: the product works, what it keeps is not kept. Only the two products that keep something have it: Cloud Balloon and Cloud Forest.",
+  "kept": {
+    "cloudballoon": "This browser can’t save your answers for {name}.",
+    "cloudforest": "This browser can’t save your {name} progress."
+  }
+}

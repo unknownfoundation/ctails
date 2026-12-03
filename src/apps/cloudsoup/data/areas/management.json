@@ -1,0 +1,149 @@
+{
+  "bowlNames": [
+    "SSM",
+    "WA"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "telemetry",
+      "name": {
+        "ref": "cloudsoup/areas/management.json#groups[id=telemetry].name",
+        "text": "Telemetry"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/management.json#groups[id=telemetry].statement",
+        "text": "Metrics, logs, traces and runtime profiles show how running workloads behave."
+      },
+      "table": null
+    },
+    {
+      "id": "audit",
+      "name": {
+        "ref": "cloudsoup/areas/management.json#groups[id=audit].name",
+        "text": "Audit"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/management.json#groups[id=audit].statement",
+        "text": "A record of actions by users and services in an AWS account."
+      },
+      "table": null
+    },
+    {
+      "id": "configuration",
+      "name": {
+        "ref": "cloudsoup/areas/management.json#groups[id=configuration].name",
+        "text": "Configuration"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/management.json#groups[id=configuration].statement",
+        "text": "A record of how AWS resources are configured and how their settings change."
+      },
+      "table": null
+    },
+    {
+      "id": "operations",
+      "name": {
+        "ref": "cloudsoup/areas/management.json#groups[id=operations].name",
+        "text": "Operations"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/management.json#groups[id=operations].statement",
+        "text": "Day-to-day workload operations, from host maintenance to snapshot schedules and quota changes."
+      },
+      "table": null
+    },
+    {
+      "id": "account-governance",
+      "name": {
+        "ref": "cloudsoup/areas/management.json#groups[id=account-governance].name",
+        "text": "Account governance"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/management.json#groups[id=account-governance].statement",
+        "text": "Shared rules across AWS accounts and catalogs of approved technology services."
+      },
+      "table": null
+    },
+    {
+      "id": "planning-and-advice",
+      "name": {
+        "ref": "cloudsoup/areas/management.json#groups[id=planning-and-advice].name",
+        "text": "Planning and advice"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/management.json#groups[id=planning-and-advice].statement",
+        "text": "Rightsizing recommendations, resilience assessments and reviews of workload design."
+      },
+      "table": null
+    }
+  ],
+  "id": "management",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=management].lead",
+    "text": "Telemetry shows what a running workload is doing, while audit records who acted in an AWS account. Configuration tracks how resource settings change, and operations covers day-to-day work such as managing hosts and changing application settings. Account governance sets policies across accounts. Planning and advice finds resources to resize and assesses how a workload would handle failures."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/management.json#name",
+    "text": "Management"
+  },
+  "terms": [
+    {
+      "aliases": [
+        {
+          "ref": "cloudsoup/areas/management.json#terms[id=scp].aliases[0]",
+          "text": "SCPs"
+        }
+      ],
+      "definition": {
+        "ref": "cloudsoup/areas/management.json#terms[id=scp].definition",
+        "text": "An AWS Organizations policy that caps what IAM users and roles in member accounts can do."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/management.json#terms[id=scp].expansion",
+        "text": "service control policy"
+      },
+      "id": "scp",
+      "matters": {
+        "ref": "cloudsoup/areas/management.json#terms[id=scp].matters",
+        "text": "Use it to limit permissions across accounts. Use a declarative policy to configure service features."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/management.json#terms[id=scp].name",
+        "text": "SCP"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#authorization-policies",
+        "id": "scp-permissions",
+        "ref": "cloudsoup/areas/management.json#term_quotes[id=scp-permissions].text",
+        "text": "Service control policy (SCP): A service control policy is a type of policy that offers central control over the maximum available permissions"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#authorization-policies",
+          "id": "scp-permissions",
+          "ref": "cloudsoup/areas/management.json#term_quotes[id=scp-permissions].text",
+          "text": "Service control policy (SCP): A service control policy is a type of policy that offers central control over the maximum available permissions"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#authorization-policies",
+          "id": "scp-member-accounts",
+          "ref": "cloudsoup/areas/management.json#term_quotes[id=scp-member-accounts].text",
+          "text": "set limits on the maximum permissions available to principals in your member accounts."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#declarative-policies",
+          "id": "declarative-policy-features",
+          "ref": "cloudsoup/areas/management.json#term_quotes[id=declarative-policy-features].text",
+          "text": "Declarative policies help you centrally configure and manage AWS services and their features across an organization."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#authorization-policies",
+          "id": "scp-iam-identities",
+          "ref": "cloudsoup/areas/management.json#term_quotes[id=scp-iam-identities].text",
+          "text": "maximum available permissions for IAM users and IAM roles in an organization."
+        }
+      ]
+    }
+  ]
+}

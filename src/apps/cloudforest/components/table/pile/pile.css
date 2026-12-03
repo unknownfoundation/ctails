@@ -1,0 +1,107 @@
+.heap { position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; align-items: end;
+  gap: var(--s-2) var(--s-4); padding: var(--s-2); }
+.deck, .pile, .timer { display: grid; justify-items: center; gap: var(--s-1); }
+.stack { position: relative; inline-size: var(--cw-deck); aspect-ratio: 1 / var(--card-height-share); }
+.pile-stack { position: relative; inline-size: var(--cw-pile); aspect-ratio: 1 / var(--card-height-share); --cw: var(--cw-pile); }
+.pile-stack > * { position: absolute; inset: 0; }
+
+.lbl { font-weight: 700; }
+/* the answer timer under the lantern wears the timer's glass green, as the question window's timer bar does */
+.heap .time { background: var(--glass); border-radius: var(--r-2); box-shadow: 0 0 0 var(--s-1) var(--glass); }
+/* Keep the centre still as the pile fills or the stock runs out. */
+.heap > [hidden] { display: grid; visibility: hidden; }
+.pile { position: relative; padding-block-start: calc(var(--deck-arrow-gap) + var(--deck-arrow-size) + var(--deck-arrow-travel) + var(--s-2)); }
+.time { font: 800 var(--t-3)/1 var(--display); font-variant-numeric: tabular-nums; }
+/* a small "Pause" under the lantern's time names what a tap on it does; through an explanation the time is
+   "Stopped" and the lantern dims (its fireflies and rays out, its glass still lit) */
+.time { display: grid; justify-items: center; }
+.t-cap { font: 700 var(--t-1)/1 var(--text); color: var(--ink); }
+.t-stop, .table[data-question-face="answer"] .heap .t-set { display: none; }
+.table[data-question-face="answer"] .heap .t-stop { display: inline; }
+.table[data-question-face="answer"] .heap .lantern { --f1: var(--ff-off); --f2: var(--ff-off); --f3: var(--ff-off); --f4: var(--ff-off); --f5: var(--ff-off); --f6: var(--ff-off); }
+/* The lantern lays one flat pool round its foot, the table's one shape and colour of light (--light-pool-share) */
+.timer { position: relative; }
+.glow { position: absolute; z-index: -1; inset-inline-start: 50%; inset-block-start: calc(var(--lamp-w) * var(--glow-foot)); translate: -50% -50%;
+  inline-size: var(--lantern-pool-width); block-size: calc(var(--lantern-pool-width) * var(--light-pool-share)); border-radius: var(--r-ellipse);
+  background: var(--turn-light-color); pointer-events: none; }
+.timer:has(.lamp[aria-pressed="true"]) .glow, .table[data-question-face="answer"] .glow { visibility: hidden; }
+/* the lantern of fireflies: each signal puts fireflies out */
+.lantern { inline-size: var(--lamp-w); block-size: auto; aspect-ratio: 60 / 92; overflow: visible;
+  --f1: var(--ff-on); --f2: var(--ff-on); --f3: var(--ff-on); --f4: var(--ff-on); --f5: var(--ff-on); --f6: var(--ff-on); }
+.lantern[data-look="1"] { --f3: var(--ff-off); --f4: var(--ff-off); --f5: var(--ff-off); --f6: var(--ff-off); }
+.lantern[data-look="2"], .lantern[data-look="3"] { --f2: var(--ff-off); --f3: var(--ff-off); --f4: var(--ff-off); --f5: var(--ff-off); --f6: var(--ff-off); }
+/* the lantern is a button that pauses; lit, its light lies on the stump (.glow); paused, it is out */
+/* (the lantern is drawn through <use>: its parts are reached only by inherited custom properties) */
+.lamp { position: relative; display: block; padding: 0; border: 0; border-radius: var(--r-2); background: none; color: inherit; }
+.lamp[aria-pressed="true"] .lantern, .lantern.is-out { --f1: var(--ff-off); --f2: var(--ff-off); --f3: var(--ff-off); --f4: var(--ff-off); --f5: var(--ff-off); --f6: var(--ff-off);
+  --glass: var(--glass-out); }
+.lantern.is-out { --shade-fill: var(--shade-night); }
+.name-suit { position: fixed; z-index: var(--layer-sheet); inset: 0; display: none; place-items: center; margin: auto; block-size: fit-content;
+  --family-sheet-width: var(--suit-window-width); padding: var(--s-6) var(--s-4) var(--s-4);
+  border-radius: var(--sheet-corner); background: var(--paper); color: var(--paper-ink); box-shadow: var(--window-shadow-on-wood); }
+.table[data-engine="last-card"][data-state="suit"][data-cover=""] .name-suit { display: grid; }
+.name-suit h2 { font: var(--type-subheading); text-align: center; text-wrap: balance; }
+.name-suit .suits { display: grid; padding-block-start: var(--s-2); border-block-start: var(--family-hair) solid var(--paper-ink); justify-content: center; grid-template-columns: repeat(4,minmax(0,var(--suit-key-size))); gap: var(--suit-key-gap); inline-size: 100%; }
+.suits button { min-inline-size: 0; block-size: var(--suit-key-size); --button-padding: 0;
+  --button-face: var(--c); --button-ink: var(--paper); --button-edge: var(--cf); }
+.suits button > span { block-size: 100%; min-block-size: 0; }
+.suits .sign { fill: currentColor; stroke: currentColor; inline-size: var(--s-5); block-size: var(--s-5); }
+@scope (:root[data-phone-dialog="narrow"]) {
+  .name-suit { --suit-key-gap: var(--s-2); padding-inline: var(--s-2); }
+}
+.name-suit :focus-visible { outline-color: var(--paper-ink); }
+@scope (:root:is([data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
+  .heap { position: absolute; inset: 0; display: block; padding: 0; pointer-events: none;
+    --cw-deck: var(--deck-w); --cw-pile: var(--pile-w); --lamp-w: var(--lantern-w); }
+  .heap > * { position: absolute; pointer-events: auto; }
+  .deck { inset: var(--deck-y) auto auto var(--deck-x); inline-size: var(--deck-w); block-size: var(--deck-h); align-content: start; gap: 0; }
+  .pile { inset: var(--pile-y) auto auto var(--pile-x); inline-size: var(--pile-w); block-size: var(--pile-h); align-content: start; gap: 0; padding: 0; }
+  .timer { inset: var(--lantern-y) auto auto var(--lantern-x); inline-size: var(--lantern-w); block-size: var(--lantern-h); align-content: start; gap: 0; }
+  .lbl { display: grid; place-items: center; block-size: var(--label-h); }
+
+}
+@scope (:root:is([data-screen-class="phone"],[data-screen-class="tablet"])) {
+  .heap { --cw-deck: var(--s-7); --cw-pile: var(--s-8); --lamp-w: var(--s-6); }
+  /* Only Last card can add a pile during play, so only that game reserves its room. */
+  .table:not([data-engine="last-card"]) .heap > .pile[hidden] { display: none; }
+  .timer { grid-template-columns: auto auto; align-items: center; }
+  .lamp { min-inline-size: var(--target); min-block-size: var(--target); }
+  /* The longer stopped reading floats over the clock's place so the phone centre stays still. */
+  .table[data-engine="last-card"][data-question-face="answer"] .heap .time { position: relative; }
+  .table[data-engine="last-card"][data-question-face="answer"] .heap .t-set { display: inline; visibility: hidden; }
+  .table[data-engine="last-card"][data-question-face="answer"] .heap .t-stop {
+    position: absolute; inline-size: max-content; justify-self: center; align-self: center;
+    background: inherit; border-radius: inherit; box-shadow: inherit; }
+}
+
+.table:is([data-engine="last-card"], [data-engine="ladder"]) .deck .lbl { display: none; }
+
+/* The cards left in the current deck stand on the deck in the seats' count badge, at the deck's top-left corner. */
+/* the stack measures its badges' inset as a card measures its corner index: from its own width */
+.deck .stack { --pd: 100%; container-type: inline-size; }
+/* The front back stands one shadow up and left of the stack. */
+.deck { --badge-in: calc(var(--card-index-inset) - var(--sh)); }
+/* The count fits the small deck. */
+.deck .deck-left { --pl-d: min(var(--s-5), 34cqw); }
+.deck .deck-left { inset-inline: var(--badge-in) auto; inset-block: var(--badge-in) auto; z-index: 3; box-shadow: none;
+  font-size: min(var(--t-1), 20cqw); }
+
+.deck-arrow { position: absolute; left: 50%; bottom: calc(100% + var(--deck-arrow-gap));
+  /* centred on the top back, which lies a stack step up and to the left of the stack's box */
+  translate: calc(-50% - var(--sh)) calc(var(--sh) * -1); inline-size: var(--deck-arrow-size); block-size: var(--deck-arrow-size); color: var(--gold); pointer-events: none; }
+.deck-arrow svg { display: block; inline-size: 100%; block-size: 100%; }
+.deck-arrow[data-bobs] { animation: deck-arrow-bob var(--dur-card-move) var(--e-out) infinite alternate; }
+@keyframes deck-arrow-bob { to { transform: translateY(calc(-1 * var(--deck-arrow-travel))); } }
+.table[data-moving] .deck-arrow { visibility: hidden; }
+.table[data-rebuilding] .deck .stack { visibility: hidden; }
+.table[data-moving] [data-playable] { outline-color: transparent; }
+.shuffle-face > .card { inline-size: 100%; block-size: 100%; }
+.shuffle-face, .shuffle-face > .card { position: absolute; inset: 0; }
+.shuffle-card { position: absolute; inset: 0; pointer-events: none; }
+
+.board-landing { inset: 45% auto auto 45%; inline-size: var(--table-hand-width); }
+.table[data-moving] #draw-card:enabled:not(:focus-visible) { outline: none; }
+.pile-stack .pile-layer { rotate: var(--tilt-under); }
+.deck .shuffle-stage { grid-area: 1 / 1; position: relative; pointer-events: none;
+  inline-size: var(--cw-deck); aspect-ratio: 1 / var(--card-height-share); }
+.deck .stack { grid-area: 1 / 1; }

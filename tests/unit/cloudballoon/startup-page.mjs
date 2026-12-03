@@ -1,0 +1,84 @@
+// Run the quiz bundle with the built DOM, real part decoding and a fixed random seed.
+import assert from 'node:assert/strict';
+import { runInNewContext } from 'node:vm';
+import { setImmediate } from 'node:timers/promises';
+import { builtDocument } from '../tests-lib/built-document.mjs';
+import { storeOf } from './fixtures.mjs';
+
+export function openQuizPage({ search, html, bundle, loadPart, savedAnswers = {}, delay = false, seed = 0 }) {
+  const document = builtDocument(html);
+  let rejectDecode;
+  function readResponse(stream) {
+    const response = new Response(stream);
+    if (!delay) return response;
+    delay = false;
+    return { json: () => new Promise((_, reject) => { rejectDecode = reject; }) };
+  }
+  const logged = [];
+  const requests = [];
+  const storage = storeOf(savedAnswers);
+  const listeners = new Map();
+  const window = {
+    addEventListener(type, listener) { listeners.set(type, [...(listeners.get(type) ?? []), listener]); },
+    scrollTo() {}, localStorage: storage,
+  };
+  const notifyStorage = () => {
+    const subscribers = listeners.get('storage') ?? [];
+    for (const listener of subscribers) listener();
+    return subscribers.length;
+  };
+  document.head.appendChild = tag => {
+    const file = tag.src.split('/').at(-1);
+    requests.push(file);
+    runInNewContext(loadPart(file, window), { window });
+    tag.onload();
+  };
+  const sandbox = {
+    window, document, location: { search }, performance: { now: () => 10 },
+    structuredClone, URL, URLSearchParams, atob, Blob, DecompressionStream,
+    Response: readResponse, TextEncoder, console: { error: error => logged.push(error.message) },
+    matchMedia: () => ({ matches: true, addEventListener() {} }), getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    requestAnimationFrame() {}, queueMicrotask, getSelection: () => '',
+    crypto: { getRandomValues: bytes => bytes.fill(seed) }, setInterval: () => 1, clearInterval() {},
+  };
+  const early = document.querySelector('script:not([src]):not([type])');
+  assert.ok(early, 'the page declares its early script');
+  runInNewContext(early.textContent, sandbox);
+  const ready = runInNewContext(bundle, sandbox);
+  const select = selector => document.querySelector(selector);
+  const set = select('#d-set');
+  return { document, select, set, start: set.querySelector('[data-do="start"]'), ready, logged, requests, storage, notifyStorage,
+    failDecode: () => rejectDecode(new Error('planted decode failure')) };
+}
+
+export async function openArea(page, id) {
+  const row = page.document.querySelectorAll('.qz').find(button => button.dataset.area === id);
+  assert.ok(row, 'home offers ' + id);
+  await row.click();
+  for (let attempt = 0; page.start.disabled && attempt < 2000; attempt++) await setImmediate();
+  assert.equal(page.start.disabled, false, 'Setup loaded ' + id + ': ' + page.logged.join(', '));
+}
+
+export function lengthChoices(page) {
+  const lengths = page.set.querySelector('fieldset.set-len');
+  assert.equal(lengths.hidden, false, 'length fieldset is visible');
+  return lengths.querySelectorAll('input[name="len"]').map(radio => [Number(radio.value), radio.disabled, radio.checked]);
+}
+
+export async function playQuiz(page, length) {
+  await page.start.click();
+  assert.equal(Number(page.select('.world').dataset.steps), length);
+  const ids = [];
+  for (let index = 0; index < length; index++) {
+    const card = page.select('.question.is-current');
+    assert.ok(card?.dataset.question, 'question ID at position ' + (index + 1));
+    ids.push(card.dataset.question);
+    const choices = card.querySelectorAll('.choice');
+    await choices[0].click();
+    const confirm = card.querySelector('.confirm-two');
+    if (!confirm.hidden) { await choices[1].click(); await confirm.click(); }
+    await card.querySelector('.next').click();
+  }
+  assert.match(page.select('.world').dataset.state, /^(end|summit)$/);
+  return ids;
+}

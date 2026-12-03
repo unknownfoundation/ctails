@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
+  <title id="t">Snail</title>
+  <desc id="d">A snail facing left on two eye stalks, its rust shell cut flat underneath and marked with a spiral; three speed stripes trail behind it out of the ring.</desc>
+  <!-- Parts: foot and head, two eye stalks, shell (round on top, cut flat where it sits), spiral cut, three speed stripes (break the ring). -->
+  <defs><clipPath id="in"><circle cx="36" cy="40" r="26.5"/></clipPath></defs>
+  <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>
+  <circle cx="36" cy="40" r="26.5" fill="#f4a6b1"/>
+  <g fill="#c4502c">
+    <rect x="58" y="28" width="13" height="3.6" rx="1.8"/>
+    <rect x="60" y="36" width="12" height="3.6" rx="1.8"/>
+    <rect x="58" y="44" width="10" height="3.6" rx="1.8"/>
+  </g>
+  <g fill="#efbf55">
+    <path d="M10 28H14L18 46H14Z"/>
+    <path d="M24 28H28L23 46H19Z"/>
+    <circle cx="17" cy="50" r="7.5"/>
+    <rect clip-path="url(#in)" x="14" y="52" width="54" height="12"/>
+  </g>
+  <path fill="#c4502c" d="M32.5 53A17 17 0 1 1 53.5 53Z"/>
+  <path fill="none" stroke="#f4a6b1" stroke-width="3.4" d="M43 40m-9.5 0a9.5 9.5 0 1 1 9.5 9.5"/>
+  <circle cx="43" cy="40" r="3" fill="#f4a6b1"/>
+  <g fill="#18203a">
+    <circle cx="12" cy="27" r="3.6"/>
+    <circle cx="26" cy="27" r="3.6"/>
+  </g>
+</svg>

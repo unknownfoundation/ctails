@@ -1,0 +1,104 @@
+// A table driven by accepted actions and an injected clock.
+import {bindQuestion} from '../../../src/apps/cloudforest/lib/card-deck.mjs';
+import assert from 'node:assert/strict';
+import { seeded } from '../../../src/family/lib/random.mjs';
+import { tableEngine } from '../../../src/apps/cloudforest/lib/table.mjs';
+import { rules } from '../../../src/apps/cloudforest/build/rules.mjs';
+import { ruleBook } from '../../../src/apps/cloudforest/build/page-data.mjs';
+import { collect } from '../../../src/apps/cloudforest/lib/game-collect.mjs';
+import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
+import { lastCardGame } from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
+import { card, makeSeats } from './fixtures.mjs';
+
+const games = { collect, ladder, 'last-card':lastCardGame };
+export const cards = Array.from({length:240}, (_, i) => card(String(i), {
+  service:'service-' + Math.floor(i / 30), suit:'what', band:'middle'
+}));
+export const ladderCards=cards.map((record,index)=>({...record,band:index%8===0?'ace':record.band}));
+export const lastCardCards=cards.map((record,index)=>({...record,band:['middle','court','ace'][index%3]}));
+export const rule = id => ({...rules(id), id, enabled:true});
+export const shared = ruleBook.shared;
+export const hand = (table, seat) => table.zones['hand:' + seat];
+export function game(id, seats, length, records = id==='last-card' ? lastCardCards : id==='ladder' ? ladderCards : cards, seed = 17, {answerSeconds=120,decks,histories={}}={}) {
+  const settings = rule(id);
+  const engine = tableEngine({cards:records,areaOrder:['one'],game:games[id],rule:settings,
+    shared,seeded,fingerprint:'sheet'});
+  const draft = {game:id,decks,seats:makeSeats(seats),way:'aloud',...(id==='ladder' && {height:length}),answerSeconds};
+  let {table,events} = engine.start(draft,{seed,tableId:'sheet',now:0,histories});
+  assert.ok(table, id + ' must admit the sheet length');
+  const actions = type => engine.legalActions(table).filter(action => action.type === type);
+  function press(action, now = table.runningSince ?? 0) {
+    assert.ok(action, 'expected a legal action');
+    const prior = table;
+    ({table,events} = engine.step(table,{...action,tableId:table.tableId,revision:table.revision,now}));
+    assert.notEqual(table,prior);
+  }
+  const choose = type => press(actions(type)[0]);
+  function playCard() {
+    choose('play');
+  }
+  function answer(outcome) {
+    choose('show');
+    press(actions('mark').find(action => action.outcome === outcome));
+  }
+  return {engine,actions,choose,press,playCard,answer,restore(position) { table=position; },get table() { return table; },get events() { return events; }};
+}
+
+export const lastCardQuestions=Array.from({length:120},(_,index)=>card('question-'+index,{
+  band:index<56?'middle':index<92?'court':'ace',rank:'2',suit:'what'
+}));
+
+export function lastCardTable({seats=2,seed=17,cards=lastCardQuestions,captionShown=true,areas=['one']}={}) {
+  const id='last-card';
+  const rules=rule(id);
+  const engine=tableEngine({cards,areaOrder:areas,game:lastCardGame,rule:rules,shared,seeded,fingerprint:'slice'});
+  const draft={game:id,seats:makeSeats(seats),way:'aloud',answerSeconds:120,captionShown,areas};
+  const opening=engine.start(draft,{seed,tableId:'slice',now:0});
+  let {table,events}=opening;
+  const actions=type=>engine.legalActions(table).filter(action=>action.type===type);
+  function press(type,fields={},now=table.runningSince ?? 0) {
+    const action=actions(type).find(action=>Object.entries(fields).every(([key,value])=>action[key]===value));
+    assert.ok(action,'expected '+type+' '+JSON.stringify(fields));
+    const prior=table;
+    ({table,events}=engine.step(table,{...action,tableId:table.tableId,revision:table.revision,now}));
+    assert.notEqual(table,prior);
+  }
+  function judge(outcome) {
+    if (outcome==='late') return press('clock',{},table.runningSince+table.answerMs);
+    press('show');
+    press('mark',{outcome});
+  }
+  function arrange({hands,stock=[],reserve=[],follow='cone',direction=1,pile=[]}) {
+    // the opening has no suit to follow; a scene names the suit it plays under
+    assert.ok(table.lastCard.followSuit===null || table.lastCard.pending===null,'a scene is arranged from a table at rest');
+    const remaining=Object.values(table.cardPlaces);
+    // A card fits by suit or by the top card's rank, so the arranged cards of different suits take different
+    // ranks: a scene written by suits then plays as written.
+    const chosen=[];
+    const fitsScene=place=>!chosen.some(other=>other.suit!==place.suit && other.rank===place.rank);
+    const match=([kind,suit,area])=>{
+      const fits=place=>place.kind===kind && place.suit===suit && (area===undefined || place.caption===area);
+      let index=remaining.findIndex(place=>fits(place) && fitsScene(place));
+      if (index===-1) index=remaining.findIndex(fits);
+      assert.notEqual(index,-1,kind+' '+suit+' must be stocked');
+      const [place]=remaining.splice(index,1);
+      chosen.push(place);
+      return place.id;
+    };
+    const seats=table.seats.map(({id})=>id);
+    table.turnSeat=seats[0];
+    table.lastCard.followSuit=follow;
+    table.lastCard.direction=direction;
+    const deck=[...stock,...reserve].map(match);
+    const dealt=hands.map(cards=>cards.map(match));
+    const top=pile.map(match);
+    const followCard=top.at(-1)??(follow===null?null:match(['number',follow]));
+    table.lastCard.followCard=followCard;
+    table.zones={...Object.fromEntries(dealt.map((cards,index)=>['hand:'+seats[index],cards])),
+      deck,pile:[...remaining.map(place=>place.id),...top,...(!top.length && followCard?[followCard]:[])]};
+    table.cardQuestions={};
+    for(const id of dealt.flat()) bindQuestion(table,id,()=>0);
+    return seats;
+  }
+  return {engine,actions,press,judge,arrange,get table(){return table;},get events(){return events;},restore(position){table=position;}};
+}

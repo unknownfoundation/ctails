@@ -1,0 +1,122 @@
+{
+  "keys": [
+    {
+      "key": "cloudballoon.answered.<area>",
+      "product": "Cloud Balloon",
+      "holds": "the area's question IDs answered right",
+      "written": "a right answer is confirmed",
+      "format": 1,
+      "manager": "Balloon answers"
+    },
+    {
+      "key": "cloudforest.answered.<area>",
+      "product": "Cloud Forest",
+      "holds": "the area's card IDs answered right",
+      "written": "a right verdict is accepted",
+      "format": 1,
+      "manager": "Forest answers"
+    },
+    {
+      "key": "cloudforest.game.v18.last-card",
+      "product": "Cloud Forest",
+      "holds": "the Last card game in progress, including the turn and the clocks",
+      "written": "after each accepted move, removed when the game ends or game choice opens",
+      "format": 18,
+      "manager": "Forest saved-game",
+      "retired": [
+        "cloudforest.game.v17.last-card",
+        "cloudforest.game.v16.last-card"
+      ]
+    },
+    {
+      "key": "cloudforest.game.v18.ladder",
+      "product": "Cloud Forest",
+      "holds": "the Ladder game in progress, including the turn and the clocks",
+      "written": "after each accepted move, removed when the game ends or game choice opens",
+      "format": 18,
+      "manager": "Forest saved-game",
+      "retired": [
+        "cloudforest.game.v17.ladder",
+        "cloudforest.game.v16.ladder"
+      ]
+    },
+    {
+      "key": "cloudforest.game.v18.collect",
+      "product": "Cloud Forest",
+      "holds": "the Collect game in progress, including the turn and the clocks",
+      "written": "after each accepted move, removed when the game ends or game choice opens",
+      "format": 18,
+      "manager": "Forest saved-game",
+      "retired": [
+        "cloudforest.game.v17.collect",
+        "cloudforest.game.v15.collect"
+      ]
+    },
+    {
+      "key": "cloudforest.game.v18.flash",
+      "product": "Cloud Forest",
+      "holds": "the Flash cards game in progress, including the turn and the clocks",
+      "written": "after each accepted move, removed when the game ends or game choice opens",
+      "format": 18,
+      "manager": "Forest saved-game",
+      "retired": ["cloudforest.game.v15.flash"]
+    },
+    {
+      "key": "cloudforest.game.current",
+      "product": "Cloud Forest",
+      "holds": "the key of the one game in progress",
+      "written": "a snapshot is first committed, removed with the snapshot",
+      "format": null,
+      "manager": "Forest saved-game"
+    },
+    {
+      "key": "cloudforest.settings.v7",
+      "product": "Cloud Forest",
+      "holds": "typed names by slot and the current table settings",
+      "written": "a name changes, a game starts, or game choice opens",
+      "format": 7,
+      "manager": "Forest settings"
+    },
+    {
+      "key": "sound",
+      "product": "all four",
+      "holds": "`off` while silenced; no key while sound is on",
+      "written": "the sound switch is pressed",
+      "format": null,
+      "manager": "the sound"
+    }
+  ],
+  "managers": [
+    {
+      "manager": "Balloon answers",
+      "owner": "the product (its logic)",
+      "can": "read an area and add a right answer",
+      "file": "src/apps/cloudballoon/features/answers.mjs"
+    },
+    {
+      "manager": "Forest answers",
+      "owner": "the product (its logic)",
+      "file": "src/apps/cloudforest/features/answers.mjs",
+      "can": "read an area, add a right answer and count what is left"
+    },
+    {
+      "manager": "Forest saved-game",
+      "owner": "the product (its logic)",
+      "file": "src/apps/cloudforest/features/saved-game.mjs",
+      "keyFile": "src/apps/cloudforest/lib/table-snapshot.mjs",
+      "can": "restore, replace and clear the game in progress, and prune unused snapshots of the current format and remove retired snapshots"
+    },
+    {
+      "manager": "Forest settings",
+      "owner": "the product (its logic)",
+      "file": "src/apps/cloudforest/features/settings.mjs",
+      "can": "read and commit table settings and retain typed names through a reset"
+    },
+    {
+      "manager": "the sound",
+      "owner": "the family (`features/sound.js`)",
+      "file": "src/family/features/sound.js",
+      "can": "say whether sound is on, switch it, forget"
+    }
+  ]
+}

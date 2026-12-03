@@ -1,0 +1,92 @@
+// Unit tests of the magic check (scripts/check/magic.mjs), on made trees. Claims, from its header:
+//   1. A script whose numbers are 0, 1, -1, 2 or a named constant's value, and a stylesheet that writes tokens, end green on
+//      `N stylesheets and scripts read, 0 findings`.
+//   2. A tree with no stylesheet and no script ends red with the reason.
+//   3. A number other than those in a script, and a raw length in a stylesheet, are findings with their line.
+//   4. A number inside a string, a comment or a regular expression is none.
+import { describe, it, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeTree, runCheck, removeTrees } from './tree.mjs';
+
+const tree = (changes = {}) => makeTree({
+  'src/apps/soup/x.mjs': '// x\nconst LIMIT = 40;\nconst half = LIMIT / 2;\n',
+  'src/apps/soup/components/bar/bar.css': '.bar { padding: var(--space-1); margin: 0; }\n',
+  ...changes,
+});
+
+describe('magic check', () => {
+  after(removeTrees);
+
+  it('ends green on named constants and tokens, naming the files read', () => {
+    const result = runCheck('magic', tree());
+    assert.equal(result.code, 0);
+    assert.equal(result.last, 'magic: 2 stylesheets and scripts read, 0 findings');
+  });
+
+  it('ends red, naming the reason, on a tree with no stylesheet and no script', () => {
+    const result = runCheck('magic', makeTree());
+    assert.equal(result.code, 1);
+    assert.ok(result.lines.includes('magic: read no stylesheets and scripts: no stylesheet and no script in scope'));
+  });
+
+  it('finds a bare number in a script', () => {
+    const result = runCheck('magic', tree({ 'src/apps/soup/x.mjs': '// x\nconst wait = delay * 40;\n' }));
+    assert.ok(result.lines.includes('magic: src/apps/soup/x.mjs:2: number 40'));
+  });
+
+  it('finds a raw length in a stylesheet', () => {
+    const result = runCheck('magic', tree({ 'src/apps/soup/components/bar/bar.css': '.bar {\n  padding: 12px;\n}\n' }));
+    assert.ok(result.lines.includes('magic: src/apps/soup/components/bar/bar.css:2: raw "12px"'));
+  });
+
+  it('passes a number inside a string, a comment and a regular expression', () => {
+    const result = runCheck('magic', tree({ 'src/apps/soup/x.mjs': "// 40 items\nconst a = 'one of 40';\nconst b = /\\d{40}/;\n" }));
+    assert.equal(result.code, 0);
+  });
+
+  it('N152 reads a lexer pattern with escaped delimiters and finds the raw number on the next line', () => {
+    const pattern = String.raw`const pattern = /source\/[\/\\]\d{37}/;`;
+    const root = tree({ 'src/apps/soup/x.mjs': pattern + '\nconst wait = delay * 40;\n' });
+    const result = runCheck('magic', root, [], { timeout: 3000 });
+    assert.equal(result.code, 1, result.stderr);
+    assert.deepEqual(result.lines, [
+      'magic: src/apps/soup/x.mjs:2: number 40',
+      'magic: 2 stylesheets and scripts read, 1 finding',
+    ]);
+    const lawful = runCheck('magic', tree({ 'src/apps/soup/x.mjs': pattern + '\n' }), [], { timeout: 3000 });
+    assert.equal(lawful.code, 0, lawful.stderr);
+    assert.equal(lawful.last, 'magic: 2 stylesheets and scripts read, 0 findings');
+  });
+
+  it('allows zero, a token’s em multiplier and the full viewport while naming the raw lookalikes', () => {
+    const path = 'src/apps/soup/components/sample.css';
+    const result = runCheck('magic', makeTree({
+      [path]: [
+        'a { margin: 0px; height: calc(var(--line)',
+        '* 1em); width: 100vw; }',
+        'b { margin: 1em; height: calc(var(--line) * 2em); width: 90vw; }',
+      ].join('\n'),
+    }));
+    assert.equal(result.code, 1, result.stderr);
+    assert.deepEqual(result.lines, [
+      `magic: ${path}:3: raw "1em"`,
+      `magic: ${path}:3: raw "2em"`,
+      `magic: ${path}:3: raw "90vw"`,
+      'magic: 1 stylesheets and scripts read, 3 findings',
+    ]);
+  });
+
+  it('does not scan numeric test literals or text files in the default command scope', () => {
+    const result = runCheck('magic', makeTree({
+      'scripts/example.mjs': 'const limit = 37;',
+      'scripts/example.txt': 'const limit = 43;',
+      'tests/unit/example.test.mjs': 'const limit = 47;',
+      'tests/table/example.mjs': 'const limit = 53;',
+    }));
+    assert.equal(result.code, 1, result.stderr);
+    assert.deepEqual(result.lines, [
+      'magic: scripts/example.mjs:1: number 37',
+      'magic: 1 stylesheets and scripts read, 1 finding',
+    ]);
+  });
+});

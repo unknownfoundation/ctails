@@ -1,0 +1,35 @@
+{
+  "seats": [
+    "2",
+    "3",
+    "4"
+  ],
+  "ways": [
+    "pick",
+    "aloud"
+  ],
+  "deckChoices": [1, 2, 3],
+  "deckRebuildLimit": 2,
+  "handSize": 6,
+  "fixedListEntries": 5,
+  "targetKitByType": {
+    "simple": 3,
+    "middle": 1,
+    "hard": 1
+  },
+  "entryCopies": 2,
+  "spareCardsPerSeat": 5,
+  "jokerCount": 4,
+  "answerBandsByType": {
+    "simple": [
+      "low",
+      "middle"
+    ],
+    "middle": [
+      "court"
+    ],
+    "hard": [
+      "ace"
+    ]
+  }
+}

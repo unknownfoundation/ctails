@@ -1,0 +1,28 @@
+{
+  "length": "Length",
+  "aloud": "Say",
+  "answers": "Answers",
+  "drawAnimal": "Choose a portrait for {name}",
+  "portraits": "Choose a portrait",
+  "portraitHeld": "{animal}, held by player {count}",
+  "drawName": ", another name",
+  "nameLabel": "Name of player {count}",
+  "seatCount": {
+    "one": "{count} seat",
+    "many": "{count} seats"
+  },
+  "next": "Next",
+  "players": "Players",
+  "seats": "Seats",
+  "start": "Start the game",
+  "stepGame": "Choose a game",
+  "stepPlay": "The game",
+  "stepTable": "Your table",
+  "timer": "Answer timer",
+  "decks": "Decks",
+  "portraitTaken": "Each player needs a different portrait.",
+  "caption": "Captions on cards",
+  "rungs": "Rungs",
+  "on": "On",
+  "off": "Off"
+}

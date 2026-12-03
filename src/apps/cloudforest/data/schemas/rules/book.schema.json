@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "format_version": {
+      "enum": [
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "type": "integer"
+    },
+    "games": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "game": {
+            "enum": [
+              "last-card",
+              "ladder",
+              "collect",
+              "flash-cards"
+            ],
+            "type": "string"
+          },
+          "is_offered": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "game",
+          "is_offered"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "rank_bands": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "band": {
+            "enum": [
+              "low",
+              "middle",
+              "court",
+              "ace"
+            ],
+            "type": "string"
+          },
+          "ranks": {
+            "items": {
+              "enum": [
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "J",
+                "Q",
+                "K",
+                "A"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "band",
+          "ranks"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "format_version",
+    "games",
+    "rank_bands"
+  ],
+  "type": "object"
+}

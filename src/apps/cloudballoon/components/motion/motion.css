@@ -1,0 +1,27 @@
+/* motion, on only after the first frame (.settled), so a state opened by address does not play its way there */
+.settled .m-climb { transition: transform var(--dur-step) var(--e-in-out); }
+.settled .m-sun { transition: transform var(--dur-end) var(--e-out); }
+.settled .rays { transition: transform var(--dur-end) var(--e-out) var(--d-3); }
+.settled .lift { transition: transform var(--dur-end) var(--e-in-out); }
+/* the flight out is watched: from the summit the aerostat stands a step under the window's top, and over --dur-fly it
+   leaves slowly enough to be seen. The longer time is the end's alone: the way back ("Climb again") keeps --dur-end */
+.settled[data-state="end"] .lift, .settled[data-state="summit"] .lift { transition-duration: var(--dur-fly); }
+.settled .layer { transition: transform var(--dur-step) var(--e-in-out); }
+.settled[data-state="summit"] .layer { transition-duration: var(--dur-end); }
+.settled .is-right .verdict-right { animation: say var(--dur-say) var(--e-settle) both; }
+
+@keyframes flame { from { transform: scale(1, 1); } to { transform: scale(.85, 1.14); } }
+@keyframes rays-round { from { rotate: 0deg; } to { rotate: var(--ray-turn); } }
+@keyframes mh-again { 40% { transform: translateY(var(--mh-rise)); } }
+@keyframes say { from { transform: translateY(calc(var(--s-6) * -1)); opacity: 0; } }
+@keyframes land { from { top: calc(var(--s-6) * -1); opacity: 0; } to { top: 0; opacity: 1; } }
+@keyframes part-l { 60% { opacity: 1; } to { transform: translateX(calc(-1 * var(--part-out))); opacity: 0; } }
+@keyframes part-r { 60% { opacity: 1; } to { transform: translateX(var(--part-out)); opacity: 0; } }
+@keyframes part-sink { 60% { opacity: 1; } to { transform: translateY(var(--part2-sink)); opacity: 0; } }
+@keyframes rise { from { transform: translateY(var(--rise)); } }
+@keyframes mh-rise { from { transform: translateY(var(--mh-rise)); } }
+@keyframes rays-turn { from { transform: rotate(0deg) scale(var(--ray-rest)); }
+  45% { transform: rotate(calc(var(--ray-turn) / 2)) scale(1); } to { transform: rotate(var(--ray-turn)) scale(var(--ray-rest)); } }
+@keyframes pass { from { transform: translateX(var(--pass-from)); opacity: 0; } 15%, 85% { opacity: 1; } to { transform: translateX(var(--pass-to)); opacity: 0; } }
+@keyframes flag-rise { from { transform: translateY(var(--flag-from)); opacity: 0; } }
+@keyframes hoist { from { transform: translateY(var(--flag-pole-h)); opacity: 0; } }

@@ -1,0 +1,191 @@
+  // Selected areas, eligible lengths and saved table settings on the second setup page.
+  var AREA_ALL = 'all';
+  var PARAM_AREAS = PARAM.areas;
+  var areaBox = setEl && $('.areas', setEl);
+  var areaChips = areaBox ? $$('.chip', areaBox) : [];
+  function areaChip(id) { return areaChips.filter(function (c) { return c.dataset.area === id; })[0]; }
+  function inPlay() { return areaChips.filter(function (c) { return c.getAttribute('aria-pressed') === 'true'; }); }
+  const reviewSetup = ['setup','end'].includes(address.get(PARAM.screen)) ||
+    [PARAM.state,PARAM.face,PARAM.step,PARAM.areas,PARAM.height,PARAM.notice].some(key=>address.has(key));
+  const storageSource = {origin:window,...(reviewSetup ? {store:{}} : {})};
+  const storageNotice = noticeId => () => { if (!reviewSetup) d.getElementById(noticeId).hidden = false; };
+  function showLostGame(savedGameId) {
+    const dialog=d.getElementById('lost-game');
+    const game=savedGameId ?? GAME_LAST_CARD;
+    dialog.addEventListener('close',async()=>{
+      try{
+        await Promise.all([loadDecks(setupAreas()),styleTable(),loadAnswerIndex()]);
+        setGame(game);
+        openSet(2,gameCard(game));
+        await startGame(startTable);
+      }catch(error){showPartError(error);}
+    },{once:true});
+    dialog.showModal();
+  }
+  const checkpoints = savedGame({...storageSource,fingerprint:DATA.fingerprint,lost:showLostGame,notice:storageNotice(STORE_NOTICE)});
+  const preferences = settings({...storageSource,notice:storageNotice('notice-settings'),
+    maximumCharacters:DATA.shared.seatNames?.maximumCharacters,
+    maximumSeats:Math.max(...Object.values(DATA.offers).flatMap(rule=>rule.seats))});
+  var populatedAreas = areaChips.filter(c => c.dataset.area !== AREA_ALL).map(c => c.dataset.area);
+  var history, answerIndexLoad;
+  async function readPackedJson(packed) {
+    const bytes = Uint8Array.from(atob(packed), letter => letter.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).json();
+  }
+  function loadAnswerIndex() {
+    return answerIndexLoad ??= part('answer-index').then(readPackedJson).then(areas => {
+      history = answers({areas,...storageSource,notice:storageNotice('notice-history')});
+    }).catch(error => {
+      answerIndexLoad = null;
+      throw error;
+    });
+  }
+  var lengthChoice = null, currentOffer;
+  function selectedAreas() {
+    var on = inPlay().map(c => c.dataset.area);
+    return on.includes(AREA_ALL) ? populatedAreas : on;
+  }
+  function markAreas(ids) {
+    var all = populatedAreas.every(id => ids.includes(id));
+    areaChips.forEach(c => c.setAttribute('aria-pressed', String(all ? c.dataset.area === AREA_ALL : ids.includes(c.dataset.area))));
+  }
+  // setup opens on the seat count the config prefers wherever the game allows it, else on the game's first count
+  function openingSeats({replay,asked,allow,preferred}) {
+    const wanted = replay ? String(replay.seats.length) : asked ?? preferred;
+    return allow.includes(wanted) ? wanted : allow.includes(preferred) ? preferred : allow[0];
+  }
+  function restoreSettings(g,allow,replay) {
+    const rule=DATA.offers[g];
+    const state = address.get(PARAM.state), asked = address.get(PARAM_SEATS) ??
+      (state === 'small' ? '4' : null);
+    const preferred = $$('input[name="' + PARAM_SEATS + '"]', setEl).find(i => i.defaultChecked)?.value;
+    var seatsValue = openingSeats({replay,asked,allow,preferred});
+    var seatInput = $$('input[name="' + PARAM_SEATS + '"]', setEl).find(i => i.value === seatsValue);
+    seatInput.checked = true;
+    var initialAreas = setupAreas();
+    const draft=replay ?? preferences.draft({game:g,rule,areas:populatedAreas,offer:{counts:[]},shared:DATA.shared});
+    markAreas(!replay && address.has(PARAM_AREAS) ? initialAreas : draft.areas);
+    const caption=$(CAPTION_SWITCH,setEl);
+    caption.closest('.caption-setting').hidden=typeof rule.captionShown!=='boolean';
+    caption.checked=draft.captionShown ?? rule.captionShown ?? false;
+    $(CAPTION_OFF,setEl).checked=!caption.checked;
+    lengthChoice = draft.height ? {unit:rule.unit,value:draft.height} : null;
+    $$(NAME_IN,setEl).forEach(function (field,i) {
+      field.value = draft.names[i] || '';
+      if (!reviewSetup && !replay) suggestName(field);
+      named(field);
+    });
+    const portraits=$$(DRAW_ANIMAL_IMG,setEl);
+    const used=new Set(replay?.seats.flatMap(row=>row.animals) ?? []);
+    const available=portraitOptions.map(option=>option.dataset.portrait).filter(animal=>!used.has(animal));
+    portraits.forEach((image,index)=>choosePortrait(image,replay?.seats[index]?.animals[0] ??
+      (replay ? available.shift() : image.dataset.defaultAnimal)));
+    $$('input[name="answers"]', setEl).forEach(i => i.checked = i.value === draft.way);
+    $$('input[name="timer"]', setEl).forEach(i => i.checked = Number(i.value) === draft.answerSeconds);
+    drawDecks(rule, draft.decks);
+  }
+  function drawDecks(rule, chosenDecks) {
+    const field = $(DECKS_FIELD,setEl);
+    field.hidden = !rule.deckChoices;
+    if (field.hidden) return;
+    const choices = $('.deck-choices',field);
+    drawNumberChoices(choices,'decks',rule.deckChoices);
+    const wanted = rule.deckChoices.includes(chosenDecks) ? chosenDecks : rule.deckRebuildLimit;
+    $$('input',choices).forEach(i => { i.checked = Number(i.value) === wanted; });
+  }
+  function drawLengths(rule, offer) {
+    var field = $(LENGTH_FIELD,setEl);
+    const menu = offer.menu ?? offer.counts;
+    field.hidden = !menu.length;
+    if (field.hidden) { lengthChoice = null; return; }
+    var unit = rule.unit;
+    if (lengthChoice?.unit !== unit || !offer.counts.includes(lengthChoice.value)) {
+      const value = defaultOfferCount(rule,offer);
+      lengthChoice = value === undefined ? null : {unit,value};
+    }
+    var legend = $('legend',field);
+    legend.textContent = word('setup.' + unit);
+    legend.dataset.label = 'setup.' + unit;
+    const choices = $('.length-choices',field);
+    drawNumberChoices(choices,'length',menu,unit);
+    $$('input',choices).forEach(i => { i.checked = Number(i.value) === lengthChoice?.value; });
+  }
+  // redrawn only when its numbers change, so a pick survives a repaint
+  function drawNumberChoices(choices, name, values, unit = '') {
+    const signature = unit + '-' + values.join('-');
+    if (choices.dataset.menu === signature) return;
+    choices.replaceChildren(...values.map(value => {
+      const label = d.createElement('label'), input = d.createElement('input'), number = d.createElement('span');
+      label.className = 'set-choice pr';
+      number.className = 'pr-face';
+      input.type = 'radio'; input.name = name; input.value = value; number.textContent = value;
+      label.append(input,number);
+      return label;
+    }));
+    choices.dataset.menu = signature;
+  }
+  function areasLine() {
+    if (!areaBox) return;
+    var g = setEl.dataset.game, ids = selectedAreas(), rule = DATA.offers[g];
+    const start = d.getElementById(START);
+    const holdStart = () => {
+      currentOffer = null;
+      start.disabled = true;
+      start.setAttribute('aria-disabled','true');
+      $(LENGTH_FIELD,setEl).hidden = true;
+    };
+    if (ids.some(id => !decks.has(id))) {
+      holdStart();
+      const selection = ids.join(',');
+      const stillSelected = () => !setEl.hidden && g === setEl.dataset.game && selection === selectedAreas().join(',');
+      loadDecks(ids).then(() => {
+        if (!stillSelected()) return;
+        clearPartError(loadDecks);
+        areasLine();
+      }, error => {
+        if (stillSelected()) showPartError(error, loadDecks, areasLine);
+      });
+      return;
+    }
+    const cards = ids.flatMap(id => decks.get(id));
+    currentOffer = selectedOffer({rule,cards,areas:ids,seats:Number(chosen(PARAM_SEATS)),answerSeconds:setupSeconds(),
+      histories:history.histories(ids)});
+    drawLengths(rule,currentOffer);
+    start.disabled = !isOfferReady(rule,currentOffer);
+    if (!setEl.hidden && setEl.dataset.page==='2') {
+      const occupied=setupPosition(g,chosen(PARAM_SEATS)).seats;
+      const portraitWarning=validSetupPortraits(occupied) ? '' : word('setup.portraitTaken');
+      start.disabled ||= !!portraitWarning;
+      paintSetupPrompt(start.disabled?'setup.blocked':'setup.ready',portraitWarning || (''));
+    }
+    if (start.disabled) start.setAttribute('aria-disabled','true');
+    else start.removeAttribute('aria-disabled');
+  }
+  function pressArea(id) {
+    var all = areaChip(AREA_ALL), c = areaChip(id);
+    if (!all || !c) return;
+    if (c === all) areaChips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === all)); });
+    else {
+      c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'));
+      all.setAttribute('aria-pressed', 'false');
+    }
+    areasLine();
+  }
+  // the areas an address names (&areas=storage,databases), else all of them
+  function areasAsked(list) {
+    if (!areaBox) return;
+    var named = list.filter(areaChip);
+    if (address.has(PARAM_AREAS) && !named.length) markAreas([]);
+    if (named.length) { areaChips.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); named.forEach(function (id) { areaChip(id).setAttribute('aria-pressed', 'true'); }); }
+    areasLine();
+  }
+  if (areaBox) {
+    setEl.addEventListener('change', function (event) {
+      if (event.target.name === 'length') { lengthChoice.value = Number(event.target.value); areasLine(); }
+      if (event.target.name === 'timer' || event.target.name === PARAM_SEATS) areasLine();
+    });
+    areaChips.forEach(function (c) { c.addEventListener('click', function () { pressArea(c.dataset.area); play('choose'); }); });
+    // the seats and the game change what a round and a game need
+    $$('input[name="' + PARAM_SEATS + '"]', setEl).forEach(function (r) { r.addEventListener('change', () => { lengthChoice = null; areasLine(); }); });
+  }

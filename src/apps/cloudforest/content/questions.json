@@ -1,0 +1,40 @@
+[
+  {
+    "id": "when8", "card": "s3-when-8", "service": "amazon-s3", "line": "amazon-s3:instead-2", "sample": true,
+    "clue": "Several servers read and write one shared folder at once",
+    "choices": [
+      { "name": "Amazon EBS", "service": "amazon-ebs" },
+      { "name": "Amazon EFS", "service": "amazon-efs", "right": true },
+      { "name": "Amazon FSx", "service": "amazon-fsx" }
+    ],
+    "wrongPick": 0,
+    "why": "Several servers read and write one shared folder at once: EFS is a file system that servers mount over NFS",
+    "quote": { "page": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html", "text": "Amazon EFS supports the Network File System version 4 (NFSv4.1 and NFSv4.0) protocol" },
+    "soupSection": "else"
+  },
+  {
+    "id": "ace", "card": "s3-how-a", "service": "amazon-s3", "line": "amazon-s3:requires-2", "sample": true,
+    "clue": "Source and destination buckets both need Versioning on.",
+    "choices": [
+      { "name": "Object Lock" },
+      { "name": "Replication", "right": true },
+      { "name": "S3 Lifecycle" }
+    ],
+    "wrongPick": 0,
+    "why": "Source and destination buckets both need Versioning on.",
+    "quote": { "page": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html", "text": "Both source and destination buckets must have versioning enabled." }
+  },
+  {
+    "id": "queen", "card": "s3-what-q", "service": "amazon-s3", "line": "amazon-s3:definition-11", "sample": true,
+    "clue": "The default class, for data read often, with millisecond access",
+    "choices": [
+      { "name": "S3 Standard", "right": true },
+      { "name": "S3 Standard-IA" },
+      { "name": "S3 Intelligent-Tiering" }
+    ],
+    "wrongPick": 1,
+    "why": "The default class, for data read often, with millisecond access",
+    "quote": { "page": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html", "text": "S3 Standard (STANDARD) Frequently accessed data (more than once a month) with millisecond access" },
+    "soupSection": "choosing"
+  }
+]

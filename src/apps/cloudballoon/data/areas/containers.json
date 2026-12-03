@@ -1,0 +1,4687 @@
+{
+  "field": "cloudballoon/index.json#groups[6].area_name",
+  "id": "containers",
+  "name": "Containers",
+  "questions": [
+    {
+      "area": "containers",
+      "ask": "Which ECS capability changes that capacity?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecs-definition-10-job-to-name-amazon-ecs-cluster-auto-scaling",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecs/definition-10",
+            "text": "Scales the Amazon EC2 instances registered to the cluster"
+          },
+          "subject": "amazon-ecs/cluster-auto-scaling",
+          "text": "Cluster Auto Scaling"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecs/definition-9",
+            "text": "Automatically increases or decreases a service's desired task count"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-10-job-to-name-amazon-ecs-service-auto-scaling",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-9",
+            "text": "Automatically increases or decreases a service's desired task count"
+          },
+          "subject": "amazon-ecs/service-auto-scaling",
+          "text": "Service Auto Scaling"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecs/definition-11",
+            "text": "Rules the scheduler uses to pick where to run tasks"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-10-job-to-name-amazon-ecs-task-placement",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-11",
+            "text": "Rules the scheduler uses to pick where to run tasks"
+          },
+          "subject": "amazon-ecs/task-placement",
+          "text": "Task placement strategies"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/container-orchestration.json#questions[0]",
+      "group": "container-orchestration",
+      "groupPosition": 1,
+      "id": "amazon-ecs/definition-10#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-ecs/definition-10",
+        "amazon-ecs/definition-9",
+        "amazon-ecs/definition-11",
+        "amazon-ecs/purpose-8",
+        "amazon-ecs/purpose-9",
+        "amazon-ecs/purpose-10",
+        "amazon-ecs/constraint-1"
+      ],
+      "services": [
+        "amazon-ecs"
+      ],
+      "situation": "A registered host pool needs more or less capacity as demand changes.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#compute-option"
+          ],
+          "pointer": "amazon-ecs/constraint-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#ecs-features"
+          ],
+          "pointer": "amazon-ecs/definition-10"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks"
+          ],
+          "pointer": "amazon-ecs/definition-11"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#ecs-features"
+          ],
+          "pointer": "amazon-ecs/definition-9"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks"
+          ],
+          "pointer": "amazon-ecs/purpose-10"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#ecs-features"
+          ],
+          "pointer": "amazon-ecs/purpose-8"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#ecs-features"
+          ],
+          "pointer": "amazon-ecs/purpose-9"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What do task placement strategies decide for that cluster?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-ecs/purpose-9",
+            "text": "Use it when ECS should scale registered EC2 instances for the cluster"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-11-job-to-name-amazon-ecs-cluster-auto-scaling",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-10",
+            "text": "Scales the Amazon EC2 instances registered to the cluster"
+          },
+          "subject": "amazon-ecs/cluster-auto-scaling",
+          "text": "It alters the host capacity available to the cluster."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecs/purpose-8",
+            "text": "Use it to automatically adjust a service's desired task count"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-11-job-to-name-amazon-ecs-service-auto-scaling",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-9",
+            "text": "Automatically increases or decreases a service's desired task count"
+          },
+          "subject": "amazon-ecs/service-auto-scaling",
+          "text": "It raises or lowers the number of tasks a service should run."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecs-definition-11-job-to-name-amazon-ecs-task-placement",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecs/purpose-10",
+            "text": "With custom placement, spread tasks across Availability Zones or keep them in one"
+          },
+          "subject": "amazon-ecs/task-placement",
+          "text": "It chooses whether tasks spread across zones or stay in one."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "name-to-job",
+      "field": "cloudballoon/groups/container-orchestration.json#questions[1]",
+      "group": "container-orchestration",
+      "groupPosition": 1,
+      "id": "amazon-ecs/definition-11#job-to-name",
+      "kind": "what",
+      "rests_on": [
+        "amazon-ecs/purpose-10",
+        "amazon-ecs/definition-11",
+        "amazon-ecs/definition-9",
+        "amazon-ecs/definition-10",
+        "amazon-ecs/purpose-8",
+        "amazon-ecs/purpose-9"
+      ],
+      "services": [
+        "amazon-ecs"
+      ],
+      "situation": "An ECS cluster that serves an application gets task placement strategies from its team.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#ecs-features"
+          ],
+          "pointer": "amazon-ecs/definition-10"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks"
+          ],
+          "pointer": "amazon-ecs/definition-11"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#ecs-features"
+          ],
+          "pointer": "amazon-ecs/definition-9"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks"
+          ],
+          "pointer": "amazon-ecs/purpose-10"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#ecs-features"
+          ],
+          "pointer": "amazon-ecs/purpose-8"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#ecs-features"
+          ],
+          "pointer": "amazon-ecs/purpose-9"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What role does the ECS task definition play in that setup?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-ecs/purpose-2",
+            "text": "It provides infrastructure capacity for containerized applications"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-2-component-to-job-amazon-ecs-cluster",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-3",
+            "text": "A logical grouping of tasks or services"
+          },
+          "subject": "amazon-ecs/cluster",
+          "text": "It puts tasks or services into one logical group."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecs/purpose-3",
+            "text": "A standalone task fits a batch process that finishes its work and exits"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-2-component-to-job-amazon-ecs-task",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-4",
+            "text": "An instance of a task definition within a cluster"
+          },
+          "subject": "amazon-ecs/task",
+          "text": "It is one launched workload from a saved definition."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecs-definition-2-component-to-job-amazon-ecs-task-definition",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecs/definition-2",
+            "text": "A description of the parameters and containers that form an application"
+          },
+          "subject": "amazon-ecs/task-definition",
+          "text": "It records settings and containers for an application."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/container-orchestration.json#questions[2]",
+      "group": "container-orchestration",
+      "groupPosition": 1,
+      "id": "amazon-ecs/definition-2#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-ecs/definition-2",
+        "amazon-ecs/definition-3",
+        "amazon-ecs/definition-4",
+        "amazon-ecs/purpose-1",
+        "amazon-ecs/purpose-2",
+        "amazon-ecs/purpose-3"
+      ],
+      "services": [
+        "amazon-ecs"
+      ],
+      "situation": "An ECS task definition is part of a saved launch setup.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/clusters.html#clusters"
+          ],
+          "pointer": "amazon-ecs/definition-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/definition-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/purpose-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/clusters.html#clusters"
+          ],
+          "pointer": "amazon-ecs/purpose-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions",
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks"
+          ],
+          "pointer": "amazon-ecs/purpose-3"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What does the ECS cluster represent?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecs-definition-3-component-to-job-amazon-ecs-cluster",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecs/definition-3",
+            "text": "A logical grouping of tasks or services"
+          },
+          "subject": "amazon-ecs/cluster",
+          "text": "It groups tasks or services logically."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecs/purpose-4",
+            "text": "A service suits long-running stateless applications. It replaces tasks that stop"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-3-component-to-job-amazon-ecs-service",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-5",
+            "text": "An ECS service runs and maintains its desired number of tasks"
+          },
+          "subject": "amazon-ecs/service",
+          "text": "It keeps the chosen number of tasks running."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecs/purpose-1",
+            "text": "Use it as a blueprint for an application"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-3-component-to-job-amazon-ecs-task-definition",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-2",
+            "text": "A description of the parameters and containers that form an application"
+          },
+          "subject": "amazon-ecs/task-definition",
+          "text": "It records an application's settings and containers."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/container-orchestration.json#questions[3]",
+      "group": "container-orchestration",
+      "groupPosition": 1,
+      "id": "amazon-ecs/definition-3#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-ecs/definition-3",
+        "amazon-ecs/definition-2",
+        "amazon-ecs/definition-5",
+        "amazon-ecs/purpose-1",
+        "amazon-ecs/purpose-2",
+        "amazon-ecs/purpose-3"
+      ],
+      "services": [
+        "amazon-ecs"
+      ],
+      "situation": "A team creates an ECS cluster for its workloads.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/clusters.html#clusters"
+          ],
+          "pointer": "amazon-ecs/definition-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/definition-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/purpose-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/clusters.html#clusters"
+          ],
+          "pointer": "amazon-ecs/purpose-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions",
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks"
+          ],
+          "pointer": "amazon-ecs/purpose-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks",
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/purpose-4"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What was the ECS task?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-ecs/purpose-4",
+            "text": "A service suits long-running stateless applications. It replaces tasks that stop"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-4-component-to-job-amazon-ecs-service",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-5",
+            "text": "An ECS service runs and maintains its desired number of tasks"
+          },
+          "subject": "amazon-ecs/service",
+          "text": "It keeps the chosen number of tasks running."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecs-definition-4-component-to-job-amazon-ecs-task",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecs/definition-4",
+            "text": "An instance of a task definition within a cluster"
+          },
+          "subject": "amazon-ecs/task",
+          "text": "It launches one instance of a stored description."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecs/purpose-1",
+            "text": "Use it as a blueprint for an application"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-4-component-to-job-amazon-ecs-task-definition",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-2",
+            "text": "A description of the parameters and containers that form an application"
+          },
+          "subject": "amazon-ecs/task-definition",
+          "text": "It records an application's settings and containers."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/container-orchestration.json#questions[4]",
+      "group": "container-orchestration",
+      "groupPosition": 1,
+      "id": "amazon-ecs/definition-4#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-ecs/definition-4",
+        "amazon-ecs/definition-2",
+        "amazon-ecs/definition-5",
+        "amazon-ecs/purpose-1",
+        "amazon-ecs/purpose-2",
+        "amazon-ecs/purpose-3"
+      ],
+      "services": [
+        "amazon-ecs"
+      ],
+      "situation": "A batch job has completed using an ECS task.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/definition-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/definition-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/purpose-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/clusters.html#clusters"
+          ],
+          "pointer": "amazon-ecs/purpose-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions",
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks"
+          ],
+          "pointer": "amazon-ecs/purpose-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks",
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/purpose-4"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which workload object brings it back?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-ecs/definition-3",
+            "text": "A logical grouping of tasks or services"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-5-component-to-job-amazon-ecs-cluster",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-3",
+            "text": "A logical grouping of tasks or services"
+          },
+          "subject": "amazon-ecs/cluster",
+          "text": "Cluster"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecs-definition-5-component-to-job-amazon-ecs-service",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecs/definition-5",
+            "text": "An ECS service runs and maintains its desired number of tasks"
+          },
+          "subject": "amazon-ecs/service",
+          "text": "Service"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecs/definition-4",
+            "text": "An instance of a task definition within a cluster"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-5-component-to-job-amazon-ecs-task",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-4",
+            "text": "An instance of a task definition within a cluster"
+          },
+          "subject": "amazon-ecs/task",
+          "text": "Task"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/container-orchestration.json#questions[5]",
+      "group": "container-orchestration",
+      "groupPosition": 1,
+      "id": "amazon-ecs/definition-5#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-ecs/definition-5",
+        "amazon-ecs/definition-4",
+        "amazon-ecs/purpose-4",
+        "amazon-ecs/use-1"
+      ],
+      "services": [
+        "amazon-ecs"
+      ],
+      "situation": "A stateless application runs all day, and a task that crashes must come back with no one starting it.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/clusters.html#clusters"
+          ],
+          "pointer": "amazon-ecs/definition-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/definition-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/definition-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks",
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/purpose-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/use-1"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which compute option matches that arrangement?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-ecs/definition-8",
+            "text": "Amazon EC2 instances that you select and maintain"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-7-pick-type-amazon-ecs-ec2-instances",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-8",
+            "text": "Amazon EC2 instances that you select and maintain"
+          },
+          "subject": "amazon-ecs/ec2-instances",
+          "text": "Amazon EC2 instances"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecs/definition-6",
+            "text": "Serverless compute that runs tasks without infrastructure management"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-7-pick-type-amazon-ecs-fargate",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-6",
+            "text": "Serverless compute that runs tasks without infrastructure management"
+          },
+          "subject": "amazon-ecs/fargate",
+          "text": "Fargate"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecs-definition-7-pick-type-amazon-ecs-managed-instances",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecs/definition-7",
+            "text": "AWS maintains and scales the underlying EC2 capacity"
+          },
+          "subject": "amazon-ecs/managed-instances",
+          "text": "Amazon ECS Managed Instances"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "pick-type",
+      "field": "cloudballoon/groups/container-orchestration.json#questions[6]",
+      "group": "container-orchestration",
+      "groupPosition": 1,
+      "id": "amazon-ecs/definition-7#pick-type",
+      "kind": "which",
+      "rests_on": [
+        "amazon-ecs/definition-7",
+        "amazon-ecs/definition-6",
+        "amazon-ecs/definition-8",
+        "amazon-ecs/purpose-5",
+        "amazon-ecs/purpose-6",
+        "amazon-ecs/purpose-7"
+      ],
+      "services": [
+        "amazon-ecs"
+      ],
+      "situation": "A workload needs predictable performance, while AWS takes care of maintaining and scaling its EC2 capacity.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-capacity"
+          ],
+          "pointer": "amazon-ecs/definition-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-capacity"
+          ],
+          "pointer": "amazon-ecs/definition-7"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-capacity"
+          ],
+          "pointer": "amazon-ecs/definition-8"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-capacity"
+          ],
+          "pointer": "amazon-ecs/purpose-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-capacity"
+          ],
+          "pointer": "amazon-ecs/purpose-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-capacity"
+          ],
+          "pointer": "amazon-ecs/purpose-7"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which compute option fits?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecs-definition-8-pick-type-amazon-ecs-ec2-instances",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecs/definition-8",
+            "text": "Amazon EC2 instances that you select and maintain"
+          },
+          "subject": "amazon-ecs/ec2-instances",
+          "text": "Amazon EC2 instances"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecs/definition-6",
+            "text": "Serverless compute that runs tasks without infrastructure management"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-8-pick-type-amazon-ecs-fargate",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-6",
+            "text": "Serverless compute that runs tasks without infrastructure management"
+          },
+          "subject": "amazon-ecs/fargate",
+          "text": "Fargate"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecs/definition-7",
+            "text": "AWS maintains and scales the underlying EC2 capacity"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-8-pick-type-amazon-ecs-managed-instances",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-7",
+            "text": "AWS maintains and scales the underlying EC2 capacity"
+          },
+          "subject": "amazon-ecs/managed-instances",
+          "text": "Amazon ECS Managed Instances"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "pick-type",
+      "field": "cloudballoon/groups/container-orchestration.json#questions[7]",
+      "group": "container-orchestration",
+      "groupPosition": 1,
+      "id": "amazon-ecs/definition-8#pick-type",
+      "kind": "which",
+      "rests_on": [
+        "amazon-ecs/definition-8",
+        "amazon-ecs/definition-6",
+        "amazon-ecs/definition-7",
+        "amazon-ecs/purpose-5",
+        "amazon-ecs/purpose-6",
+        "amazon-ecs/purpose-7"
+      ],
+      "services": [
+        "amazon-ecs"
+      ],
+      "situation": "A workload needs specialized hardware, and its team will operate the hosts itself.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-capacity"
+          ],
+          "pointer": "amazon-ecs/definition-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-capacity"
+          ],
+          "pointer": "amazon-ecs/definition-7"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-capacity"
+          ],
+          "pointer": "amazon-ecs/definition-8"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-capacity"
+          ],
+          "pointer": "amazon-ecs/purpose-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-capacity"
+          ],
+          "pointer": "amazon-ecs/purpose-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-capacity"
+          ],
+          "pointer": "amazon-ecs/purpose-7"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What does Service Auto Scaling adjust for that service?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-ecs/purpose-9",
+            "text": "Use it when ECS should scale registered EC2 instances for the cluster"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-9-job-to-name-amazon-ecs-cluster-auto-scaling",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-10",
+            "text": "Scales the Amazon EC2 instances registered to the cluster"
+          },
+          "subject": "amazon-ecs/cluster-auto-scaling",
+          "text": "It alters the host capacity available to the cluster."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecs-definition-9-job-to-name-amazon-ecs-service-auto-scaling",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecs/purpose-8",
+            "text": "Use it to automatically adjust a service's desired task count"
+          },
+          "subject": "amazon-ecs/service-auto-scaling",
+          "text": "It raises or lowers desired task counts."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecs/purpose-10",
+            "text": "With custom placement, spread tasks across Availability Zones or keep them in one"
+          },
+          "facts": [],
+          "id": "amazon-ecs-definition-9-job-to-name-amazon-ecs-task-placement",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-11",
+            "text": "Rules the scheduler uses to pick where to run tasks"
+          },
+          "subject": "amazon-ecs/task-placement",
+          "text": "It guides the scheduler in picking where tasks run."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "name-to-job",
+      "field": "cloudballoon/groups/container-orchestration.json#questions[8]",
+      "group": "container-orchestration",
+      "groupPosition": 1,
+      "id": "amazon-ecs/definition-9#job-to-name",
+      "kind": "what",
+      "rests_on": [
+        "amazon-ecs/purpose-8",
+        "amazon-ecs/definition-9",
+        "amazon-ecs/definition-10",
+        "amazon-ecs/definition-11",
+        "amazon-ecs/purpose-9",
+        "amazon-ecs/purpose-10"
+      ],
+      "services": [
+        "amazon-ecs"
+      ],
+      "situation": "Load on an ECS service changes through the day, and its team turns on Service Auto Scaling.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#ecs-features"
+          ],
+          "pointer": "amazon-ecs/definition-10"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks"
+          ],
+          "pointer": "amazon-ecs/definition-11"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#ecs-features"
+          ],
+          "pointer": "amazon-ecs/definition-9"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks"
+          ],
+          "pointer": "amazon-ecs/purpose-10"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#ecs-features"
+          ],
+          "pointer": "amazon-ecs/purpose-8"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#ecs-features"
+          ],
+          "pointer": "amazon-ecs/purpose-9"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which controls cover both groups?",
+      "band": "ace",
+      "choice_kind": "value",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "eks-access-1-tell-apart-access",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-eks/access-1",
+            "text": "Kubernetes and IAM features manage access for users and workloads"
+          },
+          "subject": "amazon-eks",
+          "text": "Kubernetes and IAM features"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecs/access-1",
+            "text": "Roles can grant permissions to ECS containers or services"
+          },
+          "facts": [],
+          "id": "eks-access-1-tell-apart-auto-mode",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/access-1",
+            "text": "Roles can grant permissions to ECS containers or services"
+          },
+          "subject": "amazon-ecs",
+          "text": "IAM roles for containers and services"
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/access-2",
+            "text": "The image pull runs with the permissions of the task execution IAM role"
+          },
+          "facts": [],
+          "id": "eks-access-1-tell-apart-standard",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/access-2",
+            "text": "The image pull runs with the permissions of the task execution IAM role"
+          },
+          "subject": "aws-fargate",
+          "text": "A task execution IAM role for image pulls"
+        }
+      ],
+      "difficulty": "explain",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/kubernetes.json#questions[0]",
+      "group": "kubernetes",
+      "groupPosition": 2,
+      "id": "amazon-eks/access-1#tell-apart",
+      "kind": "when",
+      "rests_on": [
+        "amazon-eks/access-1",
+        "amazon-eks/pays-for-1",
+        "amazon-eks/grows-when-1",
+        "amazon-eks/definition-2",
+        "amazon-ecs/access-1",
+        "aws-fargate/access-2"
+      ],
+      "services": [
+        "amazon-eks"
+      ],
+      "situation": "A security team must grant access to engineers and applications in a cluster whose control plane AWS operates.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-iam-roles"
+          ],
+          "pointer": "amazon-ecs/access-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#eks-features"
+          ],
+          "pointer": "amazon-eks/access-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#eks-pricing"
+          ],
+          "pointer": "amazon-eks/grows-when-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#eks-pricing",
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/pays-for-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-networking.html#fargate-task-networking"
+          ],
+          "pointer": "aws-fargate/access-2"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which part does AWS manage for that cluster?",
+      "band": "ace",
+      "choice_kind": "value",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "eks-definition-2-tell-apart-control-plane",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-eks/definition-2",
+            "text": "The Kubernetes control plane AWS operates for an EKS standard cluster"
+          },
+          "subject": "amazon-eks/control-plane",
+          "text": "The Kubernetes control plane"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-eks/purpose-1",
+            "text": "AWS runs the standard control plane. You configure containers and any self-managed nodes"
+          },
+          "facts": [],
+          "id": "eks-definition-2-tell-apart-nodes",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-eks/definition-3",
+            "text": "The Kubernetes data plane that EKS Auto Mode can manage"
+          },
+          "subject": "amazon-eks/nodes",
+          "text": "The Kubernetes data plane of nodes"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-eks/purpose-1",
+            "text": "AWS runs the standard control plane. You configure containers and any self-managed nodes"
+          },
+          "facts": [],
+          "id": "eks-definition-2-tell-apart-workload-infrastructure",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-eks/purpose-3",
+            "text": "You configure containers and self-managed nodes. Auto Mode manages its nodes for you"
+          },
+          "subject": "amazon-eks/standard",
+          "text": "The application's container configuration"
+        }
+      ],
+      "difficulty": "explain",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/kubernetes.json#questions[1]",
+      "group": "kubernetes",
+      "groupPosition": 2,
+      "id": "amazon-eks/definition-2#tell-apart",
+      "kind": "when",
+      "rests_on": [
+        "amazon-eks/definition-2",
+        "amazon-eks/definition-3",
+        "amazon-eks/definition-5",
+        "amazon-eks/purpose-3",
+        "amazon-eks/purpose-1"
+      ],
+      "services": [
+        "amazon-eks"
+      ],
+      "situation": "A company creates an EKS standard cluster.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/definition-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/definition-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management",
+            "https://docs.aws.amazon.com/eks/latest/userguide/security.html#security",
+            "https://docs.aws.amazon.com/eks/latest/userguide/eks-architecture.html#nodes"
+          ],
+          "pointer": "amazon-eks/purpose-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/security.html#security",
+            "https://docs.aws.amazon.com/eks/latest/userguide/eks-architecture.html#nodes",
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/purpose-3"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which EKS capability responds to it?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "eks-definition-6-job-to-name-autoscaling",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-eks/definition-6",
+            "text": "Auto Mode detects Pods the scheduler cannot place so new nodes can run them"
+          },
+          "subject": "amazon-eks/compute-autoscaling",
+          "text": "Compute autoscaling"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-eks/definition-8",
+            "text": "Auto Mode prepares load balancers for Services and Ingress"
+          },
+          "facts": [],
+          "id": "eks-definition-6-job-to-name-load-balancing",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-eks/definition-8",
+            "text": "Auto Mode prepares load balancers for Services and Ingress"
+          },
+          "subject": "amazon-eks/managed-load-balancing",
+          "text": "Managed load balancing"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-eks/definition-7",
+            "text": "Auto Mode keeps its nodes and related software patched"
+          },
+          "facts": [],
+          "id": "eks-definition-6-job-to-name-upgrades",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-eks/definition-7",
+            "text": "Auto Mode keeps its nodes and related software patched"
+          },
+          "subject": "amazon-eks/automated-upgrades",
+          "text": "Automated upgrades"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/kubernetes.json#questions[2]",
+      "group": "kubernetes",
+      "groupPosition": 2,
+      "id": "amazon-eks/definition-6#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-eks/definition-6",
+        "amazon-eks/definition-7",
+        "amazon-eks/definition-8",
+        "amazon-eks/purpose-2",
+        "amazon-eks/purpose-5"
+      ],
+      "services": [
+        "amazon-eks"
+      ],
+      "situation": "Pods cannot be placed until the cluster has more nodes, and a feature watches for that blocked state.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/automode.html#_automated_components"
+          ],
+          "pointer": "amazon-eks/definition-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/automode.html#_features"
+          ],
+          "pointer": "amazon-eks/definition-7"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/automode.html#_automated_components"
+          ],
+          "pointer": "amazon-eks/definition-8"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/automode.html#_automated_components"
+          ],
+          "pointer": "amazon-eks/purpose-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/automode.html#_automated_components"
+          ],
+          "pointer": "amazon-eks/purpose-5"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What does Auto Mode add for that company?",
+      "band": "ace",
+      "choice_kind": "value",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "eks-purpose-4-tell-apart-auto-mode",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-eks/definition-5",
+            "text": "Auto Mode extends AWS management to workload infrastructure"
+          },
+          "subject": "amazon-eks/auto-mode",
+          "text": "AWS provisions the infrastructure for workloads"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-eks/purpose-1",
+            "text": "AWS runs the standard control plane. You configure containers and any self-managed nodes"
+          },
+          "facts": [],
+          "id": "eks-purpose-4-tell-apart-control-plane",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-eks/definition-2",
+            "text": "The Kubernetes control plane AWS operates for an EKS standard cluster"
+          },
+          "subject": "amazon-eks/control-plane",
+          "text": "AWS operates the Kubernetes control plane"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-eks/purpose-3",
+            "text": "You configure containers and self-managed nodes. Auto Mode manages its nodes for you"
+          },
+          "facts": [],
+          "id": "eks-purpose-4-tell-apart-standard",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-eks/definition-4",
+            "text": "AWS manages the standard Kubernetes control plane"
+          },
+          "subject": "amazon-eks/standard",
+          "text": "The company configures its self-managed nodes and containers"
+        }
+      ],
+      "difficulty": "explain",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/kubernetes.json#questions[3]",
+      "group": "kubernetes",
+      "groupPosition": 2,
+      "id": "amazon-eks/purpose-4#tell-apart",
+      "kind": "when",
+      "rests_on": [
+        "amazon-eks/purpose-4",
+        "amazon-eks/purpose-3",
+        "amazon-eks/purpose-1",
+        "amazon-eks/definition-4",
+        "amazon-eks/definition-2"
+      ],
+      "services": [
+        "amazon-eks"
+      ],
+      "situation": "A company switches a cluster that ran in EKS standard mode over to EKS Auto Mode.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management",
+            "https://docs.aws.amazon.com/eks/latest/userguide/security.html#security"
+          ],
+          "pointer": "amazon-eks/definition-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/definition-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management",
+            "https://docs.aws.amazon.com/eks/latest/userguide/security.html#security",
+            "https://docs.aws.amazon.com/eks/latest/userguide/eks-architecture.html#nodes"
+          ],
+          "pointer": "amazon-eks/purpose-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/security.html#security",
+            "https://docs.aws.amazon.com/eks/latest/userguide/eks-architecture.html#nodes",
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/purpose-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/purpose-4"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which EKS capability keeps that path available?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-eks/purpose-5",
+            "text": "In Auto Mode, new nodes can take Pods the scheduler could not place"
+          },
+          "facts": [],
+          "id": "eks-purpose-7-job-to-name-autoscaling",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-eks/definition-6",
+            "text": "Auto Mode detects Pods the scheduler cannot place so new nodes can run them"
+          },
+          "subject": "amazon-eks/compute-autoscaling",
+          "text": "Compute autoscaling"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "eks-purpose-7-job-to-name-load-balancing",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-eks/definition-8",
+            "text": "Auto Mode prepares load balancers for Services and Ingress"
+          },
+          "subject": "amazon-eks/managed-load-balancing",
+          "text": "Managed load balancing"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-eks/purpose-6",
+            "text": "Auto Mode patches clusters and nodes within your disruption budgets"
+          },
+          "facts": [],
+          "id": "eks-purpose-7-job-to-name-upgrades",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-eks/definition-7",
+            "text": "Auto Mode keeps its nodes and related software patched"
+          },
+          "subject": "amazon-eks/automated-upgrades",
+          "text": "Automated upgrades"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/kubernetes.json#questions[4]",
+      "group": "kubernetes",
+      "groupPosition": 2,
+      "id": "amazon-eks/purpose-7#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-eks/purpose-7",
+        "amazon-eks/definition-8"
+      ],
+      "services": [
+        "amazon-eks"
+      ],
+      "situation": "As a cluster grows or shrinks, client requests still need a path to the application containers.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/automode.html#_automated_components"
+          ],
+          "pointer": "amazon-eks/definition-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/automode.html#_features"
+          ],
+          "pointer": "amazon-eks/definition-7"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/automode.html#_automated_components"
+          ],
+          "pointer": "amazon-eks/definition-8"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/automode.html#_automated_components"
+          ],
+          "pointer": "amazon-eks/purpose-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/automode.html#_features"
+          ],
+          "pointer": "amazon-eks/purpose-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/automode.html#_automated_components"
+          ],
+          "pointer": "amazon-eks/purpose-7"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which service runs them?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-ecs/instead-1",
+            "text": "Use EKS for Kubernetes clusters; AWS manages its control plane; ECS provides orchestration"
+          },
+          "facts": [],
+          "id": "eks-use-1-job-to-name-ecs",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-1",
+            "text": "A managed container orchestration service that deploys, manages, and scales containerized applications"
+          },
+          "subject": "amazon-ecs",
+          "text": "Amazon Elastic Container Service"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "eks-use-1-job-to-name-eks",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-eks/definition-1",
+            "text": "A platform for running Kubernetes clusters in AWS or your own data centers"
+          },
+          "subject": "amazon-eks",
+          "text": "Amazon Elastic Kubernetes Service"
+        },
+        {
+          "difference": {
+            "pointer": "red-hat-openshift-service-on-aws/definition-1",
+            "text": "A managed service for building and running container applications on Red Hat OpenShift, run jointly by AWS and Red Hat"
+          },
+          "facts": [],
+          "id": "eks-use-1-job-to-name-openshift",
+          "is_right": false,
+          "statement": {
+            "pointer": "red-hat-openshift-service-on-aws/definition-1",
+            "text": "A managed service for building and running container applications on Red Hat OpenShift, run jointly by AWS and Red Hat"
+          },
+          "subject": "red-hat-openshift-service-on-aws",
+          "text": "Red Hat OpenShift Service on AWS"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/kubernetes.json#questions[5]",
+      "group": "kubernetes",
+      "groupPosition": 2,
+      "id": "amazon-eks/use-1#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-eks/use-1",
+        "amazon-eks/definition-1",
+        "amazon-eks/definition-2",
+        "amazon-ecs/definition-1",
+        "amazon-ecs/instead-1",
+        "red-hat-openshift-service-on-aws/definition-1",
+        "amazon-eks/definition-6"
+      ],
+      "services": [
+        "amazon-eks"
+      ],
+      "situation": "Workloads that run in Pods must move to AWS, and AWS should operate the control plane.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#Welcome"
+          ],
+          "pointer": "amazon-ecs/definition-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management",
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#Welcome"
+          ],
+          "pointer": "amazon-ecs/instead-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/definition-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/automode.html#_automated_components"
+          ],
+          "pointer": "amazon-eks/definition-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management",
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#eks-features"
+          ],
+          "pointer": "amazon-eks/use-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "red-hat-openshift-service-on-aws"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/rosa/latest/userguide/what-is-rosa.html#what-is-rosa",
+            "https://docs.aws.amazon.com/rosa/latest/userguide/what-is-rosa.html#features"
+          ],
+          "pointer": "red-hat-openshift-service-on-aws/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What do they give that team?",
+      "band": "ace",
+      "choice_kind": "value",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-eks/definition-5",
+            "text": "Auto Mode extends AWS management to workload infrastructure"
+          },
+          "facts": [],
+          "id": "eks-use-2-tell-apart-auto-mode",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-eks/definition-5",
+            "text": "Auto Mode extends AWS management to workload infrastructure"
+          },
+          "subject": "amazon-eks/auto-mode",
+          "text": "AWS provisioning of the infrastructure under workloads"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "eks-use-2-tell-apart-eks",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-eks/use-2",
+            "text": "EKS Anywhere runs clusters locally. Hybrid Nodes joins local workers to EKS clusters"
+          },
+          "subject": "amazon-eks",
+          "text": "Kubernetes workloads on the customer's premises"
+        },
+        {
+          "difference": {
+            "pointer": "red-hat-openshift-service-on-aws/definition-1",
+            "text": "A managed service for building and running container applications on Red Hat OpenShift, run jointly by AWS and Red Hat"
+          },
+          "facts": [],
+          "id": "eks-use-2-tell-apart-openshift",
+          "is_right": false,
+          "statement": {
+            "pointer": "red-hat-openshift-service-on-aws/definition-1",
+            "text": "A managed service for building and running container applications on Red Hat OpenShift, run jointly by AWS and Red Hat"
+          },
+          "subject": "red-hat-openshift-service-on-aws",
+          "text": "An OpenShift platform that AWS and Red Hat run jointly"
+        }
+      ],
+      "difficulty": "explain",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/kubernetes.json#questions[6]",
+      "group": "kubernetes",
+      "groupPosition": 2,
+      "id": "amazon-eks/use-2#tell-apart",
+      "kind": "when",
+      "rests_on": [
+        "amazon-eks/use-2",
+        "amazon-eks/definition-1",
+        "amazon-eks/definition-5",
+        "red-hat-openshift-service-on-aws/definition-1"
+      ],
+      "services": [
+        "amazon-eks"
+      ],
+      "situation": "A platform team adds EKS Anywhere and Hybrid Nodes to its container setup.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/definition-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/definition-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management",
+            "https://docs.aws.amazon.com/eks/latest/userguide/eks-architecture.html#nodes"
+          ],
+          "pointer": "amazon-eks/use-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "red-hat-openshift-service-on-aws"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/rosa/latest/userguide/what-is-rosa.html#what-is-rosa",
+            "https://docs.aws.amazon.com/rosa/latest/userguide/what-is-rosa.html#features"
+          ],
+          "pointer": "red-hat-openshift-service-on-aws/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which managed service provides that arrangement?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-ecs/use-1",
+            "text": "A service maintains its desired count by replacing failed or stopped tasks"
+          },
+          "facts": [],
+          "id": "kubernetes-joint-platform-operation-amazon-ecs",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-1",
+            "text": "A managed container orchestration service that deploys, manages, and scales containerized applications"
+          },
+          "subject": "amazon-ecs",
+          "text": "Amazon Elastic Container Service"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-eks/use-1",
+            "text": "EKS runs Kubernetes clusters and accepts Kubernetes-compatible applications"
+          },
+          "facts": [],
+          "id": "kubernetes-joint-platform-operation-amazon-eks",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-eks/definition-1",
+            "text": "A platform for running Kubernetes clusters in AWS or your own data centers"
+          },
+          "subject": "amazon-eks",
+          "text": "Amazon Elastic Kubernetes Service"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "kubernetes-joint-platform-operation-red-hat-openshift-service-on-aws",
+          "is_right": true,
+          "statement": {
+            "pointer": "red-hat-openshift-service-on-aws/definition-1",
+            "text": "A managed service for building and running container applications on Red Hat OpenShift, run jointly by AWS and Red Hat"
+          },
+          "subject": "red-hat-openshift-service-on-aws",
+          "text": "Red Hat OpenShift Service on AWS"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/kubernetes.json#questions[7]",
+      "group": "kubernetes",
+      "groupPosition": 2,
+      "id": "kubernetes-joint-platform-operation",
+      "kind": "when",
+      "rests_on": [
+        "red-hat-openshift-service-on-aws/definition-1",
+        "amazon-eks/definition-1",
+        "amazon-eks/use-1",
+        "amazon-ecs/definition-1",
+        "amazon-ecs/use-1"
+      ],
+      "services": [
+        "red-hat-openshift-service-on-aws"
+      ],
+      "situation": "A team must keep its vendor’s Kubernetes platform when it moves to the cloud. The cloud provider and platform vendor must operate it jointly.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#Welcome"
+          ],
+          "pointer": "amazon-ecs/definition-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html#task_definitions"
+          ],
+          "pointer": "amazon-ecs/use-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management"
+          ],
+          "pointer": "amazon-eks/definition-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-eks"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#_amazon_eks_simplified_kubernetes_management",
+            "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html#eks-features"
+          ],
+          "pointer": "amazon-eks/use-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "red-hat-openshift-service-on-aws"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/rosa/latest/userguide/what-is-rosa.html#what-is-rosa",
+            "https://docs.aws.amazon.com/rosa/latest/userguide/what-is-rosa.html#features"
+          ],
+          "pointer": "red-hat-openshift-service-on-aws/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What holds for that task definition on Fargate?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-fargate/purpose-7",
+            "text": "A task or service selects the version; each task stays on one revision"
+          },
+          "facts": [],
+          "id": "fargate-constraint-6-component-to-job-platform-version",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-8",
+            "text": "A selected runtime environment combining a kernel and container runtime"
+          },
+          "subject": "aws-fargate/platform-version",
+          "text": "It combines a kernel and a container runtime."
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/purpose-1",
+            "text": "It is the isolated unit Fargate runs"
+          },
+          "facts": [],
+          "id": "fargate-constraint-6-component-to-job-task",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-2",
+            "text": "A task runs within a boundary separate from other tasks"
+          },
+          "subject": "aws-fargate/task",
+          "text": "It runs within a boundary of its own, apart from other tasks."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "fargate-constraint-6-component-to-job-task-definition",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-fargate/constraint-6",
+            "text": "Fargate does not support all task definition parameters, and some behave differently there"
+          },
+          "subject": "aws-fargate/task-definition",
+          "text": "It lacks support for some parameters, and others behave differently."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/serverless-compute.json#questions[0]",
+      "group": "serverless-compute",
+      "groupPosition": 3,
+      "id": "aws-fargate/constraint-6#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "aws-fargate/constraint-6",
+        "aws-fargate/definition-3",
+        "aws-fargate/definition-2",
+        "aws-fargate/definition-8",
+        "aws-fargate/purpose-1",
+        "aws-fargate/purpose-7"
+      ],
+      "services": [
+        "aws-fargate"
+      ],
+      "situation": "Many settings sit in a task definition that a team marks for Fargate.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-task-defintion"
+          ],
+          "pointer": "aws-fargate/constraint-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-platform-versions"
+          ],
+          "pointer": "aws-fargate/definition-8"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/purpose-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-platform-versions"
+          ],
+          "pointer": "aws-fargate/purpose-7"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which workload part is each such group?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-fargate-definition-2-component-to-job-aws-fargate-task",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-fargate/definition-2",
+            "text": "A task runs within a boundary separate from other tasks"
+          },
+          "subject": "aws-fargate/task",
+          "text": "Task"
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/definition-3",
+            "text": "A task definition that marks a task for Fargate"
+          },
+          "facts": [],
+          "id": "aws-fargate-definition-2-component-to-job-aws-fargate-task-definition",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-3",
+            "text": "A task definition that marks a task for Fargate"
+          },
+          "subject": "aws-fargate/task-definition",
+          "text": "Task definition"
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/definition-6",
+            "text": "CPU and memory requirements describe the task's compute needs"
+          },
+          "facts": [],
+          "id": "aws-fargate-definition-2-component-to-job-aws-fargate-task-sizing",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-6",
+            "text": "CPU and memory requirements describe the task's compute needs"
+          },
+          "subject": "aws-fargate/task-sizing",
+          "text": "Task sizing"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/serverless-compute.json#questions[1]",
+      "group": "serverless-compute",
+      "groupPosition": 3,
+      "id": "aws-fargate/definition-2#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "aws-fargate/definition-2",
+        "aws-fargate/definition-3",
+        "aws-fargate/definition-6",
+        "aws-fargate/purpose-1",
+        "aws-fargate/purpose-2",
+        "aws-fargate/purpose-5",
+        "aws-fargate/definition-7",
+        "aws-fargate/use-2"
+      ],
+      "services": [
+        "aws-fargate"
+      ],
+      "situation": "On Fargate, containers run in groups, and each group needs a kernel of its own.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-7"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/purpose-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/purpose-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/purpose-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/use-2"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which workload part carries that marker?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-fargate/definition-2",
+            "text": "A task runs within a boundary separate from other tasks"
+          },
+          "facts": [],
+          "id": "aws-fargate-definition-3-component-to-job-aws-fargate-task",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-2",
+            "text": "A task runs within a boundary separate from other tasks"
+          },
+          "subject": "aws-fargate/task",
+          "text": "Task"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-fargate-definition-3-component-to-job-aws-fargate-task-definition",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-fargate/definition-3",
+            "text": "A task definition that marks a task for Fargate"
+          },
+          "subject": "aws-fargate/task-definition",
+          "text": "Task definition"
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/definition-6",
+            "text": "CPU and memory requirements describe the task's compute needs"
+          },
+          "facts": [],
+          "id": "aws-fargate-definition-3-component-to-job-aws-fargate-task-sizing",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-6",
+            "text": "CPU and memory requirements describe the task's compute needs"
+          },
+          "subject": "aws-fargate/task-sizing",
+          "text": "Task sizing"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/serverless-compute.json#questions[2]",
+      "group": "serverless-compute",
+      "groupPosition": 3,
+      "id": "aws-fargate/definition-3#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "aws-fargate/definition-3",
+        "aws-fargate/definition-2",
+        "aws-fargate/purpose-1",
+        "aws-fargate/purpose-2"
+      ],
+      "services": [
+        "aws-fargate"
+      ],
+      "situation": "A workload needs a marker in its saved configuration to say it will run on Fargate.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/purpose-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/purpose-2"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What does Fargate give those tasks?",
+      "band": "ace",
+      "choice_kind": "value",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "fargate-definition-4-tell-apart-fargate",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-fargate/definition-4",
+            "text": "Serverless compute capacity, paid for as it is used"
+          },
+          "subject": "aws-fargate/fargate",
+          "text": "Serverless capacity charged by usage"
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/instead-1",
+            "text": "ECS on EC2 instances: you pick the instances and run the capacity yourself"
+          },
+          "facts": [],
+          "id": "fargate-definition-4-tell-apart-sizing",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-8",
+            "text": "Amazon EC2 instances that you select and maintain"
+          },
+          "subject": "amazon-ecs/ec2-instances",
+          "text": "Capacity on instances the team chooses and maintains"
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/definition-5",
+            "text": "Discounted spare capacity for ECS tasks, with two minutes' notice before AWS interrupts them"
+          },
+          "facts": [],
+          "id": "fargate-definition-4-tell-apart-spot",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-5",
+            "text": "Discounted spare capacity for ECS tasks, with two minutes' notice before AWS interrupts them"
+          },
+          "subject": "aws-fargate/fargate-spot",
+          "text": "Discounted spare capacity that may be interrupted"
+        }
+      ],
+      "difficulty": "explain",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/serverless-compute.json#questions[3]",
+      "group": "serverless-compute",
+      "groupPosition": 3,
+      "id": "aws-fargate/definition-4#tell-apart",
+      "kind": "when",
+      "rests_on": [
+        "aws-fargate/definition-4",
+        "aws-fargate/purpose-3",
+        "aws-fargate/definition-1",
+        "aws-fargate/definition-5",
+        "amazon-ecs/definition-8",
+        "aws-fargate/instead-1"
+      ],
+      "services": [
+        "aws-fargate"
+      ],
+      "situation": "A team uses the Fargate capacity provider for its ECS tasks.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html#ecs-configuration-capacity"
+          ],
+          "pointer": "amazon-ecs/definition-8"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate",
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#welcome-terminology"
+          ],
+          "pointer": "aws-fargate/definition-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#welcome-terminology",
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-spot"
+          ],
+          "pointer": "aws-fargate/definition-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-spot"
+          ],
+          "pointer": "aws-fargate/definition-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#welcome-terminology",
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/use-cases.html#use-cases"
+          ],
+          "pointer": "aws-fargate/instead-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#welcome-terminology"
+          ],
+          "pointer": "aws-fargate/purpose-3"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What does Spot give those tasks?",
+      "band": "ace",
+      "choice_kind": "value",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-fargate/definition-4",
+            "text": "Serverless compute capacity, paid for as it is used"
+          },
+          "facts": [],
+          "id": "fargate-definition-5-tell-apart-fargate",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-4",
+            "text": "Serverless compute capacity, paid for as it is used"
+          },
+          "subject": "aws-fargate/fargate",
+          "text": "Serverless capacity charged by usage"
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/definition-6",
+            "text": "CPU and memory requirements describe the task's compute needs"
+          },
+          "facts": [],
+          "id": "fargate-definition-5-tell-apart-sizing",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-6",
+            "text": "CPU and memory requirements describe the task's compute needs"
+          },
+          "subject": "aws-fargate/task-sizing",
+          "text": "A description of CPU and memory needs"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "fargate-definition-5-tell-apart-spot",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-fargate/definition-5",
+            "text": "Discounted spare capacity for ECS tasks, with two minutes' notice before AWS interrupts them"
+          },
+          "subject": "aws-fargate/fargate-spot",
+          "text": "Discounted spare capacity that may be interrupted"
+        }
+      ],
+      "difficulty": "explain",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/serverless-compute.json#questions[4]",
+      "group": "serverless-compute",
+      "groupPosition": 3,
+      "id": "aws-fargate/definition-5#tell-apart",
+      "kind": "when",
+      "rests_on": [
+        "aws-fargate/definition-5",
+        "aws-fargate/definition-4",
+        "aws-fargate/purpose-4"
+      ],
+      "services": [
+        "aws-fargate"
+      ],
+      "situation": "A team runs its batch tasks on Fargate Spot.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html#welcome-terminology",
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-spot"
+          ],
+          "pointer": "aws-fargate/definition-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-spot"
+          ],
+          "pointer": "aws-fargate/definition-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-spot"
+          ],
+          "pointer": "aws-fargate/purpose-4"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which two features cover those needs?",
+      "band": "ace",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-ecs/purpose-10",
+            "text": "With custom placement, spread tasks across Availability Zones or keep them in one"
+          },
+          "facts": [],
+          "id": "fargate-definition-6-component-to-job-amazon-ecs-task-placement",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecs/definition-11",
+            "text": "Rules the scheduler uses to pick where to run tasks"
+          },
+          "subject": "amazon-ecs/task-placement",
+          "text": "Task placement strategies"
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/purpose-7",
+            "text": "A task or service selects the version; each task stays on one revision"
+          },
+          "facts": [],
+          "id": "fargate-definition-6-component-to-job-aws-fargate-platform-version",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-8",
+            "text": "A selected runtime environment combining a kernel and container runtime"
+          },
+          "subject": "aws-fargate/platform-version",
+          "text": "Platform version"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "fargate-definition-6-component-to-job-aws-fargate-task-isolation",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-fargate/definition-7",
+            "text": "A task does not share its kernel or compute resources with another task"
+          },
+          "subject": "aws-fargate/task-isolation",
+          "text": "Task isolation"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "fargate-definition-6-component-to-job-aws-fargate-task-sizing",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-fargate/definition-6",
+            "text": "CPU and memory requirements describe the task's compute needs"
+          },
+          "subject": "aws-fargate/task-sizing",
+          "text": "Task sizing"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/serverless-compute.json#questions[5]",
+      "group": "serverless-compute",
+      "groupPosition": 3,
+      "id": "aws-fargate/definition-6#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "aws-fargate/definition-6",
+        "aws-fargate/definition-7",
+        "aws-fargate/definition-8",
+        "amazon-ecs/definition-11",
+        "amazon-ecs/purpose-10"
+      ],
+      "services": [
+        "aws-fargate"
+      ],
+      "situation": "Each Fargate workload must state how much processor and memory it needs, and neighbouring workloads must not run on a common kernel.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks"
+          ],
+          "pointer": "amazon-ecs/definition-11"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecs"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/scheduling_tasks.html#scheduling_tasks"
+          ],
+          "pointer": "amazon-ecs/purpose-10"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-7"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-platform-versions"
+          ],
+          "pointer": "aws-fargate/definition-8"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-platform-versions"
+          ],
+          "pointer": "aws-fargate/purpose-7"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What does Fargate sizing determine?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-fargate/purpose-7",
+            "text": "A task or service selects the version; each task stays on one revision"
+          },
+          "facts": [],
+          "id": "aws-fargate-definition-6-job-to-name-aws-fargate-platform-version",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-8",
+            "text": "A selected runtime environment combining a kernel and container runtime"
+          },
+          "subject": "aws-fargate/platform-version",
+          "text": "It pairs a kernel with a container runtime."
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/purpose-6",
+            "text": "It separates a task's kernel, CPU, memory, and network interface from other tasks"
+          },
+          "facts": [],
+          "id": "aws-fargate-definition-6-job-to-name-aws-fargate-task-isolation",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-7",
+            "text": "A task does not share its kernel or compute resources with another task"
+          },
+          "subject": "aws-fargate/task-isolation",
+          "text": "It keeps a task's kernel and compute apart from others."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-fargate-definition-6-job-to-name-aws-fargate-task-sizing",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-fargate/definition-6",
+            "text": "CPU and memory requirements describe the task's compute needs"
+          },
+          "subject": "aws-fargate/task-sizing",
+          "text": "It sets CPU and memory needs for each task."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/serverless-compute.json#questions[6]",
+      "group": "serverless-compute",
+      "groupPosition": 3,
+      "id": "aws-fargate/definition-6#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "aws-fargate/definition-6",
+        "aws-fargate/definition-7",
+        "aws-fargate/definition-8"
+      ],
+      "services": [
+        "aws-fargate"
+      ],
+      "situation": "A Fargate launch setup includes its sizing feature.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-7"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-platform-versions"
+          ],
+          "pointer": "aws-fargate/definition-8"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/purpose-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-platform-versions"
+          ],
+          "pointer": "aws-fargate/purpose-7"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which capability keeps them apart?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-fargate/definition-8",
+            "text": "A selected runtime environment combining a kernel and container runtime"
+          },
+          "facts": [],
+          "id": "aws-fargate-definition-7-job-to-name-aws-fargate-platform-version",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-8",
+            "text": "A selected runtime environment combining a kernel and container runtime"
+          },
+          "subject": "aws-fargate/platform-version",
+          "text": "Platform version"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-fargate-definition-7-job-to-name-aws-fargate-task-isolation",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-fargate/definition-7",
+            "text": "A task does not share its kernel or compute resources with another task"
+          },
+          "subject": "aws-fargate/task-isolation",
+          "text": "Task isolation"
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/definition-6",
+            "text": "CPU and memory requirements describe the task's compute needs"
+          },
+          "facts": [],
+          "id": "aws-fargate-definition-7-job-to-name-aws-fargate-task-sizing",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-6",
+            "text": "CPU and memory requirements describe the task's compute needs"
+          },
+          "subject": "aws-fargate/task-sizing",
+          "text": "Task sizing"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/serverless-compute.json#questions[7]",
+      "group": "serverless-compute",
+      "groupPosition": 3,
+      "id": "aws-fargate/definition-7#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "aws-fargate/definition-7",
+        "aws-fargate/definition-6",
+        "aws-fargate/definition-8",
+        "aws-fargate/purpose-5",
+        "aws-fargate/purpose-6",
+        "aws-fargate/purpose-7",
+        "aws-fargate/use-2"
+      ],
+      "services": [
+        "aws-fargate"
+      ],
+      "situation": "Two workloads run side by side, and neither may reach the other's kernel, processor or memory.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-7"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-platform-versions"
+          ],
+          "pointer": "aws-fargate/definition-8"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/purpose-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/purpose-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-platform-versions"
+          ],
+          "pointer": "aws-fargate/purpose-7"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/use-2"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What does that platform version do for a running task?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-fargate-definition-8-job-to-name-aws-fargate-platform-version",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-fargate/purpose-7",
+            "text": "A task or service selects the version; each task stays on one revision"
+          },
+          "subject": "aws-fargate/platform-version",
+          "text": "It holds the task on one revision for its whole life."
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/purpose-6",
+            "text": "It separates a task's kernel, CPU, memory, and network interface from other tasks"
+          },
+          "facts": [],
+          "id": "aws-fargate-definition-8-job-to-name-aws-fargate-task-isolation",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-7",
+            "text": "A task does not share its kernel or compute resources with another task"
+          },
+          "subject": "aws-fargate/task-isolation",
+          "text": "It keeps a task's kernel and compute apart from other tasks."
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/purpose-5",
+            "text": "It describes an application's CPU and memory requirements"
+          },
+          "facts": [],
+          "id": "aws-fargate-definition-8-job-to-name-aws-fargate-task-sizing",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-6",
+            "text": "CPU and memory requirements describe the task's compute needs"
+          },
+          "subject": "aws-fargate/task-sizing",
+          "text": "It states the CPU and memory a task needs."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "name-to-job",
+      "field": "cloudballoon/groups/serverless-compute.json#questions[8]",
+      "group": "serverless-compute",
+      "groupPosition": 3,
+      "id": "aws-fargate/definition-8#job-to-name",
+      "kind": "what",
+      "rests_on": [
+        "aws-fargate/purpose-7",
+        "aws-fargate/definition-8",
+        "aws-fargate/definition-6",
+        "aws-fargate/definition-7",
+        "aws-fargate/purpose-5",
+        "aws-fargate/purpose-6"
+      ],
+      "services": [
+        "aws-fargate"
+      ],
+      "situation": "A service selects its platform version, and AWS later releases an update.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-7"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-platform-versions"
+          ],
+          "pointer": "aws-fargate/definition-8"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/purpose-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/purpose-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#fargate-platform-versions"
+          ],
+          "pointer": "aws-fargate/purpose-7"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which Fargate part makes that separate view possible?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-fargate/purpose-1",
+            "text": "It is the isolated unit Fargate runs"
+          },
+          "facts": [],
+          "id": "fargate-purpose-8-component-to-job-task",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-2",
+            "text": "A task runs within a boundary separate from other tasks"
+          },
+          "subject": "aws-fargate/task",
+          "text": "Task"
+        },
+        {
+          "difference": {
+            "pointer": "aws-fargate/purpose-2",
+            "text": "It marks tasks for Fargate"
+          },
+          "facts": [],
+          "id": "fargate-purpose-8-component-to-job-task-definition",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-fargate/definition-3",
+            "text": "A task definition that marks a task for Fargate"
+          },
+          "subject": "aws-fargate/task-definition",
+          "text": "Task definition"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "fargate-purpose-8-component-to-job-task-eni",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-fargate/definition-9",
+            "text": "An ECS task's default elastic network interface (ENI) with its primary private IP"
+          },
+          "subject": "aws-fargate/task-eni",
+          "text": "Task ENI"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/serverless-compute.json#questions[9]",
+      "group": "serverless-compute",
+      "groupPosition": 3,
+      "id": "aws-fargate/purpose-8#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "aws-fargate/purpose-8",
+        "aws-fargate/definition-9",
+        "aws-fargate/definition-2",
+        "aws-fargate/definition-3",
+        "aws-fargate/purpose-1",
+        "aws-fargate/purpose-2"
+      ],
+      "services": [
+        "aws-fargate"
+      ],
+      "situation": "VPC Flow Logs must report the traffic of each Fargate task separately.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/definition-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-networking.html#fargate-task-networking"
+          ],
+          "pointer": "aws-fargate/definition-9"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/purpose-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html#AWS_Fargate"
+          ],
+          "pointer": "aws-fargate/purpose-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "aws-fargate"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-networking.html#fargate-task-networking"
+          ],
+          "pointer": "aws-fargate/purpose-8"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which two ECR features cover those needs?",
+      "band": "ace",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "ecr-constraint-1-setting-amazon-ecr-image-scanning",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecr/purpose-4",
+            "text": "A repository can scan each image as it is pushed"
+          },
+          "subject": "amazon-ecr/image-scanning",
+          "text": "It can check images when a client pushes them."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "ecr-constraint-1-setting-amazon-ecr-lifecycle-policy",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecr/purpose-5",
+            "text": "Clear images that meet a repository's expiration rules"
+          },
+          "subject": "amazon-ecr/lifecycle-policy",
+          "text": "It archives or deletes images that meet saved criteria."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecr/definition-3",
+            "text": "A private repository holds Docker and OCI images plus OCI-compatible artifacts"
+          },
+          "facts": [],
+          "id": "ecr-constraint-1-setting-amazon-ecr-private-repository",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/purpose-2",
+            "text": "Private repositories hold Docker and OCI images plus OCI-compatible artifacts. Policies govern access"
+          },
+          "subject": "amazon-ecr/private-repository",
+          "text": "It keeps Docker images and OCI-compatible artifacts under access policies."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecr/constraint-2",
+            "text": "ECR supports cross-Region and cross-account replication"
+          },
+          "facts": [],
+          "id": "ecr-constraint-1-setting-amazon-ecr-replication",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/purpose-6",
+            "text": "Copy private images across Regions and accounts"
+          },
+          "subject": "amazon-ecr/replication",
+          "text": "It copies private images between Regions and accounts."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "setting",
+      "field": "cloudballoon/groups/container-images.json#questions[0]",
+      "group": "container-images",
+      "groupPosition": 4,
+      "id": "amazon-ecr/constraint-1#setting",
+      "kind": "how",
+      "rests_on": [
+        "amazon-ecr/constraint-1",
+        "amazon-ecr/purpose-4",
+        "amazon-ecr/purpose-5",
+        "amazon-ecr/purpose-6",
+        "amazon-ecr/purpose-2"
+      ],
+      "services": [
+        "amazon-ecr"
+      ],
+      "situation": "A company wants each new image examined on arrival, and old images dropped once their expiry rules apply.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html#LifecyclePolicies"
+          ],
+          "pointer": "amazon-ecr/constraint-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html#replication"
+          ],
+          "pointer": "amazon-ecr/constraint-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html#Registries",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#Repositories"
+          ],
+          "pointer": "amazon-ecr/definition-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#Repositories",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#repository-concepts"
+          ],
+          "pointer": "amazon-ecr/purpose-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#ecr-features"
+          ],
+          "pointer": "amazon-ecr/purpose-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#ecr-features",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html#lifecycle-policy-howitworks"
+          ],
+          "pointer": "amazon-ecr/purpose-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html#replication",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#repository-concepts"
+          ],
+          "pointer": "amazon-ecr/purpose-6"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which part handles that role?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-ecr/definition-4",
+            "text": "A Docker or Open Container Initiative (OCI) image stored in a private repository"
+          },
+          "facts": [],
+          "id": "amazon-ecr-definition-2-component-to-job-amazon-ecr-container-image",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/definition-4",
+            "text": "A Docker or Open Container Initiative (OCI) image stored in a private repository"
+          },
+          "subject": "amazon-ecr/container-image",
+          "text": "Container image"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecr-definition-2-component-to-job-amazon-ecr-private-registry",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecr/definition-2",
+            "text": "The account's default private registry, which hosts container images"
+          },
+          "subject": "amazon-ecr/private-registry",
+          "text": "Private registry"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecr/definition-3",
+            "text": "A private repository holds Docker and OCI images plus OCI-compatible artifacts"
+          },
+          "facts": [],
+          "id": "amazon-ecr-definition-2-component-to-job-amazon-ecr-private-repository",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/definition-3",
+            "text": "A private repository holds Docker and OCI images plus OCI-compatible artifacts"
+          },
+          "subject": "amazon-ecr/private-repository",
+          "text": "Private repository"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/container-images.json#questions[1]",
+      "group": "container-images",
+      "groupPosition": 4,
+      "id": "amazon-ecr/definition-2#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-ecr/definition-2",
+        "amazon-ecr/definition-3",
+        "amazon-ecr/definition-4",
+        "amazon-ecr/purpose-1",
+        "amazon-ecr/purpose-2",
+        "amazon-ecr/purpose-3",
+        "amazon-ecr/definition-1",
+        "amazon-ecr/picture-1"
+      ],
+      "services": [
+        "amazon-ecr"
+      ],
+      "situation": "A team needs the default ECR location for its account, before images are organized into named collections.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#what-is-ecr"
+          ],
+          "pointer": "amazon-ecr/definition-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html#Registries"
+          ],
+          "pointer": "amazon-ecr/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html#Registries",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#Repositories"
+          ],
+          "pointer": "amazon-ecr/definition-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#what-is-ecr",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/images.html#images"
+          ],
+          "pointer": "amazon-ecr/definition-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#what-is-ecr",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/images.html#images",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#ecr-get-started"
+          ],
+          "pointer": "amazon-ecr/picture-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html#Registries",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#repository-concepts"
+          ],
+          "pointer": "amazon-ecr/purpose-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#Repositories",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#repository-concepts"
+          ],
+          "pointer": "amazon-ecr/purpose-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/images.html#images"
+          ],
+          "pointer": "amazon-ecr/purpose-3"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which ECR part is that place?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-ecr/definition-4",
+            "text": "A Docker or Open Container Initiative (OCI) image stored in a private repository"
+          },
+          "facts": [],
+          "id": "amazon-ecr-definition-3-component-to-job-amazon-ecr-container-image",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/definition-4",
+            "text": "A Docker or Open Container Initiative (OCI) image stored in a private repository"
+          },
+          "subject": "amazon-ecr/container-image",
+          "text": "Container image"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecr/definition-2",
+            "text": "The account's default private registry, which hosts container images"
+          },
+          "facts": [],
+          "id": "amazon-ecr-definition-3-component-to-job-amazon-ecr-private-registry",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/definition-2",
+            "text": "The account's default private registry, which hosts container images"
+          },
+          "subject": "amazon-ecr/private-registry",
+          "text": "Private registry"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecr-definition-3-component-to-job-amazon-ecr-private-repository",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecr/definition-3",
+            "text": "A private repository holds Docker and OCI images plus OCI-compatible artifacts"
+          },
+          "subject": "amazon-ecr/private-repository",
+          "text": "Private repository"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/container-images.json#questions[2]",
+      "group": "container-images",
+      "groupPosition": 4,
+      "id": "amazon-ecr/definition-3#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-ecr/definition-3",
+        "amazon-ecr/definition-2",
+        "amazon-ecr/definition-4",
+        "amazon-ecr/purpose-2",
+        "amazon-ecr/purpose-3",
+        "amazon-ecr/access-1"
+      ],
+      "services": [
+        "amazon-ecr"
+      ],
+      "situation": "A team keeps Docker images and OCI-compatible artifacts in a place that can carry an individual policy for who may reach them.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html#registry_concepts",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#repository-concepts"
+          ],
+          "pointer": "amazon-ecr/access-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html#Registries"
+          ],
+          "pointer": "amazon-ecr/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html#Registries",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#Repositories"
+          ],
+          "pointer": "amazon-ecr/definition-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#what-is-ecr",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/images.html#images"
+          ],
+          "pointer": "amazon-ecr/definition-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#Repositories",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#repository-concepts"
+          ],
+          "pointer": "amazon-ecr/purpose-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/images.html#images"
+          ],
+          "pointer": "amazon-ecr/purpose-3"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What did the repository store for that client?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecr-definition-4-component-to-job-amazon-ecr-container-image",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecr/definition-4",
+            "text": "A Docker or Open Container Initiative (OCI) image stored in a private repository"
+          },
+          "subject": "amazon-ecr/container-image",
+          "text": "Container image"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecr/definition-2",
+            "text": "The account's default private registry, which hosts container images"
+          },
+          "facts": [],
+          "id": "amazon-ecr-definition-4-component-to-job-amazon-ecr-private-registry",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/definition-2",
+            "text": "The account's default private registry, which hosts container images"
+          },
+          "subject": "amazon-ecr/private-registry",
+          "text": "Private registry"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecr/definition-3",
+            "text": "A private repository holds Docker and OCI images plus OCI-compatible artifacts"
+          },
+          "facts": [],
+          "id": "amazon-ecr-definition-4-component-to-job-amazon-ecr-private-repository",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/definition-3",
+            "text": "A private repository holds Docker and OCI images plus OCI-compatible artifacts"
+          },
+          "subject": "amazon-ecr/private-repository",
+          "text": "Private repository"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/container-images.json#questions[3]",
+      "group": "container-images",
+      "groupPosition": 4,
+      "id": "amazon-ecr/definition-4#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-ecr/definition-4",
+        "amazon-ecr/definition-2",
+        "amazon-ecr/definition-3",
+        "amazon-ecr/purpose-2",
+        "amazon-ecr/purpose-3"
+      ],
+      "services": [
+        "amazon-ecr"
+      ],
+      "situation": "A client pushes a Docker package to ECR and later pulls it from the same repository.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html#Registries"
+          ],
+          "pointer": "amazon-ecr/definition-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html#Registries",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#Repositories"
+          ],
+          "pointer": "amazon-ecr/definition-3"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#what-is-ecr",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/images.html#images"
+          ],
+          "pointer": "amazon-ecr/definition-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#Repositories",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#repository-concepts"
+          ],
+          "pointer": "amazon-ecr/purpose-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/images.html#images"
+          ],
+          "pointer": "amazon-ecr/purpose-3"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What does image scanning do with those images?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecr-purpose-4-job-to-name-amazon-ecr-image-scanning",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecr/purpose-4",
+            "text": "A repository can scan each image as it is pushed"
+          },
+          "subject": "amazon-ecr/image-scanning",
+          "text": "It can check images when clients push them."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecr/constraint-1",
+            "text": "Lifecycle rules archive or expire images that meet their criteria"
+          },
+          "facts": [],
+          "id": "amazon-ecr-purpose-4-job-to-name-amazon-ecr-lifecycle-policy",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/purpose-5",
+            "text": "Clear images that meet a repository's expiration rules"
+          },
+          "subject": "amazon-ecr/lifecycle-policy",
+          "text": "It clears images that match an expiration rule."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecr/constraint-2",
+            "text": "ECR supports cross-Region and cross-account replication"
+          },
+          "facts": [],
+          "id": "amazon-ecr-purpose-4-job-to-name-amazon-ecr-replication",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/purpose-6",
+            "text": "Copy private images across Regions and accounts"
+          },
+          "subject": "amazon-ecr/replication",
+          "text": "It copies private images between Regions and accounts."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/container-images.json#questions[4]",
+      "group": "container-images",
+      "groupPosition": 4,
+      "id": "amazon-ecr/purpose-4#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-ecr/purpose-4",
+        "amazon-ecr/purpose-5",
+        "amazon-ecr/purpose-6"
+      ],
+      "services": [
+        "amazon-ecr"
+      ],
+      "situation": "A team turns on image scanning for the images it keeps in ECR.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html#LifecyclePolicies"
+          ],
+          "pointer": "amazon-ecr/constraint-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html#replication"
+          ],
+          "pointer": "amazon-ecr/constraint-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#ecr-features"
+          ],
+          "pointer": "amazon-ecr/purpose-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#ecr-features",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html#lifecycle-policy-howitworks"
+          ],
+          "pointer": "amazon-ecr/purpose-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html#replication",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#repository-concepts"
+          ],
+          "pointer": "amazon-ecr/purpose-6"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "What does that policy do to those images?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-ecr/definition-5",
+            "text": "Image scanning checks container images for software vulnerabilities"
+          },
+          "facts": [],
+          "id": "amazon-ecr-purpose-5-job-to-name-amazon-ecr-image-scanning",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/purpose-4",
+            "text": "A repository can scan each image as it is pushed"
+          },
+          "subject": "amazon-ecr/image-scanning",
+          "text": "It can check images when a client pushes them."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecr-purpose-5-job-to-name-amazon-ecr-lifecycle-policy",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecr/purpose-5",
+            "text": "Clear images that meet a repository's expiration rules"
+          },
+          "subject": "amazon-ecr/lifecycle-policy",
+          "text": "It clears images that match an expiration rule."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecr/constraint-2",
+            "text": "ECR supports cross-Region and cross-account replication"
+          },
+          "facts": [],
+          "id": "amazon-ecr-purpose-5-job-to-name-amazon-ecr-replication",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/purpose-6",
+            "text": "Copy private images across Regions and accounts"
+          },
+          "subject": "amazon-ecr/replication",
+          "text": "It copies private images between Regions and accounts."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/container-images.json#questions[5]",
+      "group": "container-images",
+      "groupPosition": 4,
+      "id": "amazon-ecr/purpose-5#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-ecr/purpose-5",
+        "amazon-ecr/purpose-4",
+        "amazon-ecr/purpose-6",
+        "amazon-ecr/definition-5"
+      ],
+      "services": [
+        "amazon-ecr"
+      ],
+      "situation": "A team applies a lifecycle policy to the images it stores in ECR.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html#replication"
+          ],
+          "pointer": "amazon-ecr/constraint-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#ecr-features"
+          ],
+          "pointer": "amazon-ecr/definition-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#ecr-features"
+          ],
+          "pointer": "amazon-ecr/purpose-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#ecr-features",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html#lifecycle-policy-howitworks"
+          ],
+          "pointer": "amazon-ecr/purpose-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html#replication",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#repository-concepts"
+          ],
+          "pointer": "amazon-ecr/purpose-6"
+        }
+      ]
+    },
+    {
+      "area": "containers",
+      "ask": "Which ECR capability provides those copies?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-ecr/purpose-4",
+            "text": "A repository can scan each image as it is pushed"
+          },
+          "facts": [],
+          "id": "amazon-ecr-purpose-6-job-to-name-amazon-ecr-image-scanning",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/purpose-4",
+            "text": "A repository can scan each image as it is pushed"
+          },
+          "subject": "amazon-ecr/image-scanning",
+          "text": "Image scanning"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-ecr/purpose-5",
+            "text": "Clear images that meet a repository's expiration rules"
+          },
+          "facts": [],
+          "id": "amazon-ecr-purpose-6-job-to-name-amazon-ecr-lifecycle-policy",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-ecr/purpose-5",
+            "text": "Clear images that meet a repository's expiration rules"
+          },
+          "subject": "amazon-ecr/lifecycle-policy",
+          "text": "Lifecycle policy"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-ecr-purpose-6-job-to-name-amazon-ecr-replication",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-ecr/purpose-6",
+            "text": "Copy private images across Regions and accounts"
+          },
+          "subject": "amazon-ecr/replication",
+          "text": "Replication"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/container-images.json#questions[6]",
+      "group": "container-images",
+      "groupPosition": 4,
+      "id": "amazon-ecr/purpose-6#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-ecr/purpose-6",
+        "amazon-ecr/purpose-1",
+        "amazon-ecr/purpose-4",
+        "amazon-ecr/purpose-5",
+        "amazon-ecr/constraint-2",
+        "amazon-ecr/use-2"
+      ],
+      "services": [
+        "amazon-ecr"
+      ],
+      "situation": "A team needs private images copied between Regions and accounts.",
+      "thread": [
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html#replication"
+          ],
+          "pointer": "amazon-ecr/constraint-2"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html#Registries",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#repository-concepts"
+          ],
+          "pointer": "amazon-ecr/purpose-1"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#ecr-features"
+          ],
+          "pointer": "amazon-ecr/purpose-4"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#ecr-features",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html#lifecycle-policy-howitworks"
+          ],
+          "pointer": "amazon-ecr/purpose-5"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html#replication",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#repository-concepts"
+          ],
+          "pointer": "amazon-ecr/purpose-6"
+        },
+        {
+          "card": {
+            "area": "containers",
+            "service": "amazon-ecr"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html#repository-concepts",
+            "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html#ecr-features"
+          ],
+          "pointer": "amazon-ecr/use-2"
+        }
+      ]
+    }
+  ]
+}

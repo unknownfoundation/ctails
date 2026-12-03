@@ -1,0 +1,32 @@
+/* A wrap keeps partial rows centred without moving spent cards out of their places. */
+.flash-board { --cw: var(--table-hand-width);
+  --board-gaps: calc((var(--flash-columns) - 1) * var(--flash-gap));
+  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--flash-gap);
+  max-inline-size: calc(var(--flash-columns) * var(--cw) + var(--board-gaps));
+  margin: 0 auto; padding: 0; list-style: none; }
+.table[data-engine="flash"][data-seats="3"] .flash-board .caption[data-caption="area"] {
+  margin-inline: 0; padding-inline: var(--family-hair);
+}
+.flash-board > li { flex: 0 0 var(--cw); min-inline-size: 0; }
+@scope (:root[data-screen-class="phone"]) {
+  .table[data-game="flash"] .table-owl { margin-block-start: var(--s-2); }
+  .flash-board > li { flex-basis: min(var(--cw), calc((100% - var(--board-gaps)) / var(--flash-columns))); }
+}
+/* a stacked table keeps the board clear of the plates under it, as the wide table keeps it clear of its end plates */
+@scope (:root:is([data-screen-class="phone"],[data-screen-class="tablet"])) {
+  .table[data-game="flash"] .centre { margin-block-end: var(--s-3); }
+}
+.flash-board > li :is(.card, .cb) { rotate: calc(var(--laid-share, 0) * var(--laid-tilt)); }
+.flash-board :is(.pick, .card) { inline-size: 100%; }
+/* Every place on Flash's board can be asked and a spent place is already turned, so no face of the table carries a playable
+   edge, a card in its flight to the board included. */
+.table[data-game="flash"] .card { outline: none; }
+.flash-board .picked .card { translate: 0 calc(-1 * var(--hand-gap)); --card-shadow: var(--shadow-risen); }
+.flash-board .worth { font-variant-numeric: tabular-nums; }
+.flash-board [data-answered] { opacity: var(--done-opacity); }
+.table:has(.flash-board[data-points-only]) .card :is(.caption, .field [data-label]) { display: none; }
+.table[data-game="flash"] .hand { display: none; }
+@scope (:root:is([data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
+  .g-flash { position: absolute; inset: var(--board-y) auto auto var(--board-x); inline-size: var(--board-w); }
+  .g-flash .flash-board { max-inline-size: none; gap: var(--board-gap); }
+}

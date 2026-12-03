@@ -1,0 +1,1095 @@
+{
+  "bowlNames": [
+    "S3",
+    "EBS",
+    "EFS"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "object",
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#groups[id=object].name",
+        "text": "Object"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/storage.json#groups[id=object].statement",
+        "text": "Objects and archives kept in AWS storage and fetched by identifier."
+      },
+      "table": null
+    },
+    {
+      "id": "block",
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#groups[id=block].name",
+        "text": "Block"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/storage.json#groups[id=block].statement",
+        "text": "Block storage volumes that applications use as disks on Amazon EC2 instances."
+      },
+      "table": null
+    },
+    {
+      "id": "file-system",
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#groups[id=file-system].name",
+        "text": "File system"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/storage.json#groups[id=file-system].statement",
+        "text": "File systems and file caches for applications that open data as files."
+      },
+      "table": {
+        "columns": [
+          {
+            "attribute": "storage-role",
+            "heading": {
+              "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.columns[0].heading",
+              "text": "Storage role"
+            },
+            "kind": "choice",
+            "unit": null,
+            "unitLabel": null
+          },
+          {
+            "attribute": "client-operating-systems",
+            "heading": {
+              "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.columns[1].heading",
+              "text": "Client operating systems"
+            },
+            "kind": "written",
+            "unit": null,
+            "unitLabel": null
+          },
+          {
+            "attribute": "file-data-placement",
+            "heading": {
+              "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.columns[2].heading",
+              "text": "File data placement"
+            },
+            "kind": "written",
+            "unit": null,
+            "unitLabel": null
+          }
+        ],
+        "rows": [
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/efs/latest/ug/how-it-works-implementation.html#how-it-works-implementation",
+                  "id": "quote-storage-role",
+                  "ref": "cloudsoup/areas/storage.json#services[id=amazon-efs].quotes[id=quote-storage-role].text",
+                  "rowHeader": null,
+                  "text": "In Amazon EFS, a file system is the primary resource."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.rows[subject=amazon-efs].cells[0].text",
+                  "text": "File system"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html#how-it-works",
+                  "id": "quote-client-operating-systems",
+                  "ref": "cloudsoup/areas/storage.json#services[id=amazon-efs].quotes[id=quote-client-operating-systems].text",
+                  "rowHeader": null,
+                  "text": "Amazon EC2 Linux and macOS Amazon Machine Images (AMIs) that support this protocol"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.rows[subject=amazon-efs].cells[1].text",
+                  "text": "Linux and macOS"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/efs/latest/ug/features.html#file-system-type",
+                      "id": "quote-43",
+                      "ref": "cloudsoup/areas/storage.json#services[id=amazon-efs].quotes[id=quote-43].text",
+                      "text": "One Zone file systems store data within a single Availability Zone."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/efs/latest/ug/features.html#file-system-type",
+                  "id": "quote-41",
+                  "ref": "cloudsoup/areas/storage.json#services[id=amazon-efs].quotes[id=quote-41].text",
+                  "rowHeader": null,
+                  "text": "Regional file systems (recommended) store data redundantly across multiple geographically separated Availability Zones within the same AWS Region."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.rows[subject=amazon-efs].cells[2].text",
+                  "text": "Regional keeps copies across zones. One Zone keeps data in one zone."
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.rows[subject=amazon-efs].name",
+              "text": "Amazon Elastic File System"
+            },
+            "type": "amazon-efs"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html#choose",
+                      "id": "quote-storage-guide-fsx-family",
+                      "ref": "cloudsoup/areas/storage.json#services[id=amazon-fsx].quotes[id=quote-storage-guide-fsx-family].text",
+                      "text": "Amazon FSx Amazon FSx for Lustre Amazon FSx for NetApp ONTAP Amazon FSx for OpenZFS Amazon FSx for Windows File Server"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html#choose",
+                  "id": "quote-storage-guide-file-system",
+                  "ref": "cloudsoup/areas/storage.json#services[id=amazon-fsx].quotes[id=quote-storage-guide-file-system].text",
+                  "rowHeader": null,
+                  "text": "File system Applications and workloads requiring shared read and write access"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.rows[subject=amazon-fsx].cells[0].text",
+                  "text": "File system"
+                }
+              },
+              {
+                "condition": "on NetApp ONTAP, OpenZFS, or Windows File Server",
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/fsx/latest/OpenZFSGuide/what-is-fsx.html#what-is-fsx",
+                      "id": "quote-openzfs-client-operating-systems",
+                      "ref": "cloudsoup/areas/storage.json#services[id=amazon-fsx].quotes[id=quote-openzfs-client-operating-systems].text",
+                      "text": "broadly accessible from Linux, Windows, and macOS compute instances and containers"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/supported-fsx-clients.html#supported-clients-fsx",
+                      "id": "quote-windows-client-operating-systems",
+                      "ref": "cloudsoup/areas/storage.json#services[id=amazon-fsx].quotes[id=quote-windows-client-operating-systems].text",
+                      "text": "Windows 11. Linux, using the cifs-utils tool. macOS"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/what-is-fsx-ontap.html#what-is-fsx-ontap",
+                  "id": "quote-47",
+                  "ref": "cloudsoup/areas/storage.json#services[id=amazon-fsx].quotes[id=quote-47].text",
+                  "rowHeader": null,
+                  "text": "broadly accessible from Linux, Windows, and macOS compute instances running in AWS or on premises"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.rows[subject=amazon-fsx].cells[1].text",
+                  "text": "Linux, Windows, and macOS"
+                }
+              },
+              null
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.rows[subject=amazon-fsx].name",
+              "text": "Amazon FSx"
+            },
+            "type": "amazon-fsx"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+                  "id": "quote-2",
+                  "ref": "cloudsoup/areas/storage.json#services[id=amazon-file-cache].quotes[id=quote-2].text",
+                  "rowHeader": null,
+                  "text": "Cache Fully managed, scalable, and high-speed cache on AWS for processing file data stored in disparate locations"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.rows[subject=amazon-file-cache].cells[0].text",
+                  "text": "Cache"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/fsx/latest/FileCacheGuide/what-is.html#what-is",
+                  "id": "quote-client-operating-systems",
+                  "ref": "cloudsoup/areas/storage.json#services[id=amazon-file-cache].quotes[id=quote-client-operating-systems].text",
+                  "rowHeader": null,
+                  "text": "Amazon File Cache provides a native file system interface and works as any file system does with your Linux operating system."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.rows[subject=amazon-file-cache].cells[1].text",
+                  "text": "Linux"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/fsx/latest/FileCacheGuide/what-is.html#deployment-storage-types",
+                      "id": "quote-multi-zone-storage",
+                      "ref": "cloudsoup/areas/storage.json#services[id=amazon-file-cache].quotes[id=quote-multi-zone-storage].text",
+                      "text": "For caches using the CACHE_1 deployment type, data is automatically replicated within the same Availability Zone in which the cache is located"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/fsx/latest/FileCacheGuide/what-is.html#deployment-storage-types",
+                  "id": "quote-cache-deployment-type",
+                  "ref": "cloudsoup/areas/storage.json#services[id=amazon-file-cache].quotes[id=quote-cache-deployment-type].text",
+                  "rowHeader": null,
+                  "text": "Amazon File Cache supports the CACHE_1 deployment type."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.rows[subject=amazon-file-cache].cells[2].text",
+                  "text": "CACHE_1 keeps replicated data within its Availability Zone"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/storage.json#groups[id=file-system].comparison.rows[subject=amazon-file-cache].name",
+              "text": "Amazon File Cache"
+            },
+            "type": "amazon-file-cache"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hybrid-storage",
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#groups[id=hybrid-storage].name",
+        "text": "Hybrid storage"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/storage.json#groups[id=hybrid-storage].statement",
+        "text": "Gateways connect local applications to AWS storage, and edge devices move data."
+      },
+      "table": null
+    },
+    {
+      "id": "data-protection",
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#groups[id=data-protection].name",
+        "text": "Data protection"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/storage.json#groups[id=data-protection].statement",
+        "text": "Backups and replicas that can bring data or servers back after a loss."
+      },
+      "table": null
+    }
+  ],
+  "id": "storage",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=storage].lead",
+    "text": "Fetch an object by name or attach block storage as a disk. A file system gives servers a shared folder, and Amazon File Cache gives them file access to data stored elsewhere. Hybrid storage links your own site to AWS storage, while data protection keeps backups or copies of servers ready for recovery."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/storage.json#name",
+    "text": "Storage"
+  },
+  "terms": [
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ami].definition",
+        "text": "A machine image used to launch an EC2 instance."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ami].expansion",
+        "text": "Amazon Machine Image"
+      },
+      "id": "ami",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ami].matters",
+        "text": "Identifies the image that supplies an instance operating system and software."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ami].name",
+        "text": "AMI"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/aws-backup/latest/devguide/working-with-supported-services.html",
+        "id": "storage-abbr-ami",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-ami].text",
+        "text": "an Amazon Machine Image (AMI)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/aws-backup/latest/devguide/working-with-supported-services.html",
+          "id": "storage-abbr-ami",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-ami].text",
+          "text": "an Amazon Machine Image (AMI)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html",
+          "id": "storage-ami-image",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-ami-image].text",
+          "text": "An Amazon Machine Image (AMI) is an image that provides the software that is required to set up and boot an Amazon EC2 instance."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
+          "id": "storage-ami-software",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-ami-software].text",
+          "text": "Preconfigured templates for your instances that package the components you need for your server (including the operating system and additional software)."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=az].definition",
+        "text": "A separate location within an AWS Region."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=az].expansion",
+        "text": "Availability Zone"
+      },
+      "id": "az",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=az].matters",
+        "text": "A deployment across Availability Zones can keep a copy outside the zone that fails."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=az].name",
+        "text": "AZ"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/high-availability-multiAZ.html",
+        "id": "storage-abbr-az",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-az].text",
+        "text": "single Availability Zone (AZ)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/high-availability-multiAZ.html",
+          "id": "storage-abbr-az",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-az].text",
+          "text": "single Availability Zone (AZ)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/high-availability-multiAZ.html",
+          "id": "storage-abbr-az-location",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-az-location].text",
+          "text": "The two subnets you choose must be in different Availability Zones within the same AWS Region"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/efs/latest/ug/features.html",
+          "id": "storage-az-redundancy",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-az-redundancy].text",
+          "text": "Regional file systems (recommended) store data redundantly across multiple geographically separated Availability Zones within the same AWS Region."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=dsse].definition",
+        "text": "Encryption that applies two server-side encryption layers to an object."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=dsse].expansion",
+        "text": "dual-layer server-side encryption with AWS KMS keys"
+      },
+      "id": "dsse",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=dsse].matters",
+        "text": "AWS KMS charges apply both to DSSE-KMS and to SSE-KMS."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=dsse].name",
+        "text": "DSSE-KMS"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-bucket-encryption.html",
+        "id": "storage-abbr-dsse",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-dsse].text",
+        "text": "For SSE-KMS and DSSE-KMS, AWS KMS charges apply and are listed at AWS KMS pricing."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-bucket-encryption.html",
+          "id": "storage-abbr-dsse",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-dsse].text",
+          "text": "For SSE-KMS and DSSE-KMS, AWS KMS charges apply and are listed at AWS KMS pricing."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-bucket-encryption.html",
+          "id": "storage-abbr-dsse-expansion",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-dsse-expansion].text",
+          "text": "dual-layer server-side encryption with AWS KMS keys (DSSE-KMS)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-bucket-encryption.html",
+          "id": "storage-dsse-key-options",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-dsse-key-options].text",
+          "text": "keys (SSE-KMS), or dual-layer server-side encryption with AWS KMS keys (DSSE-KMS)."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ha].definition",
+        "text": "A design that keeps a service available through a component failure."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ha].expansion",
+        "text": "high availability"
+      },
+      "id": "ha",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ha].matters",
+        "text": "Says what a deployment keeps through a failure, such as an automatic failover to a standby Availability Zone."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ha].name",
+        "text": "HA"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/high-availability-AZ.html",
+        "id": "storage-abbr-ha",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-ha].text",
+        "text": "one high-availability (HA)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/high-availability-AZ.html",
+          "id": "storage-abbr-ha",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-ha].text",
+          "text": "one high-availability (HA)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/high-availability-multiAZ.html",
+          "id": "storage-ha-failover",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-ha-failover].text",
+          "text": "enhanced availability during planned system maintenance and unplanned service disruption by failing over automatically to the standby AZ"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=hdd].definition",
+        "text": "Drive storage used by EBS for large streams of data."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=hdd].expansion",
+        "text": "hard disk drive"
+      },
+      "id": "hdd",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=hdd].matters",
+        "text": "It favors throughput for large reads and writes."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=hdd].name",
+        "text": "HDD"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/using-fsx-lustre.html",
+        "id": "storage-abbr-hdd",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-hdd].text",
+        "text": "hard disk drive (HDD)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/using-fsx-lustre.html",
+          "id": "storage-abbr-hdd",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-hdd].text",
+          "text": "hard disk drive (HDD)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+          "id": "storage-hdd-streaming",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-hdd-streaming].text",
+          "text": "HDD-backed volumes are optimized for large streaming workloads where the dominant performance attribute is throughput."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ia].definition",
+        "text": "A storage class for data read less often than data in a standard class."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ia].expansion",
+        "text": "Infrequent Access"
+      },
+      "id": "ia",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ia].matters",
+        "text": "Reads from EFS IA can incur a data access charge."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ia].name",
+        "text": "IA"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/efs/latest/ug/awsbackup.html",
+        "id": "storage-abbr-ia",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-ia].text",
+        "text": "the Infrequent Access (IA)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/efs/latest/ug/awsbackup.html",
+          "id": "storage-abbr-ia",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-ia].text",
+          "text": "the Infrequent Access (IA)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/efs/latest/ug/features.html",
+          "id": "storage-ia-access-charges",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-ia-access-charges].text",
+          "text": "billed data access charges when files in IA or Archive storage are read"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/efs/latest/ug/features.html",
+          "id": "storage-ia-access-pattern",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-ia-access-pattern].text",
+          "text": "EFS Infrequent Access (IA) – A cost-optimized storage class for data that is accessed only a few times each quarter."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=kvm].definition",
+        "text": "A Linux-based hypervisor used to run virtual machines."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=kvm].expansion",
+        "text": "Kernel-based Virtual Machine"
+      },
+      "id": "kvm",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=kvm].matters",
+        "text": "Identifies a virtualization platform supported by Storage Gateway."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=kvm].name",
+        "text": "KVM"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/datasync/latest/userguide/how-datasync-transfer-works.html",
+        "id": "storage-abbr-kvm",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-kvm].text",
+        "text": "Kernel-based Virtual Machine (KVM)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/datasync/latest/userguide/how-datasync-transfer-works.html",
+          "id": "storage-abbr-kvm",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-kvm].text",
+          "text": "Kernel-based Virtual Machine (KVM)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/storagegateway/latest/vgw/Requirements.html",
+          "id": "storage-kvm-host",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-kvm-host].text",
+          "text": "Linux Kernel-based Virtual Machine (KVM) – A free, open-source virtualization technology."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/storagegateway/latest/vgw/Requirements.html",
+          "id": "storage-gateway-hypervisors",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-gateway-hypervisors].text",
+          "text": "Storage Gateway supports the following hypervisor versions and hosts:"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=mpio].definition",
+        "text": "Microsoft’s multipath feature for storage access."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=mpio].expansion",
+        "text": "MultiPath I/O"
+      },
+      "id": "mpio",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=mpio].matters",
+        "text": "Storage Gateway does not support it for Windows clients."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=mpio].name",
+        "text": "MPIO"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/storagegateway/latest/vgw/Requirements.html",
+        "id": "storage-abbr-mpio",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-mpio].text",
+        "text": "Storage Gateway doesn't support Microsoft Multipath I/O (MPIO) from Windows clients."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/storagegateway/latest/vgw/Requirements.html",
+          "id": "storage-abbr-mpio",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-mpio].text",
+          "text": "Storage Gateway doesn't support Microsoft Multipath I/O (MPIO) from Windows clients."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=nfs].definition",
+        "text": "A file-sharing protocol that lets a server mount a remote folder as if it were local"
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=nfs].expansion",
+        "text": "Network File System"
+      },
+      "id": "nfs",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=nfs].matters",
+        "text": "Explains why servers mount EFS like a folder, while S3 is called through an API"
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=nfs].name",
+        "text": "NFS"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+        "id": "storage-quote-4",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-quote-4].text",
+        "text": "File-based storage is natively mountable from virtually any operating system using industry-standard protocols like NFS and SMB."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "id": "storage-quote-4",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-quote-4].text",
+          "text": "File-based storage is natively mountable from virtually any operating system using industry-standard protocols like NFS and SMB."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html",
+          "id": "storage-quote-5",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-quote-5].text",
+          "text": "Amazon EFS supports the Network File System version 4 (NFSv4.1 and NFSv4.0) protocol"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/efs/latest/ug/network-access.html",
+          "id": "storage-quote-6",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-quote-6].text",
+          "text": "connect to your EFS file system through the mount target using the Network File System (NFS) port"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "id": "storage-nfs-object-api",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-nfs-object-api].text",
+          "text": "Object storage provides easy access to data through an application programming interface (API) over the internet"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ou].definition",
+        "text": "A branch in an organization’s account tree that can hold other branches."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ou].expansion",
+        "text": "organizational unit"
+      },
+      "id": "ou",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ou].matters",
+        "text": "It lets you apply a shared control to a subset of accounts."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ou].name",
+        "text": "OU"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html",
+        "id": "storage-abbr-ou",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-ou].text",
+        "text": "an organizational unit (OU) is a group of AWS accounts within an organization"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html",
+          "id": "storage-abbr-ou",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-ou].text",
+          "text": "an organizational unit (OU) is a group of AWS accounts within an organization"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html",
+          "id": "storage-abbr-ou-controls",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-ou-controls].text",
+          "text": "OUs are useful when you need to apply the same controls to a subset of accounts in your organization."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html",
+          "id": "storage-ou-nesting",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-ou-nesting].text",
+          "text": "An OU can also contain other OUs enabling you to create a hierarchy."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=sla].definition",
+        "text": "A stated service commitment, such as an availability commitment."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=sla].expansion",
+        "text": "service level agreement"
+      },
+      "id": "sla",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=sla].matters",
+        "text": "Lets a reader compare the availability commitments of storage classes."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=sla].name",
+        "text": "SLA"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/eks/latest/userguide/eks-architecture.html",
+        "id": "storage-abbr-sla",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-sla].text",
+        "text": "Service Level Agreement (SLA)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/eks/latest/userguide/eks-architecture.html",
+          "id": "storage-abbr-sla",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-sla].text",
+          "text": "Service Level Agreement (SLA)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/eks/latest/userguide/eks-architecture.html",
+          "id": "storage-sla-availability",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-sla-availability].text",
+          "text": "a reliable API server endpoint availability Service Level Agreement (SLA) is achieved."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/efs/latest/ug/features.html",
+          "id": "storage-sla-class-comparison",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-sla-class-comparison].text",
+          "text": "Storage class Designed for First byte read latency Durability (designed for)1 Availability SLA"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=smb].definition",
+        "text": "The file-sharing protocol that Windows clients use to reach files on a server over a network"
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=smb].expansion",
+        "text": "Server Message Block"
+      },
+      "id": "smb",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=smb].matters",
+        "text": "Separates Windows file shares, which speak SMB, from EFS, which speaks NFS"
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=smb].name",
+        "text": "SMB"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html",
+        "id": "storage-quote-3",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-quote-3].text",
+        "text": "native support for Windows file system features and for the industry-standard Server Message Block (SMB) protocol to access file storage over a network"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html",
+          "id": "storage-quote-3",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-quote-3].text",
+          "text": "native support for Windows file system features and for the industry-standard Server Message Block (SMB) protocol to access file storage over a network"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html",
+          "id": "storage-quote-5",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-quote-5].text",
+          "text": "Amazon EFS supports the Network File System version 4 (NFSv4.1 and NFSv4.0) protocol"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ssd].definition",
+        "text": "Storage that uses flash memory."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ssd].expansion",
+        "text": "solid state drive"
+      },
+      "id": "ssd",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ssd].matters",
+        "text": "It fits workloads measured by operations per second."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=ssd].name",
+        "text": "SSD"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/efs/latest/ug/features.html",
+        "id": "storage-abbr-ssd",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-ssd].text",
+        "text": "solid state drive (SSD)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/efs/latest/ug/features.html",
+          "id": "storage-abbr-ssd",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-ssd].text",
+          "text": "solid state drive (SSD)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+          "id": "storage-ssd-transactional",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-ssd-transactional].text",
+          "text": "SSD-backed volumes are optimized for transactional workloads involving frequent read/write operations with small I/O size"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/using-fsx-lustre.html",
+          "id": "storage-ssd-flash",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-ssd-flash].text",
+          "text": "Use the SSD storage class for latency-sensitive workloads that require the performance of all-flash storage across all data."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+          "id": "storage-ssd-iops",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-ssd-iops].text",
+          "text": "SSD-backed volumes are optimized for transactional workloads involving frequent read/write operations with small I/O size, where the dominant performance attribute is IOPS."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=sse].definition",
+        "text": "Encryption applied by a service while it stores data."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=sse].expansion",
+        "text": "server-side encryption"
+      },
+      "id": "sse",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=sse].matters",
+        "text": "Distinguishes service-managed encryption from encryption performed by a client."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=sse].name",
+        "text": "SSE"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+        "id": "storage-abbr-sse",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-sse].text",
+        "text": "server-side encryption (SSE)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "id": "storage-abbr-sse",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-sse].text",
+          "text": "server-side encryption (SSE)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-bucket-encryption.html",
+          "id": "storage-sse-stored-objects",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-sse-stored-objects].text",
+          "text": "new objects are automatically encrypted by using server-side encryption with Amazon S3 managed keys (SSE-S3)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "id": "storage-sse-client-encryption",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-sse-client-encryption].text",
+          "text": "Encrypt data client-side and upload the encrypted data to Amazon S3."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=vm].definition",
+        "text": "A virtual computer that can run software such as a gateway appliance."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=vm].expansion",
+        "text": "virtual machine"
+      },
+      "id": "vm",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=vm].matters",
+        "text": "Identifies the form in which a local Storage Gateway runs."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=vm].name",
+        "text": "VM"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html",
+        "id": "storage-abbr-vm",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-vm].text",
+        "text": "or virtual machine (VM)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html",
+          "id": "storage-abbr-vm",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-vm].text",
+          "text": "or virtual machine (VM)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/storagegateway/latest/vgw/Requirements.html",
+          "id": "storage-vm-gateway",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-vm-gateway].text",
+          "text": "You can run Storage Gateway on-premises as either a virtual machine (VM) appliance"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=vtl].definition",
+        "text": "A virtual library that presents cloud-backed tapes to backup software."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=vtl].expansion",
+        "text": "virtual tape library"
+      },
+      "id": "vtl",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=vtl].matters",
+        "text": "Separates tape-based backup from file and volume gateways."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=vtl].name",
+        "text": "VTL"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/storagegateway/latest/tgw/StorageGatewayConcepts.html",
+        "id": "storage-abbr-vtl",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-vtl].text",
+        "text": "Virtual tape library (VTL)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/storagegateway/latest/tgw/StorageGatewayConcepts.html",
+          "id": "storage-abbr-vtl",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-abbr-vtl].text",
+          "text": "Virtual tape library (VTL)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/storagegateway/latest/tgw/StorageGatewayConcepts.html",
+          "id": "storage-vtl-backed-tapes",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-vtl-backed-tapes].text",
+          "text": "Tapes in the VTL are backed up by Amazon S3."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/storagegateway/latest/tgw/StorageGatewayConcepts.html",
+          "id": "storage-vtl-backup-app",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-vtl-backup-app].text",
+          "text": "Each Tape Gateway is preconfigured with a media changer and tape drives. These are available to your existing client backup applications as iSCSI devices."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=worm].definition",
+        "text": "A storage model that keeps a locked object version from being overwritten or deleted."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=worm].expansion",
+        "text": "write once, read many"
+      },
+      "id": "worm",
+      "matters": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=worm].matters",
+        "text": "Use S3 Object Lock in Compliance mode when records must stay intact for a fixed period."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/storage.json#terms[id=worm].name",
+        "text": "WORM"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+        "id": "storage-quote-1",
+        "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-quote-1].text",
+        "text": "Object Lock uses a write-once-read-many (WORM) model to store objects."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+          "id": "storage-quote-1",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-quote-1].text",
+          "text": "Object Lock uses a write-once-read-many (WORM) model to store objects."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+          "id": "storage-quote-2",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-quote-2].text",
+          "text": "Prevent Amazon S3 objects from being deleted or overwritten for a fixed amount of time or indefinitely."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+          "id": "storage-worm-locked-version",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-worm-locked-version].text",
+          "text": "Placing a retention period or a legal hold on an object protects only the version that's specified in the request."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+          "id": "storage-worm-compliance-mode",
+          "ref": "cloudsoup/areas/storage.json#term_quotes[id=storage-worm-compliance-mode].text",
+          "text": "Compliance mode helps ensure that an object version can't be overwritten or deleted for the duration of the retention period."
+        }
+      ]
+    }
+  ]
+}

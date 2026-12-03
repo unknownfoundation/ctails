@@ -1,0 +1,83 @@
+// Check the table clock, seat plates, clouds, windows and pause owl in the built game.
+import {parse,walk} from '../../../scripts/check/html.mjs';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {describe,it} from 'node:test';
+import {runInNewContext} from 'node:vm';
+import {tableClock} from '../../../src/apps/cloudforest/lib/table-time.mjs';
+
+const build = process.env.FOREST_TEST_BUILD ? join(process.env.FOREST_TEST_BUILD,'cloudforest') :
+  fileURLToPath(new URL('../../../src/apps/cloudforest/dist/cloudforest',import.meta.url));
+const read = file => readFileSync(join(build,file),'utf8');
+const script = read('board.js');
+const sheets = read('table.css');
+const tokens = read('cloudforest.css');
+const data = JSON.parse(read('index.html').match(/<script type="application\/json" id="game-data">([^<]+)<\/script>/)[1]);
+
+function declarations(selector) {
+  const start = sheets.indexOf(selector+' {');
+  return start===-1 ? '' : sheets.slice(start,sheets.indexOf('}',start));
+}
+
+describe('The Forest follow-up in built files',()=>{
+  it('FW.09 writes hours, minutes and advancing seconds in the heading',()=>{
+    const readings = [];
+    let textContent = '';
+    const title = {get textContent() {return textContent;},set textContent(value) {textContent=value;readings.push(value);}};
+    const pause = {textContent:''};
+    const paint = runInNewContext(script.slice(script.indexOf('function paintTableClock'),script.indexOf('function paintQuestionClock'))+
+      '\npaintTableClock',{table:{},tableClock,CLOCK_MINUTE:60,MS_PER_S:1000,$:selector=>selector.startsWith('.title')?title:pause});
+    for (const activeMs of [1859999,1860000,1919999,3600000,360000000]) paint({activeMs});
+    assert.deepEqual(readings,['00:30:59','00:31:00','00:31:59','01:00:00','100:00:00']);
+    assert.equal(title.dateTime,'PT100H0M0S');
+  });
+
+  it('FW.20 sets equal, wider block padding on a Collect seat plate',()=>{
+    assert.match(declarations('.table[data-engine="collect"] .plate'),/padding-block:\s*var\(--s-2\)/);
+  });
+
+  it('RM.02 leaves the opening pile unmarked and ships the Mushroom symbol',()=>{
+    let markup;
+    runInNewContext(read('parts/table.js'),{window:{FamilyParts:{register(_name,parts){markup=parts.board;}}}});
+    const marker=[...walk(parse(markup))].find(node=>node.attributes?.class?.split(' ').includes('sp-suit'));
+    assert.equal(marker,undefined);
+    assert.ok([...walk(parse(read('index.html')))].some(node=>node.attributes?.id==='s-mushroom'));
+  });
+
+  it('RM.09 / FW.21 draws one cloud in the left grove and one, the front one, in the right',()=>{
+    let markup;
+    runInNewContext(read('parts/table.js'),{window:{FamilyParts:{register(_name,parts){markup=parts.board;}}}});
+    const clouds = [...markup.matchAll(/<use class="m-(back|front)" href="#fc" transform="translate\(\d+ (\d+)\)/g)];
+    assert.deepEqual([clouds.filter(([,,y])=>Number(y)<400).length,clouds.filter(([,,y])=>Number(y)>=400).length],[1,1]);
+    assert.deepEqual(clouds.filter(([,,y])=>Number(y)>=400).map(([,kind])=>kind),['front']);
+  });
+
+  it('FW.22 gives the table windows a sheet layer above live table paint',()=>{
+    const layers = ['.question-window[open]','.name-suit','.cover'].map(selector=>declarations(selector).match(/z-index:\s*([^;]+)/)?.[1]);
+    assert.deepEqual(layers,['var(--layer-sheet)','var(--layer-sheet)','var(--layer-sheet)']);
+    assert.match(script,/leaveEl\.showModal\(\)/);
+    // the rules are a page of their own, not a window over the table
+    assert.doesNotMatch(script,/rulesEl/);
+  });
+
+  it('FW.23 uses the configured three-second wake and then returns the owl to sleep',()=>{
+    const art = {dataset:{}};
+    const speech = {textContent:''};
+    const timers = [];
+    const window = {clearTimeout(){},setTimeout(callback,delay){timers.push({callback,delay});}};
+    const ms = token => Number(tokens.match(new RegExp(token+':\\s*([\\d.]+)s'))?.[1])*1000;
+    const wake = runInNewContext(script.slice(script.indexOf('function closePauseOwl'),script.indexOf("onKey('wakePauseOwl'"))+
+      "\n() => showPauseOwl('wake')",{DATA:data,window,ms,pauseCover:{},PAUSE_ART:'.pause-art',PAUSE_BUBBLE:'.pause-bubble',
+      pauseLines:{},owlSleep:0,owlPeek:0,pauseRandom:()=>0,nextOwlLine:()=>0,owlPeekDelay:()=>20000,soundOn:false,
+      $:selector=>selector==='.pause-art'?art:speech});
+    wake();
+    assert.equal(timers[0].delay,3000);
+    assert.equal(data.pauseOwlLookMs,timers[0].delay);
+    assert.equal(art.dataset.owlMood,'wake');
+    timers[0].callback();
+    assert.equal(art.dataset.owlMood,undefined);
+    assert.equal(speech.textContent,'');
+  });
+});

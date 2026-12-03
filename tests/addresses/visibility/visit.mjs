@@ -1,0 +1,132 @@
+// Measure each registered address at the suite's phone and desktop views.
+import { balloonAddressFindings, wholeBalloonControl } from '../balloon.mjs';
+import { viewsOf } from '../../lib/browser.mjs';
+import { setAddressViewport } from '../page.mjs';
+import { reachedState } from '../registered.mjs';
+import { forestBoardObservations } from '../forest-board.mjs';
+import { familyKeyCases } from '../family-keys.mjs';
+import { checkSunsetAddress, checkSunsetWithoutScripts } from '../sunset.mjs';
+import { measureVisibility } from './measure.mjs';
+import { formatFindingKind, groupFindingKinds } from './kinds.mjs';
+import { findVisibilityFindings, formatVisibilityFinding } from './rules.mjs';
+
+const VIEWS = viewsOf('360,1440').map(([, width, height], index) => Object.freeze({ width, height, mobile: index === 0 }));
+
+const SHORT_LANDSCAPE = { width: 430, height: 300, mobile: true };
+const NARROW_PHONE = { width: 320, height: 568, mobile: true };
+const BALLOON_PROBES = [
+  { view: SHORT_LANDSCAPE, states: ['longest-pair'] },
+  { view: NARROW_PHONE, states: ['right', 'wrong'] },
+];
+
+export function registeredViewPlan(addresses) {
+  if (!addresses.length) return [];
+  const scriptsOff = addresses.find(({ product, address }) => product === 'cloudsunset' && address === 'cloudsunset/index.html');
+  const regular = VIEWS.map(view => ({ view, addresses, scriptsOff }));
+  const narrow = BALLOON_PROBES.flatMap(({ view, states }) => {
+    const selected = addresses.filter(({ product, url }) => product === 'cloudballoon' && states.includes(new URL(url).searchParams.get('state')));
+    return selected.length ? [{ view, addresses: selected, balloonProbe: true }] : [];
+  });
+  return [...regular, ...narrow];
+}
+
+function visibilityContext(observations, { fieldNames, readList }, productUrl) {
+  const listValues = new Map();
+  for (const { elements } of [observations, ...(observations.scrollObservations ?? [])]) {
+    for (const { listRef } of elements) {
+      if (listRef && !listValues.has(listRef)) listValues.set(listRef, readList(listRef));
+    }
+  }
+  return { productUrl, fieldNames, listValues };
+}
+
+// Findings are reported as kinds, one line for a fault on a shared element however many addresses show it. The caller
+// asks for every finding with listAll. A failed measurement is reported where it happens, among the kinds' first lines.
+export async function visitRegisteredViews({ tab, page, addresses, records, shadowColors, gestures, report, listAll = false, onObservation }) {
+  let checked = 0;
+  let measured = 0;
+  const forestBoardCounts = new Map();
+  const outcomes = [];
+  for (const { view, addresses: selected, scriptsOff, balloonProbe } of registeredViewPlan(addresses)) {
+    await setAddressViewport(tab, view);
+    for (const address of selected) {
+      checked++;
+      const { product, url } = address;
+      const label = `${product} ${address.address} ${view.width}x${view.height}`;
+      const where = { product, address: address.address, width: view.width, height: view.height };
+      try {
+        await page.open(url);
+        await page.until(reachedState, 'The page did not reach its registered state', product, address.address, view.mobile);
+        if (!balloonProbe) await tab.settle();
+        if (product === 'cloudballoon') {
+          for (const finding of await page.read(balloonAddressFindings, url, wholeBalloonControl)) {
+            outcomes.push({ failure: label + ' Balloon address check — ' + finding });
+          }
+        }
+        if (balloonProbe) {
+          page.clean();
+          measured++;
+          onObservation?.({ ...where, action: 'Balloon narrow view' });
+          continue;
+        }
+        const observations = await measureVisibility(page, view, shadowColors?.get(product), tab, gestures?.get(product));
+        page.clean();
+        const context = { ...visibilityContext(observations, records.get(product), address.productUrl), product };
+        const findings = findVisibilityFindings(observations, context);
+        measured++;
+        for (const finding of findings) outcomes.push({ entry: { context: where, finding } });
+        onObservation?.({ ...where, action: 'registered view' });
+        if (product === 'cloudforest') {
+          for (const {id,holds,measured:sample} of await forestBoardObservations(page,address.address,view.width)) {
+            forestBoardCounts.set(id,(forestBoardCounts.get(id) ?? 0)+1);
+            if (!holds) outcomes.push({ failure: label+' Forest board — '+id+' — '+JSON.stringify(sample) });
+            else if (listAll) console.log(label+' Forest board passed '+id+' — '+JSON.stringify(sample));
+          }
+        }
+        if (product === 'cloudsunset') {
+          await checkSunsetAddress({ page, tab, address: address.address, view });
+          onObservation?.({ ...where, action: 'Sunset address check' });
+        }
+        // Sunset's About check closes its window itself, so reopen before exercising the other key.
+        if (product === 'cloudsunset' && new URL(url).searchParams.get('dialog') === 'about') await page.open(url);
+        for (const { name, run } of familyKeyCases(address)) {
+          await run(page, view);
+          page.clean();
+          onObservation?.({ ...where, action: name });
+        }
+      } catch (error) {
+        const check = balloonProbe ? 'Balloon address check' : 'registered address check';
+        outcomes.push({ failure: label + ' ' + check + ' — ' + error.message });
+      }
+    }
+    if (scriptsOff) {
+      try {
+        await checkSunsetWithoutScripts({ page, tab, url: scriptsOff.url, view });
+        onObservation?.({ product: scriptsOff.product, address: scriptsOff.address, width: view.width, height: view.height, action: 'scripts off' });
+      } catch (error) {
+        outcomes.push({ failure: `cloudsunset ${scriptsOff.address} ${view.width}x${view.height} address case scripts off — ${error.message}` });
+      }
+    }
+  }
+  if (forestBoardCounts.size) console.log("Forest board observations "+JSON.stringify(Object.fromEntries(forestBoardCounts)));
+  return { checked, measured, ...reportOutcomes(outcomes, report, listAll) };
+}
+
+function reportOutcomes(outcomes, report, listAll) {
+  const entries = outcomes.flatMap(({ entry }) => entry ?? []);
+  const kinds = groupFindingKinds(entries);
+  const kindsByFinding = new Map(kinds.map(kind => [kind.finding, kind]));
+  for (const { entry, failure } of outcomes) {
+    if (failure) report(failure);
+    else if (listAll) report(formatVisibilityFinding(entry.context, entry.finding));
+    else if (kindsByFinding.has(entry.finding)) report(formatFindingKind(kindsByFinding.get(entry.finding)));
+  }
+  return { kinds: kinds.length, findings: entries.length };
+}
+
+export async function visitPhoneAndDesktop(tab, run) {
+  for (const view of VIEWS) {
+    await setAddressViewport(tab, view);
+    await run(view);
+  }
+}

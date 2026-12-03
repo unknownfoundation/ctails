@@ -1,0 +1,47 @@
+// Made records use distinct IDs, evidence and five source-ordered distractors.
+import { snapshotKey } from '../../../src/apps/cloudforest/lib/table-snapshot.mjs';
+
+const COVERS = new Set(['pause', 'rules', 'leave', 'sleep', 'hide']);
+
+export function card(id, fields = {}) {
+  return { id, area: 'one', service: 'svc', topic: 'topic', kind: 'what', rank: '2', band: 'low',
+    height: 'number', hasServiceIcon: true, hasClue: true, stripHidden: false, rests_on: [id + '/line'],
+    right: ['answer'], wrong: Array.from({ length: 5 }, (_, i) => 'wrong:' + i), ...fields };
+}
+
+export function storeFixture() {
+  const values = new Map();
+  const writes = [];
+  return { writes, get length() { return values.size; }, key: i => [...values.keys()][i], getItem: k => values.get(k) ?? null,
+    setItem(k, value) { writes.push(k); values.set(k, value); }, removeItem(k) { writes.push(k); values.delete(k); } };
+}
+
+export function makeSeats(size) {
+  return Array.from({ length: size }, (_, index) => ({
+    id: 'seat-' + index, slots: [index],
+    animals: [['fox','hare','owl','bear'][index]]
+  }));
+}
+
+export function pickSeededAction(actions, table, random) {
+  const playable = actions.filter(action => !COVERS.has(action.type) && action.type !== 'clock');
+  if (!playable.length || (table.answerLeftMs > 0 && random() < 0.08)) {
+    return actions.find(action => action.type === 'clock');
+  }
+  const progress = playable.filter(action => ['confirm'].includes(action.type));
+  const choices = progress.length && random() < 0.75 ? progress : playable;
+  return choices[Math.floor(random() * choices.length)];
+}
+
+// A stored checkpoint consists of the snapshot and the pointer published after it.
+export function storeSnapshot(store, snapshot, game = snapshot.game) {
+  const key = snapshotKey(game);
+  store.setItem(key, typeof snapshot === 'string' ? snapshot : JSON.stringify(snapshot));
+  store.setItem('cloudforest.game.current', key);
+  return key;
+}
+
+export function storedSnapshot(store) {
+  const key = store.getItem('cloudforest.game.current');
+  return key === null ? null : JSON.parse(store.getItem(key));
+}

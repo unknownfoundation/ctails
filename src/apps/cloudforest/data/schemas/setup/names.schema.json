@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "items": {
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "sourceIndex": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "name",
+      "sourceIndex"
+    ],
+    "type": "object"
+  },
+  "maxItems": 30,
+  "minItems": 20,
+  "type": "array"
+}

@@ -1,0 +1,67 @@
+{
+  "pages": {
+    "system/index.html": {
+      "name": "The design system",
+      "is": "The sheet of the design system: who has what, the base the four products share in each one's dress, and one set a product, each with its palette and its contrast.",
+      "hash": "the part of the sheet in sight, by its id: the table, the base or one of its parts, a product's set or one of its parts"
+    },
+    "system/sounds.html": {
+      "name": "The sounds",
+      "is": "The sheet of sounds: every sound of the four products, product by product, each measured once through its product's own script and played by name.",
+      "hash": "a product's sounds, by the product's id",
+      "params": {
+        "sound": "off: the family's sound switch off, as the bar's switch sets it: every product's script silent, its tiles Off"
+      },
+      "wait": 4000
+    }
+  },
+  "states": [
+    { "page": "system/index.html", "state": "", "shows": "the sheet's head with the four clouds, its jumps, and the table of who has what" },
+    { "page": "system/index.html", "state": "#who", "shows": "the table of who has what, its head held under the jumps" },
+    { "page": "system/index.html", "state": "#base", "shows": "the base shared by all four, its first part the four button families" },
+    { "page": "system/index.html", "state": "#b-button", "shows": "the approved button families in each product’s dress" },
+    { "page": "system/index.html", "state": "#b-aws", "shows": "a service, a link to AWS's page and AWS's quoted line, in the four dresses" },
+    { "page": "system/index.html", "state": "#b-chip", "shows": "Cloud Forest's state badges" },
+    { "page": "system/index.html", "state": "#b-notice", "shows": "the notice of a blocked or full store, in Cloud Balloon's and Cloud Forest's dress" },
+    { "page": "system/index.html", "state": "#b-letter-tile", "design": "#b-mono", "shows": "the grey letter tile as Cloud Soup, Cloud Balloon and Cloud Sunset draw it" },
+    { "page": "system/index.html", "state": "#b-sound", "shows": "the two press sounds and the three levels" },
+    { "page": "system/index.html", "state": "#b-motion", "shows": "the interface's three motions, each with its stages at rest" },
+    { "page": "system/index.html", "state": "#cloudsoup", "shows": "Cloud Soup's set: its head and object colours, then the four shapes of the kinds" },
+    { "page": "system/index.html", "state": "#cloudsoup-p-shapes", "shows": "Cloud Soup's four shapes of the kinds, on the page and on a card" },
+    { "page": "system/index.html", "state": "#cloudsoup-p-row", "shows": "Cloud Soup's rows: closed at rest, hovered and focused, and open" },
+    { "page": "system/index.html", "state": "#cloudsoup-p-search", "shows": "Cloud Soup's search: empty, with a word, with results, with nothing found" },
+    { "page": "system/index.html", "state": "#cloudsoup-p-world", "shows": "Cloud Soup's entrance, the two plates, at rest; then its palette and contrast, closed" },
+    { "page": "system/index.html", "state": "#cloudballoon", "shows": "Cloud Balloon's set: its head and object colours, then the four shapes of the kinds" },
+    { "page": "system/index.html", "state": "#cloudballoon-p-shapes", "shows": "Cloud Balloon's four shapes of the kinds" },
+    { "page": "system/index.html", "state": "#cloudballoon-p-counter", "shows": "Cloud Balloon's counter" },
+    { "page": "system/index.html", "state": "#cloudballoon-p-choice", "shows": "Cloud Balloon's choices in each state and its question's card in four moments" },
+    { "page": "system/index.html", "state": "#cloudballoon-p-verdict", "shows": "Cloud Balloon's verdict, wrong and right" },
+    { "page": "system/index.html", "state": "#cloudballoon-p-cardlink", "shows": "Cloud Balloon's link to a card in Cloud Soup, at rest, hovered and focused" },
+    { "page": "system/index.html", "state": "#cloudballoon-p-player", "shows": "Cloud Balloon's player: the fox in its medallion, no name" },
+    { "page": "system/index.html", "state": "#cloudballoon-p-timer", "shows": "Cloud Balloon's timer: running, its last ten seconds held still, time up" },
+    { "page": "system/index.html", "state": "#cloudballoon-p-world", "shows": "Cloud Balloon's motions at rest: the climb, the feedback arriving" },
+    { "page": "system/index.html", "state": "#cloudforest", "shows": "Cloud Forest's set: its head and object colours, then the four shapes of the kinds" },
+    { "page": "system/index.html", "state": "#cloudforest-p-shapes", "shows": "Cloud Forest's four shapes of the kinds" },
+    { "page": "system/index.html", "state": "#cloudforest-p-choice", "shows": "Cloud Forest's choices in each state and its question's card in four moments" },
+    { "page": "system/index.html", "state": "#cloudforest-p-timer", "shows": "Cloud Forest's timer: running, at the warning and final countdown, its still form, time up, paused" },
+    { "page": "system/index.html", "state": "#cloudforest-p-verdict", "shows": "Cloud Forest's verdict, wrong (with AWS's words) and right" },
+    { "page": "system/index.html", "state": "#cloudforest-p-cardlink", "shows": "Cloud Forest's link to a card in Cloud Soup" },
+    { "page": "system/index.html", "state": "#cloudforest-p-player", "shows": "Cloud Forest's player name and portrait" },
+    { "page": "system/index.html", "state": "#cloudforest-p-marks", "shows": "Cloud Forest's seat's marks: the place, the seat that acts, the seal, the portrait's answers" },
+    { "page": "system/index.html", "state": "#cloudforest-p-end", "shows": "Cloud Forest's end of a game: four seats at rest on their stumps, the ceremony, its sizes" },
+    { "page": "system/index.html", "state": "#cloudforest-p-world", "shows": "Cloud Forest's motions at rest: a card landing, turning, thrown, a window out of the pile" },
+    { "page": "system/index.html", "state": "#cloudsunset", "shows": "Cloud Sunset's set: its head and object colours, then its row of jumps" },
+    { "page": "system/index.html", "state": "#cloudsunset-p-tabs", "shows": "Cloud Sunset's jumps: current, at rest, hovered, focused" },
+    { "page": "system/index.html", "state": "#cloudsunset-p-row", "shows": "Cloud Sunset's rows: closed at rest, hovered and focused, and open" },
+    { "page": "system/index.html", "state": "#cloudsunset-p-search", "shows": "Cloud Sunset's search: empty, with a word, with results, with nothing found" },
+    { "page": "system/index.html", "state": "#cloudsunset-p-cardlink", "shows": "Cloud Sunset's link to its entry's card in Cloud Soup" },
+    { "page": "system/index.html", "state": "#cloudsunset-p-world", "shows": "Cloud Sunset's motions at rest: the sun sinking, night falling; then its palette and contrast, closed" },
+    { "page": "system/index.html", "state": "#about", "shows": "the About footer and the licences for the artwork on the sheet" },
+    { "page": "system/sounds.html", "state": "", "shows": "the key of the drawings, the jumps, and Cloud Soup's one sound", "plays": "nothing aloud: every sound is made once into a silent context, and each tile gets its drawing and its level" },
+    { "page": "system/sounds.html", "state": "#cloudsoup", "shows": "Cloud Soup's sound, the family's press" },
+    { "page": "system/sounds.html", "state": "#cloudballoon", "shows": "Cloud Balloon's eight sounds" },
+    { "page": "system/sounds.html", "state": "#cloudforest", "shows": "Cloud Forest's sounds" },
+    { "page": "system/sounds.html", "state": "#cloudsunset", "shows": "Cloud Sunset's sound, the family's press" },
+    { "page": "system/sounds.html", "state": "?sound=off", "shows": "the sounds sheet with each tile marked Sound unavailable" }
+  ]
+}

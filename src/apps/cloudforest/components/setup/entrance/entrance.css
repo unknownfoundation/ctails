@@ -1,0 +1,61 @@
+:is(.frow, .fside, .fband) use[href="#fir"] { transform-box: fill-box; transform-origin: 50% 100%; --far: 3; }
+:is(.frow, .fside, .fband) :is(.fr-back, .pine-back) { --far: 0; }
+:is(.frow, .fside, .fband) use:nth-child(3n + 1) { --k: 0; }
+:is(.frow, .fside, .fband) use:nth-child(3n + 2) { --k: 1; }
+:is(.frow, .fside, .fband) use:nth-child(3n) { --k: 2; }
+/* a phone: the band of the forest at the page's top (140, as Cloud Balloon's sky band) */
+.fband { display: none; }
+@scope (:root[data-screen-class="phone"]) {
+  .fband { display: block; block-size: var(--band-h); margin-inline: calc(var(--gutter) * -1); overflow: hidden; }
+  .fband svg { display: block; inline-size: 100%; block-size: 100%; }
+}
+.pine-gold { fill: var(--gold); stroke: var(--gold); }
+.pine-green { fill: var(--green); stroke: var(--green); }
+.pine-back { fill: var(--green-d); stroke: var(--green-d); }
+.ln-metal { fill: var(--lamp); }
+.ln-glass { fill: var(--glass); }
+.ln-shade { fill: var(--shade-fill, var(--shade-wood)); }
+.ff1 { fill: var(--f1); }
+.ff2 { fill: var(--f2); }
+.ff3 { fill: var(--f3); }
+.ff4 { fill: var(--f4); }
+.ff5 { fill: var(--f5); }
+.ff6 { fill: var(--f6); }
+.ff { transform-box: fill-box; transform-origin: center; }
+.ff { animation: drift var(--dur-fly-a) var(--e-in-out) 2 alternate; }
+.ff2, .ff5 { animation-duration: var(--dur-fly-b); animation-direction: alternate-reverse; }
+.ff3, .ff6 { animation-duration: var(--dur-fly-b); }
+.fb-sky { fill: var(--night-deep); }
+.fb-ground { fill: var(--cloud); }
+.fb-star { fill: var(--gold); }
+.fband use:not(.fb-star, .fb-lamp) { stroke-width: 8; stroke-linejoin: round; }
+/* the lantern unlit: its fireflies and glass out */
+.fb-lamp { --f1: var(--ff-off); --f2: var(--ff-off); --f3: var(--ff-off); --f4: var(--ff-off); --f5: var(--ff-off); --f6: var(--ff-off);
+  --glass: var(--glass-out); --shade-fill: var(--shade-night); }
+/* "Choose a game" at rest, from 48rem: the page reaches the foot, and the scene's small dim firs stand along the
+   foot's line behind the cards' plane, the cards' column keeping clear of them; from 72rem two taller groves stand in
+   the margins beside the cards. The night's dark tones (the moss and the glass put out), not the scene's gold and green. */
+.frow, .fside { display: none; position: absolute; z-index: -1; inset-block-end: 0; pointer-events: none; }
+.fr-back { fill: var(--glass-out); stroke: var(--glass-out); }
+.fr-front { fill: var(--cloud); stroke: var(--cloud); }
+:is(.frow, .fside) use { stroke-width: 8; stroke-linejoin: round; }
+@scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
+  .frow { display: block; inset-inline: 0; inline-size: 100%; block-size: var(--frow-h); }
+}
+@scope (:root[data-screen-class="desktop"]) {
+  .fside { display: block; inline-size: calc((100% - var(--sheet-max)) / 2 - var(--s-5)); block-size: auto; aspect-ratio: 160 / 400; }
+  .fside-l { inset-inline-start: 0; }
+  .fside-r { inset-inline-end: 0; }
+}
+/* beat two, "Start the game": the clearing is dark, the lantern lights, its light widens over the stump as the dark
+   lifts; then the deal. The dark lies on the stump only, under the seats,
+   the middle of the stump and the creatures, so the lantern's light keeps its one layer (under the deck, the pile and
+   the seats) from the first frame to the last; nothing changes its layer */
+.dark { display: none; position: absolute; z-index: 1; inset: 0; background: var(--night-deep); pointer-events: none; }
+.m-light .dark { display: block; }
+.m-light .hand > li, .m-light .top-card { opacity: 0; }
+.m-light:not(.m-lit) .heap .lantern { --f1: var(--ff-off); --f2: var(--ff-off); --f3: var(--ff-off); --f4: var(--ff-off); --f5: var(--ff-off); --f6: var(--ff-off); --glass: var(--glass-out); }
+.m-light:not(.m-lit) .rays { opacity: 0; }
+:is(.frow, .fside, .fband).m-grow use[href="#fir"] { animation: fir-grow var(--grow-one) var(--e-out) calc(var(--grow-step) * (var(--k) + var(--far))) both; }
+.m-lit .dark { animation: lights-up var(--dur-lit) var(--e-in-out) both; }
+.m-lit .rays { animation: rays-widen var(--dur-lit) var(--e-out) both; }

@@ -1,0 +1,373 @@
+[
+  {
+    "fields": [
+      "choose",
+      "ace",
+      "played",
+      "picked",
+      "signal60",
+      "signal30",
+      "signal10",
+      "right",
+      "wrong",
+      "late",
+      "queen",
+      "picktwo",
+      "paused",
+      "resumed",
+      "abandon",
+      "away",
+      "back",
+      "slept",
+      "returned",
+      "shown"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "ace"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "played"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "picks"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "picked"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "signal"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "signal60"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "signal",
+      "picks"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "signal30"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "signal",
+      "picks"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "signal10"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "picks",
+      "verdict",
+      "free"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "right"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "picks",
+      "verdict"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "wrong"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "picks",
+      "verdict"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "late"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "picks",
+      "verdict",
+      "free"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "queen"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "picks"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "picktwo"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "picks",
+      "cover"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "paused"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "picks",
+      "cover"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "resumed"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "picks",
+      "cover"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "abandon"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "picks",
+      "cover"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "away"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "picks",
+      "cover"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "back"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played",
+      "picks",
+      "cover"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "slept"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "returned"
+    ]
+  },
+  {
+    "fields": [
+      "face",
+      "veil",
+      "played"
+    ],
+    "file": "review/game-states",
+    "path": [
+      "last-card",
+      "states",
+      "shown"
+    ]
+  },
+  {
+    "fields": [
+      "four",
+      "two",
+      "collect"
+    ],
+    "file": "review/seats",
+    "path": [
+      "2",
+      "place"
+    ]
+  },
+  {
+    "fields": [
+      "four",
+      "two",
+      "talk",
+      "all",
+      "collect"
+    ],
+    "file": "review/seats",
+    "path": [
+      "0",
+      "score"
+    ]
+  },
+  {
+    "fields": [
+      "four",
+      "talk",
+      "all",
+      "collect"
+    ],
+    "file": "review/seats",
+    "path": [
+      "1",
+      "score"
+    ]
+  },
+  {
+    "fields": [
+      "four",
+      "two",
+      "talk",
+      "all",
+      "collect"
+    ],
+    "file": "review/seats",
+    "path": [
+      "2",
+      "score"
+    ]
+  },
+  {
+    "fields": [
+      "four",
+      "talk",
+      "all",
+      "collect"
+    ],
+    "file": "review/seats",
+    "path": [
+      "3",
+      "score"
+    ]
+  }
+]

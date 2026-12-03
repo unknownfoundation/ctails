@@ -1,0 +1,91 @@
+{
+  "bowlNames": [
+    "EMR",
+    "MSK"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "query-and-search",
+      "name": {
+        "ref": "cloudsoup/areas/analytics.json#groups[id=query-and-search].name",
+        "text": "Query and search"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/analytics.json#groups[id=query-and-search].statement",
+        "text": "SQL queries over stored data and text search over indexed records."
+      },
+      "table": null
+    },
+    {
+      "id": "data-integration",
+      "name": {
+        "ref": "cloudsoup/areas/analytics.json#groups[id=data-integration].name",
+        "text": "Data integration"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/analytics.json#groups[id=data-integration].statement",
+        "text": "Data brought together from applications, storage and external providers."
+      },
+      "table": null
+    },
+    {
+      "id": "data-processing",
+      "name": {
+        "ref": "cloudsoup/areas/analytics.json#groups[id=data-processing].name",
+        "text": "Data processing"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/analytics.json#groups[id=data-processing].statement",
+        "text": "Jobs that transform stored datasets or compute results from live records."
+      },
+      "table": null
+    },
+    {
+      "id": "streaming-data",
+      "name": {
+        "ref": "cloudsoup/areas/analytics.json#groups[id=streaming-data].name",
+        "text": "Streaming data"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/analytics.json#groups[id=streaming-data].statement",
+        "text": "Streams that carry records or video as sources produce them."
+      },
+      "table": null
+    },
+    {
+      "id": "data-governance",
+      "name": {
+        "ref": "cloudsoup/areas/analytics.json#groups[id=data-governance].name",
+        "text": "Data governance"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/analytics.json#groups[id=data-governance].statement",
+        "text": "Control over who can use shared data and what partners can see in joint analyses."
+      },
+      "table": null
+    },
+    {
+      "id": "analytics-workspaces",
+      "name": {
+        "ref": "cloudsoup/areas/analytics.json#groups[id=analytics-workspaces].name",
+        "text": "Analytics workspaces"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/analytics.json#groups[id=analytics-workspaces].statement",
+        "text": "Workspaces for exploring data and building analyses."
+      },
+      "table": null
+    }
+  ],
+  "id": "analytics",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=analytics].lead",
+    "text": "Query and search services read the data you already have, whether you ask in SQL or search by text. Data integration brings sources together, data processing runs transformations, and streaming data services take in records as they arrive. Data governance sets who may use shared data. In analytics workspaces, you can explore data and build analyses from the same place."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/analytics.json#name",
+    "text": "Analytics"
+  },
+  "terms": []
+}

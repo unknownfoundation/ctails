@@ -1,0 +1,84 @@
+.dial-date { display: inline-block; min-width: var(--date-w); font-variant-numeric: tabular-nums; }
+/* The date and Back keep their width when the dial returns to the register day. */
+.dial {
+  position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; height: var(--foot-h);
+  display: flex; align-items: center; gap: var(--control-gap); padding: 0 var(--gutter);
+  background: var(--foot-bg); border-radius: var(--r-3) var(--r-3) 0 0;
+}
+.dial .knob-axis, .plate-caption { display: none; }
+/* on a phone the date (or the line that says the sun can be moved) and Back share one slot of the bar, one over the
+   other, and the slider takes the rest */
+.plate-axis { order: 1; flex: none; display: grid; grid-template-columns: auto; justify-items: start; align-items: center; }
+.plate-carrier, .plate { display: contents; }
+.dial-label { grid-area: 1 / 1; display: flex; align-items: baseline; gap: var(--heading-gap); white-space: nowrap; font-weight: var(--label-w); }
+/* Back is a quiet action: the family's quiet button, smaller than the target the bar's slider keeps, with an arrow that
+   says it goes back */
+.dial-back { grid-area: 2 / 1; flex: none; --button-min-block: var(--s-5); }
+.dial-back > span { gap: var(--s-1); }
+.dial-back > span::before, .dial-back > span::after { content: "←" / ""; }
+.dial-back > span::after { visibility: hidden; }
+/* On a phone, at the day of the check, the line that says the sun can be moved takes the slot of the date and Back; once
+   the day is moved the slot holds them again, so the slider does not move under the thumb; a press on the line reaches the
+   date's label beneath it, which focuses the slider. On a wide screen the line stands beside the date. */
+.dial-slide { grid-area: 1 / 1 / 3 / 2; color: var(--ink-soft); font-weight: var(--text-w); line-height: var(--lh-wrap); pointer-events: none; }
+@media (max-width: 63.99rem) {
+  .dial-label { line-height: var(--lh-wrap); }
+  .dial-back > span { line-height: 1; }
+  :root:not([data-moved]) .dial-date, :root[data-moved] .dial-slide { visibility: hidden; }
+}
+/* Back stands only while the day is moved, at every width; it keeps its room, so nothing beside it shifts */
+:root:not([data-moved]) .dial-back { visibility: hidden; }
+/* The hidden face starts at its resting position when a day change reveals it. */
+.btn.dial-back:disabled > span { transform: none; }
+.dial input[type="range"] { order: 3; flex: 1 1 auto; min-width: 0; }
+input[type="range"] {
+  height: calc(var(--target) + var(--button-shadow-depth, var(--family-press-depth)));
+  margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer;
+}
+input[type="range"]:focus-visible { outline: none; box-shadow: none; }
+input[type="range"]::-webkit-slider-runnable-track { height: var(--s-2); background: var(--track); border-radius: var(--r-round); }
+input[type="range"]::-moz-range-track { height: var(--s-2); background: var(--track); border-radius: var(--r-round); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: var(--thumb); height: var(--thumb);
+  margin-top: calc(var(--thumb) / -2 + var(--s-2) / 2); border: 0; border-radius: var(--r-round); background: var(--coral);
+}
+input[type="range"]::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border: 0; border-radius: var(--r-round); background: var(--coral); }
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 var(--ring-gap) var(--focus-under), 0 0 0 calc(var(--ring-gap) + var(--line)) var(--focus); }
+input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 var(--ring-gap) var(--focus-under), 0 0 0 calc(var(--ring-gap) + var(--line)) var(--focus); }
+@media (min-width: 64rem) {
+  .dial { display: contents; }
+  .dial input[type="range"] {
+    grid-area: ruler; z-index: 3; align-self: stretch; height: auto;
+    margin-left: calc(var(--axis-l) - var(--grab) / 2); margin-right: calc(var(--axis-r) - var(--grab) / 2);
+  }
+  .dial input[type="range"]::-webkit-slider-runnable-track { height: 100%; background: transparent; }
+  .dial input[type="range"]::-moz-range-track { height: 100%; background: transparent; }
+  .dial input[type="range"]::-webkit-slider-thumb { width: var(--grab); height: 100%; margin-top: 0; border-radius: 0; background: transparent; }
+  .dial input[type="range"]::-moz-range-thumb { width: var(--grab); height: 100%; border-radius: 0; background: transparent; }
+  .dial input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: none; }
+  .dial input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: none; }
+  .dial .knob-axis { display: block; grid-area: stage; z-index: 2; position: relative; left: auto; right: auto; margin-left: var(--axis-l); margin-right: var(--axis-r); pointer-events: none; }
+  .knob {
+    position: absolute; bottom: 0; left: 0; width: var(--knob); height: var(--knob); margin: 0 0 calc(var(--knob) / -2) calc(var(--knob) / -2);
+    border-radius: var(--r-round); background: var(--ink); box-shadow: var(--btn-off) var(--btn-off) 0 var(--coral);   /* the knob on its coral block, as the page's buttons */
+  }
+  .knob::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: var(--knob-core); height: var(--knob-core);
+    margin: calc(var(--knob-core) / -2) 0 0 calc(var(--knob-core) / -2); border-radius: var(--r-round); background: var(--coral);
+  }
+  .dial:has(input:focus-visible) .knob { box-shadow: 0 0 0 var(--ring-gap) var(--focus-under), 0 0 0 calc(var(--ring-gap) + var(--line)) var(--focus); }
+  .plate-axis { display: block; grid-area: plate; position: relative; z-index: 4; margin-block-end: var(--s-3);
+    min-block-size: calc(var(--target) + var(--button-shadow-depth)); }
+  .plate-carrier { display: block; position: absolute; inset: 0 var(--axis-r) 0 var(--axis-l); }
+  .plate {
+    position: absolute; inset-inline-start: calc(var(--now-t) * 100%); inline-size: max-content;
+    transform: translateX(calc(var(--now-t) * -100%));
+    display: grid; grid-template-columns: auto auto; align-items: center; column-gap: var(--control-gap);
+  }
+  .plate-caption { display: inline; grid-area: 1 / 2; color: var(--ink-soft); font-weight: var(--text-w); }
+  /* Back keeps one place whatever day is shown: the end of the date's line, where the wide page's content ends */
+  .dial-back { position: absolute; inset-inline-end: var(--gutter); inset-block-start: 0; --button-min-block: var(--target); }
+  .dial-slide { display: none; }
+  .dial-word { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; color: var(--ink-soft); font-weight: var(--text-w); }
+  .dial-label { font-size: var(--t-2); }
+}

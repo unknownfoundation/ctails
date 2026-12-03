@@ -1,0 +1,11 @@
+/* an AWS icon, unaltered, on a small light rounded backing */
+.well { display: inline-flex; flex: none; background: var(--backing); border-radius: var(--r-icon); padding: var(--well-pad); }
+.well img, .well .letter-tile-face { width: var(--icon-s); height: var(--icon-s); }
+/* a service without an AWS icon has AWS's tile form on the same light edge, its
+   square in the grey of the tint and its letter in the ink (14.68:1), centred by the capital's own height */
+.well.letter-tile { background: var(--card-backing); }
+.letter-tile-face rect { fill: var(--letter-tile-fill); }
+.letter-tile-face text { fill: var(--letter-tile-ink); font-family: var(--face-display); font-weight: var(--w-heavy); font-size: var(--letter-tile-type); text-anchor: middle; }
+/* the status: the half sun on its horizon and the words in the soft ink, on a
+   line of its own under the service's name, inside its one link; never underlined with the name */
+.st { margin-top: var(--s-1); text-decoration: none; }

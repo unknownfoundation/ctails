@@ -1,0 +1,22 @@
+[
+  {
+    "address": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+    "id": "lambda",
+    "name": "Lambda Event Function runtimes"
+  },
+  {
+    "address": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+    "id": "eks",
+    "name": "EKS versions"
+  },
+  {
+    "address": "https://docs.aws.amazon.com/sdkref/latest/guide/version-support-matrix.html",
+    "id": "sdk",
+    "name": "AWS SDKs"
+  },
+  {
+    "address": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+    "id": "al2",
+    "name": "Amazon Linux 2"
+  }
+]

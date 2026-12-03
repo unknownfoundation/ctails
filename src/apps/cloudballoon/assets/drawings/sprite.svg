@@ -1,0 +1,49 @@
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="fc" d="M19 47H56V34H49.75A15 15 0 1 0 21.26 25.24A11 11 0 1 0 19 47Z"/>
+    <path id="env" d="M42 100A62 62 0 1 1 158 100L118 168H82Z"/>
+    {{choiceSigns}}
+    <clipPath id="env-clip"><use href="#env"/></clipPath>
+    <mask id="env-shade" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="260">
+      <rect class="mk-on" width="200" height="260"/>
+      <use class="mk-off" href="#env" transform="translate(-18 0)"/>
+    </mask>
+    <g id="aero-top">
+      <use href="#env" class="fill-yellow"/>
+      <use href="#env" class="fill-yellow-side" mask="url(#env-shade)"/>
+      <g clip-path="url(#env-clip)" class="fill-navy">
+        <path d="M100 16C60 36 58 120 86 168H95C74 120 76 40 100 16Z"/>
+        <path d="M100 16C140 36 142 120 114 168H105C126 120 124 40 100 16Z"/>
+      </g>
+      <rect class="fill-navy" x="81" y="162" width="38" height="11" rx="4"/>
+      <path class="fill-navy" d="M82 173H86L80.5 198H76.5Z"/>
+      <path class="fill-navy" d="M114 173H118L123.5 198H119.5Z"/>
+    </g>
+    <clipPath id="basket-clip"><rect x="74" y="196" width="52" height="40" rx="9"/></clipPath>
+    <g id="aero-basket">
+      <g clip-path="url(#basket-clip)">
+        <rect class="fill-wicker" x="74" y="196" width="52" height="40"/>
+        <g class="fill-wicker-dark"><rect x="81" y="196" width="5" height="40"/><rect x="93" y="196" width="5" height="40"/><rect x="105" y="196" width="5" height="40"/><rect x="117" y="196" width="5" height="40"/></g>
+      </g>
+      <rect class="fill-navy" x="70" y="196" width="60" height="9" rx="4.5"/>
+    </g>
+    <g id="sack">
+      <rect class="fill-navy" x="10.8" y="0" width="2.4" height="7"/>
+      <rect class="fill-navy" x="7.5" y="6" width="9" height="5"/>
+      <path class="fill-sack" d="M3 11H21V20A9 9 0 0 1 3 20Z"/>
+      <rect class="fill-sack-dark" x="3" y="14.5" width="18" height="3.4"/>
+    </g>
+    <g id="layer-back">
+      <g class="fill-shade-back"><use href="#fc" transform="translate(190 38) scale(3.4)"/><use href="#fc" transform="translate(1010 -9) scale(4.4)"/></g>
+      <g class="fill-cloud-back"><use href="#fc" transform="translate(178 30) scale(3.4)"/><use href="#fc" transform="translate(998 -17) scale(4.4)"/></g>
+    </g>
+    <g id="layer-middle">
+      <g class="fill-shade-middle"><use href="#fc" transform="translate(-48 -16) scale(4.6)"/><use href="#fc" transform="translate(652 58) scale(3)"/></g>
+      <g class="fill-cloud-middle"><use href="#fc" transform="translate(-60 -24) scale(4.6)"/><use href="#fc" transform="translate(640 50) scale(3)"/></g>
+    </g>
+    <g id="layer-front">
+      <g class="fill-shade-front"><use href="#fc" transform="translate(392 29) scale(3.6)"/><use href="#fc" transform="translate(1172 2) scale(4.2)"/></g>
+      <g class="fill-cloud-front"><use href="#fc" transform="translate(380 21) scale(3.6)"/><use href="#fc" transform="translate(1160 -6) scale(4.2)"/></g>
+    </g>
+  </defs>
+</svg>

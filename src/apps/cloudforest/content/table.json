@@ -1,0 +1,12 @@
+{
+  "sample": true,
+  "pile": {
+    "top": "ebs-when-4",
+    "played": [
+      "when8",
+      "ace",
+      "queen",
+      "ten"
+    ]
+  }
+}

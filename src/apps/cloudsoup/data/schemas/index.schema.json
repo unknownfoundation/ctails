@@ -1,0 +1,164 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "areas": {
+      "items": {
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "assets": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "checkedOn": {
+            "additionalProperties": false,
+            "properties": {
+              "day": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "day",
+              "ref"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "credit": {
+            "additionalProperties": false,
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ref",
+              "text"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "licenceAddress": {
+            "type": "string"
+          },
+          "sourceAddress": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "checkedOn",
+          "credit",
+          "id",
+          "licence",
+          "licenceAddress",
+          "sourceAddress"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "aws": {
+      "additionalProperties": false,
+      "properties": {
+        "architecture_icons": {
+          "type": "string"
+        },
+        "documentation": {
+          "type": "string"
+        },
+        "documentation_licence": {
+          "type": "string"
+        },
+        "glossary": {
+          "type": "string"
+        },
+        "lifecycle_changes": {
+          "type": "string"
+        },
+        "site_terms": {
+          "type": "string"
+        },
+        "trademark_guidelines": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "architecture_icons",
+        "documentation",
+        "documentation_licence",
+        "glossary",
+        "lifecycle_changes",
+        "site_terms",
+        "trademark_guidelines"
+      ],
+      "type": "object"
+    },
+    "site": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "additionalProperties": false,
+          "properties": {
+            "ref": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ref",
+            "text"
+          ],
+          "type": "object"
+        },
+        "tagline": {
+          "additionalProperties": false,
+          "properties": {
+            "ref": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ref",
+            "text"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "tagline"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "areas",
+    "assets",
+    "aws",
+    "site"
+  ],
+  "type": "object"
+}

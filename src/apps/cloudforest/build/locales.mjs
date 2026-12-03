@@ -1,0 +1,53 @@
+// The words of the interface, read by the family's reader (scripts/build/words.mjs) from this app's locales/ and the
+// family's; here, the pages' front: a word escaped, its {slots} filled from vars, which may hold markup, and a slot
+// given no value left as it is (the script fills it).
+import { join } from 'node:path';
+import { wordsOf, form } from '../../../../scripts/build/words.mjs';
+import { APP } from './paths.mjs';
+import { E } from './html.mjs';
+
+const SLOT = /\{(\w+)\}/g;
+
+const { OWN, ABOUT, used, find, ownWords } = wordsOf(join(APP, 'locales'));
+
+// Raw locale text for the engine or for escaping at the HTML boundary.
+function siteWord(key, n, which) {
+  const w = find(key);
+  if (w === undefined) throw new Error('Missing Forest locale key ' + key);
+  used.add(key);
+  return form(w, n, which);
+}
+
+function T(key, vars, n, which) {
+  return E(siteWord(key, n, which)).replace(SLOT, (m, k) => (vars && k in vars ? String(vars[k]) : m));
+}
+
+function countMark(key, count) { used.add(key); return `data-label="${key}" data-label-fill='{"count":${count}}'`; }
+function countWord(key, count) { return `<span ${countMark(key, count)}>${T(key, {count}, count)}</span>`; }
+
+// Sources of values inserted into a translated sentence, quoted as one HTML attribute.
+export function fillMark(values) {
+  return 'data-label-fill="' + E(JSON.stringify(values)) + '"';
+}
+export function wordSpan(key, values, sources, count) {
+  const fill = sources ? ` ${fillMark(sources)}` : '';
+  return `<span data-label="${key}"${fill}>${T(key, values, count)}</span>`;
+}
+export function ruleQuantity(value, unit) {
+  const key = 'rules.quantity.' + unit;
+  return {value:T(key,{count:value},value),source:{label:key,fill:{count:value}}};
+}
+export function figureSource(value, signed = false) {
+  const sign = value < 0 ? 'review.sign.loss' : signed && value > 0 ? 'review.sign.gain' : 'review.sign.none';
+  used.add(sign);
+  used.add('review.figure');
+  return {label:'review.figure', fill:{sign:{label:sign}, count:Math.abs(value)}};
+}
+export function figureMark(value, signed = false) {
+  const {label, fill} = figureSource(value, signed);
+  return `data-label="${label}" ${fillMark(fill)}`;
+}
+
+export const ruleSheetWords = OWN.rules.sheet;
+
+export { T, countMark, countWord, ABOUT, find, ownWords, siteWord, used };

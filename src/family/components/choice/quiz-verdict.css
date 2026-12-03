@@ -1,0 +1,28 @@
+/* right and wrong take the palette's roles in the choices (a green and a warm red) */
+[data-product="cloudballoon"] .choices { --right: var(--verdict-right); --right-ink: var(--verdict-right-ink); --wrong: var(--verdict-wrong); --wrong-ink: var(--verdict-wrong-ink); }
+.choice .svc-icon { padding: var(--s-1); }
+.choice .svc-icon img { width: var(--icon); height: var(--icon); }
+/* the right answer not picked is green from edge to edge as every row is: the family's stripe at its start, in the
+   colour of the card behind it, made it look to start further in */
+[data-product="cloudballoon"] .choice[data-state="answer"] .choice-face::after { --_stripe: none; }
+/* A verdict is never told by colour alone: the mark of a row that was right, or is the right answer, holds a tick, and the
+   mark of a row that was wrong a cross, in the ground of the row, on the filled mark. They stand in the middle of the mark,
+   so the same size and place at every height of a row. */
+.choice-sign { display: none; inline-size: 100%; block-size: 100%; fill: none; stroke: var(--_mark-ground); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.choice-sign use { display: none; }
+.choice:is([data-state="right"], [data-state="answer"], [data-state="wrong"]) .choice-mark { background: currentColor; }
+.choice:is([data-state="right"], [data-state="answer"], [data-state="wrong"]) > .choice-face > .choice-mark::after { display: none; }
+.choice:is([data-state="right"], [data-state="answer"], [data-state="wrong"]) .choice-sign { display: block; }
+.choice:is([data-state="right"], [data-state="answer"]) .sign-right, .choice[data-state="wrong"] .sign-wrong { display: inline; }
+
+/* The note can wrap with the words while the mark aligns to the whole face. */
+.choice-words { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: center;
+  min-inline-size: 0; gap: var(--s-1) var(--s-3); }
+.choice-note:has(.note-w:empty) { display: none; }
+.choice-words:has(.note-w:not(:empty)) .choice-text { flex-basis: 100%; }
+.choice.is-sentence .choice-face { padding-block: var(--s-3); }
+.choice.is-sentence .choice-text { flex: 1 1 calc(var(--s-8) * 2); line-height: var(--lh-wrap); }
+
+.question-result { margin-block-end: var(--heading-gap); }
+.verdict-say { display: none; margin: 0; font: var(--type-section); }
+.is-right .verdict-right, .is-wrong .verdict-wrong, .is-late .verdict-late { display: block; }

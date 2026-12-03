@@ -1,0 +1,27 @@
+Licence of the text and artwork of CTales
+
+Copyright (c) 2026 Unknown Foundation
+
+The text of CTales (the cards, the terms, the questions and the documents) and
+its original artwork are licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The quotes from AWS documentation are AWS's text, which AWS licenses under the
+same licence. Each quotation carries the address of the page it comes from.
+
+AWS's names, marks and icons belong to AWS and are subject to AWS's own terms:
+https://aws.amazon.com/architecture/icons/
+https://aws.amazon.com/trademark-guidelines/
+https://aws.amazon.com/terms/
+
+The fonts are under the SIL Open Font License 1.1. The font copyright notices
+and licence text are in src/family/assets/fonts/ofl.txt in source and
+family/fonts/ofl.txt in the built site.
+
+Cloud Forest's game icons from game-icons.net, by Lorc, Delapouite and Caro
+Asercion, are under the Creative Commons Attribution 3.0 Unported licence:
+https://game-icons.net/
+https://creativecommons.org/licenses/by/3.0/
+
+The code is under the MIT License in the file LICENSE.

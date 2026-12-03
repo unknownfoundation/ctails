@@ -1,0 +1,131 @@
+// Addressed reviews carry the same playable position and verdict the page restores.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { gunzipSync } from 'node:zlib';
+import { existsSync, readFileSync } from 'node:fs';
+import { reviewTables } from '../../../src/apps/cloudforest/build/table-reviews.mjs';
+import { reviewPosition } from '../../../src/apps/cloudforest/build/review-position.mjs';
+import { flash } from '../../../src/apps/cloudforest/lib/game-flash.mjs';
+import { flashReview } from '../../../src/apps/cloudforest/components/table/game-flash/review.mjs';
+import { boardReviews } from '../../../src/apps/cloudforest/components/table/games/review-parts.mjs';
+import { forest, ruleBook } from '../../../src/apps/cloudforest/build/page-data.mjs';
+
+describe('Table reviews on the generated deck', () => {
+  const registry = new URL('../../../src/apps/cloudforest/pages.json',import.meta.url);
+  const groups = reviewTables(JSON.parse(readFileSync(registry,'utf8')).states);
+  function position(game,address) {
+    const {positions,fields}=JSON.parse(gunzipSync(Buffer.from(groups['review-'+game],'base64')));
+    assert.ok(Object.hasOwn(positions,address),address);
+    return Object.fromEntries(Object.entries(positions[address]).map(([key,index]) => [key,fields[key][index]]));
+  }
+
+  it('B.01 the Ladder turn recipe and its driver live with the build',()=>{
+    const build=new URL('../../../src/apps/cloudforest/build/',import.meta.url);
+    assert.equal(existsSync(new URL('ladder-review.mjs',build)),true);
+    assert.equal(existsSync(new URL('review-position.mjs',build)),true);
+  });
+
+  it('the longest-clue review opens a card whose clue is as long as any in the current deck', () => {
+    const {question} = position('last-card','?state=played&face=clue');
+    const lengths = Object.values(forest.pages).map(page=>[...(page.prompt.clue ?? '')].length);
+    assert.equal([...forest.pages[question.id].prompt.clue].length,Math.max(...lengths),question.id);
+  });
+
+  it('the explanation review shows the longest explanation in the current deck', () => {
+    const {question} = position('last-card','?state=wrong&face=explanation');
+    const longest = Math.max(...Object.values(forest.pages).map(page=>[...(page.explanation ?? '')].length));
+    assert.equal([...forest.pages[question.id].explanation].length,longest);
+  });
+
+
+  it('opens ordinary Flash reviews on the fixed board and restores the requested seats and cover', () => {
+    for (const [ids,places] of [[['1','3'],20],[['1','2','3'],30],[['1','2','3','4'],20]]) {
+      const params = new URLSearchParams({seats:String(ids.length)});
+      const review = reviewPosition(flash,params);
+      const table = review.table;
+      assert.deepEqual(table.seats.map(seat => seat.id),ids);
+      assert.equal(table.zones.laid.length,places);
+      assert.equal(table.way,ruleBook.games.flash.ways[0]);
+      assert.equal(table.runningSince,0);
+      assert.equal(table.v,18);
+      assert.deepEqual(table.zones.laid,reviewPosition(flash,params,{seed:0}).table.zones.laid);
+      assert.deepEqual(review.cover('paused').covers,['pause']);
+      assert.equal(review.table.activeMs,0);
+    }
+  });
+
+  it('RV.03 projects a Flash question with the longest clue among matching opening faces', () => {
+    const page='cloudforest/index.html';
+    const {'review-flash':{positions,fields}}=boardReviews([{page,state:'?game=flash&state=question'}]);
+    const row=positions['game=flash&state=question'];
+    const q=fields.question[row.question];
+    assert.ok(q?.id,'the registered question projects an open question');
+    const opening=flashReview(new URLSearchParams('state=pick'));
+    const records=new Map(forest.cards.map(card=>[card.id,card]));
+    const offered=new Map();
+    for (const id of opening.flash.questions) {
+      const {area,band,kind}=records.get(id);
+      const group=JSON.stringify([area,band,kind]);
+      if (!offered.has(group)) offered.set(group,id);
+    }
+    const lengths=[...offered.values()].map(id=>forest.pages[id].prompt.clue?.length ?? 0);
+    assert.ok(Math.max(...lengths)>lengths[0],'the first face is a shorter legal candidate');
+    assert.equal(forest.pages[q.id].prompt.clue.length,Math.max(...lengths));
+  });
+
+  it('RV.03 orders a one-character clue ahead of a missing clue', () => {
+    const withClue='aws-config/definition-10#name-to-job';
+    const pages=Object.fromEntries(forest.cards.map(({id})=>[id,{prompt:{}}]));
+    pages[withClue]={prompt:{clue:'A'}};
+    const table=flashReview(new URLSearchParams('state=question'),{pages});
+    assert.equal(table.question?.id,withClue);
+  });
+
+  it('RV.03 projects the requested Flash cover, the second board and the final report', () => {
+    const open=query=>flashReview(new URLSearchParams(query));
+    const covered=open('state=back');
+    assert.deepEqual(covered.covers,['pause']);
+    assert.ok(covered.question?.id);
+    const boardTwo=open('state=board-two&seats=4');
+    assert.equal(boardTwo.completedTurns,20);
+    assert.deepEqual(boardTwo.zones.laid,Array.from({length:20},(_,i)=>'flash-1-'+i));
+    const end=open('screen=end&seats=4');
+    assert.equal(end.report.reason,'board-empty');
+    assert.equal(end.report.completedTurns,40);
+  });
+
+  it('RV.03 projects an expired Flash answer without picks or a remaining clock', () => {
+    const table=flashReview(new URLSearchParams('state=late'));
+    assert.equal(table.results.at(-1)?.outcome,'late');
+    assert.deepEqual(table.question.picks,[]);
+    assert.equal(table.answerLeftMs,null);
+  });
+
+  it('the spoken Last card answer waits for a mark and ends with a report', () => {
+    const {question} = position('last-card','?state=shown&answers=aloud');
+    assert.equal(question.revealed,true);
+    assert.equal(question.judged,false);
+    for (const name of ['last-card']) {
+      const t = position(name,name === 'last-card' ? '?screen=end' : '?game='+name+'&screen=end');
+      assert.equal(t.game,name);
+      assert.equal(t.report.places.length,t.seats.length);
+    }
+  });
+});
+
+describe('Seats in both review builders',()=>{
+  const expectedAnimals=['raccoon','badger','bear','frog'];
+  for (const ids of [['1'],['1','3'],['1','2','3'],['1','2','3','4']]) {
+    it('AF.09 '+ids.length+' occupied seats keep their physical IDs, slots and portraits',()=>{
+      const params=new URLSearchParams({seats:String(ids.length)});
+      const address='?'+params;
+      const {'review-last-card':packed}=ids.length===1 ? {} : reviewTables([{page:'cloudforest/index.html',state:address}]);
+      const {positions,fields}=packed ? JSON.parse(gunzipSync(Buffer.from(packed,'base64'))) : {};
+      const lastCardSeats=ids.length===1 ? null : fields.seats[positions[address].seats];
+      const flashSeats=reviewPosition(flash,params).table.seats;
+      const expected=ids.map((id,slot)=>({id,slots:[slot],animals:[expectedAnimals[slot]]}));
+      if (ids.length>1) assert.deepEqual(lastCardSeats,expected);
+      assert.deepEqual(flashSeats,expected);
+    });
+  }
+});

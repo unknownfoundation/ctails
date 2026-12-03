@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
+  <title id="t">Frog</title>
+  <desc id="d">A wide green frog's head with two eye domes on top and a straight, unsmiling mouth; both eyes are fixed upward on a fly.</desc>
+  <!-- Parts: wide head (flat chin cut by the disc), two eye domes, eyes looking up, mouth cut through to the ground; fine: the fly. -->
+  <style>.fine{display:inline}@media (max-width:40px){.fine{display:none}}</style>
+  <defs><clipPath id="in"><circle cx="36" cy="40" r="26.5"/></clipPath></defs>
+  <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>
+  <circle cx="36" cy="40" r="26.5" fill="#7d64c9"/>
+  <g fill="#5cb96b">
+    <circle cx="21" cy="31" r="10.5"/>
+    <circle cx="51" cy="31" r="10.5"/>
+    <path clip-path="url(#in)" d="M7 54A29 20 0 0 1 65 54V72H7Z"/>
+  </g>
+  <g fill="#fbf6ea">
+    <circle cx="21" cy="30" r="6.5"/>
+    <circle cx="51" cy="30" r="6.5"/>
+  </g>
+  <g fill="#18203a">
+    <circle cx="22" cy="26.6" r="3.1"/>
+    <circle cx="50" cy="26.6" r="3.1"/>
+  </g>
+  <rect x="17" y="55" width="38" height="3.2" fill="#7d64c9"/>
+  <g class="fine">
+    <path fill="#18203a" d="M36 8 39 11.5 36 15 33 11.5Z"/>
+    <path fill="#fbf6ea" d="M37.5 9 43 6 41 11Z"/>
+  </g>
+</svg>

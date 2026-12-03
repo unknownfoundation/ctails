@@ -1,0 +1,1 @@
+<svg class="sign {{kind}}" viewBox="0 0 16 16" aria-hidden="true"><use href="#{{symbol}}"/></svg>

@@ -1,0 +1,132 @@
+{
+  "bowlNames": [
+    "CDK",
+    "SAM"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "infrastructure-templates",
+      "name": {
+        "ref": "cloudsoup/areas/developer-tools.json#groups[id=infrastructure-templates].name",
+        "text": "Infrastructure templates"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/developer-tools.json#groups[id=infrastructure-templates].statement",
+        "text": "AWS resources defined in code or templates and deployed together."
+      },
+      "table": null
+    },
+    {
+      "id": "build-and-test",
+      "name": {
+        "ref": "cloudsoup/areas/developer-tools.json#groups[id=build-and-test].name",
+        "text": "Build and test"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/developer-tools.json#groups[id=build-and-test].statement",
+        "text": "Software builds that compile code, run unit tests and produce deployment artifacts."
+      },
+      "table": null
+    },
+    {
+      "id": "release-automation",
+      "name": {
+        "ref": "cloudsoup/areas/developer-tools.json#groups[id=release-automation].name",
+        "text": "Release automation"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/developer-tools.json#groups[id=release-automation].statement",
+        "text": "Release pipelines and deployments that carry code changes to running applications."
+      },
+      "table": null
+    },
+    {
+      "id": "application-tracing",
+      "name": {
+        "ref": "cloudsoup/areas/developer-tools.json#groups[id=application-tracing].name",
+        "text": "Application tracing"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/developer-tools.json#groups[id=application-tracing].statement",
+        "text": "Traces show where a sampled request goes and how long its downstream calls take."
+      },
+      "table": null
+    },
+    {
+      "id": "package-repositories",
+      "name": {
+        "ref": "cloudsoup/areas/developer-tools.json#groups[id=package-repositories].name",
+        "text": "Software repositories"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/developer-tools.json#groups[id=package-repositories].statement",
+        "text": "Repositories for source code or the software packages that builds use."
+      },
+      "table": null
+    }
+  ],
+  "id": "developer-tools",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=developer-tools].lead",
+    "text": "Infrastructure templates describe AWS resources that deploy together. Build and test services compile code and run tests, while release automation moves changes through release steps and deploys them. Application tracing follows a request through the services it calls. Software repositories keep source code or the packages a build needs."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/developer-tools.json#name",
+    "text": "Developer tools"
+  },
+  "terms": [
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/developer-tools.json#terms[id=adot].definition",
+        "text": "AWS tooling that sends application metrics and traces to monitoring services."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/developer-tools.json#terms[id=adot].expansion",
+        "text": "AWS Distro for OpenTelemetry"
+      },
+      "id": "adot",
+      "matters": {
+        "ref": "cloudsoup/areas/developer-tools.json#terms[id=adot].matters",
+        "text": "Choose its SDK to send traces to X-Ray when you need instrumentation that is independent of the vendor."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/developer-tools.json#terms[id=adot].name",
+        "text": "ADOT"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_billing.html#cloudwatch_billing_container-insights",
+        "id": "adot-pairing",
+        "ref": "cloudsoup/areas/developer-tools.json#term_quotes[id=adot-pairing].text",
+        "text": "either the CloudWatch agent or the AWS Distro for Open Telemetry (ADOT)."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_billing.html#cloudwatch_billing_container-insights",
+          "id": "adot-pairing",
+          "ref": "cloudsoup/areas/developer-tools.json#term_quotes[id=adot-pairing].text",
+          "text": "either the CloudWatch agent or the AWS Distro for Open Telemetry (ADOT)."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/xray/latest/devguide/xray-services.html",
+          "id": "adot-distribution-name",
+          "ref": "cloudsoup/areas/developer-tools.json#term_quotes[id=adot-distribution-name].text",
+          "text": "AWS Distro for OpenTelemetry (ADOT)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray-interface.html#aws-xray-interface",
+          "id": "adot-xray-sdk",
+          "ref": "cloudsoup/areas/developer-tools.json#term_quotes[id=adot-xray-sdk].text",
+          "text": "Choose the ADOT SDK if you want a vendor-agnostic SDK based on the open source OpenTelemetry SDK"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/xray/latest/devguide/xray-services.html",
+          "id": "adot-trace-export",
+          "ref": "cloudsoup/areas/developer-tools.json#term_quotes[id=adot-trace-export].text",
+          "text": "send correlated metrics and traces to multiple AWS monitoring solutions including Amazon CloudWatch, AWS X-Ray"
+        }
+      ]
+    }
+  ]
+}

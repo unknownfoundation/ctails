@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by scripts/generate/schema.mjs from questions.json; not edited by hand.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "card": {
+        "type": "string"
+      },
+      "service": {
+        "type": "string"
+      },
+      "line": {
+        "type": "string"
+      },
+      "sample": {
+        "type": "boolean"
+      },
+      "clue": {
+        "type": "string"
+      },
+      "choices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "service": {
+              "type": "string"
+            },
+            "right": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "wrongPick": {
+        "type": "integer"
+      },
+      "why": {
+        "type": "string"
+      },
+      "quote": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "soupSection": {
+        "type": "string"
+      },
+      "clueMarked": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "card",
+      "service",
+      "sample",
+      "clue",
+      "choices",
+      "quote"
+    ],
+    "additionalProperties": false
+  }
+}

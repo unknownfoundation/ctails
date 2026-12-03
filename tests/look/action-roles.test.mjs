@@ -1,0 +1,125 @@
+// An action wears the look of its role, one look a role in each product: the main action of a window or a screen, a
+// committing action that cannot be undone (the danger role) and a quiet action. The three differ, and a quiet action
+// does not look like a source link.
+//   node --test tests/look/action-roles.test.mjs
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+import { browser } from '../lib/browser.mjs';
+import { DESKTOP, PORT, builtAddress } from './built-address.mjs';
+
+// the screens and windows that hold actions, a product's own addresses
+const PAGES = {
+  cloudballoon: ['index.html', 'index.html?state=setup', 'index.html?state=right', 'index.html?state=end', 'index.html?state=summit',
+    'index.html?state=question&dialog=leave', 'index.html?dialog=about'],
+  cloudforest: ['index.html?step=3', 'index.html?state=abandon', 'index.html?screen=end', 'index.html?dialog=about'],
+  cloudsoup: ['index.html?dialog=about'],
+  cloudsunset: ['index.html?dialog=about'],
+};
+// not actions of a role: the options of a set (a chip), the cells of Sunset's dial, the table's tools and wood plates, a field's
+// clear mark, and the dial's own back button, which stands on the dial's plate and takes that plate's layer
+const NOT_A_ROLE = '.len-choice, .cell-press, .tool, .wood, .find-clear, .dial-back, .r-play, .step';
+const ROLES = ['main', 'danger', 'quiet'];
+const MAIN_ACTIONS_OF_BALLOON = 4;
+// the third button of "End the game?" leaves the game and says so; the end screen's committing action starts a new one
+const FOREST_DANGER_ACTIONS = {
+  'index.html?state=abandon': ['Leave', 'rgb(138, 122, 85)'],
+  'index.html?screen=end': ['New game', 'rgb(201, 154, 53)'],
+};
+
+function readActions(notARole) {
+  const ground = style => style.backgroundColor;
+  // what a person sees behind a control: its own colour, or the nearest one behind it where its own is clear
+  const seenGround = element => {
+    for (let box = element; box; box = box.parentElement) {
+      const colour = getComputedStyle(box).backgroundColor;
+      if (!/rgba\(.*, 0\)$/.test(colour) && colour !== 'transparent') return colour;
+    }
+    return 'transparent';
+  };
+  const actions = [...document.querySelectorAll('.btn')].filter(button => button.getBoundingClientRect().height > 0 && !button.matches(notARole));
+  const sources = [...document.querySelectorAll('.source-link')].filter(link => link.getBoundingClientRect().height > 0);
+  const paint = (face, control) => ({ seenFace: seenGround(face),
+    height: face.getBoundingClientRect().height, radius: getComputedStyle(face).borderTopLeftRadius,
+    outline: getComputedStyle(face).boxShadow, edge: ground(getComputedStyle(control, '::before')) });
+  return {
+    actions: actions.map(button => {
+      const face = button.querySelector(':scope > span') ?? button;
+      const role = button.matches('.btn-quiet') ? 'quiet' :
+        button.matches('.btn-leave') || button.closest('[role="alertdialog"]') ? 'danger' : 'main';
+      return { role, name: button.textContent.trim(), face: ground(getComputedStyle(face)),
+        ink: getComputedStyle(face).color, ...paint(face, button) };
+    }),
+    sources: sources.map(link => paint(link, link)),
+  };
+}
+
+let tab;
+const seen = {};
+before(async () => {
+  tab = await browser(PORT, { settled: true, steady: true });
+  for (const [product, addresses] of Object.entries(PAGES)) {
+    seen[product] = { actions: [], sources: [] };
+    for (const address of addresses) {
+      assert.ok(await tab.load(builtAddress(product, address), DESKTOP), `${product} ${address} opens`);
+      const read = await tab.js(`(${readActions.toString()})(${JSON.stringify(NOT_A_ROLE)})`);
+      seen[product].actions.push(...read.actions.map(action => ({ ...action, address })));
+      seen[product].sources.push(...read.sources);
+    }
+  }
+});
+after(async () => { await tab?.close(); });
+
+function looksOf(product, role) {
+  const actions = seen[product].actions.filter(action => action.role === role);
+  return [...new Set(actions.map(({ face, ink, edge }) =>
+    (product === 'cloudforest' && role === 'danger' ? [face, ink] : [face, ink, edge]).join(' | ')))];
+}
+
+describe('The look of an action by its role on the four products', () => {
+  for (const product of Object.keys(PAGES)) {
+    const rule = product === 'cloudforest' ? 'one face and ink for each role, with the approved edge on each danger action' :
+      'one face, ink and edge for each role it shows, the three roles apart';
+    it(`gives ${product} ${rule}`, () => {
+      const shown = ROLES.filter(role => looksOf(product, role).length > 0);
+      assert.ok(shown.includes('quiet'), `${product} shows a quiet action`);
+      for (const role of shown) assert.equal(looksOf(product, role).length, 1, `${product} ${role}: ${looksOf(product, role).join(' / ')}`);
+      if (product === 'cloudforest') {
+        const danger = seen[product].actions.filter(action => action.role === 'danger');
+        assert.deepEqual(danger.map(({ address, name, edge }) => [address, name, edge]),
+          Object.entries(FOREST_DANGER_ACTIONS).map(([address, [name, edge]]) => [address, name, edge]));
+      }
+      const grounds = new Map();
+      for (const { role, seenFace, address, name } of seen[product].actions) {
+        const owner = grounds.get(seenFace);
+        if (owner) assert.equal(role, owner.role, `${product}: ${name} at ${address} shares ${owner.name}’s ground ${seenFace}`);
+        else grounds.set(seenFace, { role, name });
+      }
+    });
+  }
+
+  it('gives Cloud Balloon all three roles, and the same main look to its Start, Next question, retry and summit actions', () => {
+    for (const role of ROLES) assert.equal(looksOf('cloudballoon', role).length, 1, role);
+    const mains = seen.cloudballoon.actions.filter(action => action.role === 'main');
+    assert.ok(mains.length >= MAIN_ACTIONS_OF_BALLOON, 'main actions seen: ' + mains.map(action => action.name).join(', '));
+    const danger = new Set(seen.cloudballoon.actions.filter(action => action.role === 'danger').map(action => action.name));
+    assert.deepEqual([...danger].sort(), ['Leave quiz']);
+  });
+
+  for (const product of Object.keys(PAGES)) {
+    it(`keeps a quiet action of ${product} distinct from its source chips by the painted face and edge`, () => {
+      assert.ok(seen[product].sources.length > 0, `${product} shows a source link`);
+      const quiet = seen[product].actions.filter(action => action.role === 'quiet');
+      assert.ok(quiet.length > 0);
+      for (const action of quiet) for (const link of seen[product].sources) {
+        const label = action.name + ' at ' + action.address;
+        if (product !== 'cloudsoup' || action.name !== 'Close' || action.address !== 'index.html?dialog=about') {
+          assert.notEqual(action.seenFace, link.seenFace, label);
+          continue;
+        }
+        if (action.seenFace !== link.seenFace) continue;
+        assert.ok(action.height > link.height, label);
+        assert.notDeepEqual([action.radius, action.outline, action.edge], [link.radius, link.outline, link.edge]);
+      }
+    });
+  }
+});

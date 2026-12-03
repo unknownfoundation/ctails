@@ -1,0 +1,132 @@
+{
+  "bowlNames": [
+    "IAM",
+    "IAM"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "aws-permissions",
+      "name": {
+        "ref": "cloudsoup/areas/identity.json#groups[id=aws-permissions].name",
+        "text": "AWS permissions"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/identity.json#groups[id=aws-permissions].statement",
+        "text": "Policies that decide who may use AWS resources and what they may do."
+      },
+      "table": null
+    },
+    {
+      "id": "workforce-access",
+      "name": {
+        "ref": "cloudsoup/areas/identity.json#groups[id=workforce-access].name",
+        "text": "Workforce access"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/identity.json#groups[id=workforce-access].statement",
+        "text": "Sign-in to AWS accounts and applications using workforce identities."
+      },
+      "table": null
+    },
+    {
+      "id": "customer-identity",
+      "name": {
+        "ref": "cloudsoup/areas/identity.json#groups[id=customer-identity].name",
+        "text": "Customer identity"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/identity.json#groups[id=customer-identity].statement",
+        "text": "Sign-in and access tokens for an application's users."
+      },
+      "table": null
+    },
+    {
+      "id": "application-authorization",
+      "name": {
+        "ref": "cloudsoup/areas/identity.json#groups[id=application-authorization].name",
+        "text": "Application authorization"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/identity.json#groups[id=application-authorization].statement",
+        "text": "Permission checks for actions inside an application."
+      },
+      "table": null
+    },
+    {
+      "id": "resource-sharing",
+      "name": {
+        "ref": "cloudsoup/areas/identity.json#groups[id=resource-sharing].name",
+        "text": "Resource sharing"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/identity.json#groups[id=resource-sharing].statement",
+        "text": "Selected AWS resources made available to other accounts."
+      },
+      "table": null
+    }
+  ],
+  "id": "identity",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=identity].lead",
+    "text": "AWS permissions control which resources a role can use, while resource sharing makes selected resources available to another account. Workforce access signs staff in to AWS accounts and applications. Customer identity handles sign-in for your own application, where application authorization decides whether a user may take a specific action."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/identity.json#name",
+    "text": "Identity"
+  },
+  "terms": [
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/identity.json#terms[id=ad].definition",
+        "text": "Microsoft's directory for user accounts, groups, and computers."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/identity.json#terms[id=ad].expansion",
+        "text": "Active Directory"
+      },
+      "id": "ad",
+      "matters": {
+        "ref": "cloudsoup/areas/identity.json#terms[id=ad].matters",
+        "text": "AWS Managed Microsoft AD runs the directory in AWS. AD Connector relays sign-ins to on-premises domain controllers."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/identity.json#terms[id=ad].name",
+        "text": "AD"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/simple-ad-availability-change.html#simple-ad-availability-change-managed-ad",
+        "id": "ad-pair",
+        "ref": "cloudsoup/areas/identity.json#term_quotes[id=ad-pair].text",
+        "text": "Microsoft Active Directory (AD)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/simple-ad-availability-change.html#simple-ad-availability-change-managed-ad",
+          "id": "ad-pair",
+          "ref": "cloudsoup/areas/identity.json#term_quotes[id=ad-pair].text",
+          "text": "Microsoft Active Directory (AD)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions",
+          "id": "ad-accounts",
+          "ref": "cloudsoup/areas/identity.json#term_quotes[id=ad-accounts].text",
+          "text": "directory objects, such as users, groups, and computers."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions",
+          "id": "ad-managed",
+          "ref": "cloudsoup/areas/identity.json#term_quotes[id=ad-managed].text",
+          "text": "is powered by an actual Microsoft Windows Server Active Directory (AD), managed by AWS in the AWS Cloud."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions",
+          "id": "ad-connector",
+          "ref": "cloudsoup/areas/identity.json#term_quotes[id=ad-connector].text",
+          "text": "AD Connector forwards sign-in requests to your on-premises Active Directory domain controllers for authentication."
+        }
+      ]
+    }
+  ]
+}

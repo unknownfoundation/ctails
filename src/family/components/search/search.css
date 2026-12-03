@@ -1,0 +1,20 @@
+/* ---------- 6. search ---------- */
+.search { display: grid; gap: var(--heading-gap); }
+.search label { font-weight: var(--label-w); }
+.field { display: flex; align-items: center; gap: var(--s-2); border-radius: var(--r-1) var(--r-1) 0 0; background: var(--l-well);
+  box-shadow: inset 0 calc(var(--line) * -1) 0 var(--l-edge); }
+.field input { flex: 1; min-inline-size: 0; min-block-size: var(--choice-h); padding: 0 var(--s-3); border: 0; background: none;
+  color: var(--l-ink); font: inherit; font-size: var(--t-2); }
+.field input::placeholder { color: var(--l-soft); opacity: 1; }
+.field input:focus { outline: none; }
+.field:focus-within, .field.is-focus { outline: var(--line) solid var(--l-focus); outline-offset: var(--ring-gap); }
+.field .clear { margin-inline-end: var(--s-1); }
+.field .clear > span { background: var(--l-bg); padding-inline: var(--s-3); }
+.found { display: flex; flex-wrap: wrap; align-items: center; margin: 0; color: var(--l-soft); }
+.empty { display: grid; justify-items: center; gap: var(--heading-gap); padding: var(--panel-padding); border-radius: var(--r-2); background: var(--l-well);
+  text-align: center; }
+.empty svg { inline-size: 100%; max-inline-size: calc(var(--s-8) * 4); block-size: auto; }
+.empty p { margin: 0; }
+.empty .empty-head { font-family: var(--face-head); font-weight: var(--w-head); font-size: var(--t-3); }
+.art-shelf { fill: var(--obj-2); } .art-body { fill: var(--obj-1); } .art-shell { fill: var(--obj-2); }
+.art-cut { stroke: var(--l-well); fill: none; } .art-dot { fill: var(--l-well); } .art-eye { fill: var(--l-ink); }

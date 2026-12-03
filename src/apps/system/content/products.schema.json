@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by scripts/generate/schema.mjs from products.json; not edited by hand.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "short": {
+        "type": "string"
+      },
+      "logo": {
+        "type": "string"
+      },
+      "purpose": {
+        "type": "string"
+      },
+      "objects": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "parts": {
+        "type": "string"
+      },
+      "measured": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "reasons": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "set": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "part": {
+              "type": "string"
+            },
+            "entries": {
+              "type": "boolean"
+            },
+            "motions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "seats": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "part"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "short",
+      "logo",
+      "purpose",
+      "objects",
+      "parts",
+      "measured",
+      "reasons",
+      "set"
+    ],
+    "additionalProperties": false
+  }
+}

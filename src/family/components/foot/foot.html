@@ -1,0 +1,21 @@
+<!-- The foot, the family's one design and the one place of its markup: every product's build reads it through
+     scripts/build/foot.mjs. Its styles are the press's and this folder's foot.css. Its words are the family's
+     locales/about.json, each element named by its key (data-label="about.…"), and the build fills them. The scene's box
+     stands empty: each product sets in its own scene, its drawing assets/drawings/foot-scene.svg. A product may set its
+     own leaving mark on the maker's link and its own "About this page" control. The link item between the maker's and
+     About is the pattern of a product's own links: it is written once for each link the product gives the build, and not
+     at all where it gives none. A link inside the product opens in the same tab; one that leaves it (a web address) is
+     written with a new tab and the maker's leaving mark and words. A page puts the foot last in <body>, or
+     last in its outer box with .ft-page, so that on a short page it stands at the window's foot. -->
+
+<footer class="ft">
+  <div class="ft-scene" aria-hidden="true"></div>
+  <ul class="ft-in">
+    <li data-label="about.foot.lines.0"></li>
+    <li data-label="about.foot.lines.1"></li>
+    <li class="ft-maker-li"><a class="ft-maker" href="" target="_blank" rel="noopener"><span data-label="about.foot.lines.2"></span>&#8288;<svg class="ft-out" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="ft-says" data-label="common.newTab"></span></a></li>
+    <li class="ft-link-li"><a class="ft-link" href=""></a></li>
+    <li class="ft-about-li"><button class="pr ft-about" type="button"><span class="pr-face" data-label="about.foot.button"></span></button></li>
+  </ul>
+  <ul class="ft-in ft-build"><li></li></ul>
+</footer>

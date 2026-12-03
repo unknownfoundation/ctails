@@ -1,0 +1,98 @@
+[
+  {
+    "id": "cloudsoup",
+    "name": "product.cloudsoup",
+    "short": "bar.products.cloudsoup",
+    "logo": "cloud-soup",
+    "purpose": "To look up an AWS service: what it is, when to take it, which kind to pick, how it works.",
+    "objects": ["yellow", "blue", "overprint green"],
+    "parts": "the four shapes of the kinds; a row that opens to its card; a search field; this world’s own motions; and the base, with the grey letter tile",
+    "measured": [],
+    "reasons": [
+      "Surface distinguishes a row from the page.",
+      "The softer ink sets secondary text apart.",
+      "The focus ink stays visible against both the page and its rows."
+    ],
+    "set": [
+      { "part": "shapes" },
+      { "part": "row", "entries": false },
+      { "part": "search", "entries": false },
+      { "part": "world", "motions": ["plates"] }
+    ]
+  },
+  {
+    "id": "cloudballoon",
+    "name": "@cloudballoon:site.name",
+    "short": "bar.products.cloudballoon",
+    "logo": "cloud-balloon",
+    "purpose": "To test yourself on the services of one area, or of all areas at random; an aerostat climbs for each right answer.",
+    "objects": ["yellow", "navy", "cloud"],
+    "parts": "the four shapes of the kinds; a counter; a choice of an answer; a verdict and the way back; a link to a card in Cloud Soup; a player; this world’s own motions; and the base, with the notice and the grey letter tile",
+    "measured": ["choice", "verdict"],
+    "reasons": [
+      "The well is the face of an answer before it is picked.",
+      "A wrong answer takes a grey face.",
+      "The softer card ink sets secondary text apart."
+    ],
+    "set": [
+      { "part": "shapes" },
+      { "part": "counter" },
+      { "part": "choice", "seats": false },
+      { "part": "verdict", "seats": false },
+      { "part": "cardlink", "entries": false },
+      { "part": "player", "seats": false },
+      { "part": "timer", "seats": false },
+      { "part": "world", "motions": ["climb", "feedback"] }
+    ]
+  },
+  {
+    "id": "cloudforest",
+    "name": "@cloudforest:site.name",
+    "short": "bar.products.cloudforest",
+    "logo": "cloud-forest",
+    "purpose": "To play card games about the services, at one shared screen.",
+    "objects": ["green", "gold", "wood"],
+    "parts": "the four shapes of the kinds; a choice of an answer; the timer and countdown; a verdict and the way back; a link to a card in Cloud Soup; a player; the seat’s marks; the end of a game; this world’s own motions; and the base, with the badge and the notice",
+    "measured": ["choice", "verdict", "timer"],
+    "reasons": [
+      "A focus ring on paper uses the card ink.",
+      "A gold action on a card stands on a wood block.",
+      "The picked choice has a darker paper face.",
+      "The current control uses gold."
+    ],
+    "set": [
+      { "part": "shapes" },
+      { "part": "choice", "seats": true },
+      { "part": "timer", "seats": true },
+      { "part": "verdict", "seats": true },
+      { "part": "cardlink", "entries": false },
+      { "part": "player", "seats": true },
+      { "part": "marks" },
+      { "part": "end" },
+      { "part": "world", "motions": ["arrive", "turn", "cross", "pile"] }
+    ]
+  },
+  {
+    "id": "cloudsunset",
+    "name": "product.cloudsunset",
+    "short": "bar.products.cloudsunset",
+    "logo": "cloud-sunset",
+    "purpose": "To learn what AWS is closing, when, and where to move.",
+    "objects": ["violet", "coral", "rose"],
+    "parts": "a row of jumps; a row that opens to its card; a search field; a link to a card in Cloud Soup; this world’s own motions; and the base, with the grey letter tile",
+    "measured": [],
+    "reasons": [
+      "Violet rows stand out against the dusk.",
+      "Cards use their own ink and link colours.",
+      "A coral block lifts the main action from the dusk.",
+      "The current tab uses coral."
+    ],
+    "set": [
+      { "part": "tabs" },
+      { "part": "row", "entries": true },
+      { "part": "search", "entries": true },
+      { "part": "cardlink", "entries": true },
+      { "part": "world", "motions": ["enter", "scene"] }
+    ]
+  }
+]

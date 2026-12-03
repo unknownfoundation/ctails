@@ -1,0 +1,251 @@
+{
+  "bowlNames": [
+    "SQS",
+    "SNS",
+    "SWF"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "message-queues",
+      "name": {
+        "ref": "cloudsoup/areas/application-integration.json#groups[id=message-queues].name",
+        "text": "Message queues"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/application-integration.json#groups[id=message-queues].statement",
+        "text": "A queue holds messages for consumers to receive, process and delete."
+      },
+      "table": null
+    },
+    {
+      "id": "publish-subscribe",
+      "name": {
+        "ref": "cloudsoup/areas/application-integration.json#groups[id=publish-subscribe].name",
+        "text": "Publish-subscribe"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/application-integration.json#groups[id=publish-subscribe].statement",
+        "text": "One message sent to multiple subscribers through a topic."
+      },
+      "table": null
+    },
+    {
+      "id": "event-routing",
+      "name": {
+        "ref": "cloudsoup/areas/application-integration.json#groups[id=event-routing].name",
+        "text": "Event routing"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/application-integration.json#groups[id=event-routing].statement",
+        "text": "Event patterns select which events go to each target."
+      },
+      "table": null
+    },
+    {
+      "id": "workflow-orchestration",
+      "name": {
+        "ref": "cloudsoup/areas/application-integration.json#groups[id=workflow-orchestration].name",
+        "text": "Workflow orchestration"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/application-integration.json#groups[id=workflow-orchestration].statement",
+        "text": "State and task order for workflows that run across multiple components."
+      },
+      "table": null
+    },
+    {
+      "id": "managed-workflows",
+      "name": {
+        "ref": "cloudsoup/areas/application-integration.json#groups[id=managed-workflows].name",
+        "text": "Managed workflows"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/application-integration.json#groups[id=managed-workflows].statement",
+        "text": "Managed Apache Airflow environments for data pipelines."
+      },
+      "table": null
+    },
+    {
+      "id": "message-brokers",
+      "name": {
+        "ref": "cloudsoup/areas/application-integration.json#groups[id=message-brokers].name",
+        "text": "Message brokers"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/application-integration.json#groups[id=message-brokers].statement",
+        "text": "Managed message brokers for applications that use Apache ActiveMQ Classic or RabbitMQ."
+      },
+      "table": null
+    }
+  ],
+  "id": "application-integration",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=application-integration].lead",
+    "text": "A message queue holds work until a consumer takes it, while publish-subscribe sends a message to every subscriber to a topic. Event routing sends matching events to the applications that need them. Workflow orchestration coordinates tasks across services, while managed workflows run data pipelines on Apache Airflow. Use a message broker when an existing application speaks ActiveMQ or RabbitMQ protocols."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/application-integration.json#name",
+    "text": "Application integration"
+  },
+  "terms": [
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/application-integration.json#terms[id=amqp].definition",
+        "text": "A protocol a client uses to exchange messages with a broker."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/application-integration.json#terms[id=amqp].expansion",
+        "text": "Advanced Message Queuing Protocol"
+      },
+      "id": "amqp",
+      "matters": {
+        "ref": "cloudsoup/areas/application-integration.json#terms[id=amqp].matters",
+        "text": "Amazon MQ suits a migration from an existing broker when the client must keep its AMQP connection."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/application-integration.json#terms[id=amqp].name",
+        "text": "AMQP"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html#sqs-difference-from-amazon-mq-sns",
+        "id": "amqp-broker-compatibility",
+        "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=amqp-broker-compatibility].text",
+        "text": "protocols such as Advanced Message Queuing Protocol (AMQP), MQTT, OpenWire,"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html#sqs-difference-from-amazon-mq-sns",
+          "id": "amqp-broker-compatibility",
+          "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=amqp-broker-compatibility].text",
+          "text": "protocols such as Advanced Message Queuing Protocol (AMQP), MQTT, OpenWire,"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html#sqs-difference-from-amazon-mq-sns",
+          "id": "broker-migration",
+          "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=broker-migration].text",
+          "text": "We recommend Amazon MQ for migrating applications from existing message brokers that rely on compatibility"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/working-with-activemq.html",
+          "id": "activemq-protocols",
+          "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=activemq-protocols].text",
+          "text": "by enabling TLS explicitly for the following protocols: AMQP MQTT MQTT over WebSocket OpenWire STOMP STOMP over WebSocket"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "id": "broker-protocol-compatibility",
+          "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=broker-protocol-compatibility].text",
+          "text": "protocols such as Advanced Message Queuing Protocol (AMQP), MQTT, OpenWire, and Simple Text Oriented Message Protocol (STOMP)."
+        }
+      ]
+    },
+    {
+      "aliases": [
+        {
+          "ref": "cloudsoup/areas/application-integration.json#terms[id=fifo].aliases[0]",
+          "text": "FIFO"
+        }
+      ],
+      "definition": {
+        "ref": "cloudsoup/areas/application-integration.json#terms[id=fifo].definition",
+        "text": "An ordering rule that delivers messages in send order. In an SQS FIFO queue, that order holds within each message group."
+      },
+      "expansion": null,
+      "id": "fifo",
+      "matters": {
+        "ref": "cloudsoup/areas/application-integration.json#terms[id=fifo].matters",
+        "text": "A first-in, first-out queue fits commands in the same group that must run in the order entered."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/application-integration.json#terms[id=fifo].name",
+        "text": "First-in, first-out"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html",
+        "id": "fifo-pairing",
+        "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=fifo-pairing].text",
+        "text": "FIFO (First-In-First-Out) queues have all the capabilities of the standard queues"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html",
+          "id": "fifo-pairing",
+          "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=fifo-pairing].text",
+          "text": "FIFO (First-In-First-Out) queues have all the capabilities of the standard queues"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html",
+          "id": "fifo-order",
+          "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=fifo-order].text",
+          "text": "The order in which messages are sent and received is strictly preserved"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html",
+          "id": "fifo-commands",
+          "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=fifo-commands].text",
+          "text": "user-entered commands are run in the right order"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html",
+          "id": "fifo-message-groups",
+          "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=fifo-message-groups].text",
+          "text": "Additionally, FIFO queues support message groups that allow multiple ordered message groups within a single queue."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/application-integration.json#terms[id=stomp].definition",
+        "text": "A messaging protocol that an application can use to connect to an ActiveMQ broker."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/application-integration.json#terms[id=stomp].expansion",
+        "text": "Simple Text Oriented Message Protocol"
+      },
+      "id": "stomp",
+      "matters": {
+        "ref": "cloudsoup/areas/application-integration.json#terms[id=stomp].matters",
+        "text": "Amazon MQ suits a migration from an existing broker when the client must keep its STOMP connection."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/application-integration.json#terms[id=stomp].name",
+        "text": "STOMP"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html#sqs-difference-from-amazon-mq-sns",
+        "id": "stomp-broker-compatibility",
+        "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=stomp-broker-compatibility].text",
+        "text": "and Simple Text Oriented Message Protocol (STOMP)."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html#sqs-difference-from-amazon-mq-sns",
+          "id": "stomp-broker-compatibility",
+          "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=stomp-broker-compatibility].text",
+          "text": "and Simple Text Oriented Message Protocol (STOMP)."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html#sqs-difference-from-amazon-mq-sns",
+          "id": "broker-migration",
+          "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=broker-migration].text",
+          "text": "We recommend Amazon MQ for migrating applications from existing message brokers that rely on compatibility"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/working-with-activemq.html",
+          "id": "activemq-protocols",
+          "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=activemq-protocols].text",
+          "text": "by enabling TLS explicitly for the following protocols: AMQP MQTT MQTT over WebSocket OpenWire STOMP STOMP over WebSocket"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "id": "broker-protocol-compatibility",
+          "ref": "cloudsoup/areas/application-integration.json#term_quotes[id=broker-protocol-compatibility].text",
+          "text": "protocols such as Advanced Message Queuing Protocol (AMQP), MQTT, OpenWire, and Simple Text Oriented Message Protocol (STOMP)."
+        }
+      ]
+    }
+  ]
+}

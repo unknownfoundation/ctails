@@ -1,0 +1,6 @@
+/* Pressable rows align their text at the start. A standalone press centres its face. */
+.pr, .pr > .pr-face, .pr:hover, .pr:hover * { text-decoration: none; }
+.pr { --button-face-display: flex; }
+.pr:not(.pr-row) > .pr-face { justify-content: center; text-align: center; }
+.pr-row { --button-display: flex; --press-padding: var(--s-3) var(--panel-padding); inline-size: 100%; }
+.pr-row > .pr-face { font-weight: var(--text-w); }

@@ -1,0 +1,57 @@
+/* The masthead: a logo and a name on every page, one pattern in four dresses.
+   The product's logo (the large file, assets/logos/cloud-*.svg, never the bar's cut) beside its name in two weights
+   of the product's own display face: "Cloud" light, the product's word heavy. It comes after the scale's and the
+   palettes' tokens (the face is the palette's --face-name, the ink the layer's --l-ink).
+
+   Two sizes:
+     .mh-large  a product's home: the page's first thing under the bar, and its h1.
+                It fits the box it stands in (a container query on .mh): from 44rem one line at --t-7 (64) with the
+                logo at 88; from 28rem one line at --t-6 (48), logo 72; narrower, "Cloud" over the word at --t-5 (36),
+                the logo 88 beside both lines (Soup's side column of 14rem, a phone).
+     .mh-small  an inner page (a card of Cloud Soup, a question, a table of play): one line, --t-3 (22), logo 40;
+                not the h1; a link to the product's home.
+   A product sets nothing but data-product (it may set --mh-ink where the masthead stands on a coloured plate).
+   Words: "Cloud" and the product's word, data-label "masthead.cloud" and "bar.products.<product>", the family's. */
+
+.mh {
+  --mh-logo-xl: calc(var(--s-8) + var(--s-5));   /* 88 */
+  --mh-logo-l: calc(var(--s-8) + var(--s-2));    /* 72 */
+  --mh-logo-s: calc(var(--s-6) + var(--s-2));    /* 40 */
+  --mh-gap: var(--s-3);
+  --mh-lh: 1.05;                                 /* two stacked lines of a display face, tails clear */
+  container: mh / inline-size;
+  color: var(--mh-ink, var(--l-ink, var(--ink)));
+}
+.mh-in { display: flex; align-items: center; gap: var(--mh-gap); margin: 0; color: inherit; text-decoration: none;
+  font-family: var(--face-name); font-weight: var(--mh-heavy, 800); line-height: var(--mh-lh); }
+.mh-logo { flex: none; display: block; inline-size: var(--mh-logo-xl); block-size: var(--mh-logo-xl); }
+.mh-name { font-size: var(--t-5); letter-spacing: var(--name-track); }
+.mh-cloud { display: block; font-weight: var(--mh-light, 400); }
+.mh-word { display: block; font-weight: var(--mh-heavy, 800); }
+
+/* a wide box: one line */
+@container mh (min-width: 28rem) {
+  .mh-large .mh-cloud, .mh-large .mh-word { display: inline; }
+  .mh-large .mh-name { font-size: var(--t-6); }
+  .mh-large .mh-logo { inline-size: var(--mh-logo-l); block-size: var(--mh-logo-l); }
+}
+@container mh (min-width: 44rem) {
+  .mh-large .mh-name { font-size: var(--t-7); }
+  .mh-large .mh-logo { inline-size: var(--mh-logo-xl); block-size: var(--mh-logo-xl); }
+  .mh-large .mh-in { gap: var(--s-4); }
+}
+
+/* the small one: always one line */
+.mh-small .mh-in { gap: var(--s-2); line-height: var(--lh-tight); }
+.mh-small .mh-logo { inline-size: var(--mh-logo-s); block-size: var(--mh-logo-s); }
+.mh-small .mh-name { font-size: var(--t-3); letter-spacing: 0; }
+.mh-small .mh-cloud, .mh-small .mh-word { display: inline; }
+a.mh-in { min-block-size: var(--target); border-radius: var(--r-2); }
+a.mh-in:hover .mh-word { text-decoration: underline; text-decoration-thickness: var(--line); text-underline-offset: var(--s-1); }
+a.mh-in:focus-visible { outline: var(--line) solid var(--l-focus, var(--focus)); outline-offset: var(--s-1); }
+
+/* the two weights of each display face */
+[data-product="cloudsoup"] .mh, .mh[data-dress="cloudsoup"] { --mh-light: 400; --mh-heavy: 900; }       /* Besley */
+[data-product="cloudballoon"] .mh, .mh[data-dress="cloudballoon"] { --mh-light: 300; --mh-heavy: 700; } /* Fredoka */
+[data-product="cloudforest"] .mh, .mh[data-dress="cloudforest"] { --mh-light: 300; --mh-heavy: 900; }   /* Fraunces */
+[data-product="cloudsunset"] .mh, .mh[data-dress="cloudsunset"] { --mh-light: 300; --mh-heavy: 700; }   /* Outfit */

@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "items": {
+    "additionalProperties": false,
+    "properties": {
+      "at": {
+        "type": "string"
+      },
+      "gave": {
+        "type": "boolean"
+      },
+      "hand": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "card": {
+              "type": "string"
+            },
+            "play": {
+              "type": "string"
+            },
+            "playable": {
+              "type": "boolean"
+            },
+            "question": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "card"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "place": {
+        "additionalProperties": false,
+        "properties": {
+          "collect": {
+            "type": "integer"
+          },
+          "four": {
+            "type": "integer"
+          },
+          "two": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "four"
+        ],
+        "type": "object"
+      },
+      "player": {
+        "type": "string"
+      },
+      "sample": {
+        "type": "boolean"
+      },
+      "score": {
+        "additionalProperties": false,
+        "properties": {
+          "all": {
+            "additionalProperties": false,
+            "properties": {
+              "points": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "points"
+            ],
+            "type": "object"
+          },
+          "collect": {
+            "additionalProperties": false,
+            "properties": {
+              "collect": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "collect"
+            ],
+            "type": "object"
+          },
+          "four": {
+            "additionalProperties": false,
+            "properties": {
+              "deals": {
+                "type": "integer"
+              },
+              "right": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deals",
+              "right"
+            ],
+            "type": "object"
+          },
+          "talk": {
+            "additionalProperties": false,
+            "properties": {
+              "points": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "points"
+            ],
+            "type": "object"
+          },
+          "two": {
+            "additionalProperties": false,
+            "properties": {
+              "deals": {
+                "type": "integer"
+              },
+              "right": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deals",
+              "right"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "four",
+          "talk",
+          "all",
+          "collect"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "at",
+      "player",
+      "sample",
+      "place",
+      "score",
+      "hand"
+    ],
+    "type": "object"
+  },
+  "type": "array"
+}

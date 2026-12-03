@@ -1,0 +1,104 @@
+/* The four kinds share their colours and glyphs between the pinned row and the section plates. */
+.mark { position: relative; flex: none; }
+.mark:not([data-kind="what"]) { display: grid; place-items: center; inline-size: var(--icon-s); block-size: var(--icon-s);
+  border-radius: var(--r-1); background: var(--paper); }
+.mark:not([data-kind="what"])::before { content: ""; inline-size: var(--mark-glyph); block-size: var(--mark-glyph);
+  background: var(--sec-glyph); border-radius: var(--sign-r); }
+.mark[data-kind="rules"]::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.mark[data-kind="choose"]::before { border-radius: var(--r-round); }
+.mark[data-kind="cost"]::before { transform: rotate(var(--diamond-turn)) scale(var(--kind-diamond-scale)); }
+/* The definition keeps the two inks printed out of register. */
+.mark[data-kind="what"] { background: var(--yellow); border-radius: var(--sign-r); transform: rotate(var(--diamond-turn)) scale(var(--diamond-scale)); }
+.mark[data-kind="what"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--blue); mix-blend-mode: multiply; transform: translate(var(--sign-off), var(--sign-off)); }
+/* The mark spans the definition as a whole, so its height cannot stretch the first line's grid track. */
+.defs > .mark { position: absolute; width: var(--sign-head); height: var(--sign-head); margin: var(--s-1) var(--s-1) 0; }
+
+/* The ground extends through both gutters so content is never visible through the pinned row. */
+.soup-svc { container: card / inline-size; }
+.marks { --marks-gutter: var(--gutter); position: sticky; inset-block-start: 0; z-index: 15;
+  isolation: isolate; background: var(--paper); margin-inline: calc(-1 * var(--marks-gutter));
+  margin-block-end: var(--s-3); padding: var(--s-2) var(--marks-gutter); border-block-end: var(--line-2) solid var(--ink); }
+.marks ul { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--s-2); }
+.marks li { display: flex; min-inline-size: 0; max-inline-size: 100%; }
+.marks a { display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--s-1); min-block-size: calc(var(--target) + var(--s-3)); padding: var(--s-1) var(--s-2);
+  font: var(--w-strong) var(--t-1)/var(--lh-text) var(--face); text-align: center; text-decoration: none;
+  border-radius: var(--r-2); overflow-wrap: anywhere; }
+.marks a > [data-label] { max-inline-size: 100%; }
+.marks a[aria-current] { outline: var(--line-3) solid var(--ink); outline-offset: calc(-1 * var(--line-3));
+  box-shadow: inset 0 0 0 calc(var(--line-3) + var(--focus-off)) var(--paper); }
+.marks a:focus-visible { outline: var(--focus-w) solid var(--button-ring); outline-offset: var(--focus-off);
+  box-shadow: 0 0 0 var(--focus-off) var(--paper); }
+@media (hover: hover) and (pointer: fine) {
+  .marks a:hover { text-decoration: underline; }
+}
+@container card (min-width: 40rem) {
+  .marks a { flex-direction: row; gap: var(--s-2); min-block-size: var(--target); padding-inline: var(--s-4); }
+}
+@media (--q-wide) {
+  .marks { --marks-gutter: var(--gutter-wide); margin-block-end: var(--s-4); }
+}
+
+.panel { display: grid; gap: var(--gap-sub-sub) var(--item-column-gap); align-items: start; }
+.kind-head { display: flex; align-items: center; min-width: 0;
+  margin-block-end: calc(var(--gap-kind-sub) - var(--gap-sub-sub)); }
+.kind-head h2:only-child { flex: 1; }
+.kind-head:only-child { margin-block-end: 0; }
+.panel[data-kind="cost"] .kind-head h2 { flex: none; }
+.kind-head h2 { display: inline-flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-2) var(--s-4) var(--s-2) var(--s-3); border-radius: var(--r-3);
+  font: var(--w-heavy) var(--t-4)/var(--heading-leading) var(--face-display); letter-spacing: var(--track-tight); }
+:is(.marks a, .kind-head h2) { background: var(--sec-plate); color: var(--sec-words); }
+
+.sec { display: grid; gap: var(--gap-sub-item); min-width: 0; }
+.use-section { position: relative; }
+.use-section h2, .source-list h2 { font: var(--w-heavy) var(--t-4)/var(--heading-leading) var(--face-display); }
+.sec-head :is(h3, h5) { width: fit-content; padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-2); background: var(--sec-light, var(--tint)); color: var(--ink);
+  font: var(--w-heavy) var(--t-3)/var(--heading-leading) var(--face-display); }
+.facts .sec-head h3 { width: 100%; background: var(--cycle-light); }
+.lines { display: grid; gap: var(--gap-line-line); }
+.see { font-weight: var(--w-strong); }
+/* Inline focus and selection need room on every fragment of the link. */
+.ours:has(a.to), .see:has(a) { line-height: var(--lh-inline-link); }
+.col-main a:where(:not(.pr, .btn, .section-source, .source-link, .ask-ai-mark)) { line-height: var(--lh-inline-link); box-decoration-break: clone; }
+.see a { font-family: var(--face-display); font-weight: var(--w-head); line-height: var(--lh-inline-link); }
+.dflt { font-weight: var(--w-text); }
+
+.source-list ol { counter-reset: source; display: grid; gap: var(--gap-row-sources); }
+.source-list li { counter-increment: source; display: grid; grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--list-gap); min-inline-size: 0; font: var(--w-text) var(--t-1)/var(--lh-inline-link) var(--face); }
+.source-list li::before { content: counter(source) ")"; pointer-events: none; font-variant-numeric: tabular-nums; }
+.source-list-link { display: block; min-block-size: var(--s-5); color: var(--ink); font: inherit; text-decoration: none; }
+.source-address { overflow-wrap: anywhere; box-decoration-break: clone;
+  text-decoration: underline; text-decoration-thickness: var(--ul); text-underline-offset: var(--ul-off); }
+.source-list-link svg { display: inline-block; vertical-align: middle; margin-inline-start: var(--s-2);
+  inline-size: var(--mark-glyph); block-size: var(--mark-glyph);
+  fill: none; stroke: currentColor; stroke-width: var(--line-2); stroke-linecap: round; stroke-linejoin: round; }
+.source-list-link:focus-visible { outline: none; }
+.source-list-link:focus-visible .source-address {
+  box-shadow: 0 0 0 var(--focus-off) var(--source-focus-ground, var(--paper)),
+    0 0 0 calc(var(--focus-w) + var(--focus-off)) var(--source-focus-ink, var(--ink));
+}
+
+@media (forced-colors: active) {
+  .source-list-link:focus-visible .source-address {
+    forced-color-adjust: none; --source-focus-ground: Canvas; --source-focus-ink: LinkText; color: LinkText;
+  }
+}
+
+.section-alias { position: absolute; inset-block-start: 0; }
+.component-sections { margin-block-start: var(--gap-sub-sub); }
+/* At 48rem the card can carry two reading columns. Whole items stay in their cells, including their options. */
+@container (min-width: 48rem) {
+  .panel, .col-main [data-wide-columns="2"]:not(.figs) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel > .sec { align-self: stretch; align-content: start; }
+  .panel > .kind-head,
+  .panel > .sec:has(> [data-wide-columns="2"], > .tframe[data-wide-columns="1"]) { grid-column: 1 / -1; }
+  .col-main [data-wide-columns] { column-gap: var(--item-column-gap); align-items: start; }
+  .col-main [data-wide-columns="2"] > :is(.setting, .pair:not(.fig-tile)) {
+    grid-row: span 2; grid-template-rows: subgrid; row-gap: var(--card-heading-gap); align-self: stretch; align-content: start;
+  }
+  .col-main :is(.use-section, .facts) > [data-wide-columns="1"],
+  .figs[data-wide-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

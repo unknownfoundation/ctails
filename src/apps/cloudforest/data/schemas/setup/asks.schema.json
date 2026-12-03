@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "items": {
+    "additionalProperties": false,
+    "properties": {
+      "kind": {
+        "enum": [
+          "which-one-is-this",
+          "which-part-the-rule-governs",
+          "which-option-is-this",
+          "what-is-it",
+          "what-is-it-for",
+          "which-service-charges",
+          "which-service-bill-grows",
+          "which-type-fits-these-figures",
+          "which-figure-the-type-has",
+          "which-value-the-type-has",
+          "which-limit-applies"
+        ],
+        "type": "string"
+      },
+      "wordings": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "type": "array"
+      }
+    },
+    "required": [
+      "kind",
+      "wordings"
+    ],
+    "type": "object"
+  },
+  "maxItems": 11,
+  "type": "array"
+}

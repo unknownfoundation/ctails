@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
+  <title id="t">Owl</title>
+  <desc id="d">A gold owl's head, square at the top with two ear tufts; one eye open, the other half shut under a slanted lid: unconvinced.</desc>
+  <!-- Medallion: cream ring r30, disc r26.5 at 36,40. Parts: tufts (break the ring), head (square top, round chin), eyes, lid, beak. -->
+  <defs><clipPath id="in"><circle cx="36" cy="40" r="26.5"/></clipPath></defs>
+  <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>
+  <circle cx="36" cy="40" r="26.5" fill="#1f3566"/>
+  <!-- corners rounded by a round-joined edge in the same colour: never a visible outline -->
+  <g fill="#efbf55" stroke="#efbf55" stroke-width="3" stroke-linejoin="round">
+    <path d="M14 27 10 6 29 27Z"/>
+    <path d="M58 27 62 6 43 27Z"/>
+    <path clip-path="url(#in)" d="M13 26H59V46A23 23 0 0 1 13 46Z"/>
+  </g>
+  <g fill="#fbf6ea">
+    <circle cx="25.5" cy="39" r="8.5"/>
+    <circle cx="46.5" cy="39" r="8.5"/>
+  </g>
+  <path fill="#efbf55" d="M37 29H57V38L37 41.5Z"/>
+  <g fill="#18203a">
+    <circle cx="25.5" cy="40" r="4"/>
+    <circle cx="46.5" cy="43.2" r="3.4"/>
+    <path d="M36 46 40 51.5 36 58 32 51.5Z"/>
+  </g>
+</svg>

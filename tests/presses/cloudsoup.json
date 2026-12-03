@@ -1,0 +1,87 @@
+[
+  {
+    "name": "M4 Tab reaches a service directly from the open area",
+    "page": "cloudsoup/storage/index.html",
+    "state": "?drawer=open",
+    "steps": [
+      {
+        "call": "(() => { document.querySelector('.go-aa[aria-current=\"page\"]').focus(); })()",
+        "instruction": "Focus the current area."
+      },
+      {
+        "key": "Tab",
+        "instruction": "Move to the first service in Storage."
+      },
+      {
+        "call": "setTimeout(() => { const service = document.querySelector('.aa.is-current > .side-rows a[href]'); if (!service?.getClientRects().length || document.activeElement !== service) throw new Error('Tab must reach a service directly.'); }, 0)",
+        "instruction": "Check that the service link has focus."
+      }
+    ]
+  },
+  {
+    "name": "L6 the service comparison shows its current row and keeps names as text",
+    "page": "cloudsoup/storage/amazon-efs/index.html",
+    "state": "#amazon-efs--file-system-comparison",
+    "steps": [
+      {
+        "call": "setTimeout(() => { const table = document.querySelector('#amazon-efs--file-system-comparison table'); const rows = [...table.tBodies[0].rows]; const current = [...table.querySelectorAll('[aria-current=\"page\"]')]; const currentRow = current[0]?.closest('tr'); if (current.length !== 1 || currentRow.id !== 'file-system-comparison_2f_amazon-efs' || current[0].textContent !== 'Amazon Elastic File System') throw new Error('The comparison must name Amazon Elastic File System as its one current row.'); if (current[0].closest('a')) throw new Error('The name of the current row must be no link.'); const square = getComputedStyle(current[0], '::after'); if (square.content === 'none' || square.backgroundColor === 'rgba(0, 0, 0, 0)') throw new Error('The name of the current row must stand beside a small square of the group colour.'); if (rows.some(row => row.cells[0].querySelector('a[href]'))) throw new Error('Every row must give a plain-text service name.'); }, 0)",
+        "instruction": "Check the current row’s square and the plain-text service names."
+      }
+    ]
+  },
+  {
+    "name": "Business applications trailing group and column count",
+    "page": "cloudsoup/business-applications/index.html",
+    "state": "",
+    "steps": [
+      {
+        "call": "setTimeout(() => { const groups = document.querySelector('.ov-groups'); const expected = innerWidth >= 1280 ? 3 : innerWidth >= 768 ? 2 : 1; const style = getComputedStyle(groups); if (Number(style.columnCount) !== expected || groups.children.length !== 4) throw new Error('Expected 4 groups and ' + expected + ' columns.'); const last = groups.lastElementChild; if (expected === 3) { const bounds = last.getBoundingClientRect(); const rest = [...groups.children].slice(0, -1).map(group => group.getBoundingClientRect()); if (getComputedStyle(last).columnSpan !== 'all' || Math.abs(bounds.left - groups.getBoundingClientRect().left) > 1 || bounds.top - Math.max(...rest.map(box => box.bottom)) < parseFloat(style.columnGap) - 1) throw new Error('The trailing group must start at the first column, one gap below the preceding band.'); } }, 0)",
+        "instruction": "Check the column count and the trailing square’s position and gap at 3 columns."
+      }
+    ]
+  },
+  {
+    "name": "Storage trailing group and column count",
+    "page": "cloudsoup/storage/index.html",
+    "state": "",
+    "steps": [
+      {
+        "call": "setTimeout(() => { const groups = document.querySelector('.ov-groups'); const expected = innerWidth >= 1280 ? 3 : innerWidth >= 768 ? 2 : 1; const style = getComputedStyle(groups); if (Number(style.columnCount) !== expected || groups.children.length !== 5) throw new Error('Expected 5 groups and ' + expected + ' columns.'); const last = groups.lastElementChild; if (expected === 2) { const bounds = last.getBoundingClientRect(); const rest = [...groups.children].slice(0, -1).map(group => group.getBoundingClientRect()); if (getComputedStyle(last).columnSpan !== 'all' || Math.abs(bounds.left - groups.getBoundingClientRect().left) > 1 || bounds.top - Math.max(...rest.map(box => box.bottom)) < parseFloat(style.columnGap) - 1) throw new Error('The trailing group must start at the first column, one gap below the preceding band.'); } }, 0)",
+        "instruction": "Check the column count and the trailing square’s position and gap at 2 columns."
+      }
+    ]
+  },
+  {
+    "name": "S3 storage classes fit the desktop frame",
+    "page": "cloudsoup/storage/amazon-s3/index.html",
+    "state": "#amazon-s3--storage-classes",
+    "steps": [
+      {
+        "call": "(() => { const frame = document.querySelector('#amazon-s3--storage-classes .tframe'); if (!frame?.querySelector('tbody .ty-row')) throw new Error('The storage-class table must have type rows.'); if (innerWidth === 1440 && (frame.scrollWidth - frame.clientWidth > 1 || frame.classList.contains('scrolls'))) throw new Error('The S3 storage-class table must fit at 1440px.'); })()",
+        "instruction": "Measure the widest S3 types table at the desktop width."
+      }
+    ]
+  },
+  {
+    "name": "the longest pricing address fits its numbered row",
+    "page": "cloudsoup/migration/aws-transform-mgn/index.html",
+    "state": "#aws-transform-mgn--cost",
+    "steps": [
+      {
+        "call": "(() => { if (innerWidth === 360) document.documentElement.style.fontSize = '125%'; const link = document.querySelector('.source-list li[data-kind=cost] a'); if (!link?.getAttribute('aria-label')?.startsWith(link.href) || link.target !== '_blank') throw new Error('The pricing address must name its destination and open a new tab.'); const bounds = link.getBoundingClientRect(); if (bounds.left < 0 || bounds.right > innerWidth || !bounds.width) throw new Error('The Cost link must fit across the page.'); })()",
+        "instruction": "Measure the numbered pricing row with larger text on a phone."
+      }
+    ]
+  },
+  {
+    "name": "a typical-system link keeps its full target",
+    "page": "cloudsoup/compute/aws-lambda/index.html",
+    "state": "",
+    "steps": [
+      {
+        "call": "(() => { if (innerWidth === 360) document.documentElement.style.fontSize = '125%'; const link = document.querySelector('.system-links a[href]'); if (!link || link.getBoundingClientRect().height < 44) throw new Error('The member’s system link must have a full 44px target.'); })()",
+        "instruction": "Measure the system link target with larger text on a phone."
+      }
+    ]
+  }
+]

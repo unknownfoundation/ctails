@@ -1,0 +1,26 @@
+/* the screens: the panel stands above the parting clouds, in sight and pressable from the first frame */
+/* with scripts off About is read in the page's flow, so it stands above the fixed sky as the screens do */
+main, .no-js #d-about { position: relative; z-index: 41; }
+main { --main-gutter: var(--gutter); --card-inset: var(--panel-padding);
+  flex: 1 0 auto; padding: var(--heading-gap) var(--main-gutter) var(--section-gap); }
+main:focus { outline: 0; }
+.card.c-card { display: block; position: relative; max-width: var(--card-w); margin-inline: auto; padding: var(--section-gap) var(--card-inset); }
+:is(.question .c-card, .end-card) { box-shadow: var(--sheet-shadow); }
+.questions { list-style: none; margin: 0; padding: 0; }
+.no-js .screen, .no-js .question { margin-bottom: var(--s-6); }
+.js .screen, .js .question, .no-js .confirm-two, .no-js .home-tools, .no-js .ft-about-li, .no-js .timer, .no-js .retry, .no-js .again, .no-js #page-h,
+.js [data-state="home"] #page-h { display: none; }
+html:not(.controls-ready) .fam-sound { visibility: hidden; }
+.js [data-state="home"] #home, .js [data-state="end"] #end, .js [data-state="summit"] #end,
+.js [data-state="question"] .question.is-current, .js [data-state="right"] .question.is-current, .js [data-state="wrong"] .question.is-current { display: block; }
+.landing .question.is-current { position: relative; animation: land var(--dur-open) var(--e-settle) both; }
+.storage-unavailable { max-width: var(--card-w); margin: 0 auto var(--s-3); }
+:is(.notice,.storage-unavailable)[hidden] { display: none; }
+@media (min-width: 64rem) {
+  main { --main-gutter: var(--page-edge); --card-inset: var(--s-6); padding-block-start: var(--s-4); }
+  .storage-unavailable { margin-inline: 0; }
+  .card.c-card { margin-inline: 0; padding-block: var(--s-5) var(--s-6); }
+}
+
+.world[data-state="summit"] { flex-grow: 0; }
+.world[data-state="summit"] ~ .ft { margin-block-start: 0; }

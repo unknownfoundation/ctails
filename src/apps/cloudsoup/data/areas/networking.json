@@ -1,0 +1,1779 @@
+{
+  "bowlNames": [
+    "VPC",
+    "WAN",
+    "API"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "networking-foundations",
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#groups[id=networking-foundations].name",
+        "text": "Networking foundations"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/networking.json#groups[id=networking-foundations].statement",
+        "text": "Virtual private clouds isolate the networks where AWS resources run."
+      },
+      "table": null
+    },
+    {
+      "id": "network-connectivity",
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].name",
+        "text": "Network connectivity"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].statement",
+        "text": "Private paths to AWS networks or services from other networks and remote sites."
+      },
+      "table": {
+        "columns": [
+          {
+            "attribute": "network-transport",
+            "heading": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.columns[0].heading",
+              "text": "Transport by connection leg"
+            },
+            "kind": "written",
+            "unit": null,
+            "unitLabel": null
+          },
+          {
+            "attribute": "connection-path",
+            "heading": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.columns[1].heading",
+              "text": "Connection path"
+            },
+            "kind": "written",
+            "unit": null,
+            "unitLabel": null
+          },
+          {
+            "attribute": "connection-destination",
+            "heading": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.columns[2].heading",
+              "text": "Resources reachable"
+            },
+            "kind": "written",
+            "unit": null,
+            "unitLabel": null
+          }
+        ],
+        "rows": [
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-how-routing-works.html#cloudwan-how-routing-works-regions",
+                  "id": "quote-2",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-cloud-wan].quotes[id=quote-2].text",
+                  "rowHeader": null,
+                  "text": "Traffic between Regions travels over the AWS global network using redundant paths."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-cloud-wan].cells[0].text",
+                  "text": "AWS global network between core network Regions"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-how-routing-works.html#cloudwan-how-routing-works-cne",
+                      "id": "quote-comparison-connection-path",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-cloud-wan].quotes[id=quote-comparison-connection-path].text",
+                      "text": "A CNE is the Region-local routing hub of the core network, similar to a transit gateway in a Region."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-how-routing-works.html#cloudwan-how-routing-works-cne",
+                      "id": "quote-comparison-connection-path-4",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-cloud-wan].quotes[id=quote-comparison-connection-path-4].text",
+                      "text": "it peers with the CNEs in every other Region of your core network."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-how-routing-works.html#cloudwan-how-routing-works-cne",
+                  "id": "quote-comparison-connection-path-3",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-cloud-wan].quotes[id=quote-comparison-connection-path-3].text",
+                  "rowHeader": null,
+                  "text": "When you add a Region to your core network policy, Cloud WAN creates a core network edge (CNE) in that Region."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-cloud-wan].cells[1].text",
+                  "text": "Peered routing hubs in the Regions in your core network"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-networking-and-content-delivery-service.html#consider",
+                      "id": "quote-comparison-network-role",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-cloud-wan].quotes[id=quote-comparison-network-role].text",
+                      "text": "If you want to unify your data center, branch, and AWS networks with a WAN, consider using AWS Cloud WAN."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-how-routing-works.html#cloudwan-how-routing-works-route-tables",
+                  "id": "quote-comparison-connection-destination-3",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-cloud-wan].quotes[id=quote-comparison-connection-destination-3].text",
+                  "rowHeader": null,
+                  "text": "The segment determines which route table the attachment's routes are propagated into and which routes the attachment can use to send traffic."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-cloud-wan].cells[2].text",
+                  "text": "Attached networks, subject to segment routes"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-cloud-wan].name",
+              "text": "AWS Cloud WAN"
+            },
+            "type": "aws-cloud-wan"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-networking-and-content-delivery-service.html#understand",
+                      "id": "quote-comparison-network-transport-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-direct-connect].quotes[id=quote-comparison-network-transport-2].text",
+                      "text": "You can also set up a direct, private connection to the AWS Cloud using Direct Connect"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html#Welcome",
+                  "id": "quote-comparison-network-transport",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-direct-connect].quotes[id=quote-comparison-network-transport].text",
+                  "rowHeader": null,
+                  "text": "Direct Connect links your internal network to a Direct Connect location over a standard Ethernet fiber-optic cable."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-direct-connect].cells[0].text",
+                  "text": "Private Ethernet link"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html#Welcome",
+                      "id": "quote-comparison-connection-path",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-direct-connect].quotes[id=quote-comparison-connection-path].text",
+                      "text": "One end of the cable is connected to your router, the other to an Direct Connect router."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html#Welcome",
+                  "id": "quote-comparison-network-transport",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-direct-connect].quotes[id=quote-comparison-network-transport].text",
+                  "rowHeader": null,
+                  "text": "Direct Connect links your internal network to a Direct Connect location over a standard Ethernet fiber-optic cable."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-direct-connect].cells[1].text",
+                  "text": "Router handoff at a Direct Connect location"
+                }
+              },
+              null
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-direct-connect].name",
+              "text": "AWS Direct Connect"
+            },
+            "type": "aws-direct-connect"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/interconnect/latest/userguide/what-is-interconnect.html#how-it-works",
+                      "id": "quote-comparison-network-transport",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-interconnect].quotes[id=quote-comparison-network-transport].text",
+                      "text": "All connections between the AWS network devices and the adjacent partner devices are encrypted by default."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/interconnect/latest/userguide/what-is-interconnect.html#simplified-network-architecture",
+                      "id": "quote-comparison-connection-path",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-interconnect].quotes[id=quote-comparison-connection-path].text",
+                      "text": "With AWS Interconnect, your traffic is transported on the AWS global backbone until it is handed off to the provider directly."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/interconnect/latest/userguide/what-is-interconnect.html#what-is-title",
+                  "id": "quote-comparison-network-role",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-interconnect].quotes[id=quote-comparison-network-role].text",
+                  "rowHeader": null,
+                  "text": "AWS Interconnect is a family of managed private connectivity services"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-interconnect].cells[0].text",
+                  "text": "Private connection with encryption at the provider handoff"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/interconnect/latest/userguide/what-is-interconnect.html#simplified-network-architecture",
+                  "id": "quote-comparison-connection-path",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-interconnect].quotes[id=quote-comparison-connection-path].text",
+                  "rowHeader": null,
+                  "text": "With AWS Interconnect, your traffic is transported on the AWS global backbone until it is handed off to the provider directly."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-interconnect].cells[1].text",
+                  "text": "AWS backbone with a direct handoff to the provider"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/interconnect/latest/userguide/what-is-interconnect.html#how-it-works",
+                  "id": "quote-comparison-connection-destination",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-interconnect].quotes[id=quote-comparison-connection-destination].text",
+                  "rowHeader": null,
+                  "text": "AWS Interconnect is designed to connect your private networks in AWS with your private networks in remote locations or other cloud environments."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-interconnect].cells[2].text",
+                  "text": "Private networks"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-interconnect].name",
+              "text": "AWS Interconnect"
+            },
+            "type": "aws-interconnect"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html#use-cases",
+                      "id": "quote-comparison-connection-path",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-privatelink].quotes[id=quote-comparison-connection-path].text",
+                      "text": "You can create AWS PrivateLink-based VPC endpoints to access services, resources, and network segments across VPC and account boundaries."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html#what-is-privatelink",
+                      "id": "quote-comparison-connection-path-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-privatelink].quotes[id=quote-comparison-connection-path-2].text",
+                      "text": "You do not need to use an internet gateway, NAT device, public IP address, Direct Connect connection, or AWS Site-to-Site VPN connection"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html#what-is-privatelink",
+                      "id": "quote-comparison-network-transport-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-privatelink].quotes[id=quote-comparison-network-transport-2].text",
+                      "text": "to allow communication with the service or resource from your private subnets."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html#what-is-privatelink",
+                  "id": "quote-comparison-network-transport",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-privatelink].quotes[id=quote-comparison-network-transport].text",
+                  "rowHeader": null,
+                  "text": "privately connect your VPC to services and resources as if they were in your VPC."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-privatelink].cells[0].text",
+                  "text": "Private access through a VPC endpoint without an internet gateway"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html#use-cases",
+                  "id": "quote-comparison-connection-path",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-privatelink].quotes[id=quote-comparison-connection-path].text",
+                  "rowHeader": null,
+                  "text": "You can create AWS PrivateLink-based VPC endpoints to access services, resources, and network segments across VPC and account boundaries."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-privatelink].cells[1].text",
+                  "text": "Endpoints in your VPC"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html#use-cases",
+                  "id": "quote-comparison-connection-path",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-privatelink].quotes[id=quote-comparison-connection-path].text",
+                  "rowHeader": null,
+                  "text": "You can create AWS PrivateLink-based VPC endpoints to access services, resources, and network segments across VPC and account boundaries."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-privatelink].cells[2].text",
+                  "text": "Services, resources or network segments exposed by an endpoint"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-privatelink].name",
+              "text": "AWS PrivateLink"
+            },
+            "type": "aws-privatelink"
+          },
+          {
+            "cells": [
+              null,
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html#how-transit-gateways-work",
+                      "id": "quote-comparison-regional-virtual-router",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-transit-gateway].quotes[id=quote-comparison-regional-virtual-router].text",
+                      "text": "a transit gateway acts as a Regional virtual router for traffic flowing between your virtual private clouds (VPCs) and on-premises networks."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html#how-transit-gateways-work",
+                  "id": "quote-comparison-connection-path",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-transit-gateway].quotes[id=quote-comparison-connection-path].text",
+                  "rowHeader": null,
+                  "text": "the packets are sent to a specific next-hop attachment, based on the destination IP addresses"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-transit-gateway].cells[1].text",
+                  "text": "A regional router that forwards packets by destination IP address"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html#tgw-attachments-overview",
+                      "id": "quote-comparison-connection-destination-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-transit-gateway].quotes[id=quote-comparison-connection-destination-2].text",
+                      "text": "A transit gateway attachment is both a source and a destination of packets."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html#what-is-transit-gateway",
+                  "id": "quote-comparison-connection-destination",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-transit-gateway].quotes[id=quote-comparison-connection-destination].text",
+                  "rowHeader": null,
+                  "text": "AWS Transit Gateway is a network transit hub used to interconnect virtual private clouds (VPCs) and on-premises networks."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-transit-gateway].cells[2].text",
+                  "text": "Attached networks, including VPCs and on-premises networks"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-transit-gateway].name",
+              "text": "AWS Transit Gateway"
+            },
+            "type": "aws-transit-gateway"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html#what-is-features",
+                      "id": "quote-comparison-connection-path-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-virtual-private-network].quotes[id=quote-comparison-connection-path-2].text",
+                      "text": "Provides unified access to both AWS and on-premises resources through a single VPN tunnel"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html#concepts",
+                      "id": "quote-comparison-connection-path-3",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-virtual-private-network].quotes[id=quote-comparison-connection-path-3].text",
+                      "text": "VPN tunnel: An encrypted link where data can pass from the customer network to or from AWS."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html#what-is-features",
+                  "id": "quote-comparison-connection-path",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-virtual-private-network].quotes[id=quote-comparison-connection-path].text",
+                  "rowHeader": null,
+                  "text": "Establishes encrypted TLS connections from any location through the OpenVPN client"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-virtual-private-network].cells[0].text",
+                  "text": "Encrypted tunnels"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html#concepts",
+                      "id": "quote-comparison-connection-path-5",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-virtual-private-network].quotes[id=quote-comparison-connection-path-5].text",
+                      "text": "VPN connection: A secure connection between your on-premises equipment and your VPCs."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html#concepts",
+                      "id": "quote-comparison-connection-path-6",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-virtual-private-network].quotes[id=quote-comparison-connection-path-6].text",
+                      "text": "VPN endpoint on the Amazon side of the Site-to-Site VPN connection."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html#concepts",
+                      "id": "quote-comparison-connection-path-3",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-virtual-private-network].quotes[id=quote-comparison-connection-path-3].text",
+                      "text": "VPN tunnel: An encrypted link where data can pass from the customer network to or from AWS."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html#what-is-components",
+                  "id": "quote-comparison-connection-path-4",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-virtual-private-network].quotes[id=quote-comparison-connection-path-4].text",
+                  "rowHeader": null,
+                  "text": "The end user connecting to the Client VPN endpoint to establish a VPN session."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-virtual-private-network].cells[1].text",
+                  "text": "Remote client or network to a VPN endpoint in AWS"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html#VPC_VPN",
+                      "id": "quote-comparison-connection-destination-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-virtual-private-network].quotes[id=quote-comparison-connection-destination-2].text",
+                      "text": "a VPN connection refers to the connection between your VPC and your own on-premises network."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html#concepts",
+                      "id": "quote-comparison-connection-path-3",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-virtual-private-network].quotes[id=quote-comparison-connection-path-3].text",
+                      "text": "VPN tunnel: An encrypted link where data can pass from the customer network to or from AWS."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html#what-is",
+                  "id": "quote-comparison-connection-destination",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-virtual-private-network].quotes[id=quote-comparison-connection-destination].text",
+                  "rowHeader": null,
+                  "text": "securely access your AWS resources and resources in your on-premises network."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-virtual-private-network].cells[2].text",
+                  "text": "AWS and on-premises resources"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=network-connectivity].comparison.rows[subject=aws-virtual-private-network].name",
+              "text": "AWS Virtual Private Network"
+            },
+            "type": "aws-virtual-private-network"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edge-networking",
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].name",
+        "text": "Edge networking"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].statement",
+        "text": "DNS lookups, content delivery and application traffic routing through AWS edge locations."
+      },
+      "table": {
+        "columns": [
+          {
+            "attribute": "edge-request-handling",
+            "heading": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.columns[0].heading",
+              "text": "Request handling"
+            },
+            "kind": "written",
+            "unit": null,
+            "unitLabel": null
+          },
+          {
+            "attribute": "edge-traffic-type",
+            "heading": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.columns[1].heading",
+              "text": "Traffic carried"
+            },
+            "kind": "written",
+            "unit": null,
+            "unitLabel": null
+          },
+          {
+            "attribute": "edge-entry-point",
+            "heading": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.columns[2].heading",
+              "text": "Client entry point"
+            },
+            "kind": "written",
+            "unit": null,
+            "unitLabel": null
+          }
+        ],
+        "rows": [
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html#what-is-global-accelerator",
+                      "id": "quote-comparison-edge-request-handling-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-global-accelerator].quotes[id=quote-comparison-edge-request-handling-2].text",
+                      "text": "With a standard accelerator, Global Accelerator directs traffic over the AWS global network to endpoints in the nearest Region to the client."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html#what-is-global-accelerator",
+                      "id": "quote-comparison-edge-request-handling-3",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-global-accelerator].quotes[id=quote-comparison-edge-request-handling-3].text",
+                      "text": "Custom routing accelerators only support Amazon VPC (VPC) subnet endpoint types and route traffic to private IP addresses in that subnet."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html#what-is-global-accelerator",
+                  "id": "quote-comparison-edge-request-handling",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-global-accelerator].quotes[id=quote-comparison-edge-request-handling].text",
+                  "rowHeader": null,
+                  "text": "Global Accelerator is a global service that supports endpoints in multiple AWS Regions."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.rows[subject=aws-global-accelerator].cells[0].text",
+                  "text": "Forwards traffic to application endpoints in AWS Regions"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html#what-is-global-accelerator",
+                      "id": "quote-comparison-edge-traffic-type-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-global-accelerator].quotes[id=quote-comparison-edge-traffic-type-2].text",
+                      "text": "AWS Global Accelerator is a service in which you create accelerators to improve the performance of your applications for local and global users."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html#what-is-global-accelerator",
+                      "id": "quote-comparison-edge-traffic-type-3",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-global-accelerator].quotes[id=quote-comparison-edge-traffic-type-3].text",
+                      "text": "Global Accelerator directs traffic over the AWS global network to endpoints in the nearest Region to the client."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-networking-and-content-delivery-service.html#consider",
+                  "id": "quote-comparison-edge-traffic-type",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-global-accelerator].quotes[id=quote-comparison-edge-traffic-type].text",
+                  "rowHeader": null,
+                  "text": "If you're running gaming, Internet of Things (IoT), or Voice over IP (VoIP) workloads, consider using AWS Global Accelerator."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.rows[subject=aws-global-accelerator].cells[1].text",
+                  "text": "Application traffic"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html#what-is-global-accelerator",
+                      "id": "quote-comparison-edge-entry-point-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-global-accelerator].quotes[id=quote-comparison-edge-entry-point-2].text",
+                      "text": "you can configure these entry points to be IPv4 addresses from your own IP address ranges"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html",
+                  "id": "quote-2",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-global-accelerator].quotes[id=quote-2].text",
+                  "rowHeader": null,
+                  "text": "By default, Global Accelerator provides you with static IP addresses that you associate with your accelerator."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.rows[subject=aws-global-accelerator].cells[2].text",
+                  "text": "Static IP address as the traffic destination"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.rows[subject=aws-global-accelerator].name",
+              "text": "AWS Global Accelerator"
+            },
+            "type": "aws-global-accelerator"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/ConfiguringCaching.html#ConfiguringCaching",
+                      "id": "quote-comparison-edge-request-handling-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-cloudfront].quotes[id=quote-comparison-edge-request-handling-2].text",
+                      "text": "The more requests that CloudFront can serve from edge caches"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html#Introduction",
+                      "id": "quote-comparison-edge-request-handling-3",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-cloudfront].quotes[id=quote-comparison-edge-request-handling-3].text",
+                      "text": "If the content is not in that edge location, CloudFront retrieves it from an origin that you've defined"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/ecommerce-marketplace-distribution.html#ecommerce-faq-multi-region",
+                      "id": "quote-comparison-edge-request-handling-4",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-cloudfront].quotes[id=quote-comparison-edge-request-handling-4].text",
+                      "text": "Origin Shield adds a centralized cache layer between regional edge caches and your origin."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/ConfiguringCaching.html#ConfiguringCaching",
+                  "id": "quote-comparison-edge-request-handling",
+                  "ref": "cloudsoup/areas/networking.json#services[id=amazon-cloudfront].quotes[id=quote-comparison-edge-request-handling].text",
+                  "rowHeader": null,
+                  "text": "the fewer viewer requests that CloudFront must forward to your origin to get the latest version or a unique version of an object."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.rows[subject=amazon-cloudfront].cells[0].text",
+                  "text": "Serves content from edge caches or forwards requests to the origin"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html#pricing",
+                  "id": "quote-comparison-edge-traffic-type",
+                  "ref": "cloudsoup/areas/networking.json#services[id=amazon-cloudfront].quotes[id=quote-comparison-edge-traffic-type].text",
+                  "rowHeader": null,
+                  "text": "CloudFront charges for data transfers out from its edge locations, along with HTTP or HTTPS requests."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.rows[subject=amazon-cloudfront].cells[1].text",
+                  "text": "HTTP and HTTPS requests"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html#HowCloudFrontWorksOverview",
+                      "id": "quote-comparison-edge-entry-point-3",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-cloudfront].quotes[id=quote-comparison-edge-entry-point-3].text",
+                      "text": "Or you can set up CloudFront to use your own domain name with your distribution."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html#HowCloudFrontWorksOverview",
+                  "id": "quote-comparison-edge-entry-point-2",
+                  "ref": "cloudsoup/areas/networking.json#services[id=amazon-cloudfront].quotes[id=quote-comparison-edge-entry-point-2].text",
+                  "rowHeader": null,
+                  "text": "As you develop your website or application, you use the domain name that CloudFront provides for your URLs."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.rows[subject=amazon-cloudfront].cells[2].text",
+                  "text": "URL on the assigned domain or your own domain"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.rows[subject=amazon-cloudfront].name",
+              "text": "Amazon CloudFront"
+            },
+            "type": "amazon-cloudfront"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html#resolver",
+                      "id": "quote-comparison-edge-entry-point-3",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-route-53].quotes[id=quote-comparison-edge-entry-point-3].text",
+                      "text": "For public domain names, VPC Resolver performs recursive lookups against public name servers on the internet."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/traffic-flow.html#traffic-flow-advantages",
+                      "id": "quote-comparison-traffic-policy-answer",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-route-53].quotes[id=quote-comparison-traffic-policy-answer].text",
+                      "text": "Route 53 responds to the query based on the configuration in the traffic policy"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html#resolver",
+                  "id": "quote-comparison-edge-request-handling",
+                  "ref": "cloudsoup/areas/networking.json#services[id=amazon-route-53].quotes[id=quote-comparison-edge-request-handling].text",
+                  "rowHeader": null,
+                  "text": "VPC Resolver resolves the DNS query for dev.example.com and returns the answer to the client through the same path in reverse."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.rows[subject=amazon-route-53].cells[0].text",
+                  "text": "Returns a DNS answer to the lookup"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html#Welcome",
+                      "id": "quote-comparison-edge-traffic-type-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-route-53].quotes[id=quote-comparison-edge-traffic-type-2].text",
+                      "text": "You can use Route 53 to perform three main functions in any combination: domain registration, DNS routing, and health checking."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/traffic-flow.html#traffic-flow-advantages",
+                      "id": "quote-comparison-traffic-policy-answer",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-route-53].quotes[id=quote-comparison-traffic-policy-answer].text",
+                      "text": "Route 53 responds to the query based on the configuration in the traffic policy"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html#resolver",
+                  "id": "quote-comparison-edge-traffic-type",
+                  "ref": "cloudsoup/areas/networking.json#services[id=amazon-route-53].quotes[id=quote-comparison-edge-traffic-type].text",
+                  "rowHeader": null,
+                  "text": "A VPC Resolver automatically answers DNS queries for:"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.rows[subject=amazon-route-53].cells[1].text",
+                  "text": "DNS queries and answers"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html#resolver",
+                      "id": "quote-comparison-edge-entry-point-4",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-route-53].quotes[id=quote-comparison-edge-entry-point-4].text",
+                      "text": "A client in the on-premises data center needs to resolve a DNS query to an AWS resource for the domain dev.example.com."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/traffic-flow.html#traffic-flow-advantages",
+                      "id": "quote-comparison-traffic-policy-answer",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-route-53].quotes[id=quote-comparison-traffic-policy-answer].text",
+                      "text": "Route 53 responds to the query based on the configuration in the traffic policy"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html#resolver",
+                  "id": "quote-comparison-edge-entry-point-3",
+                  "ref": "cloudsoup/areas/networking.json#services[id=amazon-route-53].quotes[id=quote-comparison-edge-entry-point-3].text",
+                  "rowHeader": null,
+                  "text": "For public domain names, VPC Resolver performs recursive lookups against public name servers on the internet."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.rows[subject=amazon-route-53].cells[2].text",
+                  "text": "Domain name submitted in the DNS query"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=edge-networking].comparison.rows[subject=amazon-route-53].name",
+              "text": "Amazon Route 53"
+            },
+            "type": "amazon-route-53"
+          }
+        ]
+      }
+    },
+    {
+      "id": "application-networking",
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].name",
+        "text": "Application networking"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].statement",
+        "text": "APIs, service discovery and traffic routing for applications, including failover."
+      },
+      "table": {
+        "columns": [
+          {
+            "attribute": "application-interaction",
+            "heading": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.columns[0].heading",
+              "text": "Application networking task"
+            },
+            "kind": "written",
+            "unit": null,
+            "unitLabel": null
+          },
+          {
+            "attribute": "application-network-resource",
+            "heading": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.columns[1].heading",
+              "text": "Resource you configure"
+            },
+            "kind": "written",
+            "unit": null,
+            "unitLabel": null
+          }
+        ],
+        "rows": [
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/appsync/latest/devguide/what-is-appsync.html#appsync-feature-overview",
+                      "id": "quote-comparison-client-protocol",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-appsync].quotes[id=quote-comparison-client-protocol].text",
+                      "text": "Serverless WebSockets for GraphQL subscriptions and pub/sub channels"
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/appsync/latest/devguide/what-is-appsync.html#what-is-appsync",
+                      "id": "quote-comparison-network-role-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-appsync].quotes[id=quote-comparison-network-role-2].text",
+                      "text": "Publish real-time data updates to your applications."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/appsync/latest/devguide/what-is-appsync.html#appsync-feature-overview",
+                  "id": "quote-comparison-application-interaction",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-appsync].quotes[id=quote-comparison-application-interaction].text",
+                  "rowHeader": null,
+                  "text": "Simplified data access and querying, powered by GraphQL"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=aws-appsync].cells[0].text",
+                  "text": "Query data or subscribe to live updates"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/appsync/latest/devguide/what-is-appsync.html#what-is-appsync",
+                  "id": "quote-comparison-network-role",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-appsync].quotes[id=quote-comparison-network-role].text",
+                  "rowHeader": null,
+                  "text": "connect their applications and services to data and events with secure, serverless and high-performing GraphQL and Pub/Sub APIs."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=aws-appsync].cells[1].text",
+                  "text": "An API for data or events"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=aws-appsync].name",
+              "text": "AWS AppSync"
+            },
+            "type": "aws-appsync"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/cloud-map/latest/dg/what-is-cloud-map.html#what-is-cloud-map-components",
+                      "id": "quote-comparison-application-interaction",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-cloud-map].quotes[id=quote-comparison-application-interaction].text",
+                      "text": "AWS Cloud Map returns information about how to locate one or more resources."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/cloud-map/latest/dg/what-is-cloud-map.html#what-is-cloud-map",
+                  "id": "quote-comparison-network-role",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-cloud-map].quotes[id=quote-comparison-network-role].text",
+                  "rowHeader": null,
+                  "text": "It also helps your applications discover resources using one of the AWS SDKs, RESTful API calls, or DNS queries."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=aws-cloud-map].cells[0].text",
+                  "text": "Discover how to locate a named resource"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/cloud-map/latest/dg/what-is-cloud-map.html#what-is-cloud-map",
+                      "id": "quote-comparison-application-network-resource-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=aws-cloud-map].quotes[id=quote-comparison-application-network-resource-2].text",
+                      "text": "map logical names to the backend services and resources that your applications depend on"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/cloud-map/latest/dg/what-is-cloud-map.html#what-is-cloud-map-components",
+                  "id": "quote-comparison-application-network-resource",
+                  "ref": "cloudsoup/areas/networking.json#services[id=aws-cloud-map].quotes[id=quote-comparison-application-network-resource].text",
+                  "rowHeader": null,
+                  "text": "a AWS Cloud Map namespace that functions as a way to group services for an application"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=aws-cloud-map].cells[1].text",
+                  "text": "A namespace for named services"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=aws-cloud-map].name",
+              "text": "AWS Cloud Map"
+            },
+            "type": "aws-cloud-map"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-basic-concept.html#api-gateway-basic-concept",
+                      "id": "quote-comparison-application-network-resource",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-api-gateway].quotes[id=quote-comparison-application-network-resource].text",
+                      "text": "To be available for clients to use, the deployment must be associated with one or more API stages."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-basic-concept.html#api-gateway-basic-concept",
+                  "id": "quote-comparison-client-protocol",
+                  "ref": "cloudsoup/areas/networking.json#services[id=amazon-api-gateway].quotes[id=quote-comparison-client-protocol].text",
+                  "rowHeader": null,
+                  "text": "Invoking exposed API methods through the frontend HTTP and WebSocket endpoints."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=amazon-api-gateway].cells[0].text",
+                  "text": "Invoke API methods"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-basic-concept.html#api-gateway-basic-concept",
+                  "id": "quote-comparison-application-network-resource",
+                  "ref": "cloudsoup/areas/networking.json#services[id=amazon-api-gateway].quotes[id=quote-comparison-application-network-resource].text",
+                  "rowHeader": null,
+                  "text": "To be available for clients to use, the deployment must be associated with one or more API stages."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=amazon-api-gateway].cells[1].text",
+                  "text": "An API deployment"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=amazon-api-gateway].name",
+              "text": "Amazon API Gateway"
+            },
+            "type": "amazon-api-gateway"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html#what-is-route53-recovery",
+                      "id": "quote-comparison-application-interaction-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-application-recovery-controller].quotes[id=quote-comparison-application-interaction-2].text",
+                      "text": "which enable you to recover from single AZ impairments by temporarily shifting traffic from an impaired AZ to a healthy AZ."
+                    },
+                    {
+                      "href": "https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html#what-is-route53-recovery.region",
+                      "id": "quote-comparison-application-interaction-3",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-application-recovery-controller].quotes[id=quote-comparison-application-interaction-3].text",
+                      "text": "If an AWS Region becomes impaired, the plans that you create by using Region switch can fail over or switch your resources to another Region"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html#what-is-route53-recovery",
+                  "id": "quote-comparison-application-interaction",
+                  "ref": "cloudsoup/areas/networking.json#services[id=amazon-application-recovery-controller].quotes[id=quote-comparison-application-interaction].text",
+                  "rowHeader": null,
+                  "text": "Amazon Application Recovery Controller (ARC) helps you prepare for and complete faster recovery for applications running on the AWS Global Cloud Infrastructure."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=amazon-application-recovery-controller].cells[0].text",
+                  "text": "Prepare for recovery and fail over during an impairment"
+                }
+              },
+              null
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=amazon-application-recovery-controller].name",
+              "text": "Amazon Application Recovery Controller (ARC)"
+            },
+            "type": "amazon-application-recovery-controller"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html#what-is-vpc-lattice",
+                      "id": "quote-comparison-network-role-2",
+                      "ref": "cloudsoup/areas/networking.json#services[id=amazon-vpc-lattice].quotes[id=quote-comparison-network-role-2].text",
+                      "text": "You can use VPC Lattice with a single virtual private cloud (VPC) or across multiple VPCs from one or more accounts."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html#vpc-service-network-features",
+                  "id": "quote-comparison-application-interaction",
+                  "ref": "cloudsoup/areas/networking.json#services[id=amazon-vpc-lattice].quotes[id=quote-comparison-application-interaction].text",
+                  "rowHeader": null,
+                  "text": "Client-to-service and client-to-resource connectivity is established within the AWS network infrastructure."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=amazon-vpc-lattice].cells[0].text",
+                  "text": "Connect clients to services and resources within or across VPCs"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html#roles-and-responsibilities",
+                  "id": "quote-comparison-application-network-resource",
+                  "ref": "cloudsoup/areas/networking.json#services[id=amazon-vpc-lattice].quotes[id=quote-comparison-application-network-resource].text",
+                  "rowHeader": null,
+                  "text": "Service network owners create, share, and provision the service network."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=amazon-vpc-lattice].cells[1].text",
+                  "text": "A service network"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=amazon-vpc-lattice].name",
+              "text": "Amazon VPC Lattice"
+            },
+            "type": "amazon-vpc-lattice"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html#what-is-load-balancing",
+                      "id": "quote-comparison-network-role",
+                      "ref": "cloudsoup/areas/networking.json#services[id=elastic-load-balancing].quotes[id=quote-comparison-network-role].text",
+                      "text": "Elastic Load Balancing automatically distributes your incoming traffic across multiple targets"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html#how-elastic-load-balancing-works",
+                  "id": "quote-comparison-application-interaction",
+                  "ref": "cloudsoup/areas/networking.json#services[id=elastic-load-balancing].quotes[id=quote-comparison-application-interaction].text",
+                  "rowHeader": null,
+                  "text": "A load balancer accepts incoming traffic from clients and routes requests to its registered targets (such as EC2 instances) in one or more Availability Zones."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=elastic-load-balancing].cells[0].text",
+                  "text": "Distributes incoming traffic to registered targets"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html#how-elastic-load-balancing-works",
+                  "id": "quote-comparison-application-network-resource",
+                  "ref": "cloudsoup/areas/networking.json#services[id=elastic-load-balancing].quotes[id=quote-comparison-application-network-resource].text",
+                  "rowHeader": null,
+                  "text": "You configure your load balancer to accept incoming traffic by specifying one or more listeners."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=elastic-load-balancing].cells[1].text",
+                  "text": "A load balancer"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/networking.json#groups[id=application-networking].comparison.rows[subject=elastic-load-balancing].name",
+              "text": "Elastic Load Balancing"
+            },
+            "type": "elastic-load-balancing"
+          }
+        ]
+      }
+    },
+    {
+      "id": "secure-access",
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#groups[id=secure-access].name",
+        "text": "Secure access"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/networking.json#groups[id=secure-access].statement",
+        "text": "Rules and policies that control which traffic can reach private resources."
+      },
+      "table": null
+    }
+  ],
+  "id": "networking",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=networking].lead",
+    "text": "Your private network starts in an Amazon VPC. Network connectivity joins it to other networks or gives it a private path to a service. Edge networking resolves names or brings content and connections closer to users, while application networking routes requests to the services that handle them. Secure access checks who may reach a private application."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/networking.json#name",
+    "text": "Networking"
+  },
+  "terms": [
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=acl].definition",
+        "text": "A set of rules that allows or denies traffic entering or leaving a subnet."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=acl].expansion",
+        "text": "access control list"
+      },
+      "id": "acl",
+      "matters": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=acl].matters",
+        "text": "Distinguishes a subnet network ACL from a stateful security group."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=acl].name",
+        "text": "ACL"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+        "id": "networking-abbr-acl",
+        "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-abbr-acl].text",
+        "text": "Access control list (ACL)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+          "id": "networking-abbr-acl",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-abbr-acl].text",
+          "text": "Access control list (ACL)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+          "id": "networking-acl-traffic",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-acl-traffic].text",
+          "text": "A network access control list (ACL) allows or denies specific inbound or outbound traffic at the subnet level."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+          "id": "networking-acl-stateless",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-acl-stateless].text",
+          "text": "NACLs are stateless, which means that information about previously sent or received traffic is not saved."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+          "id": "networking-quote-9",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-9].text",
+          "text": "Security groups are stateful, which means that information about previously sent or received traffic is saved."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=bgp].definition",
+        "text": "A routing protocol that exchanges network routes between routers."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=bgp].expansion",
+        "text": "Border Gateway Protocol"
+      },
+      "id": "bgp",
+      "matters": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=bgp].matters",
+        "text": "Distinguishes dynamic route exchange from routes entered by hand."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=bgp].name",
+        "text": "BGP"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+        "id": "networking-abbr-bgp",
+        "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-abbr-bgp].text",
+        "text": "Border Gateway Protocol (BGP)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+          "id": "networking-abbr-bgp",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-abbr-bgp].text",
+          "text": "Border Gateway Protocol (BGP)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+          "id": "networking-bgp-routes",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-bgp-routes].text",
+          "text": "are advertised to the customer gateway through BGP."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+          "id": "networking-bgp-learned",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-bgp-learned].text",
+          "text": "you can propagate the routes learned from the on-premises router through BGP to any of the transit gateway route tables."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+          "id": "networking-bgp-static",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-bgp-static].text",
+          "text": "With a peering attachment, you must create a static route in the transit gateway route table to point to the peering attachment."
+        }
+      ]
+    },
+    {
+      "aliases": [
+        {
+          "ref": "cloudsoup/areas/networking.json#terms[id=cidr-block].aliases[0]",
+          "text": "CIDR"
+        }
+      ],
+      "definition": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=cidr-block].definition",
+        "text": "A range of IP addresses written as a start address and a slash number, where a smaller number means a larger range"
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=cidr-block].expansion",
+        "text": "Classless Inter-Domain Routing"
+      },
+      "id": "cidr-block",
+      "matters": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=cidr-block].matters",
+        "text": "Decides how many addresses a VPC and its subnets hold, and which range a route matches"
+      },
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=cidr-block].name",
+        "text": "CIDR block"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html",
+        "id": "networking-quote-1",
+        "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-1].text",
+        "text": "The IP addresses for your virtual private cloud (VPC) are represented using Classless Inter-Domain Routing (CIDR) notation."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html",
+          "id": "networking-quote-1",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-1].text",
+          "text": "The IP addresses for your virtual private cloud (VPC) are represented using Classless Inter-Domain Routing (CIDR) notation."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html",
+          "id": "networking-quote-2",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-2].text",
+          "text": "The allowed block size is between a /16 netmask (65,536 IP addresses) and /28 netmask (16 IP addresses)."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html",
+          "id": "networking-abbr-cidr",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-abbr-cidr].text",
+          "text": "Classless Inter-Domain Routing (CIDR) notation. The CIDR block of a subnet"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html",
+          "id": "networking-cidr-subnet-range",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-cidr-subnet-range].text",
+          "text": "One subnet uses CIDR block 10.0.0.0/25 (for addresses 10.0.0.0 - 10.0.0.127)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html",
+          "id": "networking-cidr-route-range",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-cidr-route-range].text",
+          "text": "uses the peering connection, because this route is more specific than the route for internet gateway."
+        }
+      ]
+    },
+    {
+      "aliases": [
+        {
+          "ref": "cloudsoup/areas/networking.json#terms[id=cne].aliases[0]",
+          "text": "CNEs"
+        }
+      ],
+      "definition": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=cne].definition",
+        "text": "A Cloud WAN routing point within a Region of your core network."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=cne].expansion",
+        "text": "Core Network Edge"
+      },
+      "id": "cne",
+      "matters": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=cne].matters",
+        "text": "Attachments in that Region connect to the same core network edge."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=cne].name",
+        "text": "CNE"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/interconnect/latest/userguide/what-is-interconnect.html",
+        "id": "networking-abbr-cne",
+        "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-abbr-cne].text",
+        "text": "Core Network Edge (CNE)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/interconnect/latest/userguide/what-is-interconnect.html",
+          "id": "networking-abbr-cne",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-abbr-cne].text",
+          "text": "Core Network Edge (CNE)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-how-routing-works.html",
+          "id": "networking-cne-router",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-cne-router].text",
+          "text": "A CNE is the Region-local routing hub of the core network, similar to a transit gateway in a Region."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-how-routing-works.html",
+          "id": "networking-cne-attachments",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-cne-attachments].text",
+          "text": "Attachments in the Region connect to the CNE"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=elastic-ip-address].definition",
+        "text": "A static public IPv4 address that AWS assigns to you."
+      },
+      "expansion": null,
+      "id": "elastic-ip-address",
+      "matters": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=elastic-ip-address].matters",
+        "text": "A public NAT gateway needs one; a private NAT gateway cannot use one."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=elastic-ip-address].name",
+        "text": "Elastic IP address"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+        "id": "networking-quote-5",
+        "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-5].text",
+        "text": "You create a public NAT gateway in a public subnet and must associate an Elastic IP address with the NAT gateway at creation."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+          "id": "networking-quote-5",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-5].text",
+          "text": "You create a public NAT gateway in a public subnet and must associate an Elastic IP address with the NAT gateway at creation."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+          "id": "networking-quote-6",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-6].text",
+          "text": "You can't associate an Elastic IP address with a private NAT gateway."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
+          "id": "networking-elastic-ip-static",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-elastic-ip-static].text",
+          "text": "Static, public IPv4 addresses provided by Amazon that you can associate with an EC2 instance, elastic network interface, or AWS resource."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=lag].definition",
+        "text": "A group of network links presented and configured as one connection."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=lag].expansion",
+        "text": "link aggregation group"
+      },
+      "id": "lag",
+      "matters": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=lag].matters",
+        "text": "Distinguishes aggregated Direct Connect connections from a single connection."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=lag].name",
+        "text": "LAG"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/lags.html",
+        "id": "networking-abbr-lag",
+        "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-abbr-lag].text",
+        "text": "A link aggregation group (LAG) is a logical interface"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/lags.html",
+          "id": "networking-abbr-lag",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-abbr-lag].text",
+          "text": "A link aggregation group (LAG) is a logical interface"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/lags.html",
+          "id": "networking-lag-links",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-lag-links].text",
+          "text": "to aggregate multiple connections at a single Direct Connect endpoint, allowing you to treat them as a single, managed connection."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/lags.html",
+          "id": "networking-lag-configuration",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-lag-configuration].text",
+          "text": "LAGs streamline configuration because the LAG configuration applies to all connections in the group."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=longest-prefix-match].definition",
+        "text": "The rule that sends traffic along the route whose destination range is the narrowest match"
+      },
+      "expansion": null,
+      "id": "longest-prefix-match",
+      "matters": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=longest-prefix-match].matters",
+        "text": "Decides which of two overlapping routes carries a packet, such as an internet route and a peering route"
+      },
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=longest-prefix-match].name",
+        "text": "Longest prefix match"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html",
+        "id": "networking-quote-7",
+        "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-7].text",
+        "text": "In general, we direct traffic using the most specific route that matches the traffic. This is known as the longest prefix match."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html",
+          "id": "networking-quote-7",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-7].text",
+          "text": "In general, we direct traffic using the most specific route that matches the traffic. This is known as the longest prefix match."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html",
+          "id": "networking-quote-8",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-8].text",
+          "text": "Longest prefix (for example, 10.10.2.15/32 has priority over 10.10.2.0/24)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html",
+          "id": "networking-cidr-route-range",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-cidr-route-range].text",
+          "text": "uses the peering connection, because this route is more specific than the route for internet gateway."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=nat].definition",
+        "text": "Changing a packet’s IP address as it passes between networks."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=nat].expansion",
+        "text": "network address translation"
+      },
+      "id": "nat",
+      "matters": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=nat].matters",
+        "text": "A NAT gateway lets private-subnet instances initiate connections outside the VPC. Outside services cannot initiate connections back through it."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=nat].name",
+        "text": "NAT"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+        "id": "networking-quote-3",
+        "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-3].text",
+        "text": "Both private and public NAT gateways map the source private IPv4 address of the instances to the private IPv4 address of the NAT gateway."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+          "id": "networking-quote-3",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-3].text",
+          "text": "Both private and public NAT gateways map the source private IPv4 address of the instances to the private IPv4 address of the NAT gateway."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+          "id": "networking-quote-4",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-4].text",
+          "text": "instances in a private subnet can connect to services outside your VPC"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+          "id": "networking-quote-11",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-11].text",
+          "text": "A NAT gateway is a Network Address Translation (NAT) service."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+          "id": "networking-nat-inbound",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-nat-inbound].text",
+          "text": "but external services can't initiate a connection with those instances."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=stateful].definition",
+        "text": "A filter that remembers a connection, so replies to allowed traffic pass without their own rule"
+      },
+      "expansion": null,
+      "id": "stateful",
+      "matters": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=stateful].matters",
+        "text": "Separates security groups, which are stateful, from network ACLs, which need rules both ways"
+      },
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=stateful].name",
+        "text": "Stateful"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+        "id": "networking-quote-9",
+        "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-9].text",
+        "text": "Security groups are stateful, which means that information about previously sent or received traffic is saved."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+          "id": "networking-quote-9",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-9].text",
+          "text": "Security groups are stateful, which means that information about previously sent or received traffic is saved."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+          "id": "networking-quote-10",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-quote-10].text",
+          "text": "If, for example, a security group allows inbound traffic to an EC2 instance, responses are automatically allowed regardless of outbound security group rules."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+          "id": "networking-acl-stateless",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-acl-stateless].text",
+          "text": "NACLs are stateless, which means that information about previously sent or received traffic is not saved."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+          "id": "networking-acl-replies",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-acl-replies].text",
+          "text": "responses to that traffic are not automatically allowed."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=vpn].definition",
+        "text": "A private connection that carries traffic through an encrypted tunnel."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=vpn].expansion",
+        "text": "virtual private network"
+      },
+      "id": "vpn",
+      "matters": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=vpn].matters",
+        "text": "Distinguishes a private network tunnel from a direct network link."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/networking.json#terms[id=vpn].name",
+        "text": "VPN"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-networking-and-content-delivery-service.html",
+        "id": "networking-abbr-vpn",
+        "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-abbr-vpn].text",
+        "text": "virtual private network (VPN)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-networking-and-content-delivery-service.html",
+          "id": "networking-abbr-vpn",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-abbr-vpn].text",
+          "text": "virtual private network (VPN)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html",
+          "id": "networking-vpn-tunnel",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-vpn-tunnel].text",
+          "text": "VPN tunnel: An encrypted link where data can pass from the customer network to or from AWS."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+          "id": "networking-vpn-direct-link",
+          "ref": "cloudsoup/areas/networking.json#term_quotes[id=networking-vpn-direct-link].text",
+          "text": "Direct Connect links your internal network to a Direct Connect location over a standard Ethernet fiber-optic cable."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+// The first paint and subsequent resizes share the same screen class.
+import {it} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {validate} from '../../../scripts/build/schema.mjs';
+import {runInNewContext} from 'node:vm';
+import {screenClassOf} from '../../../src/apps/cloudforest/features/screen-class.mjs';
+import {tableHead} from '../../../src/apps/cloudforest/components/shared/document-head/document-head.mjs';
+
+it('sets the class before styles on the table, and updates it across every boundary',()=>{
+  for (const head of [tableHead()]) {
+    const script=head.split('<link rel="stylesheet"')[0].match(/<script>([\s\S]*?)<\/script>/)?.[1];
+    assert.ok(script);
+    const dataset={},listeners={};
+    const context={document:{documentElement:{dataset}},innerWidth:1440,addEventListener:(name,fn)=>listeners[name]=fn};
+    runInNewContext(script,context);
+    assert.equal(dataset.screenClass,'desktop');
+    for (const [width,expected] of [[1100,'small-desktop'],[1200,'desktop'],[1199,'small-desktop'],[1000,'small-desktop'],
+      [999,'tablet'],[768,'tablet'],[767,'phone'],[360,'phone']]) {
+      context.innerWidth=width;
+      listeners.resize();
+      assert.equal(dataset.screenClass,expected,String(width));
+    }
+  }
+});
+
+it('accepts the ordered screen classes and refuses a missing or misplaced class at build time',()=>{
+  const read=name=>JSON.parse(readFileSync(new URL('../../../src/apps/cloudforest/config/'+name,import.meta.url)));
+  const schema=read('screen-classes.schema.json'),classes=read('screen-classes.json');
+  assert.deepEqual(validate(schema,classes),[]);
+  for (const invalid of [classes.slice(0,-1), classes.toReversed(), [...classes,{name:'desktop'}],
+    classes.map(c=>c.name==='desktop'?{...c,below:1600}:c)]) assert.ok(validate(schema,invalid).length);
+});
+
+it('chooses the narrowest matching named bound even when the desktop comes first',()=>{
+  const classes={desktop:{name:'desktop'},tablet:{name:'tablet',below:1000},
+    phone:{name:'phone',below:768},'small-desktop':{name:'small-desktop',below:1200}};
+  for (const [width,name] of [[360,'phone'],[768,'tablet'],[1024,'small-desktop'],[1440,'desktop']]) {
+    assert.equal(screenClassOf(width,classes),name);
+  }
+});

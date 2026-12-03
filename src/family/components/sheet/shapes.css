@@ -1,0 +1,60 @@
+/* An open reading sits in the document until the browser promotes it to the top layer. */
+.family-sheet[open] { display: grid; gap: var(--window-row-gap); }
+.family-sheet { box-sizing: border-box; border: 0; border-radius: var(--sheet-corner); box-shadow: var(--sheet-shadow);
+  padding: var(--family-sheet-inset, var(--panel-padding));
+  inline-size: min(var(--family-sheet-width), calc(100% - 2 * var(--panel-padding))); min-inline-size: 0; font: var(--type-body); }
+.family-sheet-reading[open]:not(:modal) { position: static; margin: var(--section-gap) auto; }
+.family-sheet-reading[open]:not(:modal) > .family-sheet-actions { display: none; }
+.family-sheet:modal { position: fixed; z-index: var(--layer-sheet); inset: 0; margin: auto; block-size: fit-content;
+  max-block-size: calc(100% - 2 * var(--panel-padding)); overflow: auto; overscroll-behavior: contain; }
+.family-sheet::backdrop { background: var(--sheet-veil); }
+.family-sheet-reading { --family-sheet-width: var(--reading-sheet-width); --family-sheet-inset: var(--reading-sheet-inset); }
+.family-sheet-confirmation { inline-size: max-content; max-inline-size: min(var(--compact-sheet-width), calc(100% - 2 * var(--panel-padding))); }
+.family-sheet :is(h2, h3, h4, p) { margin: 0; overflow-wrap: anywhere; }
+.family-sheet h2 { font: var(--type-title); }
+.family-sheet h3 { font: var(--type-section); }
+.family-sheet h4 { font: var(--type-subheading); }
+/* Inline action groups take their content width. */
+.family-sheet-actions {
+  display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: var(--control-gap);
+  inline-size: max-content; max-inline-size: 100%; margin-inline: auto;
+}
+/* Window actions meet the edges of the text column. */
+.family-sheet:modal .family-sheet-actions, .family-sheet-actions-setup {
+  inline-size: 100%; justify-content: space-between;
+}
+.family-sheet-actions:has(> :only-child),
+.family-sheet-actions:has(> :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))) { inline-size: 100%; }
+.family-sheet-actions > :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])) { margin-inline-start: auto; }
+.family-sheet-actions > .btn { max-inline-size: 100%; --button-padding: var(--button-default-padding); }
+.family-sheet-actions-natural > .btn { --button-padding: var(--button-compact-padding); }
+.family-sheet-actions > .btn:not(.btn-quiet), .family-sheet-actions-natural > .btn { --button-min-block: var(--target-large); }
+@media (max-width: 47.99rem) {
+  .family-sheet-actions > .btn { --button-padding: var(--button-compact-padding); }
+  .family-sheet-actions:has(> :nth-child(3 of :not([hidden])):nth-last-child(1 of :not([hidden]))) { gap: var(--s-2); }
+  .family-sheet-actions:has(> :nth-child(3 of :not([hidden])):nth-last-child(1 of :not([hidden]))) > .btn {
+    font-size: var(--action-compact-type);
+  }
+}
+.family-sheet-foot { padding-block-start: var(--window-row-gap); border-block-start: var(--line) solid var(--l-well); }
+/* a main action not yet available stands on the window's own ground in its quiet outline, so it never wears the fill of an option */
+:is(.family-sheet-foot, .family-sheet-foot > .family-sheet-actions) > .btn:not(.btn-quiet):is(:disabled, [aria-disabled="true"]) > span { background: var(--l-bg); }
+/* A question about losing something carries the danger role on the action that loses it, in every product. */
+:is(.family-sheet[role="alertdialog"] .family-sheet-actions > .btn:not(.btn-quiet), .btn-leave) { --button-face: var(--verdict-wrong, var(--act)); --button-ink: var(--verdict-wrong-ink, var(--act-ink)); --button-edge: var(--l-edge); }
+.family-sheet-reading:modal { grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+.family-sheet-reading > .family-sheet-body { max-inline-size: var(--measure); min-inline-size: 0; }
+.family-sheet-reading:modal > .family-sheet-body { overflow: auto; overscroll-behavior: contain; }
+.family-about-body { display: grid; gap: var(--section-gap); }
+.family-about-body > section { display: grid; gap: var(--heading-gap); }
+
+.family-sheet-body p:has(> a:not(.source-link)) { line-height: var(--lh-inline-link); }
+.family-sheet-body p > a:not(.source-link) { line-height: inherit; box-decoration-break: clone; }
+
+.family-about-body > .about-tagline { font: var(--type-subheading); }
+/* Credits and references read as links even when their markup carries source metadata. */
+.family-about-body .source-links { display: block; }
+.family-about-body a:any-link { display: inline; padding: 0; border: 0; background: none; box-shadow: none; color: inherit;
+  font: inherit; line-height: var(--lh-inline-link); text-decoration: underline; box-decoration-break: clone; text-underline-offset: var(--family-hair); }
+.family-about-body a :is(svg,.out) { display: none; }
+
+.family-about-body :is(.source-link,.section-source)::after { content: none; }

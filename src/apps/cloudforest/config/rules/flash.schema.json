@@ -1,0 +1,179 @@
+{
+  "type": "object",
+  "properties": {
+    "caption": {
+      "type": "string",
+      "enum": [
+        "area",
+        "service"
+      ]
+    },
+    "seats": {
+      "type": "array",
+      "enum": [
+        [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      ]
+    },
+    "ways": {
+      "type": "array",
+      "enum": [
+        [
+          "aloud"
+        ]
+      ]
+    },
+    "answerBandsByType": {
+      "type": "object",
+      "properties": {
+        "simple": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "low",
+              "middle",
+              "court",
+              "ace"
+            ]
+          }
+        },
+        "middle": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "low",
+              "middle",
+              "court",
+              "ace"
+            ]
+          }
+        },
+        "hard": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "low",
+              "middle",
+              "court",
+              "ace"
+            ]
+          }
+        }
+      },
+      "required": [
+        "simple",
+        "middle",
+        "hard"
+      ],
+      "additionalProperties": false
+    },
+    "boardSizeBySeats": {
+      "type": "object",
+      "properties": {
+        "forSeats1": {
+          "type": "integer"
+        },
+        "forSeats2": {
+          "type": "integer"
+        },
+        "forSeats3": {
+          "type": "integer"
+        },
+        "forSeats4": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "forSeats1",
+        "forSeats2",
+        "forSeats3",
+        "forSeats4"
+      ],
+      "additionalProperties": false
+    },
+    "captionShown": {
+      "type": "boolean"
+    },
+    "pointsByPrintedBand": {
+      "type": "object",
+      "properties": {
+        "low": {
+          "type": "integer"
+        },
+        "middle": {
+          "type": "integer"
+        },
+        "court": {
+          "type": "integer"
+        },
+        "ace": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "low",
+        "middle",
+        "court",
+        "ace"
+      ],
+      "additionalProperties": false
+    },
+    "initialScore": {
+      "type": "integer"
+    },
+    "scoreFloor": {
+      "type": "integer"
+    },
+    "hardPlacesPerBoard": {
+      "type": "integer"
+    },
+    "boardCountBySeats": {
+      "type": "object",
+      "properties": {
+        "forSeats1": {
+          "type": "integer"
+        },
+        "forSeats2": {
+          "type": "integer"
+        },
+        "forSeats3": {
+          "type": "integer"
+        },
+        "forSeats4": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "forSeats1",
+        "forSeats2",
+        "forSeats3",
+        "forSeats4"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "caption",
+    "seats",
+    "ways",
+    "answerBandsByType",
+    "boardSizeBySeats",
+    "captionShown",
+    "pointsByPrintedBand",
+    "initialScore",
+    "scoreFloor",
+    "hardPlacesPerBoard",
+    "boardCountBySeats"
+  ],
+  "additionalProperties": false
+}

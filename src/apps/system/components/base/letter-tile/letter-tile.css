@@ -1,0 +1,18 @@
+/* Each product’s selector keeps its letter-tile colors within that specimen. */
+[data-product="cloudsoup"] .sh-letter-tile .well { display: inline-flex; flex: none; background: var(--backing); border-radius: var(--r-1); padding: var(--s-1); }
+[data-product="cloudsoup"] .sh-letter-tile .well img, [data-product="cloudsoup"] .sh-letter-tile .well .letter-tile-face { width: var(--s-5); height: var(--s-5); }
+[data-product="cloudsoup"] .sh-letter-tile .well.letter-tile { background: var(--card-backing); }
+[data-product="cloudsoup"] .sh-letter-tile .letter-tile-face rect { fill: var(--letter-tile-fill); }
+[data-product="cloudsoup"] .sh-letter-tile .letter-tile-face text { fill: var(--letter-tile-ink); font-family: var(--face-head); font-weight: 900;
+  font-size: calc(var(--s-5) - var(--s-1)); text-anchor: middle; }
+[data-product="cloudballoon"] .sh-letter-tile .qz-icons { display: flex; align-items: center; gap: var(--s-1); }
+[data-product="cloudballoon"] .sh-letter-tile .qz-icons .svc-icon { background: var(--bl-tile); }
+[data-product="cloudballoon"] .sh-letter-tile .qz-icons .svc-icon img { inline-size: var(--s-5); block-size: var(--s-5); }
+[data-product="cloudballoon"] .sh-letter-tile .svc-icon.letter-tile svg { display: block; inline-size: var(--s-5); block-size: var(--s-5); }
+[data-product="cloudballoon"] .sh-letter-tile .svc-icon.letter-tile rect { fill: var(--bl-tile-fill); }
+[data-product="cloudballoon"] .sh-letter-tile .svc-icon.letter-tile text { fill: var(--bl-tile-ink); font-family: var(--face-name); font-weight: 600; font-size: var(--s-4); text-anchor: middle; }
+[data-product="cloudsunset"] .sh-letter-tile .row-icon { flex: none; width: var(--s-6); height: var(--s-6); padding: 0; }
+[data-product="cloudsunset"] .sh-letter-tile .svc-icon { display: grid; place-items: center; background: var(--backing); border-radius: var(--r-1); }
+[data-product="cloudsunset"] .sh-letter-tile .svc-icon svg, [data-product="cloudsunset"] .sh-letter-tile .svc-icon img { width: var(--s-5); height: var(--s-5); display: block; }
+[data-product="cloudsunset"] .sh-letter-tile .svc-icon.letter-tile rect { fill: var(--ss-tile-fill); }
+[data-product="cloudsunset"] .sh-letter-tile .svc-icon.letter-tile text { fill: var(--ss-tile-ink); font-family: "Outfit", system-ui, sans-serif; font-weight: 700; font-size: var(--s-4); text-anchor: middle; }

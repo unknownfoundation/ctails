@@ -1,0 +1,26 @@
+{
+  "pages": {
+    "planted/clean.html": { "name": "A page that holds", "is": "Texts of the data that fit their boxes at every width." },
+    "planted/collapsed.html": { "name": "A text collapsed to no height", "is": "A text of the data in a box of no height, which hides all of it." },
+    "planted/cut-away.html": { "name": "A text cut away whole", "is": "A text of the data pushed wholly out of the box that clips it." },
+    "planted/cut-by-ancestor.html": { "name": "An inline text cut by a frame", "is": "A text of the data, inline, partly hidden by the frame that clips it." },
+    "planted/cut-by-child.html": { "name": "A text cut by a child", "is": "A text of the data inside a child of the marked element that hides its overflow." },
+    "planted/cut-height.html": { "name": "A text cut at its bottom edge", "is": "A text of the data taller than its box, which hides the rest." },
+    "planted/cut-width.html": { "name": "A text cut at its right edge", "is": "A text of the data wider than its box, which hides the rest." },
+    "planted/lookalikes.html": { "name": "Lookalikes of a fault", "is": "A scrolling box, a part not shown, a text for a screen reader, a panel marked aria-hidden outside its frame, a cut word of the site, a child that clips a text that fits: none is a fault." },
+    "planted/sideways.html": { "name": "A page that scrolls sideways", "is": "A box wider than the phone's and the tablet's view." },
+    "planted/spill.html": { "name": "A text that runs out of its box", "is": "A text of the data wider than its box and seen outside it." }
+  },
+  "states": [
+    { "page": "planted/clean.html", "state": "", "shows": "texts that fit" },
+    { "page": "planted/collapsed.html", "state": "", "shows": "a text in a box of no height" },
+    { "page": "planted/cut-away.html", "state": "", "shows": "a text below the edge of its card" },
+    { "page": "planted/cut-by-ancestor.html", "state": "", "shows": "an inline text cut by its frame" },
+    { "page": "planted/cut-by-child.html", "state": "", "shows": "a text cut by a child of the marked element" },
+    { "page": "planted/cut-height.html", "state": "", "shows": "a text cut at the bottom" },
+    { "page": "planted/cut-width.html", "state": "", "shows": "a text cut at the right" },
+    { "page": "planted/lookalikes.html", "state": "", "shows": "six things that are not faults" },
+    { "page": "planted/sideways.html", "state": "", "shows": "a box of 900 px" },
+    { "page": "planted/spill.html", "state": "", "shows": "a text running out of its box" }
+  ]
+}

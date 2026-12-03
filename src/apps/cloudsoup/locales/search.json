@@ -1,0 +1,8 @@
+{
+  "emptyArt": "An empty shelf, and a snail hurrying past with three speed stripes.",
+  "loading": "Loading search…",
+  "retry": "The search did not load. Try again",
+  "found": "{n} found for “{q}”",
+  "noCard": "No card for {name}: {summary}",
+  "noMatch": "No service matches “{word}”."
+}

@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by scripts/generate/schema.mjs from seats.json; not edited by hand.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "at": {
+        "type": "string"
+      },
+      "player": {
+        "type": "string"
+      },
+      "sample": {
+        "type": "boolean"
+      },
+      "place": {
+        "type": "object",
+        "properties": {
+          "four": {
+            "type": "integer"
+          },
+          "two": {
+            "type": "integer"
+          },
+          "collect": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "four"
+        ],
+        "additionalProperties": false
+      },
+      "score": {
+        "type": "object",
+        "properties": {
+          "four": {
+            "type": "object",
+            "properties": {
+              "deals": {
+                "type": "integer"
+              },
+              "right": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deals",
+              "right"
+            ],
+            "additionalProperties": false
+          },
+          "two": {
+            "type": "object",
+            "properties": {
+              "deals": {
+                "type": "integer"
+              },
+              "right": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "deals",
+              "right"
+            ],
+            "additionalProperties": false
+          },
+          "talk": {
+            "type": "object",
+            "properties": {
+              "points": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "points"
+            ],
+            "additionalProperties": false
+          },
+          "all": {
+            "type": "object",
+            "properties": {
+              "points": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "points"
+            ],
+            "additionalProperties": false
+          },
+          "collect": {
+            "type": "object",
+            "properties": {
+              "collect": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "collect"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "four",
+          "talk",
+          "all",
+          "collect"
+        ],
+        "additionalProperties": false
+      },
+      "hand": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "card": {
+              "type": "string"
+            },
+            "play": {
+              "type": "string"
+            },
+            "question": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "playable": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "card"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "gave": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "at",
+      "player",
+      "sample",
+      "place",
+      "score",
+      "hand"
+    ],
+    "additionalProperties": false
+  }
+}

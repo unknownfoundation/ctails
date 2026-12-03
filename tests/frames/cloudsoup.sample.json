@@ -1,0 +1,87 @@
+[
+  {
+    "page": "cloudsoup/index.html",
+    "reasons": [
+      "Home"
+    ]
+  },
+  {
+    "page": "cloudsoup/compute/index.html",
+    "reasons": [
+      "full area"
+    ]
+  },
+  {
+    "page": "cloudsoup/terms/index.html",
+    "reasons": [
+      "Terms",
+      "Longest term (Longest prefix match, 20 characters)"
+    ]
+  },
+  {
+    "page": "cloudsoup/compute/aws-amplify/index.html",
+    "reasons": [
+      "Full card",
+      "Card with a third-level section"
+    ]
+  },
+  {
+    "page": "cloudsoup/compute/aws-local-zones/index.html",
+    "reasons": [
+      "Brief card"
+    ]
+  },
+  {
+    "page": "cloudsoup/storage/amazon-efs/index.html",
+    "reasons": [
+      "Card with comparison tables",
+      "Card with a group comparison"
+    ]
+  },
+  {
+    "page": "cloudsoup/storage/amazon-s3/index.html",
+    "reasons": [
+      "Retiring part notice (closed-to-new)",
+      "Widest table (7 data columns)",
+      "Most parts on a card (32, including options)",
+      "Registered types state (#amazon-s3--storage-classes)"
+    ]
+  },
+  {
+    "page": "cloudsoup/business-applications/amazon-workspaces/index.html",
+    "reasons": [
+      "Retiring part notice (ending)"
+    ]
+  },
+  {
+    "page": "cloudsoup/databases/amazon-documentdb/index.html",
+    "reasons": [
+      "Longest service name (46 characters)"
+    ]
+  },
+  {
+    "page": "cloudsoup/networking/amazon-vpc/index.html",
+    "reasons": [
+      "Longest Parts panel (11 sections)"
+    ]
+  },
+  {
+    "page": "cloudsoup/storage/index.html",
+    "reasons": [
+      "Registered group state (#ov-file-system)",
+      "Registered search state (?q=s3)"
+    ]
+  },
+  {
+    "page": "cloudsoup/storage/aws-backup/index.html",
+    "reasons": [
+      "Registered rules state (#aws-backup--how-it-works)"
+    ]
+  },
+  {
+    "page": "cloudsoup/databases/amazon-dynamodb/index.html",
+    "reasons": [
+      "Registered settings state (#amazon-dynamodb--settings)"
+    ]
+  }
+]

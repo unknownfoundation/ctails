@@ -1,0 +1,10 @@
+{
+  "heading": "A row that opens to its card",
+  "lead": "A row holds what identifies and what decides; it opens downward from a pinned top, one at a time, its plus turning to a minus ({plus} ms). The row’s button says whether it is open ({expanded}): in Cloud Soup the name is the button, in Cloud Sunset the round knob; the head is each product’s own.",
+  "closed": "Closed: rest, hover, focus",
+  "open": "Open",
+  "uses": "When to use",
+  "ends": "Ends {date} {left} → {move}",
+  "left": { "one": "in {n} day", "many": "in {n} days" },
+  "dates": "Announced {announced} · No new customers {noNewCustomers} · End of support {ends}"
+}

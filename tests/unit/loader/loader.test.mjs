@@ -1,0 +1,292 @@
+// The family's loader of parts (src/family/features/loader.js), run as a page runs it: its source in a function with
+// a page's window and document, the document a double that answers a script tag as a host would. Claims, from the
+// mechanism's rule:
+//   1. a part is a script that registers its content under a name; the loader puts its tag in and answers with its content.
+//   2. a part asked for twice, together or after, is requested once.
+//   3. a part whose checksum is not the list's is failed, and its content is not handed out.
+//   4. a part missing, not in the list, registering nothing, or whose list is missing is failed, with the reason.
+//   5. a part has three states, idle before it is asked: loading, ready, failed; a failed one is loaded again by retry.
+//   6. the checksum is the SHA-256 of the content's JSON, the one the build's list writes.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { listParts } from '../../../scripts/build/parts.mjs';
+
+const LOADER_SOURCE = readFileSync(new URL('../../../src/family/features/loader.js', import.meta.url), 'utf8');
+const BASE = 'parts/';
+const LIST_URL = 'parts/parts.js';
+const SHA256_OF_ARRAY_1_2_3 = 'a615eeaee21de5179de080de8c3052c8da901138406ba71c38c032845f7d54f4';
+const NOT_A_BASE = 7;
+const CONTENT_OF_THREE = [1, 2, 3];
+const EDGE_LENGTHS = [2, 3, 54, 55, 56, 57, 63, 64, 65, 119, 120, 128];
+
+const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
+const entryOf = (name, content) => ({ name, file: `${name}.js`, bytes: 1, checksum: sha256(JSON.stringify(content)) });
+
+// A page whose loader is started on `base`; `files` maps the url of each script that exists to what it does when it runs.
+function makePage(files) {
+  const window = {};
+  const requests = [];
+  const document = {
+    createElement: () => ({ remove() {} }),
+    head: {
+      appendChild(tag) {
+        requests.push(tag.src);
+        queueMicrotask(() => {
+          const run = files[tag.src];
+          if (!run) { tag.onerror(); return; }
+          run(window);
+          tag.onload();
+        });
+      },
+    },
+  };
+  new Function('window', 'document', LOADER_SOURCE)(window, document);
+  return { window, requests, loader: window.FamilyParts.start({ base: BASE }) };
+}
+const registers = (name, content) => (window) => window.FamilyParts.register(name, content);
+const declares = (items) => (window) => window.FamilyParts.declare(items);
+// a list of parts, each part's script registering the content the list was made from
+function filesOf(contents) {
+  return {
+    [LIST_URL]: declares(Object.entries(contents).map(([name, content]) => entryOf(name, content))),
+    ...Object.fromEntries(Object.entries(contents).map(([name, content]) => [`${BASE}${name}.js`, registers(name, content)])),
+  };
+}
+
+describe('the loader of parts', () => {
+  it('a part is loaded by its script tag and answered with the content it registered', async () => {
+    const { loader, requests } = makePage(filesOf({ compute: { questions: ['q1'] } }));
+    const result = await loader.load('compute');
+    assert.deepEqual(result, { state: 'ready', name: 'compute', content: { questions: ['q1'] } });
+    assert.deepEqual(requests, [LIST_URL, 'parts/compute.js']);
+  });
+
+  it('a part asked for twice together is requested once, and both answers hold its content', async () => {
+    const { loader, requests } = makePage(filesOf({ compute: [1] }));
+    const [first, second] = await Promise.all([loader.load('compute'), loader.load('compute')]);
+    assert.deepEqual(first.content, [1]);
+    assert.deepEqual(second.content, [1]);
+    assert.equal(requests.filter((url) => url === 'parts/compute.js').length, 1);
+  });
+
+  it('a part asked for again after it is ready is not requested again', async () => {
+    const { loader, requests } = makePage(filesOf({ compute: [1] }));
+    await loader.load('compute');
+    const again = await loader.load('compute');
+    assert.deepEqual(again.content, [1]);
+    assert.equal(requests.length, 2);
+  });
+
+  it('two parts share one list, requested once', async () => {
+    const { loader, requests } = makePage(filesOf({ compute: [1], storage: [2] }));
+    const [first, second] = await Promise.all([loader.load('compute'), loader.load('storage')]);
+    assert.equal(first.state, 'ready');
+    assert.equal(second.state, 'ready');
+    assert.equal(requests.filter((url) => url === LIST_URL).length, 1);
+  });
+
+  it('a part whose checksum is not the list\'s is failed, naming both, and gives no content', async () => {
+    const files = filesOf({ compute: [1] });
+    files['parts/compute.js'] = registers('compute', [1, 2]);
+    const { loader } = makePage(files);
+    const result = await loader.load('compute');
+    assert.equal(result.state, 'failed');
+    assert.match(result.reason, /compute: its checksum [0-9a-f]{64} is not the list's [0-9a-f]{64}/);
+    assert.equal('content' in result, false);
+    assert.deepEqual(loader.stateOf('compute'), { state: 'failed', reason: result.reason });
+  });
+
+  it('a part whose file is missing is failed, and the part beside it is still ready', async () => {
+    const files = filesOf({ compute: [1], storage: [2] });
+    delete files['parts/compute.js'];
+    const { loader } = makePage(files);
+    const [missing, beside] = await Promise.all([loader.load('compute'), loader.load('storage')]);
+    assert.equal(missing.state, 'failed');
+    assert.equal(missing.reason, 'compute: parts/compute.js did not load');
+    assert.equal(beside.state, 'ready');
+  });
+
+  it('a part the list does not hold is failed without its script being asked for', async () => {
+    const { loader, requests } = makePage(filesOf({ compute: [1] }));
+    const result = await loader.load('network');
+    assert.deepEqual(result, { state: 'failed', name: 'network', reason: 'network: not in the list of parts' });
+    assert.deepEqual(requests, [LIST_URL]);
+  });
+
+  it('a part whose script registers nothing is failed', async () => {
+    const files = filesOf({ compute: [1] });
+    files['parts/compute.js'] = () => {};
+    const { loader } = makePage(files);
+    const result = await loader.load('compute');
+    assert.equal(result.state, 'failed');
+    assert.equal(result.reason, 'compute: its script registered nothing under that name');
+  });
+
+  it('a part whose script registers another name is failed', async () => {
+    const files = filesOf({ compute: [1] });
+    files['parts/compute.js'] = registers('storage', [1]);
+    const { loader } = makePage(files);
+    const result = await loader.load('compute');
+    assert.equal(result.state, 'failed');
+    assert.match(result.reason, /registered nothing under that name/);
+  });
+
+  it('a list that is missing fails the part, naming the list', async () => {
+    const files = filesOf({ compute: [1] });
+    delete files[LIST_URL];
+    const { loader } = makePage(files);
+    const result = await loader.load('compute');
+    assert.equal(result.state, 'failed');
+    assert.equal(result.reason, 'compute: parts/parts.js did not load');
+  });
+
+  it('a list script that declares no list fails the part', async () => {
+    const files = filesOf({ compute: [1] });
+    files[LIST_URL] = () => {};
+    const { loader } = makePage(files);
+    const result = await loader.load('compute');
+    assert.equal(result.state, 'failed');
+    assert.match(result.reason, /declared no list/);
+  });
+
+  it('a part is idle before it is asked for, loading at once, ready at the end', async () => {
+    const { loader } = makePage(filesOf({ compute: [1] }));
+    assert.deepEqual(loader.stateOf('compute'), { state: 'idle', reason: null });
+    const loading = loader.load('compute');
+    assert.deepEqual(loader.stateOf('compute'), { state: 'loading', reason: null });
+    await loading;
+    assert.deepEqual(loader.stateOf('compute'), { state: 'ready', reason: null });
+  });
+
+  it('a subscriber hears each state of a part in its order, and none after it leaves', async () => {
+    const { loader } = makePage(filesOf({ compute: [1], storage: [2] }));
+    const heard = [];
+    const leave = loader.subscribe((change) => heard.push(`${change.name}:${change.state}`));
+    await loader.load('compute');
+    leave();
+    await loader.load('storage');
+    assert.deepEqual(heard, ['compute:loading', 'compute:ready']);
+  });
+
+  it('a failed part is heard as failed, with its reason', async () => {
+    const files = filesOf({ compute: [1] });
+    delete files['parts/compute.js'];
+    const { loader } = makePage(files);
+    const heard = [];
+    loader.subscribe((change) => heard.push(change));
+    await loader.load('compute');
+    assert.deepEqual(heard.map((change) => change.state), ['loading', 'failed']);
+    assert.equal(heard[1].reason, 'compute: parts/compute.js did not load');
+  });
+
+  it('a failed part asked for again by load answers the same failure without a request', async () => {
+    const files = filesOf({ compute: [1] });
+    delete files['parts/compute.js'];
+    const { loader, requests } = makePage(files);
+    await loader.load('compute');
+    const requestsBefore = requests.length;
+    const again = await loader.load('compute');
+    assert.equal(again.state, 'failed');
+    assert.equal(requests.length, requestsBefore);
+  });
+
+  it('N113 concurrent waiters share one named failure and concurrent retries publish once', async () => {
+    const files = filesOf({ compute: [1] });
+    const url = 'parts/compute.js';
+    const present = files[url];
+    delete files[url];
+    const { loader, requests } = makePage(files);
+    const seen = [];
+    loader.subscribe(change => seen.push(change));
+    const [failed, alsoFailed] = await Promise.all([loader.load('compute'), loader.load('compute')]);
+    assert.deepEqual(failed, { state: 'failed', name: 'compute', reason: 'compute: parts/compute.js did not load' });
+    assert.strictEqual(alsoFailed, failed);
+    assert.deepEqual(requests, [LIST_URL, url]);
+    assert.deepEqual(seen, [
+      { name: 'compute', state: 'loading', reason: null },
+      { name: 'compute', state: 'failed', reason: failed.reason },
+    ]);
+
+    files[url] = present;
+    const [retried, alsoRetried] = await Promise.all([loader.retry('compute'), loader.retry('compute')]);
+    assert.deepEqual(retried, { state: 'ready', name: 'compute', content: [1] });
+    assert.strictEqual(alsoRetried, retried);
+    assert.deepEqual(requests, [LIST_URL, url, url]);
+    assert.deepEqual(seen.slice(2), [
+      { name: 'compute', state: 'loading', reason: null },
+      { name: 'compute', state: 'ready', reason: null },
+    ]);
+  });
+
+  it('retry of a part that is ready makes no request', async () => {
+    const { loader, requests } = makePage(filesOf({ compute: [1] }));
+    await loader.load('compute');
+    const retried = await loader.retry('compute');
+    assert.equal(retried.state, 'ready');
+    assert.equal(requests.length, 2);
+  });
+
+  it('retry asks for the list again where the list failed', async () => {
+    const files = filesOf({ compute: [1] });
+    const present = files[LIST_URL];
+    delete files[LIST_URL];
+    const { loader, requests } = makePage(files);
+    assert.equal((await loader.load('compute')).state, 'failed');
+    files[LIST_URL] = present;
+    assert.equal((await loader.retry('compute')).state, 'ready');
+    assert.equal(requests.filter((url) => url === LIST_URL).length, 2);
+  });
+
+  it('the loader is one: started again on the same base it is the same, on another it is refused', () => {
+    const { window, loader } = makePage({});
+    assert.equal(window.FamilyParts.start({ base: BASE }), loader);
+    assert.throws(() => window.FamilyParts.start({ base: 'other/' }), /started at parts\//);
+  });
+
+  it('a base that is no folder ending in a slash is refused', () => {
+    const { window } = makePage({});
+    for (const base of [undefined, NOT_A_BASE, 'parts']) {
+      assert.throws(() => window.FamilyParts.start({ base }), /base is the parts folder/);
+    }
+  });
+
+  it('a script that registers without a content is refused', () => {
+    const { window } = makePage({});
+    assert.throws(() => window.FamilyParts.register('compute'), /a name and a content are needed/);
+  });
+
+  it('the checksum of [1,2,3] is the SHA-256 of its JSON text', () => {
+    const { window } = makePage({});
+    assert.equal(window.FamilyParts.checksumOf(CONTENT_OF_THREE), SHA256_OF_ARRAY_1_2_3);
+  });
+
+  for (const length of EDGE_LENGTHS) {
+    it(`the checksum of a content whose JSON text is ${length} bytes, at or beside a block's edge, is its SHA-256`, () => {
+      const { window } = makePage({});
+      const content = 'a'.repeat(length - 2);
+      assert.equal(window.FamilyParts.checksumOf(content), sha256(JSON.stringify(content)));
+    });
+  }
+
+  it('the checksum of a content with letters outside ASCII is the SHA-256 of its UTF-8 JSON', () => {
+    const { window } = makePage({});
+    const content = { name: 'Служба', note: 'é☃' };
+    assert.equal(window.FamilyParts.checksumOf(content), sha256(JSON.stringify(content)));
+  });
+
+  it('a part listed by the build is accepted by the loader with the checksum the build wrote', async () => {
+    const source = "window.FamilyParts.register('compute', { questions: [{ id: 'q1', text: 'Ж' }] });";
+    const { list, problems } = listParts({ parts: { out: 'parts', files: [{ name: 'compute', source: 'compute.js' }] }, read: () => source });
+    assert.deepEqual(problems, []);
+    const files = {
+      [LIST_URL]: declares(list),
+      'parts/compute.js': (window) => new Function('window', source)(window),
+    };
+    const { loader } = makePage(files);
+    const result = await loader.load('compute');
+    assert.equal(result.state, 'ready');
+    assert.deepEqual(result.content, { questions: [{ id: 'q1', text: 'Ж' }] });
+  });
+});

@@ -1,0 +1,168 @@
+// Exercise the page builder against a temporary copy of the Forest locale.
+import assert from 'node:assert/strict';
+import { defaultOfferCount, isOfferReady, selectedOffer } from '../../../src/apps/cloudforest/lib/offer.mjs';
+import { card } from './fixtures.mjs';
+import { makeDeck } from './board-game-position.mjs';
+import {cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {before, describe, it} from 'node:test';
+import {runInNewContext} from 'node:vm';
+import {parse,walk} from '../../../scripts/check/html.mjs';
+
+const site = new URL('../../../src/apps/cloudforest/',import.meta.url);
+const feature = name => readFileSync(new URL('features/'+name+'.js',site),'utf8');
+const translations = {
+  site:{tabTitle:'{site} / {title}'},
+  review:{questionMark:'¿',animals:{raccoon:'masked',fox:'brush'},sign:{gain:'↑'}},
+  rules:{ladder:{goal:'Step by step.'}},
+  question:{mark:' / '},
+  score:{place:'place {suffix}',first:'gold',second:'silver',list:'{next}{between}{first}'},
+  deck:{slotCreature:' (kind {creature})',slotCount:{one:'card {count}',many:'cards {count}'}},
+  seat:{cardCount:'{cards} with {name}',control:'{label} by {name}',portrait:' [seen as {animal}]',withPortrait:'{portrait}{name}',portraits:' [{animals}]'},
+  announce:{card:'{rank} / {kind}',cardCaption:'{caption} ({card})'},
+};
+function substitute(tree, changes) {
+  for (const [key,value] of Object.entries(changes)) {
+    if (typeof value === 'string') tree[key] = value;
+    else substitute(tree[key],value);
+  }
+}
+const textOf = markup => [...walk(parse(markup))].filter(n=>n.type==='text').map(n=>n.text).join('');
+const noop = () => {};
+function element() {
+  return {
+    dataset:{}, children:[], classList:{toggle(key,on) {this[key]=on;}},
+    get textContent() {return this.children.map(c=>typeof c==='object'?c.textContent:String(c)).join('');},
+    set textContent(text) {this.children=[String(text)];},
+    replaceChildren(...parts) {this.children=parts;}, append(...parts) {this.children.push(...parts);},
+    appendChild(part) {this.children.push(part);}
+  };
+}
+describe('Forest renders the locale in page templates and during play', () => {
+  let pages, parts, siteWord, words;
+  before(async () => {
+    const root = mkdtempSync(join(tmpdir(),'forest-words-'));
+    try {
+      const app = join(root,'src/apps/cloudforest');
+      mkdirSync(app,{recursive:true});
+      for (const path of ['scripts','src/family']) symlinkSync(new URL('../../../'+path,site),join(root,path),'dir');
+      for (const path of ['assets','config','content','data']) symlinkSync(new URL(path,site),join(app,path),'dir');
+      for (const path of ['build','components','consts','features','lib','locales']) cpSync(new URL(path,site),join(app,path),{recursive:true});
+      for (const [group,changes] of Object.entries(translations)) {
+        const path = join(app,'locales',group+'.json');
+        const tree = JSON.parse(readFileSync(path,'utf8'));
+        substitute(tree,changes);
+        writeFileSync(path,JSON.stringify(tree));
+      }
+      const page = await import(pathToFileURL(join(app,'components/shared/page/page.mjs')));
+      ({siteWord} = await import(pathToFileURL(join(app,'build/locales.mjs'))));
+      pages = page.pages();
+      parts = page.parts();
+      words = {...JSON.parse(pages['index.html'].match(/id="words">([^<]+)/)[1]),...parts.table.words};
+    } finally {
+      rmSync(root,{recursive:true});
+    }
+  });
+  it('no question kind is printed on the play cards of the rules pages',()=>{
+    for(const file of ['rules-last-card.html','rules-ladder.html','rules-collect.html']) assert.doesNotMatch(pages[file],/data-label="kind\./);
+  });
+  function runtime(extra={}) {
+    const d = {getElementById:()=>({textContent:JSON.stringify(words)}),createElement:element,createTextNode:s=>s,addEventListener:noop};
+    const state = {d,STATE_RIGHT:'right',$$:()=>[],DATA_LABEL:'label',...extra};
+    runInNewContext(feature('script-words'),state);
+    return state;
+  }
+  it('uses the same tab title format on the rules pages, setup and end screens', () => {
+    assert.match(pages['rules-ladder.html'],/<title>Cloud Forest \/ [^<]+<\/title>/);
+    const state = runtime({main:{dataset:{screen:'setup'}},setEl:{dataset:{}},GAME_LAST_CARD:'last-card',MutationObserver:class {observe() {}}});
+    runInNewContext(feature('title'),state);
+    assert.equal(state.d.title,'Cloud Forest / Choose a game');
+    state.main.dataset.screen='end';
+    state.end={dataset:{game:'last-card'}};
+    state.WORDS['game.last-card']={one:'Last card'};
+    state.titleNow();
+    assert.equal(state.d.title,'Cloud Forest / Last card');
+  });
+  it('keeps the lost-effect explanation and leaves the draw count to the table', async () => {
+    const {lastCardBoard} = await import('../../../src/apps/cloudforest/components/table/question/last-card-view.mjs');
+    const word = runtime().word;
+    const q={placeId:'one',handEffect:2,seats:['1']};
+    const {question} = lastCardBoard({t:{question:q,zones:{'hand:1':['a','b']},rules:{game:{}},cardPlaces:{one:{kind:'queen'}}},
+      q,result:{outcome:'wrong',seat:'1'},
+      name:()=>'{count} and Pat',words:word,word,question:({effect})=>effect});
+    assert.match(question,/The card’s effect is lost/);
+    assert.doesNotMatch(question,/takes 2 cards/);
+  });
+  it('uses the translated Ladder goal', () => {
+    assert.match(textOf(pages['rules-ladder.html']),/Step by step\./);
+  });
+
+  it('renders the selected animal labels and the spoken card without reading a filename as a word', () => {
+    assert.match(textOf(parts.table.board),/\[seen as masked\]Friday Deployer/);
+    const state=runtime({table:{addEventListener:noop},onFamilyLayer:noop,onFamilyMainAction:noop,CARD_RANK:'rank',CARD_CAPTION:'caption',
+      $:k=>({textContent:k==='rank'?'Q':'Storage'})});
+    runInNewContext(feature('presses'),state);
+    assert.equal(state.cardName({matches:()=>false,dataset:{kind:'how'}}),'Storage (Q / How it works)');
+    const portrait=element(), first=element(), plate=element();
+    first.textContent='River'; portrait.parentElement=plate;
+    Object.assign(state,{$:()=>portrait,$$:()=>[first],SEAT_ANIMAL_NAME:'animal',SEAT_NAME:'name'});
+    runInNewContext(feature('seats'),state);
+    state.paintPortraitNames(plate,['raccoon']);
+    assert.equal(plate.textContent,' [masked]River');
+    assert.throws(()=>state.paintPortraitNames(plate,['unknown']),/review\.animals\.unknown/);
+  });
+  it('keeps a digit-free place translation and reorders the score pairs', () => {
+    const state=runtime();
+    runInNewContext(feature('seats'),state);
+    assert.equal(state.placeLabel(1,false),'place gold');
+    assert.equal(state.placeLabel(2,false),'place silver');
+    const score=element();
+    state.scoreLine(score,{cardsLeft:0,right:4});
+    assert.equal(score.textContent,'4 right / 0 cards left');
+    assert.equal(score.children[1].className,'vh');
+
+  });
+  it('formats each named source, Flash verdict and points with their slots in locale order', async () => {
+    const {boardView} = await import('../../../src/apps/cloudforest/components/table/games/board-view.mjs');
+    const {flashBoard} = await import('../../../src/apps/cloudforest/components/table/game-flash/view.mjs');
+    const {E} = await import('../../../src/apps/cloudforest/build/html.mjs');
+    const card={id:'card',kind:'what',area:'one',band:'low',face:'<span class="card"><b class="rk">2</b></span>',right:['answer'],choiceLabels:{answer:'Yes'},page:{prompt:{ask:'Ask',clue:'Clue'},answer:'Yes',explanation:'From the card.',service:'Amazon S3',soup:['../s3/'],soupNames:['Amazon S3'],
+      sources:['https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html']}};
+    const table={seats:[{id:'1',animals:['fox']}],turnSeat:'1',game:'flash',asked:[card.id],zones:{laid:[card.id]},flash:{questions:[card.id],slots:{[card.id]:card.id}},rules:{game:{points:{low:10}}},question:{id:card.id,slotId:card.id,judged:true,revealed:true,picks:[],mode:'aloud'},
+      results:[{outcome:'right',delta:10}]};
+    const draw=table=>boardView({table,areaNames:{one:'Storage'},pointsForFlash:()=>10,cards:new Map([[card.id,card]]),actions:[{type:'mark',outcome:'right'},{type:'mark',outcome:'wrong'}],names:{'1':'A & B'},word:runtime().word,escape:E,render:flashBoard});
+    const marks=draw({...table,question:{...table.question,judged:false}}).question.actions;
+    const answer=draw(table).question.body;
+    assert.match(marks,/>Missed<.*>Right</);
+    assert.match(textOf(answer),/10 points/);
+    assert.match(answer,/aria-label="Cloud Soup — Amazon S3/);
+    assert.match(answer,/aria-label="AWS page — AWS Backup Vault Lock/);
+  });
+  for (const [actor,name,count] of [['one','Rowan',1],['two','Willow',2]]) {
+    it('LR-04 keeps '+name+'’s draw receipt while a playable card has focus',()=>{
+      const prompt=element();
+      const state=runtime({
+        $:()=>prompt, table:{}, questionWindow:{}, reviewing:false, HAND_LI:'li', GAME:{ladder:'ladder'},
+        boardNames:()=>({one:'Rowan',two:'Willow'}),
+        findActor:()=>({dataset:{p:actor}}), tableScene:{owl:{key:'choose',index:0,fields:{seat:actor,focusedCard:'ace'}},plates:{[actor]:{keys:[0]}}},
+        readScheduledGames:()=>({ladderWeight:()=>3}),
+        DATA:{shared:{owlVariants:{choose:['{detail}']}}}
+      });
+      runInNewContext(feature('owl-prompt'),state);
+      const t={game:'ladder',covers:[],ladder:{},takenThisTurn:count,rules:{game:{}},
+        cardPlaces:{ace:{}},owl:{state:{key:'choose',index:0,fields:{seat:actor}}}};
+      const focused={closest:()=>({closest:()=>({dataset:{card:'ace'}})})};
+      state.paintTableOwl(t,[{type:'play',id:'ace'}],'focus',focused);
+      assert.match(prompt.textContent,/Pick a card, climb/);
+      assert.match(prompt.textContent,/This card moves you 3 rungs\. Rung 0\./);
+      assert.match(prompt.textContent,new RegExp(name+' drew '+count+' cards? to find a play'));
+    });
+  }
+
+  it('names the missing locale key at the build and page boundaries', () => {
+    assert.throws(()=>siteWord('absent.word'),/absent\.word/);
+    assert.throws(()=>runtime().word('absent.word'),/absent\.word/);
+  });
+});

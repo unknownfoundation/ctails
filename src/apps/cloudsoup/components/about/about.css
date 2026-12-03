@@ -1,0 +1,2 @@
+.about-opened { overflow: hidden; }
+.family-sheet-reading[open]:not(:modal) { --sheet: var(--tint); }

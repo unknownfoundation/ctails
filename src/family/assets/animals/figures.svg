@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+<!--
+  The ten animals of the family, whole, and the winner’s star: the one source of these drawings. A page that
+  draws them carries this <defs> inline (a page opens from its file and loads nothing from another file by `use`):
+  Cloud Forest's build sets it into the page as it stands (its component shared/figures).
+
+  The groups:
+    w-in, w-bite          a clip (the portrait's round) and a mask (the bear's bitten ear) the heads use
+    w-trunk               the trunk, belly and feet of an animal that stands upright (raccoon, fox, hare: their -body
+                          uses it with a tail of their own)
+    w-arms, w-arms-up     the shared arms, down and raised (raccoon, badger, fox, hare)
+    w-star                the gold star of the first place (a four-point star, 18 across before its scale)
+    w-<animal>-body       a body of its own where the animal has one (raccoon, badger, bear, fox, frog, hare, owl)
+    w-<animal>-arms(-up)  arms or wings of its own, down and raised (bear, frog, owl; and the hedgehog's, the heron's and
+                          the snail's, which ride on the head's drawing: the snail's eyes are on its stalks)
+    w-<animal>-head       the head, the portrait's own (in profile for the hedgehog, the heron and the snail, whose head
+                          group is the whole animal)
+    w-<animal>-eyes       the eyes, apart, so a face never changes but stays one drawing
+
+  How a page composes a figure (a box 140 wide, the ground at y 186; the sheet's `figure()`):
+    1. the body: <use href="#w-<animal>-body"/> (none for the hedgehog, the heron, the snail);
+    2. the arms: an upright animal draws them under its head, at the figure's own place: its arms group (w-arms, or
+       its own) for "down", its -up group for "up" (gladness); one drawn in profile draws them inside the head's place;
+    3. the head and the eyes, moved to the head's place: translate(34 52) for most (the hedgehog 32 108, the heron
+       26 52, the snail 34 122): <use href="#w-<animal>-head"/> then <use href="#w-<animal>-eyes"/>;
+    4. the first-place star over the winner’s head.
+  Colours: three custom properties on the figure, read by the classes .fur, .fur-s (a stroke), .belly and .paw:
+    --fur, --belly, --paw (raccoon #7b808c / #fbf6ea / #18203a, badger #5b6273 / #454c5e / #18203a, bear #6b4429 /
+    #d9a46a / #4f321e, fox #e8692f / #fbf6ea / #18203a, frog #5cb96b / #fbf6ea / #3f9a52, hare #c98f58 / #fbf6ea /
+    #a87545, owl #efbf55 / #fbf6ea / #c4502c; the hedgehog, the heron and the snail have their colours in the drawing).
+    The other classes: .n the navy #18203a, .c the cream #fbf6ea (and .n-s, .c-s as strokes).
+-->
+  <defs>
+    <clipPath id="w-in"><circle cx="36" cy="40" r="26.5"/></clipPath>
+    <mask id="w-bite" maskUnits="userSpaceOnUse" x="0" y="0" width="72" height="72"><rect width="72" height="72" fill="#fff"/><path d="M6 9 15 7 11.5 15.5Z" fill="#000"/></mask>
+
+    <!-- what all share: the trunk and arms of an animal that stands upright, the winner’s star -->
+    <g id="w-trunk"><path class="fur" d="M50 112C44 130 40 146 40 156C40 170 52 178 70 178C88 178 100 170 100 156C100 146 96 130 90 112Z"/><ellipse class="belly" cx="70" cy="152" rx="16" ry="19"/><ellipse class="paw" cx="58" cy="179" rx="11" ry="6"/><ellipse class="paw" cx="82" cy="179" rx="11" ry="6"/></g>
+    <g id="w-arms"><path class="fur-s" stroke-width="11" d="M50 124L41 148M90 124L99 148"/><circle class="paw" cx="41" cy="149.5" r="5.5"/><circle class="paw" cx="99" cy="149.5" r="5.5"/></g>
+    <g id="w-arms-up"><path class="fur-s" stroke-width="11" d="M50 124L33 102M90 124L107 102"/><circle class="paw" cx="32" cy="100.5" r="5.5"/><circle class="paw" cx="108" cy="100.5" r="5.5"/></g>
+    <path id="w-star" d="M0 -9 2.4 -2.4 9 0 2.4 2.4 0 9 -2.4 2.4 -9 0 -2.4 -2.4Z"/>
+    <!-- RACCOON -->
+    <g id="w-raccoon-body"><path class="fur-s" stroke-width="13" d="M96 164C116 164 122 146 114 128"/><path d="M96 164C116 164 122 146 114 128" fill="none" stroke="#18203a" stroke-width="13" stroke-dasharray="6 8" stroke-dashoffset="-10"/><circle class="n" cx="114" cy="128" r="6.5"/><use href="#w-trunk"/></g>
+    <g id="w-raccoon-head"><g fill="#7b808c" stroke="#7b808c" stroke-width="3" stroke-linejoin="round"><path d="M11 29 14 8 30 21Z"/><path d="M61 29 58 8 42 21Z"/><path clip-path="url(#w-in)" d="M10 25H62V42A26 24 0 0 1 10 42Z"/></g>
+      <g fill="#18203a"><path d="M15 24.5 16.3 14 23.5 20.5Z"/><path d="M57 24.5 55.7 14 48.5 20.5Z"/></g><path fill="#fbf6ea" d="M21 47H51L36 66Z"/><path fill="#18203a" d="M9 35H63V47H42L36 52.5 30 47H9Z"/><path fill="#18203a" d="M36 55 39.5 58.8 36 62.5 32.5 58.8Z"/></g>
+    <g id="w-raccoon-eyes"><g class="c"><circle cx="23" cy="41" r="3.8"/><circle cx="49" cy="41" r="3.8"/></g><g class="n"><circle cx="25" cy="41" r="2"/><circle cx="51" cy="41" r="2"/></g></g>
+
+    <!-- BADGER -->
+    <g id="w-badger-body"><circle class="fur" cx="99" cy="166" r="7"/><path class="fur" d="M48 108C50 99 60 96 70 96C80 96 90 99 92 108C97 127 100 146 100 156C100 170 88 178 70 178C52 178 40 170 40 156C40 146 43 127 48 108Z"/><ellipse class="belly" cx="70" cy="152" rx="16" ry="19"/><ellipse class="paw" cx="58" cy="179" rx="11" ry="6"/><ellipse class="paw" cx="82" cy="179" rx="11" ry="6"/></g>
+    <!-- the ears in the fur's tone here (the portrait's navy ears are lost on the night) -->
+    <g id="w-badger-head"><g class="fur"><circle cx="15" cy="25" r="6"/><circle cx="57" cy="25" r="6"/></g><path fill="#fbf6ea" stroke="#fbf6ea" stroke-width="5" stroke-linejoin="round" d="M12.5 25.5H59.5L45 60A11 11 0 0 1 27 60Z"/>
+      <g fill="#18203a"><path d="M18 24H30L34.5 53 31 55Z"/><path d="M42 24H54L41 55 37.5 53Z"/><circle cx="36" cy="60" r="4.2"/></g></g>
+    <g id="w-badger-eyes" class="c"><path d="M24.5 37 32.5 40.5 32 43.5 24.5 40.5Z"/><path d="M47.5 37 39.5 40.5 40 43.5 47.5 40.5Z"/></g>
+
+    <!-- BEAR (a wider trunk, no tail) -->
+    <g id="w-bear-body"><path class="fur" d="M46 110C38 130 34 146 34 157C34 172 50 180 70 180C90 180 106 172 106 157C106 146 102 130 94 110Z"/><ellipse class="belly" cx="70" cy="152" rx="19" ry="21"/><ellipse class="paw" cx="56" cy="181" rx="12" ry="6"/><ellipse class="paw" cx="84" cy="181" rx="12" ry="6"/></g>
+    <g id="w-bear-arms"><path class="fur-s" stroke-width="13" d="M46 124L36 148M94 124L104 148"/><circle class="paw" cx="36" cy="150" r="6.5"/><circle class="paw" cx="104" cy="150" r="6.5"/></g>
+    <g id="w-bear-arms-up"><path class="fur-s" stroke-width="13" d="M46 124L29 102M94 124L111 102"/><circle class="paw" cx="28" cy="100" r="6.5"/><circle class="paw" cx="112" cy="100" r="6.5"/></g>
+    <g id="w-bear-head"><g fill="#6b4429" mask="url(#w-bite)"><circle cx="16" cy="19" r="8.5"/><circle cx="56" cy="19" r="8.5"/></g><g fill="#d9a46a"><circle cx="16.5" cy="19.5" r="3.8"/><circle cx="55.5" cy="19.5" r="3.8"/></g>
+      <path clip-path="url(#w-in)" fill="#6b4429" d="M12 42A24 24 0 0 1 60 42V72H12Z"/><path fill="#d9a46a" d="M24.5 63V53A11.5 11.5 0 0 1 47.5 53V63Z"/><path fill="#18203a" d="M30.5 47.5H41.5A5.5 5.5 0 0 1 30.5 47.5Z"/></g>
+    <g id="w-bear-eyes" class="n"><rect x="20" y="35" width="3.6" height="3.6"/><rect x="48.4" y="35" width="3.6" height="3.6"/></g>
+
+    <!-- FOX -->
+    <g id="w-fox-body"><path class="fur" d="M92 168C114 172 130 152 124 126C122 116 111 115 110 124C108 138 104 150 90 152Z"/><path class="c" d="M124 126C122 116 111 115 110 124C111 131 118 135 124.6 134Z"/><use href="#w-trunk"/></g>
+    <g id="w-fox-head"><g fill="#e8692f" stroke="#e8692f" stroke-width="3" stroke-linejoin="round"><path d="M12 32 16 3 34 24Z"/><path d="M38 24 47 14H57.4L60 32Z"/><path d="M12 30H60L36 64Z"/></g>
+      <path fill="#b84a1c" d="M47 14H57.4L58.5 23.5Z"/><path fill="#18203a" d="M17.5 27 18.6 11 27.5 23.5Z"/><path fill="#fbf6ea" d="M20.5 42 36 48.5 51.5 42 36 64Z"/><path fill="#18203a" d="M36 54.5 40 58.8 36 63 32 58.8Z"/></g>
+    <g id="w-fox-eyes" class="n"><path d="M19.5 36H30.5A5.5 5.5 0 0 1 19.5 36Z"/><path d="M41.5 36H52.5A5.5 5.5 0 0 1 41.5 36Z"/></g>
+
+    <!-- FROG (a squat trunk, folded legs, wide feet, thin arms) -->
+    <g id="w-frog-body"><ellipse fill="#3f9a52" cx="36" cy="166" rx="11" ry="14" transform="rotate(-18 36 166)"/><ellipse fill="#3f9a52" cx="104" cy="166" rx="11" ry="14" transform="rotate(18 104 166)"/>
+      <path class="fur" d="M42 106C30 124 28 150 34 166C40 176 54 180 70 180C86 180 100 176 106 166C112 150 110 124 98 106Z"/><ellipse class="belly" cx="70" cy="154" rx="20" ry="18"/>
+      <ellipse fill="#3f9a52" cx="38" cy="182" rx="15" ry="5"/><ellipse fill="#3f9a52" cx="102" cy="182" rx="15" ry="5"/></g>
+    <g id="w-frog-arms"><path class="fur-s" stroke-width="8" d="M47 132L41 158M93 132L99 158"/><circle fill="#3f9a52" cx="41" cy="160" r="5.5"/><circle fill="#3f9a52" cx="99" cy="160" r="5.5"/></g>
+    <g id="w-frog-arms-up"><path class="fur-s" stroke-width="8" d="M47 132L29 108M93 132L111 108"/><circle fill="#3f9a52" cx="28" cy="106" r="5.5"/><circle fill="#3f9a52" cx="112" cy="106" r="5.5"/></g>
+    <g id="w-frog-head"><g fill="#5cb96b"><circle cx="21" cy="31" r="10.5"/><circle cx="51" cy="31" r="10.5"/><path clip-path="url(#w-in)" d="M7 54A29 20 0 0 1 65 54V72H7Z"/></g><g class="c"><circle cx="21" cy="30" r="6.5"/><circle cx="51" cy="30" r="6.5"/></g></g>
+    <g id="w-frog-eyes"><g class="n"><circle cx="22" cy="26.6" r="3.1"/><circle cx="50" cy="26.6" r="3.1"/></g><rect x="17" y="55" width="38" height="3.2" fill="#2c6e3b"/></g>
+
+    <!-- HARE -->
+    <g id="w-hare-body"><circle class="c" cx="100" cy="160" r="8.5"/><use href="#w-trunk"/></g>
+    <g id="w-hare-head"><g fill="#c98f58"><path d="M20 36V8A5.5 5.5 0 0 1 31 8V36Z"/><path d="M41 36V14H62A5.5 5.5 0 0 1 62 25H52V36Z"/><circle cx="36" cy="47" r="19"/></g><g fill="#f4a6b1"><rect x="23.5" y="9" width="4" height="22"/><rect x="51" y="17.5" width="12" height="4"/><path d="M32 51.5H40L36 56Z"/></g></g>
+    <g id="w-hare-eyes" class="n"><circle cx="28.5" cy="44" r="2.8"/><circle cx="43.5" cy="44" r="2.8"/></g>
+
+    <!-- OWL (an egg of a trunk, wings for arms, talons) -->
+    <g id="w-owl-body"><path class="fur" d="M46 110C38 128 36 146 38 158C40 172 54 180 70 180C86 180 100 172 102 158C104 146 102 128 94 110Z"/><ellipse class="belly" cx="70" cy="152" rx="17" ry="20"/>
+      <path fill="none" stroke="#c9962f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M61 143l3.5 3.5 3.5-3.5M72 143l3.5 3.5 3.5-3.5M66.5 154l3.5 3.5 3.5-3.5"/>
+      <ellipse fill="#c4502c" cx="60" cy="181.5" rx="8" ry="4.5"/><ellipse fill="#c4502c" cx="80" cy="181.5" rx="8" ry="4.5"/></g>
+    <g id="w-owl-arms" fill="#c9962f"><path d="M49 116C36 130 33 150 40 166C47 156 51 140 53 124Z"/><path d="M91 116C104 130 107 150 100 166C93 156 89 140 87 124Z"/></g>
+    <g id="w-owl-arms-up" fill="#c9962f"><path d="M51 124C36 118 23 105 19 90C34 93 47 104 56 116Z"/><path d="M89 124C104 118 117 105 121 90C106 93 93 104 84 116Z"/></g>
+    <g id="w-owl-head"><g fill="#efbf55" stroke="#efbf55" stroke-width="3" stroke-linejoin="round"><path d="M14 27 10 6 29 27Z"/><path d="M58 27 62 6 43 27Z"/><path clip-path="url(#w-in)" d="M13 26H59V46A23 23 0 0 1 13 46Z"/></g>
+      <g class="c"><circle cx="25.5" cy="39" r="8.5"/><circle cx="46.5" cy="39" r="8.5"/></g><path class="n" d="M36 46 40 51.5 36 58 32 51.5Z"/></g>
+    <g id="w-owl-eyes"><path fill="#efbf55" d="M37 29H57V38L37 41.5Z"/><g class="n"><circle cx="25.5" cy="40" r="4"/><circle cx="46.5" cy="43.2" r="3.4"/></g></g>
+
+    <!-- HEDGEHOG (in profile, as its portrait is: the spines, the dome, a snout to the left; small feet, one arm) -->
+    <g id="w-hedgehog-head"><g fill="#6e4325" stroke="#6e4325" stroke-width="3" stroke-linejoin="round"><path d="M21 57 26 45 5 38Z"/><path d="M25 47 35 40 15 16Z"/><path d="M34 41 47 38 39 5Z"/><path d="M46 38 58 43 62 10Z"/><path d="M57 42 65 53 71 29Z"/>
+        <path d="M20 62A24 24 0 0 1 68 62V68Q68 76 60 76H28Q20 76 20 68Z"/></g>
+      <path fill="#e3b77d" d="M45 44 12 58 34 74H52Q50 60 45 44Z"/><circle class="n" cx="12" cy="58" r="4.2"/>
+      <ellipse class="n" cx="33" cy="77.5" rx="7" ry="3.6"/><ellipse class="n" cx="56" cy="77.5" rx="7" ry="3.6"/></g>
+    <g id="w-hedgehog-arms"><path fill="none" stroke="#c99a5e" stroke-width="5.5" stroke-linecap="round" d="M36 62L31 70"/></g>
+    <g id="w-hedgehog-arms-up"><path fill="none" stroke="#c99a5e" stroke-width="5.5" stroke-linecap="round" d="M36 62L25 54"/></g>
+    <g id="w-hedgehog-eyes"><path class="n" d="M27 51.5H34.5A3.75 3.75 0 0 1 27 51.5Z"/></g>
+
+    <!-- HERON (in profile: the portrait's head and neck, then a body, a wing, long legs) -->
+    <g id="w-heron-head"><path fill="none" stroke="#c4502c" stroke-width="3.4" stroke-linecap="round" d="M58 104V132M68 104V132M58 132H50M68 132H60"/>
+      <path class="n" d="M82 92 100 102 82 102Z"/>
+      <g fill="#5d7a99"><ellipse cx="64" cy="92" rx="24" ry="15"/><rect x="39" y="32" width="16" height="56"/><circle cx="46" cy="32" r="11.5"/></g>
+      <rect x="39" y="44" width="4.5" height="40" fill="#fbf6ea"/>
+      <g class="n"><path d="M52 23 72 18 55 29Z"/><path d="M54 28 70 30 54 33.5Z"/></g>
+      <path fill="#c4502c" stroke="#c4502c" stroke-width="2.4" stroke-linejoin="round" d="M37 29.5 1.5 34.5 37 38Z"/><path class="n" d="M38 23.5 57 21.5V25.5L38 27.5Z"/></g>
+    <g id="w-heron-arms"><ellipse fill="#48627e" cx="68" cy="93" rx="17" ry="9.5"/></g>
+    <g id="w-heron-arms-up"><path fill="#48627e" d="M56 92C66 72 84 60 102 56C98 74 88 88 74 96Z"/></g>
+    <g id="w-heron-eyes"><circle class="c" cx="44" cy="31.5" r="3.4"/><circle class="n" cx="43" cy="32" r="1.8"/></g>
+
+    <!-- SNAIL (in profile, whole as its portrait already is: the foot, the head, two stalks, the shell) -->
+    <g id="w-snail-head"><g fill="#efbf55"><circle cx="17" cy="50" r="7.5"/><path d="M14 52H60L70 64H18A6 6 0 0 1 12 58Z"/></g>
+      <path fill="#c4502c" d="M32.5 53A17 17 0 1 1 53.5 53Z"/><path fill="none" stroke="#f4a6b1" stroke-width="3.4" d="M43 40m-9.5 0a9.5 9.5 0 1 1 9.5 9.5"/><circle cx="43" cy="40" r="3" fill="#f4a6b1"/></g>
+    <!-- the snail's eyes ride on its stalks, so they are drawn with them: at rest, and stretched up in gladness -->
+    <g id="w-snail-arms"><g fill="#efbf55"><path d="M10 28H14L18 46H14Z"/><path d="M24 28H28L23 46H19Z"/></g><g class="c"><circle cx="12" cy="27" r="4"/><circle cx="26" cy="27" r="4"/></g><g class="n"><circle cx="11" cy="27.4" r="2.1"/><circle cx="25" cy="27.4" r="2.1"/></g></g>
+    <g id="w-snail-arms-up"><g fill="#efbf55"><path d="M6 20H10L18 46H14Z"/><path d="M27 20H31L23 46H19Z"/></g><g class="c"><circle cx="8" cy="19" r="4"/><circle cx="29" cy="19" r="4"/></g><g class="n"><circle cx="7" cy="19.4" r="2.1"/><circle cx="28" cy="19.4" r="2.1"/></g></g>
+    <g id="w-snail-eyes"></g>
+  </defs>
+</svg>

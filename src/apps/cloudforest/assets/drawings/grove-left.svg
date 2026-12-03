@@ -1,0 +1,5 @@
+<svg class="grove grove-l" viewBox="0 0 260 320" aria-hidden="true" focusable="false">
+    <g class="pine pine-back"><path d="M48 120 78 172H18Z"/><path d="M48 150 86 216H10Z"/><rect x="44" y="216" width="8" height="50"/></g>
+    <g class="pine pine-gold"><path d="M128 20 178 104H78Z"/><path d="M128 70 192 176H64Z"/><rect x="121" y="176" width="14" height="110"/></g>
+    <g class="pine pine-green"><path d="M214 110 246 164H182Z"/><path d="M214 142 256 210H172Z"/><rect x="210" y="210" width="8" height="60"/></g>
+  </svg>

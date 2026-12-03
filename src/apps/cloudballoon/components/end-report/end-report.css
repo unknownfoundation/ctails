@@ -1,0 +1,22 @@
+/* the end: the report */
+.verdict-h { margin: 0 0 var(--section-gap); font: var(--w-head) var(--fs-verdict)/var(--lh-tight) var(--face-head); }
+.verdict-h:focus { outline: 0; }
+.sub-h { margin: var(--section-gap) 0 var(--heading-gap); font: var(--type-section); }
+.missed { display: grid; margin: 0; padding: 0; list-style: none; }
+.missed > li { padding: var(--s-3) var(--panel-padding);
+  border-block-start: var(--hair) solid var(--l-edge); }
+.missed > li:has(details[open]) { background: var(--well); }
+.missed details > :not(summary) { margin-block: var(--heading-gap) 0; }
+.mi-stem { font: var(--type-subheading); cursor: pointer; padding-block: var(--s-2); }
+.mi-correct { display: grid; gap: var(--list-gap); padding-inline-start: 0; }
+.missed [data-explanation] > p { margin: 0; }
+.missed [data-explanation] > * + * { margin-block-start: var(--heading-gap); }
+.end-ordinary .family-sheet-actions { inline-size: 100%; justify-content: space-between; }
+.end-card .question-actions .btn { --button-padding: var(--button-compact-padding); }
+.end-card .family-sheet-foot { border-block-start: var(--line) solid var(--l-well); padding-block-start: var(--window-row-gap); }
+.end-summit { display: none; }
+[data-state="summit"] .end-summit { display: block; }
+[data-state="summit"] .end-ordinary { display: none; }
+[data-state="summit"] .end-card { --raised: var(--c-yellow); }
+[data-state="summit"] .end-card .mh-logo { background: var(--surface); border-radius: var(--r-1); }
+.end-summit .question-actions { inline-size: 100%; justify-content: space-between; background: transparent; }

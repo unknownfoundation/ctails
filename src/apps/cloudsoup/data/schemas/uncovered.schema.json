@@ -1,0 +1,101 @@
+{
+  "items": {
+    "additionalProperties": false,
+    "properties": {
+      "announcement": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "listed_on": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "name": {
+        "type": "string"
+      },
+      "page": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "page_role": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "refs": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "replacement": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "replacement",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "related_announcement": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "replacement": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "replacement_status": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "support_page": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "announcement",
+      "id",
+      "listed_on",
+      "name",
+      "page",
+      "page_role",
+      "refs",
+      "related_announcement",
+      "replacement",
+      "replacement_status",
+      "status",
+      "summary",
+      "support_page"
+    ],
+    "type": "object"
+  },
+  "type": "array"
+}

@@ -1,0 +1,131 @@
+// Reopen a position after competing edits and remove incompatible positions.
+import { describe,it } from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {lastCardTable} from './sheet-table.mjs';
+import { savedGame } from '../../../src/apps/cloudforest/features/saved-game.mjs';
+import { storeFixture, storeSnapshot } from './fixtures.mjs';
+
+const base={tableId:'id',v:18,revision:0,game:'last-card',areas:['one'],answerMs:120000,
+  activeMs:0,runningSince:100,covers:[],visible:true,phase:'pick',seats:[{id:'a',slots:[0],animals:['fox']}]};
+const fixture=store=>savedGame({store,exclusive:operation=>operation(),validate:table=>table.phase==='pick'});
+
+describe('saved game',()=>{
+  for(const [version,game] of [[15,'flash'],[17,'last-card'],[17,'ladder'],[17,'collect']]){
+    it('clears the v'+version+' '+game+' snapshot and names its game for restart',()=>{
+      const store=storeFixture(),notices=[];
+      const key='cloudforest.game.v'+version+'.'+game;
+      store.setItem(key,JSON.stringify({...base,game,v:version}));
+      store.setItem('cloudforest.game.current',key);
+      const keeper=savedGame({store,exclusive:operation=>operation(),lost:id=>notices.push(id)});
+      assert.equal(keeper.restore().table,null);
+      assert.equal(store.getItem(key),null);
+      assert.equal(store.getItem('cloudforest.game.current'),null);
+      keeper.restore();
+      assert.deepEqual(notices,[game]);
+    });
+  }
+  for (const game of ['last-card','ladder']) {
+    it('RM.12 opens empty when the only ' + game + ' snapshot is under v15',()=>{
+      const store=storeFixture();
+      const oldKey='cloudforest.game.v15.'+game;
+      store.setItem(oldKey,JSON.stringify({...base,game,v:15}));
+      store.setItem('cloudforest.game.current',oldKey);
+      assert.deepEqual(fixture(store).restore(),{table:null,events:[]});
+      const key=storeSnapshot(store,{...base,game,v:18});
+      assert.equal(key,'cloudforest.game.v18.'+game);
+      assert.equal(fixture(store).restore().table?.game,game);
+    });
+  }
+
+  it('restores a current one-character table ID behind Pause',()=>{
+    const raw=storeFixture();
+    storeSnapshot(raw,{...base,tableId:'a'});
+    const {table}=fixture(raw).restore();
+    assert.equal(table?.tableId,'a');
+    assert.deepEqual(table.covers,['pause']);
+  });
+  it('15 and 16 restores the phase paused and serializes competing edits against the current head',async()=>{
+    const raw=storeFixture(),a=fixture(raw),b=fixture(raw);
+    await a.commit(null,{table:base,events:[]});
+    const next={...base,revision:1};
+    const first=await a.commit(base,{table:next,events:[]});
+    assert.equal(first.table.revision,1);
+    const stale=await b.commit(base,{table:next,events:[]});
+    assert.equal(stale.events[0].type,'newerTableFound');
+    assert.deepEqual(b.restore().table.covers,['pause']);
+    assert.equal(b.restore().table.phase,'pick');
+    assert.equal(b.restore().table.runningSince,null);
+    await a.commit(next,{table:{...next,revision:2},events:[{type:'abandoned'}]});
+    assert.equal((await b.commit(base,{table:next,events:[]})).events[0].type,'newerTableFound');
+    assert.equal(raw.getItem('cloudforest.game.current'),null);
+  });
+  it('FR.10 retires corrupt current saves silently',()=>{
+    const raw=storeFixture(),saved=fixture(raw);
+    for(const text of ['{','{}']) {
+      const key=storeSnapshot(raw,text,'last-card');
+      assert.deepEqual(saved.restore(),{table:null,events:[]});
+      assert.equal(raw.getItem('cloudforest.game.current'),null);
+      assert.equal(raw.getItem(key),null);
+    }
+  });
+  it('FR.10 prunes only current game checkpoint keys', async () => {
+    const raw=storeFixture(), saved=fixture(raw);
+    const unrelated=['cloudforest.game','cloudforest.game.v7.ladder','cloudforest.settings.v6'];
+    for (const key of unrelated) raw.setItem(key,'another value');
+    const stray=storeSnapshot(raw,'{}','ladder');
+    await saved.restore();
+    assert.equal(raw.getItem(stray),null);
+    for (const key of unrelated) assert.equal(raw.getItem(key),'another value');
+  });
+});
+
+describe('The saved table at opening',()=>{
+  it('acknowledging a lost Collect save starts Collect through its setup',async()=>{
+    let acknowledge,chosen;
+    const dialog={addEventListener:(type,fn)=>{if(type==='close') acknowledge=fn;},showModal(){}};
+    const started=[];
+    const areas=readFileSync(new URL('../../../src/apps/cloudforest/features/areas.js',import.meta.url),'utf8');
+    const lose=runInNewContext(areas+'\nloadAnswerIndex=async()=>{};showLostGame',{
+      d:{getElementById:()=>dialog},window:{},setEl:null,PARAM:{},address:new URLSearchParams(),
+      GAME_LAST_CARD:'last-card',DATA:{shared:{},offers:{}},STORE_NOTICE:'notice',savedGame(){},settings(){},
+      setupAreas:()=>[],loadDecks(){},styleTable(){},setGame:game=>{chosen=game;},gameCard:g=>g,openSet(){},
+      startTable:()=>started.push(chosen),startGame:start=>start(),showPartError:assert.fail,
+    });
+    lose('collect');
+    assert.deepEqual(started,[]);
+    await acknowledge();
+    assert.deepEqual(started,['collect']);
+  });
+  for(const [label,edit,outcome] of [
+    ['this build',()=>{},'restored'],
+    ['other Forest data',t=>{t.fingerprint='other';},'lost'],
+    ['other format',t=>{t.v--;},'lost'],
+    ['corrupt head',(_,store,key)=>store.setItem(key,'{'),'lost'],
+    ['no pointer',(_,store)=>store.removeItem('cloudforest.game.current'),'empty'],
+    ['unavailable storage',(_,store)=>{store.getItem=()=>{throw Error('disabled');};},'unavailable']
+  ]) it(label+' opens '+outcome,async()=>{
+    const store=storeFixture(),key='cloudforest.game.v18.last-card';
+    const {engine,table}=lastCardTable();
+    const fingerprint=table.fingerprint;
+    let lost=0,unavailable=0;
+    store.setItem('cloudforest.game.current',key);
+    store.setItem(key,JSON.stringify(table));
+    edit(table,store,key);
+    if(['other Forest data','other format'].includes(label)) store.setItem(key,JSON.stringify(table));
+    const keeper=savedGame({store,exclusive:fn=>fn(),fingerprint,
+      lost:()=>lost++,notice:()=>unavailable++});
+    const head=keeper.peek();
+    assert.equal(head?.game ?? null,outcome==='restored'?'last-card':null);
+    const opened=await keeper.restore(engine.validate,head);
+    assert.equal(Boolean(opened.table),outcome==='restored');
+    assert.equal(lost,Number(outcome==='lost'));
+    assert.equal(unavailable,Number(outcome==='unavailable'));
+    if(outcome==='lost'){
+      assert.equal(store.getItem(key),null);
+      await keeper.restore(engine.validate);
+      assert.equal(lost,1);
+    }
+  });
+});

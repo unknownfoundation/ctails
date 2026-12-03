@@ -1,0 +1,145 @@
+// RULE SCOPE EARN FILE ASSERT TWIN DOUBLE DETERMINISM HONEST RUN
+// The Forest page builder can join the engine and its family services into the existing page script.
+import { it } from 'node:test';
+import assert from 'node:assert/strict';
+import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { runInNewContext } from 'node:vm';
+import { flash } from '../../../src/apps/cloudforest/lib/game-flash.mjs';
+import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
+import { collect } from '../../../src/apps/cloudforest/lib/game-collect.mjs';
+import { lastCardGame } from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
+
+const factoryInputs=Object.fromEntries(await Promise.all(
+  ['hands','ranked-supply','flash-supply','offer'].map(async name=>
+    [name,await import('../../../src/apps/cloudforest/lib/'+name+'.mjs')])
+));
+const games = [lastCardGame, collect, ladder, flash];
+it('All seven shared game objects are frozen', () => {
+  assert.deepEqual(games.filter(game => !Object.isFrozen(game)).map(game => game.id), []);
+});
+
+function bundleFixture(t) {
+  const repository = new URL('../../../', import.meta.url);
+  const root = mkdtempSync(join(tmpdir(), 'forest-bundle-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const app = 'src/apps/cloudforest/';
+  const manifest = JSON.parse(readFileSync(new URL(app + 'build.json', repository)));
+  const builder = 'scripts/build/js.mjs';
+  for (const path of [builder, 'scripts/build/review-addresses.mjs', 'scripts/build/registered-queries.mjs', app + 'build.json', app + 'pages.json', app + 'consts/keyboard.json', 'src/family/consts/keyboard.json', ...manifest.scripts.parts]) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    copyFileSync(new URL(path, repository), join(root, path));
+  }
+  function build({ review = false } = {}) {
+    const env = { ...process.env };
+    delete env.SITE_REVIEW_ADDRESSES;
+    if (review) env.SITE_REVIEW_ADDRESSES = '1';
+    return spawnSync(process.execPath, [join(root, builder), 'cloudforest'], { encoding: 'utf8', env });
+  }
+  return { root, manifest, parts: manifest.scripts.parts, build };
+}
+
+it('The page builder keeps the scheduled games and table layout out of the opening bundle', t => {
+  const { parts, build } = bundleFixture(t);
+  const engine = ['deck', 'offer', 'draw-cards', 'table-time', 'table', 'table-snapshot', 'game-collect'];
+  for (const path of ['src/family/lib/random.mjs', 'src/apps/cloudforest/features/answers.mjs', 'src/apps/cloudforest/features/settings.mjs', 'src/apps/cloudforest/features/saved-game.mjs', ...engine.map(name => 'src/apps/cloudforest/lib/' + name + '.mjs')]) {
+    assert.equal(parts.filter(part => part === path).length, 1, path);
+  }
+  for (const name of ['game-last-card','game-ladder','game-flash']) {
+    assert.ok(!parts.includes('src/apps/cloudforest/lib/'+name+'.mjs'));
+  }
+  assert.ok(!parts.includes('src/apps/cloudforest/features/table-layout.mjs'));
+  const result = build();
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /, 0 faults\s*$/);
+});
+
+it('RR.01 the Forest page entry routes a typed state only in a review build', t => {
+  const { root, manifest, build } = bundleFixture(t);
+  const app = 'src/apps/cloudforest';
+  const core = app + '/features/core.js';
+  const probe = app + '/features/review-route.js';
+  writeFileSync(join(root, probe), 'out.state = address.get(PARAM.state); return;');
+  manifest.scripts.parts.splice(manifest.scripts.parts.indexOf(core) + 1, 0, probe);
+  writeFileSync(join(root, app, 'build.json'), JSON.stringify(manifest));
+  for (const [review, state] of [[false, null], [true, 'choose']]) {
+    const result = build({ review });
+    assert.equal(result.status, 0, result.stderr);
+    const out = {};
+    runInNewContext(readFileSync(join(root, app, 'dist', manifest.scripts.out), 'utf8'), {
+      out, URLSearchParams, location: { search: '?state=choose' },
+      document: { documentElement: {}, getElementById: () => ({}) },
+      window: { matchMedia: () => ({}) }, getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    });
+    assert.equal(out.state, state);
+  }
+});
+
+it('RR.01 the Forest opening head treats typed fixtures as public visits unless opted in', () => {
+  const module = new URL('../../../src/apps/cloudforest/build/table-opening.mjs', import.meta.url);
+  for (const [review, reserved] of [[false, false], [true, true]]) {
+    const env = { ...process.env };
+    delete env.SITE_REVIEW_ADDRESSES;
+    if (review) env.SITE_REVIEW_ADDRESSES = '1';
+    const render = spawnSync(process.execPath, ['--input-type=module', '--eval',
+      `import { EARLY } from ${JSON.stringify(module.href)}; console.log(EARLY);`], { encoding: 'utf8', env });
+    assert.equal(render.status, 0, render.stderr);
+    const reserves = (search, saved) => {
+      const documentElement = { dataset: {} };
+      runInNewContext(render.stdout, { document: { documentElement }, location: { search }, URLSearchParams,
+        addEventListener() {}, window: { localStorage: { getItem: () => saved ? 'cloudforest.game.v18.ladder' : null } } });
+      return Object.hasOwn(documentElement.dataset, 'openingTable');
+    };
+    assert.equal(reserves('?state=choose', false), reserved);
+    assert.equal(reserves('', true), true);
+  }
+});
+
+it('Two engine modules cannot declare the same private top-level function', t => {
+  const { root, build } = bundleFixture(t);
+  for (const file of ['game-collect','ranked-supply']) {
+    appendFileSync(join(root,'src/apps/cloudforest/lib/'+file+'.mjs'), '\nfunction duplicateTurn() {}\n');
+  }
+  const result = build();
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /game-collect\.mjs: declares "duplicateTurn", which .*ranked-supply\.mjs declares too/);
+  assert.match(result.stdout, /, 1 faults\s*$/);
+});
+
+it('AF.07 a repeated manifest path is refused even for a part with only functions', t => {
+  const {root,manifest,build} = bundleFixture(t);
+  const part='src/apps/cloudforest/lib/source-topic.mjs';
+  manifest.scripts.parts=manifest.scripts.parts.filter(path=>path!==part);
+  manifest.scripts.parts.push(part,part);
+  writeFileSync(join(root,'src/apps/cloudforest/build.json'),JSON.stringify(manifest));
+  const result=build();
+  assert.equal(result.status,1,result.stdout + result.stderr);
+  assert.match(result.stderr,/source-topic\.mjs: repeated script part/);
+  assert.match(result.stdout,/, 1 faults\s*$/);
+});
+
+it('AF.07 the main script includes the source-link functions once', t => {
+  const {parts,build}=bundleFixture(t);
+  assert.equal(parts.filter(part=>part.endsWith('/source-topic.mjs')).length,1);
+  const result=build();
+  assert.equal(result.status,0,result.stderr);
+});
+
+it('the page loader supplies Ladder and Flash from the deferred factory',()=>{
+  const app=new URL('../../../src/apps/cloudforest/',import.meta.url);
+  const window={};
+  runInNewContext(readFileSync(new URL('dist/cloudforest/board-views.js',app),'utf8'),{window,URL});
+  const deps={};
+  for(const name of ['hands','ranked-supply','flash-supply','offer']){
+    Object.assign(deps,factoryInputs[name]);
+  }
+  const load=runInNewContext(readFileSync(new URL('features/board-play.js',app),'utf8')+'\nreadScheduledGames',{window,...deps});
+  assert.equal(load(),load());
+  for(const game of [ladder,flash]){
+    const bundled=load()[game.id];
+    assert.equal(bundled.id,game.id);
+    assert.deepEqual([...bundled.phases],game.phases);
+  }
+});

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by scripts/generate/schema.mjs from cards.json; not edited by hand.",
+  "type": "object",
+  "properties": {
+    "sample": {
+      "type": "boolean"
+    },
+    "sheet": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "suit": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "string"
+          },
+          "art": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "suit",
+          "rank",
+          "art",
+          "service"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "table": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "suit": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "string"
+          },
+          "art": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "suit",
+          "rank",
+          "art",
+          "service"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "sample",
+    "sheet",
+    "table"
+  ],
+  "additionalProperties": false
+}

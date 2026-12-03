@@ -1,0 +1,388 @@
+// One headless Chrome, driven over its debugging socket, for the tests that look at a page: load a page at a view,
+// press an element as a pointer does, take the viewport's frame, count the script errors. It plays no sound aloud. A
+// browser that dies or hangs ends the run with a message, never leaves it waiting.
+//
+//   const page = await browser(port, { settled: true, steady: true });
+//   await page.load(url, { width, height, wait }); const png = await page.frame(); await page.close();
+import { spawn } from 'node:child_process';
+import { accessSync, constants, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { delimiter, join, resolve } from 'node:path';
+import { once } from 'node:events';
+import { SCORE } from './score.mjs';
+
+const BROWSER_COMMANDS = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome', 'chrome.exe'];
+// the views the tests take, by name: a width and the height of one viewport
+const VIEWS = { 360: [360, 740], 768: [768, 1024], 1024: [1024, 768], 1280: [1280, 800], '1280x720': [1280, 720], 1440: [1440, 900] };
+const STARTUP_STDERR_BYTES = 4096;
+const SOCKET_WAIT = 10_000;   // ms for the browser to open its socket
+const ANSWER_WAIT = 60_000;   // ms for one answer of the browser
+const TRIES = 40, TRY_GAP = 250;   // the browser's port asked this many times, this far apart, before the run gives up
+const BLANK_WAIT = 80;   // ms on a blank page between two loads, so nothing of the last one carries over
+const FONTS_SETTLE = 120;   // ms after the faces are in
+const HOLD_SETTLE = 150;   // ms for the browser's word of the animations already started to come in
+const SCORE_DIGITS = 4;   // a moment of the score is written to this many decimals of a second
+const PHONE_BELOW = 500;   // a view narrower than this is a phone: touch, a mobile viewport
+const QUIT_WAIT = 400;   // ms for the browser to end before its profile is taken away
+const END_STEP = 20;   // ms between two looks at whether the browser has ended
+const PAUSE_BYTES = 4;   // the one 32-bit cell a synchronous pause waits on
+const REMOVE_TRIES = 3;   // tries to take a profile away while the system still holds a file of it
+const STOPPED = 130;   // the exit of a run stopped from outside (128 and the signal's number, as a shell gives it)
+const STOP_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+const KEY_CODES = { Escape: 27, Enter: 13, Tab: 9, ' ': 32 };   // the keys a scene names, as the browser numbers them
+// Math.random replaced by one seeded sequence on every page, so a page that draws at random draws the same in both
+// roots; the seed is any fixed number. The clock starts at one fixed moment on every load and runs on from it, so a
+// page that times something by the clock (a game's timer, the family's sounds) does the same on every run; the moment
+// is noon (UTC) of the day Cloud Sunset's register was checked, read from its converted index, and the
+// browser's zone is UTC, so no machine's zone moves a day
+const CLOCK_NOON = 'T12:00:00Z', CLOCK_ZONE = 'UTC';
+const clockRecord = new URL('../../src/apps/cloudsunset/data/register/index.json', import.meta.url);
+const CLOCK_FROM = JSON.parse(readFileSync(clockRecord)).checkedOn + CLOCK_NOON;
+const STEADY = `(() => { let s = 20261121; Math.random = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  const Real = Date, start = Real.now(), from = Real.parse('${CLOCK_FROM}'), now = () => from + (Real.now() - start);
+  class Steady extends Real { constructor(...a) { if (a.length) super(...a); else super(now()); } static now() { return now(); } }
+  window.Date = Steady; })();`;
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// waits, without the event loop (a process's exit runs none), until the process has ended or QUIT_WAIT has passed, so
+// a profile is not taken away while its browser still writes into it
+function waitForEnd(pid) {
+  const pause = new Int32Array(new SharedArrayBuffer(PAUSE_BYTES));
+  for (let waited = 0; waited < QUIT_WAIT; waited += END_STEP) {
+    try { process.kill(pid, 0); } catch { return; }
+    Atomics.wait(pause, 0, 0, END_STEP);
+  }
+}
+export const viewsOf = (list) => list.split(',').map((w) => { if (!VIEWS[w]) throw new Error(`no view ${w}`); return [w, ...VIEWS[w]]; });
+
+export function browserExecutable(env = process.env) {
+  const commands = env.CHROME ? [env.CHROME] : BROWSER_COMMANDS;
+  const directories = env.PATH?.split(delimiter) ?? [];
+  for (const command of commands) {
+    const candidates = /[/\\]/.test(command) ? [resolve(command)] : directories.map(directory => resolve(directory, command));
+    for (const file of candidates) {
+      try {
+        if (!statSync(file, { throwIfNoEntry: false })?.isFile()) continue;
+        accessSync(file, constants.X_OK);
+        return file;
+      } catch { /* Search the remaining candidates. */ }
+    }
+  }
+  throw new Error(env.CHROME ? `CHROME is not an executable: ${env.CHROME}` :
+    'Chrome or Chromium is required: set CHROME to the executable or put it on PATH');
+}
+
+async function readBrowserTargets(port) {
+  const origin = `http://127.0.0.1:${port}`;
+  const read = async path => (await fetch(origin + path, { signal: AbortSignal.timeout(SOCKET_WAIT) })).json();
+  const [version, targets] = await Promise.all([read('/json/version'), read('/json/list')]);
+  return { endpoint: version.webSocketDebuggerUrl, targets };
+}
+
+function waitForBrowserEndpoint(chrome, port) {
+  return new Promise((resolve, reject) => {
+    let stderr = '';
+    function finish(error, endpoint) {
+      clearTimeout(deadline);
+      chrome.stderr.off('data', read);
+      chrome.off('exit', exited);
+      if (error) reject(error);
+      else resolve(endpoint);
+    }
+    function read(chunk) {
+      stderr = (stderr + chunk).slice(-STARTUP_STDERR_BYTES);
+      const endpoint = /DevTools listening on (ws:\/\/[^\s]+)\s/.exec(stderr)?.[1];
+      if (endpoint) finish(null, endpoint);
+      else if (stderr.includes('Cannot start http server for devtools')) {
+        finish(new Error(`port ${port} belongs to another browser`));
+      }
+    }
+    function exited(code, signal) {
+      finish(new Error(`Chrome exited (${signal ?? code}) before opening port ${port}`));
+    }
+    const deadline = setTimeout(() => finish(new Error(`Chrome did not open port ${port}`)), SOCKET_WAIT);
+    chrome.stderr.on('data', read);
+    chrome.once('exit', exited);
+  });
+}
+
+const hasExited = child => child.exitCode !== null || child.signalCode !== null;
+
+async function stopBrowser(child) {
+  if (hasExited(child)) return;
+  const exited = once(child, 'exit');
+  let deadline;
+  const grace = new Promise(resolve => { deadline = setTimeout(resolve, QUIT_WAIT); });
+  try {
+    child.kill();
+    await Promise.race([exited, grace]);
+    if (!hasExited(child)) child.kill('SIGKILL');
+    await exited;
+  } finally {
+    clearTimeout(deadline);
+  }
+}
+
+async function openBrowserSocket(socket) {
+  let deadline;
+  try {
+    await new Promise((resolve, reject) => {
+      socket.addEventListener('open', resolve, { once: true });
+      socket.addEventListener('error', () => reject(new Error('the browser refused its socket')), { once: true });
+      deadline = setTimeout(() => reject(new Error(`no socket from the browser in ${SOCKET_WAIT / 1000} s`)), SOCKET_WAIT);
+    });
+  } finally {
+    clearTimeout(deadline);
+  }
+}
+
+export async function browser(port, { settled = false, steady = false, score = false, watchConsole = false, softwareRaster = false,
+  env = process.env, readTargets = readBrowserTargets, socketFor = address => new WebSocket(address) } = {}) {
+  const executable = browserExecutable(env);
+  const profile = mkdtempSync(join(tmpdir(), 'tests-profile-'));
+  const chrome = spawn(executable, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
+    '--no-first-run', '--use-mock-keychain', '--hide-scrollbars', '--mute-audio', ...(softwareRaster ? ['--disable-gpu'] : []),
+    'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const dropProfile = () => rmSync(profile, { recursive: true, force: true, maxRetries: REMOVE_TRIES });
+  try {
+    await once(chrome, 'spawn');
+  } catch (error) {
+    dropProfile();
+    throw new Error(`could not start ${executable}: ${error.message}`, { cause: error });
+  }
+  // a run that ends any way but by close (a failure, an exit, a stop from outside) takes its browser and its profile
+  // with it, so no browser is left holding the port and no profile is left in the system's temp folder
+  function onExit() {
+    if (!hasExited(chrome)) {
+      chrome.kill('SIGKILL');
+      waitForEnd(chrome.pid);
+    }
+    dropProfile();
+  }
+  const onSignal = () => process.exit(STOPPED);
+  process.once('exit', onExit);
+  for (const signal of STOP_SIGNALS) process.once(signal, onSignal);
+  let socket;
+  let closing;
+  function quit() {
+    closing ??= (async () => {
+      try {
+        socket?.close();
+      } finally {
+        await stopBrowser(chrome);
+        // A crash handler can outlive Chrome with the other end of its inherited stderr pipe.
+        chrome.stderr.destroy();
+        dropProfile();
+        process.off('exit', onExit);
+        for (const signal of STOP_SIGNALS) process.off(signal, onSignal);
+      }
+    })();
+    return closing;
+  }
+  try {
+    const endpoint = await waitForBrowserEndpoint(chrome, port);
+    let response;
+    let lastError;
+    for (let attempt = 0; attempt < TRIES && !response && !hasExited(chrome); attempt++) {
+      try { response = await readTargets(port); } catch (error) {
+        lastError = error;
+        await sleep(TRY_GAP);
+      }
+    }
+    if (!response) throw new Error(`no browser on port ${port}`, { cause: lastError });
+    if (response.endpoint !== endpoint) throw new Error(`port ${port} belongs to another browser`);
+    if (!Array.isArray(response.targets)) throw new Error(`invalid debugging targets on port ${port}`);
+    const target = response.targets.find(target => target?.type === 'page' && target.webSocketDebuggerUrl);
+    if (!target) throw new Error(`no page target on port ${port}`);
+    const address = new URL(target.webSocketDebuggerUrl);
+    if (address.protocol !== 'ws:' || address.hostname !== '127.0.0.1' || Number(address.port) !== Number(port)) {
+      throw new Error(`invalid page socket on port ${port}`);
+    }
+    socket = socketFor(address.href);
+    await openBrowserSocket(socket);
+    let id = 0, errors = [];
+    // the animations started since the last load, by the browser's id: what each is, as a reader names it
+    const waiting = new Map(), started = new Map();
+    const told = (x) => { const s = x.source || {}; return `${x.name || x.type} (${x.type}) delay ${s.delay} ms, ${s.duration} ms × ${s.iterations ?? 'infinite'}, ${s.direction}, ${s.easing}`; };
+    socket.addEventListener('message', (m) => {
+      const d = JSON.parse(m.data);
+      if (d.id && waiting.has(d.id)) {
+        const request = waiting.get(d.id);
+        clearTimeout(request.timeout);
+        waiting.delete(d.id);
+        request.answer(d.result ?? d.error);
+      }
+      if (d.method === 'Animation.animationStarted') started.set(d.params.animation.id, told(d.params.animation));
+      if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description?.split('\n')[0] || d.params.exceptionDetails.text);
+      if (watchConsole && d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') {
+        const text = d.params.args.map(arg => arg.description ?? arg.value ?? arg.type).join(' ');
+        errors.push('console.error: ' + text);
+      }
+      if (watchConsole && d.method === 'Log.entryAdded' && d.params.entry.level === 'error') {
+        const { text, url } = d.params.entry;
+        errors.push(url ? text + ' (' + url + ')' : text);
+      }
+    });
+    socket.addEventListener('close', () => {
+      for (const request of waiting.values()) {
+        clearTimeout(request.timeout);
+        request.fail(new Error('the browser closed its socket'));
+      }
+      waiting.clear();
+    });
+    const send = (method, params = {}) => new Promise((answer, fail) => {
+      if (socket.readyState !== WebSocket.OPEN) {
+        fail(new Error(`${method}: the browser socket is closed`));
+        return;
+      }
+      const i = ++id;
+      const timeout = setTimeout(() => {
+        if (waiting.delete(i)) fail(new Error(`${method}: no answer from the browser in ${ANSWER_WAIT / 1000} s`));
+      }, ANSWER_WAIT);
+      waiting.set(i, { answer, fail, timeout });
+      socket.send(JSON.stringify({ id: i, method, params }));
+    });
+    const js = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.value;
+    await send('Runtime.enable'); await send('Page.enable'); await send('Animation.enable');
+    if (watchConsole) await send('Log.enable');
+    // a headless tab has no window focus until an input reaches it, so :focus would match nothing; a person's window has it
+    await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
+    if (steady) {
+      await send('Page.addScriptToEvaluateOnNewDocument', { source: STEADY });
+      await send('Emulation.setTimezoneOverride', { timezoneId: CLOCK_ZONE });
+    }
+    if (score) await send('Page.addScriptToEvaluateOnNewDocument', { source: SCORE });
+
+    return {
+      js,
+      send,
+      // the errors the page's scripts threw since the last load
+      errors: () => errors.slice(),
+      clearErrors: () => { errors = []; },
+      // Load with fresh storage so an earlier press cannot carry into this view. The navigation must stay on the requested origin.
+      async load(url, { width, height, wait, origin = 'file://' }) {
+        errors = [];
+        await this.restartAnimations();
+        await send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
+        await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < PHONE_BELOW });
+        await send('Emulation.setTouchEmulationEnabled', { enabled: width < PHONE_BELOW });
+        await send('Page.navigate', { url: 'about:blank' });
+        await sleep(BLANK_WAIT);
+        await send('Page.navigate', { url });
+        await sleep(wait);
+        await js('document.fonts.ready.then(() => true)');
+        await sleep(FONTS_SETTLE);
+        if (settled) await this.settle({ holdLoops: true });
+        const loaded = String(await js('location.href'));
+        return origin === 'file://' ? loaded.startsWith('file:') : new URL(loaded).origin === origin;
+      },
+      // the element an expression finds, brought to the middle of the viewport and pressed as a visitor presses it: at
+      // its centre by a pointer where the pointer reaches it, else (a skip link shown only to the keyboard, an
+      // element under another) focused and pressed with Enter; false when the expression finds none
+      async press(element) {
+        const at = await js(`(() => { const e = ${element}; if (!e) return null;
+          e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect();
+          const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y);
+          if (hit && (hit === e || e.contains(hit))) return [x, y];
+          e.focus(); return 'keyboard'; })()`);
+        if (!at) return false;
+        if (at === 'keyboard') { await this.key('Enter'); return true; }
+        const [x, y] = at;
+        for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+        return true;
+      },
+      async key(key) {
+        const code = KEY_CODES[key] || 0;
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: code, ...(key === 'Enter' ? { text: '\r' } : key === ' ' ? { text: ' ' } : {}) });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: code });
+      },
+      // one step of a scene, done on the page as it stands, then `after` ms to settle; a step is one of
+      //   { "press": "<css>", "text": "<its words>", "nth": 0 }   the element pressed (above)
+      //   { "type": "<css>", "text": "<words>" }                   words typed into a field
+      //   { "input": "<css>", "value": "<expression of e>" }      a field's value set, as a slider's drag ends
+      //   { "expect": "<css>" }                                   an element that must match
+      //   { "key": "Escape" }   { "wait": 1500 }
+      //   { "call": "<expression>" }   the page's own interface called, as a sheet of its sounds plays one by name
+      async act(s, after) {
+        if (s.expect) {
+          if (!(await js(`Boolean(document.querySelector(${JSON.stringify(s.expect)}))`))) {
+            throw new Error(`nothing matches the expected state: ${s.expect}`);
+          }
+          return;
+        }
+        if (s.wait) return sleep(s.wait);
+        if (s.call) { await js(s.call); return sleep(after); }
+        if (s.key) { await this.key(s.key); return sleep(after); }
+        const all = `[...document.querySelectorAll(${JSON.stringify(s.press || s.type || s.input)})]`;
+        const words = s.text && s.press ? `.filter((e) => (e.getAttribute('aria-label') || e.textContent).includes(${JSON.stringify(s.text)}))` : '';
+        const el = `${all}${words}[${s.nth || 0}]`;
+        if (s.press) { if (!(await this.press(el))) throw new Error(`nothing to press: ${s.press}${s.text ? ` "${s.text}"` : ''}`); }
+        else if (s.type) await js(`(() => { const e = ${el}; e.focus(); e.value = ${JSON.stringify(s.text)}; e.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+        else await js(`(() => { const e = ${el}; e.value = String(${s.value}); ['input', 'change'].forEach((t) => e.dispatchEvent(new Event(t, { bubbles: true }))); })()`);
+        return sleep(after);
+      },
+      // the score of what the page played since the last call (tests/lib/score.mjs), each moment written as its
+      // distance from the first, and the score emptied
+      async heard() {
+        const lines = (await js('(window.__score || []).splice(0)')) || [];
+        const moments = lines.flatMap((l) => [...l.matchAll(/@(-?[\d.e-]+)/g)].map((m) => Number(m[1])));
+        const first = moments.length ? Math.min(...moments) : 0;
+        return lines.map((l) => l.replace(/@(-?[\d.e-]+)/g, (m, t) => `+${Number((Number(t) - first).toFixed(SCORE_DIGITS))}`));
+      },
+      async restartAnimations() {
+        started.clear();
+        await send('Animation.setPlaybackRate', { playbackRate: 1 });
+      },
+      // Settle entrances and interface transitions at the browser's own finish time.
+      async settle({ holdLoops = false } = {}) {
+        await js(`(async () => {
+          const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+          await frame();
+          for (const animation of document.getAnimations()) {
+            const { endTime } = animation.effect.getComputedTiming();
+            // The timer bar carries game time and should stay at the sampled reading.
+            const isClock = animation.effect.target?.matches?.('.bar-fill');
+            if (!isClock && Number.isFinite(endTime)) {
+              animation.finish();
+            } else if (${holdLoops}) {
+              animation.pause();
+              animation.currentTime = 0;
+            }
+          }
+          await frame();
+          await frame();
+        })()`);
+      },
+      // every animation of the page held at one moment (ms from its start); how many there are. The browser's own
+      // record of animations holds them all, those inside a drawing drawn by `use` too (a copy no script reaches)
+      async hold(at) {
+        // the page's time stopped first, so nothing moves on and nothing starts late; then the document's own
+        // animations at the moment, and, once the browser's word of every started animation has come in, all of
+        // them; then the document's again, so both agree
+        // a transition is the interface answering a pointer, not the motion held: it is run to its end
+        const own = `document.getAnimations().forEach((a) => { if (a instanceof CSSTransition) a.finish(); else { a.pause(); a.currentTime = ${at}; } })`;
+        await send('Animation.setPlaybackRate', { playbackRate: 0 });
+        await js(own);
+        await sleep(HOLD_SETTLE);
+        const ids = [...started.entries()].filter(([, told]) => !told.includes('(CSSTransition)')).map(([i]) => i);
+        if (ids.length) {
+          await send('Animation.setPaused', { animations: ids, paused: true });
+          await send('Animation.seekAnimations', { animations: ids, currentTime: at });
+        }
+        await js(own);
+        return ids.length;
+      },
+      // the animations started since the last load, each as a reader names it, in a fixed order (the interface's
+      // transitions left out: they are run to their end, never compared)
+      animations: () => [...started.values()].filter((t) => !t.includes('(CSSTransition)')).sort(),
+      // the viewport as it stands
+      async frame() { return Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'); },
+      close: quit,
+    };
+  } catch (e) {
+    await quit();
+    throw e;
+  }
+}

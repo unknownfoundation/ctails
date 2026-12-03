@@ -1,0 +1,86 @@
+[
+  {
+    "card": null,
+    "icon": {
+      "kind": "site",
+      "value": "a-aws-chatbot"
+    },
+    "id": "chatbot-rename",
+    "keyDay": {
+      "day": "2025-02-19",
+      "kind": "renamed"
+    },
+    "kind": "rename",
+    "note": null,
+    "oldNameNowNames": null,
+    "record": {
+      "announced": "2025-02-19",
+      "category": "management",
+      "id": "chatbot-rename",
+      "new_name": "Amazon Q Developer in chat applications",
+      "old_name": "AWS Chatbot",
+      "old_name_now_names": null,
+      "page": "https://docs.aws.amazon.com/chatbot/latest/adminguide/service-rename.html",
+      "service": null,
+      "summary": "Chat integration that sends AWS notifications to Slack and Microsoft Teams and runs AWS commands from chat"
+    },
+    "ref": "cloudsunset/register.json#renames[old_name=AWS Chatbot]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "kind": "site",
+      "value": "a-amazon-quick"
+    },
+    "id": "quicksight-rename",
+    "keyDay": {
+      "day": "2025-10-09",
+      "kind": "renamed"
+    },
+    "kind": "rename",
+    "note": null,
+    "oldNameNowNames": null,
+    "record": {
+      "announced": "2025-10-09",
+      "category": "analytics",
+      "id": "quicksight-rename",
+      "new_name": "AWS Quick",
+      "old_name": "Amazon QuickSight",
+      "old_name_now_names": null,
+      "page": "https://docs.aws.amazon.com/quick/latest/userguide/doc-history.html",
+      "service": null,
+      "summary": "Business intelligence tools for dashboards and data visualization within AWS Quick"
+    },
+    "ref": "cloudsunset/register.json#renames[old_name=Amazon QuickSight]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "kind": "site",
+      "value": "a-amazon-sagemaker-ai"
+    },
+    "id": "sagemaker-rename",
+    "keyDay": {
+      "day": "2024-12-03",
+      "kind": "renamed"
+    },
+    "kind": "rename",
+    "note": null,
+    "oldNameNowNames": {
+      "field": "cloudsoup/areas/analytics.json#services[id=amazon-sagemaker].name",
+      "name": "Amazon SageMaker"
+    },
+    "record": {
+      "announced": "2024-12-03",
+      "category": "ai-and-ml",
+      "id": "sagemaker-rename",
+      "new_name": "Amazon SageMaker AI",
+      "old_name": "Amazon SageMaker",
+      "old_name_now_names": "amazon-sagemaker",
+      "page": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+      "service": null,
+      "summary": "Machine learning service for building, training and deploying models"
+    },
+    "ref": "cloudsunset/register.json#renames[old_name=Amazon SageMaker]"
+  }
+]

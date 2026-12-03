@@ -1,0 +1,62 @@
+.find { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.find-l { grid-column: 1 / -1; }
+.res-areas { display: grid; gap: var(--s-4); }
+.drop:not(.has-query):not(.loading) { display: none; }
+@media (--q-narrow) {
+  .js .soup-search { display: none; }
+  .js .soup-search.open { display: grid; align-content: start; position: fixed; inset: 0; z-index: 40; overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (--q-wide) {
+  /* the results stand in the main column, in the cards' place (the page's script moves them there) */
+  .finding #main > .overview, .finding #main > .soup-svc { display: none; }
+}
+@media (--q-narrow) {
+  .js .soup-search.open { top: var(--search-top, 0); }
+}
+.search-slot:empty { display: none; }
+/* the field (system.css: label + .field > input + .clear), a pill of ink: a magnifier and the word inside it,
+   the label kept for a screen reader; the word is the soft ink (7.9:1 on the paper) and leaves as one types */
+.find { gap: var(--s-1) var(--s-2); }
+/* Draw the rim inside the field so the field and its neighbouring Close share one outer height. */
+.find .field { position: relative; min-inline-size: 0; padding-inline-start: var(--s-4); border-radius: var(--r-pill);
+  --l-well: var(--paper); --l-edge: transparent; box-shadow: 0 var(--press-depth) var(--ink); }
+.find .field::before { content: ""; position: absolute; inset: 0; border: var(--line-3) solid var(--ink);
+  border-radius: inherit; pointer-events: none; }
+.find .field:focus-within { outline: var(--focus-w) solid var(--ink); outline-offset: var(--focus-off); }
+.find .field input { min-block-size: var(--target); padding-inline: var(--s-2);
+  border-radius: var(--r-pill); font-size: var(--t-1); }
+.find .clear { display: grid; place-items: center; inline-size: var(--target); min-block-size: var(--target);
+  padding: 0; border: 0; border-radius: var(--r-pill); background: transparent; }
+.find .clear svg { inline-size: var(--sign); block-size: var(--sign); fill: none; stroke: currentColor;
+  stroke-width: var(--line-3); stroke-linecap: round; }
+.find-mag { display: grid; place-items: center; flex: none; }
+.find-mag svg { width: var(--icon-s); height: var(--icon-s); fill: none; stroke: var(--ink); stroke-width: var(--line-2); stroke-linecap: round; }
+.field input::-webkit-search-cancel-button { display: none; }
+.drop { display: grid; gap: var(--s-2); background: var(--paper); }
+.search-retry { justify-self: start; }
+.found { color: var(--ink-soft); font-weight: var(--w-strong); padding: 0 var(--s-3); }
+.results { display: grid; gap: var(--list-gap); }
+.results > .pr { --button-radius: var(--r-row); --button-face-display: grid; --press-padding: var(--list-gap) var(--control-gap); }
+.results .ov-svc { column-gap: var(--control-gap); }
+.results .ov-svc > .well { grid-row: span 4; }
+.results .ov-name { font-family: var(--face-display); font-weight: var(--w-head); }
+.results .ov-def { color: var(--ink); }
+.results .ov-former { color: var(--ink-soft); }
+/* a name AWS lists that has no card: one quiet line, not the empty state; the name at the text's size */
+.nocard { display: grid; gap: var(--s-1); padding: var(--s-3); border-radius: var(--r-row); background: var(--tint); }
+.nocard .nc-name { font-weight: var(--w-strong); }
+/* nothing found: the kit's empty shelf and its hurrying snail, inked in the sheet's two plates */
+.empty { display: grid; justify-items: center; gap: var(--s-2); padding: var(--s-4); border-radius: var(--r-row); background: var(--tint); text-align: center; }
+.empty svg { width: 100%; max-width: var(--empty-art); height: auto; }
+.soup-search.open { background: var(--paper); padding: var(--s-3) var(--gutter); gap: var(--s-3); }
+@media (--q-wide) {
+  .find { grid-template-columns: minmax(0, 1fr); }
+}
+@media (--q-wide) {
+  /* the results in the main column, in the cards' place, under "{n} found for “{q}”" */
+  .drop { gap: var(--s-4); padding: var(--s-6) var(--gutter-wide) var(--s-7); max-width: var(--page-w); }
+  .drop .found { padding: 0; color: var(--ink); font-family: var(--face-display); font-weight: var(--w-head); font-size: var(--t-4); line-height: var(--lh-head); }
+  .drop .results > .pr { --press-padding: var(--control-gap) var(--panel-padding); }
+  .drop .nocard { max-width: var(--measure); }
+}
+#results .cnt { flex: none; font-family: var(--face-text); font-size: var(--t-1); }

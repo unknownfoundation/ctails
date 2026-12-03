@@ -1,0 +1,6 @@
+[
+  { "id": "amazon-s3", "prefix": "Amazon ", "short": "S3", "soupCard": "amazon-s3" },
+  { "id": "amazon-ebs", "prefix": "Amazon ", "short": "EBS", "soupCard": "amazon-ebs" },
+  { "id": "amazon-efs", "prefix": "Amazon ", "short": "EFS", "soupCard": "amazon-efs" },
+  { "id": "amazon-fsx", "prefix": "Amazon ", "short": "FSx", "soupCard": "amazon-fsx" }
+]

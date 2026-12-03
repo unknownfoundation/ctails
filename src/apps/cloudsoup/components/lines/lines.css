@@ -1,0 +1,11 @@
+.ln { display: grid; min-width: 0; gap: var(--s-2); color: var(--ink); }
+.sit, .use .claim { display: block; }
+.head .def .ours { font-weight: var(--w-strong); font-size: var(--t-1); line-height: var(--lh-wrap); }
+.lab { font-family: var(--face-text); font-weight: var(--label-w); }
+.to { font-weight: var(--w-strong); }
+.pic { display: grid; padding: var(--s-3) 0 0; }
+.pic-text { display: grid; min-width: 0; }
+.picture .ours { font-size: var(--t-1); }
+.use .sit { font-weight: var(--w-strong); font-size: var(--t-1); line-height: var(--lh-text); }
+.use .claim { margin-top: var(--s-1); }
+.purpose .ours, .more-ln .ours { font-weight: var(--w-text); }

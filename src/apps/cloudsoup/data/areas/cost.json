@@ -1,0 +1,52 @@
+{
+  "bowlNames": [],
+  "form": "full",
+  "groups": [
+    {
+      "id": "billing-and-cost-management",
+      "name": {
+        "ref": "cloudsoup/areas/cost.json#groups[id=billing-and-cost-management].name",
+        "text": "Billing and cost management"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/cost.json#groups[id=billing-and-cost-management].statement",
+        "text": "Invoices and tools to track, group and forecast AWS spending."
+      },
+      "table": null
+    },
+    {
+      "id": "savings-commitments",
+      "name": {
+        "ref": "cloudsoup/areas/cost.json#groups[id=savings-commitments].name",
+        "text": "Savings commitments"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/cost.json#groups[id=savings-commitments].statement",
+        "text": "Lower rates on eligible AWS usage in exchange for committed hourly spending."
+      },
+      "table": null
+    },
+    {
+      "id": "cost-estimation",
+      "name": {
+        "ref": "cloudsoup/areas/cost.json#groups[id=cost-estimation].name",
+        "text": "Cost estimation"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/cost.json#groups[id=cost-estimation].statement",
+        "text": "Cost estimates for workloads before they run on AWS."
+      },
+      "table": null
+    }
+  ],
+  "id": "cost",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=cost].lead",
+    "text": "Billing services explain charges and invoices, while cost management services organize and forecast spend. Savings commitments trade a pricing commitment for a lower bill, and cost estimation forecasts the cost of a planned workload."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/cost.json#name",
+    "text": "Cost"
+  },
+  "terms": []
+}

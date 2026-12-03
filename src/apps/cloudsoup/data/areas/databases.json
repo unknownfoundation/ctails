@@ -1,0 +1,715 @@
+{
+  "bowlNames": [
+    "DSQL",
+    "RDS"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "relational-databases",
+      "name": {
+        "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].name",
+        "text": "Relational databases"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].statement",
+        "text": "Relational database engines for applications that use SQL."
+      },
+      "table": {
+        "columns": [
+          {
+            "attribute": "database-engine",
+            "heading": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].comparison.columns[0].heading",
+              "text": "Database engine"
+            },
+            "kind": "written",
+            "unit": null,
+            "unitLabel": null
+          },
+          {
+            "attribute": "database-infrastructure-operator",
+            "heading": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].comparison.columns[1].heading",
+              "text": "Infrastructure operator"
+            },
+            "kind": "written",
+            "unit": null,
+            "unitLabel": null
+          }
+        ],
+        "rows": [
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html#CHAP_AuroraOverview",
+                  "id": "quote-1",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-aurora].quotes[id=quote-1].text",
+                  "rowHeader": null,
+                  "text": "a fully managed relational database engine that's compatible with MySQL and PostgreSQL"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].comparison.rows[subject=amazon-aurora].cells[0].text",
+                  "text": "Aurora engines compatible with MySQL and PostgreSQL"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html#aur-shared-resp",
+                  "id": "quote-database-infrastructure-operator",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-aurora].quotes[id=quote-database-infrastructure-operator].text",
+                  "rowHeader": null,
+                  "text": "Amazon RDS is responsible for hosting the software components and infrastructure of DB instances and DB clusters."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].comparison.rows[subject=amazon-aurora].cells[1].text",
+                  "text": "Amazon RDS"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].comparison.rows[subject=amazon-aurora].name",
+              "text": "Amazon Aurora"
+            },
+            "type": "amazon-aurora"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/aurora-dsql/latest/userguide/what-is-aurora-dsql.html#when-to-use-dsql",
+                  "id": "quote-database-engine",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-aurora-dsql].quotes[id=quote-database-engine].text",
+                  "rowHeader": null,
+                  "text": "Aurora DSQL is PostgreSQL-compatible, so you can use familiar drivers, object-relational mappings (ORMs), frameworks, and SQL features."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].comparison.rows[subject=amazon-aurora-dsql].cells[0].text",
+                  "text": "PostgreSQL-compatible Aurora DSQL"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/aurora-dsql/latest/userguide/what-is-aurora-dsql.html#when-to-use-dsql",
+                  "id": "quote-database-compute-2",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-aurora-dsql].quotes[id=quote-database-compute-2].text",
+                  "rowHeader": null,
+                  "text": "Aurora DSQL automatically manages system infrastructure and scales compute, I/O, and storage based on your workload."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].comparison.rows[subject=amazon-aurora-dsql].cells[1].text",
+                  "text": "Aurora DSQL"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].comparison.rows[subject=amazon-aurora-dsql].name",
+              "text": "Amazon Aurora DSQL"
+            },
+            "type": "amazon-aurora-dsql"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html#aurora-rds-comparison",
+                      "id": "quote-database-engine-2",
+                      "ref": "cloudsoup/areas/databases.json#services[id=amazon-rds].quotes[id=quote-database-engine-2].text",
+                      "text": "The following points illustrate how Amazon Aurora relates to the standard MySQL and PostgreSQL engines available in Amazon RDS:"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html#Welcome.Concepts.on-prem",
+                  "id": "quote-database-engine",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-rds].quotes[id=quote-database-engine].text",
+                  "rowHeader": null,
+                  "text": "You can use database engines that you are already familiar with: IBM Db2, MariaDB, Microsoft SQL Server, MySQL, Oracle Database, and PostgreSQL."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].comparison.rows[subject=amazon-rds].cells[0].text",
+                  "text": "Standard engines such as MySQL, PostgreSQL, Microsoft SQL Server and Oracle Database"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html#Welcome.Concepts.SharedResponsibility",
+                  "id": "quote-database-infrastructure-operator",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-rds].quotes[id=quote-database-infrastructure-operator].text",
+                  "rowHeader": null,
+                  "text": "Amazon RDS is responsible for hosting the software components and infrastructure of DB instances and DB clusters."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].comparison.rows[subject=amazon-rds].cells[1].text",
+                  "text": "Amazon RDS"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].comparison.rows[subject=amazon-rds].name",
+              "text": "Amazon Relational Database Service"
+            },
+            "type": "amazon-rds"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/odb/latest/UserGuide/what-is-odb.html#what-is-odb",
+                      "id": "quote-1",
+                      "ref": "cloudsoup/areas/databases.json#services[id=oracle-database-at-aws].quotes[id=quote-1].text",
+                      "text": "you can access Oracle Exadata infrastructure, Oracle Exadata Database Service on Exascale Infrastructure (ExaDB-XS), and Oracle Autonomous Database Serverless"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/odb/latest/UserGuide/what-is-odb.html#what-is-odb",
+                  "id": "quote-database-engine",
+                  "ref": "cloudsoup/areas/databases.json#services[id=oracle-database-at-aws].quotes[id=quote-database-engine].text",
+                  "rowHeader": null,
+                  "text": "Exascale storage is a pooled storage architecture for Oracle Database."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].comparison.rows[subject=oracle-database-at-aws].cells[0].text",
+                  "text": "Oracle Database, including Exadata and Autonomous Database offerings"
+                }
+              },
+              null
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=relational-databases].comparison.rows[subject=oracle-database-at-aws].name",
+              "text": "Oracle Database@AWS"
+            },
+            "type": "oracle-database-at-aws"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nosql-databases",
+      "name": {
+        "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].name",
+        "text": "NoSQL databases"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].statement",
+        "text": "Nonrelational databases for key-value lookups, documents, wide columns or graphs."
+      },
+      "table": {
+        "columns": [
+          {
+            "attribute": "database-data-model",
+            "heading": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].comparison.columns[0].heading",
+              "text": "Data model"
+            },
+            "kind": "choice",
+            "unit": null,
+            "unitLabel": null
+          },
+          {
+            "attribute": "database-client-interface",
+            "heading": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].comparison.columns[1].heading",
+              "text": "Application interface"
+            },
+            "kind": "written",
+            "unit": null,
+            "unitLabel": null
+          }
+        ],
+        "rows": [
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/documentdb/latest/devguide/elastic-how-it-works.html#w2aac55c23b7b7",
+                      "id": "quote-34",
+                      "ref": "cloudsoup/areas/databases.json#services[id=amazon-documentdb].quotes[id=quote-34].text",
+                      "text": "A shard key is a required field in your JSON documents in sharded collections"
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/documentdb/latest/devguide/how-it-works.html#how-it-works.ttl-deletes",
+                  "id": "quote-database-data-model",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-documentdb].quotes[id=quote-database-data-model].text",
+                  "rowHeader": null,
+                  "text": "Factors like instance size, instance resource utilization, document size, and overall throughput can affect the timing of a TTL delete."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].comparison.rows[subject=amazon-documentdb].cells[0].text",
+                  "text": "Document"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/documentdb/latest/devguide/what-is.html#what-is-mongodb-drivers",
+                      "id": "quote-database-client-interface-2",
+                      "ref": "cloudsoup/areas/databases.json#services[id=amazon-documentdb].quotes[id=quote-database-client-interface-2].text",
+                      "text": "For developing and writing applications against an Amazon DocumentDB cluster, you can also use the MongoDB drivers with Amazon DocumentDB."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/documentdb/latest/devguide/what-is.html#what-is",
+                  "id": "quote-database-client-interface",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-documentdb].quotes[id=quote-database-client-interface].text",
+                  "rowHeader": null,
+                  "text": "With Amazon DocumentDB, you can run the same application code and use the same drivers and tools that you use with MongoDB."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].comparison.rows[subject=amazon-documentdb].cells[1].text",
+                  "text": "MongoDB drivers"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].comparison.rows[subject=amazon-documentdb].name",
+              "text": "Amazon DocumentDB (with MongoDB compatibility)"
+            },
+            "type": "amazon-documentdb"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html#ddb-characteristics-nosql",
+                  "id": "quote-database-data-model",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-dynamodb].quotes[id=quote-database-data-model].text",
+                  "rowHeader": null,
+                  "text": "DynamoDB supports both key-value and document data models."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].comparison.rows[subject=amazon-dynamodb].cells[0].text",
+                  "text": "Key-value and document"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html#ddb-access",
+                  "id": "quote-database-client-interface",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-dynamodb].quotes[id=quote-database-client-interface].text",
+                  "rowHeader": null,
+                  "text": "You can work with DynamoDB using the AWS Management Console, the AWS Command Line Interface, NoSQL Workbench for DynamoDB, or DynamoDB APIs."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].comparison.rows[subject=amazon-dynamodb].cells[1].text",
+                  "text": "DynamoDB APIs"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].comparison.rows[subject=amazon-dynamodb].name",
+              "text": "Amazon DynamoDB"
+            },
+            "type": "amazon-dynamodb"
+          },
+          {
+            "cells": [
+              null,
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/keyspaces/latest/devguide/how-it-works.html#how-it-works.keyspaces-arch.accessing",
+                  "id": "quote-database-client-interface",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-keyspaces].quotes[id=quote-database-client-interface].text",
+                  "rowHeader": null,
+                  "text": "Amazon Keyspaces (for Apache Cassandra) implements the Apache Cassandra Query Language (CQL) API"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].comparison.rows[subject=amazon-keyspaces].cells[1].text",
+                  "text": "Cassandra Query Language (CQL)"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].comparison.rows[subject=amazon-keyspaces].name",
+              "text": "Amazon Keyspaces (for Apache Cassandra)"
+            },
+            "type": "amazon-keyspaces"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/neptune/latest/userguide/intro.html#intro",
+                  "id": "quote-1",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-neptune].quotes[id=quote-1].text",
+                  "rowHeader": null,
+                  "text": "a fast, reliable, fully managed graph database service"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].comparison.rows[subject=amazon-neptune].cells[0].text",
+                  "text": "Graph"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/neptune/latest/userguide/intro.html#intro",
+                  "id": "quote-database-client-interface",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-neptune].quotes[id=quote-database-client-interface].text",
+                  "rowHeader": null,
+                  "text": "Amazon Neptune supports open graph APIs for both property graphs (Gremlin and openCypher) and RDF graphs (SPARQL)."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].comparison.rows[subject=amazon-neptune].cells[1].text",
+                  "text": "Open graph APIs"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=nosql-databases].comparison.rows[subject=amazon-neptune].name",
+              "text": "Amazon Neptune"
+            },
+            "type": "amazon-neptune"
+          }
+        ]
+      }
+    },
+    {
+      "id": "in-memory-databases",
+      "name": {
+        "ref": "cloudsoup/areas/databases.json#groups[id=in-memory-databases].name",
+        "text": "In-memory databases"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/databases.json#groups[id=in-memory-databases].statement",
+        "text": "Data kept in memory for fast reads, as a cache or a primary database."
+      },
+      "table": {
+        "columns": [
+          {
+            "attribute": "in-memory-store-role",
+            "heading": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=in-memory-databases].comparison.columns[0].heading",
+              "text": "Typical role"
+            },
+            "kind": "choice",
+            "unit": null,
+            "unitLabel": null
+          },
+          {
+            "attribute": "in-memory-engine-support",
+            "heading": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=in-memory-databases].comparison.columns[1].heading",
+              "text": "Supported engines"
+            },
+            "kind": "choice",
+            "unit": null,
+            "unitLabel": null
+          }
+        ],
+        "rows": [
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.corecomponents.html#WhatIs.corecomponents.cache",
+                  "id": "quote-in-memory-store-role",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-elasticache].quotes[id=quote-in-memory-store-role].text",
+                  "rowHeader": null,
+                  "text": "Typically, your application will cache frequently accessed data in a cache to optimize response times."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=in-memory-databases].comparison.rows[subject=amazon-elasticache].cells[0].text",
+                  "text": "Cache"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html#WhatIs",
+                  "id": "quote-in-memory-engine-support",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-elasticache].quotes[id=quote-in-memory-engine-support].text",
+                  "rowHeader": null,
+                  "text": "Amazon ElastiCache works with the Valkey, Memcached, and Redis OSS engines."
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=in-memory-databases].comparison.rows[subject=amazon-elasticache].cells[1].text",
+                  "text": "Valkey, Memcached, and Redis OSS"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=in-memory-databases].comparison.rows[subject=amazon-elasticache].name",
+              "text": "Amazon ElastiCache"
+            },
+            "type": "amazon-elasticache"
+          },
+          {
+            "cells": [
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/memorydb/latest/devguide/what-is-memorydb.html#what-is-memorydb",
+                  "id": "quote-in-memory-store-role",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-memorydb].quotes[id=quote-in-memory-store-role].text",
+                  "rowHeader": null,
+                  "text": "Delivering both in-memory performance and Multi-AZ durability, MemoryDB can be used as a high-performance primary database for your microservices applications"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=in-memory-databases].comparison.rows[subject=amazon-memorydb].cells[0].text",
+                  "text": "Primary database"
+                }
+              },
+              {
+                "flag": null,
+                "folded": false,
+                "maximum": null,
+                "minimum": null,
+                "quote": {
+                  "additionalQuotes": [
+                    {
+                      "href": "https://docs.aws.amazon.com/memorydb/latest/devguide/components.html#whatis.clusters",
+                      "id": "quote-memorydb-cluster-engines",
+                      "ref": "cloudsoup/areas/databases.json#services[id=amazon-memorydb].quotes[id=quote-memorydb-cluster-engines].text",
+                      "text": "Each MemoryDB cluster runs a Valkey or Redis OSS engine version."
+                    }
+                  ],
+                  "columnHeader": null,
+                  "href": "https://docs.aws.amazon.com/memorydb/latest/devguide/what-is-memorydb.html#what-is-memorydb",
+                  "id": "quote-in-memory-engine-support",
+                  "ref": "cloudsoup/areas/databases.json#services[id=amazon-memorydb].quotes[id=quote-in-memory-engine-support].text",
+                  "rowHeader": null,
+                  "text": "Amazon MemoryDB is compatible with the popular open source data stores Valkey and Redis OSS"
+                },
+                "text": {
+                  "ref": "cloudsoup/areas/databases.json#groups[id=in-memory-databases].comparison.rows[subject=amazon-memorydb].cells[1].text",
+                  "text": "Valkey and Redis OSS"
+                }
+              }
+            ],
+            "name": {
+              "ref": "cloudsoup/areas/databases.json#groups[id=in-memory-databases].comparison.rows[subject=amazon-memorydb].name",
+              "text": "Amazon MemoryDB"
+            },
+            "type": "amazon-memorydb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "time-series-databases",
+      "name": {
+        "ref": "cloudsoup/areas/databases.json#groups[id=time-series-databases].name",
+        "text": "Time-series databases"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/databases.json#groups[id=time-series-databases].statement",
+        "text": "Measurements stored and queried by timestamp."
+      },
+      "table": null
+    }
+  ],
+  "id": "databases",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=databases].lead",
+    "text": "Relational database services share a relational model and range from managed engines to Oracle Database@AWS. NoSQL services span key-value, document, wide-column, and graph data; in-memory and time-series groups separate workloads by how their data is accessed."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/databases.json#name",
+    "text": "Databases"
+  },
+  "terms": [
+    {
+      "aliases": [
+        {
+          "ref": "cloudsoup/areas/databases.json#terms[id=ecpu].aliases[0]",
+          "text": "ECPUs"
+        }
+      ],
+      "definition": {
+        "ref": "cloudsoup/areas/databases.json#terms[id=ecpu].definition",
+        "text": "A unit for measuring ElastiCache Serverless request work."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/databases.json#terms[id=ecpu].expansion",
+        "text": "ElastiCache Processing Units"
+      },
+      "id": "ecpu",
+      "matters": {
+        "ref": "cloudsoup/areas/databases.json#terms[id=ecpu].matters",
+        "text": "For Valkey, CPU time and data transfer determine how many units a command uses."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/databases.json#terms[id=ecpu].name",
+        "text": "ECPU"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.corecomponents.html",
+        "id": "databases-abbr-ecpu",
+        "ref": "cloudsoup/areas/databases.json#term_quotes[id=databases-abbr-ecpu].text",
+        "text": "ElastiCache Processing Units (ECPU)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.corecomponents.html",
+          "id": "databases-abbr-ecpu",
+          "ref": "cloudsoup/areas/databases.json#term_quotes[id=databases-abbr-ecpu].text",
+          "text": "ElastiCache Processing Units (ECPU)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.corecomponents.html",
+          "id": "databases-ecpu-requests",
+          "ref": "cloudsoup/areas/databases.json#term_quotes[id=databases-ecpu-requests].text",
+          "text": "in ElastiCache Processing Units (ECPUs), a unit that includes both vCPU time and data transferred."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.corecomponents.html",
+          "id": "databases-ecpu-valkey",
+          "ref": "cloudsoup/areas/databases.json#term_quotes[id=databases-ecpu-valkey].text",
+          "text": "With Valkey and Redis OSS, commands that consume more vCPU time and transfer more data consume ECPUs based on the higher of the two dimensions."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/databases.json#terms[id=rdf].definition",
+        "text": "A standard graph data model that Neptune can query by matching patterns."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/databases.json#terms[id=rdf].expansion",
+        "text": "Resource Description Framework"
+      },
+      "id": "rdf",
+      "matters": {
+        "ref": "cloudsoup/areas/databases.json#terms[id=rdf].matters",
+        "text": "In Neptune, property graphs use Gremlin or openCypher."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/databases.json#terms[id=rdf].name",
+        "text": "RDF"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/neptune/latest/userguide/access-graph-queries.html",
+        "id": "databases-abbr-rdf",
+        "ref": "cloudsoup/areas/databases.json#term_quotes[id=databases-abbr-rdf].text",
+        "text": "SPARQL is a declarative language based on graph pattern-matching, for querying RDF data."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/neptune/latest/userguide/access-graph-queries.html",
+          "id": "databases-abbr-rdf",
+          "ref": "cloudsoup/areas/databases.json#term_quotes[id=databases-abbr-rdf].text",
+          "text": "SPARQL is a declarative language based on graph pattern-matching, for querying RDF data."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/neptune/latest/userguide/intro.html",
+          "id": "databases-abbr-rdf-expansion",
+          "ref": "cloudsoup/areas/databases.json#term_quotes[id=databases-abbr-rdf-expansion].text",
+          "text": "Resource Description Framework (RDF)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/neptune/latest/userguide/intro.html",
+          "id": "databases-rdf-graph-models",
+          "ref": "cloudsoup/areas/databases.json#term_quotes[id=databases-rdf-graph-models].text",
+          "text": "both property graphs (Gremlin and openCypher) and RDF graphs (SPARQL)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/neptune/latest/userguide/intro.html#intro",
+          "id": "databases-rdf-standard",
+          "ref": "cloudsoup/areas/databases.json#term_quotes[id=databases-rdf-standard].text",
+          "text": "If you use the W3C standard Resource Description Framework (RDF) model, you can access your graph using the standard SPARQL query language."
+        }
+      ]
+    }
+  ]
+}

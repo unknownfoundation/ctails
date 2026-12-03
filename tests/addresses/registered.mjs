@@ -1,0 +1,331 @@
+// Judge each registered address by the screen, controls or content it asks the built page to open.
+import { knownAs, registry } from '../lib/roots.mjs';
+
+export function registeredAddresses(product, root) {
+  const { pages, states } = registry(product, root);
+  if (!Object.keys(pages).length || !states.length) throw new Error(product + ': empty page registry');
+  const addresses = new Map(Object.keys(pages).map(page => [page, { page, state: '' }]));
+  const declarations = new Map();
+  for (const [index, state] of states.entries()) {
+    const address = knownAs(state);
+    if (declarations.has(address)) {
+      throw new Error(`${product}: ${address} declared in states[${declarations.get(address)}] and states[${index}]`);
+    }
+    declarations.set(address, index);
+    addresses.set(address, state);
+  }
+  return [...addresses.values()];
+}
+
+export function readSystemState(address, expected) {
+  const url = new URL(address, 'https://pages.invalid/');
+  if (!location.pathname.endsWith(url.pathname) ||
+    location.search !== url.search || location.hash !== url.hash || document.title !== expected.title) return false;
+  const fragment = url.hash.slice(1);
+  const target = fragment ? document.getElementById(fragment) : document;
+  const heading = target?.querySelector(fragment ? ':is(h2, h3)' : 'h1');
+  if (heading?.textContent.trim() !== expected.heading || !heading.checkVisibility()) return false;
+  if (expected.specimens) {
+    return expected.specimens.length > 0 && expected.specimens.every(([selector, count = 1]) => {
+      const examples = [...target.querySelectorAll(selector)].filter(example => example.checkVisibility());
+      return examples.length === count;
+    });
+  }
+  if (!expected.specimen || !target.querySelector(expected.specimen)) return false;
+  if (expected.count === undefined) return true;
+  if (document.documentElement.dataset.sounds !== 'ready' ||
+    target.querySelectorAll(expected.specimen).length !== expected.count) return false;
+  const levels = [...target.querySelectorAll('[data-level]')];
+  const { words } = JSON.parse(document.getElementById('snd-data').textContent);
+  return levels.length === expected.count && levels.every(level =>
+    expected.mute ? level.textContent === words.unavailable : Boolean(level.textContent.trim()) &&
+      level.textContent !== words.unavailable);
+}
+
+export function reachedState(request, ...visit) {
+  // Browser callers serialize this function and pass a product, address and viewport.
+  const { product, address, phone } = typeof request === 'string'
+    ? { product: request, address: visit[0], phone: visit[1] } : request;
+  const MONTH_LENGTH = 'YYYY-MM'.length;
+  const DAY_MS = 86_400_000;
+  const url = new URL(address, 'https://pages.invalid/');
+  const query = url.searchParams;
+  const state = query.get('state');
+  const find = selector => document.querySelector(selector);
+  const readJson = id => {
+    const script = find('#' + id);
+    if (!script) throw new Error(address + ': missing #' + id);
+    try {
+      return JSON.parse(script.textContent);
+    } catch (cause) {
+      throw new Error(address + ': invalid JSON in #' + id, { cause });
+    }
+  };
+  const visible = selector => {
+    const element = find(selector);
+    return Boolean(element && !element.closest('[hidden]') && element.checkVisibility());
+  };
+  const fragment = decodeURIComponent(url.hash.slice(1));
+  if (query.get('sound') === 'off' && !find('.fam-sound[aria-pressed=false]')) return false;
+
+  function reachedForest() {
+    if (!url.pathname.endsWith('/index.html')) return Boolean(find('main h1')?.textContent.trim());
+    if (!document.documentElement.classList.contains('js') ||
+        document.documentElement.hasAttribute('data-opening-table') || !find('#part-error')?.hidden) return false;
+    const askedScreen = query.get('screen'), game = query.get('game') ?? 'last-card';
+    const step = Number(query.get('step'));
+    const screen = askedScreen === 'end' ? 'end' : askedScreen === 'rules' ? 'play' :
+      step || askedScreen === 'setup' || !state ? 'setup' : 'play';
+    if (find('main')?.dataset.screen !== screen) return false;
+    if (query.has('dialog') && !visible('#' + CSS.escape(query.get('dialog')))) return false;
+    if ((query.has('rules') || askedScreen === 'rules') && !visible('#rules')) return false;
+    const seats = query.get('seats');
+    if (screen === 'end') {
+      const end = find('#end');
+      const rows = [...document.querySelectorAll('#end .end-seat')];
+      const finalGame = end?.dataset.game ?? find('#table')?.dataset.engine;
+      const expectedSeats = seats ?? (game === 'last-card' ? '4' : null);
+      if (finalGame !== game || (expectedSeats && rows.length !== Number(expectedSeats))) return false;
+      if (game === 'last-card' && seats === '3' && rows.map(row => row.dataset.place).join() !== '1,2,2') return false;
+      const scoreRows = {
+        collect: ['4:1:5:5', '3:2:4:5', '1:3:2:4', '2:3:2:4'],
+        flash: ['1:1:2300:10', '2:2:1900:10', '3:2:1900:10', '4:2:1900:10'],
+        ladder: ['3:1:10:6', '2:2:8:5', '4:3:6:5', '1:4:5:5'],
+      };
+      const hasStandingSeats = Boolean(end?.dataset.game) || rows.some(row => row.dataset.seat);
+      const expectedScores = hasStandingSeats ? scoreRows[game] : undefined;
+      if (expectedScores) {
+        const hasTotal = (element, total) => element?.checkVisibility() &&
+          element.textContent.match(/\d+/g)?.join() === total;
+        const totals = rows.map(({ dataset: { seat, place, score, right } }) => [seat, place, score, right].join(':'));
+        if (totals.join() !== expectedScores.join() || !rows.every(row =>
+          hasTotal(row.querySelector('.end-seat-score'), row.dataset.score) &&
+          hasTotal(row.querySelector('.end-seat-right'), row.dataset.right))) return false;
+      }
+      return visible('#end-again') && rows.length > 0 && rows.every(row =>
+        row.dataset.place && row.querySelector('.end-seat-name')?.textContent.trim() &&
+        /^\d+$/.test(row.dataset.score) && /^\d+$/.test(row.dataset.right));
+    }
+    if (screen === 'setup') {
+      const hiddenGame = game === 'all' && !state;
+      if (step > 1 && !hiddenGame) {
+        const setup = find('#set');
+        return visible('#set[data-page="' + (step - 1) + '"]') && setup.dataset.game === game &&
+          (!seats || setup.dataset.seats === seats);
+      }
+      return visible('.g-open[data-game=last-card]') &&
+        (query.get('notice') !== '1' || visible('#notice')) &&
+        (query.get('notice') !== 'tabs' || visible('#notice-tabs'));
+    }
+    const table = find('#table')?.dataset;
+    if (table?.engine !== game || !table.gstate) return false;
+    if (seats && table.seats !== seats) return false;
+    if (query.has('turn') && find('#table .seat.is-turn')?.dataset.p !== query.get('turn')) return false;
+    if (askedScreen === 'rules') return Boolean(table.cover);
+    if (['paused', 'away', 'back', 'slept', 'abandon'].includes(state)) return table.cover === state;
+    const aliases = {
+      'last-card': { signal60: 'played', signal30: 'played', signal10: 'played', queen:'right', jack:'right', king:'right', reverse:'right', 'special-miss':'wrong', 'joker-ready':'choose', resumed:'played' },
+      talk: { result: 'right', signal60: 'question' },
+      ladder: { signal30: 'question' },
+      collect: { deck:'question', 'deck-right':'right', signal30:'question' },
+      flash: { signal30:'question', 'board-two':'pick' },
+      all: { signal60:'question' },
+    };
+    if (table.gstate !== (aliases[game]?.[state] ?? state)) return false;
+    if (game==='collect' && ['pay','exchanged'].includes(state)) return visible('.g-collect button');
+    if (game==='flash' && seats==='4' && ['pick','board-two'].includes(state)) {
+      const figure=find('.c-fig');
+      return visible('.flash-board') && visible('.c-fig') && figure.dataset.board===(state==='pick'?'1':'2') && figure.dataset.boardCount==='2';
+    }
+    if (['choose','suit','remove','ready','pick','turn'].includes(table.gstate)) return true;
+    const questionWindow = '#question-window';
+    if (game === 'flash' && state === 'late') {
+      const effect = questionWindow + ' .effect';
+      if (!visible(effect) || find(effect).textContent.match(/\d+/)?.[0] !== '0') return false;
+    }
+    return visible(questionWindow+' #question-heading') && Boolean(find(questionWindow+' #question-heading').textContent.trim()) &&
+      visible(questionWindow+' :is(.question-actions button, .choices button, .letters li)');
+  }
+
+  function reachedBalloon() {
+    const world = find('.world');
+    if (state === 'noscript') return document.documentElement.classList.contains('no-js') && visible('#home');
+    if (!world?.classList.contains('settled')) return false;
+    if (state === 'setup') {
+      if (!visible('#d-set')) return false;
+      const load = query.get('load');
+      if (load === 'failed') return Boolean(find('#d-set [role=status][data-label="setup.failed"]'));
+      if (load === 'loading') return Boolean(find('#d-set [role=status]:is([data-label="setup.loading"], [data-label="setup.loadingAll"])'));
+      if (query.has('length') && find('#d-set input[name=len]:checked')?.value !== query.get('length')) return false;
+      if (query.has('time') && find('#d-set input[name=time]:checked')?.value !== query.get('time')) return false;
+      return !query.has('area') || find('#d-set').dataset.area === query.get('area');
+    }
+    if (query.get('dialog') === 'away' && !visible('#d-away')) return false;
+    if (query.has('dialog') && query.get('dialog') !== 'away' && !visible('#d-' + CSS.escape(query.get('dialog')))) return false;
+    if (query.get('notice') === '1' && !visible('.notice')) return false;
+    if (!state || state === 'home') return world.dataset.state === 'home' && visible('#home button[data-area]');
+    const catalogue = readJson('catalogue');
+    const countOf = element => element?.textContent.match(/\d+/g)?.map(Number) ?? [];
+    if (state === 'end' || state === 'summit') {
+      if (world.dataset.state !== state || !visible('#end')) return false;
+      const length = Number(world.dataset.steps);
+      const misses = state === 'end' ? catalogue.review.misses.filter(index => index < length).length : 0;
+      return length === catalogue.review.length &&
+        countOf(find(state === 'end' ? '#end-h .e-up' : '#summit-h .e-up'))[0] === length - misses &&
+        countOf(find('#end .e-miss'))[0] === misses;
+    }
+    const verdict = ['wrong', 'wrong140', 'late', 'statements', 'evidence'].includes(state) ? 'wrong' :
+      ['right', 'sources', 'paired-evidence', 'paired-services'].includes(state) ? 'right' : 'question';
+    const MINIMUM_CHOICES = 3;
+    const REVIEW_POSITIONS = { wrong140: 4, picktwo: 6 };
+    const DEFAULT_POSITION = 3;
+    const card = find('.question.is-current[data-question]');
+    const namedQuestions = {
+      sentence: 'aws-verified-access-application-requests',
+      sentencepair: 'amazon-ecr/constraint-1#setting',
+      facts: 'amazon-efs/elastic:maximum-read-throughput-regional-general-purpose#type-figure',
+      statements: 'amazon-fsx/lustre:designed-for#type-figure',
+      evidence: 'amazon-efs-shared-nfs-service',
+      'paired-evidence': 'aws-batch/purpose-3#component-to-job',
+      'paired-services': 'amazon-opensearch-service/use-2#compose',
+      sources: 'aws-verified-access-application-requests',
+      'longest-single': 'aws-serverless-application-model/definition-2#explain-part',
+      'longest-pair': 'amazon-ecr/constraint-1#setting',
+      'longest-single-stem': 'amazon-swf/definition-1#name-to-job',
+      longstem: 'amazon-data-firehose/use-1#compose',
+      picktwo: 'aws-amplify/use-2#component-to-job',
+    };
+    const expected = catalogue.reviewCases?.[state];
+    const namedQuestion = namedQuestions[state];
+    if (namedQuestion && (expected?.id !== namedQuestion || card?.dataset.question !== namedQuestion)) return false;
+    if (world.dataset.state !== verdict || !card || !card.querySelector('.stem')?.textContent.trim() ||
+        card.querySelectorAll('.choice').length < MINIMUM_CHOICES || (expected && card.dataset.question !== expected.id)) return false;
+    const MINIMUM_REVIEW_LENGTH = 2;
+    const length = Number(world.dataset.steps);
+    const askedPosition = Number(query.get('q')) || REVIEW_POSITIONS[state] || DEFAULT_POSITION;
+    if (!Number.isInteger(length) || length < MINIMUM_REVIEW_LENGTH || (query.has('steps') && length !== Number(query.get('steps')))) return false;
+    const position = Math.min(askedPosition, length);
+    const template = readJson('script-words')['question.counter'];
+    if (typeof template !== 'string' || !template.includes('{n}') || !template.includes('{m}')) {
+      throw new Error(address + ': missing position or length in question.counter');
+    }
+    if (card.querySelector('.counter')?.textContent.trim() !==
+        template.replaceAll('{n}', String(position)).replaceAll('{m}', String(length))) return false;
+    if (verdict === 'question') {
+      if (card.classList.contains('has-verdict') || !card.querySelector('.timer:not([hidden])')) return false;
+      if (['picktwo', 'sentencepair', 'longest-pair', 'longstem'].includes(state)) {
+        const confirm = card.querySelector('.confirm-two:not([hidden])');
+        if (confirm) {
+          const picks = query.get('picked') === '1' ? 1 : 2;
+          return card.querySelectorAll('.choice[data-state=picked]').length === picks &&
+            confirm.getAttribute('aria-disabled') === String(picks === 1);
+        }
+        if (state !== 'longstem') return false;
+      }
+      return true;
+    }
+    const outcome = state === 'late' ? 'late' : verdict;
+    if ((!card.classList.contains('has-verdict') || !card.classList.contains('is-' + outcome)) || !card.querySelector('.answer')?.open) return false;
+    const verdictSources = {
+      'aws-verified-access-application-requests': [
+        '+networking/aws-verified-access', 'verified-access/latest/ug/what-is-verified-access.html',
+      ],
+      'aws-batch/purpose-3#component-to-job': [
+        '+compute/aws-batch', 'batch/latest/userguide/batch_components.html',
+        '+compute/aws-batch', 'batch/latest/userguide/batch_components.html',
+      ],
+      'amazon-opensearch-service/use-2#compose': [
+        '+analytics/amazon-opensearch-service', 'opensearch-service/latest/developerguide/vector-search.html',
+        '+analytics/amazon-redshift', 'redshift/latest/gsg/getting-started.html',
+      ],
+      'amazon-efs-shared-nfs-service': ['+storage/amazon-efs', 'efs/latest/ug/whatisefs.html'],
+      'amazon-fsx/lustre:designed-for#type-figure': ['+storage/amazon-fsx', 'fsx/latest/LustreGuide/what-is.html'],
+    };
+    const paths = verdictSources[card.dataset.question];
+    const links = [...card.querySelectorAll('.source-link:not([data-ask-ai])')];
+    if (paths) {
+      const correct = [...card.querySelectorAll(':is(.choice[data-state=right], .choice[data-state=answer]) + .choice-explanation .source-link:not([data-ask-ai])')];
+      const destinations = paths.map(path => path.startsWith('+')
+        ? '../cloudsoup/' + path.slice(1) + '/index.html' : 'https://docs.aws.amazon.com/' + path);
+      if (correct.length !== destinations.length || correct.some((link, index) => link.getAttribute('href') !== destinations[index])) return false;
+    }
+    return links.length > 0 && links.every(link => link.hasAttribute('data-stands-on') && link.hasAttribute('data-field-aria')) &&
+      card.querySelectorAll('.choices > li > .choice-explanation > .choice-say').length === card.querySelectorAll('.choice').length;
+  }
+
+  function reachedSoup() {
+    if (query.has('q') && (find('#find')?.value !== query.get('q') || !find('#search-status')?.textContent.trim() ||
+        !find('#drop[data-part-state=ready]') ||
+        !visible('#results .results > li, #no-cards:not([hidden]) .nocard, #empty:not([hidden])'))) return false;
+    const resultPaths = {
+      s3: ['storage/amazon-s3', 'security/amazon-macie', 'analytics/amazon-athena', 'analytics/aws-lake-formation',
+        'migration/aws-transfer-family'],
+      'elastic disaster recovery': ['storage/aws-elastic-disaster-recovery'],
+    };
+    const wanted = resultPaths[query.get('q')];
+    if (wanted) {
+      const links = [...document.querySelectorAll('#results .results > li a.ov-name')];
+      const root = new URL('../', location.href);
+      if (links.length !== wanted.length || links.some((link, index) =>
+        !link.checkVisibility() || link.href !== new URL(wanted[index] + '/index.html', root).href)) return false;
+    }
+    if (phone && (query.has('q') || query.has('search')) && !visible('#search.open')) return false;
+    if (phone && query.has('drawer') && (!find('#drawer[role=dialog][aria-modal=true] #side.open') ||
+        !find('#drawer[role=dialog][aria-modal=true] #services[aria-expanded=true]'))) return false;
+    if (query.has('dialog') && !find('#about:modal[open]')) return false;
+    if (fragment) {
+      const target = document.getElementById(fragment);
+      if (!target || location.hash !== url.hash) return false;
+      if (fragment.startsWith('term-') && !target.querySelector('.row-btn[aria-expanded=true]')) return false;
+    }
+    const heading = find('main :is(h1, h2):not(#search-status, #results *)');
+    if (!heading?.textContent.trim()) return false;
+    const CARD_PATH_DEPTH = 4;
+    const CARD_TITLE_SLOTS = 3;
+    const PAGE_FOLDER = -2;
+    const path = url.pathname.split('/').filter(Boolean);
+    const slug = path.at(PAGE_FOLDER);
+    const normalize = text => text.trim().replace(/\s+/g, ' ');
+    // The interface-word run rearranges the title slots and replaces their separator.
+    const titleParts = document.title.split(/\s+(?:·|⟦x⟧)\s+/).map(normalize);
+    const isTitlePart = part => titleParts.includes(normalize(part.textContent));
+    if (path.length === CARD_PATH_DEPTH) {
+      if (find('#bar')?.hidden !== false) return false;
+      const lettering = [...heading.querySelectorAll(':scope > [data-field]')];
+      const serviceName = titleParts.at(document.title.includes(' ⟦x⟧ ') ? -1 : 0);
+      return heading.id === slug + '--name' && titleParts.length >= CARD_TITLE_SLOTS &&
+        (lettering.length ? lettering : [heading]).every(part => normalize(part.textContent) === serviceName);
+    }
+    return !find('#bar') && (path.length === 2 || heading.id === slug + '--name') && isTitlePart(heading);
+  }
+
+  function reachedSunset() {
+    if (!document.documentElement.classList.contains('is-live') || !find('main h2')) return false;
+    if (query.has('q') && find('#q')?.value !== query.get('q')) return false;
+    if (query.get('dialog') === 'about' && !find('#about')?.open) return false;
+    const words = readJson('sunset-words');
+    const date = query.get('walk') ?? query.get('at') ?? words.checkedOn;
+    const day = date.length === MONTH_LENGTH ? date + '-01' : date;
+    const start = Date.parse(words.start);
+    const parsed = Date.parse(day + 'T00:00:00Z');
+    const valid = Number.isFinite(parsed) && new Date(parsed).toISOString().startsWith(day + 'T');
+    const elapsed = (valid ? parsed : Date.parse(words.checkedOn)) - start;
+    const index = Math.max(0, Math.min(words.span, elapsed / DAY_MS));
+    const selectedDay = new Date(start + index * DAY_MS);
+    const selected = selectedDay.toISOString().slice(0, 'YYYY-MM-DD'.length);
+    const dialDate = find('.dial-date');
+    const slots = { day: selectedDay.getUTCDate(), month: words.months[selectedDay.getUTCMonth()], year: selectedDay.getUTCFullYear() };
+    const label = words.day.replace(/\{(\w+)\}/g, (_, key) => slots[key]);
+    if (Number(find('#when')?.value) !== index || dialDate?.dateTime !== selected ||
+        !dialDate.checkVisibility() || dialDate.textContent.trim() !== label) return false;
+    if (fragment) {
+      const entries = [...document.querySelectorAll('main .row:has(.row-knob[aria-expanded=true])')];
+      return entries.length === 1 && entries[0].id === (words.anchors[fragment] ?? fragment) && location.hash === url.hash;
+    }
+    return true;
+  }
+
+  const readers = { cloudforest: reachedForest, cloudballoon: reachedBalloon, cloudsoup: reachedSoup, cloudsunset: reachedSunset };
+  if (!Object.hasOwn(readers, product)) throw new Error('No screen expectation for ' + product);
+  return readers[product]();
+}

@@ -1,0 +1,89 @@
+.sec { --field: var(--ground); --row-bg: var(--row); --sec-pad: var(--s-5); background: var(--field); padding: var(--sec-pad) var(--gutter); }
+/* the gaps are equal everywhere, the foot's too: the last group ends as far from the foot as two groups' rows stand
+   from each other (one group's space below and the next one's above) */
+.sec:last-of-type { padding-block-end: calc(var(--sec-pad) * 2); }
+.sec-gone { --field: var(--field-gone); --row-bg: var(--row-gone); }
+.sec-body { display: grid; gap: var(--section-gap); }
+.sec > * { max-width: var(--page-max); margin-inline: auto; }
+.sec-head {
+  display: grid; grid-template-columns: var(--drawing-w) minmax(0, 1fr); column-gap: var(--s-4); align-items: center;
+  margin-bottom: var(--section-gap);
+}
+.sec-drawing { grid-row: 1 / span 2; width: 100%; height: auto; display: block; }
+.sec-head h2 { align-self: end; }
+.sec-meaning { color: var(--ink-soft); align-self: start; margin-top: var(--heading-gap); }
+/* Each schedule gets the same tile width, with more tiles per row as the rail opens up. */
+.sec-lists { grid-column: 1 / -1; display: grid; gap: var(--heading-gap); margin-top: var(--panel-padding); color: var(--ink-soft); }
+.sec-lists ul {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--schedule-tile-width)), var(--schedule-tile-width)));
+  align-items: start; gap: var(--list-gap);
+  --source-link-leading: var(--lh-inline-link);
+  /* the schedules are tiles of one width: each link fills its cell, not only its words */
+  --source-link-inline-size: auto;
+  --source-link-balance: "";
+}
+.sec-lists li { display: grid; max-inline-size: 100%; }
+.sec-lists .source-link { white-space: nowrap; }
+@media (min-width: 64rem) {
+  .sec.sec-versions { grid-template-columns: minmax(var(--rail-w), max-content) minmax(0, 1fr); }
+  .sec-versions :is(.sec-head > h2, .sec-meaning, .sec-lists > p) { max-inline-size: var(--rail-w); }
+  .sec-lists li { min-block-size: calc(var(--target) + var(--s-1)); }
+}
+/* a group's head is the bar's bucket again: a rounded plate, the count large, the words beside it; in the bucket's
+   colour with the dark ink, or in the group's own quiet tone where the bar has no bucket for it */
+.gplate {
+  display: inline-flex; align-items: center; gap: var(--s-3); min-height: var(--target); padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-2); background: var(--plate-quiet); color: var(--ink); font-size: var(--t-1); line-height: var(--lh-wrap);
+}
+.plate-n { font-size: var(--t-figure); font-weight: var(--w-medium); line-height: 1; display: inline-block; }
+.plate-words { font-weight: var(--text-w); }
+.plate-strong, .gplate.is-quiet .plate-words { font-weight: var(--label-w); }
+.sec-gone .gplate.is-quiet, .gplate.is-night { background: var(--plate-night); }
+.sub[data-soon] > .gplate { background: var(--soon); color: var(--ink-dark); }
+/* a hidden "Ended by" line pushes nothing: the first year starts where every group's first block starts */
+.sub > .gplate { margin-bottom: var(--heading-gap); }
+/* every sub-group's plate is as wide as its content, the same inset at its left and at its right; the count starts
+   at the left inset whatever its figures and its box is two figures wide, so the words start on one line down the
+   list */
+.sub .gplate { display: flex; box-sizing: border-box; inline-size: fit-content; }
+.sub summary.gplate { display: grid; grid-template-columns: var(--group-knob) minmax(0, 1fr) var(--group-knob); text-align: center; }
+.sub summary.gplate::before { content: ""; }
+.sub summary .year-label { justify-content: center; }
+.sub-n { display: inline-block; min-inline-size: var(--sub-n-w); text-align: start; }
+/* a year of what is gone: one line that opens to its rows */
+.year > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: var(--target);
+  /* the left inset of every plate; at the right the plus (not its round knob) stands the same inset from the edge */
+  padding: var(--s-2) calc(var(--s-4) - (var(--group-knob) - var(--bar-plus)) / 2) var(--s-2) var(--s-4);
+  cursor: pointer; list-style: none;
+  background: var(--row-gone); border-radius: var(--r-2);
+}
+.year > summary::-webkit-details-marker { display: none; }
+/* a plate that opens stands on an edge, as a button does; the plates that only name a group lie flat */
+.year > summary, .gone-by > summary { box-shadow: 0 var(--btn-off) 0 var(--violet); }
+.year-label { display: inline-flex; align-items: center; gap: var(--s-3); }
+.year[open] > summary { margin-bottom: var(--heading-gap); }
+.group-knob {
+  flex: none; position: relative; inline-size: var(--group-knob); block-size: var(--group-knob);
+  border-radius: var(--r-round); background: var(--inset);
+}
+.group-knob::before, .group-knob::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: var(--bar-plus); height: var(--stroke);
+  margin: calc(var(--stroke) / -2) 0 0 calc(var(--bar-plus) / -2); border-radius: var(--r-round); background: var(--ink);
+}
+.group-knob::after { transform: rotate(var(--knob-turn)); }
+details[open] > summary .group-knob::after { transform: rotate(0deg); }
+@media (min-width: 64rem) {
+  .sec { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); column-gap: var(--s-5); align-items: start; --sec-pad: var(--s-6); }
+  .sec > * { max-width: none; margin-inline: 0; }
+  .sec-head { position: sticky; top: var(--s-4); grid-template-columns: minmax(0, 1fr); row-gap: var(--s-2); margin: 0; }
+  .sec-drawing { grid-row: auto; width: var(--drawing-w); }
+}
+/* Version deadlines lists all of the data's versions: those still ahead first, soonest first, under the plate of
+   their months in the tone of how soon; then those already past, newest first, a night plate a year and their rows on
+   the night's row tone, as Shut down draws them. Past is said three ways: the plate's words ("ended in"), the row's
+   "Ended", and the darker row. */
+.sec-versions .sub.is-past { --row-bg: var(--row-gone); }
+/* the still forms of the played drawings */
+.play-dusk, .play-under { opacity: 0; }
+.play-turn { transform-box: view-box; transform-origin: var(--turn-origin); }

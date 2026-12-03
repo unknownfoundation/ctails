@@ -1,0 +1,8 @@
+/* The rung bar is a track like the quiz's timer: no plate of its own around it, a thick line, the figures on the plate above. */
+.rung-bar:not([hidden]) { display: flex; min-block-size: var(--bar-icon); align-items: center; grid-column: 1 / -1; }
+/* the track runs the plate's whole width, so it reads as the plate's own lower line */
+.rung-bar progress { appearance: none; inline-size: 100%; block-size: var(--bar-h); border: 0;
+  border-radius: var(--r-round); background: var(--night-deep); overflow: hidden; }
+.rung-bar progress::-webkit-progress-bar { background: var(--night-deep); border-radius: var(--r-round); }
+.rung-bar progress::-webkit-progress-value { background: var(--gold); border-radius: var(--r-round); }
+.rung-bar progress::-moz-progress-bar { background: var(--gold); border-radius: var(--r-round); }

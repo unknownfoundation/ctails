@@ -1,0 +1,56 @@
+// The owners' four changes to the information and links inside a service card.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { it } from 'node:test';
+import { AREAS } from '../../../src/apps/cloudsoup/build/content.mjs';
+import { cardPage } from '../../../src/apps/cloudsoup/build/paths.mjs';
+import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
+import { built, cardArticle } from './page-records.mjs';
+
+const s3 = AREAS.find(area=>area.id==='storage').services.find(card=>card.id==='amazon-s3');
+const card = (area, record) => [...walk(cardArticle(built(cardPage(area,record.id)),record))];
+const has = (node,name) => node.attributes?.class?.split(' ').includes(name);
+const s3Nodes = () => card('storage',s3);
+
+it('OW.01 every card has a coloured, non-link group pill under its name', () => {
+  const css = readFileSync(new URL('../../../src/apps/cloudsoup/dist/cloudsoup/cloudsoup.css',import.meta.url),'utf8');
+  assert.match(css,/\.soup-tabs[^{}]*\{[^}]*--r-pill/);
+  for (const {id,services} of AREAS) for (const service of services) {
+    const heading=card(id,service).find(node=>has(node,'soup-tabs'));
+    assert.equal(heading.name,'h2',service.id);
+    assert.ok(![...walk(heading)].some(node=>node.name==='a'),service.id);
+  }
+});
+
+it('OW.02 card prose keeps the words of in-card jumps in plain text', () => {
+  const subjects=s3Nodes().filter(node=>has(node,'ours') || has(node,'see'));
+  const links=subjects.flatMap(subject=>[...walk(subject)]).filter(node=>node.name==='a' && node.attributes.href.startsWith('#'));
+  assert.deepEqual(links.map(textOf),[]);
+  assert.match(subjects.map(textOf).join('\n'),/Object Lock/);
+  assert.match(subjects.map(textOf).join('\n'),/Storage classes/);
+});
+
+it('OW.03 each retired S3 feature names the feature once and links to Sunset', () => {
+  const notices=s3Nodes().filter(node=>has(node,'is-part') && has(node,'retire'));
+  assert.deepEqual(notices.map(node=>[...walk(node)].filter(child=>child.name==='a').map(textOf)),
+    s3.partNotes.map(() => ['Cloud Sunset']));
+  assert.ok(notices.every((node,index)=>textOf(node).split(s3.partNotes[index].name.text).length===2));
+  assert.ok(notices.every(node=>!textOf(node).includes('Announced')));
+  assert.ok(notices.every(node=>/cloudsunset\/index.html#/.test([...walk(node)].find(child=>child.name==='a').attributes.href)));
+  const css = readFileSync(new URL('../../../src/apps/cloudsoup/components/service-card/service-card.css', import.meta.url), 'utf8');
+  assert.match(css, /\.retire-parts\s*\{[^}]*grid-template-columns: max-content max-content minmax\(0, 1fr\) max-content/);
+  assert.match(css, /\.retire\.is-part\s*\{[^}]*grid-template-columns: subgrid/);
+  for (const row of notices) {
+    const [name, status, successor, link] = row.children.filter(node => node.name);
+    assert.ok(has(name, 'part-name'));
+    assert.ok(has(status, 'st'));
+    assert.ok(has(successor, 'repl'));
+    assert.equal(link.name, 'a');
+  }
+});
+
+it('OW.04 every Soup Ask AI button has its outward mark', () => {
+  const links=[...walk(parse(built(cardPage('storage',s3.id))))].filter(node=>node.attributes?.['data-ask-ai']);
+  assert.ok(links.length);
+  assert.ok(links.every(link=>[...walk(link)].some(node=>node.name==='path' && node.attributes.d.startsWith('M13 5h6'))));
+});

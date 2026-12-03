@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "animals": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "players": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "animal": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sample"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "typing": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "typing",
+    "animals",
+    "players"
+  ],
+  "type": "object"
+}

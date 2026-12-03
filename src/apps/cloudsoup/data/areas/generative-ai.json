@@ -1,0 +1,93 @@
+{
+  "bowlNames": [],
+  "form": "full",
+  "groups": [
+    {
+      "id": "agent-infrastructure",
+      "name": {
+        "ref": "cloudsoup/areas/generative-ai.json#groups[id=agent-infrastructure].name",
+        "text": "Agent infrastructure"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/generative-ai.json#groups[id=agent-infrastructure].statement",
+        "text": "A place to run AI agents and connect them to tools."
+      },
+      "table": null
+    },
+    {
+      "id": "model-families",
+      "name": {
+        "ref": "cloudsoup/areas/generative-ai.json#groups[id=model-families].name",
+        "text": "Model families"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/generative-ai.json#groups[id=model-families].statement",
+        "text": "A family of foundation models for different kinds of input and output."
+      },
+      "table": null
+    },
+    {
+      "id": "model-access",
+      "name": {
+        "ref": "cloudsoup/areas/generative-ai.json#groups[id=model-access].name",
+        "text": "Model access"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/generative-ai.json#groups[id=model-access].statement",
+        "text": "Foundation models available through a managed service with controls on their use."
+      },
+      "table": null
+    }
+  ],
+  "id": "generative-ai",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=generative-ai].lead",
+    "text": "Model access services make foundation models available to applications, while model families supply models to choose from. Agent infrastructure runs agents and connects them to tools. An AI assistant can answer an employee's questions using company documents."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/generative-ai.json#name",
+    "text": "Generative AI"
+  },
+  "terms": [
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/generative-ai.json#terms[id=ui].definition",
+        "text": "The controls and display through which a person uses an application."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/generative-ai.json#terms[id=ui].expansion",
+        "text": "user interface"
+      },
+      "id": "ui",
+      "matters": {
+        "ref": "cloudsoup/areas/generative-ai.json#terms[id=ui].matters",
+        "text": "In Nova customization, the UI gives you a guided way to work without writing code."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/generative-ai.json#terms[id=ui].name",
+        "text": "UI"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/systems-manager/latest/userguide/fleet-manager.html",
+        "id": "generative-ai-abbr-ui",
+        "ref": "cloudsoup/areas/generative-ai.json#term_quotes[id=generative-ai-abbr-ui].text",
+        "text": "unified user interface (UI)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/systems-manager/latest/userguide/fleet-manager.html",
+          "id": "generative-ai-abbr-ui",
+          "ref": "cloudsoup/areas/generative-ai.json#term_quotes[id=generative-ai-abbr-ui].text",
+          "text": "unified user interface (UI)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/nova/latest/nova2-userguide/nova-model.html",
+          "id": "generative-ai-nova-ui",
+          "ref": "cloudsoup/areas/generative-ai.json#term_quotes[id=generative-ai-nova-ui].text",
+          "text": "through a simple, guided interface. This approach provides an end-to-end workflow including training, evaluation, and deployment without writing code."
+        }
+      ]
+    }
+  ]
+}

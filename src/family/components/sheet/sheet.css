@@ -1,0 +1,13 @@
+/* ---------- 7. a panel, and a sheet over a dimmed page ---------- */
+.c-panel { padding: var(--panel-padding); border-radius: var(--r-3) var(--r-3) 0 var(--r-3); box-shadow: var(--s-2) var(--s-2) 0 var(--shadow); }
+.c-panel > * { margin: 0; }
+.mini { position: relative; container: mini / inline-size; overflow: hidden; border-radius: var(--r-3); background: var(--ground);
+  color: var(--ink); min-block-size: calc(var(--s-8) * 7); }
+.mini-head { display: flex; align-items: center; justify-content: space-between; padding: var(--s-3) var(--panel-padding); }
+.mini-name { font: var(--type-section); }
+.mini-body { display: grid; padding: 0 var(--panel-padding) var(--panel-padding); }
+.mini-line { block-size: var(--s-6); border-radius: var(--r-2); background: var(--surface); }
+.mini-line.short { inline-size: 60%; }
+.dim { position: absolute; inset: 0; background: var(--sheet-veil); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--control-gap); }
+.sheet-head h4, .sheet-title { margin: 0; font: var(--type-title); }

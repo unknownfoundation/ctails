@@ -1,0 +1,54 @@
+// A sound as one file a page loads: the family's sound (src/family/features/sound.js) set inside a function of its
+// own, strict, after its settings (SETTINGS) and the name a page reaches it by (API), and for the family's press the
+// press's own feature after it. Cloud Balloon's and Cloud Forest's builds write theirs (<site>/sound.js, from their
+// config/sounds.json); dist.mjs writes the family's press where a page loads it (family/sound/press.js). Nobody edits
+// a built sound by hand. And the check that every sound a site's scripts play is one its settings hold.
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { reviewQuerySource } from './review-addresses.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const FAMILY = join(ROOT, 'src/family');
+const ENGINE = join(FAMILY, 'features', 'sound.js');
+// the family's press: the address a page loads it by in dist/, and what it is made of
+export const PRESS = {
+  at: 'family/sound/press.js',
+  feature: join(FAMILY, 'features', 'press-sound.js'),
+  settings: join(FAMILY, 'config', 'sounds.json'),
+  api: 'FamilySound',
+};
+// a constant a script holds a sound's name in, and a call that plays one
+const HELD = /\b(?:var|const|let)\s+([A-Z][A-Z0-9_]*)\s*=\s*'([^']*)'/g;
+const PLAYED = /\bplay\(([^\n]*)/g;
+// a name the script makes of parts ('sig' + n) is read in full elsewhere: only a whole name is checked
+const WHOLE = /'([a-z0-9]+)'(?!\s*\+)/g;
+const CONSTANT = /\b([A-Z][A-Z0-9_]*)\b/g;
+
+function read(f) { return readFileSync(f, 'utf8'); }
+
+// the built file: `title` is whose sound it is, `from` what it is built from
+export function soundScript({ title, from, settings, api, then = '' }) {
+  return [`// ${title}, built from ${from}; nobody edits it by hand.`, '(() => {', "'use strict';",
+    `const SETTINGS = ${JSON.stringify(settings)};`, `const API = '${api}';`, `const SOUND_QUERY = ${reviewQuerySource(process.env)};`, `${read(ENGINE)}${then}})();`, ''].join('\n');
+}
+
+export function familyPress() {
+  return soundScript({
+    title: "The family's press",
+    from: 'src/family/features/sound.js and press-sound.js, and src/family/config/sounds.json',
+    settings: JSON.parse(read(PRESS.settings)),
+    api: PRESS.api,
+    then: read(PRESS.feature),
+  });
+}
+
+// every sound the scripts of a folder play, by its name or by a constant that holds it, is one the settings hold
+export function soundsPlayed(folder, settings, warn) {
+  const scripts = readdirSync(folder).filter((n) => n.endsWith('.js')).map((n) => [n, read(join(folder, n))]);
+  const held = new Map(scripts.flatMap(([, t]) => [...t.matchAll(HELD)].map((m) => [m[1], m[2]])));
+  for (const [n, t] of scripts) for (const [, call] of t.matchAll(PLAYED)) {
+    const names = [...[...call.matchAll(WHOLE)].map((m) => m[1]), ...[...call.matchAll(CONSTANT)].map((m) => held.get(m[1])).filter(Boolean)];
+    for (const name of names) if (!settings.sounds[name]) warn(`${n} plays the sound "${name}", which config/sounds.json does not hold`);
+  }
+}

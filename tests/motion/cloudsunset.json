@@ -1,0 +1,6 @@
+[
+  { "name": "the heron pecks and comes to rest", "page": "cloudsunset/index.html", "state": "?peck",
+    "steps": [], "at": [600, 1800, 3000, 5000] },
+  { "name": "press the resting heron", "page": "cloudsunset/index.html", "state": "",
+    "steps": [{ "wait": 5000, "instruction": "Wait for the heron to come to rest." }, { "press": ".hero-heron", "instruction": "Press the heron." }], "at": [600, 5000] }
+]

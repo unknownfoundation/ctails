@@ -1,0 +1,645 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "collect": {
+      "additionalProperties": false,
+      "properties": {
+        "clockEnds": {
+          "type": "string"
+        },
+        "sample": {
+          "type": "boolean"
+        },
+        "states": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "turnSeat": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sample",
+        "states",
+        "turnSeat",
+        "clockEnds"
+      ],
+      "type": "object"
+    },
+    "flash": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "ladder": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "last-card": {
+      "additionalProperties": false,
+      "properties": {
+        "sample": {
+          "type": "boolean"
+        },
+        "states": {
+          "additionalProperties": false,
+          "properties": {
+            "abandon": {
+              "additionalProperties": false,
+              "properties": {
+                "cover": {
+                  "type": "string"
+                },
+                "face": {
+                  "type": "string"
+                },
+                "picks": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "picks",
+                "cover"
+              ],
+              "type": "object"
+            },
+            "ace": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played"
+              ],
+              "type": "object"
+            },
+            "away": {
+              "additionalProperties": false,
+              "properties": {
+                "cover": {
+                  "type": "string"
+                },
+                "face": {
+                  "type": "string"
+                },
+                "picks": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "picks",
+                "cover"
+              ],
+              "type": "object"
+            },
+            "back": {
+              "additionalProperties": false,
+              "properties": {
+                "cover": {
+                  "type": "string"
+                },
+                "face": {
+                  "type": "string"
+                },
+                "picks": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "picks",
+                "cover"
+              ],
+              "type": "object"
+            },
+            "choose": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil"
+              ],
+              "type": "object"
+            },
+            "late": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "picks": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                },
+                "verdict": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "picks",
+                "verdict"
+              ],
+              "type": "object"
+            },
+            "paused": {
+              "additionalProperties": false,
+              "properties": {
+                "cover": {
+                  "type": "string"
+                },
+                "face": {
+                  "type": "string"
+                },
+                "picks": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "picks",
+                "cover"
+              ],
+              "type": "object"
+            },
+            "picked": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "picks": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "picks"
+              ],
+              "type": "object"
+            },
+            "picktwo": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "picks": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "picks"
+              ],
+              "type": "object"
+            },
+            "played": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played"
+              ],
+              "type": "object"
+            },
+            "queen": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "free": {
+                  "type": "boolean"
+                },
+                "picks": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                },
+                "verdict": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "picks",
+                "verdict",
+                "free"
+              ],
+              "type": "object"
+            },
+            "resumed": {
+              "additionalProperties": false,
+              "properties": {
+                "cover": {
+                  "type": "string"
+                },
+                "face": {
+                  "type": "string"
+                },
+                "picks": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "picks",
+                "cover"
+              ],
+              "type": "object"
+            },
+            "returned": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played"
+              ],
+              "type": "object"
+            },
+            "right": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "free": {
+                  "type": "boolean"
+                },
+                "picks": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                },
+                "verdict": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "picks",
+                "verdict",
+                "free"
+              ],
+              "type": "object"
+            },
+            "shown": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played"
+              ],
+              "type": "object"
+            },
+            "signal10": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "picks": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "signal": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "signal",
+                "picks"
+              ],
+              "type": "object"
+            },
+            "signal30": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "picks": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "signal": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "signal",
+                "picks"
+              ],
+              "type": "object"
+            },
+            "signal60": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "signal": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "signal"
+              ],
+              "type": "object"
+            },
+            "slept": {
+              "additionalProperties": false,
+              "properties": {
+                "cover": {
+                  "type": "string"
+                },
+                "face": {
+                  "type": "string"
+                },
+                "picks": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "picks",
+                "cover"
+              ],
+              "type": "object"
+            },
+            "wrong": {
+              "additionalProperties": false,
+              "properties": {
+                "face": {
+                  "type": "string"
+                },
+                "picks": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "played": {
+                  "type": "string"
+                },
+                "veil": {
+                  "type": "string"
+                },
+                "verdict": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "face",
+                "veil",
+                "played",
+                "picks",
+                "verdict"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "choose",
+            "ace",
+            "played",
+            "picked",
+            "signal60",
+            "signal30",
+            "signal10",
+            "right",
+            "wrong",
+            "late",
+            "queen",
+            "picktwo",
+            "paused",
+            "resumed",
+            "abandon",
+            "away",
+            "back",
+            "slept",
+            "returned",
+            "shown"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "sample",
+        "states"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "last-card",
+    "ladder",
+    "flash",
+    "collect"
+  ],
+  "type": "object"
+}

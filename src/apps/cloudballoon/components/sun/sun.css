@@ -1,0 +1,6 @@
+/* the sun's rays: twelve flat wedges folded behind the disc; the small cloud that crosses it on a miss */
+.rays { fill: var(--c-yellow); stroke: var(--c-yellow); stroke-width: var(--ray-round); stroke-linejoin: round;
+  transform-box: view-box; transform-origin: var(--sun-c) var(--sun-c); transform: rotate(0deg) scale(var(--ray-rest)); }
+.pass { opacity: 0; transform-box: view-box; }
+.sun-right .rays { animation: rays-turn var(--dur-sun) var(--e-in-out); }
+.sun-wrong .pass { animation: pass var(--dur-sun) var(--e-in-out); }

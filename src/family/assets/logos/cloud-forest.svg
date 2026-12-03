@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">Cloud Forest</title>
+  <!-- The family's rule: the cloud is the ground, the product's item stands in front of it.
+       Cloud Forest: a tall gold pine on its trunk of wood, before the family cloud (64 grid, lowered by 9); a small
+       pine at its side and a diamond star of the night. -->
+  <style>
+    .fine { display: inline; }
+    @media (max-width: 40px) { .fine { display: none; } }
+  </style>
+  <defs>
+    <path id="cloud" d="M19 47H56V34H49.75A15 15 0 1 0 21.26 25.24A11 11 0 1 0 19 47Z"/>
+  </defs>
+  <use href="#cloud" transform="translate(0 9)" fill="#3d9b69"/>
+  <!-- the trunks, in the wood, so the pines stand on the cloud without two bright bars across it -->
+  <g fill="#8a5a33">
+    <rect x="31.8" y="27" width="4.4" height="31"/>
+    <rect class="fine" x="12.4" y="38" width="3.2" height="19"/>
+  </g>
+  <g fill="#efbf55">
+    <path d="M34 2 45 19H23Z"/>
+    <path d="M34 9 49.5 28H18.5Z"/>
+    <path class="fine" d="M14 19 23 39H5Z"/>
+  </g>
+  <path class="fine" fill="#efbf55" d="M54 4 55.5 8.5 60 10 55.5 11.5 54 16 52.5 11.5 48 10 52.5 8.5Z"/>
+</svg>

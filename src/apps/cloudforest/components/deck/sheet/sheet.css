@@ -1,0 +1,25 @@
+/* the sheet's head stands under the family bar as the game menu's does: the same height and air above and below */
+.sheet > .sheet-head { min-block-size: var(--head-h); padding-block: var(--s-3); }
+/* the rules page's head is the game's name alone: no masthead beside it */
+.sheet-head .title { grid-template-columns: auto; }
+.sheet-head .title h1 { grid-column: 1; }
+.plank { padding: var(--s-4) var(--s-3) var(--s-5); border-radius: var(--r-3) var(--r-3) 0 var(--r-3); background: var(--bark); box-shadow: var(--sh-big) var(--sh-big) 0 0 var(--root); }
+
+/* a game's rules on its own page: the rules window's reading, on the night, as wide as a reading line */
+.rules-page { margin-block: var(--s-3) var(--s-6); }
+.rules-page .r-body { max-inline-size: var(--lead-max); overflow: visible; }
+
+/* the cards a game deals: a row a height, from the lowest to the highest; its name and what it does, then the four suits */
+.game-cards h2 { font-size: var(--t-4); }
+.card-rows { display: grid; gap: var(--s-5); margin: var(--s-4) 0 0; padding: 0; list-style: none; }
+.card-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+.row-label { font-weight: 700; }
+.row-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.row-faces .card { --cw: 100%; inline-size: 100%; }
+@scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
+  .plank { padding: var(--s-5) var(--s-5) var(--s-4); }
+  .card-row { grid-template-columns: calc(var(--s-8) * 2) calc(var(--s-8) * 8) minmax(0, 1fr); grid-template-areas: "label faces line"; align-items: center; gap: var(--s-4); }
+  .row-label { grid-area: label; }
+  .row-faces { grid-area: faces; gap: var(--s-3); }
+  .row-line { grid-area: line; }
+}

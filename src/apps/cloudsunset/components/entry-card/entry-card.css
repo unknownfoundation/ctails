@@ -1,0 +1,36 @@
+/* the open card: cut into the row, down to the dusk */
+.card {
+  --l-well: var(--row);
+  display: grid; gap: var(--control-gap); margin: 0 var(--s-2) var(--s-2); padding: var(--s-3) var(--s-3) var(--s-2);
+  border-radius: var(--r-1) var(--r-1) 0 var(--r-1); background: var(--inset);
+}
+.card-facts { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); color: var(--ink-soft); }
+.card-days { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s-1) var(--s-3); }
+.card-days > div { display: contents; }
+.card-days dt { color: var(--ink-soft); }
+.card-days dd { color: var(--ink); }
+.scope-tag {
+  border-radius: var(--r-1); padding-inline: var(--heading-gap);
+  background: var(--row); color: var(--ink); font: var(--type-label);
+}
+.card-note { color: var(--ink); }
+/* Keep the entry facts in the first column and start follow-up reading in the second. */
+@media (min-width: 64rem) {
+  .rows > li:has(> .row.is-open) .card > :not(.card-note, .source-links) + :is(.card-note, .source-links) {
+    break-before: column;
+  }
+  .rows > li:has(> .row.is-open) .card:not(:has(> :is(.card-facts, .card-what, .card-days))) {
+    columns: auto; padding-inline-start: calc((100% + var(--s-6)) / 2);
+  }
+  .card > .source-links { margin-block-start: calc((var(--target) - var(--s-6)) / 2); }
+}
+
+.card, .family-sheet-reading { --source-link-leading: var(--lh-inline-link); }
+.card .source-links { align-items: flex-start; }
+.card .source-links > li { display: grid; justify-items: start; }
+/* Four citations can share a column at its full width with a narrower horizontal inset. */
+.card .source-links:has(> :nth-child(4)) { --source-link-padding: var(--s-1); }
+.card .source-links [data-label="card.announcementReadOn"] {
+  inline-size: min-content;
+  min-inline-size: 100%;
+}

@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "items": {
+    "additionalProperties": false,
+    "properties": {
+      "card": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "icon": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "package"
+                ]
+              }
+            },
+            "required": [
+              "file",
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "site"
+                ]
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "version"
+        ]
+      },
+      "note": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "source": {
+                "additionalProperties": false,
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "field"
+                ],
+                "type": "object"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "source",
+              "text"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "record": {
+        "additionalProperties": false,
+        "properties": {
+          "announced": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "announcement": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "announcement_read_on": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "card": {
+            "additionalProperties": false,
+            "properties": {
+              "area": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "service": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "area",
+              "service"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "category": {
+            "enum": [
+              "ai-and-ml",
+              "analytics",
+              "business-apps",
+              "communication",
+              "compute-and-containers",
+              "databases",
+              "developer-tools",
+              "end-user-computing",
+              "iot",
+              "management",
+              "media",
+              "migration-and-transfer",
+              "networking",
+              "security-and-identity",
+              "storage"
+            ],
+            "type": "string"
+          },
+          "closed_to_new": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ends": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "guide": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "icon_absence_reason": {
+            "enum": [
+              "reviewed-no-package-icon",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "key_day": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])",
+            "type": "string"
+          },
+          "key_day_kind": {
+            "enum": [
+              "ends",
+              "closed-to-new",
+              "announced"
+            ],
+            "type": "string"
+          },
+          "listed_on": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "page": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "page_role": {
+            "enum": [
+              "documentation",
+              "lifecycle-list",
+              "support",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "related_announcement": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "replacement": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "replacement_status": {
+            "enum": [
+              "named",
+              "none-named",
+              "not-recorded"
+            ],
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "version"
+            ],
+            "type": "string"
+          },
+          "service": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stands_on": {
+            "enum": [
+              "announcement",
+              "nothing-yet",
+              "page"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "announced",
+              "closed-to-new",
+              "ending",
+              "ended"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "support_page": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version_service": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "announced",
+          "announcement",
+          "announcement_read_on",
+          "card",
+          "category",
+          "closed_to_new",
+          "ends",
+          "guide",
+          "icon",
+          "icon_absence_reason",
+          "id",
+          "key_day",
+          "key_day_kind",
+          "listed_on",
+          "name",
+          "note",
+          "page",
+          "page_role",
+          "related_announcement",
+          "replacement",
+          "replacement_status",
+          "scope",
+          "service",
+          "stands_on",
+          "status",
+          "subject",
+          "summary",
+          "support_page",
+          "version_service"
+        ],
+        "type": "object"
+      },
+      "ref": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "card",
+      "icon",
+      "id",
+      "kind",
+      "note",
+      "record",
+      "ref"
+    ],
+    "type": "object"
+  },
+  "type": "array"
+}

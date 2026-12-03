@@ -1,0 +1,8 @@
+{
+  "answer": "The answer",
+  "pickCount": "Pick {n}",
+  "picksFull": "put a pick back to choose this",
+  "mark": " · ",
+  "picked": "{n} of {m} picked",
+  "right": "{n} right"
+}

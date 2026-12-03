@@ -1,0 +1,10 @@
+{
+  "anchors": [
+    {
+      "anchor": "sagemaker-ai-rename",
+      "id": "sagemaker-rename"
+    }
+  ],
+  "checkedField": "cloudsunset/register.json#checked_on",
+  "checkedOn": "2026-11-24"
+}

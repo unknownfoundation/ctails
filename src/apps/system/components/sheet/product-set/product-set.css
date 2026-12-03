@@ -1,0 +1,23 @@
+/* A product's set, in its own dress: its head with its object colours, each part of its set and its box, and the
+   closed details of its palette and its contrast. */
+.product { margin-block: var(--s-7) 0; padding: var(--s-5) var(--s-4); border: 0; border-radius: var(--r-4); background: var(--ground); color: var(--ink); }
+@media (min-width: 48rem) { .product { padding: var(--s-6); } }
+.product-head { display: grid; gap: var(--s-3); }
+.product-head > * { margin: 0; }
+.product-head .dress-name { font-size: var(--t-5); }
+.product-head .dress-name img { block-size: var(--s-6); }
+.objs { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin: 0; padding: 0; list-style: none; }
+.objs li { display: flex; align-items: center; gap: var(--s-2); font-weight: 700; }
+.objs .sw { inline-size: var(--s-6); block-size: var(--s-6); border-radius: var(--r-round); }
+.objs code { font-family: inherit; font-weight: 400; color: var(--ink-soft); }
+.set-part { display: grid; gap: var(--s-3); padding-block-start: var(--s-6); }
+.set-part > h3 { margin: 0; font-family: var(--face-head); font-weight: var(--w-head); font-size: var(--t-4); line-height: var(--lh-tight); }
+.set-lead { margin: 0; max-inline-size: var(--measure); color: var(--ink-soft); }
+.solo { display: grid; gap: var(--s-5); align-items: start; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) { .solo { grid-template-columns: repeat(auto-fit, minmax(var(--solo-col), 1fr)); } }
+.solo > .motion-list, .solo > .swipe-cap, .solo > .full { grid-column: 1 / -1; }
+.more { margin-block-start: var(--s-6); border-radius: var(--r-2); background: var(--surface); }
+.more > summary { min-block-size: var(--target); padding: var(--s-3) var(--s-4); font-weight: 700; cursor: pointer; }
+.more > summary:focus-visible { outline: var(--line) solid var(--focus); outline-offset: var(--ring-gap); border-radius: var(--r-2); }
+.more > :not(summary) { margin: 0 var(--s-4) var(--s-4); }
+.more .matrix tbody tr:nth-child(odd) { background: var(--ground); }

@@ -1,0 +1,27 @@
+/* Setup scrolls its fields between the title and the actions. */
+.world:has(#d-set:modal) .mh-large { visibility: hidden; }
+#d-set { inline-size: min(var(--compact-sheet-width), calc(100% - 2 * var(--panel-padding))); grid-template-rows: auto minmax(0, 1fr) auto; }
+.family-sheet-reading[open]:not(:modal) > .family-sheet-foot { display: none; }
+.set-fields { display: grid; align-content: start; gap: var(--window-row-gap); overflow: auto;
+  scrollbar-width: thin; scrollbar-color: var(--l-edge) var(--l-well); }
+.set-what { display: flex; flex-wrap: wrap; align-items: center; gap: var(--control-gap); font: var(--type-subheading); }
+.set-what .qz-icons:empty { display: none; }
+.set-len { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.set-len legend { margin-block-end: var(--heading-gap); padding: 0; font: var(--type-subheading); }
+.len-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--target), 1fr)); grid-auto-rows: 1fr; gap: var(--control-gap); }
+.len-choice { --button-padding: var(--button-compact-padding); font-variant-numeric: tabular-nums; }
+.len-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.len-choice > span { justify-content: center; }
+.len-choice:has(:checked) { --l-well: var(--here); --l-ink: var(--here-ink); }
+.len-choice:has(:focus-visible) { outline: var(--line) solid var(--l-focus); outline-offset: calc(-1 * var(--line)); }
+.set-load { display: grid; font: var(--type-label); }
+.btn-mark { --button-mark-width: var(--sign); }
+.set-load > span { grid-area: 1 / 1; }
+.set-load-space { visibility: hidden; }
+#d-set .family-sheet-foot .btn { min-block-size: calc(var(--target-large) + var(--family-press-depth)); }
+#d-set .family-sheet-actions > .btn[hidden] { display: none; }
+#d-set .family-sheet-actions > .btn:not(.btn-quiet):is(:disabled, [aria-disabled="true"]) > span { background: var(--l-bg); }
+#d-set .btn:is(:disabled, [aria-disabled="true"]) > span { transform: none; }
+/* a length the area has too few questions for is flat, muted and outlined, as every option that cannot be chosen is; a
+   line through its number would read as an error, and the reason stands in its name for a reader of the screen */
+#d-set .len-choice:has(> input:disabled) > span { text-decoration: none; }

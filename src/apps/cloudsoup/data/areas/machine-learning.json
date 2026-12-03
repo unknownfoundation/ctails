@@ -1,0 +1,211 @@
+{
+  "bowlNames": [
+    "AI"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "machine-learning-platform",
+      "name": {
+        "ref": "cloudsoup/areas/machine-learning.json#groups[id=machine-learning-platform].name",
+        "text": "Machine learning platform"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/machine-learning.json#groups[id=machine-learning-platform].statement",
+        "text": "A managed environment for training and deploying machine learning models."
+      },
+      "table": null
+    },
+    {
+      "id": "language-services",
+      "name": {
+        "ref": "cloudsoup/areas/machine-learning.json#groups[id=language-services].name",
+        "text": "Language services"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/machine-learning.json#groups[id=language-services].statement",
+        "text": "Tools to analyze or translate text and build applications that listen or speak."
+      },
+      "table": null
+    },
+    {
+      "id": "vision-and-documents",
+      "name": {
+        "ref": "cloudsoup/areas/machine-learning.json#groups[id=vision-and-documents].name",
+        "text": "Vision and documents"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/machine-learning.json#groups[id=vision-and-documents].statement",
+        "text": "Text and other details extracted from images, video or documents."
+      },
+      "table": null
+    },
+    {
+      "id": "personalization",
+      "name": {
+        "ref": "cloudsoup/areas/machine-learning.json#groups[id=personalization].name",
+        "text": "Personalization"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/machine-learning.json#groups[id=personalization].statement",
+        "text": "Item recommendations that vary by user."
+      },
+      "table": null
+    }
+  ],
+  "id": "machine-learning",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=machine-learning].lead",
+    "text": "SageMaker AI gives you a machine learning platform to train and deploy your own models. For a specific task, language services can turn speech into text or translate it, and vision and document services pick out objects or read forms. Personalization recommends items to individual users, while enterprise search finds answers across connected document stores."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/machine-learning.json#name",
+    "text": "Machine learning"
+  },
+  "terms": [
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/machine-learning.json#terms[id=nlu].definition",
+        "text": "The part of a conversation system that works out what a person wants from what they say or type."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/machine-learning.json#terms[id=nlu].expansion",
+        "text": "natural language understanding"
+      },
+      "id": "nlu",
+      "matters": {
+        "ref": "cloudsoup/areas/machine-learning.json#terms[id=nlu].matters",
+        "text": "In Lex fallback mode, the model steps in below the confidence threshold or when input would hit fallback."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/machine-learning.json#terms[id=nlu].name",
+        "text": "NLU"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/lexv2/latest/dg/what-is.html",
+        "id": "nlu-pairing",
+        "ref": "cloudsoup/areas/machine-learning.json#term_quotes[id=nlu-pairing].text",
+        "text": "the deep functionality and flexibility of natural language understanding (NLU)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/lexv2/latest/dg/what-is.html",
+          "id": "nlu-pairing",
+          "ref": "cloudsoup/areas/machine-learning.json#term_quotes[id=nlu-pairing].text",
+          "text": "the deep functionality and flexibility of natural language understanding (NLU)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/lexv2/latest/dg/what-is.html",
+          "id": "nlu-intent",
+          "ref": "cloudsoup/areas/machine-learning.json#term_quotes[id=nlu-intent].text",
+          "text": "Amazon Lex V2 takes natural language speech and text input, understands the intent behind the input"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/lexv2/latest/dg/assisted-nlu-modes.html",
+          "id": "nlu-fallback",
+          "ref": "cloudsoup/areas/machine-learning.json#term_quotes[id=nlu-fallback].text",
+          "text": "Amazon Lex V2 uses traditional NLU first and invokes the LLM only when the confidence score is lower than the configured threshold"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/lexv2/latest/dg/assisted-nlu-modes.html",
+          "id": "nlu-fallback-intent",
+          "ref": "cloudsoup/areas/machine-learning.json#term_quotes[id=nlu-fallback-intent].text",
+          "text": "or the input otherwise routes to the FallbackIntent."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/machine-learning.json#terms[id=rag].definition",
+        "text": "A method that finds relevant material in a knowledge base and gives it to a language model as context for its answer."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/machine-learning.json#terms[id=rag].expansion",
+        "text": "retrieval-augmented generation"
+      },
+      "id": "rag",
+      "matters": {
+        "ref": "cloudsoup/areas/machine-learning.json#terms[id=rag].matters",
+        "text": "Textract Insights fits documents headed for a retrieval pipeline that supplies context for generated answers."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/machine-learning.json#terms[id=rag].name",
+        "text": "RAG"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/textract/latest/dg/what-is.html#textract-insights",
+        "id": "rag-textract-pairing",
+        "ref": "cloudsoup/areas/machine-learning.json#term_quotes[id=rag-textract-pairing].text",
+        "text": "for large language model (LLM) and retrieval-augmented generation (RAG) applications."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/textract/latest/dg/what-is.html#textract-insights",
+          "id": "rag-textract-pairing",
+          "ref": "cloudsoup/areas/machine-learning.json#term_quotes[id=rag-textract-pairing].text",
+          "text": "for large language model (LLM) and retrieval-augmented generation (RAG) applications."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/textract/latest/dg/what-is.html#choosing-core-insights",
+          "id": "rag-textract-choice",
+          "ref": "cloudsoup/areas/machine-learning.json#term_quotes[id=rag-textract-choice].text",
+          "text": "Choose Amazon Textract Insights if you feed documents into an LLM or RAG pipeline"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/elasticache-use-cases.html#elasticache-for-redis-use-cases-semantic-caching",
+          "id": "rag-prompt-context",
+          "ref": "cloudsoup/areas/machine-learning.json#term_quotes[id=rag-prompt-context].text",
+          "text": "RAG is the process of providing LLMs with up-to-date information in the prompt to improve the relevance of responses."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/elasticache-use-cases.html#elasticache-for-redis-use-cases-semantic-caching",
+          "id": "rag-knowledge-base",
+          "ref": "cloudsoup/areas/machine-learning.json#term_quotes[id=rag-knowledge-base].text",
+          "text": "RAG applications use vector search to retrieve semantically relevant content from a knowledge base."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/machine-learning.json#terms[id=ssml].definition",
+        "text": "Markup that tells a speech engine how to read text, including how to pronounce words or pace the speech."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/machine-learning.json#terms[id=ssml].expansion",
+        "text": "Speech Synthesis Markup Language"
+      },
+      "id": "ssml",
+      "matters": {
+        "ref": "cloudsoup/areas/machine-learning.json#terms[id=ssml].matters",
+        "text": "Polly takes SSML when you need to control how it reads the text aloud."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/machine-learning.json#terms[id=ssml].name",
+        "text": "SSML"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/polly/latest/dg/how-text-to-speech-works.html",
+        "id": "ssml-input",
+        "ref": "cloudsoup/areas/machine-learning.json#term_quotes[id=ssml-input].text",
+        "text": "You can provide the input as plaintext or in Speech Synthesis Markup Language (SSML) format."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/polly/latest/dg/how-text-to-speech-works.html",
+          "id": "ssml-input",
+          "ref": "cloudsoup/areas/machine-learning.json#term_quotes[id=ssml-input].text",
+          "text": "You can provide the input as plaintext or in Speech Synthesis Markup Language (SSML) format."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/polly/latest/dg/how-text-to-speech-works.html",
+          "id": "ssml-speech-controls",
+          "ref": "cloudsoup/areas/machine-learning.json#term_quotes[id=ssml-speech-controls].text",
+          "text": "With SSML you can control various aspects of speech, such as pronunciation, volume, pitch, and speech rate."
+        }
+      ]
+    }
+  ]
+}

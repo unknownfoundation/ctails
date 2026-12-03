@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">Cloud Soup</title>
+  <!-- The family's rule: the cloud is the ground, the product's item stands in front of it.
+       Cloud Soup: a bowl of soup with its spoon; behind it the family cloud (64 grid), printed in two inks out of
+       register, green where they overprint — the bowl's steam. -->
+  <defs>
+    <path id="cloud" d="M19 47H56V34H49.75A15 15 0 1 0 21.26 25.24A11 11 0 1 0 19 47Z"/>
+    <path id="bowl" d="M23.5 36H50.5A13.5 12.4 0 0 1 23.5 36Z"/>
+  </defs>
+  <use href="#cloud" transform="translate(0 2)" fill="#f4c430"/>
+  <!-- the spoon, then the bowl with its flat shadow, the soup at its rim, its foot -->
+  <path d="M43.4 35 50.4 20.6" fill="none" stroke="#2e72c2" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="51" cy="19.4" r="2.6" fill="#2e72c2"/>
+  <use href="#bowl" transform="translate(1.8 1.8)" fill="#2c7a41"/>
+  <use href="#bowl" fill="#2e72c2"/>
+  <rect x="21.8" y="34.4" width="30.4" height="4" rx="2" fill="#2e72c2"/>
+  <ellipse cx="37" cy="36.2" rx="12.4" ry="1.5" fill="#3f9450"/>
+  <rect x="32" y="48" width="10" height="3" rx="1.2" fill="#2e72c2"/>
+</svg>

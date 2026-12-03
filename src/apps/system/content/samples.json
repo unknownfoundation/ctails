@@ -1,0 +1,71 @@
+{
+  "note": "What the sheet draws its parts with: services, a quoted line, a question, the products’ groups and badges, players, entries, searches and timers. Every item is invented for the sheet or taken from a product’s own sample, and marked \"sample\": true where it stands.",
+  "services": {
+    "ebs": { "icon": "ebs", "name": "Amazon EBS", "line": "Block volumes that attach to EC2 instances and work like a local disk, backed up by snapshots", "uses": ["A database or system drive needs a disk one instance uses constantly", "An instance is stopped or replaced and its data must remain"], "sample": true },
+    "efs": { "icon": "efs", "name": "Amazon EFS", "line": "Elastic file storage that many servers mount at once over NFS, growing and shrinking by itself", "sample": true },
+    "s3": { "icon": "s3", "name": "Amazon S3", "line": "Object storage: whole files kept in buckets and fetched by name through an API over the network", "sample": true },
+    "fsx": { "icon": "fsx", "name": "Amazon FSx", "line": "A family of four file systems: Windows File Server, Lustre, OpenZFS and NetApp ONTAP", "sample": true }
+  },
+  "quote": { "text": "Amazon Elastic Block Store (Amazon EBS) provides scalable, high-performance block storage", "address": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html", "sample": true },
+  "card": { "address": "../cloudsoup/storage/amazon-ebs/index.html", "sample": true },
+  "pickTwo": { "stem": "sample.pickTwo", "sample": true },
+  "question": { "at": 4, "next": 5, "of": 9, "sample": true },
+  "asker": { "name": "Legacy Whisperer", "sample": true },
+  "chips": [
+    { "name": "sample.block", "count": 1, "sample": true }
+  ],
+  "badges": [
+    { "tone": "warn", "sign": "sg-when", "name": "sample.yourTurn", "sample": true },
+    { "tone": "", "sign": "sg-ring", "name": "sample.yourQuestion", "sample": true }
+  ],
+  "jumps": [
+    { "name": "@cloudsunset:status.endDateSet", "count": 18, "sample": true },
+    { "name": "status.noNewCustomers", "count": 56, "sample": true },
+    { "name": "@family:status.ended", "count": 46, "sample": true },
+    { "name": "@cloudsunset:status.renamed", "count": 3, "sample": true }
+  ],
+  "tiles": {
+    "cloudsoup": { "icon": "s3", "letter": "G", "sample": true },
+    "cloudballoon": { "icon": "ec2", "letter": "D", "sample": true },
+    "cloudsunset": { "icon": "s3", "letter": "I", "sample": true }
+  },
+  "players": {
+    "quiz": { "animal": "fox", "sample": true },
+    "seats": [
+      { "animal": "badger", "name": "Legacy Whisperer", "place": "1", "placeWord": "@cloudforest:score.first", "sample": true },
+      { "animal": "raccoon", "name": "Friday Deployer", "place": "2", "placeWord": "@cloudforest:score.second", "sample": true }
+    ]
+  },
+  "cardMarks": { "rank": "Q", "seal": "−2", "sample": true },
+  "entries": {
+    "workmail": { "name": "Amazon WorkMail", "letter": "W", "ends": "2027-03-31", "left": 132, "move": "A third-party email provider, such as Zoho Mail or Zoom Mail", "line": "Managed business email and calendars that worked with Outlook", "announced": "2026-03-31", "noNewCustomers": "2026-04-30", "address": "https://docs.aws.amazon.com/workmail/latest/adminguide/workmail-end-of-support.html", "sample": true },
+    "thin": { "name": "Amazon WorkSpaces Thin Client", "letter": "W", "ends": "2027-03-31", "left": 132, "move": "Thin clients from AWS Partners, such as Dell", "sample": true }
+  },
+  "searches": {
+    "cloudsoup": { "word": "elastic", "found": ["ebs", "efs"], "none": "lambda", "sample": true },
+    "cloudsunset": { "word": "work", "found": ["workmail", "thin"], "none": "lambda", "sample": true }
+  },
+  "timers": {
+    "cloudballoon": [
+      [
+        { "state": "running", "signal": "none", "left": 0.833, "figure": "0:25", "sample": true },
+        { "state": "ten", "signal": "10", "seconds": 10, "left": 0.333, "figure": "0:10", "still": true, "sample": true },
+        { "state": "up", "signal": "up", "left": 0, "figure": "0:00", "sample": true }
+      ]
+    ],
+    "cloudforest": [
+      [
+        { "state": "running", "signal": "none", "left": 0.72, "figure": "2:10", "sample": true },
+        { "state": "half", "signal": "30", "seconds": 30, "left": 0.167, "figure": "0:30", "sample": true }
+      ],
+      [
+        { "state": "pulse", "signal": "10", "seconds": 10, "left": 0.056, "figure": "0:10", "sample": true },
+        { "state": "still", "signal": "10", "seconds": 10, "left": 0.056, "figure": "0:10", "still": true, "sample": true }
+      ],
+      [
+        { "state": "up", "signal": "up", "left": 0, "figure": "0:00", "sample": true },
+        { "state": "paused", "signal": "paused", "left": 0.4, "figure": "1:12", "sample": true }
+      ]
+    ]
+  }
+}

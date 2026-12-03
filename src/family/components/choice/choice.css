@@ -1,0 +1,54 @@
+/* ---------- 2. a choice of an answer ---------- */
+.choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.choice { position: relative; display: block; inline-size: 100%; padding: 0 0 var(--family-press-depth); border: 0; background: none;
+  color: inherit; font: inherit; text-align: center; cursor: pointer; border-radius: var(--r-2); }
+.choice::before { content: ""; position: absolute; inset: var(--family-press-depth) 0 0; border-radius: var(--r-2); background: var(--l-edge); }
+.choice-face { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--s-3);
+  min-block-size: var(--choice-h); padding: var(--s-1) var(--s-4); border-radius: var(--r-2); background: var(--l-well);
+  color: var(--l-ink); font-size: var(--t-2); font-weight: var(--label-w); line-height: var(--lh-wrap);
+  transition: transform var(--d-1) var(--e-out); }
+.choice-face::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_fill, transparent);
+  box-shadow: var(--_stripe, none); opacity: 0; transition: opacity var(--d-2) var(--e-out); }
+.choice-face::before { content: ""; order: 1; flex: 0 0 var(--s-5); }
+.choice-face:has(> .svc-icon)::before { flex-basis: calc(var(--s-5) + var(--icon) + var(--s-2) + var(--s-3)); }
+.choice-text { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+/* The mark of a choice follows the role of its control, so the eye and a reader of the screen agree: a round mark with a
+   dot for a question of one answer (radio), a square mark with a tick for a question of two (check box). The glyph is
+   cut in the ground behind the mark, so it reads on every face a choice takes. */
+.choice-face { --_mark-ground: var(--l-well); }
+.choice[data-state="picked"] .choice-face { --_mark-ground: var(--picked); }
+.choice[data-state="right"] .choice-face, .choice[data-state="answer"] .choice-face { --_mark-ground: var(--right); }
+.choice[data-state="wrong"] .choice-face { --_mark-ground: var(--wrong); }
+.choice-mark { flex: none; display: inline-grid; place-items: center; box-sizing: border-box; inline-size: var(--s-5); block-size: var(--s-5);
+  border: var(--line) solid currentColor; border-radius: var(--r-round); }
+[role="checkbox"] > .choice-face > .choice-mark { border-radius: var(--s-1); }
+[aria-checked="true"] > .choice-face > .choice-mark { background: currentColor; }
+[aria-checked="true"] > .choice-face > .choice-mark::after { content: ""; display: block; }
+[role="radio"][aria-checked="true"] > .choice-face > .choice-mark::after { inline-size: 50%; block-size: 50%; border-radius: var(--r-round); background: var(--_mark-ground); }
+[role="checkbox"][aria-checked="true"] > .choice-face > .choice-mark::after { inline-size: 30%; block-size: 60%; border: solid var(--_mark-ground);
+  border-width: 0 var(--line) var(--line) 0; transform: translateY(-10%) rotate(var(--tick-turn)); }
+.choice-note { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--t-1); white-space: nowrap; }
+.choice:hover .choice-face, .choice.is-hover .choice-face { transform: translateY(var(--family-hover-lift)); }
+.choice:active .choice-face, .choice.is-down .choice-face { transform: translateY(var(--family-press-depth)); }
+.choice:focus-visible, .choice.is-focus { outline: var(--line) solid var(--l-focus); outline-offset: var(--ring-gap); }
+.choice[data-state="picked"] .choice-face { color: var(--picked-ink); transform: translateY(calc(var(--family-press-depth) / 2)); }
+.choice[data-state="picked"] .choice-face::after { --_fill: var(--picked); --_stripe: inset var(--s-2) 0 0 var(--picked-edge); opacity: 1; }
+.choice[data-state="right"] .choice-face, .choice[data-state="answer"] .choice-face { color: var(--right-ink); }
+.choice[data-state="right"] .choice-face::after, .choice[data-state="answer"] .choice-face::after { --_fill: var(--right); opacity: 1; }
+/* the right one shown (not the pick) carries a stripe of its ink at its start: a second cue beside "Answer" */
+.choice[data-state="answer"] .choice-face::after { --_stripe: inset var(--s-2) 0 0 var(--right-ink); }
+.choice[data-state="wrong"] .choice-face { color: var(--wrong-ink); }
+.choice[data-state="wrong"] .choice-face::after { --_fill: var(--wrong); opacity: 1; }
+.choice[data-state="right"], .choice[data-state="answer"], .choice[data-state="wrong"], .choice[data-state="locked"] { cursor: default; }
+.choice[data-state="right"]::before, .choice[data-state="answer"]::before, .choice[data-state="wrong"]::before, .choice[data-state="locked"]::before { opacity: 0; }
+.choice[data-state="right"] .choice-face, .choice[data-state="answer"] .choice-face, .choice[data-state="wrong"] .choice-face, .choice[data-state="locked"] .choice-face { transform: translateY(var(--family-press-depth)); }
+.choice[data-state="locked"] .choice-face { color: var(--l-soft); font-weight: var(--text-w); }
+/* A choice that cannot be pressed because the picks are made looks as an option that cannot be chosen does: flat, muted,
+   in a quiet solid outline, its words struck through; its name says why. */
+.choice.is-capped { cursor: not-allowed; }
+.choice.is-capped::before { opacity: 0; }
+.choice.is-capped .choice-face { background: var(--l-well); color: var(--l-soft); font-weight: var(--text-w); transform: translateY(var(--family-press-depth));
+  outline: var(--family-hair) solid var(--l-soft); outline-offset: calc(var(--family-hair) * -1); }
+.choice.is-capped .choice-text > span:first-child { text-decoration: line-through; }
+.rule-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); margin: 0; font-weight: var(--label-w); }
+.rule-line .count { font-weight: var(--text-w); color: var(--l-soft); }

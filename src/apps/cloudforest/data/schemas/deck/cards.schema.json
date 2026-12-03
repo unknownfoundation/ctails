@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "items": {
+    "additionalProperties": false,
+    "properties": {
+      "ace_reason": {
+        "type": "null"
+      },
+      "area": {
+        "type": "string"
+      },
+      "band": {
+        "enum": [
+          "low",
+          "middle",
+          "court",
+          "ace"
+        ],
+        "type": "string"
+      },
+      "choiceLabels": {
+        "type": "object"
+      },
+      "choiceVersion": {
+        "type": "integer"
+      },
+      "creature": {
+        "enum": [
+          "mushroom",
+          "bird",
+          "beast",
+          "tree"
+        ],
+        "type": "string"
+      },
+      "family": {
+        "enum": [
+          "name-to-job",
+          "job-to-name",
+          "pick-type",
+          "type-property",
+          "component-to-job",
+          "setting",
+          "limit",
+          "cost"
+        ],
+        "type": "string"
+      },
+      "hasClue": {
+        "type": "boolean"
+      },
+      "height": {
+        "enum": [
+          "number",
+          "court",
+          "ace"
+        ],
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "what",
+          "how",
+          "when",
+          "which"
+        ],
+        "type": "string"
+      },
+      "rank": {
+        "enum": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "J",
+          "Q",
+          "K",
+          "A"
+        ],
+        "type": "string"
+      },
+      "rests_on": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "type": "array"
+      },
+      "right": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "service": {
+        "type": "string"
+      },
+      "stripHidden": {
+        "type": "boolean"
+      },
+      "suit": {
+        "enum": [
+          "what",
+          "when",
+          "which",
+          "how"
+        ],
+        "type": "string"
+      },
+      "topic": {
+        "type": "string"
+      },
+      "wrong": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "id",
+      "area",
+      "service",
+      "topic",
+      "family",
+      "kind",
+      "suit",
+      "rank",
+      "band",
+      "creature",
+      "height",
+      "ace_reason",
+      "hasClue",
+      "stripHidden",
+      "rests_on",
+      "choiceVersion",
+      "right",
+      "wrong",
+      "choiceLabels"
+    ],
+    "type": "object"
+  },
+  "type": "array"
+}

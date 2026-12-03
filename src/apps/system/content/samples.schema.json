@@ -1,0 +1,701 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by scripts/generate/schema.mjs from samples.json; not edited by hand.",
+  "type": "object",
+  "properties": {
+    "note": {
+      "type": "string"
+    },
+    "services": {
+      "type": "object",
+      "properties": {
+        "ebs": {
+          "type": "object",
+          "properties": {
+            "icon": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "line": {
+              "type": "string"
+            },
+            "uses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "sample": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "icon",
+            "name",
+            "line",
+            "uses",
+            "sample"
+          ],
+          "additionalProperties": false
+        },
+        "efs": {
+          "type": "object",
+          "properties": {
+            "icon": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "line": {
+              "type": "string"
+            },
+            "sample": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "icon",
+            "name",
+            "line",
+            "sample"
+          ],
+          "additionalProperties": false
+        },
+        "s3": {
+          "type": "object",
+          "properties": {
+            "icon": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "line": {
+              "type": "string"
+            },
+            "sample": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "icon",
+            "name",
+            "line",
+            "sample"
+          ],
+          "additionalProperties": false
+        },
+        "fsx": {
+          "type": "object",
+          "properties": {
+            "icon": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "line": {
+              "type": "string"
+            },
+            "sample": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "icon",
+            "name",
+            "line",
+            "sample"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "ebs",
+        "efs",
+        "s3",
+        "fsx"
+      ],
+      "additionalProperties": false
+    },
+    "quote": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "sample": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "text",
+        "address",
+        "sample"
+      ],
+      "additionalProperties": false
+    },
+    "card": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "sample": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "address",
+        "sample"
+      ],
+      "additionalProperties": false
+    },
+    "pickTwo": {
+      "type": "object",
+      "properties": {
+        "stem": {
+          "type": "string"
+        },
+        "sample": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "stem",
+        "sample"
+      ],
+      "additionalProperties": false
+    },
+    "question": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "integer"
+        },
+        "next": {
+          "type": "integer"
+        },
+        "of": {
+          "type": "integer"
+        },
+        "sample": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "at",
+        "next",
+        "of",
+        "sample"
+      ],
+      "additionalProperties": false
+    },
+    "asker": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sample": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "sample"
+      ],
+      "additionalProperties": false
+    },
+    "chips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "count",
+          "sample"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "badges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tone": {
+            "type": "string"
+          },
+          "sign": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tone",
+          "sign",
+          "name",
+          "sample"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "jumps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "count",
+          "sample"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tiles": {
+      "type": "object",
+      "properties": {
+        "cloudsoup": {
+          "type": "object",
+          "properties": {
+            "icon": {
+              "type": "string"
+            },
+            "letter": {
+              "type": "string"
+            },
+            "sample": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "icon",
+            "letter",
+            "sample"
+          ],
+          "additionalProperties": false
+        },
+        "cloudballoon": {
+          "type": "object",
+          "properties": {
+            "icon": {
+              "type": "string"
+            },
+            "letter": {
+              "type": "string"
+            },
+            "sample": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "icon",
+            "letter",
+            "sample"
+          ],
+          "additionalProperties": false
+        },
+        "cloudsunset": {
+          "type": "object",
+          "properties": {
+            "icon": {
+              "type": "string"
+            },
+            "letter": {
+              "type": "string"
+            },
+            "sample": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "icon",
+            "letter",
+            "sample"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cloudsoup",
+        "cloudballoon",
+        "cloudsunset"
+      ],
+      "additionalProperties": false
+    },
+    "players": {
+      "type": "object",
+      "properties": {
+        "quiz": {
+          "type": "object",
+          "properties": {
+            "animal": {
+              "type": "string"
+            },
+            "sample": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "animal",
+            "sample"
+          ],
+          "additionalProperties": false
+        },
+        "seats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "animal": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "place": {
+                "type": "string"
+              },
+              "placeWord": {
+                "type": "string"
+              },
+              "sample": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "animal",
+              "name",
+              "place",
+              "placeWord",
+              "sample"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "quiz",
+        "seats"
+      ],
+      "additionalProperties": false
+    },
+    "cardMarks": {
+      "type": "object",
+      "properties": {
+        "rank": {
+          "type": "string"
+        },
+        "seal": {
+          "type": "string"
+        },
+        "sample": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "rank",
+        "seal",
+        "sample"
+      ],
+      "additionalProperties": false
+    },
+    "entries": {
+      "type": "object",
+      "properties": {
+        "workmail": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "letter": {
+              "type": "string"
+            },
+            "ends": {
+              "type": "string"
+            },
+            "left": {
+              "type": "integer"
+            },
+            "move": {
+              "type": "string"
+            },
+            "line": {
+              "type": "string"
+            },
+            "announced": {
+              "type": "string"
+            },
+            "noNewCustomers": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            },
+            "sample": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name",
+            "letter",
+            "ends",
+            "left",
+            "move",
+            "line",
+            "announced",
+            "noNewCustomers",
+            "address",
+            "sample"
+          ],
+          "additionalProperties": false
+        },
+        "thin": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "letter": {
+              "type": "string"
+            },
+            "ends": {
+              "type": "string"
+            },
+            "left": {
+              "type": "integer"
+            },
+            "move": {
+              "type": "string"
+            },
+            "sample": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name",
+            "letter",
+            "ends",
+            "left",
+            "move",
+            "sample"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "workmail",
+        "thin"
+      ],
+      "additionalProperties": false
+    },
+    "searches": {
+      "type": "object",
+      "properties": {
+        "cloudsoup": {
+          "type": "object",
+          "properties": {
+            "word": {
+              "type": "string"
+            },
+            "found": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "none": {
+              "type": "string"
+            },
+            "sample": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "word",
+            "found",
+            "none",
+            "sample"
+          ],
+          "additionalProperties": false
+        },
+        "cloudsunset": {
+          "type": "object",
+          "properties": {
+            "word": {
+              "type": "string"
+            },
+            "found": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "none": {
+              "type": "string"
+            },
+            "sample": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "word",
+            "found",
+            "none",
+            "sample"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cloudsoup",
+        "cloudsunset"
+      ],
+      "additionalProperties": false
+    },
+    "timers": {
+      "type": "object",
+      "properties": {
+        "cloudballoon": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string"
+                },
+                "signal": {
+                  "type": "string"
+                },
+                "left": {
+                  "type": "number"
+                },
+                "figure": {
+                  "type": "string"
+                },
+                "sample": {
+                  "type": "boolean"
+                },
+                "seconds": {
+                  "type": "integer"
+                },
+                "still": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "state",
+                "signal",
+                "left",
+                "figure",
+                "sample"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "cloudforest": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string"
+                },
+                "signal": {
+                  "type": "string"
+                },
+                "left": {
+                  "type": "number"
+                },
+                "figure": {
+                  "type": "string"
+                },
+                "sample": {
+                  "type": "boolean"
+                },
+                "seconds": {
+                  "type": "integer"
+                },
+                "still": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "state",
+                "signal",
+                "left",
+                "figure",
+                "sample"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "required": [
+        "cloudballoon",
+        "cloudforest"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "note",
+    "services",
+    "quote",
+    "card",
+    "pickTwo",
+    "question",
+    "asker",
+    "chips",
+    "badges",
+    "jumps",
+    "tiles",
+    "players",
+    "cardMarks",
+    "entries",
+    "searches",
+    "timers"
+  ],
+  "additionalProperties": false
+}

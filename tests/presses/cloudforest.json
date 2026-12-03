@@ -1,0 +1,210 @@
+[
+  {
+    "name": "confirm a choice and leave the answer window",
+    "page": "cloudforest/index.html",
+    "state": "?state=picked",
+    "steps": [
+      {
+        "press": "button.confirm",
+        "instruction": "Confirm the selected choice."
+      },
+      {
+        "press": "button[data-g-go='next']",
+        "instruction": "Continue to the next turn."
+      }
+    ]
+  },
+  {
+    "name": "every sound by its name",
+    "page": "cloudforest/index.html",
+    "state": "?state=choose",
+    "steps": [
+      {
+        "call": "ForestSound.play('knock')",
+        "instruction": "Play the knock cue."
+      },
+      {
+        "call": "ForestSound.play('turn')",
+        "instruction": "Play the turn cue."
+      },
+      {
+        "call": "ForestSound.play('right')",
+        "instruction": "Play the right answer cue."
+      },
+      {
+        "call": "ForestSound.play('wrong')",
+        "instruction": "Play the wrong answer cue."
+      },
+      {
+        "call": "ForestSound.play('sig60')",
+        "instruction": "Play the one-minute warning cue."
+      },
+      {
+        "call": "ForestSound.play('sig30')",
+        "instruction": "Play the thirty-second warning cue."
+      },
+      {
+        "call": "ForestSound.play('sig10')",
+        "instruction": "Play the ten-second warning cue."
+      },
+      {
+        "call": "ForestSound.play('deal')",
+        "instruction": "Play the deal cue."
+      },
+      {
+        "call": "ForestSound.play('pick')",
+        "instruction": "Play the pick cue."
+      },
+      {
+        "call": "ForestSound.play('choose')",
+        "instruction": "Play the choose cue."
+      },
+      {
+        "call": "ForestSound.play('change')",
+        "instruction": "Play the change cue."
+      },
+      {
+        "call": "ForestSound.play('confirm')",
+        "instruction": "Play the confirm cue."
+      },
+      {
+        "call": "ForestSound.play('pass')",
+        "instruction": "Play the pass cue."
+      },
+      {
+        "call": "ForestSound.play('pause')",
+        "instruction": "Play the pause cue."
+      },
+      {
+        "call": "ForestSound.play('resume')",
+        "instruction": "Play the resume cue."
+      },
+      {
+        "call": "ForestSound.play('sheet')",
+        "instruction": "Play the sheet cue."
+      },
+      {
+        "call": "ForestSound.play('suit')",
+        "instruction": "Play the suit cue."
+      },
+      {
+        "call": "ForestSound.play('dealwon')",
+        "instruction": "Play the deal won cue."
+      },
+      {
+        "call": "ForestSound.play('climb')",
+        "instruction": "Play the climb cue."
+      },
+      {
+        "call": "ForestSound.play('flip')",
+        "instruction": "Play the flip cue."
+      },
+      {
+        "call": "ForestSound.play('reveal')",
+        "instruction": "Play the reveal cue."
+      },
+      {
+        "call": "ForestSound.play('count')",
+        "instruction": "Play the count cue."
+      },
+      {
+        "call": "ForestSound.play('late')",
+        "instruction": "Play the late cue."
+      },
+      {
+        "call": "ForestSound.play('critter')",
+        "instruction": "Play the critter cue."
+      },
+      {
+        "call": "ForestSound.play('win')",
+        "instruction": "Play the win cue."
+      },
+      {
+        "call": "ForestSound.play('lantern')",
+        "instruction": "Play the lantern cue."
+      }
+    ]
+  },
+  {
+    "name": "a deal of four cards, each quieter and lower",
+    "page": "cloudforest/index.html",
+    "state": "?state=choose",
+    "steps": [
+      {
+        "call": "[0, 90, 180, 270].forEach((after) => ForestSound.play('deal', after))",
+        "instruction": "Play the deal cue four times at spaced intervals."
+      }
+    ]
+  },
+  {
+    "name": "start Last card",
+    "page": "cloudforest/index.html",
+    "state": "?step=3&game=last-card&seats=2",
+    "steps": [
+      {
+        "press": "#start",
+        "instruction": "Press Start."
+      }
+    ]
+  },
+  {
+    "name": "open and close Last card’s rules",
+    "page": "cloudforest/index.html",
+    "state": "",
+    "steps": [
+      {
+        "press": ".g-open[data-game=last-card]",
+        "instruction": "Open Last card’s rules."
+      },
+      {
+        "press": ".r-close",
+        "instruction": "Close the rules."
+      }
+    ]
+  },
+  {
+    "name": "ask with a card from the next hand",
+    "page": "cloudforest/index.html",
+    "state": "?game=collect&state=ready",
+    "steps": [
+      {
+        "press": ".seat[data-source-hand] .hand button[data-move]",
+        "instruction": "Choose a lit card in the next seat’s hand."
+      }
+    ]
+  },
+  {
+    "name": "choose and answer a Ladder hand card",
+    "page": "cloudforest/index.html",
+    "state": "?game=ladder&state=choose",
+    "steps": [
+      {
+        "press": ".hand button[data-move]",
+        "instruction": "Open a card from the acting hand."
+      },
+      {
+        "press": ".choice-item button",
+        "instruction": "Pick an answer."
+      },
+      {
+        "press": "button.confirm",
+        "instruction": "Confirm the answer."
+      }
+    ]
+  },
+  {
+    "name": "mark a Flash answer and return to the board",
+    "page": "cloudforest/index.html",
+    "state": "?game=flash&state=shown",
+    "steps": [
+      {
+        "press": "[data-verdict-pick='wrong']",
+        "instruction": "Mark the answer Missed."
+      },
+      {
+        "press": "[data-g-go='next']",
+        "instruction": "Return to the board."
+      }
+    ]
+  }
+]

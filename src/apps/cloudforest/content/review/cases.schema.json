@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by scripts/generate/schema.mjs from cases.json; not edited by hand.",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "words": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "group",
+          "id",
+          "title",
+          "source",
+          "words",
+          "verdict",
+          "state"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ends": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "title",
+        "columns"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "title",
+    "cases",
+    "ends"
+  ],
+  "additionalProperties": false
+}

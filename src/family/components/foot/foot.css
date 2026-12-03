@@ -1,0 +1,66 @@
+/* The foot: one design in four dresses. A small piece of the product's own scene, then one row centred on the page's
+   axis: the product's small logo · "Unofficial, not affiliated with Amazon Web Services" · "No cookies, no
+   analytics" · "Made by the Unknown Foundation" (a link, a new tab) · the product's own links, where it has any, dressed
+   as the maker's link (they stay inside the product) · "About this page", a quiet button drawn by the press component.
+   The words are src/family/locales/about.json's "foot".
+   The row follows the foot's own width (a container query): one row where the words fit in one line (from 72rem);
+   between 48rem and 72rem two centred lines; under 48rem a centred stack.
+   On a short page the foot stands at the window's foot: give the page's outer box .ft-page (a column the window's
+   height) and the foot follows the content with its top pushed down.
+
+   A product dresses it through these properties (tokens/components.tokens.json holds the four dresses):
+     --ft-bg  the ground      --ft-ink  its words      --ft-link  the maker's link     --ft-focus  the ring
+     --ft-btn / --ft-btn-ink / --ft-btn-edge  the quiet button (face, words, block), one colour in every state: a
+       pointer lifts the face, a press sinks it onto the block, no tone changes
+     --ft-scene-bg  the ground behind the scene, where it is not the foot's own
+     --ft-scene-room  the room above the scene's drawing: where the foot is a block with a top edge, the drawing stands
+       the words' step (--s-5) below that edge, its drawing's own room counted; a landscape foot, with no edge, adds none */
+
+.ft-page { display: flex; flex-direction: column; min-block-size: 100svh; }
+.ft-page > .ft { margin-block-start: auto; }
+
+.ft { container: ft / inline-size; position: relative; overflow: hidden; background: var(--ft-bg); color: var(--ft-ink);
+  font: var(--type-secondary); }
+.ft-scene { position: relative; display: flex; justify-content: center; align-items: flex-end; box-sizing: content-box;
+  block-size: var(--s-7); padding-block-start: var(--ft-scene-room, 0); background: var(--ft-scene-bg); }
+.ft-scene svg { display: block; block-size: 100%; inline-size: auto; }
+/* The foot is a strip, not a panel: its words stand a small step from its edges, the same above the first line as under
+   the button, in every arrangement, and a line a small step from the next. */
+.ft-in { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); margin: 0; padding: var(--s-3) var(--s-4);
+  list-style: none; text-align: center; }
+.ft-in > li { margin: 0; }
+/* the maker's link, and a product's own links beside it, flow as text, so on a narrow phone their words wrap and stay
+   centred; a line is a full target tall */
+.ft-maker-li, .ft-link-li { padding-block: var(--s-2); text-wrap: balance; }
+.ft-maker, .ft-link { color: var(--ft-link); font-weight: var(--label-w); text-decoration: underline; text-decoration-thickness: var(--underline);
+  text-underline-offset: var(--s-1); }
+.ft-out { display: inline-block; inline-size: var(--s-4); block-size: var(--s-4); margin-inline-start: var(--s-1);
+  vertical-align: var(--icon-drop-out); fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ft-maker:hover, .ft-link:hover { text-decoration-thickness: var(--line); }
+.ft-maker:focus-visible, .ft-link:focus-visible { outline: var(--line) solid var(--ft-focus); outline-offset: var(--ring-gap); border-radius: var(--r-1); }
+.ft-says { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); overflow: hidden; clip-path: inset(50%); white-space: pre; }
+.ft-about-li { margin-block-start: var(--s-1); }
+.ft-about { --pr-face: var(--ft-btn); --pr-ink: var(--ft-btn-ink); --pr-edge: var(--ft-btn-edge);
+  --pr-face-hover: var(--ft-btn); --pr-ink-hover: var(--ft-btn-ink);
+  --pr-face-down: var(--ft-btn); --pr-ink-down: var(--ft-btn-ink); --pr-focus: var(--ft-focus);
+  --button-padding: var(--button-compact-padding); }
+
+@container ft (min-width: 48rem) {
+  .ft-in { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: var(--s-5); row-gap: var(--s-1);
+    padding-inline: var(--s-5); }
+  .ft-about-li { margin-block-start: 0; }
+}
+/* where the row does not fit in one line (48rem to 72rem) it breaks at one fixed place: the two plain lines first,
+   then the maker's link with the button beside it; never the button alone on a line */
+@container ft (min-width: 48rem) and (max-width: 71.99rem) {
+  .ft-in::before { content: ""; flex-basis: 100%; block-size: 0; order: 2; }
+  .ft-in > li { order: 1; }
+  .ft-in > .ft-maker-li, .ft-in > .ft-link-li, .ft-in > .ft-about-li { order: 3; }
+}
+
+@container ft (min-width: 17rem) and (max-width: 47.99rem) {
+  .ft-in:has(> .ft-link-li) { display: grid; grid-template-columns: 1fr max-content max-content 1fr; }
+  .ft-in:has(> .ft-link-li) > :not(.ft-link-li, .ft-about-li) { grid-column: 1 / -1; }
+  .ft-in > .ft-link-li { grid-column: 2; }
+  .ft-in:has(> .ft-link-li) > .ft-about-li { grid-column: 3; margin-block-start: 0; }
+}

@@ -1,0 +1,122 @@
+.card .field { gap: normal; box-shadow: none; }
+.card:has(.caption) .field { margin-block-end: var(--card-caption-gap); }
+/* the card's rows: the corner's room, the field (the picture and the kind's words) and the caption; a name that wraps
+   to more lines takes its room from the field, whose picture shrinks first, so nothing lies over the name or the kind */
+.card { position: relative; display: flex; flex-direction: column; min-block-size: 0;
+  inline-size: var(--cw, var(--default-card-width)); aspect-ratio: 1 / var(--card-height-share); border-radius: var(--r-2); container-type: inline-size;
+  background: var(--c); color: var(--suit-ink); text-align: start; box-shadow: var(--card-shadow, var(--shadow-lying)); --c: var(--what); --cf: var(--what-f); }
+[data-suit="what"] { --c: var(--what); --cf: var(--what-f); }
+[data-suit="when"] { --c: var(--when); --cf: var(--when-f); }
+[data-suit="which"] { --c: var(--which); --cf: var(--which-f); }
+[data-suit="how"] { --c: var(--how); --cf: var(--how-f); }
+.rk { font: 700 var(--t-3)/var(--lh-tight) var(--display); }
+/* The suits are coloured so that they stand out: a card's corner is a small cream tab (the paper,
+   --r-mark) holding the rank in the dark ink and the suit's sign in its suit's colour (the card's body), as tall as
+   the rank's capitals. Each sign on the tab: what 4.34:1, when 3.22:1, which 4.83:1, how 3.97:1. */
+.card .corner { position: absolute; inset-inline-start: var(--card-index-inset); inset-block-start: var(--card-index-inset); z-index: 1; display: flex; align-items: center; gap: var(--s-1);
+  padding: 0 calc(var(--s-1) / 2); border-radius: var(--r-mark); background: var(--paper); color: var(--paper-ink); font: 700 var(--t-3)/var(--lh-tight) var(--display); }
+.card .corner .rk { font: inherit; }
+.card .corner .sign { inline-size: 1cap; block-size: 1cap; fill: var(--c); stroke: var(--c); }
+/* the corner's sign is filled in its card's colour with white lines, so it reads as the card's own mark */
+/* the same coloured sign wherever a suit is named on its own colour (the question's bar, the hand-over line, the rule at
+   the pile, the deck's kinds and the end): on a cream tab of its own */
+:is(.band, .rule, .kind h3) > .sign,
+.rule .suit-sign { box-sizing: content-box; padding: calc(var(--s-1) / 2); border-radius: var(--r-mark); background: var(--paper); fill: var(--c); stroke: var(--c); }
+.card .field { position: relative; flex: 1; min-block-size: 0; margin: var(--card-rim); display: flex;
+  flex-direction: column; align-items: center; justify-content: center; border-radius: var(--card-field-radius); background: var(--cf);
+  font-size: var(--t-1); line-height: var(--lh-tight); text-align: center; }
+.card .art { --art-size: 46cqw; inline-size: var(--art-size); block-size: var(--art-size); min-block-size: 0; fill: currentColor; }
+.card[data-creature="mushroom"] .art { --art-size: 36cqw; }
+.card[data-creature="beast"] .art { --art-size: 56cqw; }
+.card[data-creature="tree"] .art { --art-size: 64cqw; }
+.card[data-band="solid"] .art { color: var(--gold); }
+.card .caption { position: relative; z-index: 6; flex: none; margin: auto var(--card-rim) var(--card-rim);
+  min-inline-size: 0; display: flex; align-items: center; gap: var(--s-1);
+  padding: var(--s-1) var(--s-2) var(--s-1) var(--s-1); border-radius: var(--r-1); background: var(--paper); color: var(--paper-ink); font-weight: 700; line-height: var(--lh-tight); }
+/* the area's name stands alone on its caption, centred under the picture */
+.card .caption[data-caption="area"] { justify-content: center; padding-inline: var(--s-1); text-align: center; }
+.caption-text { min-inline-size: 0; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a card's words grow with the card: the kind's label and the caption are a share of the card's width (never under the least size a word keeps),
+   and the corner's height and sign are the label's size times a share more, so the larger step of a hand reads larger; sized here, in one place */
+.table .card { --card-label-size: max(var(--table-card-name-size), calc(var(--cw, var(--default-card-width)) * var(--card-label-share)));
+  --corner-size: calc(var(--card-label-size) * var(--card-corner-scale)); }
+.table .card .corner { font-size: var(--corner-size); }
+.table .card .field { font-size: var(--card-label-size); line-height: var(--lh-wrap); }
+.table .card .caption { font-size: var(--card-label-size); min-block-size: calc(var(--t-2) * var(--lh-tight) + var(--s-1));
+  padding: var(--s-1) calc(var(--s-1) / 2); line-height: var(--lh-wrap); }
+/* The Collect icon is on the card's lower left. The full service name stays with the card for speech. */
+:is(.table, .sheet)[data-engine="collect"] .card { --collect-icon-size: var(--card-collect-icon); }
+:is(.table, .sheet)[data-engine="collect"] .card:has([data-caption="service"]) .field {
+  margin-block-end: calc(var(--card-index-inset) + var(--collect-icon-size) + var(--card-caption-gap));
+}
+/* The next card can lean into the exposed strip. The last card has its whole width. */
+:is(.table, .sheet)[data-engine="collect"] .card .caption[data-caption="service"] {
+  position: absolute; inset: auto auto var(--card-index-inset) var(--card-index-inset);
+  margin: 0; padding: 0; min-block-size: 0; background: none;
+}
+:is(.table, .sheet)[data-engine="collect"] .card .caption .ib { inline-size: var(--collect-icon-size); aspect-ratio: 1;
+  border-radius: var(--collect-icon-radius); background: var(--paper); }
+:is(.table, .sheet)[data-engine="collect"] .card .caption .ib :is(img, svg) { inline-size: 100%; block-size: auto; }
+.ib { display: inline-grid; flex: none; place-items: center; padding: calc(var(--s-1) / 2); border-radius: var(--r-mark); background: var(--icon-back); }
+.ib img { display: block; inline-size: var(--game-icon); block-size: var(--game-icon); }
+/* Keep the seal under the rank so the service caption has the full width of the foot. */
+.card .sp { position: absolute; z-index: 1; inset-inline-start: 6cqw; inset-block-start: calc(4cqw + var(--corner-size, var(--t-3)) * 1.25 + var(--s-1)); }
+.card .caption .vh { inline-size: 0; block-size: 0; }
+/* the back of a card: the night's star on a green field */
+.cb { position: relative; display: block; aspect-ratio: 1 / var(--card-height-share); border-radius: var(--r-2); container-type: inline-size; background: var(--green-d); box-shadow: var(--shadow-lying); }
+.cb::before { content: ""; position: absolute; inset: var(--card-rim); border-radius: var(--card-field-radius); background: var(--cloud); }
+.cb::after { content: ""; position: absolute; inset: 34% 30%; background: var(--gold); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+
+.ib.letter-tile text { fill: currentColor; text-anchor: middle; font: 700 var(--t-3) var(--display); }
+.stack .cb { position: absolute; inset: 0; }
+.stack .cb:nth-child(2) { translate: calc(var(--sh) / -2) calc(var(--sh) / -2); }
+/* the deck's buttons lie on its front back, so their outline is the front card's edge */
+.stack :is(.cb:nth-child(3), #draw-card) { translate: calc(var(--sh) * -1) calc(var(--sh) * -1); }
+.pile-stack .card { inline-size: 100%; }
+.rule .suit-sign { inline-size: var(--game-icon); block-size: var(--game-icon); fill: var(--c); stroke: var(--c); stroke-width: 1.5; }
+.face :focus-visible { outline-color: var(--paper-ink); }
+.face a { color: var(--paper-ink); }
+.band { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-4); background: var(--cf); color: var(--suit-ink); font: 700 var(--t-3)/var(--lh-tight) var(--display); }
+.band .rk { margin-inline-start: auto; }
+.face .svc { display: flex; align-items: center; font-weight: 700; }
+.ib[hidden] { display: none; }
+.kind + .kind { margin-block-start: var(--s-6); }
+.kind h3 { display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-3); }
+/* The woodland suit colours use the table's existing four inks. */
+[data-suit="cone"] { --c: var(--what); --cf: var(--what-f); }
+[data-suit="leaf"] { --c: var(--how); --cf: var(--how-f); }
+[data-suit="acorn"] { --c: var(--when); --cf: var(--when-f); }
+[data-suit="mushroom"] { --c: var(--which); --cf: var(--which-f); }
+[data-suit="joker"] { --c: var(--bark); --cf: var(--root); }
+.collect-face .corner, .last-card-face .corner { display: grid; justify-items: center; gap: var(--family-hair); padding-block-end: calc(var(--s-1) / 2); }
+.last-card-face:has(.effect-corner) .corner .rk {
+  position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); overflow: hidden; clip-path: inset(50%);
+}
+/* A child of the card can take the pattern pitch from the card's own width. */
+.last-card-face:has(.effect-corner)::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background-image: repeating-linear-gradient(var(--card-pattern-angle),
+    var(--cf) 0 var(--card-rim), var(--c) var(--card-rim) calc(2 * var(--card-rim)));
+}
+.last-card-face .effect-corner { display: grid; color: var(--paper-ink); }
+.effect-sign { display: block; inline-size: var(--last-card-sign-size); block-size: var(--last-card-sign-size); }
+.effect-sign[data-effect="joker"] { inline-size: var(--last-card-joker-sign-size); block-size: var(--last-card-joker-sign-size); }
+#effect-joker use { color: var(--c); }
+.effect-figure { line-height: 1; }
+.last-card-face .field .art[data-art] { --art-size: 62cqw; color: var(--gold); }
+.last-card-face .corner .sign, .suit-sign { color: var(--c); fill: var(--c); stroke: var(--c); }
+/* every suit sign, on the deck, in the owl's cloud, on the question's bar and in the rules, is filled in its suit's colour
+   with white lines, as in a card's corner */
+.suit-shape { fill: var(--c); stroke: var(--paper); }
+.last-card-face .field .art { fill: currentColor; }
+:is(.last-card-face,.collect-face)[data-kind="joker"] .field .art { --art-size: 62cqw; color: var(--gold); --joker-field: var(--cf); }
+/* Even a numbered copy of the longest suit fits beside the artwork in a compact face. */
+.last-card-face .card-identity { font-size: min(var(--t-1), 13cqw); line-height: var(--lh-tight); }
+
+.table[data-state="remove"] .seat.is-turn .pick [data-playable] { outline-offset: calc(var(--s-1) * -1); }
+
+.follow-mark { position: absolute; inset: var(--s-1) var(--s-1) auto auto;
+  display: grid; place-items: center; inline-size: var(--s-5); aspect-ratio: 1;
+  background: var(--paper); border-radius: var(--r-round); }
+.follow-mark .suit-sign { inline-size: 70%; block-size: 70%; }
+

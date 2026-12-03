@@ -1,0 +1,260 @@
+{
+  "setup": {
+    "ready": [
+      "Ready? Start the game.",
+      "All seated. Start the game.",
+      "Choose your settings, then Start the game."
+    ],
+    "blocked": [
+      "This setup can't start. Change it.",
+      "Try another setup before you start.",
+      "The table won't start like this. Check the settings."
+    ]
+  },
+  "dealing": [
+    "{name} starts. Wait for the cards.",
+    "{name}, sit tight while the cards come round.",
+    "The cards are coming. {name} goes first."
+  ],
+  "choose": [
+    "{name}, choose a card. {detail}",
+    "{name}, pick a card. {detail}",
+    "{name}, one card from your hand, please. {detail}"
+  ],
+  "draw": [
+    "{name}, draw a card. {detail}",
+    "{name}, try your luck on the deck. {detail}",
+    "{name}, take a card from the deck. {detail}"
+  ],
+  "source": [
+    "{name}, play a card you don't need. {detail}",
+    "{name}, give up a card your list can spare. {detail}",
+    "{name}, answer a card you can lose. {detail}"
+  ],
+  "question": {
+    "pick": [
+      "{name}, pick your answer. {detail}",
+      "{name}, pick an answer, then press Choose. {detail}",
+      "{name}, make your pick and stand by it. {detail}"
+    ],
+    "aloud": [
+      "{name}, say it out loud, then show the answer. {detail}",
+      "{name}, out loud first. No peeking. {detail}",
+      "{name}, say it first. Then show the answer. {detail}"
+    ]
+  },
+  "shown": [
+    "{name}, mark your answer. {detail}",
+    "{name}, mark it, and be honest. {detail}",
+    "{name}, read the answer and mark yours. {detail}"
+  ],
+  "verdict": {
+    "right": [
+      "{answerer}{flashScore} got it right, so press Continue.",
+      "Right answer, {answerer}{flashScore}, press Continue.",
+      "{answerer}{flashScore} knew that one, so choose Continue."
+    ],
+    "wrong": [
+      "A miss for {answerer}{flashScore}, so check the answer and press Continue.",
+      "{answerer}{flashScore} missed, so read the answer and press Continue.",
+      "Try the next one, {answerer}{flashScore}, with Continue."
+    ],
+    "late": [
+      "Time ran out for {answerer}{flashScore}, so press Continue.",
+      "Time’s up, {answerer}{flashScore}, so choose Continue.",
+      "The clock beat {answerer}{flashScore}, so press Continue."
+    ]
+  },
+  "suit": [
+    "{name}, choose the suit to follow.",
+    "{name}, name the next suit.",
+    "{name}, pick the suit the next seat must follow."
+  ],
+  "remove": [
+    "{name}, choose a card to drop.",
+    "{name}, pick a card to remove from your hand.",
+    "{name}, one card leaves your hand. Your pick."
+  ],
+  "continue": [
+    "{name}, choose Continue. {detail}",
+    "{name}, continue when ready. {detail}",
+    "{name}, choose Continue for the next step. {detail}"
+  ],
+  "cover": {
+    "pause": [
+      "{name}, choose Play on when you're ready.",
+      "Paused. {name}, play on when you're ready.",
+      "Both clocks are stopped. {name}, choose Play on."
+    ],
+    "away": [
+      "The table misses you. Come back.",
+      "The cards won't play themselves. Come back to the table.",
+      "Come back to the table to play on."
+    ],
+    "sleep": [
+      "Wake the table to play on.",
+      "The table nodded off. Wake it to play on.",
+      "Wake the table when you're ready."
+    ],
+    "leave": [
+      "Keep playing, or end this game.",
+      "The game waits on you. Keep playing or end it.",
+      "Stay at this table, or end the game here."
+    ],
+    "restored": [
+      "{name}, your table was saved. Choose Play on.",
+      "Welcome back, {name}. Play on when you're ready.",
+      "{name}, choose Play on to pick up where you left off."
+    ]
+  },
+  "detail": {
+    "suit": "Follow {suit}.",
+    "rung": "Rung {count}.",
+    "points": "This card is worth {count} points.",
+    "source": "Answer it right and it goes, and the deck gives you a new card.",
+    "joker": "A joker fits too.",
+    "missDraw": "You take {count} from the top.",
+    "noPenalty": "The miss drew no cards.",
+    "drawnForFit": {
+      "one": "You drew {count} card to find a play.",
+      "many": "You drew {count} cards to find a play."
+    },
+    "flashScore": " ({change} points)",
+    "decksLeft": {
+      "one": "{count} deck left.",
+      "many": "{count} decks left."
+    },
+    "lastDeck": "Last deck."
+  },
+  "ended": {
+    "top": [
+      "The top rung is reached.",
+      "The climb reached the top rung.",
+      "The game ended at the top rung."
+    ],
+    "empty-hand": [
+      "The last card is played.",
+      "A hand is empty.",
+      "The game ended with an empty hand."
+    ],
+    "decks-spent": [
+      "Every deck is played.",
+      "The last deck ran out.",
+      "No decks are left."
+    ],
+    "list-met": [
+      "The list is full.",
+      "The list is complete.",
+      "The game ended with a full list."
+    ],
+    "board-empty": [
+      "The board is empty.",
+      "Every card on the board is spent.",
+      "The game ended with the board cleared."
+    ]
+  },
+  "receipt": {
+    "jack": "{name} sits this turn out.",
+    "king": {
+      "one": "{name} drew {count} card for the king.",
+      "many": "{name} drew {count} cards for the king."
+    },
+    "kingNone": "{name} couldn’t draw a card for the king.",
+    "ace": "Play turns around."
+  },
+  "flashChoose": [
+    "{name}, choose a card from the board.",
+    "Pick a card, {name}.",
+    "{name}, pick your points."
+  ],
+  "table": {
+    "opening": [
+      "Open with any card",
+      "Any card can start the pile"
+    ],
+    "choose": [
+      "Prove it, follow {mark}",
+      "No bluffing, follow {mark}"
+    ],
+    "draw": [
+      "Draw till a {mark} shows",
+      "Keep drawing for a {mark}"
+    ],
+    "missedKing": [
+      "No crown. Draw one",
+      "Wrong call. Draw one"
+    ],
+    "suit": [
+      "Your call, pick a suit",
+      "Pick the next suit"
+    ],
+    "ladder": [
+      "Pick a card, climb",
+      "Pick your next rung"
+    ],
+    "source": [
+      "Play one you don't need",
+      "Trade a card away"
+    ],
+    "flash": [
+      "Pick your points",
+      "Pick what it's worth"
+    ],
+    "pause": [
+      "Paused, press Space",
+      "Napping till Space"
+    ],
+    "king": [
+      "Back that king up"
+    ],
+    "takeTwo": [
+      "Take two, then play"
+    ]
+  },
+  "pause": {
+    "peek": [
+      "Fallen asleep?",
+      "Still there?",
+      "Just checking on you",
+      "Take your time, I'll nap",
+      "Wake me when you're back",
+      "Cards don't play themselves"
+    ],
+    "wake": [
+      "Stop it",
+      "What do you want?",
+      "I was asleep, you know",
+      "Poke the cards, not me",
+      "Do I poke you?"
+    ]
+  },
+  "take": {
+    "king": [
+      "{name}, take a card for the king.",
+      "The king sends {name} to the deck.",
+      "{name}, press the deck for the king."
+    ],
+    "penalty": [
+      "{name}, draw for the missed answer.",
+      "{name}, take the card from the deck.",
+      "One press per card, {name}."
+    ],
+    "refill": [
+      "{name}, take a card from the deck.",
+      "{name}, press the deck for a new card.",
+      "{name}, the deck owes you a card."
+    ]
+  },
+  "round": {
+    "finishing": [
+      "Finish the round, {name}.",
+      "{name}, play your last turn.",
+      "One last turn, {name}."
+    ]
+  },
+  "rebuilt": [
+    "The pile makes a fresh deck.",
+    "Shuffling the pile.",
+    "The cards return to the deck."
+  ]
+}

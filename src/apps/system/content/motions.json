@@ -1,0 +1,14 @@
+[
+  { "id": "press", "tempo": "ui", "product": "cloudsoup", "duration": "--d-1", "curve": "--e-out", "stage": ["mover"] },
+  { "id": "state", "tempo": "ui", "product": "cloudballoon", "duration": "--d-2", "curve": "--e-out", "stage": ["chip"] },
+  { "id": "open", "tempo": "ui", "product": "cloudforest", "duration": "--d-3", "curve": "--e-settle", "stage": ["mover"] },
+  { "id": "plates", "tempo": "world", "product": "cloudsoup", "duration": "--d-7", "curve": "--e-out", "stage": ["plate", "ghost", "mover"] },
+  { "id": "climb", "tempo": "world", "product": "cloudballoon", "duration": "--d-5", "curve": "--e-in-out", "stage": ["layer", "ghost", "mover"] },
+  { "id": "feedback", "kind": "arrive", "tempo": "world", "product": "cloudballoon", "duration": "--d-4", "curve": "--e-settle", "stage": ["ghost", "mover"] },
+  { "id": "arrive", "tempo": "world", "product": "cloudforest", "duration": "--d-4", "curve": "--e-settle", "stage": ["ghost", "mover"] },
+  { "id": "turn", "tempo": "world", "product": "cloudforest", "duration": "--d-4", "curve": "--e-in-out", "stage": ["card"] },
+  { "id": "cross", "tempo": "world", "product": "cloudforest", "duration": "--d-5", "curve": "--e-in-out", "stage": ["ghost", "mover"] },
+  { "id": "pile", "tempo": "world", "product": "cloudforest", "duration": "--d-4", "curve": "--e-out", "stage": ["ghost", "mover"] },
+  { "id": "enter", "tempo": "world", "product": "cloudsunset", "duration": "--d-7", "curve": "--e-out", "stage": ["bands", "ghost", "mover"] },
+  { "id": "scene", "tempo": "world", "product": "cloudsunset", "duration": "--d-6", "curve": "--e-in-out", "stage": ["bands", "mover"] }
+]

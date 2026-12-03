@@ -1,0 +1,186 @@
+// What the checks of the built pages share (texts, closed-words, notices, laws): the list of sites a check holds, the
+// pages and files of a site's dist/ as the build wrote them, the proof of a check on its planted pages, and the count
+// line. A check holds a site only once the site is on the check's own list, `scripts/check/<check>/sites.json`; with
+// the list empty the check still runs its planted pages and says it held no site. `--dry` reads the named site, or every
+// site, though the list does not hold it: the count before a site joins the list.
+import { existsSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { ROOT, ALL_APPS, only, rel, read, walk, report } from './lib.mjs';
+import { parse } from './html.mjs';
+import { follow } from './refs.mjs';
+import { readRecord, recordReader } from './texts/records.mjs';
+import { readPart, resolveParts } from '../build/parts.mjs';
+
+const CHECK_FOLDER = join('scripts', 'check');
+const SITES_FILE = 'sites.json';
+const DRY = process.argv.includes('--dry');
+const BUILT_FILE = /\.(html|css|js|svg)$/;
+const FAMILY_FOLDER = 'src/family';
+const LOCALES_FOLDER = 'locales';
+const SUPPLEMENTS_FOLDER = 'supplements';
+
+const kindOf = (path) => path.slice(path.lastIndexOf('.') + 1);
+const jsonFiles = (folder) => walk(folder, (name) => name.endsWith('.json'));
+
+// a file a check keeps beside its script (its list of sites, its table of words), read in the tree the run checks: a
+// made tree under `--root` holds its own
+export const checkFile = (check, name) => join(ROOT, CHECK_FOLDER, check, name);
+
+// the sites the check holds: its list, each an app of the repository; the findings say what is wrong with the list
+function readList(check) {
+  const file = checkFile(check, SITES_FILE);
+  if (!existsSync(file)) return { sites: [], findings: [`${rel(file)}: the list of the sites the check holds is missing`] };
+  let list;
+  try { list = JSON.parse(read(file)); } catch (error) { return { sites: [], findings: [`${rel(file)}: is not JSON (${error.message})`] }; }
+  if (!Array.isArray(list) || !list.every((site) => typeof site === 'string')) return { sites: [], findings: [`${rel(file)}: is not a list of site names`] };
+  const findings = [];
+  for (const site of list) if (!ALL_APPS.includes(site)) findings.push(`${rel(file)}: lists "${site}", which is no app of the repository`);
+  list.forEach((site, index) => { if (list.indexOf(site) !== index) findings.push(`${rel(file)}: lists "${site}" twice`); });
+  return { sites: list, findings };
+}
+
+// a site's built pages (each parsed) and the other files its pages load, as the build wrote them
+export function readDist(site, { assembled } = {}) {
+  const dist = join(ROOT, 'src/apps', site, 'dist');
+  const folder = assembled ? join(assembled, site) : dist;
+  const files = walk(folder, (name) => BUILT_FILE.test(name)).map(file => ({
+    path: rel(file), file: assembled ? rel(join(dist, site, relative(folder, file))) : rel(file),
+    kind: kindOf(file), text: read(file),
+  }));
+  return { pages: files.filter((file) => file.kind === 'html').map((file) => ({ ...file, tree: parse(file.text) })), assets: files.filter((file) => file.kind !== 'html') };
+}
+
+// The build writes each registration to dist/<out>/<name>.js. Its source can live elsewhere.
+export function readParts(site, assets, markup, context, findings) {
+  const app = join(ROOT, 'src/apps', site);
+  const config = join(app, 'build.json');
+  const documents = [];
+  let count = 0;
+  const registrations = new Map();
+  try {
+    const parts = resolveParts(ROOT, site, JSON.parse(read(config)).parts);
+    if (parts === undefined) return { documents, count, registrations };
+    if (!parts?.out || !Array.isArray(parts.files) || !parts.files.length) throw new Error('invalid parts declaration');
+    const byPath = new Map(assets.map(asset => [asset.file ?? asset.path, asset]));
+    for (const { name } of parts.files) {
+      const path = rel(join(app, 'dist', parts.out, name + '.js'));
+      try {
+        const file = byPath.get(path);
+        if (!file) throw new Error('missing built registration');
+        const { content, problem } = readPart({ name, text: file.text });
+        if (problem) throw new Error(problem);
+        const fragments = markup({ site, name, content, context });
+        if (fragments.some(({ html }) => typeof html !== 'string' || !html.trim())) throw new Error('part holds missing or empty markup');
+        registrations.set(path, `window.FamilyParts.register(${JSON.stringify(name)},${JSON.stringify(content)});`);
+        documents.push(...fragments.map(({ at, html }) => ({
+          path: at ? file.path + '#' + at : file.path, file: path, tree: parse(html),
+        })));
+        count++;
+      } catch (error) {
+        findings.push(`NOREAD ${path}: ${error.message}`);
+      }
+    }
+  } catch (error) {
+    findings.push(`NOREAD ${rel(config)}: ${error.message}`);
+  }
+  return { documents, count, registrations };
+}
+
+// Proves a check on its planted pages: each plant is a page (or more) with the findings it must give, each by a text a
+// finding holds; a finding no plant expects, or an expected one that does not come, is a failure of the check itself.
+export function prove(plants, judge) {
+  const failures = [];
+  for (const plant of plants) {
+    const label = (path) => `plant "${plant.name}" ${path}`;
+    const pages = Object.entries(plant.pages ?? {}).map(([path, text]) => ({ path: label(path), kind: 'html', text, tree: parse(text) }));
+    const assets = Object.entries(plant.assets ?? {}).map(([path, text]) => ({ path: label(path), kind: kindOf(path), text }));
+    const { findings } = judge({ site: plant.site ?? 'plant', pages, assets, context: plant.context ?? {}, ...plant.input });
+    for (const want of plant.expect) if (!findings.some((finding) => finding.includes(want))) failures.push(`plant "${plant.name}": no finding holds "${want}"`);
+    for (const finding of findings) if (!plant.expect.some((want) => finding.includes(want))) failures.push(`plant "${plant.name}": a finding no plant expects: ${finding}`);
+  }
+  return failures;
+}
+
+// A page's field marks resolve in its product's page records, beside the site's supplements and its
+// words. Read when a held site is read, never before.
+export function realContext(site) {
+  const wordTree = (folder) => Object.fromEntries(jsonFiles(folder).map((file) => [file.slice(file.lastIndexOf('/') + 1).replace(/\.json$/, ''), JSON.parse(read(file))]));
+  const siteWords = wordTree(join(ROOT, 'src/apps', site, LOCALES_FOLDER));
+  const familyWords = wordTree(join(ROOT, FAMILY_FOLDER, LOCALES_FOLDER));
+  const supplementFile = (name) => [join(ROOT, 'src/apps', site, SUPPLEMENTS_FOLDER, `${name}.json`), join(ROOT, FAMILY_FOLDER, SUPPLEMENTS_FOLDER, `${name}.json`)].find(existsSync);
+  return {
+    resolve: recordReader(site),
+    setting: recordReader(site),
+    // the value a reference names in a supplement's `values` (a site's own, else the family's)
+    supplement(ref) {
+      const hash = ref.indexOf('#');
+      const name = hash < 0 ? ref : ref.slice(0, hash);
+      const file = supplementFile(name);
+      if (!file) return { found: false, why: `no supplement "${name}" in src/apps/${site}/supplements/ or src/family/supplements/` };
+      return follow(JSON.parse(read(file)).values, hash < 0 ? '' : ref.slice(hash + 1));
+    },
+    // the word a key names in the site's words, else the family's (a file of each may share a name and hold different
+    // keys), or undefined; a key's number is a position in a list (`about.foot.lines.0`)
+    word(key) {
+      // Locale keys use dots between members. A member may itself name a URL path.
+      const lookup = tree => key.split('.').reduce((value, member) =>
+        value && typeof value === 'object' && Object.hasOwn(value, member) ? value[member] : undefined, tree);
+      return lookup(siteWords) ?? lookup(familyWords);
+    },
+    aws(product) {
+      if (product === 'cloudsoup') return readRecord(product, 'index').aws;
+      if (product === 'cloudsunset') return readRecord(product, 'about/site').aws;
+      if (product === 'cloudforest') return readRecord(product, 'about/credits').aws;
+      if (product === 'cloudballoon') return readRecord(product, 'about').aws;
+      return {};
+    },
+    closedSets: () => ALL_APPS.filter(product => product.startsWith('cloud')).flatMap(product => readRecord(product, 'closed-sets')),
+  };
+}
+
+// Runs a check of the built pages: `judge({ site, pages, assets, context })` gives `{ findings, counts }` for one site (or
+// one plant); `units` names each count the judge returns that a held site must have at least one of, with the reason
+// it must; `after(results)` gives the findings that need every held site read (a list row no page used).
+export function runBuilt({ check, plants, judge, units, partMarkup, requireHeld = false, context = realContext, after = () => [] }) {
+  const { sites: listed, findings } = readList(check);
+  findings.push(...prove(plants, judge));
+  const asked = only;
+  if (asked && !ALL_APPS.includes(asked)) findings.push(`${asked}: the site named is no app of the repository`);
+  const held = DRY ? (asked ? [asked] : ALL_APPS) : listed.filter((site) => !asked || site === asked);
+  if (requireHeld && asked && ALL_APPS.includes(asked) && !held.length) {
+    findings.push(`${asked}: outside the held scope; run npm run check:${check} -- ${asked} --dry to audit it`);
+  }
+  const counts = new Map(units.map(([unit]) => [unit, 0]));
+  const results = [];
+  let pagesRead = 0;
+  let partsRead = 0;
+  for (const site of held) {
+    const dist = readDist(site);
+    pagesRead += dist.pages.length;
+    let result;
+    try {
+      const sources = context(site);
+      if (partMarkup) {
+        const parts = readParts(site, dist.assets, partMarkup, sources, findings);
+        partsRead += parts.count;
+        dist.pages.push(...parts.documents);
+      }
+      result = judge({ site, ...dist, context: sources });
+    } catch (error) {
+      findings.push(`${site}: the check could not read what it holds the site to (${error.message})`);
+      continue;
+    }
+    findings.push(...result.findings);
+    results.push(result);
+    for (const [unit, count] of Object.entries(result.counts)) counts.set(unit, (counts.get(unit) ?? 0) + count);
+  }
+  if (held.length > 0) findings.push(...after(results));
+  const holdsSite = held.length > 0;
+  return report(check, findings, [
+    [plants.length, 'planted pages', 'the check holds no planted page to prove itself on'],
+    [held.length, 'sites', undefined, 'held'],
+    [pagesRead, 'pages', holdsSite ? 'a held site has no built page (build the site)' : undefined],
+    ...(partMarkup ? [[partsRead, 'parts']] : []),
+    ...units.map(([unit, reason]) => [counts.get(unit), unit, holdsSite ? reason : undefined]),
+  ]);
+}

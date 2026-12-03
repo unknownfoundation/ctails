@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "anchors": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "anchor",
+          "id"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "checkedField": {
+      "type": "string"
+    },
+    "checkedOn": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "anchors",
+    "checkedField",
+    "checkedOn"
+  ],
+  "type": "object"
+}

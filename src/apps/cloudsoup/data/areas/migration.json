@@ -1,0 +1,334 @@
+{
+  "bowlNames": [
+    "DMS",
+    "EVS",
+    "MGN"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "database-migration",
+      "name": {
+        "ref": "cloudsoup/areas/migration.json#groups[id=database-migration].name",
+        "text": "Database migration"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/migration.json#groups[id=database-migration].statement",
+        "text": "One-time database migrations or ongoing replication from a source to a target data store."
+      },
+      "table": null
+    },
+    {
+      "id": "file-transfer",
+      "name": {
+        "ref": "cloudsoup/areas/migration.json#groups[id=file-transfer].name",
+        "text": "File transfer"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/migration.json#groups[id=file-transfer].statement",
+        "text": "Files and objects moved into or out of AWS storage."
+      },
+      "table": null
+    },
+    {
+      "id": "server-migration",
+      "name": {
+        "ref": "cloudsoup/areas/migration.json#groups[id=server-migration].name",
+        "text": "Server migration"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/migration.json#groups[id=server-migration].statement",
+        "text": "Existing server workloads moved to AWS without rebuilding the applications."
+      },
+      "table": null
+    },
+    {
+      "id": "application-modernization",
+      "name": {
+        "ref": "cloudsoup/areas/migration.json#groups[id=application-modernization].name",
+        "text": "Application modernization"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/migration.json#groups[id=application-modernization].statement",
+        "text": "Modernization of existing code and workloads, including mainframe and Windows applications."
+      },
+      "table": null
+    },
+    {
+      "id": "schema-conversion",
+      "name": {
+        "ref": "cloudsoup/areas/migration.json#groups[id=schema-conversion].name",
+        "text": "Schema conversion"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/migration.json#groups[id=schema-conversion].statement",
+        "text": "A database schema assessed and converted for a different engine."
+      },
+      "table": null
+    }
+  ],
+  "id": "migration",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=migration].lead",
+    "text": "Migration services move data, servers, or applications, help you plan a move, or convert a database schema. Choose by what you need to move and whether the work is transfer, modernization, planning, or conversion."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/migration.json#name",
+    "text": "Migration"
+  },
+  "terms": [
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=cdc].definition",
+        "text": "Capture of changes as they occur in a source database."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=cdc].expansion",
+        "text": "change data capture"
+      },
+      "id": "cdc",
+      "matters": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=cdc].matters",
+        "text": "Distinguishes ongoing replication from a one-time full load."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=cdc].name",
+        "text": "CDC"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.Components.html",
+        "id": "migration-abbr-cdc",
+        "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-abbr-cdc].text",
+        "text": "Ongoing replication, or change data capture (CDC)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.Components.html",
+          "id": "migration-abbr-cdc",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-abbr-cdc].text",
+          "text": "Ongoing replication, or change data capture (CDC)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.Components.html",
+          "id": "migration-cdc-capture",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-cdc-capture].text",
+          "text": "capture ongoing changes to the source data store while you are migrating your data to a target"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.Components.html",
+          "id": "migration-cdc-full-load",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-cdc-full-load].text",
+          "text": "This option performs a full data load while capturing changes on the source."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.Components.html",
+          "id": "migration-full-load",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-full-load].text",
+          "text": "Full load (Migrate existing data)"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=fips].definition",
+        "text": "A United States federal standard for information processing."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=fips].expansion",
+        "text": "Federal Information Processing Standard"
+      },
+      "id": "fips",
+      "matters": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=fips].matters",
+        "text": "Identifies endpoints intended for workloads with FIPS requirements."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=fips].name",
+        "text": "FIPS"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html",
+        "id": "migration-abbr-fips",
+        "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-abbr-fips].text",
+        "text": "Federal Information Processing Standard (FIPS)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html",
+          "id": "migration-abbr-fips",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-abbr-fips].text",
+          "text": "Federal Information Processing Standard (FIPS)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html",
+          "id": "migration-fips-standard",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-fips-standard].text",
+          "text": "Federal Information Processing Standard (FIPS) Publication 140-2 US government standard"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/datasync/latest/userguide/choose-service-endpoint.html",
+          "id": "migration-fips-endpoint",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-fips-endpoint].text",
+          "text": "DataSync provides some service endpoints that comply with FIPS."
+        }
+      ]
+    },
+    {
+      "aliases": [
+        {
+          "ref": "cloudsoup/areas/migration.json#terms[id=ide].aliases[0]",
+          "text": "IDEs"
+        }
+      ],
+      "definition": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=ide].definition",
+        "text": "A software workspace with tools to write, run and debug code."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=ide].expansion",
+        "text": "integrated development environment"
+      },
+      "id": "ide",
+      "matters": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=ide].matters",
+        "text": "Distinguishes an IDE entry point from the AWS Transform web experience."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=ide].name",
+        "text": "IDE"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/codedeploy/latest/userguide/integrations-aws.html",
+        "id": "migration-abbr-ide",
+        "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-abbr-ide].text",
+        "text": "integrated development environment (IDE)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/codedeploy/latest/userguide/integrations-aws.html",
+          "id": "migration-abbr-ide",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-abbr-ide].text",
+          "text": "integrated development environment (IDE)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/codedeploy/latest/userguide/integrations-aws.html",
+          "id": "migration-ide-tools",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-ide-tools].text",
+          "text": "integrated development environment (IDE) you can use to write, run, debug, and deploy code"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/transform/latest/userguide/developer-tools.html",
+          "id": "migration-ide-entry",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-ide-entry].text",
+          "text": "You can access AWS Transform agents from agentic IDEs, agent plugins, and the MCP server."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/transform/latest/userguide/what-is-service.html",
+          "id": "migration-ide-web",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-ide-web].text",
+          "text": "through a unified web experience."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=mcp].definition",
+        "text": "A protocol that lets AI applications use tools and access data from other systems."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=mcp].expansion",
+        "text": "Model Context Protocol"
+      },
+      "id": "mcp",
+      "matters": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=mcp].matters",
+        "text": "Identifies an integration path for agents and development tools."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=mcp].name",
+        "text": "MCP"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/appstream2/latest/developerguide/what-is-appstream.html",
+        "id": "migration-abbr-mcp",
+        "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-abbr-mcp].text",
+        "text": "Model Context Protocol (MCP)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/appstream2/latest/developerguide/what-is-appstream.html",
+          "id": "migration-abbr-mcp",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-abbr-mcp].text",
+          "text": "Model Context Protocol (MCP)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html",
+          "id": "migration-mcp-standard",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-mcp-standard].text",
+          "text": "The Model Context Protocol (MCP) is an open standard that enables secure, two-way connections between data sources and AI-powered tools."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/transform/latest/userguide/developer-tools.html",
+          "id": "migration-mcp-integration",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-mcp-integration].text",
+          "text": "Use the MCP server to integrate AWS Transform programmatically with any MCP-compatible client."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=sftp].definition",
+        "text": "A file transfer protocol carried over an SSH connection."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=sftp].expansion",
+        "text": "Secure File Transfer Protocol"
+      },
+      "id": "sftp",
+      "matters": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=sftp].matters",
+        "text": "An SFTP connector can sync remote directories with an Amazon S3 bucket."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/migration.json#terms[id=sftp].name",
+        "text": "SFTP"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html",
+        "id": "migration-abbr-sftp",
+        "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-abbr-sftp].text",
+        "text": "SFTP, AS2, FTPS, FTP, and web browser-based transfers"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html",
+          "id": "migration-abbr-sftp",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-abbr-sftp].text",
+          "text": "SFTP, AS2, FTPS, FTP, and web browser-based transfers"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html",
+          "id": "migration-abbr-sftp-expansion",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-abbr-sftp-expansion].text",
+          "text": "Secure File Transfer Protocol (SFTP)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html",
+          "id": "migration-sftp-ssh",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-sftp-ssh].text",
+          "text": "The official IETF document is here: SSH File Transfer Protocol draft-ietf-secsh-filexfer-02.txt."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/transfer/latest/userguide/reference-architectures.html",
+          "id": "migration-sftp-connector",
+          "ref": "cloudsoup/areas/migration.json#term_quotes[id=migration-sftp-connector].text",
+          "text": "syncing remote SFTP directories—including entire folder structures—with your local Amazon S3 buckets using an SFTP connector."
+        }
+      ]
+    }
+  ]
+}

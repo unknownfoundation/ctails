@@ -1,0 +1,9 @@
+/* ended by the date the visitor chose: one line at the head of Ended that opens to them */
+.gone-by { background: var(--row-gone); border-radius: var(--r-2); }
+.gone-by > summary {
+  display: grid; grid-template-columns: var(--group-knob) minmax(0, 1fr) var(--group-knob); align-items: center; text-align: center; gap: var(--s-3); min-height: var(--target);
+  padding: var(--s-2) var(--s-3); cursor: pointer; list-style: none; font-weight: var(--label-w); border-radius: inherit;
+}
+.gone-by > summary::before { content: ""; }
+.gone-by > summary::-webkit-details-marker { display: none; }
+.gone-by .rows { padding: 0 var(--s-2) var(--s-2); --row-bg: var(--row); }

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">Cloud Sunset</title>
+  <!-- The family's rule: the cloud is the ground, the product's item stands in front of it.
+       Cloud Sunset: the sun of the page's first screen, a whole disc cut by level stripes in its lower part, before
+       the family cloud (64 grid, lowered by 6). Two cuts, the lower the wider (1.8 and 1.4 of the grid): three, as the
+       large sun has, close to one grey at the bar's size. -->
+  <defs>
+    <path id="cloud" d="M19 47H56V34H49.75A15 15 0 1 0 21.26 25.24A11 11 0 1 0 19 47Z"/>
+    <clipPath id="cut"><rect x="34" y="30" width="22" height="14.2"/><rect x="34" y="45.6" width="22" height="2"/><rect x="34" y="49.4" width="22" height="2.6"/></clipPath>
+  </defs>
+  <use href="#cloud" transform="translate(0 6)" fill="#7d64c9"/>
+  <circle cx="45" cy="41" r="10" fill="#f27a5d" clip-path="url(#cut)"/>
+</svg>

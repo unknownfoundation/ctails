@@ -1,0 +1,305 @@
+// Run the answer painters against shipped records and word payloads, without starting a browser.
+import { readFileSync } from 'node:fs';
+import { createContext, runInContext, runInNewContext } from 'node:vm';
+import { gunzipSync } from 'node:zlib';
+import { ASK_AI_ENABLED } from '../../../src/family/components/source-links/follow-up-search-config.mjs';
+import { sourcePageAddress } from '../../../src/family/components/source-links/source-links.mjs';
+import { escapeHtml } from '../../build/escape.mjs';
+import { readPart } from '../../build/parts.mjs';
+import { parse, textOf, walk } from '../html.mjs';
+import { anchorsIn } from './judge.mjs';
+
+const TIMEOUT = 1000;
+const LINES = /\n/g;
+const OUTSIDE_ADDRESS = /^https?:\/\//i;
+const SOURCE_COMMENTS = /^\/\/[^\n]*\n/gm;
+const sourceDeclarations = name => {
+  return readFileSync(new URL('../../../src/family/components/source-links/' + name + '.mjs', import.meta.url), 'utf8')
+    .replace(/^import [^\n]*\n/gm, '').replace(/^export /gm, '').trim();
+};
+const SOURCE_DECLARATIONS = sourceDeclarations('source-links');
+const ASK_AI_DECLARATIONS = ['follow-up-search-config', 'follow-up-search'].map(name =>
+  sourceDeclarations(name).replace(SOURCE_COMMENTS, '').trim());
+const SHARED_SOURCE = SOURCE_DECLARATIONS.replace(SOURCE_COMMENTS, '').trim();
+const BALLOON_SOURCE = SOURCE_DECLARATIONS.replace(/^\/\/[^\n]*\n/, '');
+// The answer evidence is drawn once the card's answer is revealed; the view reads only these fields of the table for it.
+const REVEALED_TABLE = { question: { revealed: true, judged: false, picks: [], choices: [] }, phase: 'answered', answerLeftMs: 0 };
+
+function readOutput(outputs, name) {
+  const output = outputs.find(file => file.file.endsWith('/' + name));
+  if (!output) throw new Error('missing built ' + name);
+  return output;
+}
+
+function partContent(assets, name) {
+  const file = readOutput(assets, 'parts/' + name + '.js');
+  const { content, problem } = readPart({ name, text: file.text });
+  if (problem) throw new Error(file.path + ': ' + problem);
+  return content;
+}
+
+function readDeclaration(text, name, { arrow = false, required = true } = {}) {
+  const head = arrow ? 'const ' + name + ' = ' : 'function ' + name + '\\(';
+  const declaration = new RegExp('^([ \\t]*)' + head + '[\\s\\S]*?^\\1}' + (arrow ? ';' : ''), 'm').exec(text);
+  if (!declaration && !required) return null;
+  if (!declaration) throw new Error('missing browser producer declaration ' + name);
+  return { text: declaration[0], line: 1 + [...text.slice(0, declaration.index).matchAll(LINES)].length };
+}
+
+function wordPayload(page, id) {
+  const node = [...walk(page.tree)].find(node => node.attributes?.id === id);
+  return JSON.parse(node?.children.map(child => child.text ?? '').join('') ?? '');
+}
+
+function familySourceBundle(text) {
+  if (!text.includes('const SOURCE_MARK =')) return '';
+  const withoutComments = text.replace(SOURCE_COMMENTS, '');
+  if (!withoutComments.includes(SHARED_SOURCE)) throw new Error('browser bundle differs from the family source renderer');
+  if (!ASK_AI_DECLARATIONS.every(declarations => withoutComments.includes(declarations))) throw new Error('browser bundle differs from the family follow-up search generator');
+  return [...ASK_AI_DECLARATIONS, SHARED_SOURCE].join('\n');
+}
+
+export function withoutFamilySource(text) {
+  const blank = source => source.replace(/[^\n]/g, ' ');
+  return text.replace(SOURCE_DECLARATIONS, blank).replace(BALLOON_SOURCE, blank).replace(SHARED_SOURCE, blank);
+}
+
+function watchFamilySource(text) {
+  const watch = source => source + '\nrenderSourceLinks = watchSourceRow(renderSourceLinks);';
+  if (text.includes(SOURCE_DECLARATIONS)) return text.replace(SOURCE_DECLARATIONS, watch);
+  return text.replace(SHARED_SOURCE, watch);
+}
+
+function watchRows(calls) {
+  return draw => options => {
+    const html = draw(options);
+    calls.push(...anchorsIn(parse(html)));
+    return html;
+  };
+}
+
+function producerAnchors(anchors, calls, line) {
+  const identity = anchor => JSON.stringify([anchor.attributes.href, anchor.attributes['aria-label']]);
+  const emitted = new Map();
+  for (const called of calls) {
+    const key = identity(called);
+    emitted.set(key, (emitted.get(key) ?? 0) + 1);
+  }
+  return anchors.map(anchor => {
+    const key = identity(anchor);
+    const count = emitted.get(key) ?? 0;
+    if (count) emitted.set(key, count - 1);
+    return { ...anchor, line, madeByFamily: count > 0 };
+  });
+}
+
+function markupOutput({ output, page, html, line, calls }) {
+  return { output, page, anchors: producerAnchors(anchorsIn(parse(html)), calls, line) };
+}
+
+function requireEvidence(anchors) {
+  if (!anchors.some(anchor => OUTSIDE_ADDRESS.test(anchor.attributes.href) && !Object.hasOwn(anchor.attributes, 'data-ask-ai'))) throw new Error('answer producer emitted no outside evidence');
+}
+
+function checkAskAiVerdict(links, id, place) {
+  const marked = links.filter(link => Object.hasOwn(link.attributes, 'data-ask-ai'));
+  const expected = ASK_AI_ENABLED && place;
+  if (marked.length !== Number(Boolean(expected)) ||
+      (expected && (marked[0] !== links.at(-1) || marked[0].attributes['data-ask-ai'] !== place))) {
+    throw new Error(id + ': Ask AI must appear exactly once, as the last link of the verdict’s final answer row');
+  }
+}
+
+// The fault of one rendered link of a verdict, or null: the check reads the href the painter wrote, never the address the
+// painter's own source function computed, so a link that is not the explanation's own card or a page of its fact is refused
+// whichever branch drew it.
+function findRenderedLinkFault({ link, factPages, cardAddress }) {
+  const { href } = link.attributes;
+  if (OUTSIDE_ADDRESS.test(href)) return factPages.some(page => sourcePageAddress(page) === href) ? null : href + ' leads to a page the thread does not record';
+  return href === cardAddress ? null : href + ' leads to a card its fact does not stand on';
+}
+
+// A link leads to evidence only when it carries the marks of its name and, for a page, of the fact it stands on; any other
+// link is left to the link judge.
+function isMarkedEvidence(link) {
+  return Boolean(link.attributes['data-field-aria']) &&
+    (!OUTSIDE_ADDRESS.test(link.attributes.href) || Boolean(link.attributes['data-stands-on']?.includes('.thread[')));
+}
+
+function balloonSources({ assets, pages, page }) {
+  const output = readOutput(assets, 'balloon.js');
+  const entry = readDeclaration(output.text, 'answerLinks');
+  const declarations = ['questionSource', 'cardKey', 'linkSources', 'verdictReasonField'].map(name => readDeclaration(output.text, name).text);
+  const say = readDeclaration(output.text, 'say', { arrow: true });
+  const WORDS = wordPayload(readOutput(pages, page), 'script-words');
+  const run = [watchFamilySource(familySourceBundle(output.text)), ...declarations, say.text, entry.text,
+    readDeclaration(output.text, 'verdictAnswerLinks').text,
+    `const verdicts = questions.flatMap(question => {
+      const order = question.choices.map(choice => choice.id).reverse();
+      const right = question.choices.filter(choice => choice.is_right);
+      const wrong = question.choices.find(choice => !choice.is_right);
+      return [right.map(choice => choice.id), [wrong.id], []].map(pickedIds => {
+        const draw = verdictAnswerLinks({question, order, pickedIds, services, word: say, render: renderSourceLinks, escape});
+        const rows = order.map(id => {
+          const index = question.choices.findIndex(choice => choice.id === id);
+          const choice = question.choices[index];
+          const expected = [];
+          const explanation = verdictReasonField(choice);
+          if (choice[explanation]?.pointer) {
+            const { card, awsPage } = linkSources({ question, index, explanation, services });
+            for (const source of [card, awsPage]) {
+              if (!source) continue;
+              expected.push(sourcePageAddress(source.address));
+            }
+          }
+          return { html: draw.get(index) ?? '', expected };
+        });
+        return { id: question.id, wrong: pickedIds.includes(wrong.id), last: order.findLastIndex(id =>
+          right.some(choice => choice.id === id && choice.statement?.pointer)), rows };
+      });
+    });
+    ({ verdicts, evidence: questions.flatMap(question => question.choices.flatMap((choice, index) =>
+      ['statement', 'difference'].filter(kind => choice[kind]?.text).map(explanation =>
+        ({ question, index, explanation, sources: linkSources({ question, index, explanation, services }),
+          html: answerLinks({ question, index, explanation, services,
+          word: say, render: renderSourceLinks, escape }) })))) })`].join('\n');
+  const anchors = [];
+  let parts;
+  runInNewContext(readOutput(assets, 'parts/parts.js').text, {
+    window: { FamilyParts: { declare: declared => { parts = declared; } } },
+  }, { timeout: TIMEOUT });
+  for (const { name } of parts) {
+    const { questions, services } = JSON.parse(gunzipSync(Buffer.from(partContent(assets, name), 'base64')));
+    const calls = [];
+    const results = runInNewContext(run, { WORDS, questions, services, URL, escape: escapeHtml,
+      watchSourceRow: watchRows(calls) }, { timeout: TIMEOUT });
+    const painted = [];
+    const reached = new Map();
+    for (const { question, index, explanation, sources, html } of results.evidence) {
+      const links = anchorsIn(parse(html));
+      const choice = question.choices[index];
+      const pointer = choice[explanation].pointer;
+      const fact = question.thread.find(line => line.pointer === pointer);
+      const factPages = fact.pages.length ? fact.pages : question.thread.flatMap(line => line.pages);
+      const cardAddress = services[fact.card.service == null ? 'terms/' + fact.card.area + '/' + fact.card.term :
+        fact.card.area + '/' + fact.card.service]?.href;
+      for (const link of links) {
+        const fault = findRenderedLinkFault({ link, factPages, cardAddress });
+        if (fault) throw new Error(question.id + ': ' + fault + ' (fact ' + pointer + ')');
+      }
+      // A choice that repeats the right answer's links may carry fewer, and each is reached from the verdict as a whole.
+      const wanted = [cardAddress, sourcePageAddress(sources.awsPage.address)];
+      const leading = links.filter(isMarkedEvidence).map(link => link.attributes.href);
+      if (choice.is_right && explanation === 'statement' && new Set(leading).size !== wanted.length) {
+        throw new Error(question.id + ': the right answer ' + choice.id + ' must carry both links');
+      }
+      reached.set(question.id, { wanted: [...(reached.get(question.id)?.wanted ?? []), ...wanted.map(address => [pointer, address])],
+        links: new Set([...(reached.get(question.id)?.links ?? []), ...leading]) });
+      painted.push(...links);
+    }
+    // Every explanation's card and page is reachable from the verdict of its question, from this choice or another.
+    for (const [id, { wanted, links }] of reached) {
+      const lost = wanted.filter(([, address]) => !links.has(address));
+      if (lost.length) throw new Error(id + ': ' + lost[0][1] + ' cannot be reached from the verdict (fact ' + lost[0][0] + ')');
+    }
+    for (const { id, wrong, last, rows } of results.verdicts) {
+      for (const [index, { html, expected }] of rows.entries()) {
+        const links = anchorsIn(parse(html));
+        checkAskAiVerdict(links, id, index === last ? (wrong ? 'wrong' : 'right') : null);
+        const evidence = links.filter(link => !Object.hasOwn(link.attributes, 'data-ask-ai'));
+        if (evidence.length !== expected.length || evidence.some((link, at) =>
+          !isMarkedEvidence(link) || link.attributes.href !== expected[at])) {
+          throw new Error(id + ': live verdict sources must reach the cited card and AWS page in each choice row');
+        }
+        painted.push(...links);
+      }
+    }
+    anchors.push(...producerAnchors(painted, calls, entry.line));
+  }
+  requireEvidence(anchors);
+  return { output, page, anchors };
+}
+
+// This DOM seam is limited to the link painter's construction and serialization surface.
+function createElement(name) {
+  return {
+    name, attributes: {}, children: [],
+    set className(value) { this.attributes.class = value; },
+    set href(value) { this.attributes.href = value; },
+    set target(value) { this.attributes.target = value; },
+    set rel(value) { this.attributes.rel = value; },
+    set textContent(value) { this.children = [{ type: 'text', text: value }]; },
+    setAttribute(key, value) { this.attributes[key] = value; },
+    append(...children) { this.children.push(...children.map(child => typeof child === 'string' ? { type: 'text', text: child } : child)); },
+    insertAdjacentHTML(_where, html) { this.children.push(...parse(html).children); },
+    set innerHTML(html) { this.children = parse(html).children; },
+  };
+}
+
+function forestWords({ assets, pages, page }) {
+  const document = readOutput(pages, page);
+  const words = wordPayload(document, 'words');
+  for (const node of walk(document.tree)) {
+    const key = node.attributes?.['data-label'];
+    if (!key) continue;
+    const form = node.attributes['data-form'] || 'one';
+    words[key] ??= {};
+    words[key][form] ??= textOf(node).trim();
+  }
+  return { ...words, ...partContent(assets, 'table').words };
+}
+
+function forestSources(input) {
+  const { assets, page } = input;
+  const output = readOutput(assets, 'board.js');
+  const views = readOutput(assets, 'board-views.js');
+  const WORDS = forestWords(input);
+  const card = partContent(assets, 'deck-storage').find(card => card.page.sources.length && card.page.soup.length);
+  if (!card) throw new Error('Forest storage deck has no answer evidence');
+  const shared = familySourceBundle(output.text);
+  const entry = readDeclaration(output.text, 'answerLinks');
+  const declarations = ['word', 'knowsWord', 'sourceTopic', 'playElement']
+    .map(name => readDeclaration(output.text, name).text);
+  const adapter = readDeclaration(output.text, shared ? 'answerSourceRow' : 'cardSources', { required: !shared });
+  const calls = [];
+  const table = { ...REVEALED_TABLE, question: { ...REVEALED_TABLE.question, id: card.id } };
+  const sandbox = createContext({ WORDS, card, table, URL, escapeHtml, d: { createElement }, window: {},
+    watchSourceRow: watchRows(calls) });
+  const paintedLinks = runInContext([watchFamilySource(shared), ...declarations, adapter?.text, entry.text,
+    'answerLinks(card);'].join('\n'), sandbox, { timeout: TIMEOUT });
+  const line = entry.line;
+  const painted = typeof paintedLinks === 'string' ? markupOutput({ output, page, html: paintedLinks, line, calls }) :
+    { output, page, anchors: producerAnchors(anchorsIn(paintedLinks), calls, line) };
+  calls.length = 0;
+  runInContext(watchFamilySource(views.text), sandbox, { timeout: TIMEOUT });
+  const view = `window.ForestBoards.view({ table, actions: [], cards: new Map([[card.id, card]]),
+    names: {}, word, knowsWord, escape: window.ForestBoards.escape, render: ({ question }) => question().body })`;
+  const viewLine = readDeclaration(views.text, 'sources').line;
+  const followUps = [];
+  let evidence;
+  for (const [revealed, judged, picks, place] of [
+    [false, false, [], null], [true, false, [], null], [true, true, card.right, 'right'],
+    [true, true, [card.wrong[0]], 'wrong'],
+  ]) {
+    calls.length = 0;
+    Object.assign(table.question, { revealed, judged, picks, choices: [...card.right, ...card.wrong] });
+    table.results = judged ? [{ outcome: place }] : [];
+    const html = runInContext(view, sandbox, { timeout: TIMEOUT });
+    const markup = markupOutput({ output: views, page, html, line: viewLine, calls });
+    checkAskAiVerdict(markup.anchors, card.id, place);
+    if (revealed) {
+      requireEvidence(markup.anchors);
+      evidence ??= markup;
+    }
+    followUps.push(...markup.anchors.filter(anchor => Object.hasOwn(anchor.attributes, 'data-ask-ai')));
+  }
+  requireEvidence(painted.anchors);
+  return [painted, { ...evidence, anchors: [...evidence.anchors, ...followUps] }];
+}
+
+export function renderBrowserSources(input) {
+  const page = input.site + '/index.html';
+  if (input.site === 'cloudballoon') return [balloonSources({ ...input, page })];
+  if (input.site === 'cloudforest') return forestSources({ ...input, page });
+  return [];
+}

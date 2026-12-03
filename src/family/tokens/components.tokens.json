@@ -1,0 +1,399 @@
+{
+  "$description": "The family's shared parts, drawn once. It comes after the faces and the scale's and the palettes'\n   tokens. Every length, radius, size and duration names a step of the scale; every colour is a role of the\n   palettes, read through the layer a part sits on (the --l-* names below). Motion is transform and opacity\n   only. Part one: the parts (carried into the products).\n   Part two, at the end: the design system's sheet itself, not for the products.",
+  "items": [
+    {
+      "selector": ":root",
+      "tokens": [
+        {
+          "$comment": "Spacing between elements with a recurring relationship"
+        },
+        {
+          "name": "--heading-gap",
+          "$value": "var(--s-2)"
+        },
+        {
+          "name": "--list-gap",
+          "$value": "var(--s-2)"
+        },
+        {
+          "name": "--control-gap",
+          "$value": "var(--s-3)"
+        },
+        {
+          "name": "--panel-padding",
+          "$value": "var(--s-4)"
+        },
+        {
+          "name": "--window-row-gap",
+          "$value": "var(--s-4)"
+        },
+        {
+          "$comment": "The bar stays above the page within the document layer"
+        },
+        {
+          "name": "--layer-bar",
+          "$value": "50",
+          "$type": "number",
+          "$description": "Product bar"
+        },
+        {
+          "name": "--sheet-corner",
+          "$value": "var(--r-3)",
+          "$description": "The corner of every window; a product may give its windows their own shape"
+        },
+        {
+          "name": "--sheet-shadow-offset",
+          "$value": "var(--s-3) var(--s-3) 0 0"
+        },
+        {
+          "name": "--sheet-shadow",
+          "$value": "var(--sheet-shadow-offset) var(--shadow)"
+        },
+        {
+          "name": "--action-compact-type",
+          "$value": "0.875rem",
+          "$type": "dimension",
+          "$description": "Label size for three actions sharing a phone window foot, read by sheet/shapes.css."
+        },
+        {
+          "name": "--target-large",
+          "$value": "calc(var(--target) + var(--s-2))",
+          "$description": "The height of a window's main action, a step above an option"
+        },
+        {
+          "name": "--compact-sheet-width",
+          "$value": "calc(var(--s-8) * 7)",
+          "$description": "Width cap of the confirmation shell"
+        },
+        {
+          "name": "--line",
+          "$value": "0.1875rem",
+          "$type": "dimension",
+          "$description": "3 px: a stripe, a ring, a field's underline (a weight, not a step)"
+        },
+        {
+          "name": "--family-hair",
+          "$value": "1px",
+          "$type": "dimension",
+          "$description": "a hairline: the bar's rule under it, and the clip of a visually hidden word"
+        },
+        {
+          "name": "--underline",
+          "$value": "2px",
+          "$type": "dimension",
+          "$description": "a link's underline at rest (--line under a pointer)"
+        },
+        {
+          "name": "--text-away",
+          "$value": "-200vw",
+          "$type": "dimension",
+          "$description": "a text-indent that moves a word's letters out of its box; the word stays for a screen reader and a copy"
+        },
+        {
+          "name": "--icon-drop-out",
+          "$value": "-0.15em",
+          "$type": "dimension",
+          "$description": "the new-tab mark after a link's words sits a little under their middle"
+        },
+        {
+          "name": "--name-track",
+          "$value": "-0.01em",
+          "$type": "dimension",
+          "$description": "the masthead's name, set a hair tighter"
+        },
+        {
+          "name": "--quarter-turn",
+          "$value": "90deg",
+          "$type": "angle",
+          "$description": "a row's plus: its second stroke stands across the first"
+        },
+        {
+          "name": "--tick-turn",
+          "$value": "45deg",
+          "$type": "angle",
+          "$description": "the tick of a check box mark: an L drawn by two edges, turned to lean as a tick"
+        },
+        {
+          "name": "--family-wordmark-narrow",
+          "$value": "0.875rem",
+          "$type": "dimension",
+          "$description": "14 px: a product's one word in the bar on a phone, so the longest stands inside its plate (a drawn word-mark, not text)"
+        },
+        {
+          "name": "--family-press-depth",
+          "$value": "var(--s-1)",
+          "$description": "the block under a control: how far a press goes"
+        },
+        {
+          "name": "--family-hover-lift",
+          "$value": "calc(var(--family-press-depth) * -1)",
+          "$description": "a hover lifts the face a whole press: its block shows twice as deep"
+        },
+        {
+          "name": "--icon-drop",
+          "$value": "-0.125em",
+          "$type": "dimension",
+          "$description": "a link's mark sits on the text's baseline"
+        },
+        {
+          "name": "--tag-track",
+          "$value": "0.06em",
+          "$type": "dimension",
+          "$description": "the sample mark's small capitals, opened a little"
+        },
+        {
+          "name": "--ghost-o",
+          "$value": "0.3",
+          "$type": "number",
+          "$description": "the still form of a world's motion: where the thing starts, faint"
+        },
+        {
+          "name": "--ring-gap",
+          "$value": "calc(var(--s-1) / 2)"
+        },
+        {
+          "name": "--choice-h",
+          "$value": "calc(var(--target) + var(--s-3))",
+          "$description": "56 px: a choice; holds a name of two lines, so no state grows it"
+        },
+        {
+          "name": "--family-service-icon",
+          "$value": "var(--s-6)",
+          "$description": "AWS's icon, 32 px, on its backing"
+        },
+        {
+          "name": "--icon-s",
+          "$value": "var(--s-5)",
+          "$description": "24 px, inside a chip or a row"
+        },
+        {
+          "name": "--family-verdict-mark",
+          "$value": "var(--s-5)",
+          "$description": "a tick or a cross, 24 px"
+        },
+        {
+          "name": "--sign",
+          "$value": "var(--s-4)",
+          "$description": "one of the four shapes beside its words"
+        },
+        {
+          "name": "--portrait-size",
+          "$value": "var(--s-8)",
+          "$description": "a player's medallion, 64 px"
+        },
+        {
+          "name": "--name-w",
+          "$value": "13ch",
+          "$type": "dimension",
+          "$description": "a player's name: two lines of at most 13 characters"
+        },
+        {
+          "name": "--stamp-tilt",
+          "$value": "-4deg",
+          "$type": "dimension"
+        },
+        {
+          "name": "--turn",
+          "$value": "180deg",
+          "$type": "dimension"
+        },
+        {
+          "name": "--turn-near",
+          "$value": "160deg",
+          "$type": "dimension",
+          "$description": "the fault of the world: a turn that starts nearly done"
+        },
+        {
+          "name": "--night-to",
+          "$value": "0.8",
+          "$type": "number",
+          "$description": "how dark the scene gets when night falls on the sheet's stage"
+        },
+        {
+          "name": "--pulse",
+          "$value": "var(--d-6)",
+          "$description": "the slow pulse of the last ten seconds, once in 1.4 s"
+        },
+        {
+          "name": "--pulse-to",
+          "$value": "1.25",
+          "$type": "number"
+        },
+        {
+          "name": "--bar-h",
+          "$value": "var(--s-3)"
+        },
+        {
+          "name": "--bar-h-late",
+          "$value": "var(--s-4)"
+        },
+        {
+          "$comment": "Names still read by product styles while those consumers adopt the family roles"
+        },
+        {
+          "name": "--hair",
+          "$value": "var(--family-hair)"
+        },
+        {
+          "name": "--press",
+          "$value": "var(--family-press-depth)"
+        },
+        {
+          "name": "--lift",
+          "$value": "var(--family-hover-lift)"
+        },
+        {
+          "name": "--icon",
+          "$value": "var(--family-service-icon)"
+        },
+        {
+          "name": "--mark",
+          "$value": "var(--family-verdict-mark)"
+        },
+        {
+          "name": "--notice-min",
+          "$value": "calc(var(--s-8) * 3.5)",
+          "$description": "224 px: the notice's sentence before its button wraps under it"
+        }
+      ]
+    },
+    {
+      "selector": "[data-product]",
+      "tokens": [
+        {
+          "$comment": "Type roles combine each palette\u2019s faces and weights with the scale"
+        },
+        {
+          "name": "--type-title",
+          "$value": "var(--w-head) var(--t-4)/var(--lh-tight) var(--face-head)"
+        },
+        {
+          "name": "--type-section",
+          "$value": "var(--w-head) var(--t-3)/var(--lh-tight) var(--face-head)"
+        },
+        {
+          "name": "--type-secondary",
+          "$value": "var(--text-w) var(--t-1)/var(--lh-wrap) var(--face-text)"
+        },
+        {
+          "name": "--sheet-veil",
+          "$value": "var(--dim)",
+          "$description": "The shared sheet backdrop and veil over the page"
+        }
+      ]
+    },
+    {
+      "$comment": "The bar's four dresses: the plate in the product's colour, its logo on a disc of the bar's ground. A page dresses it by data-product on <html>; the design system's sheet by data-dress on the bar. Every name 4.5:1 on its plate, every mark 3:1 on its disc (contrast.py)."
+    },
+    {
+      "selector": "[data-product=\"cloudsoup\"] .fam, .fam[data-dress=\"cloudsoup\"]",
+      "tokens": [
+        { "name": "--fam-bg", "$value": "#ffffff", "$type": "color" },
+        { "name": "--fam-ink", "$value": "#10131c", "$type": "color" },
+        { "name": "--fam-line", "$value": "#10131c", "$type": "color" },
+        { "name": "--fam-here", "$value": "#ffd400", "$type": "color", "$description": "the yellow: name 12.96" },
+        { "name": "--fam-here-ink", "$value": "#10131c", "$type": "color" },
+        { "name": "--fam-disc", "$value": "#ffffff", "$type": "color", "$description": "the logo on white, as everywhere: its blue 4.88" },
+        { "name": "--fam-focus", "$value": "#1d6cc0", "$type": "color", "$description": "5.31 on the bar" },
+        { "name": "--fam-hover", "$value": "#e7e8ec", "$type": "color", "$description": "the ink at 10 % on white" }
+      ]
+    },
+    {
+      "selector": "[data-product=\"cloudballoon\"] .fam, .fam[data-dress=\"cloudballoon\"]",
+      "tokens": [
+        { "name": "--fam-bg", "$value": "#f3f8fd", "$type": "color" },
+        { "name": "--fam-ink", "$value": "#1f3566", "$type": "color" },
+        { "name": "--fam-line", "$value": "#1f3566", "$type": "color" },
+        { "name": "--fam-here", "$value": "#3a93dd", "$type": "color", "$description": "its blue: name 4.92; the disc on it 3.07" },
+        { "name": "--fam-here-ink", "$value": "#15203a", "$type": "color" },
+        { "name": "--fam-disc", "$value": "#f3f8fd", "$type": "color", "$description": "the logo's cloud 3.07, its navy 11.17" },
+        { "name": "--fam-focus", "$value": "#1f3566", "$type": "color", "$description": "11.17 on the bar" },
+        { "name": "--fam-hover", "$value": "#dde6f0", "$type": "color" }
+      ]
+    },
+    {
+      "selector": "[data-product=\"cloudforest\"] .fam, .fam[data-dress=\"cloudforest\"]",
+      "tokens": [
+        { "name": "--fam-bg", "$value": "#0c1611", "$type": "color" },
+        { "name": "--fam-ink", "$value": "#f1e8cf", "$type": "color" },
+        { "name": "--fam-line", "$value": "#4f6b5c", "$type": "color" },
+        { "name": "--fam-here", "$value": "#efbf55", "$type": "color", "$description": "the gold: name 10.65; the disc on it 10.76" },
+        { "name": "--fam-here-ink", "$value": "#1b1408", "$type": "color" },
+        { "name": "--fam-disc", "$value": "#0c1611", "$type": "color", "$description": "the logo on the night: green 5.35, gold 10.76" },
+        { "name": "--fam-focus", "$value": "#efbf55", "$type": "color" },
+        { "name": "--fam-hover", "$value": "#25302a", "$type": "color" }
+      ]
+    },
+    {
+      "selector": "[data-product=\"cloudsunset\"] .fam, .fam[data-dress=\"cloudsunset\"]",
+      "tokens": [
+        { "name": "--fam-bg", "$value": "#1a1820", "$type": "color" },
+        { "name": "--fam-ink", "$value": "#e9e4f0", "$type": "color" },
+        { "name": "--fam-line", "$value": "#6a6282", "$type": "color" },
+        { "name": "--fam-here", "$value": "#f27a5d", "$type": "color", "$description": "the coral: name 6.28; the disc on it 6.46" },
+        { "name": "--fam-here-ink", "$value": "#1e1830", "$type": "color" },
+        { "name": "--fam-disc", "$value": "#1a1820", "$type": "color", "$description": "the logo on the dusk: violet 3.80, coral 6.46" },
+        { "name": "--fam-focus", "$value": "#f27a5d", "$type": "color" },
+        { "name": "--fam-hover", "$value": "#302d37", "$type": "color" }
+      ]
+    },
+    {
+      "$comment": "The foot's four dresses. The quiet button keeps one colour in every state: its face and block are the product's own raised panel or quiet button."
+    },
+    {
+      "selector": "[data-product=\"cloudsoup\"] .ft, .ft[data-dress=\"cloudsoup\"]",
+      "tokens": [
+        { "$comment": "the paper's tint; the scene a printer's colour bar. Words 6.21 · link 14.68 · the button: the paper's face, the page's blue block" },
+        { "name": "--ft-bg", "$value": "#e1e5ec", "$type": "color" },
+        { "name": "--ft-ink", "$value": "#4a5263", "$type": "color" },
+        { "name": "--ft-link", "$value": "#10131c", "$type": "color" },
+        { "name": "--ft-focus", "$value": "#1d6cc0", "$type": "color" },
+        { "name": "--ft-btn", "$value": "#ffffff", "$type": "color" },
+        { "name": "--ft-btn-ink", "$value": "#10131c", "$type": "color" },
+        { "name": "--ft-btn-edge", "$value": "#2a84de", "$type": "color" },
+        { "name": "--ft-scene-room", "$value": "var(--s-5)", "$description": "the room above the bowl, whose drawing reaches its own top, to the block's top edge: the words' own step" }
+      ]
+    },
+    {
+      "selector": "[data-product=\"cloudballoon\"] .ft, .ft[data-dress=\"cloudballoon\"]",
+      "tokens": [
+        { "$comment": "a white cloud rising into the sky's lightest band. Words 8.91 · link 11.94 · the button: the well's face 1.26 on white, navy block 11.94" },
+        { "name": "--ft-bg", "$value": "#ffffff", "$type": "color" },
+        { "name": "--ft-ink", "$value": "#3b4a66", "$type": "color" },
+        { "name": "--ft-link", "$value": "#1f3566", "$type": "color" },
+        { "name": "--ft-focus", "$value": "#1f3566", "$type": "color" },
+        { "name": "--ft-btn", "$value": "#d6e7f7", "$type": "color" },
+        { "name": "--ft-btn-ink", "$value": "#15203a", "$type": "color" },
+        { "name": "--ft-btn-edge", "$value": "#1f3566", "$type": "color" },
+        { "name": "--ft-scene-bg", "$value": "#8cc5f0", "$type": "color", "$description": "the sky behind the scene" },
+        { "name": "--ft-scene-room", "$value": "var(--s-3)", "$description": "the room added above the cloud, whose drawing keeps 12 of its own, so it stands the words' step below the plate's top edge" }
+      ]
+    },
+    {
+      "selector": "[data-product=\"cloudforest\"] .ft, .ft[data-dress=\"cloudforest\"]",
+      "tokens": [
+        { "$comment": "the night, three firs at the edge of the clearing. Words 10.08 · link 10.76 · the button: the moss face 1.50 on the night, a gold block 7.16" },
+        { "name": "--ft-bg", "$value": "#0c1611", "$type": "color" },
+        { "name": "--ft-ink", "$value": "#c9bfa4", "$type": "color" },
+        { "name": "--ft-link", "$value": "#efbf55", "$type": "color" },
+        { "name": "--ft-focus", "$value": "#efbf55", "$type": "color" },
+        { "name": "--ft-btn", "$value": "#1d3b2b", "$type": "color" },
+        { "name": "--ft-btn-ink", "$value": "#f3ead2", "$type": "color" },
+        { "name": "--ft-btn-edge", "$value": "#c99a35", "$type": "color" }
+      ]
+    },
+    {
+      "selector": "[data-product=\"cloudsunset\"] .ft, .ft[data-dress=\"cloudsunset\"]",
+      "tokens": [
+        { "$comment": "the dusk, the sun half set. Words 10.51 · link 8.90 · the button: the \"Next to go\" panel's violet (1.85 on the dusk) on the coral block (6.28), cream words 8.4" },
+        { "name": "--ft-bg", "$value": "#1e1830", "$type": "color" },
+        { "name": "--ft-ink", "$value": "#d3c6df", "$type": "color" },
+        { "name": "--ft-link", "$value": "#f4a6b1", "$type": "color" },
+        { "name": "--ft-focus", "$value": "#fbeee6", "$type": "color" },
+        { "name": "--ft-btn", "$value": "#4d3d7b", "$type": "color" },
+        { "name": "--ft-btn-ink", "$value": "#fbeee6", "$type": "color" },
+        { "name": "--ft-btn-edge", "$value": "#f27a5d", "$type": "color" }
+      ]
+    }
+  ]
+}

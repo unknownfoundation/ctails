@@ -1,0 +1,22 @@
+// Exercise answer history when a full quiz selection repeats.
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { answers } from '../../../src/apps/cloudballoon/features/answers.mjs';
+import { drawQuestions } from '../../../src/apps/cloudballoon/lib/draw-questions.mjs';
+
+const answerKey = 'cloudballoon.answered.storage';
+const ids = ['oldest','newest'];
+const questions = ids.map(id=>({id,band:'low',difficulty:'recognise',services:[],choices:[]}));
+
+describe('Quiz answer history', () => {
+  it('9.30 an exhausted quiz draws again, keeps right IDs', () => {
+    const values=new Map();
+    const store={getItem:key=>values.get(key) ?? null,setItem:(key,value)=>values.set(key,value)};
+    const history=answers({store,fingerprint:'fixture',areas:{storage:ids}});
+    ids.forEach(id=>history.add('storage',id));
+    const draw=drawQuestions({areas:[{id:'storage',questions}],scope:'storage',length:2,
+      histories:{storage:history.answered('storage')},random:()=>0});
+    assert.deepEqual(new Set(draw.questions.map(question=>question.id)),new Set(ids));
+    assert.deepEqual(JSON.parse(values.get(answerKey)).ids,ids);
+  });
+});

@@ -1,0 +1,266 @@
+{
+  "collect-1440": [
+    {
+      "id": "hand-1",
+      "overlap": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "whole": []
+    },
+    {
+      "id": "hand-2",
+      "overlap": [
+        53.6,
+        53.6,
+        53.6,
+        53.6,
+        53.6,
+        53.6
+      ],
+      "whole": []
+    },
+    {
+      "id": "hand-3",
+      "overlap": [
+        77.9,
+        77.9,
+        77.9,
+        77.9,
+        77.9,
+        77.9
+      ],
+      "whole": []
+    },
+    {
+      "id": "hand-4",
+      "overlap": [
+        53.6,
+        53.6,
+        53.6,
+        53.6,
+        53.6,
+        53.6
+      ],
+      "whole": []
+    }
+  ],
+  "collect-360": [
+    {
+      "id": "hand-1",
+      "overlap": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "whole": []
+    },
+    {
+      "id": "hand-2",
+      "overlap": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "whole": []
+    },
+    {
+      "id": "hand-3",
+      "overlap": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "whole": []
+    },
+    {
+      "id": "hand-4",
+      "overlap": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "whole": []
+    }
+  ],
+  "ladder-1440": [
+    {
+      "id": "hand-1",
+      "overlap": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "whole": [
+        [
+          0,
+          "Migration"
+        ],
+        [
+          1,
+          "Cost"
+        ],
+        [
+          2,
+          "Management"
+        ],
+        [
+          3,
+          "Machine learning"
+        ],
+        [
+          4,
+          "Containers"
+        ],
+        [
+          5,
+          "Identity"
+        ]
+      ]
+    },
+    {
+      "id": "hand-2",
+      "overlap": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "whole": [
+        [
+          0,
+          "Machine learning"
+        ],
+        [
+          1,
+          "Developer tools"
+        ],
+        [
+          2,
+          "Security"
+        ],
+        [
+          3,
+          "Networking"
+        ],
+        [
+          4,
+          "Storage"
+        ],
+        [
+          5,
+          "Identity"
+        ]
+      ]
+    },
+    {
+      "id": "hand-3",
+      "overlap": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "whole": [
+        [
+          0,
+          "Business applications"
+        ],
+        [
+          1,
+          "Business applications"
+        ],
+        [
+          2,
+          "Migration"
+        ],
+        [
+          3,
+          "Networking"
+        ],
+        [
+          4,
+          "Containers"
+        ],
+        [
+          5,
+          "Databases"
+        ]
+      ]
+    },
+    {
+      "id": "hand-4",
+      "overlap": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "whole": [
+        [
+          0,
+          "Analytics"
+        ],
+        [
+          1,
+          "Security"
+        ],
+        [
+          2,
+          "Machine learning"
+        ],
+        [
+          3,
+          "Databases"
+        ],
+        [
+          4,
+          "Storage"
+        ],
+        [
+          5,
+          "Containers"
+        ]
+      ]
+    }
+  ],
+  "ladder-360": [
+    {
+      "id": "hand-3",
+      "overlap": [
+        64,
+        64,
+        64,
+        64,
+        64
+      ],
+      "whole": [
+        [
+          5,
+          "Databases"
+        ]
+      ]
+    }
+  ]
+}

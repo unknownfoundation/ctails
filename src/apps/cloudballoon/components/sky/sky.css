@@ -1,0 +1,25 @@
+/* the sky: on a phone a band across the top of the screen */
+.world[data-sky-pointer] { cursor: pointer; }
+.world { --steps: 8; --h: 0; position: relative; display: flex; flex-direction: column; flex: 1 0 auto; }
+.sky { position: relative; flex: none; height: var(--sky-h); overflow: hidden; background: var(--c-sky-ground); }
+.band { position: absolute; inset-inline: 0; top: 0; }
+.band-high { height: var(--band-high); background: var(--c-sky-high); }
+.band-low { top: var(--band-high); height: var(--band-low); background: var(--c-sky-middle); }
+.sun { position: absolute; right: var(--sun-x); top: var(--sun-y); width: var(--sun); height: var(--sun); overflow: visible; transform-origin: 50% 50%; }
+.layer { position: absolute; inset-inline: 0; bottom: 0; }
+.layer svg { position: absolute; left: 0; bottom: calc(100% - var(--hair)); display: block; width: 100%; height: auto; }
+.layer-back { top: var(--layer-back); background: var(--c-cloud-back); }
+.layer-middle { top: var(--layer-middle); background: var(--c-cloud-middle); }
+.layer-front { top: var(--layer-front); background: var(--c-cloud-front); }
+/* The clouds move with the climb. As the aerostat rises a step for a right answer the three layers sink a little, the
+   nearer the further, and rise back when it sinks; at the summit they go down out of the sky. Each move is one step's
+   time and ends: nothing drifts on its own. */
+.layer { transform: translateY(calc(var(--h, 0) / var(--steps, 1) * var(--sink))); }
+.layer-back { --sink: var(--sink-back); }
+.layer-middle { --sink: var(--sink-middle); }
+.layer-front { --sink: var(--sink-front); }
+[data-state="summit"] .layer { transform: translateY(var(--sink-out)); }
+/* a desktop: the sky is the whole screen; the panel sits in it; the aerostat stands at the scene's right */
+@media (min-width: 64rem) {
+  .sky { position: fixed; inset: 0; z-index: 0; height: auto; }
+}

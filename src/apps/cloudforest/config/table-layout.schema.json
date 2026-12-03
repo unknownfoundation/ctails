@@ -1,0 +1,1198 @@
+{
+  "type": "object",
+  "properties": {
+    "comments": {
+      "type": "object",
+      "properties": {
+        "bark": {
+          "type": "string"
+        },
+        "designWidth": {
+          "type": "string"
+        },
+        "lowTableBelow": {
+          "type": "string"
+        },
+        "cardSteps": {
+          "type": "string"
+        },
+        "leastCardWidth": {
+          "type": "string"
+        },
+        "cardHeightShare": {
+          "type": "string"
+        },
+        "hand": {
+          "type": "string"
+        },
+        "plate": {
+          "type": "string"
+        },
+        "turnLight": {
+          "type": "string"
+        },
+        "head": {
+          "type": "string"
+        },
+        "centre": {
+          "type": "string"
+        },
+        "places": {
+          "type": "string"
+        },
+        "seatPlaces": {
+          "type": "string"
+        },
+        "creatures": {
+          "type": "string"
+        },
+        "games": {
+          "type": "string"
+        },
+        "waitingStepShare": {
+          "type": "string"
+        },
+        "leastCardShare": {
+          "type": "string"
+        },
+        "seatShifts": {
+          "type": "string"
+        },
+        "referenceGame": {
+          "type": "string"
+        },
+        "leastBox": {
+          "type": "string"
+        },
+        "proofBoxes": {
+          "type": "string"
+        },
+        "leastStepShare": {
+          "type": "string"
+        },
+        "turnCardShare": {
+          "type": "string"
+        },
+        "ring": {
+          "type": "string"
+        },
+        "air": {
+          "type": "string"
+        },
+        "airToMiddle": {
+          "type": "string"
+        },
+        "cardTilt": {
+          "type": "string"
+        },
+        "plateBar": {
+          "type": "string"
+        },
+        "screenClasses": {
+          "type": "string"
+        },
+        "realSizeKeys": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bark",
+        "designWidth",
+        "lowTableBelow",
+        "cardSteps",
+        "leastCardWidth",
+        "cardHeightShare",
+        "hand",
+        "plate",
+        "turnLight",
+        "head",
+        "centre",
+        "places",
+        "seatPlaces",
+        "creatures",
+        "games",
+        "waitingStepShare",
+        "leastCardShare",
+        "seatShifts",
+        "referenceGame",
+        "leastBox",
+        "proofBoxes",
+        "leastStepShare",
+        "turnCardShare",
+        "ring",
+        "air",
+        "airToMiddle",
+        "cardTilt",
+        "plateBar",
+        "screenClasses",
+        "realSizeKeys"
+      ],
+      "additionalProperties": false
+    },
+    "bark": {
+      "type": "object",
+      "properties": {
+        "centreX": {
+          "type": "number"
+        },
+        "centreY": {
+          "type": "number"
+        },
+        "radiusX": {
+          "type": "number"
+        },
+        "radiusY": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "centreX",
+        "centreY",
+        "radiusX",
+        "radiusY"
+      ],
+      "additionalProperties": false
+    },
+    "designWidth": {
+      "type": "integer",
+      "exclusiveMinimum": 0
+    },
+    "lowTableBelow": {
+      "type": "integer"
+    },
+    "cardSteps": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 1
+    },
+    "leastCardWidth": {
+      "type": "integer"
+    },
+    "cardHeightShare": {
+      "type": "number"
+    },
+    "hand": {
+      "type": "object",
+      "properties": {
+        "phoneWidth": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "phoneWidth"
+      ],
+      "additionalProperties": false
+    },
+    "leastStepShare": {
+      "type": "number"
+    },
+    "waitingStepShare": {
+      "type": "number"
+    },
+    "leastCardShare": {
+      "type": "number"
+    },
+    "turnCardShare": {
+      "type": "number"
+    },
+    "referenceGame": {
+      "type": "string",
+      "enum": [
+        "last-card"
+      ]
+    },
+    "leastBox": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "proofBoxes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "width",
+          "height"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "plate": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer"
+        },
+        "sideWidth": {
+          "type": "integer"
+        },
+        "widthLeast": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "gapBeside": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "width",
+        "sideWidth",
+        "widthLeast",
+        "height",
+        "gapBeside"
+      ],
+      "additionalProperties": false
+    },
+    "turnLight": {
+      "type": "object",
+      "properties": {
+        "padShare": {
+          "type": "number"
+        },
+        "deckPadShare": {
+          "type": "number"
+        },
+        "deckWidenShare": {
+          "type": "number"
+        },
+        "poolHeightShare": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "padShare",
+        "deckPadShare",
+        "deckWidenShare",
+        "poolHeightShare"
+      ],
+      "additionalProperties": false
+    },
+    "head": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "object",
+          "properties": {
+            "left": {
+              "type": "integer"
+            },
+            "top": {
+              "type": "integer"
+            },
+            "width": {
+              "type": "integer"
+            },
+            "height": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "left",
+            "top",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "tools": {
+          "type": "object",
+          "properties": {
+            "right": {
+              "type": "integer"
+            },
+            "top": {
+              "type": "integer"
+            },
+            "width": {
+              "type": "integer"
+            },
+            "height": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "right",
+            "top",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "title",
+        "tools"
+      ],
+      "additionalProperties": false
+    },
+    "centre": {
+      "type": "object",
+      "properties": {
+        "topClearance": {
+          "type": "integer"
+        },
+        "labelHeight": {
+          "type": "integer"
+        },
+        "gapShare": {
+          "type": "number"
+        },
+        "lanternShare": {
+          "type": "number"
+        },
+        "lanternAspect": {
+          "type": "number"
+        },
+        "timeHeight": {
+          "type": "integer"
+        },
+        "deckArrow": {
+          "type": "object",
+          "properties": {
+            "size": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "travel": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "size",
+            "travel"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "topClearance",
+        "labelHeight",
+        "gapShare",
+        "lanternShare",
+        "lanternAspect",
+        "timeHeight",
+        "deckArrow"
+      ],
+      "additionalProperties": false
+    },
+    "places": {
+      "type": "object",
+      "properties": {
+        "foot": {
+          "type": "object",
+          "properties": {
+            "angle": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "angle"
+          ],
+          "additionalProperties": false
+        },
+        "top": {
+          "type": "object",
+          "properties": {
+            "angle": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "angle"
+          ],
+          "additionalProperties": false
+        },
+        "left": {
+          "type": "object",
+          "properties": {
+            "angle": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "angle"
+          ],
+          "additionalProperties": false
+        },
+        "right": {
+          "type": "object",
+          "properties": {
+            "angle": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "angle"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "foot",
+        "top",
+        "left",
+        "right"
+      ],
+      "additionalProperties": false
+    },
+    "seatShifts": {
+      "type": "object",
+      "properties": {
+        "forSeats4": {
+          "type": "object",
+          "properties": {
+            "foot": {
+              "type": "object",
+              "properties": {
+                "dx": {
+                  "type": "number"
+                },
+                "dy": {
+                  "type": "number"
+                },
+                "rotate": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "dx",
+                "dy",
+                "rotate"
+              ],
+              "additionalProperties": false
+            },
+            "top": {
+              "type": "object",
+              "properties": {
+                "dx": {
+                  "type": "number"
+                },
+                "dy": {
+                  "type": "number"
+                },
+                "rotate": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "dx",
+                "dy",
+                "rotate"
+              ],
+              "additionalProperties": false
+            },
+            "left": {
+              "type": "object",
+              "properties": {
+                "dx": {
+                  "type": "number"
+                },
+                "dy": {
+                  "type": "number"
+                },
+                "rotate": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "dx",
+                "dy",
+                "rotate"
+              ],
+              "additionalProperties": false
+            },
+            "right": {
+              "type": "object",
+              "properties": {
+                "dx": {
+                  "type": "number"
+                },
+                "dy": {
+                  "type": "number"
+                },
+                "rotate": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "dx",
+                "dy",
+                "rotate"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "foot",
+            "top",
+            "left",
+            "right"
+          ],
+          "additionalProperties": false
+        },
+        "forSeats2": {
+          "type": "object",
+          "properties": {
+            "top": {
+              "type": "object",
+              "properties": {
+                "dx": {
+                  "type": "number"
+                },
+                "dy": {
+                  "type": "number"
+                },
+                "rotate": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "dx",
+                "dy",
+                "rotate"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "top"
+          ],
+          "additionalProperties": false
+        },
+        "forSeats3": {
+          "type": "object",
+          "properties": {
+            "top": {
+              "type": "object",
+              "properties": {
+                "dx": {
+                  "type": "number"
+                },
+                "dy": {
+                  "type": "number"
+                },
+                "rotate": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "dx",
+                "dy",
+                "rotate"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "top"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "forSeats2",
+        "forSeats3",
+        "forSeats4"
+      ],
+      "additionalProperties": false
+    },
+    "seatPlaces": {
+      "type": "object",
+      "properties": {
+        "forSeats1": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "foot",
+              "top",
+              "left",
+              "right"
+            ]
+          },
+          "minItems": 1
+        },
+        "forSeats2": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "foot",
+              "top",
+              "left",
+              "right"
+            ]
+          },
+          "minItems": 1
+        },
+        "forSeats3": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "foot",
+              "top",
+              "left",
+              "right"
+            ]
+          },
+          "minItems": 1
+        },
+        "forSeats4": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "foot",
+              "top",
+              "left",
+              "right"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "forSeats1",
+        "forSeats2",
+        "forSeats3",
+        "forSeats4"
+      ],
+      "additionalProperties": false
+    },
+    "creatures": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer"
+        },
+        "owl": {
+          "type": "object",
+          "properties": {
+            "right": {
+              "type": "integer"
+            },
+            "top": {
+              "type": "integer"
+            },
+            "speech": {
+              "type": "object",
+              "properties": {
+                "width": {
+                  "type": "integer"
+                },
+                "height": {
+                  "type": "integer"
+                },
+                "top": {
+                  "type": "integer"
+                },
+                "gap": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "width",
+                "height",
+                "top",
+                "gap"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "right",
+            "top",
+            "speech"
+          ],
+          "additionalProperties": false
+        },
+        "hedgehog": {
+          "type": "object",
+          "properties": {
+            "left": {
+              "type": "integer"
+            },
+            "bottom": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "left",
+            "bottom"
+          ],
+          "additionalProperties": false
+        },
+        "mushroom": {
+          "type": "object",
+          "properties": {
+            "right": {
+              "type": "integer"
+            },
+            "bottom": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "right",
+            "bottom"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "size",
+        "owl",
+        "hedgehog",
+        "mushroom"
+      ],
+      "additionalProperties": false
+    },
+    "games": {
+      "type": "object",
+      "properties": {
+        "last-card": {
+          "type": "object",
+          "properties": {
+            "cardWidth": {
+              "type": "object",
+              "properties": {
+                "tall": {
+                  "type": "integer"
+                },
+                "low": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "tall",
+                "low"
+              ],
+              "additionalProperties": false
+            },
+            "axisHandWidth": {
+              "type": "integer"
+            },
+            "laneCornerStep": {
+              "type": "number"
+            },
+            "waitingShare": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "cardWidth",
+            "axisHandWidth",
+            "laneCornerStep",
+            "waitingShare"
+          ],
+          "additionalProperties": false
+        },
+        "collect": {
+          "type": "object",
+          "properties": {
+            "phoneCardWidth": {
+              "type": "integer"
+            },
+            "plateBar": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "phoneCardWidth",
+            "plateBar"
+          ],
+          "additionalProperties": false
+        },
+        "ladder": {
+          "type": "object",
+          "properties": {
+            "plateBar": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "plateBar"
+          ],
+          "additionalProperties": false
+        },
+        "flash": {
+          "type": "object",
+          "properties": {
+            "endPlateAir": {
+              "type": "number"
+            },
+            "cardWidth": {
+              "type": "object",
+              "properties": {
+                "tall": {
+                  "type": "integer"
+                },
+                "low": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "tall",
+                "low"
+              ],
+              "additionalProperties": false
+            },
+            "board": {
+              "type": "object",
+              "properties": {
+                "phoneColumns": {
+                  "type": "integer"
+                },
+                "phoneCardWidth": {
+                  "type": "integer"
+                },
+                "phoneGap": {
+                  "type": "integer"
+                },
+                "columns": {
+                  "type": "integer"
+                },
+                "rows": {
+                  "type": "integer"
+                },
+                "gap": {
+                  "type": "integer"
+                },
+                "large": {
+                  "type": "object",
+                  "properties": {
+                    "columns": {
+                      "type": "integer"
+                    },
+                    "wideColumnChoices": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      },
+                      "minItems": 1
+                    },
+                    "cardWidth": {
+                      "type": "integer"
+                    },
+                    "gap": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "columns",
+                    "wideColumnChoices",
+                    "cardWidth",
+                    "gap"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "phoneColumns",
+                "phoneCardWidth",
+                "phoneGap",
+                "columns",
+                "rows",
+                "gap",
+                "large"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "endPlateAir",
+            "cardWidth",
+            "board"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "last-card",
+        "collect",
+        "ladder",
+        "flash"
+      ],
+      "additionalProperties": false
+    },
+    "ring": {
+      "type": "object",
+      "properties": {
+        "inset": {
+          "type": "integer"
+        },
+        "longestInTurn": {
+          "type": "integer"
+        },
+        "longestWaiting": {
+          "type": "integer"
+        },
+        "dealtHand": {
+          "type": "integer"
+        },
+        "topRise": {
+          "type": "integer",
+          "exclusiveMinimum": -1
+        },
+        "sideApproach": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "inset",
+        "longestInTurn",
+        "longestWaiting",
+        "dealtHand",
+        "topRise",
+        "sideApproach"
+      ],
+      "additionalProperties": false
+    },
+    "air": {
+      "type": "integer"
+    },
+    "cardTilt": {
+      "type": "object",
+      "properties": {
+        "turn": {
+          "type": "integer"
+        },
+        "shift": {
+          "type": "integer"
+        },
+        "shiftAcross": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "turn",
+        "shift",
+        "shiftAcross"
+      ],
+      "additionalProperties": false
+    },
+    "airToMiddle": {
+      "type": "integer"
+    },
+    "screenClasses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "enum": [
+              "small-desktop"
+            ]
+          },
+          "table": {
+            "type": "object",
+            "properties": {
+              "head": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "object",
+                    "properties": {
+                      "width": {
+                        "type": "integer"
+                      },
+                      "height": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "width",
+                      "height"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "tools": {
+                    "type": "object",
+                    "properties": {
+                      "width": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "title",
+                  "tools"
+                ],
+                "additionalProperties": false
+              },
+              "plate": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "integer"
+                  },
+                  "sideWidth": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "width",
+                  "sideWidth"
+                ],
+                "additionalProperties": false
+              },
+              "creatures": {
+                "type": "object",
+                "properties": {
+                  "owl": {
+                    "type": "object",
+                    "properties": {
+                      "right": {
+                        "type": "integer"
+                      },
+                      "top": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "right",
+                      "top"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "hedgehog": {
+                    "type": "object",
+                    "properties": {
+                      "left": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "left"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "owl",
+                  "hedgehog"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "head",
+              "plate",
+              "creatures"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "table"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "realSizeKeys": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "width",
+          "sideWidth",
+          "widthLeast",
+          "height",
+          "gapBeside"
+        ]
+      },
+      "minItems": 1
+    },
+    "plateBar": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer"
+        },
+        "icon": {
+          "type": "integer"
+        },
+        "markGap": {
+          "type": "integer"
+        },
+        "mark": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "offset",
+        "icon",
+        "markGap",
+        "mark"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "comments",
+    "bark",
+    "designWidth",
+    "lowTableBelow",
+    "cardSteps",
+    "leastCardWidth",
+    "cardHeightShare",
+    "hand",
+    "leastStepShare",
+    "waitingStepShare",
+    "leastCardShare",
+    "turnCardShare",
+    "referenceGame",
+    "leastBox",
+    "proofBoxes",
+    "plate",
+    "turnLight",
+    "head",
+    "centre",
+    "places",
+    "seatShifts",
+    "seatPlaces",
+    "creatures",
+    "games",
+    "ring",
+    "air",
+    "cardTilt",
+    "airToMiddle",
+    "screenClasses",
+    "realSizeKeys",
+    "plateBar"
+  ],
+  "additionalProperties": false
+}

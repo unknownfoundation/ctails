@@ -1,0 +1,2 @@
+/* The one reset the parts assume. The design system's sheet keeps its own page styles, which no product links. */
+* { box-sizing: border-box; }

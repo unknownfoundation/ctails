@@ -1,0 +1,5047 @@
+{
+  "field": "cloudballoon/index.json#groups[54].area_name",
+  "id": "developer-tools",
+  "name": "Developer tools",
+  "questions": [
+    {
+      "area": "developer-tools",
+      "ask": "Which tool lets the team define infrastructure that way?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-cdk-definition-1-job-to-name-aws-cdk",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "subject": "aws-cdk",
+          "text": "AWS Cloud Development Kit (AWS CDK)"
+        },
+        {
+          "difference": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "facts": [],
+          "id": "aws-cdk-definition-1-job-to-name-aws-cloudformation",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "subject": "aws-cloudformation",
+          "text": "AWS CloudFormation"
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/instead-1",
+            "text": "AWS CDK uses programming languages to define infrastructure, while SAM declares it in templates"
+          },
+          "facts": [],
+          "id": "aws-cdk-definition-1-job-to-name-aws-serverless-application-model",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-1",
+            "text": "A framework for describing infrastructure for serverless applications"
+          },
+          "subject": "aws-serverless-application-model",
+          "text": "AWS Serverless Application Model"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[0]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-cdk/definition-1#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "aws-cdk/definition-1",
+        "aws-cloudformation/definition-1",
+        "aws-serverless-application-model/definition-1",
+        "aws-cdk/use-1"
+      ],
+      "services": [
+        "aws-cdk"
+      ],
+      "situation": "A team describes AWS infrastructure in a programming language and needs its code to express deployment logic.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home-features-repo",
+            "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html#best-practices"
+          ],
+          "pointer": "aws-cdk/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/core-concepts.html#concepts-cfn"
+          ],
+          "pointer": "aws-cdk/use-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#Welcome"
+          ],
+          "pointer": "aws-cloudformation/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#what-is-sam"
+          ],
+          "pointer": "aws-serverless-application-model/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home",
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#when-to-use-sam",
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-overview"
+          ],
+          "pointer": "aws-serverless-application-model/instead-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What do CDK constructs provide here?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-cdk-definition-2-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-cdk/definition-2",
+            "text": "Constructs are modular, reusable pieces of code"
+          },
+          "subject": "aws-cdk/construct",
+          "text": "They provide reusable pieces of infrastructure code."
+        },
+        {
+          "difference": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "facts": [],
+          "id": "aws-cdk-definition-2-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "subject": "aws-cdk",
+          "text": "They provide a framework for defining infrastructure in code."
+        },
+        {
+          "difference": {
+            "pointer": "aws-cdk/definition-3",
+            "text": "A stack sets how logical application units are deployed"
+          },
+          "facts": [],
+          "id": "aws-cdk-definition-2-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cdk/definition-3",
+            "text": "A stack sets how logical application units are deployed"
+          },
+          "subject": "aws-cdk/stack",
+          "text": "They determine how a logical unit of the application is deployed."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[1]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-cdk/definition-2#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-cdk/definition-2",
+        "aws-cdk/definition-1",
+        "aws-cdk/definition-3"
+      ],
+      "services": [
+        "aws-cdk"
+      ],
+      "situation": "A team builds an infrastructure application from smaller elements.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home-features-repo",
+            "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html#best-practices"
+          ],
+          "pointer": "aws-cdk/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home"
+          ],
+          "pointer": "aws-cdk/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html#best-practices"
+          ],
+          "pointer": "aws-cdk/definition-3"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What is the role of its CDK stack?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-cdk-definition-3-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-cdk/definition-3",
+            "text": "A stack sets how logical application units are deployed"
+          },
+          "subject": "aws-cdk/stack",
+          "text": "It determines how a logical unit is deployed."
+        },
+        {
+          "difference": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "facts": [],
+          "id": "aws-cdk-definition-3-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "subject": "aws-cdk",
+          "text": "It provides a framework for defining infrastructure in code."
+        },
+        {
+          "difference": {
+            "pointer": "aws-cdk/definition-2",
+            "text": "Constructs are modular, reusable pieces of code"
+          },
+          "facts": [],
+          "id": "aws-cdk-definition-3-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cdk/definition-2",
+            "text": "Constructs are modular, reusable pieces of code"
+          },
+          "subject": "aws-cdk/construct",
+          "text": "It supplies reusable pieces of infrastructure code."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[2]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-cdk/definition-3#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-cdk/definition-3",
+        "aws-cdk/definition-1",
+        "aws-cdk/definition-2"
+      ],
+      "services": [
+        "aws-cdk"
+      ],
+      "situation": "A team reviews how its project is divided before release.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home-features-repo",
+            "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html#best-practices"
+          ],
+          "pointer": "aws-cdk/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home"
+          ],
+          "pointer": "aws-cdk/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html#best-practices"
+          ],
+          "pointer": "aws-cdk/definition-3"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What does the CDK Toolkit contain?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-cdk-definition-4-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-cdk/definition-4",
+            "text": "The CDK Toolkit includes the CDK CLI and its programmatic library"
+          },
+          "subject": "aws-cdk/cdk-toolkit",
+          "text": "A command-line tool and its programmatic library."
+        },
+        {
+          "difference": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "facts": [],
+          "id": "aws-cdk-definition-4-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "subject": "aws-cdk",
+          "text": "A framework for describing AWS infrastructure in code."
+        },
+        {
+          "difference": {
+            "pointer": "aws-cdk/definition-2",
+            "text": "Constructs are modular, reusable pieces of code"
+          },
+          "facts": [],
+          "id": "aws-cdk-definition-4-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cdk/definition-2",
+            "text": "Constructs are modular, reusable pieces of code"
+          },
+          "subject": "aws-cdk/construct",
+          "text": "Reusable pieces of code for an infrastructure application."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[3]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-cdk/definition-4#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-cdk/definition-4",
+        "aws-cdk/definition-1",
+        "aws-cdk/definition-2"
+      ],
+      "services": [
+        "aws-cdk"
+      ],
+      "situation": "A developer prepares an application before it goes live.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home-features-repo",
+            "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html#best-practices"
+          ],
+          "pointer": "aws-cdk/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home"
+          ],
+          "pointer": "aws-cdk/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home"
+          ],
+          "pointer": "aws-cdk/definition-4"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which tool supports that approach?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-cdk-use-1-use-aws-cdk",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "subject": "aws-cdk",
+          "text": "AWS Cloud Development Kit (AWS CDK)"
+        },
+        {
+          "difference": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "facts": [],
+          "id": "aws-cdk-use-1-use-aws-cloudformation",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "subject": "aws-cloudformation",
+          "text": "AWS CloudFormation"
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/instead-1",
+            "text": "AWS CDK uses programming languages to define infrastructure, while SAM declares it in templates"
+          },
+          "facts": [],
+          "id": "aws-cdk-use-1-use-aws-serverless-application-model",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-1",
+            "text": "A framework for describing infrastructure for serverless applications"
+          },
+          "subject": "aws-serverless-application-model",
+          "text": "AWS Serverless Application Model"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[4]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-cdk/use-1#use",
+      "kind": "when",
+      "rests_on": [
+        "aws-cdk/use-1",
+        "aws-cdk/definition-1",
+        "aws-cloudformation/definition-1",
+        "aws-serverless-application-model/definition-1",
+        "aws-serverless-application-model/instead-1"
+      ],
+      "services": [
+        "aws-cdk"
+      ],
+      "situation": "A team needs code that can express the logic for reaching its intended infrastructure state.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home-features-repo",
+            "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html#best-practices"
+          ],
+          "pointer": "aws-cdk/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/core-concepts.html#concepts-cfn"
+          ],
+          "pointer": "aws-cdk/use-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#Welcome"
+          ],
+          "pointer": "aws-cloudformation/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#what-is-sam"
+          ],
+          "pointer": "aws-serverless-application-model/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home",
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#when-to-use-sam",
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-overview"
+          ],
+          "pointer": "aws-serverless-application-model/instead-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which tool supplies those pieces as code with default settings?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-cdk-use-2-use-aws-cdk",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "subject": "aws-cdk",
+          "text": "AWS Cloud Development Kit (AWS CDK)"
+        },
+        {
+          "difference": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "facts": [],
+          "id": "aws-cdk-use-2-use-aws-cloudformation",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "subject": "aws-cloudformation",
+          "text": "AWS CloudFormation"
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/instead-1",
+            "text": "AWS CDK uses programming languages to define infrastructure, while SAM declares it in templates"
+          },
+          "facts": [],
+          "id": "aws-cdk-use-2-use-aws-serverless-application-model",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-1",
+            "text": "A framework for describing infrastructure for serverless applications"
+          },
+          "subject": "aws-serverless-application-model",
+          "text": "AWS Serverless Application Model"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[5]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-cdk/use-2#use",
+      "kind": "when",
+      "rests_on": [
+        "aws-cdk/use-2",
+        "aws-cdk/definition-1",
+        "aws-cloudformation/definition-1",
+        "aws-serverless-application-model/definition-1",
+        "aws-serverless-application-model/instead-1"
+      ],
+      "services": [
+        "aws-cdk"
+      ],
+      "situation": "Several applications share one set of infrastructure building pieces.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home-features-repo",
+            "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html#best-practices"
+          ],
+          "pointer": "aws-cdk/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home",
+            "https://docs.aws.amazon.com/cdk/v2/guide/core-concepts.html#concepts-abstractions"
+          ],
+          "pointer": "aws-cdk/use-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#Welcome"
+          ],
+          "pointer": "aws-cloudformation/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#what-is-sam"
+          ],
+          "pointer": "aws-serverless-application-model/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home",
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#when-to-use-sam",
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-overview"
+          ],
+          "pointer": "aws-serverless-application-model/instead-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service provisions the described resources?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "facts": [],
+          "id": "aws-cloudformation-use-1-job-to-name-aws-cdk",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "subject": "aws-cdk",
+          "text": "AWS Cloud Development Kit (AWS CDK)"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-cloudformation-use-1-job-to-name-aws-cloudformation",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "subject": "aws-cloudformation",
+          "text": "AWS CloudFormation"
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/definition-1",
+            "text": "A framework for describing infrastructure for serverless applications"
+          },
+          "facts": [],
+          "id": "aws-cloudformation-use-1-job-to-name-aws-serverless-application-model",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-1",
+            "text": "A framework for describing infrastructure for serverless applications"
+          },
+          "subject": "aws-serverless-application-model",
+          "text": "AWS Serverless Application Model"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[6]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-cloudformation/definition-1#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "aws-cloudformation/definition-1",
+        "aws-cdk/definition-1",
+        "aws-serverless-application-model/definition-1"
+      ],
+      "services": [
+        "aws-cloudformation"
+      ],
+      "situation": "A team needs AWS resources provisioned from a description.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home-features-repo",
+            "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html#best-practices"
+          ],
+          "pointer": "aws-cdk/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#Welcome"
+          ],
+          "pointer": "aws-cloudformation/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#what-is-sam"
+          ],
+          "pointer": "aws-serverless-application-model/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What does the template do for the team?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-cloudformation-definition-2-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-2",
+            "text": "A description of AWS resources and their properties"
+          },
+          "subject": "aws-cloudformation/template",
+          "text": "It names the resources to create and their properties."
+        },
+        {
+          "difference": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "facts": [],
+          "id": "aws-cloudformation-definition-2-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "subject": "aws-cloudformation",
+          "text": "It provisions and configures the resources in the description."
+        },
+        {
+          "difference": {
+            "pointer": "aws-cloudformation/definition-3",
+            "text": "CloudFormation provisions a stack’s resources from its template"
+          },
+          "facts": [],
+          "id": "aws-cloudformation-definition-2-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-3",
+            "text": "CloudFormation provisions a stack’s resources from its template"
+          },
+          "subject": "aws-cloudformation/stack",
+          "text": "It groups the resources provisioned from one description."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[7]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-cloudformation/definition-2#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-cloudformation/definition-2",
+        "aws-cloudformation/definition-1",
+        "aws-cloudformation/definition-3"
+      ],
+      "services": [
+        "aws-cloudformation"
+      ],
+      "situation": "A team prepares a CloudFormation template.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#Welcome"
+          ],
+          "pointer": "aws-cloudformation/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#welcome-simplify-infrastructure-management"
+          ],
+          "pointer": "aws-cloudformation/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#welcome-simplify-infrastructure-management"
+          ],
+          "pointer": "aws-cloudformation/definition-3"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What can the source description produce?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-cloudformation-definition-3-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-3",
+            "text": "CloudFormation provisions a stack’s resources from its template"
+          },
+          "subject": "aws-cloudformation/stack",
+          "text": "It groups named resources for provisioning."
+        },
+        {
+          "difference": {
+            "pointer": "aws-cloudformation/definition-3",
+            "text": "CloudFormation provisions a stack’s resources from its template"
+          },
+          "facts": [],
+          "id": "aws-cloudformation-definition-3-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "subject": "aws-cloudformation",
+          "text": "A service that provisions and configures AWS resources described in a template"
+        },
+        {
+          "difference": {
+            "pointer": "aws-cloudformation/definition-3",
+            "text": "CloudFormation provisions a stack’s resources from its template"
+          },
+          "facts": [],
+          "id": "aws-cloudformation-definition-3-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-2",
+            "text": "A description of AWS resources and their properties"
+          },
+          "subject": "aws-cloudformation/template",
+          "text": "A description of AWS resources and their properties"
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[8]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-cloudformation/definition-3#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-cloudformation/definition-3",
+        "aws-cloudformation/definition-1",
+        "aws-cloudformation/definition-2"
+      ],
+      "services": [
+        "aws-cloudformation"
+      ],
+      "situation": "A team creates a deployment unit from a resource description.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#Welcome"
+          ],
+          "pointer": "aws-cloudformation/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#welcome-simplify-infrastructure-management"
+          ],
+          "pointer": "aws-cloudformation/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#welcome-simplify-infrastructure-management"
+          ],
+          "pointer": "aws-cloudformation/definition-3"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What does the change set provide?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-cloudformation-definition-4-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-4",
+            "text": "A preview of how proposed stack changes may affect running resources"
+          },
+          "subject": "aws-cloudformation/change-set",
+          "text": "A preview of changes to running resources."
+        },
+        {
+          "difference": {
+            "pointer": "aws-cloudformation/constraint-1",
+            "text": "The stack stays unchanged while you review the proposed update"
+          },
+          "facts": [],
+          "id": "aws-cloudformation-definition-4-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-7",
+            "text": "A policy that guards critical stack resources against unintended updates"
+          },
+          "subject": "aws-cloudformation/stack-policies",
+          "text": "Protection against unintended updates to critical resources."
+        },
+        {
+          "difference": {
+            "pointer": "aws-cloudformation/definition-2",
+            "text": "A description of AWS resources and their properties"
+          },
+          "facts": [],
+          "id": "aws-cloudformation-definition-4-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-2",
+            "text": "A description of AWS resources and their properties"
+          },
+          "subject": "aws-cloudformation/template",
+          "text": "A description of resources and their properties."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[9]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-cloudformation/definition-4#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-cloudformation/definition-4",
+        "aws-cloudformation/definition-1",
+        "aws-cloudformation/definition-2",
+        "aws-cloudformation/definition-7",
+        "aws-cloudformation/constraint-1"
+      ],
+      "services": [
+        "aws-cloudformation"
+      ],
+      "situation": "A team prepares a change set for its CloudFormation stack.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html#cfn-best-practices-changesets"
+          ],
+          "pointer": "aws-cloudformation/constraint-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#Welcome"
+          ],
+          "pointer": "aws-cloudformation/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#welcome-simplify-infrastructure-management"
+          ],
+          "pointer": "aws-cloudformation/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html#cfn-best-practices-changesets"
+          ],
+          "pointer": "aws-cloudformation/definition-4"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html#stackpolicy"
+          ],
+          "pointer": "aws-cloudformation/definition-7"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service provisions those resources?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "facts": [],
+          "id": "aws-cloudformation-use-1-use-aws-cdk",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "subject": "aws-cdk",
+          "text": "AWS Cloud Development Kit (AWS CDK)"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-cloudformation-use-1-use-aws-cloudformation",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "subject": "aws-cloudformation",
+          "text": "AWS CloudFormation"
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/definition-1",
+            "text": "A framework for describing infrastructure for serverless applications"
+          },
+          "facts": [],
+          "id": "aws-cloudformation-use-1-use-aws-serverless-application-model",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-1",
+            "text": "A framework for describing infrastructure for serverless applications"
+          },
+          "subject": "aws-serverless-application-model",
+          "text": "AWS Serverless Application Model"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[10]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-cloudformation/use-1#use",
+      "kind": "when",
+      "rests_on": [
+        "aws-cloudformation/use-1",
+        "aws-cdk/definition-1",
+        "aws-cloudformation/definition-1",
+        "aws-serverless-application-model/definition-1"
+      ],
+      "services": [
+        "aws-cloudformation"
+      ],
+      "situation": "A team wants to use one resource description in several Regions.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home-features-repo",
+            "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html#best-practices"
+          ],
+          "pointer": "aws-cdk/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#Welcome"
+          ],
+          "pointer": "aws-cloudformation/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#welcome-simplify-infrastructure-management",
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#welcome-quickly-replicate-your-infrastructure"
+          ],
+          "pointer": "aws-cloudformation/use-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#what-is-sam"
+          ],
+          "pointer": "aws-serverless-application-model/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service provisions each team's resources as a separate unit?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "facts": [],
+          "id": "aws-cloudformation-use-2-use-aws-cdk",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "subject": "aws-cdk",
+          "text": "AWS Cloud Development Kit (AWS CDK)"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-cloudformation-use-2-use-aws-cloudformation",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "subject": "aws-cloudformation",
+          "text": "AWS CloudFormation"
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/definition-1",
+            "text": "A framework for describing infrastructure for serverless applications"
+          },
+          "facts": [],
+          "id": "aws-cloudformation-use-2-use-aws-serverless-application-model",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-1",
+            "text": "A framework for describing infrastructure for serverless applications"
+          },
+          "subject": "aws-serverless-application-model",
+          "text": "AWS Serverless Application Model"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[11]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-cloudformation/use-2#use",
+      "kind": "when",
+      "rests_on": [
+        "aws-cloudformation/use-2",
+        "aws-cdk/definition-1",
+        "aws-cloudformation/definition-1",
+        "aws-serverless-application-model/definition-1"
+      ],
+      "services": [
+        "aws-cloudformation"
+      ],
+      "situation": "A website team and database administrators own separate sets of related resources.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home-features-repo",
+            "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html#best-practices"
+          ],
+          "pointer": "aws-cdk/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#Welcome"
+          ],
+          "pointer": "aws-cloudformation/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html#organizingstacks"
+          ],
+          "pointer": "aws-cloudformation/use-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#what-is-sam"
+          ],
+          "pointer": "aws-serverless-application-model/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which framework provides a shorthand for those resources?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-cdk/instead-1",
+            "text": "SAM favors declarative infrastructure; CDK favors programmatic code"
+          },
+          "facts": [],
+          "id": "aws-serverless-application-model-definition-1-job-to-name-aws-cdk",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "subject": "aws-cdk",
+          "text": "AWS Cloud Development Kit (AWS CDK)"
+        },
+        {
+          "difference": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "facts": [],
+          "id": "aws-serverless-application-model-definition-1-job-to-name-aws-cloudformation",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "subject": "aws-cloudformation",
+          "text": "AWS CloudFormation"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-serverless-application-model-definition-1-job-to-name-aws-serverless-application-model",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-1",
+            "text": "A framework for describing infrastructure for serverless applications"
+          },
+          "subject": "aws-serverless-application-model",
+          "text": "AWS Serverless Application Model"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[12]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-serverless-application-model/definition-1#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "aws-serverless-application-model/definition-1",
+        "aws-cdk/definition-1",
+        "aws-cloudformation/definition-1"
+      ],
+      "services": [
+        "aws-serverless-application-model"
+      ],
+      "situation": "A team defines functions, event sources, APIs, and permissions in an infrastructure file.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home-features-repo",
+            "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html#best-practices"
+          ],
+          "pointer": "aws-cdk/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#when-to-use-sam"
+          ],
+          "pointer": "aws-cdk/instead-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#Welcome"
+          ],
+          "pointer": "aws-cloudformation/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#what-is-sam"
+          ],
+          "pointer": "aws-serverless-application-model/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What role does that file play?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-serverless-application-model-definition-2-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-2",
+            "text": "A file that defines or references the resources in an AWS SAM application"
+          },
+          "subject": "aws-serverless-application-model/template",
+          "text": "It specifies the resources an application uses, directly or by reference."
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/definition-7",
+            "text": "AWS SAM transforms templates into the CloudFormation code that provisions infrastructure"
+          },
+          "facts": [],
+          "id": "aws-serverless-application-model-definition-2-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-7",
+            "text": "AWS SAM transforms templates into the CloudFormation code that provisions infrastructure"
+          },
+          "subject": "aws-serverless-application-model/template-transformation",
+          "text": "It transforms the template into code that CloudFormation uses to provision infrastructure."
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/definition-3",
+            "text": "The open-source framework behind the shorthand used in AWS SAM templates"
+          },
+          "facts": [],
+          "id": "aws-serverless-application-model-definition-2-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-3",
+            "text": "The open-source framework behind the shorthand used in AWS SAM templates"
+          },
+          "subject": "aws-serverless-application-model/template-specification",
+          "text": "It supplies the specification behind the shorthand used in templates."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[13]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-serverless-application-model/definition-2#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-serverless-application-model/definition-2",
+        "aws-serverless-application-model/definition-1",
+        "aws-serverless-application-model/definition-3",
+        "aws-serverless-application-model/definition-7"
+      ],
+      "services": [
+        "aws-serverless-application-model"
+      ],
+      "situation": "A team prepares an AWS SAM template.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#what-is-sam"
+          ],
+          "pointer": "aws-serverless-application-model/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-overview",
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-concepts.html#what-is-concepts-terms"
+          ],
+          "pointer": "aws-serverless-application-model/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-template-spec",
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-overview"
+          ],
+          "pointer": "aws-serverless-application-model/definition-3"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-template-spec"
+          ],
+          "pointer": "aws-serverless-application-model/definition-7"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What can the contributor do with it?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-serverless-application-model-definition-4-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-4",
+            "text": "A tool for developing, locally testing and deploying serverless applications"
+          },
+          "subject": "aws-serverless-application-model/sam-cli",
+          "text": "Develop an application, test it locally and deploy it."
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/definition-1",
+            "text": "A framework for describing infrastructure for serverless applications"
+          },
+          "facts": [],
+          "id": "aws-serverless-application-model-definition-4-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-1",
+            "text": "A framework for describing infrastructure for serverless applications"
+          },
+          "subject": "aws-serverless-application-model",
+          "text": "Describe the infrastructure for a serverless application."
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/definition-2",
+            "text": "A file that defines or references the resources in an AWS SAM application"
+          },
+          "facts": [],
+          "id": "aws-serverless-application-model-definition-4-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-2",
+            "text": "A file that defines or references the resources in an AWS SAM application"
+          },
+          "subject": "aws-serverless-application-model/template",
+          "text": "Define or reference the application's resources in a template."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[14]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-serverless-application-model/definition-4#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-serverless-application-model/definition-4",
+        "aws-serverless-application-model/definition-1",
+        "aws-serverless-application-model/definition-2"
+      ],
+      "services": [
+        "aws-serverless-application-model"
+      ],
+      "situation": "A contributor uses the AWS SAM CLI for an application.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#what-is-sam"
+          ],
+          "pointer": "aws-serverless-application-model/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-overview",
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-concepts.html#what-is-concepts-terms"
+          ],
+          "pointer": "aws-serverless-application-model/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#what-is-sam"
+          ],
+          "pointer": "aws-serverless-application-model/definition-4"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which job is the shorter notation meant for?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-serverless-application-model-definition-5-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-5",
+            "text": "A shorter syntax for defining serverless resources in a template"
+          },
+          "subject": "aws-serverless-application-model/shorthand-syntax",
+          "text": "Declaring the serverless resources an application needs."
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/definition-6",
+            "text": "CloudFormation can appear beside AWS SAM syntax in one template"
+          },
+          "facts": [],
+          "id": "aws-serverless-application-model-definition-5-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-6",
+            "text": "CloudFormation can appear beside AWS SAM syntax in one template"
+          },
+          "subject": "aws-serverless-application-model/cloudformation-syntax",
+          "text": "Mixing standard CloudFormation syntax with SAM definitions in one file."
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/definition-7",
+            "text": "AWS SAM transforms templates into the CloudFormation code that provisions infrastructure"
+          },
+          "facts": [],
+          "id": "aws-serverless-application-model-definition-5-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-7",
+            "text": "AWS SAM transforms templates into the CloudFormation code that provisions infrastructure"
+          },
+          "subject": "aws-serverless-application-model/template-transformation",
+          "text": "Translating the resource description into code that CloudFormation can provision from."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[15]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-serverless-application-model/definition-5#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-serverless-application-model/definition-5",
+        "aws-serverless-application-model/definition-1",
+        "aws-serverless-application-model/definition-2",
+        "aws-serverless-application-model/definition-6",
+        "aws-serverless-application-model/definition-7"
+      ],
+      "services": [
+        "aws-serverless-application-model"
+      ],
+      "situation": "A developer is writing an AWS SAM template.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#what-is-sam"
+          ],
+          "pointer": "aws-serverless-application-model/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-overview",
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-concepts.html#what-is-concepts-terms"
+          ],
+          "pointer": "aws-serverless-application-model/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-template-spec"
+          ],
+          "pointer": "aws-serverless-application-model/definition-5"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-template-spec"
+          ],
+          "pointer": "aws-serverless-application-model/definition-6"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-template-spec"
+          ],
+          "pointer": "aws-serverless-application-model/definition-7"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which framework provides that shorthand?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-cdk/instead-1",
+            "text": "SAM favors declarative infrastructure; CDK favors programmatic code"
+          },
+          "facts": [],
+          "id": "aws-serverless-application-model-use-1-use-aws-cdk",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cdk/definition-1",
+            "text": "An open-source framework for defining AWS infrastructure in code"
+          },
+          "subject": "aws-cdk",
+          "text": "AWS Cloud Development Kit (AWS CDK)"
+        },
+        {
+          "difference": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "facts": [],
+          "id": "aws-serverless-application-model-use-1-use-aws-cloudformation",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "subject": "aws-cloudformation",
+          "text": "AWS CloudFormation"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-serverless-application-model-use-1-use-aws-serverless-application-model",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-1",
+            "text": "A framework for describing infrastructure for serverless applications"
+          },
+          "subject": "aws-serverless-application-model",
+          "text": "AWS Serverless Application Model"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[16]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-serverless-application-model/use-1#use",
+      "kind": "when",
+      "rests_on": [
+        "aws-serverless-application-model/use-1",
+        "aws-cdk/definition-1",
+        "aws-cdk/instead-1",
+        "aws-cloudformation/definition-1",
+        "aws-serverless-application-model/definition-1"
+      ],
+      "services": [
+        "aws-serverless-application-model"
+      ],
+      "situation": "A team wants shorter infrastructure descriptions for functions and event sources.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cdk/v2/guide/home.html#home-features-repo",
+            "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html#best-practices"
+          ],
+          "pointer": "aws-cdk/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cdk"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#when-to-use-sam"
+          ],
+          "pointer": "aws-cdk/instead-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#Welcome"
+          ],
+          "pointer": "aws-cloudformation/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#what-is-sam"
+          ],
+          "pointer": "aws-serverless-application-model/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#when-to-use-sam",
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-template-spec"
+          ],
+          "pointer": "aws-serverless-application-model/use-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which part supports local testing?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-serverless-application-model-use-3-use-aws-serverless-application-model-sam-cli",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-4",
+            "text": "A tool for developing, locally testing and deploying serverless applications"
+          },
+          "subject": "aws-serverless-application-model/sam-cli",
+          "text": "AWS SAM CLI"
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/definition-2",
+            "text": "A file that defines or references the resources in an AWS SAM application"
+          },
+          "facts": [],
+          "id": "aws-serverless-application-model-use-3-use-aws-serverless-application-model-template",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-2",
+            "text": "A file that defines or references the resources in an AWS SAM application"
+          },
+          "subject": "aws-serverless-application-model/template",
+          "text": "AWS SAM template"
+        },
+        {
+          "difference": {
+            "pointer": "aws-serverless-application-model/definition-3",
+            "text": "The open-source framework behind the shorthand used in AWS SAM templates"
+          },
+          "facts": [],
+          "id": "aws-serverless-application-model-use-3-use-aws-serverless-application-model-template-specification",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-serverless-application-model/definition-3",
+            "text": "The open-source framework behind the shorthand used in AWS SAM templates"
+          },
+          "subject": "aws-serverless-application-model/template-specification",
+          "text": "AWS SAM template specification"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/infrastructure-templates.json#questions[17]",
+      "group": "infrastructure-templates",
+      "groupPosition": 1,
+      "id": "aws-serverless-application-model/use-3#use",
+      "kind": "how",
+      "rests_on": [
+        "aws-serverless-application-model/use-3",
+        "aws-serverless-application-model/definition-2",
+        "aws-serverless-application-model/definition-3",
+        "aws-serverless-application-model/definition-4"
+      ],
+      "services": [
+        "aws-serverless-application-model"
+      ],
+      "situation": "A developer needs to test a function on a workstation before deployment.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-overview",
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-concepts.html#what-is-concepts-terms"
+          ],
+          "pointer": "aws-serverless-application-model/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-template-spec",
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam-overview.html#what-is-sam-overview"
+          ],
+          "pointer": "aws-serverless-application-model/definition-3"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#what-is-sam"
+          ],
+          "pointer": "aws-serverless-application-model/definition-4"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-serverless-application-model"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html#when-to-use-sam"
+          ],
+          "pointer": "aws-serverless-application-model/use-3"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What does its build project specify?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codebuild-definition-2-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codebuild/definition-2",
+            "text": "The project tells CodeBuild what to use for a build"
+          },
+          "subject": "aws-codebuild/build-project",
+          "text": "It names the job’s input location and commands."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "facts": [],
+          "id": "aws-codebuild-definition-2-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "subject": "aws-codebuild",
+          "text": "It compiles the code and produces artifacts ready for deployment."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codebuild/definition-3",
+            "text": "The software platform and utilities on which a build executes"
+          },
+          "facts": [],
+          "id": "aws-codebuild-definition-2-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codebuild/definition-3",
+            "text": "The software platform and utilities on which a build executes"
+          },
+          "subject": "aws-codebuild/build-environment",
+          "text": "It supplies the software platform and tools for the job."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/build-and-test.json#questions[0]",
+      "group": "build-and-test",
+      "groupPosition": 2,
+      "id": "aws-codebuild/definition-2#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-codebuild/definition-2",
+        "aws-codebuild/definition-1",
+        "aws-codebuild/definition-3",
+        "aws-codebuild/definition-4",
+        "aws-codebuild/definition-5"
+      ],
+      "services": [
+        "aws-codebuild"
+      ],
+      "situation": "A team sets up a build before sending source to the service.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/concepts.html#concepts-how-it-works"
+          ],
+          "pointer": "aws-codebuild/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/concepts.html#concepts-how-it-works"
+          ],
+          "pointer": "aws-codebuild/definition-3"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/concepts.html#concepts-how-it-works"
+          ],
+          "pointer": "aws-codebuild/definition-4"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/concepts.html#concepts-how-it-works"
+          ],
+          "pointer": "aws-codebuild/definition-5"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which settings shape the run?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codebuild-definition-3-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codebuild/definition-3",
+            "text": "The software platform and utilities on which a build executes"
+          },
+          "subject": "aws-codebuild/build-environment",
+          "text": "It supplies the platform and tools for a run."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codebuild/use-2",
+            "text": "CodeBuild provides prepackaged environments and lets you customize them with your own tools."
+          },
+          "facts": [],
+          "id": "aws-codebuild-definition-3-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "subject": "aws-codebuild",
+          "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+        },
+        {
+          "difference": {
+            "pointer": "aws-codebuild/definition-3",
+            "text": "The software platform and utilities on which a build executes"
+          },
+          "facts": [],
+          "id": "aws-codebuild-definition-3-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codebuild/definition-2",
+            "text": "The project tells CodeBuild what to use for a build"
+          },
+          "subject": "aws-codebuild/build-project",
+          "text": "The project tells CodeBuild what to use for a build"
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/build-and-test.json#questions[1]",
+      "group": "build-and-test",
+      "groupPosition": 2,
+      "id": "aws-codebuild/definition-3#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-codebuild/definition-3",
+        "aws-codebuild/definition-1",
+        "aws-codebuild/definition-2"
+      ],
+      "services": [
+        "aws-codebuild"
+      ],
+      "situation": "A managed run needs an operating system and utilities.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/concepts.html#concepts-how-it-works"
+          ],
+          "pointer": "aws-codebuild/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/concepts.html#concepts-how-it-works"
+          ],
+          "pointer": "aws-codebuild/definition-3"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/use-2"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What needs updating in the CodeBuild project after the move?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codebuild-definition-4-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codebuild/definition-4",
+            "text": "The project names where its source code comes from"
+          },
+          "subject": "aws-codebuild/source-location",
+          "text": "The location the project uses to find its inputs."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codebuild/definition-6",
+            "text": "The project names where build output is stored"
+          },
+          "facts": [],
+          "id": "aws-codebuild-definition-4-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codebuild/definition-6",
+            "text": "The project names where build output is stored"
+          },
+          "subject": "aws-codebuild/build-output",
+          "text": "The location where the project sends its finished artifacts."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codebuild/definition-3",
+            "text": "The software platform and utilities on which a build executes"
+          },
+          "facts": [],
+          "id": "aws-codebuild-definition-4-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codebuild/definition-3",
+            "text": "The software platform and utilities on which a build executes"
+          },
+          "subject": "aws-codebuild/build-environment",
+          "text": "The environment that supplies the platform and utilities."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/build-and-test.json#questions[2]",
+      "group": "build-and-test",
+      "groupPosition": 2,
+      "id": "aws-codebuild/definition-4#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-codebuild/definition-4",
+        "aws-codebuild/definition-1",
+        "aws-codebuild/definition-3",
+        "aws-codebuild/definition-6"
+      ],
+      "services": [
+        "aws-codebuild"
+      ],
+      "situation": "A team moves its code and keeps the same tools for compilation.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/concepts.html#concepts-how-it-works"
+          ],
+          "pointer": "aws-codebuild/definition-3"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/concepts.html#concepts-how-it-works"
+          ],
+          "pointer": "aws-codebuild/definition-4"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/concepts.html#concepts-how-it-works"
+          ],
+          "pointer": "aws-codebuild/definition-6"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service bills for that use?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codebuild-pays-for-1-pays-for-aws-codebuild",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "subject": "aws-codebuild",
+          "text": "AWS CodeBuild"
+        },
+        {
+          "difference": {
+            "pointer": "aws-codepipeline/definition-1",
+            "text": "Gets software changes through the steps needed for continuous release"
+          },
+          "facts": [],
+          "id": "aws-codebuild-pays-for-1-pays-for-aws-codepipeline",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-1",
+            "text": "Gets software changes through the steps needed for continuous release"
+          },
+          "subject": "aws-codepipeline",
+          "text": "AWS CodePipeline"
+        },
+        {
+          "difference": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "facts": [],
+          "id": "aws-codebuild-pays-for-1-pays-for-aws-x-ray",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "subject": "aws-codedeploy",
+          "text": "AWS CodeDeploy"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "cost",
+      "field": "cloudballoon/groups/build-and-test.json#questions[3]",
+      "group": "build-and-test",
+      "groupPosition": 2,
+      "id": "aws-codebuild/pays-for-1#pays-for",
+      "kind": "how",
+      "rests_on": [
+        "aws-codebuild/pays-for-1",
+        "aws-codebuild/definition-1",
+        "aws-codepipeline/definition-1",
+        "aws-codedeploy/definition-1"
+      ],
+      "services": [
+        "aws-codebuild"
+      ],
+      "situation": "A team tracks the minutes spent compiling its software and running unit tests.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/pays-for-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codepipeline/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service runs those jobs?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "facts": [],
+          "id": "aws-codebuild-use-1-use-aws-cloudformation",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "subject": "aws-cloudformation",
+          "text": "AWS CloudFormation"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codebuild-use-1-use-aws-codebuild",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "subject": "aws-codebuild",
+          "text": "AWS CodeBuild"
+        },
+        {
+          "difference": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "facts": [],
+          "id": "aws-codebuild-use-1-use-aws-codedeploy",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "subject": "aws-codedeploy",
+          "text": "AWS CodeDeploy"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/build-and-test.json#questions[4]",
+      "group": "build-and-test",
+      "groupPosition": 2,
+      "id": "aws-codebuild/use-1#use",
+      "kind": "when",
+      "rests_on": [
+        "aws-codebuild/use-1",
+        "aws-codebuild/definition-1"
+      ],
+      "services": [
+        "aws-codebuild"
+      ],
+      "situation": "A team needs managed machines to compile code and run unit checks.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#Welcome"
+          ],
+          "pointer": "aws-cloudformation/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/use-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service provides those environments?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-codeartifact/definition-1",
+            "text": "A managed repository for sharing software packages used to build applications"
+          },
+          "facts": [],
+          "id": "aws-codebuild-use-2-use-aws-codeartifact",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codeartifact/definition-1",
+            "text": "A managed repository for sharing software packages used to build applications"
+          },
+          "subject": "aws-codeartifact",
+          "text": "AWS CodeArtifact"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codebuild-use-2-use-aws-codebuild",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "subject": "aws-codebuild",
+          "text": "AWS CodeBuild"
+        },
+        {
+          "difference": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "facts": [],
+          "id": "aws-codebuild-use-2-use-aws-codedeploy",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "subject": "aws-codedeploy",
+          "text": "AWS CodeDeploy"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/build-and-test.json#questions[5]",
+      "group": "build-and-test",
+      "groupPosition": 2,
+      "id": "aws-codebuild/use-2#use",
+      "kind": "when",
+      "rests_on": [
+        "aws-codebuild/use-2",
+        "aws-codebuild/definition-1"
+      ],
+      "services": [
+        "aws-codebuild"
+      ],
+      "situation": "A team needs either a ready-made language setup or tools of its own to compile an application.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codeartifact"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html#welcome"
+          ],
+          "pointer": "aws-codeartifact/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/use-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which details sit under that name?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codedeploy-definition-2-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-2",
+            "text": "An application name groups its revision, deployment group, and deployment configuration"
+          },
+          "subject": "aws-codedeploy/application",
+          "text": "A revision with its targets and rollout rules."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "facts": [],
+          "id": "aws-codedeploy-definition-2-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "subject": "aws-codedeploy",
+          "text": "It marks EC2 machines by tags or scaling membership."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codedeploy/definition-17",
+            "text": "An instance profile gives EC2 access to S3 buckets or GitHub repositories storing applications"
+          },
+          "facts": [],
+          "id": "aws-codedeploy-definition-2-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-17",
+            "text": "An instance profile gives EC2 access to S3 buckets or GitHub repositories storing applications"
+          },
+          "subject": "aws-codedeploy/instance-profile",
+          "text": "It holds one version of the software being deployed."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/release-automation.json#questions[0]",
+      "group": "release-automation",
+      "groupPosition": 3,
+      "id": "aws-codedeploy/definition-2#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-codedeploy/definition-2",
+        "aws-codedeploy/definition-3",
+        "aws-codedeploy/definition-4"
+      ],
+      "services": [
+        "aws-codedeploy"
+      ],
+      "situation": "A release is organized under one named unit.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-iam-instance-profile"
+          ],
+          "pointer": "aws-codedeploy/definition-17"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-application"
+          ],
+          "pointer": "aws-codedeploy/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-deployment-group",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-3"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-revision"
+          ],
+          "pointer": "aws-codedeploy/definition-4"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What does this group identify?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codedeploy-definition-3-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-3",
+            "text": "An EC2/On-Premises group holds tagged instances, EC2 Auto Scaling instances, or both"
+          },
+          "subject": "aws-codedeploy/deployment-group",
+          "text": "Instances selected by tags, EC2 Auto Scaling membership, or both."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "facts": [],
+          "id": "aws-codedeploy-definition-3-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "subject": "aws-codedeploy",
+          "text": "The service that moves an update onto its compute targets."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codedeploy/definition-17",
+            "text": "An instance profile gives EC2 access to S3 buckets or GitHub repositories storing applications"
+          },
+          "facts": [],
+          "id": "aws-codedeploy-definition-3-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-17",
+            "text": "An instance profile gives EC2 access to S3 buckets or GitHub repositories storing applications"
+          },
+          "subject": "aws-codedeploy/instance-profile",
+          "text": "The permissions EC2 uses to read software from S3 or GitHub."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/release-automation.json#questions[1]",
+      "group": "release-automation",
+      "groupPosition": 3,
+      "id": "aws-codedeploy/definition-3#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-codedeploy/definition-3",
+        "aws-codedeploy/definition-1",
+        "aws-codedeploy/definition-17"
+      ],
+      "services": [
+        "aws-codedeploy"
+      ],
+      "situation": "A team sets up a CodeDeploy deployment group for EC2/On-Premises.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-iam-instance-profile"
+          ],
+          "pointer": "aws-codedeploy/definition-17"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-deployment-group",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-3"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What has the team selected for delivery?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codedeploy-definition-4-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-12",
+            "text": "An EC2/On-Premises revision is an archive file with source content"
+          },
+          "subject": "aws-codedeploy/revision",
+          "text": "The archive containing the application code to deploy."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codedeploy/definition-12",
+            "text": "An EC2/On-Premises revision is an archive file with source content"
+          },
+          "facts": [],
+          "id": "aws-codedeploy-definition-4-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-3",
+            "text": "An EC2/On-Premises group holds tagged instances, EC2 Auto Scaling instances, or both"
+          },
+          "subject": "aws-codedeploy/deployment-group",
+          "text": "The set of instances that will receive the update."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codedeploy/definition-4",
+            "text": "A version of an application; EC2/On-Premises revisions are in S3 or GitHub."
+          },
+          "facts": [],
+          "id": "aws-codedeploy-definition-4-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-2",
+            "text": "An application name groups its revision, deployment group, and deployment configuration"
+          },
+          "subject": "aws-codedeploy/application",
+          "text": "The name that groups the application’s deployment settings."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/release-automation.json#questions[2]",
+      "group": "release-automation",
+      "groupPosition": 3,
+      "id": "aws-codedeploy/definition-4#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-codedeploy/definition-4",
+        "aws-codedeploy/definition-1",
+        "aws-codedeploy/definition-17",
+        "aws-codedeploy/definition-12",
+        "aws-codedeploy/definition-3",
+        "aws-codedeploy/definition-2"
+      ],
+      "services": [
+        "aws-codedeploy"
+      ],
+      "situation": "A team prepares an EC2 rollout in CodeDeploy and selects its application revision.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-revision"
+          ],
+          "pointer": "aws-codedeploy/definition-12"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-iam-instance-profile"
+          ],
+          "pointer": "aws-codedeploy/definition-17"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-application"
+          ],
+          "pointer": "aws-codedeploy/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-deployment-group",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-3"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-revision"
+          ],
+          "pointer": "aws-codedeploy/definition-4"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service offers those rollout types?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "facts": [],
+          "id": "aws-codedeploy-use-1-job-to-name-aws-codebuild",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "subject": "aws-codebuild",
+          "text": "AWS CodeBuild"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codedeploy-use-1-job-to-name-aws-codedeploy",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "subject": "aws-codedeploy",
+          "text": "AWS CodeDeploy"
+        },
+        {
+          "difference": {
+            "pointer": "aws-codepipeline/instead-1",
+            "text": "A pipeline can call CodeDeploy at its deploy stage to roll out an application"
+          },
+          "facts": [],
+          "id": "aws-codedeploy-use-1-job-to-name-aws-codepipeline",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-1",
+            "text": "Gets software changes through the steps needed for continuous release"
+          },
+          "subject": "aws-codepipeline",
+          "text": "AWS CodePipeline"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/release-automation.json#questions[3]",
+      "group": "release-automation",
+      "groupPosition": 3,
+      "id": "aws-codedeploy/definition-6#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "aws-codedeploy/definition-6",
+        "aws-codepipeline/definition-1",
+        "aws-codebuild/definition-1"
+      ],
+      "services": [
+        "aws-codedeploy"
+      ],
+      "situation": "A team choosing how to roll out an update needs both in-place and blue/green options.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-deployment-type"
+          ],
+          "pointer": "aws-codedeploy/definition-6"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codepipeline/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/best-practices.html#use-cases-S3-codedeploy",
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/best-practices.html"
+          ],
+          "pointer": "aws-codepipeline/instead-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service delivers the update to those targets?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-codecommit/definition-1",
+            "text": "A managed place for private code and its change history"
+          },
+          "facts": [],
+          "id": "aws-codedeploy-use-1-use-aws-codecommit",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codecommit/definition-1",
+            "text": "A managed place for private code and its change history"
+          },
+          "subject": "aws-codecommit",
+          "text": "AWS CodeCommit"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codedeploy-use-1-use-aws-codedeploy",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "subject": "aws-codedeploy",
+          "text": "AWS CodeDeploy"
+        },
+        {
+          "difference": {
+            "pointer": "aws-codepipeline/instead-1",
+            "text": "A pipeline can call CodeDeploy at its deploy stage to roll out an application"
+          },
+          "facts": [],
+          "id": "aws-codedeploy-use-1-use-aws-codepipeline",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-1",
+            "text": "Gets software changes through the steps needed for continuous release"
+          },
+          "subject": "aws-codepipeline",
+          "text": "AWS CodePipeline"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/release-automation.json#questions[4]",
+      "group": "release-automation",
+      "groupPosition": 3,
+      "id": "aws-codedeploy/use-1#use",
+      "kind": "when",
+      "rests_on": [
+        "aws-codedeploy/use-1",
+        "aws-codedeploy/definition-1",
+        "aws-codepipeline/definition-1",
+        "aws-codepipeline/instead-1"
+      ],
+      "services": [
+        "aws-codedeploy"
+      ],
+      "situation": "A release must reach tagged EC2 machines or instances in a scaling group.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codecommit"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html#welcome-introducing",
+            "https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html#welcome-alternate-services"
+          ],
+          "pointer": "aws-codecommit/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-deployment-group",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/primary-components.html#primary-components-revision"
+          ],
+          "pointer": "aws-codedeploy/use-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codepipeline/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/best-practices.html#use-cases-S3-codedeploy",
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/best-practices.html"
+          ],
+          "pointer": "aws-codepipeline/instead-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service can shift traffic during that update?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "facts": [],
+          "id": "aws-codedeploy-use-2-use-aws-cloudformation",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudformation/definition-1",
+            "text": "A service that provisions and configures AWS resources described in a template"
+          },
+          "subject": "aws-cloudformation",
+          "text": "AWS CloudFormation"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codedeploy-use-2-use-aws-codedeploy",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "subject": "aws-codedeploy",
+          "text": "AWS CodeDeploy"
+        },
+        {
+          "difference": {
+            "pointer": "aws-codepipeline/instead-1",
+            "text": "A pipeline can call CodeDeploy at its deploy stage to roll out an application"
+          },
+          "facts": [],
+          "id": "aws-codedeploy-use-2-use-aws-codepipeline",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-1",
+            "text": "Gets software changes through the steps needed for continuous release"
+          },
+          "subject": "aws-codepipeline",
+          "text": "AWS CodePipeline"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/release-automation.json#questions[5]",
+      "group": "release-automation",
+      "groupPosition": 3,
+      "id": "aws-codedeploy/use-2#use",
+      "kind": "when",
+      "rests_on": [
+        "aws-codedeploy/use-2",
+        "aws-codedeploy/definition-1",
+        "aws-codepipeline/definition-1",
+        "aws-codepipeline/instead-1"
+      ],
+      "services": [
+        "aws-codedeploy"
+      ],
+      "situation": "A release moves traffic to a new Lambda version or ECS task set.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-cloudformation"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html#Welcome"
+          ],
+          "pointer": "aws-cloudformation/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#compute-platform",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome-deployment-overview-blue-green"
+          ],
+          "pointer": "aws-codedeploy/use-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codepipeline/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/best-practices.html#use-cases-S3-codedeploy",
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/best-practices.html"
+          ],
+          "pointer": "aws-codepipeline/instead-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service organizes that release flow?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "facts": [],
+          "id": "aws-codepipeline-definition-1-job-to-name-aws-codebuild",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "subject": "aws-codebuild",
+          "text": "AWS CodeBuild"
+        },
+        {
+          "difference": {
+            "pointer": "aws-codedeploy/instead-1",
+            "text": "CodePipeline coordinates the release stages; CodeDeploy applies the application revision"
+          },
+          "facts": [],
+          "id": "aws-codepipeline-definition-1-job-to-name-aws-codedeploy",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "subject": "aws-codedeploy",
+          "text": "AWS CodeDeploy"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codepipeline-definition-1-job-to-name-aws-codepipeline",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-1",
+            "text": "Gets software changes through the steps needed for continuous release"
+          },
+          "subject": "aws-codepipeline",
+          "text": "AWS CodePipeline"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/release-automation.json#questions[6]",
+      "group": "release-automation",
+      "groupPosition": 3,
+      "id": "aws-codepipeline/definition-1#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "aws-codepipeline/definition-1",
+        "aws-codedeploy/definition-1",
+        "aws-codebuild/definition-1"
+      ],
+      "services": [
+        "aws-codepipeline"
+      ],
+      "situation": "A team coordinates software changes through a sequence of stages before release.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/integrations-aws.html"
+          ],
+          "pointer": "aws-codedeploy/instead-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codepipeline/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What role does a CodePipeline stage play?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codepipeline-definition-2-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-2",
+            "text": "A stage of a pipeline contains its actions"
+          },
+          "subject": "aws-codepipeline/stage",
+          "text": "It groups the actions for one phase of a release."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codepipeline/definition-1",
+            "text": "Gets software changes through the steps needed for continuous release"
+          },
+          "facts": [],
+          "id": "aws-codepipeline-definition-2-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-1",
+            "text": "Gets software changes through the steps needed for continuous release"
+          },
+          "subject": "aws-codepipeline",
+          "text": "It coordinates the steps that take a software change through release."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codepipeline/definition-10",
+            "text": "A transition marks where an execution moves from one stage to the next"
+          },
+          "facts": [],
+          "id": "aws-codepipeline-definition-2-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-10",
+            "text": "A transition marks where an execution moves from one stage to the next"
+          },
+          "subject": "aws-codepipeline/transition",
+          "text": "It marks the boundary between one stage and the next."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/release-automation.json#questions[7]",
+      "group": "release-automation",
+      "groupPosition": 3,
+      "id": "aws-codepipeline/definition-2#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-codepipeline/definition-2",
+        "aws-codepipeline/definition-1",
+        "aws-codepipeline/definition-10"
+      ],
+      "services": [
+        "aws-codepipeline"
+      ],
+      "situation": "A team adds a stage to its release process.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codepipeline/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html#concepts-transitions"
+          ],
+          "pointer": "aws-codepipeline/definition-10"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/actions.html#actions"
+          ],
+          "pointer": "aws-codepipeline/definition-2"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What role does a CodePipeline action play?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codepipeline-definition-3-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-3",
+            "text": "A task in a stage, such as building source code or approving a release"
+          },
+          "subject": "aws-codepipeline/action",
+          "text": "Performs one stage task, such as compiling code."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codepipeline/definition-3",
+            "text": "A task in a stage, such as building source code or approving a release"
+          },
+          "facts": [],
+          "id": "aws-codepipeline-definition-3-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-1",
+            "text": "Gets software changes through the steps needed for continuous release"
+          },
+          "subject": "aws-codepipeline",
+          "text": "Gets software changes through the steps needed for continuous release"
+        },
+        {
+          "difference": {
+            "pointer": "aws-codepipeline/definition-10",
+            "text": "A transition marks where an execution moves from one stage to the next"
+          },
+          "facts": [],
+          "id": "aws-codepipeline-definition-3-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-10",
+            "text": "A transition marks where an execution moves from one stage to the next"
+          },
+          "subject": "aws-codepipeline/transition",
+          "text": "Marks where an execution passes to the next stage."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/release-automation.json#questions[8]",
+      "group": "release-automation",
+      "groupPosition": 3,
+      "id": "aws-codepipeline/definition-3#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-codepipeline/definition-3",
+        "aws-codepipeline/definition-1",
+        "aws-codepipeline/definition-10"
+      ],
+      "services": [
+        "aws-codepipeline"
+      ],
+      "situation": "A team adds an action to its release process.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codepipeline/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html#concepts-transitions"
+          ],
+          "pointer": "aws-codepipeline/definition-10"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html",
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/actions.html#actions"
+          ],
+          "pointer": "aws-codepipeline/definition-3"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What role does a CodePipeline artifact play between actions?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codepipeline-definition-8-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-8",
+            "text": "An artifact is data that pipeline actions produce and consume"
+          },
+          "subject": "aws-codepipeline/artifact",
+          "text": "It carries data from one task to another."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codepipeline/definition-1",
+            "text": "Gets software changes through the steps needed for continuous release"
+          },
+          "facts": [],
+          "id": "aws-codepipeline-definition-8-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-1",
+            "text": "Gets software changes through the steps needed for continuous release"
+          },
+          "subject": "aws-codepipeline",
+          "text": "It coordinates the steps that take software changes through release."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codepipeline/definition-10",
+            "text": "A transition marks where an execution moves from one stage to the next"
+          },
+          "facts": [],
+          "id": "aws-codepipeline-definition-8-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-10",
+            "text": "A transition marks where an execution moves from one stage to the next"
+          },
+          "subject": "aws-codepipeline/transition",
+          "text": "It marks the boundary between one stage and the next."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/release-automation.json#questions[9]",
+      "group": "release-automation",
+      "groupPosition": 3,
+      "id": "aws-codepipeline/definition-8#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-codepipeline/definition-8",
+        "aws-codepipeline/definition-1",
+        "aws-codepipeline/definition-10"
+      ],
+      "services": [
+        "aws-codepipeline"
+      ],
+      "situation": "A team uses an artifact in its release process.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codepipeline/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html#concepts-transitions"
+          ],
+          "pointer": "aws-codepipeline/definition-10"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html#concepts-artifacts",
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html",
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/actions.html#actions"
+          ],
+          "pointer": "aws-codepipeline/definition-8"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service coordinates those stages?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-codedeploy/instead-1",
+            "text": "CodePipeline coordinates the release stages; CodeDeploy applies the application revision"
+          },
+          "facts": [],
+          "id": "aws-codepipeline-use-1-use-aws-codedeploy",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "subject": "aws-codedeploy",
+          "text": "AWS CodeDeploy"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codepipeline-use-1-use-aws-codepipeline",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-1",
+            "text": "Gets software changes through the steps needed for continuous release"
+          },
+          "subject": "aws-codepipeline",
+          "text": "AWS CodePipeline"
+        },
+        {
+          "difference": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "facts": [],
+          "id": "aws-codepipeline-use-1-use-aws-serverless-application-model",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "subject": "aws-codebuild",
+          "text": "AWS CodeBuild"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/release-automation.json#questions[10]",
+      "group": "release-automation",
+      "groupPosition": 3,
+      "id": "aws-codepipeline/use-1#use",
+      "kind": "when",
+      "rests_on": [
+        "aws-codepipeline/use-1",
+        "aws-codedeploy/definition-1",
+        "aws-codedeploy/instead-1",
+        "aws-codepipeline/definition-1",
+        "aws-codebuild/definition-1"
+      ],
+      "services": [
+        "aws-codepipeline"
+      ],
+      "situation": "A source change should trigger a build and test before software is released.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/integrations-aws.html"
+          ],
+          "pointer": "aws-codedeploy/instead-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codepipeline/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/best-practices.html#use-cases-codebuild"
+          ],
+          "pointer": "aws-codepipeline/use-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service coordinates that release?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-codecommit/definition-1",
+            "text": "A managed place for private code and its change history"
+          },
+          "facts": [],
+          "id": "aws-codepipeline-use-2-use-aws-codecommit",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codecommit/definition-1",
+            "text": "A managed place for private code and its change history"
+          },
+          "subject": "aws-codecommit",
+          "text": "AWS CodeCommit"
+        },
+        {
+          "difference": {
+            "pointer": "aws-codedeploy/instead-1",
+            "text": "CodePipeline coordinates the release stages; CodeDeploy applies the application revision"
+          },
+          "facts": [],
+          "id": "aws-codepipeline-use-2-use-aws-codedeploy",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codedeploy/definition-1",
+            "text": "Moves updates to Amazon EC2, on-premises servers, AWS Lambda and Amazon ECS"
+          },
+          "subject": "aws-codedeploy",
+          "text": "AWS CodeDeploy"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codepipeline-use-2-use-aws-codepipeline",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codepipeline/definition-1",
+            "text": "Gets software changes through the steps needed for continuous release"
+          },
+          "subject": "aws-codepipeline",
+          "text": "AWS CodePipeline"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/release-automation.json#questions[11]",
+      "group": "release-automation",
+      "groupPosition": 3,
+      "id": "aws-codepipeline/use-2#use",
+      "kind": "when",
+      "rests_on": [
+        "aws-codepipeline/use-2",
+        "aws-codedeploy/definition-1",
+        "aws-codedeploy/instead-1",
+        "aws-codepipeline/definition-1"
+      ],
+      "services": [
+        "aws-codepipeline"
+      ],
+      "situation": "A container image change should start a release to an ECS service.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codecommit"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html#welcome-introducing",
+            "https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html#welcome-alternate-services"
+          ],
+          "pointer": "aws-codecommit/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#compute-platform"
+          ],
+          "pointer": "aws-codedeploy/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codedeploy"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html",
+            "https://docs.aws.amazon.com/codedeploy/latest/userguide/integrations-aws.html"
+          ],
+          "pointer": "aws-codedeploy/instead-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codepipeline/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codepipeline"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codepipeline/latest/userguide/best-practices.html#use-cases-ecs"
+          ],
+          "pointer": "aws-codepipeline/use-2"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What does that segment describe?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-x-ray-definition-2-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-x-ray/definition-2",
+            "text": "A record from a compute resource about a request and the work it did"
+          },
+          "subject": "aws-x-ray/segment",
+          "text": "The work one compute resource did for a request."
+        },
+        {
+          "difference": {
+            "pointer": "aws-x-ray/definition-4",
+            "text": "A JSON document with information about the services and resources in an application."
+          },
+          "facts": [],
+          "id": "aws-x-ray-definition-2-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-x-ray/definition-4",
+            "text": "A JSON document with information about the services and resources in an application."
+          },
+          "subject": "aws-x-ray/service-graph",
+          "text": "The services and resources that make up the application."
+        },
+        {
+          "difference": {
+            "pointer": "aws-x-ray/definition-3",
+            "text": "The segments collected for one request"
+          },
+          "facts": [],
+          "id": "aws-x-ray-definition-2-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-x-ray/definition-3",
+            "text": "The segments collected for one request"
+          },
+          "subject": "aws-x-ray/trace",
+          "text": "All the segments belonging to a single request."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/application-tracing.json#questions[0]",
+      "group": "application-tracing",
+      "groupPosition": 4,
+      "id": "aws-x-ray/definition-2#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-x-ray/definition-2",
+        "aws-x-ray/definition-1",
+        "aws-x-ray/definition-3",
+        "aws-x-ray/definition-4"
+      ],
+      "services": [
+        "aws-x-ray"
+      ],
+      "situation": "A developer examines a segment in X-Ray.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html#aws-xray"
+          ],
+          "pointer": "aws-x-ray/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-segments",
+            "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html"
+          ],
+          "pointer": "aws-x-ray/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-traces"
+          ],
+          "pointer": "aws-x-ray/definition-3"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-servicegraph"
+          ],
+          "pointer": "aws-x-ray/definition-4"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What represents the complete call?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-x-ray-definition-3-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-x-ray/definition-3",
+            "text": "The segments collected for one request"
+          },
+          "subject": "aws-x-ray/trace",
+          "text": "Collected records for a single request form it."
+        },
+        {
+          "difference": {
+            "pointer": "aws-x-ray/definition-1",
+            "text": "For traced requests, it collects data about the request and its downstream calls"
+          },
+          "facts": [],
+          "id": "aws-x-ray-definition-3-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-x-ray/definition-1",
+            "text": "For traced requests, it collects data about the request and its downstream calls"
+          },
+          "subject": "aws-x-ray",
+          "text": "A compute record captures one call's work."
+        },
+        {
+          "difference": {
+            "pointer": "aws-x-ray/definition-2",
+            "text": "A record from a compute resource about a request and the work it did"
+          },
+          "facts": [],
+          "id": "aws-x-ray-definition-3-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-x-ray/definition-2",
+            "text": "A record from a compute resource about a request and the work it did"
+          },
+          "subject": "aws-x-ray/segment",
+          "text": "A diagram links service names to their resources."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/application-tracing.json#questions[1]",
+      "group": "application-tracing",
+      "groupPosition": 4,
+      "id": "aws-x-ray/definition-3#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-x-ray/definition-3",
+        "aws-x-ray/definition-1",
+        "aws-x-ray/definition-2"
+      ],
+      "services": [
+        "aws-x-ray"
+      ],
+      "situation": "A traced call follows several downstream dependencies.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html#aws-xray"
+          ],
+          "pointer": "aws-x-ray/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-segments",
+            "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html"
+          ],
+          "pointer": "aws-x-ray/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-traces"
+          ],
+          "pointer": "aws-x-ray/definition-3"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What information does it hold?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-x-ray-definition-4-explain-part-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-x-ray/definition-4",
+            "text": "A JSON document with information about the services and resources in an application."
+          },
+          "subject": "aws-x-ray/service-graph",
+          "text": "It describes the resources and services that make up the workload."
+        },
+        {
+          "difference": {
+            "pointer": "aws-x-ray/definition-2",
+            "text": "A record from a compute resource about a request and the work it did"
+          },
+          "facts": [],
+          "id": "aws-x-ray-definition-4-explain-part-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-x-ray/definition-2",
+            "text": "A record from a compute resource about a request and the work it did"
+          },
+          "subject": "aws-x-ray/segment",
+          "text": "It records the work a compute resource did for a request."
+        },
+        {
+          "difference": {
+            "pointer": "aws-x-ray/definition-3",
+            "text": "The segments collected for one request"
+          },
+          "facts": [],
+          "id": "aws-x-ray-definition-4-explain-part-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-x-ray/definition-3",
+            "text": "The segments collected for one request"
+          },
+          "subject": "aws-x-ray/trace",
+          "text": "It collects the segments produced by a single request."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/application-tracing.json#questions[2]",
+      "group": "application-tracing",
+      "groupPosition": 4,
+      "id": "aws-x-ray/definition-4#explain-part",
+      "kind": "how",
+      "rests_on": [
+        "aws-x-ray/definition-4",
+        "aws-x-ray/definition-2",
+        "aws-x-ray/definition-3"
+      ],
+      "services": [
+        "aws-x-ray"
+      ],
+      "situation": "A developer reads the service graph for a distributed application.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-segments",
+            "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html"
+          ],
+          "pointer": "aws-x-ray/definition-2"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-traces"
+          ],
+          "pointer": "aws-x-ray/definition-3"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-servicegraph"
+          ],
+          "pointer": "aws-x-ray/definition-4"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service provides that familiar tracing interface?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-x-ray/instead-1",
+            "text": "The CloudWatch console has all X-Ray console functions and is more current"
+          },
+          "facts": [],
+          "id": "aws-x-ray-instead-2-trace-service-amazon-cloudwatch",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cloudwatch/definition-1",
+            "text": "A service that monitors AWS resources and applications running on AWS in real time"
+          },
+          "subject": "amazon-cloudwatch",
+          "text": "Amazon CloudWatch"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-managed-grafana/definition-1",
+            "text": "A managed visualization service where you create workspaces for dashboards and visualizations of metrics, logs, and traces"
+          },
+          "facts": [],
+          "id": "aws-x-ray-instead-2-trace-service-aws-codepipeline",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-managed-grafana/definition-1",
+            "text": "A managed visualization service where you create workspaces for dashboards and visualizations of metrics, logs, and traces"
+          },
+          "subject": "amazon-managed-grafana",
+          "text": "Amazon Managed Grafana"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-x-ray-instead-2-trace-service-aws-x-ray",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-x-ray/definition-1",
+            "text": "For traced requests, it collects data about the request and its downstream calls"
+          },
+          "subject": "aws-x-ray",
+          "text": "AWS X-Ray"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/application-tracing.json#questions[3]",
+      "group": "application-tracing",
+      "groupPosition": 4,
+      "id": "aws-x-ray/instead-2#trace-service",
+      "kind": "when",
+      "rests_on": [
+        "aws-x-ray/instead-2",
+        "aws-x-ray/definition-1",
+        "aws-x-ray/instead-1",
+        "amazon-cloudwatch/definition-1",
+        "amazon-managed-grafana/definition-1"
+      ],
+      "services": [
+        "aws-x-ray"
+      ],
+      "situation": "A team follows downstream calls and prefers the simpler interface it already knows.",
+      "thread": [
+        {
+          "card": {
+            "area": "management",
+            "service": "amazon-cloudwatch"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html#WhatIsCloudWatch"
+          ],
+          "pointer": "amazon-cloudwatch/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "amazon-managed-grafana"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/grafana/latest/userguide/what-is-Amazon-Managed-Service-Grafana.html#what-is-Amazon-Managed-Service-Grafana"
+          ],
+          "pointer": "amazon-managed-grafana/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html#aws-xray"
+          ],
+          "pointer": "aws-x-ray/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray-interface.html#aws-xray-interface"
+          ],
+          "pointer": "aws-x-ray/instead-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray-interface.html#aws-xray-interface"
+          ],
+          "pointer": "aws-x-ray/instead-2"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service retains that data for a limited time?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-cloudwatch/definition-1",
+            "text": "A service that monitors AWS resources and applications running on AWS in real time"
+          },
+          "facts": [],
+          "id": "aws-x-ray-limit-1-trace-service-amazon-cloudwatch",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cloudwatch/definition-1",
+            "text": "A service that monitors AWS resources and applications running on AWS in real time"
+          },
+          "subject": "amazon-cloudwatch",
+          "text": "Amazon CloudWatch"
+        },
+        {
+          "difference": {
+            "pointer": "aws-cloudtrail/definition-1",
+            "text": "An auditing service that records account activity as events, including actions by IAM identities and supported services"
+          },
+          "facts": [],
+          "id": "aws-x-ray-limit-1-trace-service-aws-codepipeline",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-cloudtrail/definition-1",
+            "text": "An auditing service that records account activity as events, including actions by IAM identities and supported services"
+          },
+          "subject": "aws-cloudtrail",
+          "text": "AWS CloudTrail"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-x-ray-limit-1-trace-service-aws-x-ray",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-x-ray/definition-1",
+            "text": "For traced requests, it collects data about the request and its downstream calls"
+          },
+          "subject": "aws-x-ray",
+          "text": "AWS X-Ray"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/application-tracing.json#questions[4]",
+      "group": "application-tracing",
+      "groupPosition": 4,
+      "id": "aws-x-ray/limit-1#trace-service",
+      "kind": "when",
+      "rests_on": [
+        "aws-x-ray/limit-1",
+        "aws-x-ray/definition-1",
+        "aws-cloudtrail/definition-1",
+        "amazon-cloudwatch/definition-1"
+      ],
+      "services": [
+        "aws-x-ray"
+      ],
+      "situation": "A team needs request and service-map data from beyond its retention window.",
+      "thread": [
+        {
+          "card": {
+            "area": "management",
+            "service": "amazon-cloudwatch"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html#WhatIsCloudWatch"
+          ],
+          "pointer": "amazon-cloudwatch/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-cloudtrail"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html#cloudtrail-concepts-events",
+            "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html#cloudtrail-user-guide"
+          ],
+          "pointer": "aws-cloudtrail/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html#aws-xray"
+          ],
+          "pointer": "aws-x-ray/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-traces",
+            "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-servicegraph"
+          ],
+          "pointer": "aws-x-ray/limit-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "Which service collects the request data behind that path?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-managed-service-for-prometheus/definition-1",
+            "text": "Container metrics use Prometheus's data model and query language, while AWS manages the monitoring infrastructure"
+          },
+          "facts": [],
+          "id": "aws-x-ray-use-1-use-aws-cdk",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-managed-service-for-prometheus/definition-1",
+            "text": "Container metrics use Prometheus's data model and query language, while AWS manages the monitoring infrastructure"
+          },
+          "subject": "amazon-managed-service-for-prometheus",
+          "text": "Amazon Managed Service for Prometheus"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-managed-grafana/definition-1",
+            "text": "A managed visualization service where you create workspaces for dashboards and visualizations of metrics, logs, and traces"
+          },
+          "facts": [],
+          "id": "aws-x-ray-use-1-use-aws-cloudformation",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-managed-grafana/definition-1",
+            "text": "A managed visualization service where you create workspaces for dashboards and visualizations of metrics, logs, and traces"
+          },
+          "subject": "amazon-managed-grafana",
+          "text": "Amazon Managed Grafana"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-x-ray-use-1-use-aws-x-ray",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-x-ray/definition-1",
+            "text": "For traced requests, it collects data about the request and its downstream calls"
+          },
+          "subject": "aws-x-ray",
+          "text": "AWS X-Ray"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/application-tracing.json#questions[5]",
+      "group": "application-tracing",
+      "groupPosition": 4,
+      "id": "aws-x-ray/use-1#use",
+      "kind": "when",
+      "rests_on": [
+        "aws-x-ray/use-1",
+        "aws-x-ray/definition-1",
+        "amazon-managed-service-for-prometheus/definition-1",
+        "amazon-managed-grafana/definition-1"
+      ],
+      "services": [
+        "aws-x-ray"
+      ],
+      "situation": "A traced request crosses several services, and a team needs to find where time is spent.",
+      "thread": [
+        {
+          "card": {
+            "area": "management",
+            "service": "amazon-managed-grafana"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/grafana/latest/userguide/what-is-Amazon-Managed-Service-Grafana.html#what-is-Amazon-Managed-Service-Grafana"
+          ],
+          "pointer": "amazon-managed-grafana/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "amazon-managed-service-for-prometheus"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/prometheus/latest/userguide/what-is-Amazon-Managed-Service-Prometheus.html#what-is-Amazon-Managed-Service-Prometheus"
+          ],
+          "pointer": "amazon-managed-service-for-prometheus/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html#aws-xray"
+          ],
+          "pointer": "aws-x-ray/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-x-ray"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html#aws-xray"
+          ],
+          "pointer": "aws-x-ray/use-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What does that service do for the maintainer?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codeartifact-definition-1-explain-repository-sentence-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codeartifact/definition-1",
+            "text": "A managed repository for sharing software packages used to build applications"
+          },
+          "subject": "aws-codeartifact",
+          "text": "It stores software packages to share when building applications."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codecommit/definition-1",
+            "text": "A managed place for private code and its change history"
+          },
+          "facts": [],
+          "id": "aws-codeartifact-definition-1-explain-repository-sentence-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codecommit/definition-1",
+            "text": "A managed place for private code and its change history"
+          },
+          "subject": "aws-codecommit",
+          "text": "It keeps private source code and the history of edits."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "facts": [],
+          "id": "aws-codeartifact-definition-1-explain-repository-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "subject": "aws-codebuild",
+          "text": "It compiles source code and produces artifacts ready for deployment."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/package-repositories.json#questions[0]",
+      "group": "package-repositories",
+      "groupPosition": 5,
+      "id": "aws-codeartifact/definition-1#explain-repository",
+      "kind": "how",
+      "rests_on": [
+        "aws-codeartifact/definition-1",
+        "aws-codecommit/definition-1",
+        "aws-codebuild/definition-1"
+      ],
+      "services": [
+        "aws-codeartifact"
+      ],
+      "situation": "A maintainer works with CodeArtifact.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codeartifact"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html#welcome"
+          ],
+          "pointer": "aws-codeartifact/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codecommit"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html#welcome-introducing",
+            "https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html#welcome-alternate-services"
+          ],
+          "pointer": "aws-codecommit/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "developer-tools",
+      "ask": "What does the service do for the maintainer?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-codeartifact/definition-1",
+            "text": "A managed repository for sharing software packages used to build applications"
+          },
+          "facts": [],
+          "id": "aws-codecommit-definition-1-explain-repository-sentence-1",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codeartifact/definition-1",
+            "text": "A managed repository for sharing software packages used to build applications"
+          },
+          "subject": "aws-codeartifact",
+          "text": "It stores software packages that applications use when they are built."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-codecommit-definition-1-explain-repository-sentence-2",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-codecommit/definition-1",
+            "text": "A managed place for private code and its change history"
+          },
+          "subject": "aws-codecommit",
+          "text": "It keeps source code with a record of its changes."
+        },
+        {
+          "difference": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "facts": [],
+          "id": "aws-codecommit-definition-1-explain-repository-sentence-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-codebuild/definition-1",
+            "text": "Compiles code, runs unit tests, and creates deployable artifacts"
+          },
+          "subject": "aws-codebuild",
+          "text": "It compiles source code and produces artifacts ready for deployment."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/package-repositories.json#questions[1]",
+      "group": "package-repositories",
+      "groupPosition": 5,
+      "id": "aws-codecommit/definition-1#explain-repository",
+      "kind": "how",
+      "rests_on": [
+        "aws-codecommit/definition-1",
+        "aws-codeartifact/definition-1",
+        "aws-codebuild/definition-1"
+      ],
+      "services": [
+        "aws-codecommit"
+      ],
+      "situation": "A maintainer uses CodeCommit for a team's work.",
+      "thread": [
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codeartifact"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html#welcome"
+          ],
+          "pointer": "aws-codeartifact/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codebuild"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html#welcome"
+          ],
+          "pointer": "aws-codebuild/definition-1"
+        },
+        {
+          "card": {
+            "area": "developer-tools",
+            "service": "aws-codecommit"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html#welcome-introducing",
+            "https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html#welcome-alternate-services"
+          ],
+          "pointer": "aws-codecommit/definition-1"
+        }
+      ]
+    }
+  ]
+}

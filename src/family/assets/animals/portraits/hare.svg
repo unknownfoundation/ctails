@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
+  <title id="t">Hare</title>
+  <desc id="d">A tan hare's head with two tall ears that rise out of the ring; one ear stands straight, the other is bent at a right angle like a signpost.</desc>
+  <!-- Parts: straight ear and bent ear (round tips, square roots; they break the ring), rose stripes inside them, head, eyes, nose. -->
+  <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>
+  <circle cx="36" cy="40" r="26.5" fill="#3a93dd"/>
+  <g fill="#c98f58">
+    <path d="M20 36V8A5.5 5.5 0 0 1 31 8V36Z"/>
+    <path d="M41 36V14H62A5.5 5.5 0 0 1 62 25H52V36Z"/>
+    <circle cx="36" cy="47" r="19"/>
+  </g>
+  <g fill="#f4a6b1">
+    <rect x="23.5" y="9" width="4" height="22"/>
+    <rect x="51" y="17.5" width="12" height="4"/>
+    <path d="M32 51.5H40L36 56Z"/>
+  </g>
+  <g fill="#18203a">
+    <circle cx="28.5" cy="44" r="2.8"/>
+    <circle cx="43.5" cy="44" r="2.8"/>
+  </g>
+</svg>

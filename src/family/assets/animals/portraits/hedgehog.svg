@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
+  <title id="t">Hedgehog</title>
+  <desc id="d">A hedgehog in profile, facing left: five brown spines that break out of the ring, a pointed sand snout, a sleepy eye; a coral sticky note is stuck on one spine.</desc>
+  <!-- Parts: five spines (counted, they break the ring), back dome, snout, nose, lidded eye; fine: the sticky note. -->
+  <style>.fine{display:inline}@media (max-width:40px){.fine{display:none}}</style>
+  <defs><clipPath id="in"><circle cx="36" cy="40" r="26.5"/></clipPath></defs>
+  <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>
+  <circle cx="36" cy="40" r="26.5" fill="#f4c430"/>
+  <g fill="#6e4325" stroke="#6e4325" stroke-width="3" stroke-linejoin="round">
+    <path d="M21 57 26 45 5 38Z"/>
+    <path d="M25 47 35 40 15 16Z"/>
+    <path d="M34 41 47 38 39 5Z"/>
+    <path d="M46 38 58 43 62 10Z"/>
+    <path d="M57 42 65 53 71 29Z"/>
+    <path clip-path="url(#in)" d="M20 62A24 24 0 0 1 68 62V72H20Z"/>
+  </g>
+  <path clip-path="url(#in)" fill="#e3b77d" d="M45 44 12 58 45 71Z"/>
+  <circle cx="12" cy="58" r="4.2" fill="#18203a"/>
+  <path fill="#18203a" d="M27 51.5H34.5A3.75 3.75 0 0 1 27 51.5Z"/>
+  <rect class="fine" x="34.5" y="13" width="10" height="10" fill="#f27a5d" transform="rotate(-12 39.5 18)"/>
+</svg>

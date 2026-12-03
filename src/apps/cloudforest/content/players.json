@@ -1,0 +1,12 @@
+{
+  "typing": "Mira",
+  "animals": ["owl", "fox", "hedgehog", "bear", "raccoon", "hare", "frog", "snail", "badger", "heron"],
+  "players": [
+    { "id": "friday-deployer", "name": "Friday Deployer", "animal": "raccoon", "sample": true },
+    { "id": "legacy-whisperer", "name": "Legacy Whisperer", "animal": "badger", "sample": true },
+    { "id": "tab-hoarder", "name": "Tab Hoarder", "animal": "bear", "sample": true },
+    { "id": "sleepless-on-call", "name": "Sleepless On-Call", "animal": "frog", "sample": true },
+    { "id": "quiet-rollback", "name": "Quiet Rollback", "sample": true },
+    { "id": "ticket-juggler", "name": "Ticket Juggler", "sample": true }
+  ]
+}

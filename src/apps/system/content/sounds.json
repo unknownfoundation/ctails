@@ -1,0 +1,71 @@
+{
+  "note": "Every sound of the family, product by product in the bar’s order, as the sheet of sounds shows it: each a sound of the product’s own script (its name in the code, checked by the build against the script), its name for people and when it plays. Cloud Soup and Cloud Sunset play the family’s press; Cloud Balloon and Cloud Forest their own script.",
+  "products": [
+    {
+      "id": "cloudsoup",
+      "script": "family",
+      "api": "FamilySound",
+      "method": "press",
+      "sounds": [
+        { "id": "press", "name": "sound.press", "when": "Any button, row, tile or window." }
+      ]
+    },
+    {
+      "id": "cloudballoon",
+      "script": "own",
+      "api": "BalloonSound",
+      "sounds": [
+        { "id": "soft", "name": "sound.press", "when": "Any button or window." },
+        { "id": "choose", "name": "common.choose", "when": "A quiz in the list, an answer." },
+        { "id": "right", "name": "@family:verdict.right", "when": "A right answer." },
+        { "id": "wrong", "name": "@family:verdict.wrong", "when": "A wrong answer." },
+        { "id": "climb", "name": "sound.climb", "when": "The aerostat rises a step." },
+        { "id": "late", "name": "@family:verdict.late", "when": "The quiz’s time ends." },
+        { "id": "summit", "name": "sound.summit", "when": "Every answer right." },
+        { "id": "puff", "name": "sound.puff", "when": "A press on the aerostat." }
+      ]
+    },
+    {
+      "id": "cloudforest",
+      "script": "own",
+      "api": "ForestSound",
+      "sounds": [
+        { "id": "sheet", "name": "sound.press", "when": "Any button or window." },
+        { "id": "choose", "name": "common.choose", "when": "A game, an answer, a time." },
+        { "id": "change", "name": "sound.change", "when": "A choice changed." },
+        { "id": "pick", "name": "choice.pick", "when": "A card of the hand lifted." },
+        { "id": "confirm", "name": "@family:common.confirm", "when": "An answer confirmed." },
+        { "id": "deal", "name": "sound.deal", "when": "Each card of a deal." },
+        { "id": "knock", "name": "@cloudforest:game.last-card", "when": "A card onto the pile." },
+        { "id": "turn", "name": "sound.turn", "when": "A card turned over." },
+        { "id": "riffle", "name": "sound.riffle", "when": "The two packets fall together during a shuffle." },
+        { "id": "flip", "name": "@cloudforest:act.showAnswer", "when": "A flash card to its answer." },
+        { "id": "suit", "name": "sound.suit", "when": "A suit named after an ace." },
+        { "id": "pass", "name": "sound.pass", "when": "The turn to the next seat." },
+        { "id": "right", "name": "@family:verdict.right", "when": "A right answer." },
+        { "id": "wrong", "name": "@family:verdict.wrong", "when": "A wrong answer." },
+        { "id": "climb", "name": "sound.climb", "when": "Ladder: a step up." },
+        { "id": "dealwon", "name": "sound.dealwon", "when": "A deal won." },
+        { "id": "sig60", "name": "@cloudballoon:timer.oneMinuteLeft", "count": 1, "when": "An answer’s time." },
+        { "id": "sig30", "name": "@cloudballoon:timer.tenSecondsLeft", "count": 30, "when": "An answer’s time." },
+        { "id": "sig10", "name": "@cloudballoon:timer.tenSecondsLeft", "count": 10, "when": "An answer’s time." },
+        { "id": "count", "name": "sound.count", "when": "Each of the last nine." },
+        { "id": "late", "name": "@family:verdict.late", "when": "An answer’s time ends." },
+        { "id": "pause", "name": "@cloudforest:tool.pause", "when": "The game pauses." },
+        { "id": "resume", "name": "@cloudforest:act.resume", "when": "The game goes on." },
+        { "id": "win", "name": "sound.win", "when": "End: the first place." },
+        { "id": "critter", "name": "sound.critter", "when": "A press on the owl, hedgehog, mushroom." },
+        { "id": "lantern", "name": "sound.lantern", "when": "The lantern lights at the start of a game." }
+      ]
+    },
+    {
+      "id": "cloudsunset",
+      "script": "family",
+      "api": "FamilySound",
+      "method": "press",
+      "sounds": [
+        { "id": "press", "name": "sound.press", "when": "Any button, row or window." }
+      ]
+    }
+  ]
+}

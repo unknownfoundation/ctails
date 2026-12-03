@@ -1,0 +1,13 @@
+[
+  { "name": "the day moved away, then brought back to the day of the check", "page": "cloudsunset/index.html", "state": "?at=2027-03", "steps": [
+    { "press": ".plate button", "instruction": "Press Back." } ] },
+  { "name": "Enter at the start, then Tab to the skip link", "page": "cloudsunset/index.html", "state": "", "steps": [
+    { "key": "Enter", "instruction": "Press Enter." }, { "key": "Tab", "instruction": "Press Tab to reach the skip link." } ] },
+  { "name": "close About opened by address", "page": "cloudsunset/index.html", "state": "?dialog=about", "steps": [
+    { "key": "Tab", "instruction": "Tab to Close." }, { "key": "Enter", "instruction": "Press Enter to close About." } ] },
+  { "name": "move the date with a period tile", "page": "cloudsunset/index.html", "state": "", "steps": [
+    { "press": ".cell-press", "instruction": "Press the first period tile." } ] },
+  { "name": "open the entry with several links", "page": "cloudsunset/index.html", "state": "#qldb", "steps": [
+    { "type": "#q", "text": "snowball", "instruction": "Search for Snowball." },
+    { "press": "#snowball-edge .row-knob", "instruction": "Open AWS Snowball Edge to see its links." } ] }
+]

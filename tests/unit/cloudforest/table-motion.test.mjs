@@ -1,0 +1,193 @@
+// The browser owns animation time. These controls supply finish, pause and play receipts.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {describe,it} from 'node:test';
+import {runInNewContext} from 'node:vm';
+
+import {startCollect} from './collect-table-fixture.mjs';
+import {tableSceneFor} from './scene-fixture.mjs';
+
+const features=new URL('../../../src/apps/cloudforest/features/',import.meta.url);
+const read=name=>readFileSync(new URL(name,features),'utf8');
+
+function motionElement(){
+  const animations=[];
+  return {animations,setAttribute(){},removeAttribute(){},getAnimations:()=>animations,
+    getBoundingClientRect:()=>({x:0,y:0,width:80,height:112}),
+    animate(frames,timing){
+      const {promise,resolve}=Promise.withResolvers();
+      const animation={playState:'running',finished:promise,frames,timing,
+        effect:{getKeyframes:()=>frames},cancel(){},pause(){this.playState='paused';},
+        play(){this.playState='running';},finish(){this.playState='finished';resolve();}};
+      animations.push(animation);
+      return animation;
+    }};
+}
+
+describe('Table motion',()=>{
+  it('resizing a paused flight and continuing releases the next move and its press gate',async()=>{
+    const table=motionElement(),window=new EventTarget();
+    const accepted=[];
+    const manager=runInNewContext(read('table-motion.mjs')+read('play-table.js')+`
+      readScene=()=>({moves:[],cues:[]});
+      paintPosition=()=>{};
+      playing={table:{},actions:()=>[{type:'draw'}],send:async action=>accepted.push(action.type)};
+      ({move(){startTableMotion(()=>trackMotion(table,[],{}).finished);return tableMotionDone;},
+        cover(reason){return paintPlaying({covers:reason?['pause']:[]},[],reason?'pause':'resume');},sendPlay})`,{
+      table,window,d:new EventTarget(),narrow:new EventTarget(),accepted,
+      layOutTable(){},soundOn:false,paintPlayCover(){},COVER_ACTIONS:['pause','resume'],
+      ANSWER_PRESSES:new Set(),ABANDON:'abandon',questionWindow:{hidden:true},showPartError:assert.fail,
+    });
+    const first=manager.move();
+    await Promise.resolve();
+    await manager.cover(true);
+    assert.equal(table.animations[0].playState,'paused');
+    window.dispatchEvent(new Event('resize'));
+    await first;
+    await manager.cover(false);
+    const second=manager.move();
+    await Promise.resolve();
+    assert.equal(table.animations[1].playState,'running');
+    await manager.sendPlay('draw');
+    assert.deepEqual(accepted,[]);
+    table.animations[1].finish();
+    await second;
+    await manager.sendPlay('draw');
+    assert.deepEqual(accepted,['draw']);
+  });
+  it('only a starting hand waits for the lantern before its dealt cards fly',async()=>{
+    for(const [kind,started,lights] of [['deal',true,true],['board-deal',true,false],['deal',false,false]]){
+      const lantern=Promise.withResolvers(),flights=[];
+      let lighting=false;
+      const move=runInNewContext(read('table-motion.mjs')+`
+        moveToSlots=(cards,kind)=>flights.push([Array.from(cards),kind]);
+        moveOpeningDeal`,{
+        flights,Array,table:motionElement(),receiveHandCard(){},
+        lightUp:()=>{lighting=true;return lantern.promise;},
+      });
+      const done=move([{kind,card:'first'},{kind,card:'second'}],{started});
+      assert.equal(lighting,lights);
+      if(lights){
+        assert.deepEqual(flights,[]);
+        lantern.resolve();
+      }
+      await done;
+      assert.deepEqual(Array.from(flights[0]),[['first','second'],kind]);
+    }
+  });
+  it('the first hand-card press after the Collect deal lands opens its spoken question',async()=>{
+    const opening=startCollect({way:'aloud'});
+    let position=opening.table;
+    const actions=()=>opening.engine.legalActions(position);
+    const table=motionElement(),dark=motionElement(),face=motionElement();
+    const attributes=new Set(),window=new EventTarget(),d=new EventTarget();
+    const heading={},draw={},questionHeading={};
+    const sheet={dataset:{},hidden:true,show(){this.open=true;}};
+    table.setAttribute=name=>attributes.add(name);
+    table.removeAttribute=name=>attributes.delete(name);
+    table.hasAttribute=name=>attributes.has(name);
+    table.dataset={};
+    table.children=[];
+    table.toggleAttribute=()=>{};
+    table.classList={remove(){},add(name){if(name==='m-lit') dark.animate([],{});}};
+    d.getElementById=id=>({'draw-card':draw,h1:heading,'question-heading':questionHeading})[id];
+    const session={get table(){return position;},actions,questionShown(){},async send(action){
+      const step=opening.engine.step(position,{...action,tableId:position.tableId,revision:position.revision,now:0});
+      position=step.table;
+      await view.paint(position,step.events,action.type);
+    }};
+    const noop=()=>{};
+    window.scrollTo=noop;
+    window.ForestBoards={focusAfterTableAction:noop};
+    // The browser settles each finite animation. Wall-clock timers do not receive that finish.
+    window.setTimeout=noop;
+    const view=runInNewContext(['entrance.js','table-motion.mjs','play-table.js','play-question.js','board-play.js'].map(read).join('\n')+`
+      playing=session;
+      questionWindow=sheet;
+      readScene=(t,events)=>tableSceneFor(t,playing.actions(),events);
+      moveToSlots=()=>trackMotion(face,[],{duration:900}).finished;
+      playSeat=noop;
+      paintPlaySeats=noop;
+      paintPile=noop;
+      paintDeckArrow=noop;
+      paintBoardPanel=t=>t.question && {phase:t.phase};
+      paintQuestionContents=noop;
+      paintQuestionAttribution=noop;
+      playTableEvent=noop;
+      ({paint:paintPlaying,press:pressBoardControl})`,{
+      tableSceneFor,window,d,narrow:new EventTarget(),table,face,sheet,session,noop,setup:null,
+      main:{dataset:{}},end:null,GAME:{collect:'collect',flash:'flash'},GAME_LAST_CARD:'last-card',
+      ANSWERS_ALOUD:'aloud',C_FIG:'.c-fig',PAGE_HEADING:'h1',DRAW_CARD:'draw-card',PICK:'.pick',
+      SUITS_BUTTON:'.suits button',QUESTION_HEADING:'question-heading',QUESTION_BODY:'.question-body',
+      COVER_ACTIONS:[],ANSWER_PRESSES:new Set(),ABANDON:'abandon',RESUMED:'resumed',soundOn:false,reviewSetup:false,
+      $$:()=>[dark],$:()=>({dataset:{}}),
+      mover:()=>({dataset:{p:position.turnSeat}}),gameName:id=>id,ms:()=>200,
+      focusQuiet:element=>{d.activeElement=element;},visiblePlayTarget:()=>true,focusPlay:noop,
+      closeSet:noop,showTableCentre:noop,paintPlayCover:noop,paintTableOwl:noop,paintActingSeat:noop,
+      layOutTable:noop,paintTableClock:noop,paintDecks:noop,paintQuestionClock:noop,
+      paintDealOwl:noop,light:noop,showPartError:assert.fail,
+    });
+    const beat=()=>new Promise(resolve=>setImmediate(resolve));
+    await view.paint(position,opening.events);
+    await beat();
+    for(const element of [table,dark,face]){
+      for(const animation of element.animations) animation.finish();
+      await beat();
+    }
+    const play=actions().find(action=>action.type==='play');
+    await view.press({dataset:{move:JSON.stringify(play)}});
+    assert.equal(position.question?.placeId,play.id);
+    assert.ok(position.zones['hand:'+position.turnSeat].includes(play.id),'the card stays in the hand while it is asked');
+    assert.equal(position.question.mode,'aloud');
+    assert.equal(sheet.open,true);
+    assert.equal(d.activeElement,questionHeading);
+    for(const type of ['show','mark']){
+      const action=actions().find(action=>action.type===type && (type==='show' || action.outcome==='right'));
+      const control={dataset:{move:JSON.stringify(action)}};
+      d.activeElement=control;
+      await view.press(control);
+      assert.equal(d.activeElement,questionHeading);
+    }
+  });
+  it('Flash board flights reach the face at 600 ms and hand deals at 900 ms',async()=>{
+    const flight=runInNewContext(read('table-motion.mjs')+'\ncardFlight',{
+      ms:key=>({'--dur-board-card':600,'--dur-card-move':900})[key],tok:()=>'ease-out'});
+    for(const [kind,duration] of [['board-deal',600],['deal',900]]){
+      const face=motionElement();
+      const landing=flight(face,[],kind);
+      assert.equal(face.animations[0].timing.duration,duration);
+      face.animations[0].finish();
+      await landing;
+    }
+  });
+  it('the shuffle sounds both riffles and reveals the deck and count on the lay',async()=>{
+    const deck=motionElement(),count=motionElement(),pile=motionElement(),sounds=[];
+    const shuffle=runInNewContext(read('table-motion.mjs')+'\nshufflePile',{
+      table:motionElement(),previousView:null,window:{matchMedia:()=>({matches:false})},
+      FRONT_STACK:'.stack',DECKS_LEFT:'.count',soundOn:true,SOUND_KNOCK:'knock',play:name=>sounds.push(name),
+      $:selector=>({'.stack':deck,'.count':count,'.pile-stack':pile})[selector],
+      ms:key=>({'--d-2':200,'--d-3':320,'--d-4':600,'--d-5':900})[key],
+      playElement:()=>Object.assign(motionElement(),{append(){},remove(){}}),paintPhysicalCard(){},tok:()=>'0deg',
+    });
+    const layers=[];
+    let stage;
+    deck.after=element=>{stage=element;stage.prepend=layer=>layers.push(layer);};
+    const done=shuffle({position:{zones:{deck:['card']},cardPlaces:{card:{}}}});
+    assert.equal(count.animations.length,0);
+    {
+      const reveal=deck.animations.find(a=>a.frames.some(frame=>frame.visibility==='visible'));
+      assert.equal(reveal.timing.delay,4160);
+      assert.equal(reveal.timing.duration,200);
+    }
+    const beats=[];
+    for(const cue of stage.animations){
+      cue.finish();
+      await Promise.resolve();
+      beats.push([cue.timing.duration,sounds.at(-1)]);
+    }
+    assert.deepEqual(beats,[[900,'flip'],[1220,'riffle'],[2140,'riffle'],[3060,'knock'],[4160,'deal'],[4360,'count']]);
+    // The card's own landing completes the shuffle after the timed cues.
+    for(const el of layers) for(const animation of el.animations) animation.finish();
+    await done;
+  });
+});

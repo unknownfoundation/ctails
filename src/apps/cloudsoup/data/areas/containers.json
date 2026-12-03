@@ -1,0 +1,143 @@
+{
+  "bowlNames": [
+    "ECS",
+    "EKS",
+    "AWS"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "container-orchestration",
+      "name": {
+        "ref": "cloudsoup/areas/containers.json#groups[id=container-orchestration].name",
+        "text": "Container orchestration"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/containers.json#groups[id=container-orchestration].statement",
+        "text": "Scheduling for container tasks that must keep running or scale with demand."
+      },
+      "table": null
+    },
+    {
+      "id": "kubernetes",
+      "name": {
+        "ref": "cloudsoup/areas/containers.json#groups[id=kubernetes].name",
+        "text": "Kubernetes"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/containers.json#groups[id=kubernetes].statement",
+        "text": "Managed Kubernetes clusters, including Red Hat OpenShift."
+      },
+      "table": null
+    },
+    {
+      "id": "serverless-compute",
+      "name": {
+        "ref": "cloudsoup/areas/containers.json#groups[id=serverless-compute].name",
+        "text": "Serverless compute"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/containers.json#groups[id=serverless-compute].statement",
+        "text": "Compute capacity for containers with AWS managing the servers."
+      },
+      "table": null
+    },
+    {
+      "id": "container-images",
+      "name": {
+        "ref": "cloudsoup/areas/containers.json#groups[id=container-images].name",
+        "text": "Container images"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/containers.json#groups[id=container-images].statement",
+        "text": "A registry that deployments can pull container images from."
+      },
+      "table": null
+    }
+  ],
+  "id": "containers",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=containers].lead",
+    "text": "Deployments pull container images from a registry. Container orchestration places and scales running tasks, and the Kubernetes group covers managed Kubernetes and OpenShift. With serverless compute, AWS runs the containers and looks after the servers beneath them."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/containers.json#name",
+    "text": "Containers"
+  },
+  "terms": [
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/containers.json#terms[id=eni].definition",
+        "text": "The network interface that gives an ECS task on Fargate its private IP address by default."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/containers.json#terms[id=eni].expansion",
+        "text": "elastic network interface"
+      },
+      "id": "eni",
+      "matters": {
+        "ref": "cloudsoup/areas/containers.json#terms[id=eni].matters",
+        "text": "VPC Flow Logs can track traffic for an individual task because each task gets its own interface."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/containers.json#terms[id=eni].name",
+        "text": "ENI"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-networking.html",
+        "id": "containers-abbr-eni",
+        "ref": "cloudsoup/areas/containers.json#term_quotes[id=containers-abbr-eni].text",
+        "text": "By default, every Amazon ECS task on Fargate is provided an elastic network interface (ENI) with a primary private IP address."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-networking.html",
+          "id": "containers-abbr-eni",
+          "ref": "cloudsoup/areas/containers.json#term_quotes[id=containers-abbr-eni].text",
+          "text": "By default, every Amazon ECS task on Fargate is provided an elastic network interface (ENI) with a primary private IP address."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-networking.html",
+          "id": "containers-eni-traffic",
+          "ref": "cloudsoup/areas/containers.json#term_quotes[id=containers-eni-traffic].text",
+          "text": "Because each task gets its own ENI, you can use networking features such as VPC Flow Logs, which you can use to monitor traffic"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/containers.json#terms[id=oci].definition",
+        "text": "The name used for a container image format supported by Amazon ECR."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/containers.json#terms[id=oci].expansion",
+        "text": "Open Container Initiative"
+      },
+      "id": "oci",
+      "matters": {
+        "ref": "cloudsoup/areas/containers.json#terms[id=oci].matters",
+        "text": "ECR private repositories can hold OCI images and compatible artifacts alongside Docker images."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/containers.json#terms[id=oci].name",
+        "text": "OCI"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html",
+        "id": "containers-abbr-oci",
+        "ref": "cloudsoup/areas/containers.json#term_quotes[id=containers-abbr-oci].text",
+        "text": "You can use your private registry to manage private image repositories consisting of Docker and Open Container Initiative (OCI) images and artifacts."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html",
+          "id": "containers-abbr-oci",
+          "ref": "cloudsoup/areas/containers.json#term_quotes[id=containers-abbr-oci].text",
+          "text": "You can use your private registry to manage private image repositories consisting of Docker and Open Container Initiative (OCI) images and artifacts."
+        }
+      ]
+    }
+  ]
+}

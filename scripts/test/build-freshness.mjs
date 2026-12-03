@@ -1,0 +1,70 @@
+// Compare each product's shipped files with the sources that can change its build.
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join, relative, resolve } from 'node:path';
+import { resolveParts } from '../build/parts.mjs';
+
+const BUILT_DIRECTORY = 'dist';
+const SHARED_INPUTS = Object.freeze(['src/family', 'scripts/build', 'scripts/lib', 'scripts/check/html.mjs',
+  'scripts/check/weight/budgets.json', 'LICENSE', 'LICENSE-CONTENT']);
+const require = createRequire(import.meta.url);
+
+function* fileTimes(path) {
+  const entry = statSync(path, { throwIfNoEntry: false });
+  if (entry?.isFile()) yield entry.mtimeMs;
+  if (!entry?.isDirectory()) return;
+  for (const child of readdirSync(path, { withFileTypes: true })) {
+    if (child.name !== BUILT_DIRECTORY && !child.name.startsWith('.') && !child.isSymbolicLink()) {
+      yield* fileTimes(join(path, child.name));
+    } else if (child.isSymbolicLink()) {
+      const target = statSync(join(path, child.name), { throwIfNoEntry: false });
+      if (target?.isFile()) yield target.mtimeMs;
+    }
+  }
+}
+
+function* declaredOutputs(root, product, { scripts, styles, parts, dist, screenStyles }) {
+  if (scripts) yield scripts.out;
+  if (styles) yield styles.out;
+  for (const path of Object.keys(screenStyles ?? {})) yield join(product, path);
+  yield* (dist?.files ?? []);
+  if (parts) {
+    yield join(parts.out, 'parts.js');
+    yield join(parts.out, 'parts.json');
+    for (const part of resolveParts(root, product, parts).files) yield join(parts.out, part.name + '.js');
+  }
+}
+
+function missingResource(dist, manifest, pages) {
+  // The manifest declares the product's resource outputs. Page-only fixtures have no such outputs.
+  if (!manifest.styles && !manifest.scripts && !manifest.parts && !manifest.dist) return null;
+  const { pageResourceGraph } = require('./page-resources.mjs');
+  const resourcesOf = pageResourceGraph(dist, manifest);
+  for (const page of pages) {
+    const [missing] = resourcesOf(join(dist, page)).missing;
+    if (missing) return `missing build resource ${relative(dist, missing)} (from ${page})`;
+  }
+  return null;
+}
+
+export function findBuildProblem(root, product) {
+  const app = join(root, 'src/apps', product);
+  const dist = resolve(app, BUILT_DIRECTORY);
+  if (!statSync(join(dist, product, 'index.html'), { throwIfNoEntry: false })?.isFile()) return 'missing build';
+  const { pages } = JSON.parse(readFileSync(join(app, 'pages.json'), 'utf8'));
+  const manifest = JSON.parse(readFileSync(join(app, 'build.json'), 'utf8'));
+  const builtPages = new Set([join(product, 'index.html'), ...Object.keys(pages)]);
+  for (const file of [...builtPages, ...declaredOutputs(root, product, manifest)]) {
+    if (!statSync(join(dist, file), { throwIfNoEntry: false })?.isFile()) return 'missing build';
+  }
+  const problem = missingResource(dist, manifest, builtPages);
+  if (problem) return problem;
+  let newestSource = 0;
+  for (const source of [app, ...SHARED_INPUTS.map(path => join(root, path))]) {
+    for (const time of fileTimes(source)) newestSource = Math.max(newestSource, time);
+  }
+  for (const time of fileTimes(dist)) {
+    if (time < newestSource) return 'stale build';
+  }
+  return null;
+}

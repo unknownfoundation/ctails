@@ -1,0 +1,3577 @@
+{
+  "field": "cloudballoon/index.json#groups[51].area_name",
+  "id": "generative-ai",
+  "name": "Generative AI",
+  "questions": [
+    {
+      "area": "generative-ai",
+      "ask": "What can it do with that tool?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-browser-purpose-component-to-job-browser",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/browser-purpose",
+            "text": "Let agents navigate web applications and extract information."
+          },
+          "subject": "amazon-bedrock-agentcore/browser",
+          "text": "It can visit web pages and collect information."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/code-interpreter-purpose",
+            "text": "Run agent code in an isolated sandbox to improve accuracy."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-browser-purpose-component-to-job-code-interpreter",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/code-interpreter-definition",
+            "text": "A sandbox set apart, where an agent writes and runs code"
+          },
+          "subject": "amazon-bedrock-agentcore/code-interpreter",
+          "text": "It can run code apart from other workloads."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/registry-purpose",
+            "text": "Help agents and developers discover the right tools through semantic and keyword search."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-browser-purpose-component-to-job-registry",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/registry-definition",
+            "text": "A shared index for finding and managing agents"
+          },
+          "subject": "amazon-bedrock-agentcore/registry",
+          "text": "It can search an index for tools suited to the task."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/agent-infrastructure.json#questions[0]",
+      "group": "agent-infrastructure",
+      "groupPosition": 1,
+      "id": "amazon-bedrock-agentcore/browser-purpose#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-bedrock-agentcore/browser-purpose",
+        "amazon-bedrock-agentcore/browser-definition",
+        "amazon-bedrock-agentcore/code-interpreter-definition",
+        "amazon-bedrock-agentcore/code-interpreter-purpose",
+        "amazon-bedrock-agentcore/registry-definition",
+        "amazon-bedrock-agentcore/registry-purpose"
+      ],
+      "services": [
+        "amazon-bedrock-agentcore"
+      ],
+      "situation": "A support agent has AgentCore Browser available while it handles a request.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/browser-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/browser-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html#code-interpreter-tool"
+          ],
+          "pointer": "amazon-bedrock-agentcore/code-interpreter-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/code-interpreter-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/registry-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/registry-purpose"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which AgentCore components handle those two jobs?",
+      "band": "ace",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/browser-purpose",
+            "text": "Let agents navigate web applications and extract information."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-code-interpreter-purpose-component-to-job-browser",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/browser-definition",
+            "text": "A cloud-based browser runtime"
+          },
+          "subject": "amazon-bedrock-agentcore/browser",
+          "text": "Browser"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-code-interpreter-purpose-component-to-job-code-interpreter",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/code-interpreter-definition",
+            "text": "A sandbox set apart, where an agent writes and runs code"
+          },
+          "subject": "amazon-bedrock-agentcore/code-interpreter",
+          "text": "Code Interpreter"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/gateway-purpose",
+            "text": "Expose application programming interfaces and Lambda functions as Model Context Protocol tools."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-code-interpreter-purpose-component-to-job-gateway",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/gateway-definition",
+            "text": "A secure connection point for an agent's calls to tools"
+          },
+          "subject": "amazon-bedrock-agentcore/gateway",
+          "text": "Gateway"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-code-interpreter-purpose-component-to-job-registry",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/registry-definition",
+            "text": "A shared index for finding and managing agents"
+          },
+          "subject": "amazon-bedrock-agentcore/registry",
+          "text": "Registry"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/agent-infrastructure.json#questions[1]",
+      "group": "agent-infrastructure",
+      "groupPosition": 1,
+      "id": "amazon-bedrock-agentcore/code-interpreter-purpose#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-bedrock-agentcore/code-interpreter-purpose",
+        "amazon-bedrock-agentcore/registry-purpose",
+        "amazon-bedrock-agentcore/code-interpreter-definition",
+        "amazon-bedrock-agentcore/registry-definition",
+        "amazon-bedrock-agentcore/browser-definition",
+        "amazon-bedrock-agentcore/browser-purpose",
+        "amazon-bedrock-agentcore/gateway-definition",
+        "amazon-bedrock-agentcore/gateway-purpose"
+      ],
+      "services": [
+        "amazon-bedrock-agentcore"
+      ],
+      "situation": "Agents need to execute programs in a separate environment and look up tools by either meaning or keywords.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/browser-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/browser-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html#code-interpreter-tool"
+          ],
+          "pointer": "amazon-bedrock-agentcore/code-interpreter-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/code-interpreter-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html#gateway"
+          ],
+          "pointer": "amazon-bedrock-agentcore/gateway-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/gateway-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/registry-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/registry-purpose"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which AgentCore component makes those calls possible?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-gateway-purpose-job-to-name-gateway",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/gateway-definition",
+            "text": "A secure connection point for an agent's calls to tools"
+          },
+          "subject": "amazon-bedrock-agentcore/gateway",
+          "text": "Gateway"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/policy-purpose",
+            "text": "Apply business rules to each Gateway tool call before it runs."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-gateway-purpose-job-to-name-policy",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/policy-definition",
+            "text": "A capability for deterministic control"
+          },
+          "subject": "amazon-bedrock-agentcore/policy",
+          "text": "Policy"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/registry-purpose",
+            "text": "Help agents and developers discover the right tools through semantic and keyword search."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-gateway-purpose-job-to-name-registry",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/registry-definition",
+            "text": "A shared index for finding and managing agents"
+          },
+          "subject": "amazon-bedrock-agentcore/registry",
+          "text": "Registry"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/agent-infrastructure.json#questions[2]",
+      "group": "agent-infrastructure",
+      "groupPosition": 1,
+      "id": "amazon-bedrock-agentcore/gateway-purpose#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-bedrock-agentcore/gateway-purpose",
+        "amazon-bedrock-agentcore/gateway-definition",
+        "amazon-bedrock-agentcore/registry-definition",
+        "amazon-bedrock-agentcore/registry-purpose",
+        "amazon-bedrock-agentcore/policy-definition",
+        "amazon-bedrock-agentcore/policy-purpose"
+      ],
+      "services": [
+        "amazon-bedrock-agentcore"
+      ],
+      "situation": "A company already has APIs and Lambda functions. Its agents need to call them using the Model Context Protocol.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html#gateway"
+          ],
+          "pointer": "amazon-bedrock-agentcore/gateway-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/gateway-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/policy-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/policy-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/registry-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/registry-purpose"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which AgentCore component handles the charge?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/gateway-purpose",
+            "text": "Expose application programming interfaces and Lambda functions as Model Context Protocol tools."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-grows-when-1-cost-gateway",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/gateway-definition",
+            "text": "A secure connection point for an agent's calls to tools"
+          },
+          "subject": "amazon-bedrock-agentcore/gateway",
+          "text": "Gateway"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-grows-when-1-cost-payments",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/payments-definition",
+            "text": "AgentCore Payments handles microtransactions for AI agents"
+          },
+          "subject": "amazon-bedrock-agentcore/payments",
+          "text": "Payments"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/registry-purpose",
+            "text": "Help agents and developers discover the right tools through semantic and keyword search."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-grows-when-1-cost-registry",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/registry-definition",
+            "text": "A shared index for finding and managing agents"
+          },
+          "subject": "amazon-bedrock-agentcore/registry",
+          "text": "Registry"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "cost",
+      "field": "cloudballoon/groups/agent-infrastructure.json#questions[3]",
+      "group": "agent-infrastructure",
+      "groupPosition": 1,
+      "id": "amazon-bedrock-agentcore/grows-when-1#cost",
+      "kind": "how",
+      "rests_on": [
+        "amazon-bedrock-agentcore/payments-purpose",
+        "amazon-bedrock-agentcore/grows-when-1",
+        "amazon-bedrock-agentcore/payments-definition",
+        "amazon-bedrock-agentcore/gateway-definition",
+        "amazon-bedrock-agentcore/gateway-purpose",
+        "amazon-bedrock-agentcore/registry-definition",
+        "amazon-bedrock-agentcore/registry-purpose"
+      ],
+      "services": [
+        "amazon-bedrock-agentcore"
+      ],
+      "situation": "An agent buys tool access from an AWS Marketplace seller accepting x402. The charge reaches the company’s AWS bill through the billing connector.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html#gateway"
+          ],
+          "pointer": "amazon-bedrock-agentcore/gateway-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/gateway-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments.html",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments.html#payments-key-features"
+          ],
+          "pointer": "amazon-bedrock-agentcore/grows-when-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/payments-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/payments-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/registry-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/registry-purpose"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which AgentCore component takes that request?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/browser-purpose",
+            "text": "Let agents navigate web applications and extract information."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-harness-purpose-job-to-name-browser",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/browser-definition",
+            "text": "A cloud-based browser runtime"
+          },
+          "subject": "amazon-bedrock-agentcore/browser",
+          "text": "Browser"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-harness-purpose-job-to-name-harness",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/harness-definition",
+            "text": "A managed loop that the agent cycles through"
+          },
+          "subject": "amazon-bedrock-agentcore/harness",
+          "text": "Harness"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/runtime-purpose",
+            "text": "Deploy and scale agents and tools."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-harness-purpose-job-to-name-runtime",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/runtime-definition",
+            "text": "Agent hosting on serverless microVMs or managed EC2 Instances in your account"
+          },
+          "subject": "amazon-bedrock-agentcore/runtime",
+          "text": "Runtime"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/agent-infrastructure.json#questions[4]",
+      "group": "agent-infrastructure",
+      "groupPosition": 1,
+      "id": "amazon-bedrock-agentcore/harness-purpose#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-bedrock-agentcore/harness-purpose",
+        "amazon-bedrock-agentcore/harness-definition",
+        "amazon-bedrock-agentcore/runtime-definition",
+        "amazon-bedrock-agentcore/runtime-purpose",
+        "amazon-bedrock-agentcore/browser-definition",
+        "amazon-bedrock-agentcore/browser-purpose"
+      ],
+      "services": [
+        "amazon-bedrock-agentcore"
+      ],
+      "situation": "An API request must both describe the agent and start a run.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/browser-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/browser-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness.html#harness"
+          ],
+          "pointer": "amazon-bedrock-agentcore/harness-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/harness-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html#agents-tools-runtime"
+          ],
+          "pointer": "amazon-bedrock-agentcore/runtime-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/runtime-purpose"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which AgentCore component gives it that context?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/harness-purpose",
+            "text": "Define and invoke an agent in one API call."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-memory-purpose-job-to-name-harness",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/harness-definition",
+            "text": "A managed loop that the agent cycles through"
+          },
+          "subject": "amazon-bedrock-agentcore/harness",
+          "text": "Harness"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-memory-purpose-job-to-name-memory",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/memory-definition",
+            "text": "Conversation context an agent can draw on"
+          },
+          "subject": "amazon-bedrock-agentcore/memory",
+          "text": "Memory"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/observability-purpose",
+            "text": "Trace and debug an agent in production by inspecting its execution and intermediate outputs."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-memory-purpose-job-to-name-observability",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/observability-definition",
+            "text": "A view of agent runs for tracing problems in production"
+          },
+          "subject": "amazon-bedrock-agentcore/observability",
+          "text": "Observability"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/agent-infrastructure.json#questions[5]",
+      "group": "agent-infrastructure",
+      "groupPosition": 1,
+      "id": "amazon-bedrock-agentcore/memory-purpose#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-bedrock-agentcore/memory-purpose",
+        "amazon-bedrock-agentcore/memory-definition",
+        "amazon-bedrock-agentcore/observability-definition",
+        "amazon-bedrock-agentcore/observability-purpose",
+        "amazon-bedrock-agentcore/harness-definition",
+        "amazon-bedrock-agentcore/harness-purpose"
+      ],
+      "services": [
+        "amazon-bedrock-agentcore"
+      ],
+      "situation": "A support agent needs to use what it learned when the same customer starts a new conversation.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness.html#harness"
+          ],
+          "pointer": "amazon-bedrock-agentcore/harness-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/harness-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html#memory"
+          ],
+          "pointer": "amazon-bedrock-agentcore/memory-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/memory-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html#observability"
+          ],
+          "pointer": "amazon-bedrock-agentcore/observability-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/observability-purpose"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "What can the support team see with it?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/evaluations-purpose",
+            "text": "Measure how agents handle difficult cases and how reliably they produce results."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-observability-purpose-component-to-job-evaluations",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/evaluations-definition",
+            "text": "A way to measure how well agents perform"
+          },
+          "subject": "amazon-bedrock-agentcore/evaluations",
+          "text": "How reliably the agent responds when it handles difficult cases."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-observability-purpose-component-to-job-observability",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/observability-definition",
+            "text": "A view of agent runs for tracing problems in production"
+          },
+          "subject": "amazon-bedrock-agentcore/observability",
+          "text": "How the agent ran and what each step returned."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/optimization-purpose",
+            "text": "Test revised settings to improve agent performance."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-observability-purpose-component-to-job-optimization",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/optimization-definition",
+            "text": "A service that keeps improving agents over time"
+          },
+          "subject": "amazon-bedrock-agentcore/optimization",
+          "text": "How the agent performs when it runs with revised settings."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/agent-infrastructure.json#questions[6]",
+      "group": "agent-infrastructure",
+      "groupPosition": 1,
+      "id": "amazon-bedrock-agentcore/observability-purpose#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-bedrock-agentcore/observability-purpose",
+        "amazon-bedrock-agentcore/observability-definition",
+        "amazon-bedrock-agentcore/evaluations-definition",
+        "amazon-bedrock-agentcore/evaluations-purpose",
+        "amazon-bedrock-agentcore/optimization-definition",
+        "amazon-bedrock-agentcore/optimization-purpose"
+      ],
+      "services": [
+        "amazon-bedrock-agentcore"
+      ],
+      "situation": "A support agent in production uses AgentCore Observability.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness.html#harness"
+          ],
+          "pointer": "amazon-bedrock-agentcore/evaluations-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/evaluations-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html#observability"
+          ],
+          "pointer": "amazon-bedrock-agentcore/observability-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/observability-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness.html#harness"
+          ],
+          "pointer": "amazon-bedrock-agentcore/optimization-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/optimization-purpose"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which AgentCore component tests that change?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/evaluations-purpose",
+            "text": "Measure how agents handle difficult cases and how reliably they produce results."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-optimization-purpose-job-to-name-evaluations",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/evaluations-definition",
+            "text": "A way to measure how well agents perform"
+          },
+          "subject": "amazon-bedrock-agentcore/evaluations",
+          "text": "Evaluations"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/observability-purpose",
+            "text": "Trace and debug an agent in production by inspecting its execution and intermediate outputs."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-optimization-purpose-job-to-name-observability",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/observability-definition",
+            "text": "A view of agent runs for tracing problems in production"
+          },
+          "subject": "amazon-bedrock-agentcore/observability",
+          "text": "Observability"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-optimization-purpose-job-to-name-optimization",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/optimization-definition",
+            "text": "A service that keeps improving agents over time"
+          },
+          "subject": "amazon-bedrock-agentcore/optimization",
+          "text": "Optimization"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/agent-infrastructure.json#questions[7]",
+      "group": "agent-infrastructure",
+      "groupPosition": 1,
+      "id": "amazon-bedrock-agentcore/optimization-purpose#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-bedrock-agentcore/optimization-purpose",
+        "amazon-bedrock-agentcore/optimization-definition",
+        "amazon-bedrock-agentcore/evaluations-definition",
+        "amazon-bedrock-agentcore/evaluations-purpose",
+        "amazon-bedrock-agentcore/observability-definition",
+        "amazon-bedrock-agentcore/observability-purpose"
+      ],
+      "services": [
+        "amazon-bedrock-agentcore"
+      ],
+      "situation": "An agent already runs, and its developers need to test a change to its settings to see whether performance improves.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness.html#harness"
+          ],
+          "pointer": "amazon-bedrock-agentcore/evaluations-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/evaluations-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html#observability"
+          ],
+          "pointer": "amazon-bedrock-agentcore/observability-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/observability-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness.html#harness"
+          ],
+          "pointer": "amazon-bedrock-agentcore/optimization-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/optimization-purpose"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "What does Bedrock AgentCore Policy decide for each call?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/gateway-purpose",
+            "text": "Expose application programming interfaces and Lambda functions as Model Context Protocol tools."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-policy-purpose-component-to-job-gateway",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/gateway-definition",
+            "text": "A secure connection point for an agent's calls to tools"
+          },
+          "subject": "amazon-bedrock-agentcore/gateway",
+          "text": "It exposes existing APIs and functions as tools."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/identity-purpose",
+            "text": "When your identity provider is compatible, user migration is unnecessary."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-policy-purpose-component-to-job-identity",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/identity-definition",
+            "text": "The part that handles an agent's sign-in"
+          },
+          "subject": "amazon-bedrock-agentcore/identity",
+          "text": "It handles sign-in for the agent using the tools."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-policy-purpose-component-to-job-policy",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/policy-definition",
+            "text": "A capability for deterministic control"
+          },
+          "subject": "amazon-bedrock-agentcore/policy",
+          "text": "It applies business rules before the tool runs."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/agent-infrastructure.json#questions[8]",
+      "group": "agent-infrastructure",
+      "groupPosition": 1,
+      "id": "amazon-bedrock-agentcore/policy-purpose#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-bedrock-agentcore/policy-purpose",
+        "amazon-bedrock-agentcore/policy-definition",
+        "amazon-bedrock-agentcore/gateway-definition",
+        "amazon-bedrock-agentcore/gateway-purpose",
+        "amazon-bedrock-agentcore/identity-definition",
+        "amazon-bedrock-agentcore/identity-purpose"
+      ],
+      "services": [
+        "amazon-bedrock-agentcore"
+      ],
+      "situation": "An agent calls tools through AgentCore, and the company uses Policy on those calls.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html#gateway"
+          ],
+          "pointer": "amazon-bedrock-agentcore/gateway-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/gateway-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/identity-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/identity-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/policy-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/policy-purpose"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "What work does that component take on?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/browser-purpose",
+            "text": "Let agents navigate web applications and extract information."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-runtime-purpose-component-to-job-browser",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/browser-definition",
+            "text": "A cloud-based browser runtime"
+          },
+          "subject": "amazon-bedrock-agentcore/browser",
+          "text": "It opens web applications so agents can extract information."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock-agentcore/harness-purpose",
+            "text": "Define and invoke an agent in one API call."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-runtime-purpose-component-to-job-harness",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/harness-definition",
+            "text": "A managed loop that the agent cycles through"
+          },
+          "subject": "amazon-bedrock-agentcore/harness",
+          "text": "It defines and invokes an agent in one API call."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-agentcore-runtime-purpose-component-to-job-runtime",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/runtime-definition",
+            "text": "Agent hosting on serverless microVMs or managed EC2 Instances in your account"
+          },
+          "subject": "amazon-bedrock-agentcore/runtime",
+          "text": "It hosts and scales agents and their tools."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/agent-infrastructure.json#questions[9]",
+      "group": "agent-infrastructure",
+      "groupPosition": 1,
+      "id": "amazon-bedrock-agentcore/runtime-purpose#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-bedrock-agentcore/runtime-purpose",
+        "amazon-bedrock-agentcore/runtime-definition",
+        "amazon-bedrock-agentcore/harness-definition",
+        "amazon-bedrock-agentcore/harness-purpose",
+        "amazon-bedrock-agentcore/browser-definition",
+        "amazon-bedrock-agentcore/browser-purpose"
+      ],
+      "services": [
+        "amazon-bedrock-agentcore"
+      ],
+      "situation": "A support application deploys its agent on AgentCore Runtime.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/browser-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/browser-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness.html#harness"
+          ],
+          "pointer": "amazon-bedrock-agentcore/harness-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/harness-purpose"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore",
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html#agents-tools-runtime"
+          ],
+          "pointer": "amazon-bedrock-agentcore/runtime-definition"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#core-services-in-agentcore"
+          ],
+          "pointer": "amazon-bedrock-agentcore/runtime-purpose"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which Nova model fits that assistant?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-nova/use-1",
+            "text": "Nova 2 Lite returns text from these inputs. Nova Multimodal Embeddings returns embeddings."
+          },
+          "facts": [],
+          "id": "amazon-nova-constraint-1-job-to-name-models-nova-2-lite",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-2",
+            "text": "A text-output model that takes text, images, video and documents."
+          },
+          "subject": "amazon-nova/models/nova-2-lite",
+          "text": "Nova 2 Lite"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-nova-constraint-1-job-to-name-models-nova-2-sonic",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-nova/definition-3",
+            "text": "A speech-and-text model that returns speech and text."
+          },
+          "subject": "amazon-nova/models/nova-2-sonic",
+          "text": "Nova 2 Sonic"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-nova/purpose-3",
+            "text": "For semantic search, recommendations and similarity matching."
+          },
+          "facts": [],
+          "id": "amazon-nova-constraint-1-job-to-name-models-nova-multimodal-embeddings",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-4",
+            "text": "A model that returns embeddings from text, images, documents, video or audio."
+          },
+          "subject": "amazon-nova/models/nova-multimodal-embeddings",
+          "text": "Nova Multimodal Embeddings"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/model-families.json#questions[0]",
+      "group": "model-families",
+      "groupPosition": 3,
+      "id": "amazon-nova/constraint-1#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-nova/constraint-1",
+        "amazon-nova/use-2",
+        "amazon-nova/purpose-2",
+        "amazon-nova/definition-3",
+        "amazon-nova/definition-4",
+        "amazon-nova/purpose-3",
+        "amazon-nova/definition-2",
+        "amazon-nova/use-1"
+      ],
+      "services": [
+        "amazon-nova"
+      ],
+      "situation": "A customer-support line needs an assistant that listens to callers and answers aloud while the call goes on.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-conversational-speech.html",
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-conversational-speech.html#sonic-key-features"
+          ],
+          "pointer": "amazon-nova/constraint-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/definition-2"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/definition-3"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/definition-4"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/purpose-2"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/purpose-3"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/use-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/use-2"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "What happens when Nova selects that tool?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-nova/purpose-4",
+            "text": "For calculations and iterative algorithms in an isolated sandbox."
+          },
+          "facts": [],
+          "id": "amazon-nova-constraint-2-component-to-job-code-interpreter",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-10",
+            "text": "A managed tool that runs Python in an isolated sandbox."
+          },
+          "subject": "amazon-nova/code-interpreter",
+          "text": "It runs Python in an isolated environment for calculations."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-nova-constraint-2-component-to-job-tool-use",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-nova/purpose-13",
+            "text": "For calls to external APIs, databases and code environments."
+          },
+          "subject": "amazon-nova/tool-use",
+          "text": "It tells the caller which function and arguments to use."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-nova/purpose-5",
+            "text": "For answers that need current information from the internet."
+          },
+          "facts": [],
+          "id": "amazon-nova-constraint-2-component-to-job-web-grounding",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-11",
+            "text": "A tool built into Nova 2.0 that reaches current internet information."
+          },
+          "subject": "amazon-nova/web-grounding",
+          "text": "It looks up fresh information on the internet for answers."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/model-families.json#questions[1]",
+      "group": "model-families",
+      "groupPosition": 3,
+      "id": "amazon-nova/constraint-2#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-nova/constraint-2",
+        "amazon-nova/purpose-13",
+        "amazon-nova/definition-10",
+        "amazon-nova/purpose-4",
+        "amazon-nova/definition-11",
+        "amazon-nova/purpose-5"
+      ],
+      "services": [
+        "amazon-nova"
+      ],
+      "situation": "An application includes one of its own tools in a request to Amazon Nova.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#tool-workflow"
+          ],
+          "pointer": "amazon-nova/constraint-2"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#builtin-tools",
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#code-interpreter"
+          ],
+          "pointer": "amazon-nova/definition-10"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#builtin-tools",
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#web-grounding-tool"
+          ],
+          "pointer": "amazon-nova/definition-11"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#using-tools"
+          ],
+          "pointer": "amazon-nova/purpose-13"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#code-interpreter"
+          ],
+          "pointer": "amazon-nova/purpose-4"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#web-grounding-tool"
+          ],
+          "pointer": "amazon-nova/purpose-5"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which AWS offering is that family of models?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/use-1",
+            "text": "One managed AWS service gives applications access to models from several providers"
+          },
+          "facts": [],
+          "id": "amazon-nova-definition-1-tell-apart-amazon-bedrock",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-1",
+            "text": "A managed service for access to foundation models from leading AI companies"
+          },
+          "subject": "amazon-bedrock",
+          "text": "Amazon Bedrock"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-nova-definition-1-tell-apart-amazon-nova",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-nova/definition-1",
+            "text": "A family of multimodal foundation models"
+          },
+          "subject": "amazon-nova",
+          "text": "Amazon Nova"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-sagemaker-ai/component-definition-endpoint",
+            "text": "An endpoint is where you deploy a model to get predictions"
+          },
+          "facts": [],
+          "id": "amazon-nova-definition-1-tell-apart-amazon-sagemaker-ai",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-sagemaker-ai/definition-1",
+            "text": "A managed service for building, training and deploying machine-learning and foundation models"
+          },
+          "subject": "amazon-sagemaker-ai",
+          "text": "Amazon SageMaker AI"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/model-families.json#questions[2]",
+      "group": "model-families",
+      "groupPosition": 3,
+      "id": "amazon-nova/definition-1#tell-apart",
+      "kind": "when",
+      "rests_on": [
+        "amazon-nova/definition-1",
+        "amazon-nova/access-1",
+        "amazon-nova/picture-1",
+        "amazon-sagemaker-ai/definition-1",
+        "amazon-bedrock/definition-1",
+        "amazon-bedrock/use-1",
+        "amazon-sagemaker-ai/component-definition-endpoint"
+      ],
+      "services": [
+        "amazon-nova"
+      ],
+      "situation": "An application needs a single family of models for reading documents and answering aloud.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html#what-is-bedrock"
+          ],
+          "pointer": "amazon-bedrock/definition-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html#what-is-bedrock",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html#featured-models"
+          ],
+          "pointer": "amazon-bedrock/use-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#how-it-works",
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/nova-model.html#nova-model"
+          ],
+          "pointer": "amazon-nova/access-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#what-is-nova-2"
+          ],
+          "pointer": "amazon-nova/definition-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#how-it-works",
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/picture-1"
+        },
+        {
+          "card": {
+            "area": "machine-learning",
+            "service": "amazon-sagemaker-ai"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model.html#deploy-model",
+            "https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model.html#deploy-model-additional"
+          ],
+          "pointer": "amazon-sagemaker-ai/component-definition-endpoint"
+        },
+        {
+          "card": {
+            "area": "machine-learning",
+            "service": "amazon-sagemaker-ai"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html#whatis",
+            "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html#whatis-rename-unified"
+          ],
+          "pointer": "amazon-sagemaker-ai/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "What can it send to the model, and what comes back?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-nova-definition-2-type-property-models-nova-2-lite",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-nova/definition-2",
+            "text": "A text-output model that takes text, images, video and documents."
+          },
+          "subject": "amazon-nova/models/nova-2-lite",
+          "text": "It can send video or documents and gets text back."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-nova/use-2",
+            "text": "Nova 2 Sonic fits because it takes and returns speech."
+          },
+          "facts": [],
+          "id": "amazon-nova-definition-2-type-property-models-nova-2-sonic",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-3",
+            "text": "A speech-and-text model that returns speech and text."
+          },
+          "subject": "amazon-nova/models/nova-2-sonic",
+          "text": "It can send speech or text and gets speech or text back."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-nova/purpose-3",
+            "text": "For semantic search, recommendations and similarity matching."
+          },
+          "facts": [],
+          "id": "amazon-nova-definition-2-type-property-models-nova-multimodal-embeddings",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-4",
+            "text": "A model that returns embeddings from text, images, documents, video or audio."
+          },
+          "subject": "amazon-nova/models/nova-multimodal-embeddings",
+          "text": "It can send video or documents and gets embeddings back."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "type-property",
+      "field": "cloudballoon/groups/model-families.json#questions[3]",
+      "group": "model-families",
+      "groupPosition": 3,
+      "id": "amazon-nova/definition-2#type-property",
+      "kind": "which",
+      "rests_on": [
+        "amazon-nova/definition-2",
+        "amazon-nova/use-1",
+        "amazon-nova/definition-3",
+        "amazon-nova/definition-4",
+        "amazon-nova/use-2",
+        "amazon-nova/purpose-3"
+      ],
+      "services": [
+        "amazon-nova"
+      ],
+      "situation": "A media application calls Nova 2 Lite.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/definition-2"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/definition-3"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/definition-4"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/purpose-3"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/use-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/use-2"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which Amazon Nova tool choice sets those rules?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-nova-definition-8-type-property-tool-choice-options-any",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-nova/definition-8",
+            "text": "A choice that requires at least one provided tool call."
+          },
+          "subject": "amazon-nova/tool-choice-options/any",
+          "text": "Any"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-nova/purpose-8",
+            "text": "Nova can pick how many tools it needs, including none."
+          },
+          "facts": [],
+          "id": "amazon-nova-definition-8-type-property-tool-choice-options-auto",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-7",
+            "text": "By default, Nova decides whether to call tools and how many to use."
+          },
+          "subject": "amazon-nova/tool-choice-options/auto",
+          "text": "Auto"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-nova/purpose-10",
+            "text": "One specified tool is called once."
+          },
+          "facts": [],
+          "id": "amazon-nova-definition-8-type-property-tool-choice-options-tool",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-9",
+            "text": "A choice that calls one specified tool once."
+          },
+          "subject": "amazon-nova/tool-choice-options/tool",
+          "text": "Tool"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "pick-type",
+      "field": "cloudballoon/groups/model-families.json#questions[4]",
+      "group": "model-families",
+      "groupPosition": 3,
+      "id": "amazon-nova/definition-8#type-property",
+      "kind": "which",
+      "rests_on": [
+        "amazon-nova/definition-8",
+        "amazon-nova/definition-7",
+        "amazon-nova/definition-9"
+      ],
+      "services": [
+        "amazon-nova"
+      ],
+      "situation": "A model request provides several tools and requires a call. The model can choose which tool to use.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#tool-choice-options"
+          ],
+          "pointer": "amazon-nova/definition-7"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#tool-choice-options"
+          ],
+          "pointer": "amazon-nova/definition-8"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#tool-choice-options"
+          ],
+          "pointer": "amazon-nova/definition-9"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#tool-choice-options"
+          ],
+          "pointer": "amazon-nova/purpose-10"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#tool-choice-options"
+          ],
+          "pointer": "amazon-nova/purpose-8"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which Nova model can write those answers?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-nova-purpose-11-job-to-name-models-nova-2-lite",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-nova/definition-2",
+            "text": "A text-output model that takes text, images, video and documents."
+          },
+          "subject": "amazon-nova/models/nova-2-lite",
+          "text": "Nova 2 Lite"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-nova/use-2",
+            "text": "Nova 2 Sonic fits because it takes and returns speech."
+          },
+          "facts": [],
+          "id": "amazon-nova-purpose-11-job-to-name-models-nova-2-sonic",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-3",
+            "text": "A speech-and-text model that returns speech and text."
+          },
+          "subject": "amazon-nova/models/nova-2-sonic",
+          "text": "Nova 2 Sonic"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-nova/use-1",
+            "text": "Nova 2 Lite returns text from these inputs. Nova Multimodal Embeddings returns embeddings."
+          },
+          "facts": [],
+          "id": "amazon-nova-purpose-11-job-to-name-models-nova-multimodal-embeddings",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-4",
+            "text": "A model that returns embeddings from text, images, documents, video or audio."
+          },
+          "subject": "amazon-nova/models/nova-multimodal-embeddings",
+          "text": "Nova Multimodal Embeddings"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/model-families.json#questions[5]",
+      "group": "model-families",
+      "groupPosition": 3,
+      "id": "amazon-nova/purpose-11#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-nova/purpose-11",
+        "amazon-nova/definition-2",
+        "amazon-nova/use-1",
+        "amazon-nova/definition-4",
+        "amazon-nova/definition-3",
+        "amazon-nova/use-2"
+      ],
+      "services": [
+        "amazon-nova"
+      ],
+      "situation": "An application answers questions about documents using both their words and their pictures.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/definition-2"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/definition-3"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/definition-4"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-multimodal-models.html#document-understanding",
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-multimodal-models.html"
+          ],
+          "pointer": "amazon-nova/purpose-11"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/use-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/use-2"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "What does the model return for the shop to compare?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-nova/use-1",
+            "text": "Nova 2 Lite returns text from these inputs. Nova Multimodal Embeddings returns embeddings."
+          },
+          "facts": [],
+          "id": "amazon-nova-purpose-3-job-to-name-models-nova-2-lite",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-2",
+            "text": "A text-output model that takes text, images, video and documents."
+          },
+          "subject": "amazon-nova/models/nova-2-lite",
+          "text": "It returns text from pictures and documents."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-nova/use-2",
+            "text": "Nova 2 Sonic fits because it takes and returns speech."
+          },
+          "facts": [],
+          "id": "amazon-nova-purpose-3-job-to-name-models-nova-2-sonic",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-3",
+            "text": "A speech-and-text model that returns speech and text."
+          },
+          "subject": "amazon-nova/models/nova-2-sonic",
+          "text": "It returns speech or text from spoken input."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-nova-purpose-3-job-to-name-models-nova-multimodal-embeddings",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-nova/definition-4",
+            "text": "A model that returns embeddings from text, images, documents, video or audio."
+          },
+          "subject": "amazon-nova/models/nova-multimodal-embeddings",
+          "text": "It returns embeddings from pictures and descriptions."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/model-families.json#questions[6]",
+      "group": "model-families",
+      "groupPosition": 3,
+      "id": "amazon-nova/purpose-3#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-nova/purpose-3",
+        "amazon-nova/definition-4",
+        "amazon-nova/use-1",
+        "amazon-nova/definition-2",
+        "amazon-nova/definition-3",
+        "amazon-nova/use-2"
+      ],
+      "services": [
+        "amazon-nova"
+      ],
+      "situation": "An online shop uses a Nova model to find similar products in its catalog.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/definition-2"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/definition-3"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/definition-4"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/purpose-3"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/use-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#model-families"
+          ],
+          "pointer": "amazon-nova/use-2"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "What does that built-in tool bring to the reply?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-nova/purpose-4",
+            "text": "For calculations and iterative algorithms in an isolated sandbox."
+          },
+          "facts": [],
+          "id": "amazon-nova-purpose-5-component-to-job-code-interpreter",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-10",
+            "text": "A managed tool that runs Python in an isolated sandbox."
+          },
+          "subject": "amazon-nova/code-interpreter",
+          "text": "It runs Python in isolation to work out a calculation."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-nova/constraint-2",
+            "text": "If Nova selects a tool you provide, it returns the tool name and parameters. The caller runs the tool."
+          },
+          "facts": [],
+          "id": "amazon-nova-purpose-5-component-to-job-tool-use",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/purpose-13",
+            "text": "For calls to external APIs, databases and code environments."
+          },
+          "subject": "amazon-nova/tool-use",
+          "text": "It sends the caller a selection and arguments for an external call."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-nova-purpose-5-component-to-job-web-grounding",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-nova/definition-11",
+            "text": "A tool built into Nova 2.0 that reaches current internet information."
+          },
+          "subject": "amazon-nova/web-grounding",
+          "text": "It retrieves up-to-date information from the internet."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/model-families.json#questions[7]",
+      "group": "model-families",
+      "groupPosition": 3,
+      "id": "amazon-nova/purpose-5#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-nova/purpose-5",
+        "amazon-nova/definition-11",
+        "amazon-nova/definition-10",
+        "amazon-nova/purpose-4",
+        "amazon-nova/purpose-13",
+        "amazon-nova/constraint-2"
+      ],
+      "services": [
+        "amazon-nova"
+      ],
+      "situation": "A Nova application uses Web Grounding when it prepares a reply.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#tool-workflow"
+          ],
+          "pointer": "amazon-nova/constraint-2"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#builtin-tools",
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#code-interpreter"
+          ],
+          "pointer": "amazon-nova/definition-10"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#builtin-tools",
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#web-grounding-tool"
+          ],
+          "pointer": "amazon-nova/definition-11"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#using-tools"
+          ],
+          "pointer": "amazon-nova/purpose-13"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#code-interpreter"
+          ],
+          "pointer": "amazon-nova/purpose-4"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-tools.html#web-grounding-tool"
+          ],
+          "pointer": "amazon-nova/purpose-5"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Where can Bedrock process those requests?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-constraint-1-type-property-inference-routing-geographic",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-geographic-routing",
+            "text": "Requests stay within a selected geography"
+          },
+          "subject": "amazon-bedrock/inference-routing/geographic",
+          "text": "Bedrock can use supported Regions within a fixed boundary."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/purpose-19",
+            "text": "When no data residency constraints apply, supported commercial Regions worldwide can serve the request"
+          },
+          "facts": [],
+          "id": "amazon-bedrock-constraint-1-type-property-inference-routing-global",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-global-routing",
+            "text": "Requests can use supported commercial Regions worldwide"
+          },
+          "subject": "amazon-bedrock/inference-routing/global",
+          "text": "Bedrock can use supported commercial Regions anywhere in the world."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/purpose-17",
+            "text": "Use the selected Region when regulations require local processing"
+          },
+          "facts": [],
+          "id": "amazon-bedrock-constraint-1-type-property-inference-routing-in-region",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-in-region",
+            "text": "Requests stay within a selected Region"
+          },
+          "subject": "amazon-bedrock/inference-routing/in-region",
+          "text": "Bedrock can use only the single Region the application specifies."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "type-property",
+      "field": "cloudballoon/groups/model-access.json#questions[0]",
+      "group": "model-access",
+      "groupPosition": 4,
+      "id": "amazon-bedrock/constraint-1#type-property",
+      "kind": "which",
+      "rests_on": [
+        "amazon-bedrock/constraint-1",
+        "amazon-bedrock/picture-1"
+      ],
+      "services": [
+        "amazon-bedrock"
+      ],
+      "situation": "A support application sends model requests through Geographic (Geo) routing in Amazon Bedrock.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html#models-region-compatibility"
+          ],
+          "pointer": "amazon-bedrock/constraint-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html#models-region-compatibility"
+          ],
+          "pointer": "amazon-bedrock/definition-geographic-routing"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html#models-region-compatibility"
+          ],
+          "pointer": "amazon-bedrock/definition-global-routing"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html#models-region-compatibility"
+          ],
+          "pointer": "amazon-bedrock/definition-in-region"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html#what-is-bedrock",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html#featured-models",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html#models-region-compatibility",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/security.html#topics"
+          ],
+          "pointer": "amazon-bedrock/picture-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html#models-region-compatibility"
+          ],
+          "pointer": "amazon-bedrock/purpose-17"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html#models-region-compatibility"
+          ],
+          "pointer": "amazon-bedrock/purpose-19"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which Amazon Bedrock inference option offers that lower cost without guaranteeing completion?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-cost-vs-1-cost-inference-capacity-batch",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-batch-inference",
+            "text": "An option for offline inference"
+          },
+          "subject": "amazon-bedrock/inference-capacity/batch",
+          "text": "Batch"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/purpose-7",
+            "text": "Flex keeps costs low for development and testing."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-cost-vs-1-cost-inference-capacity-flex",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-flex-tier",
+            "text": "The on-demand tier that costs least per token but offers best-effort availability"
+          },
+          "subject": "amazon-bedrock/inference-capacity/flex",
+          "text": "Flex"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/purpose-10",
+            "text": "For baseline traffic"
+          },
+          "facts": [],
+          "id": "amazon-bedrock-cost-vs-1-cost-inference-capacity-reserved-tier",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-reserved-tier",
+            "text": "Reserved inference capacity"
+          },
+          "subject": "amazon-bedrock/inference-capacity/reserved-tier",
+          "text": "Reserved tier"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "cost",
+      "field": "cloudballoon/groups/model-access.json#questions[1]",
+      "group": "model-access",
+      "groupPosition": 4,
+      "id": "amazon-bedrock/cost-vs-1#cost",
+      "kind": "how",
+      "rests_on": [
+        "amazon-bedrock/cost-vs-1",
+        "amazon-bedrock/grows-when-1",
+        "amazon-bedrock/pays-for-1"
+      ],
+      "services": [
+        "amazon-bedrock"
+      ],
+      "situation": "A team needs offline inference at a lower cost than on-demand requests. It can accept a job that never finishes.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#capacity-options",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html"
+          ],
+          "pointer": "amazon-bedrock/cost-vs-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#optimization-strategies"
+          ],
+          "pointer": "amazon-bedrock/definition-batch-inference"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#capacity-limits-cost-optimization",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#capacity-options"
+          ],
+          "pointer": "amazon-bedrock/definition-flex-tier"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#optimization-strategies"
+          ],
+          "pointer": "amazon-bedrock/definition-reserved-tier"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#optimization-strategies"
+          ],
+          "pointer": "amazon-bedrock/grows-when-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#capacity-options",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#optimization-strategies",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#capacity-limits-cost-optimization"
+          ],
+          "pointer": "amazon-bedrock/pays-for-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#optimization-strategies"
+          ],
+          "pointer": "amazon-bedrock/purpose-10"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#optimization-strategies",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#decision-framework"
+          ],
+          "pointer": "amazon-bedrock/purpose-7"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which Amazon Bedrock option covers that commitment?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/purpose-9",
+            "text": "When throttling affects users"
+          },
+          "facts": [],
+          "id": "amazon-bedrock-pays-for-2-cost-inference-capacity-priority",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-priority-tier",
+            "text": "The on-demand tier with the highest cost, premium throughput and less throttling"
+          },
+          "subject": "amazon-bedrock/inference-capacity/priority",
+          "text": "Priority"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-pays-for-2-cost-inference-capacity-reserved-tier",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock/purpose-10",
+            "text": "For baseline traffic"
+          },
+          "subject": "amazon-bedrock/inference-capacity/reserved-tier",
+          "text": "Reserved tier"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/purpose-8",
+            "text": "Standard balances cost and performance for regular production workloads."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-pays-for-2-cost-inference-capacity-standard",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-standard-tier",
+            "text": "The on-demand tier with moderate throughput guarantees and a standard service-level agreement"
+          },
+          "subject": "amazon-bedrock/inference-capacity/standard",
+          "text": "Standard"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "cost",
+      "field": "cloudballoon/groups/model-access.json#questions[2]",
+      "group": "model-access",
+      "groupPosition": 4,
+      "id": "amazon-bedrock/pays-for-2#cost",
+      "kind": "how",
+      "rests_on": [
+        "amazon-bedrock/pays-for-2",
+        "amazon-bedrock/pays-for-1"
+      ],
+      "services": [
+        "amazon-bedrock"
+      ],
+      "situation": "A steady workload needs dedicated inference capacity. Its owner can commit for one month or for three months.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#capacity-limits-cost-optimization",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#capacity-options"
+          ],
+          "pointer": "amazon-bedrock/definition-priority-tier"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#capacity-limits-cost-optimization",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#capacity-options"
+          ],
+          "pointer": "amazon-bedrock/definition-standard-tier"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#capacity-options",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#optimization-strategies",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#capacity-limits-cost-optimization"
+          ],
+          "pointer": "amazon-bedrock/pays-for-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#capacity-options"
+          ],
+          "pointer": "amazon-bedrock/pays-for-2"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#optimization-strategies"
+          ],
+          "pointer": "amazon-bedrock/purpose-10"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#optimization-strategies",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#decision-framework"
+          ],
+          "pointer": "amazon-bedrock/purpose-8"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html#optimization-strategies"
+          ],
+          "pointer": "amazon-bedrock/purpose-9"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "What do the guardrails do for its replies?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/purpose-5",
+            "text": "Connect prompts into an end-to-end generative AI workflow"
+          },
+          "facts": [],
+          "id": "amazon-bedrock-purpose-3-component-to-job-flows",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-7",
+            "text": "Links prompts into an end-to-end generative AI workflow"
+          },
+          "subject": "amazon-bedrock/flows",
+          "text": "They link prompts into a workflow."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-purpose-3-component-to-job-guardrails",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-5",
+            "text": "A capability for detecting and filtering harmful content"
+          },
+          "subject": "amazon-bedrock/guardrails",
+          "text": "They detect and filter harmful content."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/purpose-2",
+            "text": "Ground model responses in information from your own data"
+          },
+          "facts": [],
+          "id": "amazon-bedrock-purpose-3-component-to-job-knowledge-bases",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-4",
+            "text": "A retrieval-augmented generation capability that retrieves your data and generates AI responses"
+          },
+          "subject": "amazon-bedrock/knowledge-bases",
+          "text": "They retrieve company data to ground replies."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/model-access.json#questions[3]",
+      "group": "model-access",
+      "groupPosition": 4,
+      "id": "amazon-bedrock/purpose-3#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-bedrock/purpose-3",
+        "amazon-bedrock/definition-5",
+        "amazon-bedrock/definition-4",
+        "amazon-bedrock/purpose-2",
+        "amazon-bedrock/definition-7",
+        "amazon-bedrock/purpose-5"
+      ],
+      "services": [
+        "amazon-bedrock"
+      ],
+      "situation": "A support application uses Amazon Bedrock Guardrails alongside its model.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/definition-4"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/security.html#topics"
+          ],
+          "pointer": "amazon-bedrock/definition-5"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/definition-7"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/purpose-2"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/security.html#topics"
+          ],
+          "pointer": "amazon-bedrock/purpose-3"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/purpose-5"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "What does the application get from that feature?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/purpose-5",
+            "text": "Connect prompts into an end-to-end generative AI workflow"
+          },
+          "facts": [],
+          "id": "amazon-bedrock-purpose-6-component-to-job-flows",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-7",
+            "text": "Links prompts into an end-to-end generative AI workflow"
+          },
+          "subject": "amazon-bedrock/flows",
+          "text": "A workflow that links prompts from start to finish."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/purpose-2",
+            "text": "Ground model responses in information from your own data"
+          },
+          "facts": [],
+          "id": "amazon-bedrock-purpose-6-component-to-job-knowledge-bases",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-4",
+            "text": "A retrieval-augmented generation capability that retrieves your data and generates AI responses"
+          },
+          "subject": "amazon-bedrock/knowledge-bases",
+          "text": "A way to retrieve company data for model replies."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-purpose-6-component-to-job-prompt-management",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-8",
+            "text": "A library for constructing and storing reusable prompts"
+          },
+          "subject": "amazon-bedrock/prompt-management",
+          "text": "A library of prompts that other workflows can share."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/model-access.json#questions[4]",
+      "group": "model-access",
+      "groupPosition": 4,
+      "id": "amazon-bedrock/purpose-6#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "amazon-bedrock/purpose-6",
+        "amazon-bedrock/definition-8",
+        "amazon-bedrock/definition-7",
+        "amazon-bedrock/purpose-5",
+        "amazon-bedrock/definition-4",
+        "amazon-bedrock/purpose-2"
+      ],
+      "services": [
+        "amazon-bedrock"
+      ],
+      "situation": "A developer uses Prompt management in Amazon Bedrock while building an application.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/definition-4"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/definition-7"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/definition-8"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/purpose-2"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/purpose-5"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/purpose-6"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which service gives them that access?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-use-1-job-to-name-amazon-bedrock",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-1",
+            "text": "A managed service for access to foundation models from leading AI companies"
+          },
+          "subject": "amazon-bedrock",
+          "text": "Amazon Bedrock"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/use-1",
+            "text": "One managed AWS service gives applications access to models from several providers"
+          },
+          "facts": [],
+          "id": "amazon-bedrock-use-1-job-to-name-amazon-bedrock-agentcore",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock-agentcore/definition-1",
+            "text": "An agentic platform for building and operating agents with any framework and foundation model"
+          },
+          "subject": "amazon-bedrock-agentcore",
+          "text": "Amazon Bedrock AgentCore"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-nova/access-1",
+            "text": "Access Nova through Amazon Bedrock. Recipes can customize Nova, including Nova 2.0, with training on SageMaker."
+          },
+          "facts": [],
+          "id": "amazon-bedrock-use-1-job-to-name-amazon-nova",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-nova/definition-1",
+            "text": "A family of multimodal foundation models"
+          },
+          "subject": "amazon-nova",
+          "text": "Amazon Nova"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/model-access.json#questions[5]",
+      "group": "model-access",
+      "groupPosition": 4,
+      "id": "amazon-bedrock/use-1#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-bedrock/use-1",
+        "amazon-bedrock/definition-1",
+        "amazon-nova/definition-1",
+        "amazon-nova/access-1",
+        "amazon-bedrock-agentcore/definition-1"
+      ],
+      "services": [
+        "amazon-bedrock"
+      ],
+      "situation": "A team's applications must call models made by several different AI companies through one managed service.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock-agentcore"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html#what-is-bedrock-agentcore-overview"
+          ],
+          "pointer": "amazon-bedrock-agentcore/definition-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html#what-is-bedrock"
+          ],
+          "pointer": "amazon-bedrock/definition-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html#what-is-bedrock",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html#featured-models"
+          ],
+          "pointer": "amazon-bedrock/use-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#how-it-works",
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/nova-model.html#nova-model"
+          ],
+          "pointer": "amazon-nova/access-1"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-nova"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html#what-is-nova-2"
+          ],
+          "pointer": "amazon-nova/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "generative-ai",
+      "ask": "Which Amazon Bedrock component does that retrieval?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/purpose-5",
+            "text": "Connect prompts into an end-to-end generative AI workflow"
+          },
+          "facts": [],
+          "id": "amazon-bedrock-use-2-job-to-name-flows",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-7",
+            "text": "Links prompts into an end-to-end generative AI workflow"
+          },
+          "subject": "amazon-bedrock/flows",
+          "text": "Flows"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-bedrock/purpose-3",
+            "text": "Detect and filter harmful content"
+          },
+          "facts": [],
+          "id": "amazon-bedrock-use-2-job-to-name-guardrails",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-5",
+            "text": "A capability for detecting and filtering harmful content"
+          },
+          "subject": "amazon-bedrock/guardrails",
+          "text": "Guardrails"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-bedrock-use-2-job-to-name-knowledge-bases",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-bedrock/definition-4",
+            "text": "A retrieval-augmented generation capability that retrieves your data and generates AI responses"
+          },
+          "subject": "amazon-bedrock/knowledge-bases",
+          "text": "Knowledge Bases"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/model-access.json#questions[6]",
+      "group": "model-access",
+      "groupPosition": 4,
+      "id": "amazon-bedrock/use-2#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "amazon-bedrock/use-2",
+        "amazon-bedrock/definition-4",
+        "amazon-bedrock/purpose-2",
+        "amazon-bedrock/definition-5",
+        "amazon-bedrock/purpose-3",
+        "amazon-bedrock/definition-7",
+        "amazon-bedrock/purpose-5"
+      ],
+      "services": [
+        "amazon-bedrock"
+      ],
+      "situation": "A support application needs to look up company records and use them to write its replies.",
+      "thread": [
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/definition-4"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/security.html#topics"
+          ],
+          "pointer": "amazon-bedrock/definition-5"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/definition-7"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/purpose-2"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/security.html#topics"
+          ],
+          "pointer": "amazon-bedrock/purpose-3"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/purpose-5"
+        },
+        {
+          "card": {
+            "area": "generative-ai",
+            "service": "amazon-bedrock"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/additional-capabilities.html#additional-capabilities"
+          ],
+          "pointer": "amazon-bedrock/use-2"
+        }
+      ]
+    }
+  ]
+}

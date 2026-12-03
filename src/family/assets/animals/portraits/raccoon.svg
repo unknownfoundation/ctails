@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
+  <title id="t">Raccoon</title>
+  <desc id="d">A grey raccoon's head with a dark mask band across it; both eyes glance sideways, as if something on the table were worth taking.</desc>
+  <!-- Parts: ears, head (square top, round chin), cream muzzle, mask band with its V, eyes cut through the mask, sideways pupils, nose. -->
+  <defs><clipPath id="in"><circle cx="36" cy="40" r="26.5"/></clipPath></defs>
+  <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>
+  <circle cx="36" cy="40" r="26.5" fill="#ffc83d"/>
+  <g fill="#7b808c" stroke="#7b808c" stroke-width="3" stroke-linejoin="round">
+    <path d="M11 29 14 8 30 21Z"/>
+    <path d="M61 29 58 8 42 21Z"/>
+    <path clip-path="url(#in)" d="M10 25H62V42A26 24 0 0 1 10 42Z"/>
+  </g>
+  <g fill="#18203a">
+    <path d="M15 24.5 16.3 14 23.5 20.5Z"/>
+    <path d="M57 24.5 55.7 14 48.5 20.5Z"/>
+  </g>
+  <path fill="#fbf6ea" d="M21 47H51L36 66Z"/>
+  <path fill="#18203a" d="M9 35H63V47H42L36 52.5 30 47H9Z"/>
+  <g fill="#fbf6ea">
+    <circle cx="23" cy="41" r="3.8"/>
+    <circle cx="49" cy="41" r="3.8"/>
+  </g>
+  <g fill="#18203a">
+    <circle cx="25" cy="41" r="2"/>
+    <circle cx="51" cy="41" r="2"/>
+    <path d="M36 55 39.5 58.8 36 62.5 32.5 58.8Z"/>
+  </g>
+</svg>

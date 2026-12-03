@@ -1,0 +1,19 @@
+{
+  "clear": "Clear",
+  "emptyHead": "Nothing here yet.",
+  "label": "Search",
+  "followUp": {
+    "label": "Ask AI",
+    "sectionName": "Ask AI about {subHeading}",
+    "questionName": "Ask AI about the question: {ask}",
+    "retirementName": "Ask AI about {service}",
+    "rules": "{service}, \"{subHeading}\" ({items}): what is it, how does it work, and what limits it?",
+    "parts": "{service}, \"{subHeading}\" ({items}): what is it, what does it do, and how do the parts connect?",
+    "choosing": "{service}, \"{subHeading}\" ({items}): when to choose it, when to choose something else, and what decides?",
+    "cost": "{service}, \"{subHeading}\": what is paid for, what makes the bill grow, and how to keep it down?",
+    "wrong": "{situation} {ask} The correct answer is \"{answer}\"; I picked \"{pick}\". Why is the first right and mine wrong?",
+    "right": "{situation} {ask} The correct answer is \"{answer}\". Why is it right, and what is the nearest wrong answer?",
+    "retirement": "{service} ({state}): what changes for a customer, what does AWS say to move to, and how is the move done?",
+    "tail": "Answer from the AWS documentation with links, in English."
+  }
+}

@@ -1,0 +1,22 @@
+@keyframes twinkle { 0% { transform: none; } 50% { transform: rotate(var(--turn-half)) scale(1.4); } 100% { transform: rotate(var(--turn-whole)); } }
+@keyframes drift { from { transform: translate(calc(var(--drift) * -1), var(--drift)); } to { transform: translate(var(--drift), calc(var(--drift) * -1)); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(var(--rise)); } }
+@keyframes step-fwd { from { opacity: 0; transform: translateX(var(--s-6)); } }
+@keyframes step-back { from { opacity: 0; transform: translateX(calc(var(--s-6) * -1)); } }
+@keyframes fir-grow { from { transform: scale(.5, 0); } }
+@keyframes lights-up { from { opacity: 1; } to { opacity: 0; } }
+@keyframes rays-widen { from { opacity: 0; transform: scale(.12); } }
+@keyframes stamp { from { opacity: 0; transform: scale(1.5); } to { opacity: 1; transform: scale(1); } }
+@keyframes pulse { from { transform: scale(1); } to { transform: scale(1.15); } }
+@keyframes owl-turn { 0%, 100% { transform: rotate(0deg) scaleX(1); } 30% { transform: rotate(var(--owl-tilt-back)) scaleX(.94); } 65% { transform: rotate(var(--owl-tilt-fore)) scaleX(.96); } }
+@keyframes blink { 0%, 100% { scale: 1 0; } 18%, 30% { scale: 1 1; } 42% { scale: 1 0; } }
+/* The hedgehog's curl, over --dur-curl (2.4 s): the head tucks (0–14 %), the body becomes the ball (6–22 %), the ball rocks once
+   (22–40 %: a roll of 6° and back past 0, the travel a rolling ball makes), stays (40–72 %), and all of it goes back
+   (72–86 % the body, 84–100 % the head) */
+@keyframes curl-head { 0% { opacity: 1; transform: none; } 14%, 84% { opacity: 0; transform: translate(var(--curl-head-x), var(--curl-head-y)) scale(.7); } 100% { opacity: 1; transform: none; } }
+@keyframes curl-stand { 0%, 8% { opacity: 1; transform: none; } 18%, 74% { opacity: 0; transform: scale(.72, .94); } 84%, 100% { opacity: 1; transform: none; } }
+@keyframes curl-ball { 0%, 8% { opacity: 0; transform: scale(.86); } 18% { opacity: 1; } 22% { opacity: 1; transform: none; } 30% { transform: translateX(var(--curl-roll-x)) rotate(var(--curl-roll)); }
+  36% { transform: translateX(var(--curl-back-x)) rotate(var(--curl-back)); } 40%, 72% { opacity: 1; transform: none; } 78% { opacity: 1; } 84%, 100% { opacity: 0; transform: scale(.86); } }
+@keyframes curl-ground { 0%, 6% { transform: none; } 22%, 72% { transform: translateX(var(--curl-ground-x)) scaleX(.72); } 86%, 100% { transform: none; } }
+
+@keyframes bob { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-14%) scale(.94, 1.08); } 60% { transform: translateY(0) scale(1.08, .9); } }

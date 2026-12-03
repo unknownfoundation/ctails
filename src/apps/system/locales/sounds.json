@@ -1,0 +1,15 @@
+{
+  "title": "Cloud sounds",
+  "description": "Every sound of the four Cloud products, to hear and to compare.",
+  "heading": "Sounds",
+  "bars": "Bars",
+  "barsAre": "Loudness over time, one scale for the page; full width is {span} s.",
+  "db": "dB",
+  "dbIs": "The loudest tenth of a second; {ceiling} dB is the loudest a page can play.",
+  "products": "Products",
+  "system": "The system",
+  "unmeasured": "Not measured",
+  "silent": "Silent cue",
+  "level": "{level} dB · {length} s",
+  "unavailable": "Sound unavailable"
+}

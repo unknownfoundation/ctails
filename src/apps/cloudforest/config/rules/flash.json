@@ -1,0 +1,46 @@
+{
+  "caption": "area",
+  "seats": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "ways": [
+    "aloud"
+  ],
+  "answerBandsByType": {
+    "simple": [
+      "low",
+      "middle"
+    ],
+    "middle": [
+      "court"
+    ],
+    "hard": [
+      "ace"
+    ]
+  },
+  "boardSizeBySeats": {
+    "forSeats1": 20,
+    "forSeats2": 20,
+    "forSeats3": 30,
+    "forSeats4": 20
+  },
+  "captionShown": true,
+  "pointsByPrintedBand": {
+    "low": 100,
+    "middle": 200,
+    "court": 300,
+    "ace": 300
+  },
+  "initialScore": 0,
+  "scoreFloor": 0,
+  "hardPlacesPerBoard": 1,
+  "boardCountBySeats": {
+    "forSeats1": 1,
+    "forSeats2": 1,
+    "forSeats3": 1,
+    "forSeats4": 2
+  }
+}

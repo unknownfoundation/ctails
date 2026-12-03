@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planted: things that look like faults and are not</title>
+<style>body { margin: 0; padding: 8px; font: 16px/1.4 sans-serif; } p, div { margin: 0 0 8px; }</style>
+</head>
+<body>
+<h1>Lookalikes</h1>
+<!-- a box that scrolls shows its content by scrolling -->
+<div data-field="a.json#scrolls" style="width: 120px; overflow-x: auto; white-space: nowrap">A text far wider than its box that the visitor reaches by scrolling</div>
+<!-- a table's frame that scrolls sideways inside a box that clips: a cell past the box is reached by scrolling the frame -->
+<div style="width: 200px; overflow-x: clip"><div style="width: 150px; overflow-x: auto"><table><tr><td data-field="a.json#scrolled-cell" style="white-space: nowrap">A cell far to the right that the visitor reaches by scrolling its frame</td><td data-field="a.json#scrolled-past" style="white-space: nowrap">A cell wholly past the frame's edge</td></tr></table></div></div>
+<!-- a part of the page that is not shown has no box -->
+<div data-field="a.json#not-shown" style="display: none; width: 10px; white-space: nowrap">A text in a part that is not shown</div>
+<!-- a text kept for a screen reader alone is a pixel, clipped on purpose -->
+<span data-field="a.json#reader-only" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">A text for the screen reader</span>
+<!-- a panel waiting outside its frame that the page itself says is not shown (aria-hidden) is off screen on purpose -->
+<div style="width: 100px; height: 30px; overflow: hidden; position: relative">
+  <div aria-hidden="true"><div data-field="a.json#waiting" style="position: absolute; left: 400px; white-space: nowrap">A panel waiting outside its frame</div></div>
+</div>
+<!-- an element with no mark of the data may be cut: the law is about the data's texts -->
+<div style="width: 60px; overflow: hidden; white-space: nowrap">A word of the site that is cut on purpose</div>
+<!-- a child that hides its overflow and holds a text that fits is no cut -->
+<p data-field="a.json#fits"><span style="display: inline-block; overflow: hidden; width: 200px; white-space: nowrap">A short text</span></p>
+</body>
+</html>

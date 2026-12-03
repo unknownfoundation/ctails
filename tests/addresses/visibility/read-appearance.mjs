@@ -1,0 +1,278 @@
+// Collect painted faces and layout measurements that HTML and style declarations cannot establish.
+export function createAppearanceReader(layout, controls, shadowToken) {
+  const SOURCE = 'a.source-link[href]:not([data-ask-ai]), a.section-source[href], a[data-address-path][href]';
+  const SCHEDULE_RAIL = '.sec-lists > ul';
+  const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
+  const ROW_HEADING = 'th[scope="row"], [role="rowheader"]';
+  const BLOCK = 'main, article, section, aside, details, dialog, li, tr, dd, [role="dialog"], [role="alertdialog"], [data-explanation], [data-notice]';
+  const SHEET = 'dialog.family-sheet[open], .family-sheet:not(dialog):is([role="dialog"], [role="alertdialog"])';
+  const FOOTER = '.family-sheet-actions, footer, [role="contentinfo"]';
+  const ACTION = 'button, a[href], input:is([type="submit"], [type="button"]), [role="button"]';
+  const CONTENT_BOX = 'img, svg, video, canvas, hr, input, select, textarea, button, a[href], label, summary, [role="button"], .question-content';
+  const STANDALONE_ACTION = 'button:not([type]), [type="submit"], .btn';
+  const ANSWER_FACE = '.choice-face, [data-choice-from]:not(:has(.choice-face))';
+  const OPTION = '.choice-face, [role="option"], [role="radio"], [role="checkbox"], [aria-pressed], input:is([type="radio"], [type="checkbox"]), select';
+  const FACE = '.btn > span, .pr > .pr-face, .chip > span, .choice > .choice-face';
+  const CORNERS = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'];
+  const BORDER_STYLES = ['borderTopStyle', 'borderRightStyle', 'borderBottomStyle', 'borderLeftStyle'];
+  const LENGTH_PART = /(?:calc\([^)]*\)|[^\s])+/g;
+  const FONT_UNIT = Number.parseFloat(layout.style(document.documentElement).fontSize);
+  const FULL_PERCENT = 100;
+  const HALF = 2;
+  const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+  const PSEUDO_FACES = ['::after', '::before'];
+  const EDGE_TOLERANCE = 1;
+  const { selector, rectangle, style, hasArea, isPainted } = layout;
+  const color = document.createElement('span').style;
+  const lastWord = /\S+\s*$/u;
+
+  function length(value, whole = 0) {
+    if (!value?.trim()) return 0;
+    const number = Number.parseFloat(value);
+    if (value.endsWith('%')) return whole * number / FULL_PERCENT;
+    if (value.endsWith('rem')) return FONT_UNIT * number;
+    if (value.startsWith('calc(')) {
+      const sum = CSSNumericValue.parse(value).toSum('px', 'percent');
+      return [...sum.values].reduce((total, term) => total + (term.unit === 'percent' ? whole * term.value / FULL_PERCENT : term.value), 0);
+    }
+    return number;
+  }
+
+  const tokenLength = (element, token) => length(style(element).getPropertyValue(token).trim());
+  const shown = element => isPainted(element) && !element.closest('[inert]') && hasArea(rectangle(element));
+  const face = element => [...element.children].find(child => child.matches(FACE) && shown(child)) ?? element;
+  const ranges = element => {
+    const nodes = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const text = [];
+    for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
+      if (node.data.trim() && shown(node.parentElement) && !node.parentElement.closest('svg, script, style')) text.push(node);
+    }
+    return text;
+  };
+
+  function readControl(element, phase, dashedOnly = false) {
+    if (!shown(element)) return [];
+    return [...new Set([element, face(element)])].flatMap(part => {
+      const computed = style(part);
+      const borderLayers = [computed, ...coveringLayers(part)];
+      const borders = borderLayers.flatMap(layer => BORDER_STYLES.map(property => layer[property]));
+      if (dashedOnly) return borders.includes('dashed') ? [{ selector: selector(part), phase, borders }] : [];
+      const { width, height } = part.getBoundingClientRect();
+      // Offset sizes keep rotated cards in their own box coordinates.
+      const turns = computed.transform !== 'none' || computed.rotate !== 'none';
+      const boxWidth = turns ? part.offsetWidth : width;
+      const boxHeight = turns ? part.offsetHeight : height;
+      return [{
+        selector: selector(part), phase, width: boxWidth, height: boxHeight,
+        borders,
+        radius: Math.max(...CORNERS.map(property => {
+          const amounts = computed[property].match(LENGTH_PART) ?? [];
+          return length(amounts.at(-1), boxHeight);
+        })),
+      }];
+    });
+  }
+
+  function coveringLayers(element) {
+    return PSEUDO_FACES.map(pseudo => getComputedStyle(element, pseudo)).filter(layer =>
+      layer.content !== 'none' && layer.content !== 'normal' && layer.position === 'absolute' &&
+      layer.top === '0px' && layer.right === '0px' && layer.bottom === '0px' && layer.left === '0px' &&
+      Number(layer.opacity) > 0 && layer.visibility === 'visible');
+  }
+
+  function background(element) {
+    return coveringLayers(element).find(layer => layer.opacity === '1' && layer.backgroundColor !== TRANSPARENT)?.backgroundColor ??
+      style(element).backgroundColor;
+  }
+
+  function headingFor(link) {
+    const plate = link.closest('.title-row, .kind-head')?.firstElementChild;
+    if (plate && shown(plate)) return plate;
+    const inside = link.closest(HEADING + ', ' + ROW_HEADING);
+    if (inside) return inside;
+    for (let part = link; part.parentElement && !part.matches(BLOCK); part = part.parentElement) {
+      for (let earlier = part.previousElementSibling; earlier; earlier = earlier.previousElementSibling) {
+        if (earlier.matches(HEADING) && shown(earlier)) return earlier;
+      }
+      // The links following a heading share its local wrapper. A heading elsewhere is a different line.
+      if (part.parentElement.matches(BLOCK)) break;
+    }
+    return null;
+  }
+
+  function wordLines(heading) {
+    const node = ranges(heading).filter(node => !node.parentElement.closest(SOURCE)).at(-1);
+    if (!node) return [];
+    const match = lastWord.exec(node.data);
+    const range = document.createRange();
+    range.setStart(node, match.index);
+    range.setEnd(node, node.data.trimEnd().length);
+    return [...range.getClientRects()].filter(hasArea).map(layout.box);
+  }
+
+  function readSources(inScreen) {
+    const headings = new Map();
+    const sources = [];
+    for (const element of document.querySelectorAll(HEADING + ', ' + SOURCE)) {
+      if (!inScreen(element)) continue;
+      const blocks = [];
+      for (let block = element.closest(BLOCK); block; block = block.parentElement?.closest(BLOCK)) blocks.unshift(block);
+      blocks.unshift(document.body);
+      if (element.matches(HEADING)) {
+        const level = Number(element.getAttribute('aria-level') || element.localName.slice(1)) || 2;
+        const block = blocks.at(-1);
+        const earlier = headings.get(block) ?? [];
+        headings.set(block, [...earlier.filter(heading => heading.level < level), { level, selector: selector(element) }]);
+        continue;
+      }
+      const scope = blocks.flatMap(block => [selector(block), ...(headings.get(block) ?? []).map(heading => heading.selector)]);
+      const heading = element.matches('.section-source') ? headingFor(element) : null;
+      const marks = [...element.querySelectorAll('svg, img')].filter(shown);
+      const markLines = heading ? (marks.length ? marks.map(rectangle) : [...element.getClientRects()].map(layout.box)) : [];
+      const name = element.textContent.replace(/\s+/g, ' ').trim() || element.getAttribute('aria-label') || '';
+      const lines = new Set(ranges(element).flatMap(node => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return [...range.getClientRects()].filter(hasArea).map(box => box.top);
+      }));
+      const headingBox = heading && rectangle(heading);
+      const markBox = rectangle(element);
+      const scheduleRail = element.closest(SCHEDULE_RAIL);
+      const beneathPlate = heading?.matches('.plate') && markBox.top >= headingBox.bottom &&
+        Math.abs(markBox.left - headingBox.left) <= EDGE_TOLERANCE &&
+        markBox.top - headingBox.bottom <= tokenLength(element, '--window-row-gap');
+      sources.push({ selector: selector(element), name, listed: element.hasAttribute('data-address-path'), href: element.href, scope,
+        ...(element.closest('.source-links-large') && { fullTarget:true }),
+        height: markBox.bottom - markBox.top, lines: lines.size, beneathPlate, background: background(element),
+        ...(scheduleRail && { scheduleRail: selector(scheduleRail), lineHeight: Number.parseFloat(style(element).lineHeight),
+          fontSize: Number.parseFloat(style(element).fontSize) }),
+        headingLines: heading ? (heading.matches('.plate, .kind-head > h2') ? [headingBox] : wordLines(heading)) : [], markLines });
+    }
+    return sources;
+  }
+
+  function optionFace(option) {
+    if (!option.matches('input')) return face(option);
+    const label = [...option.labels ?? []].find(shown);
+    // A radio can be drawn by its label's face while its own native box remains invisible.
+    return label ? face(label) === label && option.nextElementSibling && shown(option.nextElementSibling) ?
+      option.nextElementSibling : face(label) : option;
+  }
+
+  function contentBottom(sheet, rows) {
+    const outsideActions = element => element.closest(SHEET) === sheet && !rows.some(row => row.contains(element)) &&
+      shown(element) && !layout.isDecorative(element);
+    const boxes = [];
+    const record = (element, box, leading = 0) => {
+      if (!hasArea(box)) return;
+      let bottom = box.bottom + leading;
+      const clips = new Map([...layout.clipAncestors(element)].map(clip => [clip.element, clip]));
+      for (let parent = element.parentElement; parent && parent !== sheet; parent = parent.parentElement) {
+        const clip = clips.get(parent);
+        const computed = style(parent);
+        if (clip?.scrollsY) {
+          // A reading with its actions inside the scroller keeps the gap from the last content box.
+          bottom = rows.some(row=>parent.contains(row)) ? Math.min(bottom,clip.bounds.bottom) : clip.bounds.bottom;
+        } else {
+          bottom += Number.parseFloat(computed.paddingBottom);
+          if (clip?.clipsY) bottom = Math.min(bottom, clip.bounds.bottom);
+        }
+        bottom += Number.parseFloat(computed.borderBottomWidth);
+      }
+      boxes.push(bottom);
+    };
+    for (const node of ranges(sheet)) {
+      if (!outsideActions(node.parentElement)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const element = node.parentElement;
+      const computed = style(element);
+      const lineHeight = Number.parseFloat(computed.lineHeight);
+      for (const box of range.getClientRects()) {
+        const leading = Number.isFinite(lineHeight) ? Math.max(0, (lineHeight - box.height) / HALF) : 0;
+        const padding = computed.display === 'inline' ? 0 : Number.parseFloat(computed.paddingBottom) +
+          Number.parseFloat(computed.borderBottomWidth);
+        record(element, layout.box(box), leading + padding);
+      }
+    }
+    for (const element of sheet.querySelectorAll(CONTENT_BOX)) {
+      if (outsideActions(element)) record(element, rectangle(element));
+    }
+    return boxes.length ? Math.max(...boxes) : null;
+  }
+
+  function readSheet(sheet) {
+    const reading=sheet.querySelector('.question-body');
+    if (!reading) return readSheetAtScroll(sheet);
+    // Inspect an action at the scroll position where a keyboard or a pointer can reach it.
+    const before=reading.scrollTop;
+    reading.scrollTop=reading.scrollHeight;
+    try { return readSheetAtScroll(sheet); }
+    finally { reading.scrollTop=before; }
+  }
+
+  function readSheetAtScroll(sheet) {
+    const rows = [...sheet.querySelectorAll(FOOTER)].filter(row => shown(row) && row.closest(SHEET) === sheet &&
+      !row.parentElement.closest(FOOTER));
+    const options = [...sheet.querySelectorAll(OPTION)].filter(option => option.closest(SHEET) === sheet &&
+      !option.closest(FOOTER)).map(optionFace).filter(shown);
+    const kind = sheet.matches('.family-sheet-reading') ? 'reading' : 'action';
+    const headerActions = [...sheet.querySelectorAll(':scope > header :is(' + ACTION + ')')]
+      .filter(element => element.closest(SHEET) === sheet && shown(element))
+      .map(element => ({ selector: selector(element), quiet: element.matches('.btn-quiet'),
+        isClose: element.matches('button[data-do="close"]') }));
+    const actions = [...sheet.querySelectorAll(ACTION)]
+      .filter(element => element.closest(SHEET) === sheet && shown(element) &&
+        (rows.some(row => row.contains(element)) || element.matches(STANDALONE_ACTION) &&
+          !element.closest('header, fieldset, .choice-face') && !options.some(option => element.contains(option))))
+      .map(element => ({ selector: selector(element), box: rectangle(element),
+        quiet: element.matches('.btn-quiet'), main: element.hasAttribute('data-family-main'),
+        background: background(face(element)) }));
+    const box = rectangle(sheet);
+    const paddingBox = layout.clientBox(sheet);
+    const row = rows[0];
+    const actionBlock = row?.closest('.family-sheet-foot') ?? row;
+    const bottom = actions.length ? contentBottom(sheet, rows) : null;
+    const startY = actionBlock ? rectangle(actionBlock).top : Math.min(...actions.map(action => action.box.top));
+    const endY = Math.min(...actions.map(action => action.box.bottom));
+    const oneRow = Math.max(...actions.map(action => action.box.top)) < endY;
+    const rtl = style(row ?? sheet).direction === 'rtl';
+    const start = rtl ? 'right' : 'left';
+    const end = rtl ? 'left' : 'right';
+    const inlineDelta = (first, second) => (rtl ? -1 : 1) * (first.box[start] - second.box[start]);
+    const ordered = [...actions].sort(inlineDelta);
+    const bounds = row ? layout.clientBox(row) : paddingBox;
+    const startPadding = Number.parseFloat(style(row ?? sheet).paddingInlineStart);
+    const endPadding = Number.parseFloat(style(row ?? sheet).paddingInlineEnd);
+    const rowStart = bounds[start] + (rtl ? -startPadding : startPadding);
+    const rowEnd = bounds[end] + (rtl ? endPadding : -endPadding);
+    // Recovery can have the keyboard main role and still wear the quieter face.
+    const main = ordered.findLast(action => action.main) ?? ordered.findLast(action => !action.quiet);
+    const quiet = ordered.find(action => action.quiet && action !== main);
+    const placedAt = (action, edge, position) => Math.abs(action.box[edge] - position) <= EDGE_TOLERANCE;
+    const sheetStyle = style(sheet);
+    const shadowAtGround = sheet.matches('.question-window') ? '--wood-shadow' : sheet.matches('#table .leave') ? '--wood-window-shadow' : null;
+    color.color = shadowAtGround ? sheetStyle.getPropertyValue(shadowAtGround).trim() : shadowToken ?? '';
+    return { selector: selector(sheet), box, paddingBox, shadow: sheetStyle.boxShadow, shadowColor: color.color, actions, kind, headerActions,
+      optionBackgrounds: [...new Set(options.map(background))],
+      actionRows: !row || !oneRow ? 2 : rows.length,
+      actionRowIsLast: bottom === null || bottom <= startY + EDGE_TOLERANCE,
+      quietAtStart: !quiet || quiet === ordered[0] && placedAt(quiet, start, rowStart),
+      mainAtEnd: Boolean(main && main === ordered.at(-1) && placedAt(main, end, rowEnd)),
+      footerGap: tokenLength(document.documentElement, '--window-row-gap'), spaceBeforeActions: bottom === null ? 0 : startY - bottom };
+  }
+
+  function read() {
+    const modal = [...document.querySelectorAll('dialog:modal')].at(-1);
+    const inScreen = element => (!modal || modal.contains(element)) && shown(element);
+    const target = tokenLength(document.documentElement, '--target');
+    return { controls: controls.all().flatMap(element => readControl(element, 'initial')),
+      sheets: [...document.querySelectorAll(SHEET)].filter(shown).map(readSheet),
+      sources: readSources(inScreen),
+      choiceBackgrounds: [...new Set([...document.querySelectorAll(ANSWER_FACE)].filter(inScreen).map(background))],
+      buttonHeight: target, iconButtonSize: target };
+  }
+
+  const readDashedControls = phase => controls.all().flatMap(element => readControl(element, phase, true));
+  return { read, readControl, readDashedControls };
+}

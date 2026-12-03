@@ -1,0 +1,157 @@
+{
+  "type": "object",
+  "properties": {
+    "seats": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "string",
+          "enum": [
+            "2"
+          ]
+        },
+        {
+          "type": "string",
+          "enum": [
+            "3"
+          ]
+        },
+        {
+          "type": "string",
+          "enum": [
+            "4"
+          ]
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "ways": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "string",
+          "enum": [
+            "pick"
+          ]
+        },
+        {
+          "type": "string",
+          "enum": [
+            "aloud"
+          ]
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "handSize": {
+      "type": "integer"
+    },
+    "fixedListEntries": {
+      "type": "integer"
+    },
+    "targetKitByType": {
+      "type": "object",
+      "properties": {
+        "simple": {
+          "type": "integer"
+        },
+        "middle": {
+          "type": "integer"
+        },
+        "hard": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "simple",
+        "middle",
+        "hard"
+      ],
+      "additionalProperties": false
+    },
+    "entryCopies": {
+      "type": "integer"
+    },
+    "spareCardsPerSeat": {
+      "type": "integer"
+    },
+    "jokerCount": {
+      "type": "integer"
+    },
+    "answerBandsByType": {
+      "type": "object",
+      "properties": {
+        "simple": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "low",
+              "middle",
+              "court",
+              "ace"
+            ]
+          }
+        },
+        "middle": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "low",
+              "middle",
+              "court",
+              "ace"
+            ]
+          }
+        },
+        "hard": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "low",
+              "middle",
+              "court",
+              "ace"
+            ]
+          }
+        }
+      },
+      "required": [
+        "simple",
+        "middle",
+        "hard"
+      ],
+      "additionalProperties": false
+    },
+    "deckChoices": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "deckRebuildLimit": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "seats",
+    "ways",
+    "handSize",
+    "fixedListEntries",
+    "targetKitByType",
+    "entryCopies",
+    "spareCardsPerSeat",
+    "jokerCount",
+    "answerBandsByType",
+    "deckChoices",
+    "deckRebuildLimit"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,144 @@
+// Read startup and play in one real tab, with fresh storage for each visit.
+import assert from 'node:assert/strict';
+import { sleep } from '../lib/browser.mjs';
+
+const WAIT = 5000;
+const POLL = 25;
+
+export async function setAddressViewport(tab, { width, height, mobile }) {
+  for (const [method, params] of [
+    ['Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile }],
+    ['Emulation.setTouchEmulationEnabled', { enabled: mobile }],
+  ]) {
+    const result = await tab.send(method, params);
+    if (result.message) throw new Error(method + ': ' + result.message);
+  }
+}
+
+export function addressPage(tab) {
+  let viewport, observedViewport;
+  async function evaluate(expression, { navigating = false } = {}) {
+    observedViewport = viewport;
+    const response = await tab.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (response.exceptionDetails) {
+      const { exception, text } = response.exceptionDetails;
+      throw new Error(exception?.description ?? text);
+    }
+    if (!response.result) {
+      if (navigating && /Cannot find (?:default )?context|Execution context was destroyed/.test(response.message)) return false;
+      throw new Error(response.message ?? 'The browser returned no evaluation result');
+    }
+    return response.result.value;
+  }
+
+  function read(operation, ...args) {
+    const source = args.map(arg => typeof arg === 'function' ? `(${arg})` : JSON.stringify(arg)).join(',');
+    return evaluate(`(${operation})(${source})`);
+  }
+
+  function clean() {
+    const errors = tab.errors();
+    if (errors.length) throw new Error(errors.join('\n'));
+  }
+
+  async function waitFor(condition, description, { checkErrors = true } = {}) {
+    const end = performance.now() + WAIT;
+    do {
+      const result = await condition();
+      if (checkErrors) clean();
+      if (result) return result;
+      await sleep(POLL);
+    } while (performance.now() < end);
+    throw new Error(description);
+  }
+
+  function until(operation, description, ...args) {
+    return waitFor(() => read(operation, ...args), description);
+  }
+
+  async function expectConsoleError(message) {
+    const errors = await waitFor(() => {
+      const reported = tab.errors();
+      return reported.length ? reported : null;
+    }, 'The expected console error did not occur: ' + message, { checkErrors: false });
+    assert.equal(errors.length, 1, errors.join('\n'));
+    assert.ok(errors[0].startsWith('console.error: Error: ' + message), errors[0]);
+    tab.clearErrors();
+  }
+
+  let address;
+  async function open(url, storage = {}) {
+    address = url;
+    // A fresh document is required even when only the fragment changes.
+    await tab.send('Page.navigate', { url: 'about:blank' });
+    await waitFor(() => evaluate("location.href === 'about:blank'", { navigating: true }),
+      'The tab did not clear its last document', { checkErrors: false });
+    tab.clearErrors();
+    const { identifier, message } = storage === null ? {} : await tab.send('Page.addScriptToEvaluateOnNewDocument', {
+      // Chromium can carry a bulk clear from a file preload into the next document.
+      source: `for (const key of Object.keys(localStorage)) localStorage.removeItem(key);
+        for (const [key, value] of Object.entries(${JSON.stringify(storage)}))
+          localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));`,
+    });
+    if (storage !== null) assert.ok(identifier, message ?? 'The browser did not install the storage setup');
+    try {
+      const target = await tab.send('Page.navigate', { url });
+      assert.ok(target.loaderId && !target.errorText, target.errorText ?? target.message ?? 'No document loaded');
+      const loaded = 'location.pathname === ' + JSON.stringify(new URL(url).pathname) +
+        " && document.readyState === 'complete'";
+      await waitFor(() => evaluate(loaded, { navigating: true }), 'The document did not finish loading');
+    } finally {
+      if (identifier) {
+        const removed = await tab.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+        assert.equal(removed.message, undefined, removed.message);
+      }
+    }
+  }
+
+  async function reload() {
+    const { url, started } = await read(() => ({ url: location.href, started: performance.timeOrigin }));
+    const reply = await tab.send('Page.reload');
+    assert.equal(reply.message, undefined, reply.message);
+    const loaded = `location.href === ${JSON.stringify(url)} && performance.timeOrigin !== ${JSON.stringify(started)} && document.readyState === 'complete'`;
+    await waitFor(() => evaluate(loaded, { navigating: true }), 'The reload did not finish: ' + url);
+    address = url;
+  }
+
+  async function setViewport(view) {
+    await setAddressViewport(tab, view);
+    viewport = view;
+  }
+
+  async function pointer(selector, {touch = false} = {}) {
+    const point = await read(selector => {
+      const element = document.querySelector(selector);
+      if (!element) return null;
+      const {left,top,width,height} = element.getBoundingClientRect();
+      const x = left + width / 2, y = top + height / 2;
+      return element.contains(document.elementFromPoint(x,y)) ? {x,y} : null;
+    },selector);
+    assert.ok(point, 'No pointer target for ' + selector);
+    if (touch) {
+      for (const [type, touchPoints] of [['touchStart', [point]], ['touchEnd', []]]) {
+        const reply = await tab.send('Input.dispatchTouchEvent', {type, touchPoints});
+        assert.equal(reply.message, undefined);
+      }
+      return;
+    }
+    for (const type of ['mousePressed','mouseReleased']) {
+      const reply = await tab.send('Input.dispatchMouseEvent',{type,...point,button:'left',clickCount:1});
+      assert.equal(reply.message,undefined);
+    }
+  }
+
+  async function setScripts(enabled) {
+    const reply = await tab.send('Emulation.setScriptExecutionDisabled',{value:!enabled});
+    assert.equal(reply.message,undefined);
+  }
+
+  return { open, reload, read, until, clean, expectConsoleError, setViewport, pointer, setScripts, key:key => tab.key(key),
+    get address() { return address; },
+    // Play cases can restore the phone in finally before their failed observation is reported.
+    get observedViewport() { return observedViewport ?? viewport; },
+  };
+}

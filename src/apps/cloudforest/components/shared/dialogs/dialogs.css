@@ -1,0 +1,26 @@
+/* Forest’s paper is shared by the native reading and the game sheets. */
+.family-sheet {
+  --l-bg: var(--paper);
+  --l-ink: var(--paper-ink);
+  --l-soft: var(--paper-muted);
+  --l-edge: var(--paper-edge);
+  --l-focus: var(--paper-ink);
+  --l-well: var(--paper-d);
+  background: var(--l-bg);
+  color: var(--l-ink);
+}
+.no-js button { display: none; }
+.a-list { display: grid; gap: var(--list-gap) var(--control-gap); }
+.a-list dt, .a-list a { font-weight: var(--label-w); }
+.a-list a .out { vertical-align: var(--icon-drop); }
+@scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
+  .a-list { grid-template-columns: auto minmax(0, 1fr); }
+}
+.sheet { max-inline-size: var(--sheet-max); margin-inline: auto; padding: 0 var(--gutter) var(--s-7); }
+.sheet-head .title, .sheet-head .tools { position: static; margin: 0; min-block-size: 0; }
+.notice { position: static; margin: var(--s-3) var(--gutter); max-inline-size: var(--sheet-max);
+  justify-content: space-between; gap: var(--s-2) var(--s-3); padding: var(--s-2) var(--s-3); background: var(--cloud); color: var(--ink); }
+@scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
+  .notice { margin-inline: auto; inline-size: calc(100% - 2 * var(--gutter)); }
+}
+.notice { animation: arrive var(--dur-arrive) var(--e-out) both; }

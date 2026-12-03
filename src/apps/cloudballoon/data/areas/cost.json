@@ -1,0 +1,2445 @@
+{
+  "field": "cloudballoon/index.json#groups[70].area_name",
+  "id": "cost",
+  "name": "Cost",
+  "questions": [
+    {
+      "area": "cost",
+      "ask": "Where can the team review and settle it?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-billing-and-cost-management-billing-and-payments-1-tell-apart-aws-billing-and-cost-management",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/definition-1",
+            "text": "A set of tools for handling invoices, examining AWS costs, and planning or organizing spend"
+          },
+          "subject": "aws-billing-and-cost-management",
+          "text": "AWS Billing and Cost Management"
+        },
+        {
+          "difference": {
+            "pointer": "aws-organizations/use-2",
+            "text": "Organizations simplifies billing with one payment method for all accounts"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-billing-and-payments-1-tell-apart-aws-organizations",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-organizations/definition-1",
+            "text": "A central hierarchy for managing AWS accounts, grouping them, applying policies and bringing their billing together"
+          },
+          "subject": "aws-organizations",
+          "text": "AWS Organizations"
+        },
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/billing-and-payments-1",
+            "text": "Understand charges, pay invoices, and manage billing preferences"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-billing-and-payments-1-tell-apart-aws-pricing-calculator",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-pricing-calculator/definition-1",
+            "text": "A web-based tool for estimating the cost of planned AWS workloads"
+          },
+          "subject": "aws-pricing-calculator",
+          "text": "AWS Pricing Calculator"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/billing-and-cost-management.json#questions[0]",
+      "group": "billing-and-cost-management",
+      "groupPosition": 1,
+      "id": "aws-billing-and-cost-management/billing-and-payments-1#tell-apart",
+      "kind": "when",
+      "rests_on": [
+        "aws-billing-and-cost-management/billing-and-payments-1",
+        "aws-billing-and-cost-management/definition-1",
+        "aws-organizations/definition-1",
+        "aws-organizations/use-2",
+        "aws-pricing-calculator/definition-1"
+      ],
+      "services": [
+        "aws-billing-and-cost-management"
+      ],
+      "situation": "The finance team has a finalized AWS invoice and needs to check the charges before settling it.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/billing-and-payments-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-what-is",
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features",
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#orgs_introduction",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure"
+          ],
+          "pointer": "aws-organizations/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#orgs_introduction",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#features"
+          ],
+          "pointer": "aws-organizations/use-2"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-pricing-calculator"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html#what-is-pricing-calculator"
+          ],
+          "pointer": "aws-pricing-calculator/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "How does that page help the team?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-organizations/use-2",
+            "text": "Organizations simplifies billing with one payment method for all accounts"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-billing-and-payments-2-component-to-job-aws-organizations",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-organizations/definition-1",
+            "text": "A central hierarchy for managing AWS accounts, grouping them, applying policies and bringing their billing together"
+          },
+          "subject": "aws-organizations",
+          "text": "It brings account billing together under one payment method."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-billing-and-cost-management-billing-and-payments-2-component-to-job-billing-and-payments",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/billing-and-payments-2",
+            "text": "The Bills page shows detailed monthly charge data"
+          },
+          "subject": "aws-billing-and-cost-management/billing-and-payments",
+          "text": "It shows a detailed breakdown of monthly charges."
+        },
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/savings-and-commitments-3",
+            "text": "Savings Plans reduce bills compared with On-Demand prices"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-billing-and-payments-2-component-to-job-savings-and-commitments",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/savings-and-commitments-1",
+            "text": "Use flexible pricing models such as Savings Plans to lower your bill."
+          },
+          "subject": "aws-billing-and-cost-management/savings-and-commitments",
+          "text": "It offers lower rates through Savings Plans."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/billing-and-cost-management.json#questions[1]",
+      "group": "billing-and-cost-management",
+      "groupPosition": 1,
+      "id": "aws-billing-and-cost-management/billing-and-payments-2#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "aws-billing-and-cost-management/billing-and-payments-2",
+        "aws-billing-and-cost-management/savings-and-commitments-1",
+        "aws-billing-and-cost-management/savings-and-commitments-3",
+        "aws-organizations/definition-1",
+        "aws-organizations/use-2"
+      ],
+      "services": [
+        "aws-billing-and-cost-management"
+      ],
+      "situation": "A finance team reviewing its AWS account opens the Bills page.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/billing-and-payments-2"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/savings-and-commitments-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/savings-and-commitments-3"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#orgs_introduction",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure"
+          ],
+          "pointer": "aws-organizations/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#orgs_introduction",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#features"
+          ],
+          "pointer": "aws-organizations/use-2"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "How does that calculator work out the estimate?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/budgeting-and-planning-3",
+            "text": "Use the public calculator when the estimate should use On-Demand rates"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-budgeting-and-planning-1-component-to-job-aws-pricing-calculator",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-pricing-calculator/definition-1",
+            "text": "A web-based tool for estimating the cost of planned AWS workloads"
+          },
+          "subject": "aws-pricing-calculator",
+          "text": "It can estimate costs using On-Demand rates."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-billing-and-cost-management-budgeting-and-planning-1-component-to-job-budgeting-and-planning",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/budgeting-and-planning-2",
+            "text": "The in-console calculator includes discounts and commitments in estimates"
+          },
+          "subject": "aws-billing-and-cost-management/budgeting-and-planning",
+          "text": "It can model discounts and commitments."
+        },
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/cost-analysis-3",
+            "text": "In Cost Explorer you can forecast costs and make custom reports."
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-budgeting-and-planning-1-component-to-job-cost-analysis",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/cost-analysis-1",
+            "text": "Cost analysis forecasts costs and exports detailed usage data"
+          },
+          "subject": "aws-billing-and-cost-management/cost-analysis",
+          "text": "It can forecast costs and keep custom reports."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/billing-and-cost-management.json#questions[2]",
+      "group": "billing-and-cost-management",
+      "groupPosition": 1,
+      "id": "aws-billing-and-cost-management/budgeting-and-planning-1#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "aws-billing-and-cost-management/budgeting-and-planning-1",
+        "aws-billing-and-cost-management/budgeting-and-planning-2",
+        "aws-billing-and-cost-management/cost-analysis-1",
+        "aws-billing-and-cost-management/cost-analysis-3",
+        "aws-pricing-calculator/definition-1",
+        "aws-billing-and-cost-management/budgeting-and-planning-3"
+      ],
+      "services": [
+        "aws-billing-and-cost-management"
+      ],
+      "situation": "An architect opens the calculator inside the AWS Billing and Cost Management console for a proposed workload.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/budgeting-and-planning-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/budgeting-and-planning-2"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/budgeting-and-planning-3"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-analysis-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-analysis-3"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-pricing-calculator"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html#what-is-pricing-calculator"
+          ],
+          "pointer": "aws-pricing-calculator/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "What can Cost Explorer do with that data?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/budgeting-and-planning-2",
+            "text": "The in-console calculator includes discounts and commitments in estimates"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-cost-analysis-3-component-to-job-budgeting-and-planning",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/budgeting-and-planning-1",
+            "text": "Estimate the cost of planned workloads and create budgets"
+          },
+          "subject": "aws-billing-and-cost-management/budgeting-and-planning",
+          "text": "It can estimate costs for workloads still being planned."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-billing-and-cost-management-cost-analysis-3-component-to-job-cost-analysis",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/cost-analysis-3",
+            "text": "In Cost Explorer you can forecast costs and make custom reports."
+          },
+          "subject": "aws-billing-and-cost-management/cost-analysis",
+          "text": "It can forecast costs and create custom reports."
+        },
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/cost-organization-2",
+            "text": "Use cost categories to map costs to an internal business structure"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-cost-analysis-3-component-to-job-cost-organization",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/cost-organization-1",
+            "text": "Organize costs across teams, applications, or end customers"
+          },
+          "subject": "aws-billing-and-cost-management/cost-organization",
+          "text": "It can assign costs to teams using cost categories."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/billing-and-cost-management.json#questions[3]",
+      "group": "billing-and-cost-management",
+      "groupPosition": 1,
+      "id": "aws-billing-and-cost-management/cost-analysis-3#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "aws-billing-and-cost-management/cost-analysis-3",
+        "aws-billing-and-cost-management/cost-analysis-2",
+        "aws-billing-and-cost-management/budgeting-and-planning-1",
+        "aws-billing-and-cost-management/budgeting-and-planning-2",
+        "aws-billing-and-cost-management/cost-organization-1",
+        "aws-billing-and-cost-management/cost-organization-2"
+      ],
+      "services": [
+        "aws-billing-and-cost-management"
+      ],
+      "situation": "An analyst opens Cost Explorer to review the AWS spend.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/budgeting-and-planning-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/budgeting-and-planning-2"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-analysis-2"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-analysis-3"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-organization-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-organization-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#manage-cost-categories"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-organization-2"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "Which part of the billing toolset can alert the team to that change?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/cost-analysis-5",
+            "text": "Cost Anomaly Detection sends configured alerts when AWS spots unusual spending."
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-cost-analysis-5-job-to-name-budgeting-and-planning",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/budgeting-and-planning-1",
+            "text": "Estimate the cost of planned workloads and create budgets"
+          },
+          "subject": "aws-billing-and-cost-management/budgeting-and-planning",
+          "text": "Budgeting and planning"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-billing-and-cost-management-cost-analysis-5-job-to-name-cost-analysis",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/cost-analysis-1",
+            "text": "Cost analysis forecasts costs and exports detailed usage data"
+          },
+          "subject": "aws-billing-and-cost-management/cost-analysis",
+          "text": "Cost analysis"
+        },
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/savings-and-commitments-2",
+            "text": "Cost Optimization Hub recommends removing unused resources, rightsizing, Savings Plans, and reservations"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-cost-analysis-5-job-to-name-savings-and-commitments",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/savings-and-commitments-1",
+            "text": "Use flexible pricing models such as Savings Plans to lower your bill."
+          },
+          "subject": "aws-billing-and-cost-management/savings-and-commitments",
+          "text": "Savings and commitments"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/billing-and-cost-management.json#questions[4]",
+      "group": "billing-and-cost-management",
+      "groupPosition": 1,
+      "id": "aws-billing-and-cost-management/cost-analysis-5#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "aws-billing-and-cost-management/cost-analysis-5",
+        "aws-billing-and-cost-management/cost-analysis-1",
+        "aws-billing-and-cost-management/budgeting-and-planning-1",
+        "aws-billing-and-cost-management/savings-and-commitments-1",
+        "aws-billing-and-cost-management/savings-and-commitments-2"
+      ],
+      "services": [
+        "aws-billing-and-cost-management"
+      ],
+      "situation": "The finance team needs a notice when AWS detects a change in spending that stands out from the usual pattern.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/budgeting-and-planning-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-analysis-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-analysis-5"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/savings-and-commitments-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/savings-and-commitments-2"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "Which billing capability can set up that split?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/billing-and-payments-2",
+            "text": "The Bills page shows detailed monthly charge data"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-cost-organization-1-job-to-name-billing-and-payments",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/billing-and-payments-1",
+            "text": "Understand charges, pay invoices, and manage billing preferences"
+          },
+          "subject": "aws-billing-and-cost-management/billing-and-payments",
+          "text": "Billing and payments"
+        },
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/cost-analysis-2",
+            "text": "Use Cost Explorer to examine cost and usage data by visuals, filters, and groupings"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-cost-organization-1-job-to-name-cost-analysis",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/cost-analysis-1",
+            "text": "Cost analysis forecasts costs and exports detailed usage data"
+          },
+          "subject": "aws-billing-and-cost-management/cost-analysis",
+          "text": "Cost analysis"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-billing-and-cost-management-cost-organization-1-job-to-name-cost-organization",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/cost-organization-2",
+            "text": "Use cost categories to map costs to an internal business structure"
+          },
+          "subject": "aws-billing-and-cost-management/cost-organization",
+          "text": "Cost organization"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/billing-and-cost-management.json#questions[5]",
+      "group": "billing-and-cost-management",
+      "groupPosition": 1,
+      "id": "aws-billing-and-cost-management/cost-organization-1#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "aws-billing-and-cost-management/cost-organization-1",
+        "aws-billing-and-cost-management/use-2",
+        "aws-billing-and-cost-management/cost-organization-2",
+        "aws-billing-and-cost-management/cost-analysis-1",
+        "aws-billing-and-cost-management/cost-analysis-2",
+        "aws-billing-and-cost-management/billing-and-payments-1",
+        "aws-billing-and-cost-management/billing-and-payments-2"
+      ],
+      "services": [
+        "aws-billing-and-cost-management"
+      ],
+      "situation": "Several teams share an AWS account, and finance has to assign charges according to its own business structure.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/billing-and-payments-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/billing-and-payments-2"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-analysis-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-analysis-2"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-organization-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-organization-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#manage-cost-categories"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-organization-2"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-organization-features",
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html#cost-alloc-tags",
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-what-is"
+          ],
+          "pointer": "aws-billing-and-cost-management/use-2"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "Which two billing capabilities cover those jobs?",
+      "band": "ace",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/billing-and-payments-3",
+            "text": "Invoices appear when a month closes or after subscriptions and one-time purchases"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-cost-organization-2-component-to-job-billing-and-payments",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/billing-and-payments-1",
+            "text": "Understand charges, pay invoices, and manage billing preferences"
+          },
+          "subject": "aws-billing-and-cost-management/billing-and-payments",
+          "text": "Billing and payments"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-billing-and-cost-management-cost-organization-2-component-to-job-budgeting-and-planning",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/budgeting-and-planning-1",
+            "text": "Estimate the cost of planned workloads and create budgets"
+          },
+          "subject": "aws-billing-and-cost-management/budgeting-and-planning",
+          "text": "Budgeting and planning"
+        },
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/cost-analysis-3",
+            "text": "In Cost Explorer you can forecast costs and make custom reports."
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-cost-organization-2-component-to-job-cost-analysis",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/cost-analysis-1",
+            "text": "Cost analysis forecasts costs and exports detailed usage data"
+          },
+          "subject": "aws-billing-and-cost-management/cost-analysis",
+          "text": "Cost analysis"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-billing-and-cost-management-cost-organization-2-component-to-job-cost-organization",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/cost-organization-2",
+            "text": "Use cost categories to map costs to an internal business structure"
+          },
+          "subject": "aws-billing-and-cost-management/cost-organization",
+          "text": "Cost organization"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/billing-and-cost-management.json#questions[6]",
+      "group": "billing-and-cost-management",
+      "groupPosition": 1,
+      "id": "aws-billing-and-cost-management/cost-organization-2#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "aws-billing-and-cost-management/cost-organization-2",
+        "aws-billing-and-cost-management/budgeting-and-planning-1",
+        "aws-billing-and-cost-management/cost-analysis-1",
+        "aws-billing-and-cost-management/cost-analysis-3",
+        "aws-billing-and-cost-management/billing-and-payments-1",
+        "aws-billing-and-cost-management/billing-and-payments-3"
+      ],
+      "services": [
+        "aws-billing-and-cost-management"
+      ],
+      "situation": "Finance has to assign AWS charges to its departments and estimate spending for a workload it has yet to deploy.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/billing-and-payments-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#invoice"
+          ],
+          "pointer": "aws-billing-and-cost-management/billing-and-payments-3"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/budgeting-and-planning-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-analysis-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-analysis-3"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#manage-cost-categories"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-organization-2"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "What does the hub point out in that review?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/billing-and-payments-4",
+            "text": "The Savings tab shows billing-period savings from Savings Plans, credits, and other discounts."
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-savings-and-commitments-2-component-to-job-billing-and-payments",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/billing-and-payments-1",
+            "text": "Understand charges, pay invoices, and manage billing preferences"
+          },
+          "subject": "aws-billing-and-cost-management/billing-and-payments",
+          "text": "It shows savings from credits and other discounts."
+        },
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/cost-organization-3",
+            "text": "Once activated, cost allocation tags let resource labels organize costs in the report"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-savings-and-commitments-2-component-to-job-cost-organization",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/cost-organization-1",
+            "text": "Organize costs across teams, applications, or end customers"
+          },
+          "subject": "aws-billing-and-cost-management/cost-organization",
+          "text": "It groups resource costs in the report using activated cost allocation tags."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-billing-and-cost-management-savings-and-commitments-2-component-to-job-savings-and-commitments",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/savings-and-commitments-2",
+            "text": "Cost Optimization Hub recommends removing unused resources, rightsizing, Savings Plans, and reservations"
+          },
+          "subject": "aws-billing-and-cost-management/savings-and-commitments",
+          "text": "It suggests removing unused resources or changing sizes."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/billing-and-cost-management.json#questions[7]",
+      "group": "billing-and-cost-management",
+      "groupPosition": 1,
+      "id": "aws-billing-and-cost-management/savings-and-commitments-2#component-to-job",
+      "kind": "how",
+      "rests_on": [
+        "aws-billing-and-cost-management/savings-and-commitments-2",
+        "aws-billing-and-cost-management/billing-and-payments-1",
+        "aws-billing-and-cost-management/billing-and-payments-4",
+        "aws-billing-and-cost-management/cost-organization-1",
+        "aws-billing-and-cost-management/cost-organization-3"
+      ],
+      "services": [
+        "aws-billing-and-cost-management"
+      ],
+      "situation": "The AWS bill has prompted a review, and an engineer opens Cost Optimization Hub.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/billing-and-payments-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#invoice"
+          ],
+          "pointer": "aws-billing-and-cost-management/billing-and-payments-4"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-organization-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-organization-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html#cost-alloc-tags"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-organization-3"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/savings-and-commitments-2"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "Which billing capability covers purchases that reduce those rates?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/budgeting-and-planning-3",
+            "text": "Use the public calculator when the estimate should use On-Demand rates"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-savings-and-commitments-3-job-to-name-budgeting-and-planning",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/budgeting-and-planning-1",
+            "text": "Estimate the cost of planned workloads and create budgets"
+          },
+          "subject": "aws-billing-and-cost-management/budgeting-and-planning",
+          "text": "Budgeting and planning"
+        },
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/cost-organization-2",
+            "text": "Use cost categories to map costs to an internal business structure"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-savings-and-commitments-3-job-to-name-cost-organization",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/cost-organization-1",
+            "text": "Organize costs across teams, applications, or end customers"
+          },
+          "subject": "aws-billing-and-cost-management/cost-organization",
+          "text": "Cost organization"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-billing-and-cost-management-savings-and-commitments-3-job-to-name-savings-and-commitments",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/savings-and-commitments-1",
+            "text": "Use flexible pricing models such as Savings Plans to lower your bill."
+          },
+          "subject": "aws-billing-and-cost-management/savings-and-commitments",
+          "text": "Savings and commitments"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/billing-and-cost-management.json#questions[8]",
+      "group": "billing-and-cost-management",
+      "groupPosition": 1,
+      "id": "aws-billing-and-cost-management/savings-and-commitments-3#job-to-name",
+      "kind": "when",
+      "rests_on": [
+        "aws-billing-and-cost-management/savings-and-commitments-3",
+        "aws-billing-and-cost-management/savings-and-commitments-4",
+        "aws-billing-and-cost-management/savings-and-commitments-1",
+        "aws-billing-and-cost-management/cost-organization-1",
+        "aws-billing-and-cost-management/cost-organization-2",
+        "aws-billing-and-cost-management/budgeting-and-planning-1",
+        "aws-billing-and-cost-management/budgeting-and-planning-3"
+      ],
+      "services": [
+        "aws-billing-and-cost-management"
+      ],
+      "situation": "A team wants to pay a lower rate for the AWS services it already uses.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/budgeting-and-planning-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/budgeting-and-planning-3"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-organization-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-organization-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#manage-cost-categories"
+          ],
+          "pointer": "aws-billing-and-cost-management/cost-organization-2"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/savings-and-commitments-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/savings-and-commitments-3"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#savings-commitments-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/savings-and-commitments-4"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "Where can finance see those figures?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-billing-and-cost-management-use-1-tell-apart-aws-billing-and-cost-management",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/definition-1",
+            "text": "A set of tools for handling invoices, examining AWS costs, and planning or organizing spend"
+          },
+          "subject": "aws-billing-and-cost-management",
+          "text": "AWS Billing and Cost Management"
+        },
+        {
+          "difference": {
+            "pointer": "aws-organizations/grows-when-1",
+            "text": "The management account owner pays for AWS resources the organization's accounts use"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-use-1-tell-apart-aws-organizations",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-organizations/definition-1",
+            "text": "A central hierarchy for managing AWS accounts, grouping them, applying policies and bringing their billing together"
+          },
+          "subject": "aws-organizations",
+          "text": "AWS Organizations"
+        },
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/constraint-2",
+            "text": "A current-month total is an estimate until the billing period closes and AWS calculates final charges"
+          },
+          "facts": [],
+          "id": "aws-billing-and-cost-management-use-1-tell-apart-aws-pricing-calculator",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-pricing-calculator/definition-1",
+            "text": "A web-based tool for estimating the cost of planned AWS workloads"
+          },
+          "subject": "aws-pricing-calculator",
+          "text": "AWS Pricing Calculator"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/billing-and-cost-management.json#questions[9]",
+      "group": "billing-and-cost-management",
+      "groupPosition": 1,
+      "id": "aws-billing-and-cost-management/use-1#tell-apart",
+      "kind": "when",
+      "rests_on": [
+        "aws-billing-and-cost-management/use-1",
+        "aws-billing-and-cost-management/definition-1",
+        "aws-organizations/definition-1",
+        "aws-organizations/grows-when-1",
+        "aws-pricing-calculator/definition-1",
+        "aws-billing-and-cost-management/constraint-2"
+      ],
+      "services": [
+        "aws-billing-and-cost-management"
+      ],
+      "situation": "Finance needs the estimated charges so far this month and the final amounts from earlier months.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill",
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#accessing-your-monthly-charges"
+          ],
+          "pointer": "aws-billing-and-cost-management/constraint-2"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-what-is",
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features",
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill"
+          ],
+          "pointer": "aws-billing-and-cost-management/use-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#orgs_introduction",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure"
+          ],
+          "pointer": "aws-organizations/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/pricing.html#pricing",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/pricing.html#pricing-payment-responsibility"
+          ],
+          "pointer": "aws-organizations/grows-when-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-pricing-calculator"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html#what-is-pricing-calculator"
+          ],
+          "pointer": "aws-pricing-calculator/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "Which purchase setting fixes when that obligation ends?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "savings-plans/pays-for-1",
+            "text": "You commit to a fixed hourly spend for the plan term."
+          },
+          "facts": [],
+          "id": "savings-plans-commitment-term-1-setting-commitment-amount",
+          "is_right": false,
+          "statement": {
+            "pointer": "savings-plans/commitment-amount-1",
+            "text": "Sets how much you commit to spend on eligible usage each hour."
+          },
+          "subject": "savings-plans/commitment-amount",
+          "text": "Hourly commitment"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "savings-plans-commitment-term-1-setting-commitment-term",
+          "is_right": true,
+          "statement": {
+            "pointer": "savings-plans/commitment-term-1",
+            "text": "The commitment lasts one or three years"
+          },
+          "subject": "savings-plans/commitment-term",
+          "text": "Commitment term"
+        },
+        {
+          "difference": {
+            "pointer": "savings-plans/commitment-term-1",
+            "text": "The commitment lasts one or three years"
+          },
+          "facts": [],
+          "id": "savings-plans-commitment-term-1-setting-payment-option",
+          "is_right": false,
+          "statement": {
+            "pointer": "savings-plans/payment-option-1",
+            "text": "You can pay the commitment all upfront, partly upfront, or with no upfront payment"
+          },
+          "subject": "savings-plans/payment-option",
+          "text": "Payment option"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "setting",
+      "field": "cloudballoon/groups/savings-commitments.json#questions[0]",
+      "group": "savings-commitments",
+      "groupPosition": 2,
+      "id": "savings-plans/commitment-term-1#setting",
+      "kind": "how",
+      "rests_on": [
+        "savings-plans/commitment-term-1",
+        "savings-plans/commitment-amount-1",
+        "savings-plans/pays-for-1",
+        "savings-plans/payment-option-1"
+      ],
+      "services": [
+        "savings-plans"
+      ],
+      "situation": "The buyer of a Savings Plan needs to decide how long the hourly obligation lasts.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#scenario-4",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#sp-applying"
+          ],
+          "pointer": "savings-plans/commitment-amount-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans"
+          ],
+          "pointer": "savings-plans/commitment-term-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans"
+          ],
+          "pointer": "savings-plans/payment-option-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#scenario-4"
+          ],
+          "pointer": "savings-plans/pays-for-1"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "Which plan type covers it on both sides?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "savings-plans-compute-savings-plan-1-pick-type-compute-savings-plan",
+          "is_right": true,
+          "statement": {
+            "pointer": "savings-plans/compute-savings-plan-definition-1",
+            "text": "The Savings Plans type with the broadest flexibility"
+          },
+          "subject": "savings-plans/compute-savings-plan",
+          "text": "Compute Savings Plans"
+        },
+        {
+          "difference": {
+            "pointer": "savings-plans/ec2-instance-savings-plan-1",
+            "text": "Applies to one instance family and Region across sizes, operating systems, and tenancy"
+          },
+          "facts": [],
+          "id": "savings-plans-compute-savings-plan-1-pick-type-ec2-instance-savings-plan",
+          "is_right": false,
+          "statement": {
+            "pointer": "savings-plans/ec2-instance-savings-plan-definition-1",
+            "text": "A Savings Plans type tied to an instance family in one Region"
+          },
+          "subject": "savings-plans/ec2-instance-savings-plan",
+          "text": "EC2 Instance Savings Plans"
+        },
+        {
+          "difference": {
+            "pointer": "savings-plans/sagemaker-ai-savings-plan-1",
+            "text": "Applies across SageMaker AI instance families"
+          },
+          "facts": [],
+          "id": "savings-plans-compute-savings-plan-1-pick-type-sagemaker-ai-savings-plan",
+          "is_right": false,
+          "statement": {
+            "pointer": "savings-plans/sagemaker-ai-savings-plan-definition-1",
+            "text": "A Savings Plans type for SageMaker AI instance use"
+          },
+          "subject": "savings-plans/sagemaker-ai-savings-plan",
+          "text": "SageMaker AI Savings Plans"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "pick-type",
+      "field": "cloudballoon/groups/savings-commitments.json#questions[1]",
+      "group": "savings-commitments",
+      "groupPosition": 2,
+      "id": "savings-plans/compute-savings-plan-1#pick-type",
+      "kind": "which",
+      "rests_on": [
+        "savings-plans/compute-savings-plan-1",
+        "savings-plans/use-2",
+        "savings-plans/compute-savings-plan-definition-1",
+        "savings-plans/ec2-instance-savings-plan-definition-1",
+        "savings-plans/ec2-instance-savings-plan-1",
+        "savings-plans/sagemaker-ai-savings-plan-definition-1",
+        "savings-plans/sagemaker-ai-savings-plan-1"
+      ],
+      "services": [
+        "savings-plans"
+      ],
+      "situation": "A workload is moving from Amazon EC2 to Fargate. The team needs its discount to keep applying.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans"
+          ],
+          "pointer": "savings-plans/compute-savings-plan-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/compute-savings-plan-definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/ec2-instance-savings-plan-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/ec2-instance-savings-plan-definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/sagemaker-ai-savings-plan-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/sagemaker-ai-savings-plan-definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans"
+          ],
+          "pointer": "savings-plans/use-2"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "Which type does AWS apply to that usage first?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "savings-plans/constraint-1",
+            "text": "EC2 Instance Savings Plans are applied ahead of Compute Savings Plans because Compute plans cover a wider range of usage"
+          },
+          "facts": [],
+          "id": "savings-plans-constraint-1-pick-type-compute-savings-plan",
+          "is_right": false,
+          "statement": {
+            "pointer": "savings-plans/compute-savings-plan-definition-1",
+            "text": "The Savings Plans type with the broadest flexibility"
+          },
+          "subject": "savings-plans/compute-savings-plan",
+          "text": "Compute Savings Plans"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "savings-plans-constraint-1-pick-type-ec2-instance-savings-plan",
+          "is_right": true,
+          "statement": {
+            "pointer": "savings-plans/ec2-instance-savings-plan-definition-1",
+            "text": "A Savings Plans type tied to an instance family in one Region"
+          },
+          "subject": "savings-plans/ec2-instance-savings-plan",
+          "text": "EC2 Instance Savings Plans"
+        },
+        {
+          "difference": {
+            "pointer": "savings-plans/sagemaker-ai-savings-plan-1",
+            "text": "Applies across SageMaker AI instance families"
+          },
+          "facts": [],
+          "id": "savings-plans-constraint-1-pick-type-sagemaker-ai-savings-plan",
+          "is_right": false,
+          "statement": {
+            "pointer": "savings-plans/sagemaker-ai-savings-plan-definition-1",
+            "text": "A Savings Plans type for SageMaker AI instance use"
+          },
+          "subject": "savings-plans/sagemaker-ai-savings-plan",
+          "text": "SageMaker AI Savings Plans"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "setting",
+      "field": "cloudballoon/groups/savings-commitments.json#questions[2]",
+      "group": "savings-commitments",
+      "groupPosition": 2,
+      "id": "savings-plans/constraint-1#pick-type",
+      "kind": "how",
+      "rests_on": [
+        "savings-plans/constraint-1",
+        "savings-plans/ec2-instance-savings-plan-definition-1",
+        "savings-plans/compute-savings-plan-definition-1",
+        "savings-plans/sagemaker-ai-savings-plan-definition-1",
+        "savings-plans/sagemaker-ai-savings-plan-1"
+      ],
+      "services": [
+        "savings-plans"
+      ],
+      "situation": "Usage on a virtual server qualifies under two Savings Plans with different coverage.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/compute-savings-plan-definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#calc-bills-sp"
+          ],
+          "pointer": "savings-plans/constraint-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/ec2-instance-savings-plan-definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/sagemaker-ai-savings-plan-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/sagemaker-ai-savings-plan-definition-1"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "Which plan type covers that part of the AWS bill?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "savings-plans/compute-savings-plan-1",
+            "text": "Applies across EC2 instance families and Regions, and also covers Fargate and Lambda use"
+          },
+          "facts": [],
+          "id": "savings-plans-database-savings-plan-1-type-property-compute-savings-plan",
+          "is_right": false,
+          "statement": {
+            "pointer": "savings-plans/compute-savings-plan-definition-1",
+            "text": "The Savings Plans type with the broadest flexibility"
+          },
+          "subject": "savings-plans/compute-savings-plan",
+          "text": "Compute Savings Plans"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "savings-plans-database-savings-plan-1-type-property-database-savings-plan",
+          "is_right": true,
+          "statement": {
+            "pointer": "savings-plans/database-savings-plan-definition-1",
+            "text": "A Savings Plans type for eligible AWS database services"
+          },
+          "subject": "savings-plans/database-savings-plan",
+          "text": "Database Savings Plans"
+        },
+        {
+          "difference": {
+            "pointer": "savings-plans/ec2-instance-savings-plan-1",
+            "text": "Applies to one instance family and Region across sizes, operating systems, and tenancy"
+          },
+          "facts": [],
+          "id": "savings-plans-database-savings-plan-1-type-property-ec2-instance-savings-plan",
+          "is_right": false,
+          "statement": {
+            "pointer": "savings-plans/ec2-instance-savings-plan-definition-1",
+            "text": "A Savings Plans type tied to an instance family in one Region"
+          },
+          "subject": "savings-plans/ec2-instance-savings-plan",
+          "text": "EC2 Instance Savings Plans"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "pick-type",
+      "field": "cloudballoon/groups/savings-commitments.json#questions[3]",
+      "group": "savings-commitments",
+      "groupPosition": 2,
+      "id": "savings-plans/database-savings-plan-1#type-property",
+      "kind": "which",
+      "rests_on": [
+        "savings-plans/database-savings-plan-1",
+        "savings-plans/database-savings-plan-definition-1",
+        "savings-plans/ec2-instance-savings-plan-definition-1",
+        "savings-plans/ec2-instance-savings-plan-1",
+        "savings-plans/compute-savings-plan-definition-1",
+        "savings-plans/compute-savings-plan-1"
+      ],
+      "services": [
+        "savings-plans"
+      ],
+      "situation": "An AWS service stores and queries records for an application. The team wants a plan that discounts eligible use of that service.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans"
+          ],
+          "pointer": "savings-plans/compute-savings-plan-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/compute-savings-plan-definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/database-savings-plan-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/database-savings-plan-definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/ec2-instance-savings-plan-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/ec2-instance-savings-plan-definition-1"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "What does that purchase do for the team's compute charges?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/use-1",
+            "text": "See this month's estimated charges and final charges from prior months"
+          },
+          "facts": [],
+          "id": "savings-plans-definition-1-tell-apart-aws-billing-and-cost-management",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/definition-1",
+            "text": "A set of tools for handling invoices, examining AWS costs, and planning or organizing spend"
+          },
+          "subject": "aws-billing-and-cost-management",
+          "text": "It shows estimated charges before the billing period closes."
+        },
+        {
+          "difference": {
+            "pointer": "savings-plans/instead-1",
+            "text": "AWS Pricing Calculator estimates workload costs before you build."
+          },
+          "facts": [],
+          "id": "savings-plans-definition-1-tell-apart-aws-pricing-calculator",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-pricing-calculator/definition-1",
+            "text": "A web-based tool for estimating the cost of planned AWS workloads"
+          },
+          "subject": "aws-pricing-calculator",
+          "text": "It estimates charges for a workload still being planned."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "savings-plans-definition-1-tell-apart-savings-plans",
+          "is_right": true,
+          "statement": {
+            "pointer": "savings-plans/definition-1",
+            "text": "A pricing commitment to a fixed hourly spend on eligible AWS usage, such as compute, in return for lower rates"
+          },
+          "subject": "savings-plans",
+          "text": "It discounts eligible use within a fixed hourly commitment."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "name-to-job",
+      "field": "cloudballoon/groups/savings-commitments.json#questions[4]",
+      "group": "savings-commitments",
+      "groupPosition": 2,
+      "id": "savings-plans/definition-1#tell-apart",
+      "kind": "what",
+      "rests_on": [
+        "savings-plans/definition-1",
+        "savings-plans/use-1",
+        "savings-plans/grows-when-1",
+        "aws-pricing-calculator/definition-1",
+        "savings-plans/instead-1",
+        "aws-billing-and-cost-management/definition-1",
+        "aws-billing-and-cost-management/use-1"
+      ],
+      "services": [
+        "savings-plans"
+      ],
+      "situation": "The compute workload is already running. The team buys Savings Plans before the next bill.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-what-is",
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#billing-and-payments-features",
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#cost-analysis-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/getting-viewing-bill.html#getting-viewing-bill"
+          ],
+          "pointer": "aws-billing-and-cost-management/use-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-pricing-calculator"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html#what-is-pricing-calculator"
+          ],
+          "pointer": "aws-pricing-calculator/definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#scenario-4",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#sp-applying"
+          ],
+          "pointer": "savings-plans/definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#calc-bills-sp"
+          ],
+          "pointer": "savings-plans/grows-when-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html#what-is-pricing-calculator"
+          ],
+          "pointer": "savings-plans/instead-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#scenario-4"
+          ],
+          "pointer": "savings-plans/use-1"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "Which changes would that plan still cover?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "savings-plans/compute-savings-plan-1",
+            "text": "Applies across EC2 instance families and Regions, and also covers Fargate and Lambda use"
+          },
+          "facts": [],
+          "id": "savings-plans-ec2-instance-savings-plan-1-type-property-compute-savings-plan",
+          "is_right": false,
+          "statement": {
+            "pointer": "savings-plans/compute-savings-plan-definition-1",
+            "text": "The Savings Plans type with the broadest flexibility"
+          },
+          "subject": "savings-plans/compute-savings-plan",
+          "text": "It covers moves between families and across Regions."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "savings-plans-ec2-instance-savings-plan-1-type-property-ec2-instance-savings-plan",
+          "is_right": true,
+          "statement": {
+            "pointer": "savings-plans/ec2-instance-savings-plan-1",
+            "text": "Applies to one instance family and Region across sizes, operating systems, and tenancy"
+          },
+          "subject": "savings-plans/ec2-instance-savings-plan",
+          "text": "It covers sizes within one family and Region."
+        },
+        {
+          "difference": {
+            "pointer": "savings-plans/sagemaker-ai-savings-plan-1",
+            "text": "Applies across SageMaker AI instance families"
+          },
+          "facts": [],
+          "id": "savings-plans-ec2-instance-savings-plan-1-type-property-sagemaker-ai-savings-plan",
+          "is_right": false,
+          "statement": {
+            "pointer": "savings-plans/sagemaker-ai-savings-plan-definition-1",
+            "text": "A Savings Plans type for SageMaker AI instance use"
+          },
+          "subject": "savings-plans/sagemaker-ai-savings-plan",
+          "text": "It covers changes between families for SageMaker AI instances."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "type-property",
+      "field": "cloudballoon/groups/savings-commitments.json#questions[5]",
+      "group": "savings-commitments",
+      "groupPosition": 2,
+      "id": "savings-plans/ec2-instance-savings-plan-1#type-property",
+      "kind": "which",
+      "rests_on": [
+        "savings-plans/ec2-instance-savings-plan-1",
+        "savings-plans/compute-savings-plan-definition-1",
+        "savings-plans/compute-savings-plan-1",
+        "savings-plans/sagemaker-ai-savings-plan-definition-1",
+        "savings-plans/sagemaker-ai-savings-plan-1"
+      ],
+      "services": [
+        "savings-plans"
+      ],
+      "situation": "A team with an EC2 Instance Savings Plan is reviewing a change to its servers.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans"
+          ],
+          "pointer": "savings-plans/compute-savings-plan-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/compute-savings-plan-definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/ec2-instance-savings-plan-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/sagemaker-ai-savings-plan-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html#plan-types"
+          ],
+          "pointer": "savings-plans/sagemaker-ai-savings-plan-definition-1"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "What does the payment option decide for that purchase?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "savings-plans/pays-for-1",
+            "text": "You commit to a fixed hourly spend for the plan term."
+          },
+          "facts": [],
+          "id": "savings-plans-payment-option-1-setting-commitment-amount",
+          "is_right": false,
+          "statement": {
+            "pointer": "savings-plans/commitment-amount-1",
+            "text": "Sets how much you commit to spend on eligible usage each hour."
+          },
+          "subject": "savings-plans/commitment-amount",
+          "text": "It decides how much to commit each hour."
+        },
+        {
+          "difference": {
+            "pointer": "savings-plans/payment-option-1",
+            "text": "You can pay the commitment all upfront, partly upfront, or with no upfront payment"
+          },
+          "facts": [],
+          "id": "savings-plans-payment-option-1-setting-commitment-term",
+          "is_right": false,
+          "statement": {
+            "pointer": "savings-plans/commitment-term-1",
+            "text": "The commitment lasts one or three years"
+          },
+          "subject": "savings-plans/commitment-term",
+          "text": "It decides how long the commitment stays in force."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "savings-plans-payment-option-1-setting-payment-option",
+          "is_right": true,
+          "statement": {
+            "pointer": "savings-plans/payment-option-1",
+            "text": "You can pay the commitment all upfront, partly upfront, or with no upfront payment"
+          },
+          "subject": "savings-plans/payment-option",
+          "text": "It decides how much is due upfront."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "setting",
+      "field": "cloudballoon/groups/savings-commitments.json#questions[6]",
+      "group": "savings-commitments",
+      "groupPosition": 2,
+      "id": "savings-plans/payment-option-1#setting",
+      "kind": "how",
+      "rests_on": [
+        "savings-plans/payment-option-1",
+        "savings-plans/commitment-amount-1",
+        "savings-plans/pays-for-1",
+        "savings-plans/commitment-term-1"
+      ],
+      "services": [
+        "savings-plans"
+      ],
+      "situation": "Finance reviews a Savings Plans purchase before approving it.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#scenario-4",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#sp-applying"
+          ],
+          "pointer": "savings-plans/commitment-amount-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans"
+          ],
+          "pointer": "savings-plans/commitment-term-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans"
+          ],
+          "pointer": "savings-plans/payment-option-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#scenario-4"
+          ],
+          "pointer": "savings-plans/pays-for-1"
+        }
+      ]
+    },
+    {
+      "area": "cost",
+      "ask": "How does the public AWS Pricing Calculator help the team plan?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-pricing-calculator-definition-1-job-to-name-aws-pricing-calculator",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-pricing-calculator/definition-1",
+            "text": "A web-based tool for estimating the cost of planned AWS workloads"
+          },
+          "subject": "aws-pricing-calculator",
+          "text": "It uses On-Demand rates to estimate the charges."
+        },
+        {
+          "difference": {
+            "pointer": "aws-billing-and-cost-management/budgeting-and-planning-2",
+            "text": "The in-console calculator includes discounts and commitments in estimates"
+          },
+          "facts": [],
+          "id": "aws-pricing-calculator-definition-1-job-to-name-budgeting-and-planning",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-billing-and-cost-management/budgeting-and-planning-1",
+            "text": "Estimate the cost of planned workloads and create budgets"
+          },
+          "subject": "aws-billing-and-cost-management/budgeting-and-planning",
+          "text": "It uses discounts and commitments to estimate the charges."
+        },
+        {
+          "difference": {
+            "pointer": "savings-plans/practice-1",
+            "text": "Start with the recommendation, which uses your past usage to size the commitment."
+          },
+          "facts": [],
+          "id": "aws-pricing-calculator-definition-1-job-to-name-savings-plans",
+          "is_right": false,
+          "statement": {
+            "pointer": "savings-plans/definition-1",
+            "text": "A pricing commitment to a fixed hourly spend on eligible AWS usage, such as compute, in return for lower rates"
+          },
+          "subject": "savings-plans",
+          "text": "It uses past usage to recommend a commitment."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "name-to-job",
+      "field": "cloudballoon/groups/cost-estimation.json#questions[0]",
+      "group": "cost-estimation",
+      "groupPosition": 3,
+      "id": "aws-pricing-calculator/definition-1#job-to-name",
+      "kind": "what",
+      "rests_on": [
+        "aws-pricing-calculator/definition-1",
+        "aws-billing-and-cost-management/budgeting-and-planning-1",
+        "aws-billing-and-cost-management/budgeting-and-planning-2",
+        "aws-billing-and-cost-management/budgeting-and-planning-3",
+        "savings-plans/definition-1",
+        "savings-plans/practice-1"
+      ],
+      "services": [
+        "aws-pricing-calculator"
+      ],
+      "situation": "A team is pricing an AWS workload it has yet to deploy.",
+      "thread": [
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/budgeting-and-planning-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/budgeting-and-planning-2"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-billing-and-cost-management"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html#budgeting-planning-features"
+          ],
+          "pointer": "aws-billing-and-cost-management/budgeting-and-planning-3"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "aws-pricing-calculator"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html#what-is-pricing-calculator"
+          ],
+          "pointer": "aws-pricing-calculator/definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#scenario-4",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html#sp-applying"
+          ],
+          "pointer": "savings-plans/definition-1"
+        },
+        {
+          "card": {
+            "area": "cost",
+            "service": "savings-plans"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-purchase.html#sp-purchase",
+            "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html#what-is-savings-plans"
+          ],
+          "pointer": "savings-plans/practice-1"
+        }
+      ]
+    }
+  ]
+}

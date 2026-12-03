@@ -1,0 +1,51 @@
+// Last card instructions couple the browser's owl prompt with the table display.
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import {tableSceneFor} from './scene-fixture.mjs';
+import { lastCardGame } from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
+import { LAST_CARD_JOKER, questionCardEffect } from '../../../src/apps/cloudforest/lib/last-card-effect.mjs';
+import { lastCardBoard } from '../../../src/apps/cloudforest/components/table/question/last-card-view.mjs';
+import { hand, lastCardTable } from './sheet-table.mjs';
+
+const cone=['number','cone'];
+const leaf=['number','leaf'];
+const joker=['joker'];
+
+function owlOf(t) {
+  const source=readFileSync(new URL('../../../src/apps/cloudforest/features/owl-prompt.js',import.meta.url),'utf8');
+  const table={}, questionWindow={}, tableScene=tableSceneFor(t);
+  runInNewContext(source+'\npaintTableOwl(position,[],"focus");',{
+    tableScene,position:t,table,questionWindow,questionCardEffect,LAST_CARD_JOKER,GAME_LAST_CARD:'last-card',reviewing:false,DATA:{shared:{owlVariants:{[tableScene.owl.key]:
+      Array(tableScene.owl.index+1).fill('{detail}')}}},boardNames:()=>({}),findActor:()=>null,
+    playingCards:new Map(),GAME:{},suitWord:suit=>suit,
+    word:(key,{count}={})=>count===undefined ? key : key+' '+count,$:(_,element)=>element
+  });
+  assert.equal(questionWindow.textContent,undefined);
+  return table.textContent;
+}
+
+describe('Last card instructions',()=>{
+  for (const [kind,place,phase] of [['queen',['queen','cone'],'remove'],['joker',joker,'suit']]) {
+    for (const remaining of [0,1]) {
+      it('AF.02 a right '+kind+' with '+remaining+' cards left offers only a playable effect',()=>{
+        const game=lastCardTable();
+        const [seat,starter]=game.arrange({hands:[[place,...Array(remaining).fill(leaf)],[cone]]});
+        game.table.starter=starter;
+        game.press('play',{id:hand(game.table,seat)[0]});
+        game.judge('right');
+        const t=game.table;
+        const before=structuredClone(t);
+        const {question:effect}=lastCardBoard({t,q:t.question,result:t.results.at(-1),name:String,
+          words:key=>key,question:({effect})=>effect});
+        assert.equal(owlOf(t).includes('card.effect.'+kind),Boolean(remaining));
+        assert.equal(effect.includes('card.effect.'+kind),Boolean(remaining));
+        assert.deepEqual(t,before);
+        game.press('next');
+        assert.equal(game.table.endReason,remaining ? null : 'empty-hand');
+        assert.equal(game.table.phase===phase,Boolean(remaining));
+      });
+    }
+  }
+});

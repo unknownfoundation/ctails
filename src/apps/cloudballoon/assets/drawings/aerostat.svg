@@ -1,0 +1,8 @@
+<svg class="aero" data-animated-press viewBox="30 8 140 232" focusable="false">
+            <use href="#aero-top"/>
+            <g class="aero-flame"><path class="fl-out" d="M100 122C108 136 113 146 109 156C107 162 93 162 91 156C87 146 92 136 100 122Z"/><path class="fl-in" d="M100 138C104 146 106 151 104 156C103 160 97 160 96 156C94 151 96 146 100 138Z"/></g>
+            <image href="../family/animals/fox.svg" x="80" y="164" width="40" height="40"/>
+            <use href="#aero-basket"/>
+            <g class="sack-size"><use href="#sack" transform="translate(58 200)"/></g>
+            <g class="sack-size"><use href="#sack" transform="translate(118 200)"/></g>
+          </svg>

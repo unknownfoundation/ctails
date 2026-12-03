@@ -1,0 +1,8 @@
+{
+  "heading": "The two press sounds",
+  "lead": "{tick} ({pitch} Hz) for a choice inside a game or a quiz: a game’s card, a quiz in the list, an answer, a time in a setup. {soft} ({length} ms of noise at {band} Hz) for everything else of the interface. A link out and the bar’s links are silent. One switch for the site, in the bar, kept under {key}; Cloud Soup and Cloud Sunset load {family}, Cloud Balloon and Cloud Forest their own {own}, which also hold their worlds’ sounds. Every sound of the four products, to hear and to compare by its measured level: {sheet}.",
+  "tick": "The card’s tick",
+  "soft": "The soft press",
+  "sheet": "the sheet of sounds",
+  "levels": "Three levels: a signal (a verdict, the horn, a timer’s signal, the winner) {signalLoud} to {signalSoft} dB; a move of the table or the world {moveLoud} to {moveSoft} dB; a press {press} dB, the quietest."
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "pile": {
+      "additionalProperties": false,
+      "properties": {
+        "played": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "top": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "top",
+        "played"
+      ],
+      "type": "object"
+    },
+    "sample": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "sample",
+    "pile"
+  ],
+  "type": "object"
+}

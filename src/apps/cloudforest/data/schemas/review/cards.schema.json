@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "sample": {
+      "type": "boolean"
+    },
+    "sheet": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "art": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "suit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "suit",
+          "rank",
+          "art",
+          "service"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "table": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "art": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "suit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "suit",
+          "rank",
+          "art",
+          "service"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "sample",
+    "sheet",
+    "table"
+  ],
+  "type": "object"
+}

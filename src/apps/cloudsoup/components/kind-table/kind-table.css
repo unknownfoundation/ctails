@@ -1,0 +1,47 @@
+/* An overflowing table has its own quiet scrollbar. A styled WebKit scrollbar occupies space even on systems that use
+   overlay scrollbars. Other engines use their native thin scrollbar. */
+.tframe { position: relative; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; max-width: 100%; scrollbar-width: thin; scrollbar-color: var(--ink-soft) transparent; }
+.tframe[data-overflows] { overflow-x: scroll; }
+@supports selector(::-webkit-scrollbar) {
+  .tframe { scrollbar-width: auto; scrollbar-color: auto; }
+  .tframe::-webkit-scrollbar { display: block; height: var(--comparison-scrollbar); }
+  .tframe::-webkit-scrollbar-thumb { background: var(--ink-soft); border-radius: var(--r-round); }
+  .tframe::-webkit-scrollbar-track { background: var(--paper); }
+}
+@media (forced-colors: active) {
+  .tframe::-webkit-scrollbar-thumb { background: CanvasText; }
+  .tframe::-webkit-scrollbar-track { background: Canvas; }
+}
+.tframe:focus-visible { outline-offset: var(--s-1); }
+.cmp { border-collapse: separate; border-spacing: 0; min-width: 100%; color: var(--ink); font-size: var(--card-body-size); }
+.cmp th, .cmp td { vertical-align: top; text-align: start; padding: var(--s-3) var(--s-4); line-height: var(--lh-text); }
+.cmp td.num { white-space: nowrap; }
+.cmp thead th { font-family: var(--face); font-weight: var(--w-strong);
+  border-block-end: var(--line-2) solid var(--ink); }
+.cmp tbody .ty-row:not(:first-child) > * { border-block-start: var(--line-2) solid var(--tint); }
+.cmp tbody th { font-weight: var(--w-text); overflow-wrap: anywhere; }
+.ty-name { display: block; font-family: var(--face-display); font-weight: var(--w-heavy); font-size: var(--t-2); line-height: var(--lh-head); }
+.ty-name[aria-current]::after { content: ""; display: inline-block; margin-inline-start: var(--s-1);
+  inline-size: var(--s-3); block-size: var(--s-3); border-radius: var(--r-1); background: var(--cyc);
+  box-shadow: inset 0 0 0 var(--hair) var(--ink); }
+.ty-def { display: grid; gap: var(--gap-line-line); margin-block-start: var(--s-1); }
+.cmp .n { font-variant-numeric: tabular-nums lining-nums; font-weight: var(--w-strong); }
+.yes-no .cell-value { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 var(--s-1); }
+.yn { width: var(--s-5); height: var(--s-5); fill: none; stroke: var(--ink); stroke-width: var(--line-3); stroke-linecap: round; stroke-linejoin: round; }
+/* The qualifier has its own line and can wrap without moving a figure to a second line. */
+.cond { display: block; color: var(--ink-soft); font-size: var(--card-body-size); line-height: var(--lh-wrap); white-space: normal; font-weight: var(--w-text); overflow-wrap: anywhere; }
+.cmp .cond { margin-block-start: var(--s-1); border-inline-start: var(--line-3) solid var(--cyc); padding-inline-start: var(--s-3); }
+.yes-no .cond { grid-column: 1 / -1; }
+/* The same table stacks each value under its column heading within a narrow reading column. */
+@container (max-width: 30rem) {
+  .tframe { overflow: visible; }
+  .cmp, .cmp thead, .cmp tbody, .cmp tr, .cmp th, .cmp td { display: block; }
+  .cmp { min-width: 0; }
+  .cmp thead { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair);
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cmp tbody .ty-row:not(:first-child) { border-block-start: var(--line-2) solid var(--tint); }
+  .cmp tbody .ty-row > * { border: 0; }
+  .cmp td.num { white-space: normal; }
+  .cmp td[data-heading]::before { content: attr(data-heading); display: block; font-weight: var(--w-strong);
+    margin-block-end: var(--s-1); }
+}

@@ -1,0 +1,323 @@
+{
+  "bowlNames": [
+    "KMS",
+    "ACM",
+    "CA"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "cryptography",
+      "name": {
+        "ref": "cloudsoup/areas/security.json#groups[id=cryptography].name",
+        "text": "Cryptography"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/security.json#groups[id=cryptography].statement",
+        "text": "Keys for encrypting or signing data, with controls on who may use them."
+      },
+      "table": null
+    },
+    {
+      "id": "secrets-and-certificates",
+      "name": {
+        "ref": "cloudsoup/areas/security.json#groups[id=secrets-and-certificates].name",
+        "text": "Secrets and certificates"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/security.json#groups[id=secrets-and-certificates].statement",
+        "text": "Credentials that can be rotated and certificates for proving identity."
+      },
+      "table": null
+    },
+    {
+      "id": "traffic-protection",
+      "name": {
+        "ref": "cloudsoup/areas/security.json#groups[id=traffic-protection].name",
+        "text": "Traffic protection"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/security.json#groups[id=traffic-protection].statement",
+        "text": "Filtering and attack protection for network traffic and web requests."
+      },
+      "table": null
+    },
+    {
+      "id": "threat-analysis",
+      "name": {
+        "ref": "cloudsoup/areas/security.json#groups[id=threat-analysis].name",
+        "text": "Threat analysis"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/security.json#groups[id=threat-analysis].statement",
+        "text": "Investigations into suspicious activity, scans for vulnerable workloads and discovery of sensitive data."
+      },
+      "table": null
+    },
+    {
+      "id": "security-assurance",
+      "name": {
+        "ref": "cloudsoup/areas/security.json#groups[id=security-assurance].name",
+        "text": "Security assurance"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/security.json#groups[id=security-assurance].statement",
+        "text": "Evidence and findings for assessing security controls and compliance."
+      },
+      "table": null
+    },
+    {
+      "id": "security-data",
+      "name": {
+        "ref": "cloudsoup/areas/security.json#groups[id=security-data].name",
+        "text": "Security data"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/security.json#groups[id=security-data].statement",
+        "text": "A central data lake for security findings and events."
+      },
+      "table": null
+    }
+  ],
+  "id": "security",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=security].lead",
+    "text": "Cryptography services keep and use encryption keys, while secrets and certificates services manage credentials and certificates. Traffic protection filters requests or absorbs floods of traffic. Threat analysis finds activity to investigate, while security data has a lake of its own. Security assurance checks controls and gathers audit evidence."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/security.json#name",
+    "text": "Security"
+  },
+  "terms": [
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/security.json#terms[id=cng].definition",
+        "text": "A cryptography API for applications."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/security.json#terms[id=cng].expansion",
+        "text": "Cryptography API: Next Generation"
+      },
+      "id": "cng",
+      "matters": {
+        "ref": "cloudsoup/areas/security.json#terms[id=cng].matters",
+        "text": "CloudHSM can cut application changes when you move public key infrastructure that uses this API."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/security.json#terms[id=cng].name",
+        "text": "CNG"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+        "id": "cng-pair",
+        "ref": "cloudsoup/areas/security.json#term_quotes[id=cng-pair].text",
+        "text": "Cryptography API: Next Generation (CNG), or Key Storage Provider (KSP)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "cng-pair",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=cng-pair].text",
+          "text": "Cryptography API: Next Generation (CNG), or Key Storage Provider (KSP)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "hsm-migration",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=hsm-migration].text",
+          "text": "can migrate to AWS CloudHSM with fewer changes to their application"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "hsm-pki-scope",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=hsm-pki-scope].text",
+          "text": "Customers migrating public key infrastructure that use"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/security.json#terms[id=hsm].definition",
+        "text": "A device that protects cryptographic keys and runs operations with them."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/security.json#terms[id=hsm].expansion",
+        "text": "hardware security module"
+      },
+      "id": "hsm",
+      "matters": {
+        "ref": "cloudsoup/areas/security.json#terms[id=hsm].matters",
+        "text": "With CloudHSM you run your own modules. With AWS Key Management Service you use a managed key service."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/security.json#terms[id=hsm].name",
+        "text": "HSM"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+        "id": "hsm-definition",
+        "ref": "cloudsoup/areas/security.json#term_quotes[id=hsm-definition].text",
+        "text": "A hardware security module (HSM) is a computing device that processes cryptographic operations and provides secure storage for cryptographic keys."
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "hsm-definition",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=hsm-definition].text",
+          "text": "A hardware security module (HSM) is a computing device that processes cryptographic operations and provides secure storage for cryptographic keys."
+        },
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "hsm-managed-keys",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=hsm-managed-keys].text",
+          "text": "If you want a managed service for creating and controlling your encryption keys"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "hsm-managed-service",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=hsm-managed-service].text",
+          "text": "you don't want or need to operate your own HSMs, consider using AWS Key Management Service."
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/security.json#terms[id=jce].definition",
+        "text": "An extension for Java cryptography."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/security.json#terms[id=jce].expansion",
+        "text": "Java Cryptographic Extension"
+      },
+      "id": "jce",
+      "matters": {
+        "ref": "cloudsoup/areas/security.json#terms[id=jce].matters",
+        "text": "CloudHSM can cut application changes when you move public key infrastructure that uses this extension."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/security.json#terms[id=jce].name",
+        "text": "JCE"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+        "id": "jce-pair",
+        "ref": "cloudsoup/areas/security.json#term_quotes[id=jce-pair].text",
+        "text": "Java Cryptographic Extension (JCE), Cryptography API: Next Generation (CNG)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "jce-pair",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=jce-pair].text",
+          "text": "Java Cryptographic Extension (JCE), Cryptography API: Next Generation (CNG)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "hsm-migration",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=hsm-migration].text",
+          "text": "can migrate to AWS CloudHSM with fewer changes to their application"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "hsm-pki-scope",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=hsm-pki-scope].text",
+          "text": "Customers migrating public key infrastructure that use"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/security.json#terms[id=ksp].definition",
+        "text": "A provider for storing cryptographic keys."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/security.json#terms[id=ksp].expansion",
+        "text": "Key Storage Provider"
+      },
+      "id": "ksp",
+      "matters": {
+        "ref": "cloudsoup/areas/security.json#terms[id=ksp].matters",
+        "text": "CloudHSM can cut application changes when you move public key infrastructure that uses this provider."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/security.json#terms[id=ksp].name",
+        "text": "KSP"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+        "id": "ksp-pair",
+        "ref": "cloudsoup/areas/security.json#term_quotes[id=ksp-pair].text",
+        "text": "or Key Storage Provider (KSP) can migrate"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "ksp-pair",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=ksp-pair].text",
+          "text": "or Key Storage Provider (KSP) can migrate"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "hsm-migration",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=hsm-migration].text",
+          "text": "can migrate to AWS CloudHSM with fewer changes to their application"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "hsm-pki-scope",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=hsm-pki-scope].text",
+          "text": "Customers migrating public key infrastructure that use"
+        }
+      ]
+    },
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/security.json#terms[id=pkcs].definition",
+        "text": "A set of standards for public key cryptography."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/security.json#terms[id=pkcs].expansion",
+        "text": "Public Key Cryptography Standards"
+      },
+      "id": "pkcs",
+      "matters": {
+        "ref": "cloudsoup/areas/security.json#terms[id=pkcs].matters",
+        "text": "CloudHSM can cut application changes when you move public key infrastructure that uses PKCS #11."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/security.json#terms[id=pkcs].name",
+        "text": "PKCS"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+        "id": "pkcs-pair",
+        "ref": "cloudsoup/areas/security.json#term_quotes[id=pkcs-pair].text",
+        "text": "Public Key Cryptography Standards #11 (PKCS #11)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "pkcs-pair",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=pkcs-pair].text",
+          "text": "Public Key Cryptography Standards #11 (PKCS #11)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "hsm-migration",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=hsm-migration].text",
+          "text": "can migrate to AWS CloudHSM with fewer changes to their application"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html#introduction",
+          "id": "hsm-pki-scope",
+          "ref": "cloudsoup/areas/security.json#term_quotes[id=hsm-pki-scope].text",
+          "text": "Customers migrating public key infrastructure that use"
+        }
+      ]
+    }
+  ]
+}

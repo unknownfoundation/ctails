@@ -1,0 +1,916 @@
+[
+  {
+    "card": null,
+    "icon": {
+      "kind": "site",
+      "value": "a-aws-command-line-interface"
+    },
+    "id": "aws-cli-v1",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=aws-cli-v1].note"
+      },
+      "text": "Maintenance mode from 15 Jul 2026."
+    },
+    "record": {
+      "announced": null,
+      "announcement": "https://aws.amazon.com/blogs/developer/cli-v1-maintenance-mode-announcement/",
+      "announcement_read_on": "2026-11-21",
+      "card": null,
+      "category": "developer-tools",
+      "closed_to_new": null,
+      "ends": "2027-07-15",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": "reviewed-no-package-icon",
+      "id": "aws-cli-v1",
+      "key_day": "2027-07-15",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "AWS CLI v1",
+      "note": "Maintenance mode from 15 Jul 2026.",
+      "page": null,
+      "page_role": null,
+      "related_announcement": null,
+      "replacement": "AWS CLI v2",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "announcement",
+      "status": "ending",
+      "subject": null,
+      "summary": "Version 1 of the AWS command line tool",
+      "support_page": null,
+      "version_service": null
+    },
+    "ref": "cloudsunset/register.json#retirements[6]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "kind": "package"
+    },
+    "id": "lambda-java11",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=lambda-java11].note"
+      },
+      "text": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027."
+    },
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2027-06-30",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "lambda-java11",
+      "key_day": "2027-06-30",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Lambda runtime java11",
+      "note": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027.",
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "page_role": "support",
+      "related_announcement": null,
+      "replacement": "Lambda Java 11 on Amazon Linux 2023 (java11.al2023)",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ending",
+      "subject": null,
+      "summary": "The Java 11 runtime for Lambda functions",
+      "support_page": null,
+      "version_service": "aws-lambda"
+    },
+    "ref": "cloudsunset/register.json#retirements[11]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "kind": "package"
+    },
+    "id": "lambda-java17",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=lambda-java17].note"
+      },
+      "text": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027."
+    },
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2027-06-30",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "lambda-java17",
+      "key_day": "2027-06-30",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Lambda runtime java17",
+      "note": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027.",
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "page_role": "support",
+      "related_announcement": null,
+      "replacement": "Lambda Java 17 on Amazon Linux 2023 (java17.al2023)",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ending",
+      "subject": null,
+      "summary": "The Java 17 runtime for Lambda functions",
+      "support_page": null,
+      "version_service": "aws-lambda"
+    },
+    "ref": "cloudsunset/register.json#retirements[12]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "kind": "package"
+    },
+    "id": "lambda-java8-al2",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=lambda-java8-al2].note"
+      },
+      "text": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027."
+    },
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2027-06-30",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "lambda-java8-al2",
+      "key_day": "2027-06-30",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Lambda runtime java8.al2",
+      "note": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027.",
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "page_role": "support",
+      "related_announcement": null,
+      "replacement": "Lambda Java 8 on Amazon Linux 2023 (java8.al2023)",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ending",
+      "subject": null,
+      "summary": "The Java 8 runtime for Lambda functions, on Amazon Linux 2",
+      "support_page": null,
+      "version_service": "aws-lambda"
+    },
+    "ref": "cloudsunset/register.json#retirements[13]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "kind": "package"
+    },
+    "id": "lambda-python3-11",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=lambda-python3-11].note"
+      },
+      "text": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027."
+    },
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2027-06-30",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "lambda-python3-11",
+      "key_day": "2027-06-30",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Lambda runtime python3.11",
+      "note": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027.",
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "page_role": "support",
+      "related_announcement": null,
+      "replacement": "Supported Lambda Python runtime on Amazon Linux 2023",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ending",
+      "subject": null,
+      "summary": "The Python 3.11 runtime for Lambda functions",
+      "support_page": null,
+      "version_service": "aws-lambda"
+    },
+    "ref": "cloudsunset/register.json#retirements[14]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "kind": "package"
+    },
+    "id": "lambda-nodejs22-x",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=lambda-nodejs22-x].note"
+      },
+      "text": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027."
+    },
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2027-05-30",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "lambda-nodejs22-x",
+      "key_day": "2027-05-30",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Lambda runtime nodejs22.x",
+      "note": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027.",
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "page_role": "support",
+      "related_announcement": null,
+      "replacement": "Supported Lambda Node.js runtime",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ending",
+      "subject": null,
+      "summary": "The Node.js 22 runtime for Lambda functions",
+      "support_page": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "version_service": "aws-lambda"
+    },
+    "ref": "cloudsunset/register.json#retirements[15]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "kind": "package"
+    },
+    "id": "lambda-ruby3-3",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=lambda-ruby3-3].note"
+      },
+      "text": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027."
+    },
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2027-03-31",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "lambda-ruby3-3",
+      "key_day": "2027-03-31",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Lambda runtime ruby3.3",
+      "note": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027.",
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "page_role": "support",
+      "related_announcement": null,
+      "replacement": "Supported Lambda Ruby runtime",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ending",
+      "subject": null,
+      "summary": "The Ruby 3.3 runtime for Lambda functions",
+      "support_page": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "version_service": "aws-lambda"
+    },
+    "ref": "cloudsunset/register.json#retirements[21]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "kind": "package"
+    },
+    "id": "lambda-dotnet8",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=lambda-dotnet8].note"
+      },
+      "text": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027."
+    },
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2026-11-10",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "lambda-dotnet8",
+      "key_day": "2026-11-10",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Lambda runtime dotnet8",
+      "note": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027.",
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "page_role": "support",
+      "related_announcement": null,
+      "replacement": "Supported Lambda .NET runtime",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ended",
+      "subject": null,
+      "summary": "The dotnet8 runtime for Lambda functions",
+      "support_page": null,
+      "version_service": "aws-lambda"
+    },
+    "ref": "cloudsunset/register.json#retirements[24]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "kind": "package"
+    },
+    "id": "lambda-dotnet9",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=lambda-dotnet9].note"
+      },
+      "text": "AWS ends support for the base image at deprecation. Function creation and update cutoff dates do not apply to this entry."
+    },
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2026-11-10",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "lambda-dotnet9",
+      "key_day": "2026-11-10",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Lambda runtime dotnet9",
+      "note": "AWS ends support for the base image at deprecation. Function creation and update cutoff dates do not apply to this entry.",
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "page_role": "support",
+      "related_announcement": null,
+      "replacement": "Supported Lambda .NET container base image",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ended",
+      "subject": null,
+      "summary": "Container-only .NET 9 runtime for AWS Lambda",
+      "support_page": null,
+      "version_service": "aws-lambda"
+    },
+    "ref": "cloudsunset/register.json#retirements[25]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "kind": "package"
+    },
+    "id": "lambda-python3-10",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=lambda-python3-10].note"
+      },
+      "text": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027."
+    },
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2026-10-31",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "lambda-python3-10",
+      "key_day": "2026-10-31",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Lambda runtime python3.10",
+      "note": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027.",
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "page_role": "support",
+      "related_announcement": null,
+      "replacement": "Supported Lambda Python runtime",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ended",
+      "subject": null,
+      "summary": "The python3.10 runtime for Lambda functions",
+      "support_page": null,
+      "version_service": "aws-lambda"
+    },
+    "ref": "cloudsunset/register.json#retirements[26]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-IoT-Greengrass_64.svg",
+      "kind": "package"
+    },
+    "id": "greengrass-v1",
+    "kind": "version",
+    "note": null,
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "iot",
+      "closed_to_new": null,
+      "ends": "2026-10-07",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "greengrass-v1",
+      "key_day": "2026-10-07",
+      "key_day_kind": "ends",
+      "listed_on": "https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html",
+      "name": "AWS IoT Greengrass V1",
+      "note": null,
+      "page": "https://docs.aws.amazon.com/greengrass/v2/developerguide/migrate-from-v1.html",
+      "page_role": "documentation",
+      "related_announcement": null,
+      "replacement": "AWS IoT Greengrass V2",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ended",
+      "subject": null,
+      "summary": "First version of AWS IoT Greengrass",
+      "support_page": null,
+      "version_service": "aws-iot-greengrass"
+    },
+    "ref": "cloudsunset/register.json#retirements[32]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-WAF_64.svg",
+      "kind": "package"
+    },
+    "id": "waf-classic",
+    "kind": "version",
+    "note": null,
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "security-and-identity",
+      "closed_to_new": null,
+      "ends": "2026-10-07",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "waf-classic",
+      "key_day": "2026-10-07",
+      "key_day_kind": "ends",
+      "listed_on": "https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html",
+      "name": "AWS WAF Classic",
+      "note": null,
+      "page": "https://docs.aws.amazon.com/waf/latest/developerguide/classic-waf-chapter.html",
+      "page_role": "documentation",
+      "related_announcement": null,
+      "replacement": "AWS WAF",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ended",
+      "subject": null,
+      "summary": "Earlier AWS WAF version for web access rules created before November 2019",
+      "support_page": null,
+      "version_service": "aws-waf"
+    },
+    "ref": "cloudsunset/register.json#retirements[34]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "kind": "package"
+    },
+    "id": "lambda-provided-al2",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=lambda-provided-al2].note"
+      },
+      "text": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027."
+    },
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2026-07-31",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "lambda-provided-al2",
+      "key_day": "2026-07-31",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Lambda runtime provided.al2",
+      "note": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027.",
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "page_role": "support",
+      "related_announcement": null,
+      "replacement": "Lambda Amazon Linux 2023 OS-only runtime (provided.al2023)",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ended",
+      "subject": null,
+      "summary": "The provided.al2 runtime for Lambda functions",
+      "support_page": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "version_service": "aws-lambda"
+    },
+    "ref": "cloudsunset/register.json#retirements[38]"
+  },
+  {
+    "card": null,
+    "icon": null,
+    "id": "amazon-linux-2",
+    "kind": "version",
+    "note": null,
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2026-06-30",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": "reviewed-no-package-icon",
+      "id": "amazon-linux-2",
+      "key_day": "2026-06-30",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Amazon Linux 2",
+      "note": null,
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "page_role": "support",
+      "related_announcement": "https://aws.amazon.com/amazon-linux-2/faqs/",
+      "replacement": "Amazon Linux 2023 for Lambda runtimes",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ended",
+      "subject": null,
+      "summary": "Version 2 of Amazon's Linux operating system",
+      "support_page": null,
+      "version_service": null
+    },
+    "ref": "cloudsunset/register.json#retirements[46]"
+  },
+  {
+    "card": null,
+    "icon": null,
+    "id": "inspector-classic",
+    "kind": "version",
+    "note": null,
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "security-and-identity",
+      "closed_to_new": null,
+      "ends": "2026-05-20",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": "reviewed-no-package-icon",
+      "id": "inspector-classic",
+      "key_day": "2026-05-20",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Amazon Inspector Classic",
+      "note": null,
+      "page": "https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html",
+      "page_role": "lifecycle-list",
+      "related_announcement": "https://aws.amazon.com/inspector/faqs/",
+      "replacement": "Amazon Inspector",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ended",
+      "subject": null,
+      "summary": "Earlier version of Amazon Inspector",
+      "support_page": null,
+      "version_service": null
+    },
+    "ref": "cloudsunset/register.json#retirements[64]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "kind": "package"
+    },
+    "id": "lambda-nodejs20-x",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=lambda-nodejs20-x].note"
+      },
+      "text": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027."
+    },
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2026-04-30",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "lambda-nodejs20-x",
+      "key_day": "2026-04-30",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Lambda runtime nodejs20.x",
+      "note": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027.",
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "page_role": "support",
+      "related_announcement": null,
+      "replacement": "Supported Lambda Node.js runtime",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ended",
+      "subject": null,
+      "summary": "The nodejs20.x runtime for Lambda functions",
+      "support_page": null,
+      "version_service": "aws-lambda"
+    },
+    "ref": "cloudsunset/register.json#retirements[73]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "kind": "package"
+    },
+    "id": "lambda-ruby3-2",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=lambda-ruby3-2].note"
+      },
+      "text": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027."
+    },
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2026-03-31",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "lambda-ruby3-2",
+      "key_day": "2026-03-31",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Lambda runtime ruby3.2",
+      "note": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027.",
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "page_role": "support",
+      "related_announcement": null,
+      "replacement": "Supported Lambda Ruby runtime",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ended",
+      "subject": null,
+      "summary": "The ruby3.2 runtime for Lambda functions",
+      "support_page": null,
+      "version_service": "aws-lambda"
+    },
+    "ref": "cloudsunset/register.json#retirements[80]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "kind": "site",
+      "value": "a-aws-tools-and-sdks"
+    },
+    "id": "sdk-java-v1",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=sdk-java-v1].note"
+      },
+      "text": "Maintenance mode from 31 Jul 2024."
+    },
+    "record": {
+      "announced": null,
+      "announcement": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-java-v1-x-on-december-31-2025/",
+      "announcement_read_on": "2026-11-21",
+      "card": null,
+      "category": "developer-tools",
+      "closed_to_new": null,
+      "ends": "2025-12-31",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": "reviewed-no-package-icon",
+      "id": "sdk-java-v1",
+      "key_day": "2025-12-31",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "AWS SDK for Java 1.x",
+      "note": "Maintenance mode from 31 Jul 2024.",
+      "page": null,
+      "page_role": null,
+      "related_announcement": null,
+      "replacement": "AWS SDK for Java v2",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "announcement",
+      "status": "ended",
+      "subject": null,
+      "summary": "Version 1 of the AWS SDK for Java, the library Java code uses to call AWS",
+      "support_page": null,
+      "version_service": null
+    },
+    "ref": "cloudsunset/register.json#retirements[83]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "kind": "package"
+    },
+    "id": "lambda-python3-9",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=lambda-python3-9].note"
+      },
+      "text": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027."
+    },
+    "record": {
+      "announced": null,
+      "announcement": null,
+      "announcement_read_on": null,
+      "card": null,
+      "category": "compute-and-containers",
+      "closed_to_new": null,
+      "ends": "2025-12-15",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": null,
+      "id": "lambda-python3-9",
+      "key_day": "2025-12-15",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "Lambda runtime python3.9",
+      "note": "AWS ends technical support at deprecation. Lambda blocks new functions on 29 Jul 2027 and updates on 31 Aug 2027.",
+      "page": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "page_role": "support",
+      "related_announcement": null,
+      "replacement": "Supported Lambda Python runtime",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "page",
+      "status": "ended",
+      "subject": null,
+      "summary": "The python3.9 runtime for Lambda functions",
+      "support_page": null,
+      "version_service": "aws-lambda"
+    },
+    "ref": "cloudsunset/register.json#retirements[85]"
+  },
+  {
+    "card": null,
+    "icon": {
+      "kind": "site",
+      "value": "a-aws-tools-and-sdks"
+    },
+    "id": "sdk-javascript-v2",
+    "kind": "version",
+    "note": {
+      "source": {
+        "field": "cloudsunset/register.json#retirements[id=sdk-javascript-v2].note"
+      },
+      "text": "Maintenance mode from 8 Sep 2024."
+    },
+    "record": {
+      "announced": null,
+      "announcement": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/",
+      "announcement_read_on": "2026-11-21",
+      "card": null,
+      "category": "developer-tools",
+      "closed_to_new": null,
+      "ends": "2025-09-08",
+      "guide": null,
+      "icon": null,
+      "icon_absence_reason": "reviewed-no-package-icon",
+      "id": "sdk-javascript-v2",
+      "key_day": "2025-09-08",
+      "key_day_kind": "ends",
+      "listed_on": null,
+      "name": "AWS SDK for JavaScript v2",
+      "note": "Maintenance mode from 8 Sep 2024.",
+      "page": null,
+      "page_role": null,
+      "related_announcement": null,
+      "replacement": "AWS SDK for JavaScript v3",
+      "replacement_status": "named",
+      "scope": "version",
+      "service": null,
+      "stands_on": "announcement",
+      "status": "ended",
+      "subject": null,
+      "summary": "Version 2 of the AWS SDK for JavaScript, the library JavaScript code uses to call AWS",
+      "support_page": null,
+      "version_service": null
+    },
+    "ref": "cloudsunset/register.json#retirements[119]"
+  }
+]

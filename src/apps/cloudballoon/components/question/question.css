@@ -1,0 +1,53 @@
+/* a question: the small masthead, one soft line of where you are */
+.question-head { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 var(--heading-gap); color: var(--l-ink); }
+.question-head .counter { font-weight: var(--text-w); }
+.question-right { white-space: nowrap; }
+.js .answer:not([open]) { display: none; }
+.stem { margin: 0 0 var(--heading-gap); font-size: var(--fs-stem); line-height: var(--lh-tight); text-wrap: pretty; }
+.stem:focus { outline: 0; }
+/* The sticky row stays inside the card and ends at the card's own foot. */
+.question .card.c-card { padding-block: var(--section-gap); }
+@media (min-width: 64rem) {
+  .question .card.c-card { padding-block: var(--s-5); }
+}
+.question-actions { margin-block-start: var(--section-gap); border-block-start: var(--hair) solid var(--l-edge); background: var(--l-bg); }
+.question .question-actions { max-inline-size: none; padding-block-start: var(--s-3); }
+.question .question-actions:has(> .next:not([hidden])) {
+  border-block-start: var(--line) solid var(--l-well); padding-block-start: var(--window-row-gap);
+}
+.question .question-actions:not(:has(> .btn:not([hidden]))) { display: none; }
+/* The answer scrolls with the page, whose scroll every visitor knows, while its action row stays at the foot of the screen. */
+.is-current .question-actions { position: sticky; inset-block-end: var(--s-3); z-index: 1; }
+.question-actions .btn { --button-min-block: var(--target-large); max-inline-size: 100%; }
+.question-actions .btn:not(.btn-quiet) { --button-padding: var(--s-3) var(--s-6); }
+.question-actions .btn > span { justify-content: center; text-align: center; }
+/* Keep focused content clear of the sticky row. */
+html:has(.is-current .question-actions > .btn:not([hidden])) { scroll-padding-block-end: var(--question-actions-h); }
+html:has(.is-current .question-actions > .next:not([hidden])) {
+  scroll-padding-block-end: calc(var(--target-large) + var(--family-press-depth) + var(--window-row-gap) + var(--line) + var(--s-3));
+}
+.question .choice.is-capped .choice-text > span:first-child { text-decoration: none; }
+.question .timer { --bar-h: var(--bar-h-late); margin-block-end: var(--heading-gap); }
+.question .timer-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  min-block-size: calc(var(--target) + var(--family-press-depth)); }
+.timer-fig { font-variant-numeric: tabular-nums; }
+.question .bar { border-radius: var(--meter-corner); }
+.question .bar-fill { inset-inline-end: auto; inline-size: calc(var(--left) * 100%); border-radius: var(--meter-corner);
+  transform: none; transition: inline-size calc(var(--run, 0) * var(--d-millisecond)) var(--e-linear); }
+.question .timer[data-signal="up"] .bar-fill { transform: none; inline-size: 0; }
+
+@media (max-width: 47.99rem) {
+  .question-head { display: grid; }
+  .js :is([data-state="question"], [data-state="right"], [data-state="wrong"]) {
+    --sky-h: calc(var(--s-8) + var(--s-5));
+    --aero-w: var(--s-6);
+    --fly-low: var(--s-2);
+    --fly-rise: var(--s-4);
+  }
+}
+/* the count to pick, before the choices of a question of two answers, in the quiet text role */
+.pick-count { margin: 0 0 var(--heading-gap); color: var(--l-soft); font: var(--type-secondary); }
+/* the value of a choice that is a type, in the verdict, with its attribute's name before it */
+.choice-fact { margin: 0; font: var(--type-body); }
+
+.js .question:not(.has-verdict) .choice-explanation, .js .static-answer, .question [hidden] { display: none; }

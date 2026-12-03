@@ -1,0 +1,171 @@
+// Assemble the four public products from their built files.
+//   node scripts/build/site.mjs [--out=<folder>]
+import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
+  realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { basename, dirname, join, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+import { checkBalloonCatalogue } from '../lib/balloon-catalogue.mjs';
+import { firstLoad } from '../lib/first-load.mjs';
+import { listParts, renderListScript, resolveParts } from './parts.mjs';
+import { foldersOverlap, PUBLIC_PRODUCTS, ROOT } from './places.mjs';
+import { rootPage } from './site-page.mjs';
+import { addRobotsMeta, readRobotsAgents, renderRobotsFile } from './robots.mjs';
+
+const OWNERSHIP = '.ctales-build.json';
+
+function* files(folder, prefix, { allowEmpty = true } = {}) {
+  const entries = readdirSync(join(folder, prefix), { withFileTypes: true });
+  if (!allowEmpty && prefix && entries.length === 0) throw new Error(`unexpected empty directory: ${prefix}`);
+  for (const entry of entries) {
+    const path = join(prefix, entry.name);
+    if (entry.isDirectory()) yield* files(folder, path, { allowEmpty });
+    else if (entry.isFile()) yield path;
+    else throw new Error(`expected a built file: ${join(folder, path)}`);
+  }
+}
+
+function requireFile(path, kind) {
+  if (!statSync(path, { throwIfNoEntry: false })?.isFile()) throw new Error(`missing ${kind}: ${path}`);
+  return path;
+}
+
+function checkPartIndexes(dist, parts) {
+  const folder = join(dist, parts.out);
+  const json = requireFile(join(folder, 'parts.json'), 'loader index');
+  const script = requireFile(join(folder, 'parts.js'), 'loader index');
+  let indexed;
+  try {
+    indexed = JSON.parse(readFileSync(json, 'utf8')).parts;
+  } catch (error) {
+    throw new Error(`${json}: invalid loader index: ${error.message}`, { cause: error });
+  }
+  if (!Array.isArray(indexed) || indexed.some(row => typeof row?.file !== 'string' || basename(row.file) !== row.file)) {
+    throw new Error(`${json}: invalid loader part entries`);
+  }
+  if (readFileSync(script, 'utf8') !== renderListScript(indexed)) throw new Error(`${script}: differs from ${json}`);
+  const files = indexed.map(({ name, file }) => ({ name, source: requireFile(join(folder, file), 'indexed part') }));
+  const { list, problems } = listParts({ parts: { ...parts, files }, read: file => readFileSync(file, 'utf8') });
+  if (problems.length) throw new Error(`${json}: ${problems.join('; ')}`);
+  const names = parts.files.map(({ name }) => name).sort();
+  if (!isDeepStrictEqual(list, indexed) || !isDeepStrictEqual(names, list.map(({ name }) => name))) {
+    throw new Error(`${json}: loader index differs from the built parts or their declarations`);
+  }
+}
+
+function collect(root) {
+  const sources = new Map();
+  let shared = 0;
+  for (const product of PUBLIC_PRODUCTS) {
+    const app = join(root, 'src/apps', product);
+    const dist = join(app, 'dist');
+    const home = requireFile(join(dist, product, 'index.html'), 'product home');
+    const { pages } = JSON.parse(readFileSync(join(app, 'pages.json'), 'utf8'));
+    const manifest = JSON.parse(readFileSync(join(app, 'build.json'), 'utf8'));
+    const { scripts, styles } = manifest;
+    const parts = resolveParts(root, product, manifest.parts);
+    for (const output of [scripts, styles]) {
+      if (output) requireFile(join(dist, output.out), 'declared output');
+    }
+    const dependencies = new Map();
+    for (const page of new Set([home, ...Object.keys(pages).map(page => join(dist, page))])) {
+      requireFile(page, 'declared page');
+      const { missing } = firstLoad(page, { dist, dependencies });
+      if (missing.length) throw new Error(`${page}: missing local resource ${missing[0]}`);
+    }
+    if (parts) {
+      for (const { name } of parts.files) requireFile(join(dist, parts.out, `${name}.js`), 'declared part');
+      checkPartIndexes(dist, parts);
+    }
+    if (product === 'cloudballoon') checkBalloonCatalogue(app, home);
+    for (const folder of [product, 'family']) {
+      for (const path of files(dist, folder)) {
+        const source = join(dist, path);
+        const first = sources.get(path);
+        if (first) {
+          if (!readFileSync(first).equals(readFileSync(source))) throw new Error(`family files differ: ${first} and ${source}`);
+        } else {
+          sources.set(path, source);
+          if (folder === 'family') shared++;
+        }
+      }
+    }
+  }
+  return { sources, shared };
+}
+
+function inventory(folder) {
+  return Object.fromEntries([...files(folder, '', { allowEmpty: false })].filter(path => path !== OWNERSHIP).sort()
+    .map(path => [path, createHash('sha256').update(readFileSync(join(folder, path))).digest('hex')]));
+}
+
+function checkDestination(folder, output) {
+  if (!lstatSync(folder).isDirectory()) throw new Error(`output must be empty or contain a CTales build: ${output}`);
+  if (!readdirSync(folder).length) return;
+  try {
+    const manifest = join(folder, OWNERSHIP);
+    if (!lstatSync(manifest, { throwIfNoEntry: false })?.isFile()) throw new Error('missing build inventory');
+    if (!isDeepStrictEqual(JSON.parse(readFileSync(manifest, 'utf8')), inventory(folder))) {
+      throw new Error('files differ from the build inventory');
+    }
+  } catch (error) {
+    throw new Error(`output must be empty or contain a CTales build: ${output} (${error.message})`, { cause: error });
+  }
+}
+
+export function assembleSite(root, output) {
+  const out = resolve(output);
+  for (const product of PUBLIC_PRODUCTS) {
+    const dist = join(root, 'src/apps', product, 'dist');
+    if (foldersOverlap(out,dist)) {
+      throw new Error(`output overlaps a product build: ${output}`);
+    }
+  }
+  if (lstatSync(out, { throwIfNoEntry: false })) checkDestination(out, output);
+  const { sources, shared } = collect(resolve(root));
+  const agents = readRobotsAgents(root);
+  mkdirSync(dirname(out), { recursive: true });
+  const work = mkdtempSync(join(dirname(out), '.site-'));
+  const next = join(work, 'next');
+  const previous = join(work, 'previous');
+  try {
+    for (const [path, source] of sources) {
+      const target = join(next, path);
+      mkdirSync(dirname(target), { recursive: true });
+      copyFileSync(source, target);
+    }
+    writeFileSync(join(next, 'index.html'), addRobotsMeta(rootPage(), agents));
+    writeFileSync(join(next, 'robots.txt'), renderRobotsFile(agents));
+    writeFileSync(join(next, OWNERSHIP), JSON.stringify(inventory(next)) + '\n');
+    const existing = lstatSync(out, { throwIfNoEntry: false });
+    if (existing) renameSync(out, previous);
+    try {
+      if (existing) checkDestination(previous, output);
+      renameSync(next, out);
+    } catch (error) {
+      if (existing) renameSync(previous, out);
+      throw error;
+    }
+    if (existing) rmSync(previous, { recursive: true });
+  } finally {
+    // If restoring the previous build itself failed, keep it for recovery.
+    if (!lstatSync(previous, { throwIfNoEntry: false })) rmSync(work, { recursive: true });
+  }
+  return `site: ${PUBLIC_PRODUCTS.length} products, ${shared} family files, ${sources.size + 3} files total`;
+}
+
+if (process.argv[1] && existsSync(process.argv[1]) && pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url) {
+  const args = process.argv.slice(2);
+  if (args.length > 1 || (args.length && !/^--out=.+$/.test(args[0]))) {
+    console.error('usage: node scripts/build/site.mjs [--out=<folder>]');
+    process.exitCode = 2;
+  } else {
+    try {
+      console.log(assembleSite(ROOT, args.length ? args[0].slice('--out='.length) : relative(process.cwd(), join(ROOT, 'dist'))));
+    } catch (error) {
+      console.error(`site: ${error.message}`);
+      process.exitCode = 1;
+    }
+  }
+}

@@ -1,0 +1,124 @@
+// The aggregate preserves the children's arguments, count lines and exit codes, even after a failure.
+import { after, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { checkFiles } from '../../../scripts/check/all.mjs';
+import { makeTree, removeTrees } from './tree.mjs';
+
+const runner = readFileSync(new URL('../../../scripts/check/all.mjs', import.meta.url), 'utf8');
+const places = readFileSync(new URL('../../../scripts/build/places.mjs', import.meta.url), 'utf8');
+const nodeVersion = readFileSync(new URL('../../../scripts/build/node-version.mjs', import.meta.url), 'utf8');
+const run = (files, site = 'soup', flags = []) => {
+  const input = Object.fromEntries(Object.entries(files).map(([name, text]) =>
+    [name.includes('/') ? name : 'scripts/check/' + name, text]));
+  const root = makeTree({
+    'scripts/check/all.mjs': runner, 'scripts/build/places.mjs': places, 'scripts/build/node-version.mjs': nodeVersion,
+    'src/apps/soup/.keep': '', ...input,
+  });
+  return spawnSync(process.execPath, [join(root, 'scripts/check/all.mjs'), site, '--root', root, ...flags], {encoding:'utf8'});
+};
+
+describe('all checks', () => {
+  after(removeTrees);
+
+  it('lists the window shadow token check with the other static checks', () => {
+    const directory = fileURLToPath(new URL('../../../scripts/check/', import.meta.url));
+    assert.ok(checkFiles(directory).includes('window-shadow-token.mjs'));
+  });
+  it('preserves a failing exit and still runs the next check with the site and root', () => {
+    const result = run({
+      'a.mjs':"console.log('a: 1 page read, 1 finding'); process.exitCode = 7;",
+      'b.mjs':"console.log('b: 2 pages read, 0 findings in ' + process.argv.slice(2).join(' '))",
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /a\.mjs\t7\ta: 1 page read, 1 finding/);
+    assert.match(result.stdout, /b\.mjs\t0\tb: 2 pages read, 0 findings in soup --root=/);
+    assert.match(result.stdout, /all: 2 checks run, 1 failed\n$/);
+  });
+  it('reports nonapplicable checks without running them on a product with generated data', () => {
+    const neverRun = 'throw new Error("unexpected check");';
+    const result = run({
+      'src/apps/cloudsoup/.keep': '',
+      'src/apps/cloudsunset/.keep': '',
+      'scripts/check/laws/sites.json': ['cloudsunset'],
+      'scripts/check/pseudo-locale/sites.json': ['cloudsunset'],
+      'laws.mjs': neverRun,
+      'pseudo-locale.mjs': neverRun,
+      'rules.mjs': neverRun,
+      'schemas.mjs': neverRun,
+      'a.mjs': "console.log('a: 1 page read, 0 findings');",
+    }, 'cloudsoup');
+    assert.equal(result.status, 0, result.stderr);
+    for (const name of ['laws', 'pseudo-locale', 'rules', 'schemas']) assert.match(result.stdout, new RegExp(name + '[.]mjs\\tout of scope'));
+    assert.match(result.stdout, /all: 1 checks run, 0 failed/);
+  });
+
+  it('RR.01 runs publication checks on the published build only', () => {
+    const checks = {
+      'ordinary.mjs': "console.log('ordinary: 1 page read, 0 findings');",
+      'publication.mjs': "// Build: published\nconsole.log('publication: 1 page read, 1 finding'); process.exitCode = 1;",
+    };
+    const review = run(checks, 'soup', ['--review-build']);
+    assert.equal(review.status, 0, review.stdout + review.stderr);
+    assert.match(review.stdout, /publication\.mjs\tout of scope/);
+    assert.match(review.stdout, /all: 1 checks run, 0 failed/);
+    const publication = run(checks);
+    assert.equal(publication.status, 1, publication.stdout + publication.stderr);
+    assert.match(publication.stdout, /publication\.mjs\t1\tpublication: 1 page read, 1 finding/);
+  });
+
+  it('skips the shared area check for Sunset, which has no area catalogue', () => {
+    const result = run({
+      'src/apps/cloudsunset/.keep': '',
+      'areas.mjs': 'throw new Error("unexpected area check");',
+      'a.mjs': "console.log('a: 1 page read, 0 findings');",
+    }, 'cloudsunset');
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /areas[.]mjs\tout of scope/);
+    assert.match(result.stdout, /all: 1 checks run, 0 failed/);
+  });
+
+  it('still runs applicable checks when their required input is absent', () => {
+    const result = run({
+      'src/apps/cloudforest/.keep': '',
+      'rules.mjs': "console.log('rules: 0 files read, 1 finding'); process.exitCode = 1;",
+      'schemas.mjs': "console.log('schemas: 0 files read, 1 finding'); process.exitCode = 1;",
+    }, 'cloudforest');
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /all: 2 checks run, 2 failed/);
+  });
+
+  it('rejects an unknown product before running checks', () => {
+    const result = run({ 'a.mjs': "console.log('a: 1 page read, 0 findings');" }, 'cloudsop');
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /cloudsop/);
+    assert.doesNotMatch(result.stdout, /0 findings/);
+  });
+
+  it('accepts a clean count and rejects a silent check', () => {
+    assert.equal(run({'a.mjs':"console.log('a: 1 page read, 0 findings')"}).status, 0);
+    assert.equal(run({'a.mjs':''}).status, 1);
+  });
+
+  it('N019 refuses a misspelled global option before starting the named check', () => {
+    const result = run({ 'names.mjs': "console.log('names: 1 page read, 0 findings');" },
+      'soup', ['--check=names', '--rooot=nowhere']);
+    assert.equal(result.status, 2, result.stdout);
+    assert.match(result.stderr, /unknown option --rooot/);
+    assert.equal(result.stdout, '');
+  });
+
+  it('N019 passes each scoped option to its check', () => {
+    for (const [name, flag] of [['laws', '--dry'], ['links', '--assembled=dist'], ['supplements', '--tasks=tasks.json']]) {
+      const result = run({
+        [name + '.mjs']: `if (!process.argv.includes(${JSON.stringify(flag)})) throw new Error('missing scoped option');
+          console.log('${name}: 1 page read, 0 findings');`,
+      }, 'soup', ['--check=' + name, flag]);
+      assert.equal(result.status, 0, result.stderr + result.stdout);
+      assert.match(result.stdout, /all: 1 checks run, 0 failed\n$/);
+    }
+  });
+});

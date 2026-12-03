@@ -1,0 +1,33 @@
+// Cloud Balloon's foot carries a white cloud on the band of sky behind it, on every screen: where the band took the colour
+// of the cloud, the emblem broke into slivers (the summit result).
+//   node --test tests/look/foot-emblem.test.mjs
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+import { browser } from '../lib/browser.mjs';
+import { PORT, VIEWS, builtAddress } from './built-address.mjs';
+
+const SCREENS = ['index.html', 'index.html?state=end', 'index.html?state=summit'];
+
+function readEmblem() {
+  const scene = document.querySelector('.ft-scene');
+  const cloud = [...scene.querySelectorAll('path')].at(-1);
+  return { band: getComputedStyle(scene).backgroundColor, cloud: getComputedStyle(cloud).fill, height: scene.getBoundingClientRect().height };
+}
+
+let tab;
+before(async () => { tab = await browser(PORT, { settled: true, steady: true }); });
+after(async () => { await tab?.close(); });
+
+describe('The cloud of the foot of Cloud Balloon', () => {
+  for (const view of VIEWS) {
+    for (const screen of SCREENS) {
+      it(`is not the colour of the band it stands on, on ${screen} at ${view.width}`, async () => {
+        assert.ok(await tab.load(builtAddress('cloudballoon', screen), view));
+        const emblem = await tab.js(`(${readEmblem.toString()})()`);
+        assert.ok(emblem.height > 0, 'the foot shows its scene');
+        assert.equal(emblem.cloud, 'rgb(255, 255, 255)');
+        assert.notEqual(emblem.band, emblem.cloud);
+      });
+    }
+  }
+});

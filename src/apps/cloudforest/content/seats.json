@@ -1,0 +1,171 @@
+[
+  {
+    "at": "bottom",
+    "player": "friday-deployer",
+    "sample": true,
+    "place": {
+      "four": 2,
+      "two": 1
+    },
+    "score": {
+      "four": {
+        "deals": 1,
+        "right": 4
+      },
+      "two": {
+        "deals": 0,
+        "right": 4
+      },
+      "talk": {
+        "points": 5
+      },
+      "all": {
+        "points": 6
+      },
+      "collect": {
+        "collect": 1
+      }
+    },
+    "hand": [
+      {
+        "card": "s3-what-q",
+        "play": "queen",
+        "question": "q-queen"
+      },
+      {
+        "card": "s3-when-8",
+        "play": "when8",
+        "question": "q-when8",
+        "state": "thrown-out",
+        "playable": true
+      },
+      {
+        "card": "s3-which-10",
+        "play": "ten",
+        "question": "q-two"
+      },
+      {
+        "card": "s3-how-a",
+        "play": "ace",
+        "question": "q-ace",
+        "playable": true
+      },
+      {
+        "card": "ebs-what-8"
+      }
+    ]
+  },
+  {
+    "at": "left",
+    "player": "legacy-whisperer",
+    "sample": true,
+    "place": {
+      "four": 1
+    },
+    "score": {
+      "four": {
+        "deals": 2,
+        "right": 7
+      },
+      "talk": {
+        "points": 8
+      },
+      "all": {
+        "points": 7
+      },
+      "collect": {
+        "collect": 2
+      }
+    },
+    "hand": [
+      {
+        "card": "ebs-which-j"
+      },
+      {
+        "card": "ebs-what-7"
+      },
+      {
+        "card": "s3-how-9",
+        "state": "shed"
+      },
+      {
+        "card": "s3-when-3",
+        "state": "drawn"
+      }
+    ]
+  },
+  {
+    "at": "top",
+    "player": "tab-hoarder",
+    "sample": true,
+    "place": {
+      "four": 3,
+      "two": 2,
+      "collect": 2
+    },
+    "score": {
+      "four": {
+        "deals": 1,
+        "right": 2
+      },
+      "two": {
+        "deals": 0,
+        "right": 2
+      },
+      "talk": {
+        "points": 4
+      },
+      "all": {
+        "points": 3
+      },
+      "collect": {
+        "collect": 1
+      }
+    },
+    "hand": [
+      {
+        "card": "s3-what-a"
+      },
+      {
+        "card": "ebs-what-9",
+        "state": "shed"
+      },
+      {
+        "card": "s3-when-3",
+        "state": "drawn"
+      }
+    ]
+  },
+  {
+    "at": "right",
+    "player": "sleepless-on-call",
+    "sample": true,
+    "place": {
+      "four": 4
+    },
+    "score": {
+      "four": {
+        "deals": 0,
+        "right": 3
+      },
+      "talk": {
+        "points": 2
+      },
+      "all": {
+        "points": 1
+      },
+      "collect": {
+        "collect": 0
+      }
+    },
+    "gave": true,
+    "hand": [
+      {
+        "card": "ebs-how-k"
+      },
+      {
+        "card": "s3-when-5"
+      }
+    ]
+  }
+]

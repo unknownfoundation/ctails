@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "items": {
+    "additionalProperties": false,
+    "properties": {
+      "card": {
+        "type": "null"
+      },
+      "icon": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "package"
+                ]
+              }
+            },
+            "required": [
+              "file",
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "site"
+                ]
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "keyDay": {
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "renamed"
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "kind": {
+        "enum": [
+          "rename"
+        ]
+      },
+      "note": {
+        "type": "null"
+      },
+      "oldNameNowNames": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "field",
+              "name"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "record": {
+        "additionalProperties": false,
+        "properties": {
+          "announced": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category": {
+            "enum": [
+              "ai-and-ml",
+              "analytics",
+              "business-apps",
+              "communication",
+              "compute-and-containers",
+              "databases",
+              "developer-tools",
+              "end-user-computing",
+              "iot",
+              "management",
+              "media",
+              "migration-and-transfer",
+              "networking",
+              "security-and-identity",
+              "storage",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "new_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "old_name": {
+            "type": "string"
+          },
+          "old_name_now_names": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "page": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "announced",
+          "category",
+          "id",
+          "new_name",
+          "old_name",
+          "old_name_now_names",
+          "page",
+          "service",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "ref": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "card",
+      "icon",
+      "id",
+      "keyDay",
+      "kind",
+      "note",
+      "oldNameNowNames",
+      "record",
+      "ref"
+    ],
+    "type": "object"
+  },
+  "type": "array"
+}

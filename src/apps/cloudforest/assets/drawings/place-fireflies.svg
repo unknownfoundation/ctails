@@ -1,0 +1,1 @@
+<g class="podium-ffs"><circle class="w-ff" style="--firefly-step:0" cx="20" cy="{{y1}}" r="3.4"/><circle class="w-ff" style="--firefly-step:1" cx="{{x2}}" cy="{{y2}}" r="3"/><circle class="w-ff" style="--firefly-step:2" cx="12" cy="{{y3}}" r="2.8"/><circle class="w-ff" style="--firefly-step:3" cx="{{x4}}" cy="{{y4}}" r="3.2"/></g>

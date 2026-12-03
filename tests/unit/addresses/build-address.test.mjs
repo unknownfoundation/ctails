@@ -1,0 +1,142 @@
+// Unit tests of buildAddress (src/family/lib/addresses.mjs), written from its rule.
+//
+// The rule, in claims:
+//   1. An address is the page's path under the built root, then `?` and the parameters, then `#` and the anchor; a
+//      part that is not given is left out with its mark.
+//   2. With no base (the site's address is empty) the path is relative to the page the link stands on: the form the
+//      sites hold today (`../../cloudsunset/index.html` from `cloudsoup/storage/index.html`,
+//      `../cloudsoup/storage/index.html` from `cloudballoon/index.html`, `deck.html` beside `index.html`); a link to the
+//      page it stands on names the file.
+//   3. With a base, the address is the base and the path, one slash between, whether the base ends in a slash or not.
+//   4. A parameter is written `name=value`, in the order given, value percent-encoded; a number is written as it reads.
+//   5. The anchor is a data id, written as the DOM id the target element carries, so the link and its target agree.
+//   6. The arguments are not changed.
+//   7. A refusal is an Error whose message names the argument: a page that is empty, absolute, holds `?`, `#`, `..` or
+//      a double slash; a missing `from` where there is no base; a parameter whose name or value cannot be written; an
+//      anchor that is not a non-empty string.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildAddress, makeDomId } from '../../../src/family/lib/addresses.mjs';
+
+const SOUP_PAGE = 'cloudsoup/storage/index.html';
+const SUNSET_PAGE = 'cloudsunset/index.html';
+const BALLOON_PAGE = 'cloudballoon/index.html';
+const FOREST_PAGE = 'cloudforest/index.html';
+const FOREST_DECK_PAGE = 'cloudforest/deck.html';
+const HOST = 'https://example.test/';
+
+describe('buildAddress', () => {
+  it('with no base, links to another product use relative routes', () => {
+    assert.equal(buildAddress({ page: SUNSET_PAGE, from: SOUP_PAGE }), '../../cloudsunset/index.html');
+    assert.equal(buildAddress({ page: SOUP_PAGE, from: BALLOON_PAGE }), '../cloudsoup/storage/index.html');
+  });
+
+  it('with no base, a page beside the one the link stands on is its file name', () => {
+    assert.equal(buildAddress({ page: FOREST_DECK_PAGE, from: FOREST_PAGE }), 'deck.html');
+  });
+
+  it('with no base, a link to the page it stands on is its file name', () => {
+    assert.equal(buildAddress({ page: BALLOON_PAGE, from: BALLOON_PAGE }), 'index.html');
+  });
+
+  it('with no base, a page at the root of the built folder is reached from a page two folders down', () => {
+    assert.equal(buildAddress({ page: 'index.html', from: SOUP_PAGE }), '../../index.html');
+  });
+
+  it('a base of null is the same as no base', () => {
+    assert.equal(buildAddress({ page: SUNSET_PAGE, from: SOUP_PAGE, base: null }), '../../cloudsunset/index.html');
+  });
+
+  it('with a base, the address is the base and the page, with one slash between', () => {
+    assert.equal(buildAddress({ page: SUNSET_PAGE, base: HOST }), 'https://example.test/cloudsunset/index.html');
+    assert.equal(buildAddress({ page: SUNSET_PAGE, base: 'https://example.test' }), 'https://example.test/cloudsunset/index.html');
+  });
+
+  it('with a base, the page the link stands on does not change the address', () => {
+    assert.equal(buildAddress({ page: SUNSET_PAGE, base: HOST, from: SOUP_PAGE }), 'https://example.test/cloudsunset/index.html');
+  });
+
+  it('parameters follow the path after a question mark, in the order given', () => {
+    assert.equal(buildAddress({ page: BALLOON_PAGE, from: SOUP_PAGE, params: { state: 'home', area: 'storage' } }),
+      '../../cloudballoon/index.html?state=home&area=storage');
+    assert.equal(buildAddress({ page: BALLOON_PAGE, from: SOUP_PAGE, params: { area: 'storage', state: 'home' } }),
+      '../../cloudballoon/index.html?area=storage&state=home');
+  });
+
+  it('a parameter value is percent-encoded, so a space, an ampersand and a hash cannot end it', () => {
+    assert.equal(buildAddress({ page: SOUP_PAGE, from: SOUP_PAGE, params: { q: 'a b&c#d' } }), 'index.html?q=a%20b%26c%23d');
+  });
+
+  it('a number or an empty string is a value as it reads', () => {
+    assert.equal(buildAddress({ page: FOREST_PAGE, from: FOREST_PAGE, params: { seats: 3, q: '' } }), 'index.html?seats=3&q=');
+  });
+
+  it('no parameters leave no question mark', () => {
+    assert.equal(buildAddress({ page: SOUP_PAGE, from: SOUP_PAGE, params: {} }), 'index.html');
+  });
+
+  it('the anchor of a plain id is the id after a hash', () => {
+    assert.equal(buildAddress({ page: SOUP_PAGE, from: BALLOON_PAGE, anchor: 'amazon-s3' }), '../cloudsoup/storage/index.html#amazon-s3');
+  });
+
+  it('the anchor of an id that holds / : and # is the DOM id the element carries', () => {
+    const id = 'amazon-ebs/gp3:maximum-iops#type-figure';
+    const address = buildAddress({ page: SOUP_PAGE, base: HOST, anchor: id });
+    assert.equal(address, 'https://example.test/cloudsoup/storage/index.html#amazon-ebs_2f_gp3_3a_maximum-iops_23_type-figure');
+    assert.equal(address.split('#')[1], makeDomId(id));
+  });
+
+  it('the anchor of a part is the DOM id of that part', () => {
+    assert.equal(buildAddress({ page: SOUP_PAGE, from: SOUP_PAGE, anchor: 'amazon-s3', part: 'name' }), 'index.html#amazon-s3--name');
+  });
+
+  it('the path, the parameters and the anchor come in that order', () => {
+    assert.equal(buildAddress({ page: SUNSET_PAGE, from: SOUP_PAGE, params: { at: '2027-01-01' }, anchor: 'amazon-simpledb' }),
+      '../../cloudsunset/index.html?at=2027-01-01#amazon-simpledb');
+  });
+
+  it('the parameters given are not changed', () => {
+    const params = { state: 'home' };
+    buildAddress({ page: BALLOON_PAGE, from: SOUP_PAGE, params });
+    assert.deepEqual(params, { state: 'home' });
+  });
+
+  it('a page that is empty, absolute, or holds ? # .. or a double slash is refused, naming the page', () => {
+    for (const page of ['', '/cloudsoup/index.html', 'cloudsoup/index.html?q=a', 'cloudsoup/index.html#a', 'cloudsoup/../index.html',
+      'cloudsoup//index.html', 'cloudsoup/index.html/', undefined, 7]) {
+      assert.throws(() => buildAddress({ page, from: SOUP_PAGE }), { message: /page/ }, `the page ${JSON.stringify(page)}`);
+    }
+  });
+
+  it('with no base, a missing or malformed from is refused, naming from', () => {
+    assert.throws(() => buildAddress({ page: SUNSET_PAGE }), { message: /from/ });
+    assert.throws(() => buildAddress({ page: SUNSET_PAGE, from: '' }), { message: /from/ });
+    assert.throws(() => buildAddress({ page: SUNSET_PAGE, from: '../x/index.html' }), { message: /from/ });
+  });
+
+  it('a base that is empty or not a string is refused, naming the base', () => {
+    assert.throws(() => buildAddress({ page: SUNSET_PAGE, base: '' }), { message: /base/ });
+    assert.throws(() => buildAddress({ page: SUNSET_PAGE, base: 7 }), { message: /base/ });
+  });
+
+  it('a parameter whose name cannot be written is refused, naming the parameter', () => {
+    for (const name of ['', 'a=b', 'a b', 'a&b', '1a']) {
+      assert.throws(() => buildAddress({ page: SOUP_PAGE, from: SOUP_PAGE, params: { [name]: 'x' } }), { message: /parameter/ }, `the name ${JSON.stringify(name)}`);
+    }
+  });
+
+  it('a parameter whose value is not a string or a finite number is refused, naming the parameter', () => {
+    for (const value of [null, undefined, true, {}, [], NaN, Infinity]) {
+      assert.throws(() => buildAddress({ page: SOUP_PAGE, from: SOUP_PAGE, params: { q: value } }), { message: /parameter/ }, `the value ${String(value)}`);
+    }
+  });
+
+  it('an anchor that is empty or not a string is refused, naming the anchor', () => {
+    assert.throws(() => buildAddress({ page: SOUP_PAGE, from: SOUP_PAGE, anchor: '' }), { message: /anchor/ });
+    assert.throws(() => buildAddress({ page: SOUP_PAGE, from: SOUP_PAGE, anchor: 7 }), { message: /anchor/ });
+  });
+
+  it('a part with no anchor is refused, naming the part', () => {
+    assert.throws(() => buildAddress({ page: SOUP_PAGE, from: SOUP_PAGE, part: 'name' }), { message: /part/ });
+  });
+});

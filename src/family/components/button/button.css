@@ -1,0 +1,65 @@
+/* A face on a flat block. The theme can move the block down and to either side. A button is the main action of its
+   window or screen unless it says it is quiet; a product dresses the main action through --main-face, --main-ink and
+   --main-edge, and the product's accent is what it wears where it names none. */
+:root {
+  --button-default-padding: var(--s-2) var(--s-5);
+  --button-compact-padding: var(--s-2) var(--s-4);
+}
+.btn {
+  --button-face: var(--main-face, var(--act));
+  --button-ink: var(--main-ink, var(--act-ink));
+  --button-edge: var(--main-edge, var(--l-act-edge));
+  --button-block-x: var(--button-shadow-x, none);
+}
+.btn-quiet {
+  --button-face: var(--l-well);
+  --button-ink: var(--l-ink);
+  --button-edge: var(--l-edge);
+}
+.pr {
+  --button-face: var(--pr-face, var(--l-well, var(--surface)));
+  --button-ink: var(--pr-ink, var(--l-ink, var(--ink)));
+  --button-edge: var(--pr-edge, var(--l-edge, var(--edge)));
+  --button-focus: var(--pr-focus, var(--l-focus, var(--focus)));
+  --button-block-x: var(--button-shadow-x, var(--pr-dx, 0px));
+}
+:is(.btn, .pr) {
+  --button-depth: var(--button-shadow-depth, var(--family-press-depth));
+  --button-corner: var(--pr-r, var(--button-radius, var(--r-2)));
+  position: relative; display: var(--button-display, inline-flex); padding: 0 0 var(--button-depth); border: 0; border-radius: var(--button-corner);
+  background: none; color: inherit; font: inherit; text-align: center; cursor: pointer;
+}
+:is(.btn, .pr)::before { content: ""; position: absolute; inset: var(--button-depth) 0 0; border-radius: var(--button-corner);
+  background: var(--button-edge); translate: var(--button-block-x); }
+.btn > span, .pr > .pr-face { position: relative; flex: 1 1 auto; display: var(--button-face-display, inline-flex); align-items: center; justify-content: center; gap: var(--s-2);
+  min-block-size: var(--button-min-block, var(--target)); min-inline-size: var(--button-min-inline, 0);
+  border-radius: var(--button-corner);
+  background: var(--button-face); color: var(--button-ink); overflow-wrap: anywhere; font-weight: var(--label-w); line-height: var(--lh-wrap);
+  transition: transform var(--d-1) var(--e-out); }
+.btn > span { padding: var(--button-padding, var(--button-default-padding)); }
+.pr > .pr-face { padding: var(--press-padding, var(--button-padding, var(--button-default-padding))); }
+.btn:is(:hover, .is-hover) > span, .pr:is(:hover, .is-hover) > .pr-face {
+  transform: translateY(var(--family-hover-lift));
+  background: var(--pr-face-hover, var(--button-face)); color: var(--pr-ink-hover, var(--button-ink));
+}
+.btn:is(:active, .is-down) > span, .pr:is(:active, .is-down) > .pr-face {
+  transform: translate(var(--button-shadow-x, 0px), var(--button-depth));
+  background: var(--pr-face-down, var(--pr-face-hover, var(--button-face)));
+  color: var(--pr-ink-down, var(--pr-ink-hover, var(--button-ink)));
+}
+/* the lift and the travel are motion: the face's colour alone answers a hover or a press */
+
+:is(.btn, .pr):is(:focus-visible, .is-focus) { outline: var(--line) solid var(--button-focus, var(--l-focus));
+  outline-offset: var(--ring-gap); }
+/* An action not yet available, and an option that cannot be chosen, are flat, muted and drawn in a quiet solid outline;
+   the option's value is struck through, the action's words are not. Neither takes a press. */
+:is(.btn:is(:disabled, [aria-disabled=true]), .pr:has(> input:disabled)) { cursor: not-allowed; }
+:is(.btn:is(:disabled, [aria-disabled=true]), .pr:has(> input:disabled))::before { opacity: 0; }
+:is(.btn:is(:disabled, [aria-disabled=true]) > span, .pr:has(> input:disabled) > .pr-face) {
+  background: var(--l-well); color: var(--l-soft); transform: translate(var(--button-shadow-x, 0px), var(--button-depth));
+  outline: var(--family-hair) solid var(--l-soft); outline-offset: calc(var(--family-hair) * -1);
+}
+:is(.btn:is(:disabled, [aria-disabled=true]):has(> input) > span, .pr:has(> input:disabled) > .pr-face) { text-decoration: line-through; }
+/* A decorative leading mark has an equal slot at the other end of the label. */
+.btn-mark > span::after { content: ""; flex: 0 0 var(--button-mark-width, var(--sign)); }
+.btn-wide { --button-display: flex; }

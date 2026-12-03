@@ -1,0 +1,187 @@
+// Check the published Sunset page against its converted retirements, credits and supplement notices.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { lineage, parse, textOf, walk } from '../../../scripts/check/html.mjs';
+
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const APP = 'src/apps/cloudsunset';
+const BUILT = APP + '/dist/cloudsunset/index.html';
+const MONTHS = Object.values(JSON.parse(readFileSync(join(ROOT, 'src/family/locales/month.json'), 'utf8')));
+// a row's date: what happens, the day (day, short month, year), and, for an end still ahead, the days left
+const ROW_DATE = /^(?:Ends|Ended|Closed to new customers|Renamed|Announced) \d{1,2} [A-Z][a-z]{2} \d{4}(?: (?:in \d+ days|tomorrow))?$/;
+// the marks a range of months is written with: between its two months, an en dash held by invisible word joiners
+const EN_DASH = '–';
+const WORD_JOINER = '⁠';
+const data = name => JSON.parse(readFileSync(join(ROOT, APP, 'data', name + '.json')));
+const about = data('about/site');
+const retirements = [...data('register/entries'), ...data('register/versions')].map(entry => entry.record);
+const nodes = [...walk(parse(readFileSync(join(ROOT, BUILT), 'utf8')))].filter((n) => n.type === 'element');
+const byId = (id) => nodes.find((n) => n.attributes.id === id);
+const marked = (key) => nodes.find((n) => n.attributes['data-label'] === key);
+const inCard = (id) => [...walk(byId(id + '-card'))].filter((n) => n.type === 'element');
+
+describe('Cloud Sunset register on the page', () => {
+  it('renders the QuickSight rename artwork as the original package file', () => {
+    const rename = byId('quicksight-rename');
+    assert.ok(rename, 'the QuickSight rename row is missing');
+    const artwork = [...walk(rename)].find(node => node.name === 'img');
+    assert.equal(artwork?.attributes.src, '../family/icons/aws/Arch_Amazon-Quick_64.svg');
+  });
+
+  it('defers images in collapsed shutdown years and loads upcoming artwork eagerly', () => {
+    const artworkIn = id => [...walk(byId(id))].filter(node => node.name === 'img');
+    const collapsed = artworkIn('shut-down');
+    const upcoming = artworkIn('end-date-set');
+    assert.ok(collapsed.length && upcoming.length);
+    assert.ok(collapsed.every(node => node.attributes.loading === 'lazy'));
+    assert.ok(upcoming.every(node => node.attributes.loading !== 'lazy'));
+  });
+
+  it('describes deadlines of listed versions without an account usage claim', () => {
+    const meaning = textOf(marked('meaning.versions'));
+    assert.match(meaning, /deadline.*version|version.*deadline/i);
+    assert.doesNotMatch(meaning, /most AWS accounts/i);
+  });
+
+  it('links the AWS glossary from About with a marked word', () => {
+    const link = [...walk(byId('about'))].find((n) => n.attributes?.href === about.aws.glossary);
+    assert.ok(link && [...walk(link)].some((n) => n.attributes?.['data-label'] && /glossary/i.test(textOf(n))));
+  });
+
+  for (const id of ['amazon-chime', 'qldb', 'cloudendure-dr-govcloud']) {
+    it('shows only a register note for ' + id, () => {
+      const notes = inCard(id).filter(node => node.attributes.class === 'card-note').map(textOf);
+      const source = retirements.find(row => row.id === id).note;
+      assert.deepEqual(notes, source ? [source] : []);
+    });
+  }
+
+  it('states a period\'s count once, on its tile: without repeating it on its plate over the list', () => {
+    const plates = nodes.filter((n) => n.name === 'h3' && /^ends-/.test(n.attributes.id ?? ''));
+    assert.equal(plates.length, 5);
+    for (const plate of plates) assert.doesNotMatch(textOf(plate), /\d+ /, plate.attributes.id);
+  });
+
+  it('tells each step of the urgency scale by words beside its colour, and gives the steps to rows, Next to go, tiles and plates alike', () => {
+    const key = nodes.find((n) => n.attributes.class === 'soon-key');
+    assert.ok(key, 'the page holds no key to the colours of how soon');
+    const steps = [...walk(key)].filter((n) => n.attributes?.['data-soon']).map((n) => [n.attributes['data-soon'], textOf(n).trim()]);
+    assert.deepEqual(steps, [['near', 'Soon'], ['mid', 'Later'], ['far', 'Far off']]);
+    const marked = (attribute) => new Set(nodes.filter((n) => n.attributes[attribute]).map((n) => n.attributes[attribute]));
+    assert.equal(marked('data-tone').size, 0, 'a second attribute says how soon');
+    for (const [selector, holders] of [['a row', nodes.filter((n) => n.attributes.class === 'row' && n.attributes['data-soon'])],
+      ['a Next to go item', nodes.filter((n) => n.name === 'li' && n.attributes['data-end'])],
+      ['a tile', nodes.filter((n) => /^cell\b/.test(n.attributes.class ?? '') && n.attributes['data-group'])],
+      ['a plate\'s group', nodes.filter((n) => n.name === 'section' && n.attributes.class === 'sub' && n.attributes['data-soon'])]]) {
+      assert.ok(holders.length > 0, selector);
+      assert.ok(holders.every((n) => ['near', 'mid', 'far', 'set'].includes(n.attributes['data-soon'])), selector);
+    }
+  });
+
+  it('SW.02 names what has ended with the family word in both the group heading and the row dates', () => {
+    const shown = nodes.filter((n) => n.attributes['data-label']).map((n) => [n.attributes['data-label'], textOf(n)]);
+    const word = (key) => shown.find(([found]) => found === key)?.[1];
+    const heading = byId('shut-down-title');
+    const rowDates = nodes.filter(n => n.attributes.class === 'date-label' && textOf(n) === 'Ended');
+    assert.ok(rowDates.length > 0, 'the register shows dates for ended entries');
+    assert.ok([...walk(heading)].some(n => n.attributes?.['data-label'] === 'status.ended' && textOf(n) === 'Ended'));
+    assert.ok(rowDates.every(n => n.attributes['data-label'] === 'status.ended'));
+    assert.equal(word('tile.gone'), 'ended');
+    assert.equal(word('group.ended'), 'ended in');
+    assert.ok(!/gone|shut down/i.test(shown.map(([, text]) => text).join(' ')), 'a word other than ended names what has ended');
+  });
+
+  it('says the disclaimer once in the head and leaves the maker to the bar and the foot', () => {
+    const meta = nodes.find((n) => n.attributes.class === 'page-meta');
+    assert.match(textOf(meta), /^Unofficial, not affiliated with Amazon Web Services$/);
+    assert.deepEqual([...walk(meta)].filter((n) => n.name === 'a'), []);
+  });
+
+  it('limits the About source claim to entries whose supporting page is known', () => {
+    const facts = nodes.find((n) => n.attributes['data-part'] === 'facts');
+    assert.match(textOf(facts), /an entry links its page where it is known/);
+    assert.doesNotMatch(textOf(facts), /each card or entry links the page it rests on/i);
+  });
+
+  it('says in every row what its date is: the word of what happens, then the day written one way, then the days left', () => {
+    const rows = nodes.filter((n) => n.attributes.class === 'row');
+    assert.ok(rows.length > 100);
+    for (const row of rows) {
+      const when = textOf([...walk(row)].find((n) => n.attributes?.class === 'row-when')).trim();
+      assert.match(when, ROW_DATE, row.attributes.id);
+    }
+    assert.doesNotMatch(readFileSync(join(ROOT, APP, 'dist/cloudsunset/cloudsunset.css'), 'utf8'),
+      /\.date-label[^{}]*\{[^}]*clip-path/, 'a rule hides the word of a row\'s date');
+  });
+
+  it('names what every date on the page is: the words before it say what happens, in a row, in Next to go, on a tile, on a plate, in the head, in a card and in About', () => {
+    const IN_A_LINE = new Set(['li', 'p', 'div', 'h2', 'h3', 'label', 'summary']);
+    const NAMING_WORDS = ['Ends', 'Ended', 'Closed to new customers', 'Renamed', 'Announced', 'end in', 'ended in', 'ended by', 'since',
+      'Date', 'List checked', 'AWS announcement read on', 'pages on'];
+    // a range of months or a year the date goes on with before the words are read: its other half, written before it
+    const RANGE_HALF = new RegExp(`(?:\\s|\\d|${MONTHS.join('|')}|[${EN_DASH}${WORD_JOINER}])+$`);
+    const lineOf = (time) => {
+      let line = time.parent;
+      while (!IN_A_LINE.has(line.name)) line = line.parent;
+      return line;
+    };
+    const wordsBefore = (time) => {
+      let before = '';
+      for (const node of walk(lineOf(time))) {
+        if (node === time) break;
+        if (node.type === 'text') before += node.text;
+      }
+      return before.replace(RANGE_HALF, '').trim();
+    };
+    const times = nodes.filter((n) => n.name === 'time' && ![...lineage(n)].some((a) => a.attributes?.class === 'ruler'));
+    assert.ok(times.length > 300, 'few dates were read');
+    const unnamed = times.filter((time) => !NAMING_WORDS.some((word) => wordsBefore(time).endsWith(word)));
+    assert.deepEqual(unnamed.map((time) => `${time.attributes.datetime} after "${wordsBefore(time).slice(-40)}"`), []);
+    assert.ok(times.some((time) => [...lineage(time)].some((a) => a.attributes?.class === 'next-list')), 'no date of Next to go was read');
+    for (const place of ['row-when', 'cell-when', 'sub-when', 'dial-label', 'checked-day', 'card-days']) {
+      assert.ok(times.some((time) => [...lineage(time)].some((a) => a.attributes?.class?.split(' ').includes(place))), `no date of ${place} was read`);
+    }
+  });
+
+  it('lists in a card the days its row does not show, and none that are unknown', () => {
+    const FIELD_WORDS = [['announced', 'Announced'], ['closed_to_new', 'Closed to new customers'], ['ends', 'Ends']];
+    const KEY_FIELD = { ends: 'ends', 'closed-to-new': 'closed_to_new', announced: 'announced' };
+    const written = (iso) => {
+      const [year, month, day] = iso.split('-').map(Number);
+      return `${day} ${MONTHS[month - 1]} ${year}`;
+    };
+    let listed = 0;
+    for (const r of retirements) {
+      const expected = FIELD_WORDS.filter(([field]) => r[field] && field !== KEY_FIELD[r.key_day_kind])
+        .map(([field, word]) => [word, written(r[field])]);
+      const card = inCard(r.id);
+      const labels = card.filter((n) => n.name === 'dt').map(textOf);
+      const days = card.filter((n) => n.name === 'dd').map(textOf);
+      assert.deepEqual(labels.map((label, i) => [label, days[i]]), expected, r.id);
+      listed += labels.length;
+    }
+    assert.ok(listed > 0, 'no card lists a day');
+  });
+
+  it('says in words a visitor can read alone what a feature or a region entry limits', () => {
+    const SCOPE_WORDS = { feature: 'One feature ends. The service stays.', region: 'In some Regions' };
+    let tags = 0;
+    for (const r of retirements.filter((r) => r.scope in SCOPE_WORDS)) {
+      const tag = inCard(r.id).find((n) => n.attributes.class === 'scope-tag');
+      assert.equal(tag && textOf(tag), SCOPE_WORDS[r.scope], r.id);
+      tags++;
+    }
+    assert.ok(tags > 0, 'no entry limits a feature or a region');
+  });
+
+  it('marks each visible scope word with the retirement record’s scope', () => {
+    for (const r of retirements.filter((r) => ['feature', 'region'].includes(r.scope))) {
+      const label = inCard(r.id).find((n) => n.attributes['data-label'] === 'scope.' + r.scope);
+      assert.equal(label?.attributes['data-closed-set'], 'cloudsunset/register#retirements[].scope', r.id);
+      assert.equal(label.attributes['data-closed-value'], r.scope);
+    }
+  });
+});

@@ -1,0 +1,20 @@
+{
+  "clock": "@cloudballoon:timer.clock",
+  "heading": {
+    "cloudballoon": "The question timer",
+    "cloudforest": "The timer and countdown"
+  },
+  "lead": {
+    "cloudballoon": "Choose {shortTime}, {mediumTime} or {longTime} per question. The default is {startTime}. The clock starts fresh on each question and pauses while a dialog is open or the tab is hidden. The bar signals at {firstSignal}, {middleSignal} and {lastSignal} seconds left. At zero, the question counts as missed. Read the answer before moving on.",
+    "cloudforest": "The default is {time} s. A warning sounds at {warning} s left. The final countdown starts at {final} s. The specimen shows the bar’s pulse ({pulse} s) and its still form."
+  },
+  "running": "Running",
+  "seconds": { "one": "{n} second", "many": "{n} seconds" },
+  "pulse": "{seconds}, the pulse",
+  "stillForm": "{seconds}, its still form",
+  "upNoAnswer": "Time is up: an unconfirmed pick is no answer",
+  "pausedHold": "Paused: the bar and the figure hold; the question is covered",
+  "secondsLeft": { "one": "{n} second left", "many": "{n} seconds left" },
+  "upSaid": "@cloudforest:verdict.noAnswer",
+  "left": "@cloudballoon:timer.label"
+}

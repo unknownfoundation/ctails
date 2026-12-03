@@ -1,0 +1,41 @@
+// "About this page": the family's six parts in Forest's dress, with Forest's own line of what it is and its credits.
+// The text stands in the page: without a script it is read in place; with one it is a dialog in the middle of the
+// window.
+import { ABOUT, T } from '../../../build/locales.mjs';
+import { maker } from '../../../../../family/components/about/maker.mjs';
+import { awsDocumentation, awsLicences, bundledCredits } from '../../../../../family/components/about/credits.mjs';
+import { aboutCredits } from '../../../build/content.mjs';
+import { E } from '../../../build/html.mjs';
+import { use } from '../../../build/drawings.mjs';
+import { renderReadingSheet } from '../../../../../family/components/sheet/sheet.mjs';
+import { renderNamedSourceLink } from '../../../../../family/components/source-links/source-links.mjs';
+import { OUT_TAB } from '../face/face.mjs';
+import { renderAboutBody } from '../../../../../family/components/about/about.mjs';
+
+const PRODUCT = 'cloudforest';
+const CREDITS_SOURCE = 'https://game-icons.net/';
+const CREDITS_LICENCE = 'https://creativecommons.org/licenses/by/3.0/';
+
+const wordSpan = key => `<span data-label="${key}">${T(key)}</span>`;
+const outLink = (address, name) => `<a href="${E(address)}"${OUT_TAB}>${name}${use('mk-out', 'out')} <span class="vh" data-label="common.newTab">${T('common.newTab')}</span></a>`;
+const awsLink = (address, label, key) => {
+  return key && /(?:^|\.)amazon\.com$|(?:^|\.)amazonaws\.com$/.test(new URL(address).hostname)
+    ? renderNamedSourceLink({source:{address,label:key,name:T(key)},word:T,escape:E}) : outLink(address,label);
+};
+const attribution = { product: PRODUCT, ...aboutCredits, word: wordSpan, outLink:awsLink };
+const p = (key) => `    <p data-label="${key}">${T(key)}</p>`;
+const credit = (term, line, rest, source = '') => `      <dt data-label="about.credits.${term}">${T('about.credits.' + term)}</dt><dd>${source}<span data-label="about.credits.${line}">${T('about.credits.' + line)}</span>${rest}</dd>`;
+
+export default () => renderReadingSheet({
+  id:'about', heading:wordSpan('about.project'), close:wordSpan('common.close'), initiallyOpen:true,
+  body:renderAboutBody({
+    about:ABOUT,product:PRODUCT,label:wordSpan,facts:awsDocumentation(attribution),
+    privacy:p('about.parts.privacy.cloudforest'),
+    credits:awsLicences(attribution) + bundledCredits(attribution) + `
+      <dl class="a-list">
+        ${credit('cardIcons', 'cardIconsBy', ' ' + outLink(CREDITS_LICENCE, wordSpan('about.credits.cardIconsLicence')), outLink(CREDITS_SOURCE, wordSpan('about.credits.cardIconsSource')) + ' ')}
+        ${credit('marks', 'marksBy', ' ' + wordSpan('credits.ownLicence'))}
+      </dl>`,
+    maker:maker(ABOUT.foot.makerAddress, wordSpan, outLink),
+  })
+});

@@ -1,0 +1,21 @@
+/* what an answer is made of stands in groups: a choice with its explanation and its links.
+   Inside a group the gap is the heading gap, between two groups the section gap, so an explanation is nearer its own
+   choice than the next. */
+.answer { margin-block-start: var(--section-gap); }
+.answer > summary { list-style: none; }
+.answer > summary::-webkit-details-marker { display: none; }
+.js .answer > summary { display: none; }
+.choice-explanation { display: grid; gap: var(--heading-gap); margin-block-start: var(--heading-gap); padding-inline: var(--panel-padding); }
+.choice-explanation > :empty { display: none; }
+.has-verdict .choice-explanation { padding-inline: 0; }
+.has-verdict .choice-explanation > :is(.choice-say, .choice-fact) { padding-inline: var(--panel-padding); }
+.choice-sources { --selection-bg: var(--c-yellow); --selection-ink: var(--c-ink); }
+@media (max-width: 24rem) {
+  /* The selected lines of a wrapped service name need their own paint. */
+  .choice-sources .source-links:has(> a > [data-field]) {
+    --source-link-leading: var(--lh-inline-link);
+  }
+}
+.choice-say { margin: 0; font: var(--type-body); }
+.has-verdict .choices { gap: var(--section-gap); }
+a.btn { text-decoration: none; }

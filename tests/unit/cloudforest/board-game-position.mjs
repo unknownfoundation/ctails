@@ -1,0 +1,61 @@
+// Drive scheduled board games through their actual table and save entry points.
+import assert from 'node:assert/strict';
+import {seeded} from '../../../src/family/lib/random.mjs';
+import {ruleBook} from '../../../src/apps/cloudforest/build/page-data.mjs';
+import {rules} from '../../../src/apps/cloudforest/build/rules.mjs';
+import {selectedOffer} from '../../../src/apps/cloudforest/lib/offer.mjs';
+import {tableEngine} from '../../../src/apps/cloudforest/lib/table.mjs';
+import {card,makeSeats,storeFixture, storeSnapshot } from './fixtures.mjs';
+import {savedGame} from '../../../src/apps/cloudforest/features/saved-game.mjs';
+import {settings} from '../../../src/apps/cloudforest/features/settings.mjs';
+
+const {shared} = ruleBook;
+export const makeDeck = count => Array.from({length:count},(_,index)=>
+  card(String(index).padStart(2,'0'),{band:['low','middle','court','ace'][index % 4],kind:'what',hasClue:false}));
+
+export function offerFor(game,cards,seats,areas) {
+  return selectedOffer({rule:{id:game.id,enabled:true,...rules(game.id)},game,cards,seats,areas,answerSeconds:120});
+}
+
+// the length a fresh visitor's setup chooses from an offer
+export function defaultLengthOf(id,offer) {
+  const rule={id,enabled:true,...rules(id)};
+  const draft=settings({store:storeFixture()}).draft({game:id,rule,areas:['one'],names:['Ada'],offer,shared});
+  return draft.height ? {unit:rule.unit,value:draft.height} : draft.length;
+}
+
+export function startBoardGame(game,{count,seats=2,cards=makeDeck(80),seed=9,way='aloud',seconds=shared.timer.chosen,
+  random=seeded,histories={},areas,captionShown,ruleChanges={},sharedChanges={}}={}) {
+  const rule={id:game.id,enabled:true,...rules(game.id),...ruleChanges};
+  const engine=tableEngine({game,rule,shared:{...shared,...sharedChanges},cards,areaOrder:['one','two'],seeded:random,fingerprint:'sheet'});
+  const draft={game:game.id,seats:makeSeats(seats),answerSeconds:seconds,way,areas,captionShown,...(rule.heights && {height:count})};
+  const inputs={seed,tableId:'sheet-table',now:0,histories};
+  let {table,events}=engine.start(draft,inputs);
+  let now=0;
+  function actions(type) {return engine.legalActions(table).filter(action=>action.type===type);}
+  function act(type, fields={}, elapsed=0) {
+    const action=actions(type).find(candidate=>Object.entries(fields).every(([key,value])=>candidate[key]===value));
+    assert.ok(action, 'Expected '+type+' in '+table.phase);
+    now+=elapsed;
+    const previous=table;
+    ({table,events}=engine.step(table,{...action,now,tableId:table.tableId,revision:table.revision}));
+    assert.notEqual(table,previous);
+  }
+  function answer(outcome='right',fields={}) {
+    act(table.ladder?'play':'choose',fields);
+    if (table.way==='pick') {
+      act('pick',{choice:table.question.choices.find(id=>(id==='answer')===(outcome==='right'))});
+      act('confirm');
+    } else {
+      act('show');
+      act('mark',{outcome});
+    }
+  }
+  async function restore(snapshot=table) {
+    const storage=storeFixture();
+    storeSnapshot(storage,snapshot);
+    const save=savedGame({store:storage,exclusive:operation=>operation(),validate:engine.validate});
+    return save.restore();
+  }
+  return {get table(){return table;},get events(){return events;},engine,actions,act,answer,restore};
+}

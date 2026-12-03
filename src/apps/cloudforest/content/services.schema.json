@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by scripts/generate/schema.mjs from services.json; not edited by hand.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "prefix": {
+        "type": "string"
+      },
+      "short": {
+        "type": "string"
+      },
+      "soupCard": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "prefix",
+      "short",
+      "soupCard"
+    ],
+    "additionalProperties": false
+  }
+}

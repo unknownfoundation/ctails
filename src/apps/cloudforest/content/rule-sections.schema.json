@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by scripts/generate/schema.mjs from rule-sections.json; not edited by hand.",
+  "type": "object",
+  "properties": {
+    "last-card": {
+      "type": "object",
+      "properties": {
+        "lead": {
+          "type": "string"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "heading": {
+                "type": "string"
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "word": {
+                      "type": "string"
+                    },
+                    "picture": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "word"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "lead": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "heading",
+              "lines"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "lead",
+        "sections"
+      ],
+      "additionalProperties": false
+    },
+    "ladder": {
+      "type": "object",
+      "properties": {
+        "lead": {
+          "type": "string"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "heading": {
+                "type": "string"
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "word": {
+                      "type": "string"
+                    },
+                    "picture": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "word"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "heading",
+              "lines"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "lead",
+        "sections"
+      ],
+      "additionalProperties": false
+    },
+    "flash": {
+      "type": "object",
+      "properties": {
+        "lead": {
+          "type": "string"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "heading": {
+                "type": "string"
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "word": {
+                      "type": "string"
+                    },
+                    "picture": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "word"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "heading",
+              "lines"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "lead",
+        "sections"
+      ],
+      "additionalProperties": false
+    },
+    "collect": {
+      "type": "object",
+      "properties": {
+        "lead": {
+          "type": "string"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "heading": {
+                "type": "string"
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "word": {
+                      "type": "string"
+                    },
+                    "picture": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "word"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "heading",
+              "lines"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "lead",
+        "sections"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "last-card",
+    "ladder",
+    "flash",
+    "collect"
+  ],
+  "additionalProperties": false
+}

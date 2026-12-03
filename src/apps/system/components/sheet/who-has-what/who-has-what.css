@@ -1,0 +1,18 @@
+/* Who has what: the table of the parts and the products, its head held under the sheet's jumps; on a phone a part a
+   block, each product's cell after its name. */
+.has-table { inline-size: 100%; border-collapse: collapse; }
+.has-table caption { text-align: start; font-weight: 700; padding-block-end: var(--s-3); }
+.has-table th, .has-table td { padding: var(--s-2) var(--s-1); text-align: start; vertical-align: top; border-block-end: var(--hair) solid var(--sh-soft); }
+.has-table thead th { position: sticky; inset-block-start: var(--target); background: var(--sh-ground); }
+.has-table thead a { color: var(--sh-ink); }
+.has-table tbody th { font-weight: 400; }
+@media (max-width: 47.99rem) {
+  .has-table, .has-table caption, .has-table tbody, .has-table tr, .has-table th, .has-table td { display: block; }
+  .has-table thead { position: absolute; inline-size: var(--hair); block-size: var(--hair); overflow: hidden; clip-path: inset(50%); }
+  .has-table tr { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); padding-block: var(--s-3); border-block-end: var(--hair) solid var(--sh-soft); }
+  .has-table tbody th { flex: 1 0 100%; padding: 0; border: 0; font-weight: 700; }
+  .has-table td { display: inline-flex; align-items: center; gap: var(--s-1); padding: 0; border: 0; }
+  .has-table td::before { content: attr(data-p); color: var(--sh-soft); }
+}
+.has { display: inline-block; inline-size: var(--s-3); block-size: var(--s-3); border-radius: var(--r-round); background: var(--sh-ink); }
+.hasnt { color: var(--sh-soft); font-weight: 700; }

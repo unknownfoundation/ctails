@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "items": {
+    "additionalProperties": false,
+    "properties": {
+      "card": {
+        "type": "string"
+      },
+      "choices": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "right": {
+              "type": "boolean"
+            },
+            "service": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "clue": {
+        "type": "string"
+      },
+      "clueMarked": {
+        "type": "boolean"
+      },
+      "id": {
+        "type": "string"
+      },
+      "line": {
+        "type": "string"
+      },
+      "quote": {
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "text"
+        ],
+        "type": "object"
+      },
+      "sample": {
+        "type": "boolean"
+      },
+      "service": {
+        "type": "string"
+      },
+      "soupSection": {
+        "type": "string"
+      },
+      "why": {
+        "type": "string"
+      },
+      "wrongPick": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "card",
+      "service",
+      "sample",
+      "clue",
+      "choices",
+      "quote"
+    ],
+    "type": "object"
+  },
+  "type": "array"
+}

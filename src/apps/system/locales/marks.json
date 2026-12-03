@@ -1,0 +1,9 @@
+{
+  "heading": "The seat’s marks",
+  "lead": "The marks show a seat’s turn or standing and a card’s result.",
+  "place": "The place: a round medal cut into the portrait’s lower corner, a third of it over the rim; gold for the first, paper for the others",
+  "acts": "The seat that acts: its plate edged, a tab set into the frame’s top line; not a button. Gold for a move; for an answer the question’s suit, the tab in its darker tone",
+  "throws": "Throws",
+  "answers": "Answers",
+  "seal": "A card with an effect: one seal in its index corner, under the rank and the suit, {size} px wherever a card is drawn"
+}

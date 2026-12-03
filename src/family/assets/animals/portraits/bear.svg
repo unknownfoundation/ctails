@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
+  <title id="t">Bear</title>
+  <desc id="d">A brown bear's head, round on top and square-jawed, with tiny eyes set far apart and a deadpan look; a bite is missing from one ear.</desc>
+  <!-- Parts: two round ears (the left one notched, cut to the ground), head (round crown, square jaw), muzzle, nose, eyes. -->
+  <defs>
+    <clipPath id="in"><circle cx="36" cy="40" r="26.5"/></clipPath>
+    <mask id="bite" maskUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+      <rect width="72" height="72" fill="#fff"/>
+      <path d="M6 9 15 7 11.5 15.5Z" fill="#000"/>
+    </mask>
+  </defs>
+  <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>
+  <circle cx="36" cy="40" r="26.5" fill="#f27a5d"/>
+  <g fill="#6b4429" mask="url(#bite)">
+    <circle cx="16" cy="19" r="8.5"/>
+    <circle cx="56" cy="19" r="8.5"/>
+  </g>
+  <g fill="#d9a46a">
+    <circle cx="16.5" cy="19.5" r="3.8"/>
+    <circle cx="55.5" cy="19.5" r="3.8"/>
+  </g>
+  <path clip-path="url(#in)" fill="#6b4429" d="M12 42A24 24 0 0 1 60 42V72H12Z"/>
+  <path fill="#d9a46a" d="M24.5 63V53A11.5 11.5 0 0 1 47.5 53V63Z"/>
+  <g fill="#18203a">
+    <path d="M30.5 47.5H41.5A5.5 5.5 0 0 1 30.5 47.5Z"/>
+    <rect x="20" y="35" width="3.6" height="3.6"/>
+    <rect x="48.4" y="35" width="3.6" height="3.6"/>
+  </g>
+</svg>

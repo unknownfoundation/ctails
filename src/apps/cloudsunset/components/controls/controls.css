@@ -1,0 +1,8 @@
+:root[data-product="cloudsunset"] {
+  --button-shadow-x: var(--btn-off);
+  --button-shadow-depth: var(--btn-off);
+  --button-padding: var(--button-compact-padding);
+}
+/* a link out: the leaving mark after its words (assets/drawings/leave.svg); the space before its hidden words is
+   the link's own (lib/links.mjs) */
+.out-mark { display: inline-block; width: var(--out-mark); height: var(--out-mark); vertical-align: var(--out-drop); }

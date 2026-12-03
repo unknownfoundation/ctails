@@ -1,0 +1,2 @@
+/* The notice's motion: it rises into place when it appears (keyframes in the motion component). */
+.notice[data-enter] { animation: c-rise var(--d-3) var(--e-out) both; }

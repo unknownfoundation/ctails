@@ -1,0 +1,2 @@
+/* The dim fades as the sheet opens. */
+.dim[data-enter] { animation: c-fade var(--d-3) var(--e-out) both; }

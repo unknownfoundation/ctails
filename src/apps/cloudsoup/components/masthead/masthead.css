@@ -1,0 +1,27 @@
+/* A hidden thing: the letters of the soup. At a press on the home masthead's bowl three short names rise out of it, one
+   after another, each from the soup's rim to above the bowl and back (d-6 each, a d-3 apart), in the bowl's blue; the
+   box lies over the logo and takes no pointer; at rest nothing of it is in the page (the page's script makes and removes it). */
+.mh-home { position: relative; }
+/* large: the name alone on the page's yellow plate, no tab at its corner; the logo beside the plate, on the paper, so
+   its own yellow keeps its edge */
+.mast { min-width: 0; }
+.mh-large .mh-name { position: relative; padding: var(--s-2) var(--s-3) var(--s-3); border-radius: var(--r-3); background: var(--yellow); }
+/* one drawing on the home and on a card: the card's is the same logo and plate, a link home, not the h1;
+   the side column's head keeps its height from view to view, so the search and the list under it never jump */
+.mh-card, .on-card .mh-home { display: none; }
+.on-card .mh-card { display: block; }
+.mh-card a.mh-in:hover .mh-word { text-decoration: none; }
+.mh-card a.mh-in:hover .mh-name { box-shadow: inset 0 0 0 var(--line) var(--ink); }
+/* The group heading follows the title block along its right edge. */
+.masthead { position: relative; isolation: isolate; display: grid; width: fit-content; max-width: 100%; }
+.title-row { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.title-row .plate { flex: 1 1 min-content; max-inline-size: 100%; }
+.title-row::after { content: ""; flex: 0 0 var(--icon-m); }
+/* The group plate rides up onto the title plate's lower edge, under its right end. */
+.soup-tabs { justify-self: end; position: relative; margin-block-start: calc(-1 * var(--overlap));
+  margin-inline-end: var(--s-2); max-inline-size: calc(100% - var(--s-2)); min-inline-size: 0; }
+@container card (width < 40rem) {
+  .svc-head .masthead { width: 100%; }
+  .svc-head .title-row > .plate { padding-inline: var(--s-3); flex-wrap: wrap; }
+  .title-row .plate h1 { flex: 1 1 min-content; }
+}

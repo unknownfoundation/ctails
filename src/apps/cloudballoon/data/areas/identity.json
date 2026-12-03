@@ -1,0 +1,5039 @@
+{
+  "field": "cloudballoon/index.json#groups[24].area_name",
+  "id": "identity",
+  "name": "Identity",
+  "questions": [
+    {
+      "area": "identity",
+      "ask": "What does the boundary change for that role?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "iam-boundary-sets-a-ceiling-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam/definition-8",
+            "text": "A permissions boundary caps delegated permissions without granting any on its own"
+          },
+          "subject": "aws-iam/permissions-boundaries",
+          "text": "It caps the permissions that other policies can grant."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/definition-9",
+            "text": "Use identity-based policies to grant users account-resource permissions"
+          },
+          "facts": [],
+          "id": "iam-boundary-sets-a-ceiling-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-6",
+            "text": "An IAM permissions policy for granting users access to account resources"
+          },
+          "subject": "aws-iam/identity-based-policies",
+          "text": "It grants permissions to use resources in the account."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/definition-10",
+            "text": "They can let a principal in another account access a resource"
+          },
+          "facts": [],
+          "id": "iam-boundary-sets-a-ceiling-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-7",
+            "text": "A policy type that can grant cross-account access"
+          },
+          "subject": "aws-iam/resource-based-policies",
+          "text": "It can grant access to a principal in another account."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/aws-permissions.json#questions[0]",
+      "group": "aws-permissions",
+      "groupPosition": 1,
+      "id": "iam-boundary-sets-a-ceiling",
+      "kind": "when",
+      "rests_on": [
+        "aws-iam/definition-11",
+        "aws-iam/definition-8",
+        "aws-iam/definition-6",
+        "aws-iam/definition-9",
+        "aws-iam/definition-7",
+        "aws-iam/definition-10"
+      ],
+      "services": [
+        "aws-iam"
+      ],
+      "situation": "An administrator uses a permissions boundary when delegating permissions for an IAM role.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-10"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-permissions-boundaries"
+          ],
+          "pointer": "aws-iam/definition-11"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-6"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-7"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization",
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-permissions-boundaries"
+          ],
+          "pointer": "aws-iam/definition-8"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-9"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which IAM control lets the owner make that grant?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-iam/definition-9",
+            "text": "Use identity-based policies to grant users account-resource permissions"
+          },
+          "facts": [],
+          "id": "iam-cross-account-policy-aws-iam-identity-based-policies",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-6",
+            "text": "An IAM permissions policy for granting users access to account resources"
+          },
+          "subject": "aws-iam/identity-based-policies",
+          "text": "Identity-based policies"
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/definition-11",
+            "text": "Sets the maximum permissions you delegate"
+          },
+          "facts": [],
+          "id": "iam-cross-account-policy-aws-iam-permissions-boundaries",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-8",
+            "text": "A permissions boundary caps delegated permissions without granting any on its own"
+          },
+          "subject": "aws-iam/permissions-boundaries",
+          "text": "Permissions boundaries"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "iam-cross-account-policy-aws-iam-resource-based-policies",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam/definition-7",
+            "text": "A policy type that can grant cross-account access"
+          },
+          "subject": "aws-iam/resource-based-policies",
+          "text": "Resource-based policies"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/aws-permissions.json#questions[1]",
+      "group": "aws-permissions",
+      "groupPosition": 1,
+      "id": "iam-cross-account-policy",
+      "kind": "when",
+      "rests_on": [
+        "aws-iam/definition-7",
+        "aws-iam/definition-10",
+        "aws-iam/definition-6",
+        "aws-iam/definition-9",
+        "aws-iam/definition-8",
+        "aws-iam/definition-11"
+      ],
+      "services": [
+        "aws-iam"
+      ],
+      "situation": "Two accounts share data. The owner needs to grant access to a principal from the other account.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-10"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-permissions-boundaries"
+          ],
+          "pointer": "aws-iam/definition-11"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-6"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-7"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization",
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-permissions-boundaries"
+          ],
+          "pointer": "aws-iam/definition-8"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-9"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What does that policy do for the user?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "iam-identity-policy-grants-access-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam/definition-6",
+            "text": "An IAM permissions policy for granting users access to account resources"
+          },
+          "subject": "aws-iam/identity-based-policies",
+          "text": "It grants permissions to use resources in the account."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/definition-10",
+            "text": "They can let a principal in another account access a resource"
+          },
+          "facts": [],
+          "id": "iam-identity-policy-grants-access-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-7",
+            "text": "A policy type that can grant cross-account access"
+          },
+          "subject": "aws-iam/resource-based-policies",
+          "text": "It can grant access to a principal in another account."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/definition-11",
+            "text": "Sets the maximum permissions you delegate"
+          },
+          "facts": [],
+          "id": "iam-identity-policy-grants-access-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-8",
+            "text": "A permissions boundary caps delegated permissions without granting any on its own"
+          },
+          "subject": "aws-iam/permissions-boundaries",
+          "text": "It caps the permissions that other policies can grant."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/aws-permissions.json#questions[2]",
+      "group": "aws-permissions",
+      "groupPosition": 1,
+      "id": "iam-identity-policy-grants-access",
+      "kind": "when",
+      "rests_on": [
+        "aws-iam/definition-6",
+        "aws-iam/definition-9",
+        "aws-iam/definition-7",
+        "aws-iam/definition-10",
+        "aws-iam/definition-8",
+        "aws-iam/definition-11"
+      ],
+      "services": [
+        "aws-iam"
+      ],
+      "situation": "The administrator gives an IAM user an identity-based policy.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-10"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-permissions-boundaries"
+          ],
+          "pointer": "aws-iam/definition-11"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-6"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-7"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization",
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-permissions-boundaries"
+          ],
+          "pointer": "aws-iam/definition-8"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-9"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which service uses that deny to decide the request?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "iam-policy-evaluation-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam/definition-1",
+            "text": "A service that controls who can access AWS resources through permissions"
+          },
+          "subject": "aws-iam",
+          "text": "AWS Identity and Access Management"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-verified-permissions/constraint-1",
+            "text": "The service evaluates one policy without folding other policies into it"
+          },
+          "facts": [],
+          "id": "iam-policy-evaluation-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-verified-permissions/definition-1",
+            "text": "An authorization service for custom applications"
+          },
+          "subject": "amazon-verified-permissions",
+          "text": "Amazon Verified Permissions"
+        },
+        {
+          "difference": {
+            "pointer": "aws-organizations/purpose-3",
+            "text": "SCPs cap IAM permissions in member accounts. Declarative policies configure AWS service features."
+          },
+          "facts": [],
+          "id": "iam-policy-evaluation-aws-organizations",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-organizations/definition-1",
+            "text": "A central hierarchy for managing AWS accounts, grouping them, applying policies and bringing their billing together"
+          },
+          "subject": "aws-organizations",
+          "text": "AWS Organizations"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/aws-permissions.json#questions[3]",
+      "group": "aws-permissions",
+      "groupPosition": 1,
+      "id": "iam-policy-evaluation",
+      "kind": "when",
+      "rests_on": [
+        "aws-iam/constraint-2",
+        "aws-iam/definition-1",
+        "amazon-verified-permissions/definition-1",
+        "amazon-verified-permissions/constraint-1",
+        "aws-organizations/definition-1",
+        "aws-organizations/purpose-3"
+      ],
+      "services": [
+        "aws-iam"
+      ],
+      "situation": "Two policies apply to an action on a resource in the user’s own account. One permits it and the other explicitly denies it.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policies.html#policies"
+          ],
+          "pointer": "amazon-verified-permissions/constraint-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#what-is-avp",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/constraint-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html#introduction"
+          ],
+          "pointer": "aws-iam/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#orgs_introduction",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure"
+          ],
+          "pointer": "aws-organizations/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies.html#orgs-policy-types-list-authorization",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies.html#orgs-policy-types-list-declarative",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#authorization-policies"
+          ],
+          "pointer": "aws-organizations/purpose-3"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which service defines those rules for the job?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "iam-policy-scope-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam/definition-1",
+            "text": "A service that controls who can access AWS resources through permissions"
+          },
+          "subject": "aws-iam",
+          "text": "AWS Identity and Access Management"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-verified-permissions/use-2",
+            "text": "Use it for API permissions because it authorizes access to application data"
+          },
+          "facts": [],
+          "id": "iam-policy-scope-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-verified-permissions/definition-1",
+            "text": "An authorization service for custom applications"
+          },
+          "subject": "amazon-verified-permissions",
+          "text": "Amazon Verified Permissions"
+        },
+        {
+          "difference": {
+            "pointer": "aws-organizations/purpose-3",
+            "text": "SCPs cap IAM permissions in member accounts. Declarative policies configure AWS service features."
+          },
+          "facts": [],
+          "id": "iam-policy-scope-aws-organizations",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-organizations/definition-1",
+            "text": "A central hierarchy for managing AWS accounts, grouping them, applying policies and bringing their billing together"
+          },
+          "subject": "aws-organizations",
+          "text": "AWS Organizations"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/aws-permissions.json#questions[4]",
+      "group": "aws-permissions",
+      "groupPosition": 1,
+      "id": "iam-policy-scope",
+      "kind": "when",
+      "rests_on": [
+        "aws-iam/use-2",
+        "aws-iam/definition-1",
+        "amazon-verified-permissions/definition-1",
+        "amazon-verified-permissions/use-2",
+        "aws-organizations/definition-1",
+        "aws-organizations/purpose-3"
+      ],
+      "services": [
+        "aws-iam"
+      ],
+      "situation": "A job runs in one cloud account and may act on certain resources only when the conditions for each action are met.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#what-is-avp",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/authorization.html#authorization"
+          ],
+          "pointer": "amazon-verified-permissions/use-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html#introduction"
+          ],
+          "pointer": "aws-iam/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+          ],
+          "pointer": "aws-iam/use-2"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#orgs_introduction",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure"
+          ],
+          "pointer": "aws-organizations/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies.html#orgs-policy-types-list-authorization",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies.html#orgs-policy-types-list-declarative",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#authorization-policies"
+          ],
+          "pointer": "aws-organizations/purpose-3"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What kind of identity does it use?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "iam-role-explains-its-identity-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam/definition-4",
+            "text": "An AWS account identity with permissions and no tie to a particular person"
+          },
+          "subject": "aws-iam/role",
+          "text": "It uses an account identity with permissions tied to no one person."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/component-purpose-1",
+            "text": "An IAM user holds permissions for one person or application"
+          },
+          "facts": [],
+          "id": "iam-role-explains-its-identity-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-2",
+            "text": "One account identity whose permissions belong to a single person or application"
+          },
+          "subject": "aws-iam/user",
+          "text": "It uses an account identity with permissions for one person or application."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/component-purpose-2",
+            "text": "An IAM user group collects IAM users"
+          },
+          "facts": [],
+          "id": "iam-role-explains-its-identity-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-3",
+            "text": "A collection of IAM users"
+          },
+          "subject": "aws-iam/group",
+          "text": "It uses a collection made up of IAM users."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/aws-permissions.json#questions[5]",
+      "group": "aws-permissions",
+      "groupPosition": 1,
+      "id": "iam-role-explains-its-identity",
+      "kind": "how",
+      "rests_on": [
+        "aws-iam/definition-4",
+        "aws-iam/definition-2",
+        "aws-iam/definition-3",
+        "aws-iam/component-purpose-1",
+        "aws-iam/component-purpose-2",
+        "aws-iam/use-1"
+      ],
+      "services": [
+        "aws-iam"
+      ],
+      "situation": "Code runs under an IAM role.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html#id_iam-users"
+          ],
+          "pointer": "aws-iam/component-purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html#id_iam-groups"
+          ],
+          "pointer": "aws-iam/component-purpose-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html#id_iam-users"
+          ],
+          "pointer": "aws-iam/definition-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html#id_iam-groups"
+          ],
+          "pointer": "aws-iam/definition-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html#id_iam-roles"
+          ],
+          "pointer": "aws-iam/definition-4"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-workloads-use-roles"
+          ],
+          "pointer": "aws-iam/use-1"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which two controls cover those needs?",
+      "band": "ace",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "iam-temporary-credentials-and-ceiling-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam/definition-4",
+            "text": "An AWS account identity with permissions and no tie to a particular person"
+          },
+          "subject": "aws-iam/role",
+          "text": "IAM role"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "iam-temporary-credentials-and-ceiling-2",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam/definition-11",
+            "text": "Sets the maximum permissions you delegate"
+          },
+          "subject": "aws-iam/permissions-boundaries",
+          "text": "Permissions boundaries"
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/component-purpose-1",
+            "text": "An IAM user holds permissions for one person or application"
+          },
+          "facts": [],
+          "id": "iam-temporary-credentials-and-ceiling-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-2",
+            "text": "One account identity whose permissions belong to a single person or application"
+          },
+          "subject": "aws-iam/user",
+          "text": "IAM user"
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/definition-9",
+            "text": "Use identity-based policies to grant users account-resource permissions"
+          },
+          "facts": [],
+          "id": "iam-temporary-credentials-and-ceiling-4",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-6",
+            "text": "An IAM permissions policy for granting users access to account resources"
+          },
+          "subject": "aws-iam/identity-based-policies",
+          "text": "Identity-based policies"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "setting",
+      "field": "cloudballoon/groups/aws-permissions.json#questions[6]",
+      "group": "aws-permissions",
+      "groupPosition": 1,
+      "id": "iam-temporary-credentials-and-ceiling",
+      "kind": "how",
+      "rests_on": [
+        "aws-iam/use-1",
+        "aws-iam/definition-11",
+        "aws-iam/definition-4",
+        "aws-iam/definition-6",
+        "aws-iam/definition-9",
+        "aws-iam/definition-2",
+        "aws-iam/component-purpose-1"
+      ],
+      "services": [
+        "aws-iam"
+      ],
+      "situation": "A workload needs credentials that expire, with a ceiling on what policies can grant it.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html#id_iam-users"
+          ],
+          "pointer": "aws-iam/component-purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-permissions-boundaries"
+          ],
+          "pointer": "aws-iam/definition-11"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html#id_iam-users"
+          ],
+          "pointer": "aws-iam/definition-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html#id_iam-roles"
+          ],
+          "pointer": "aws-iam/definition-4"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-6"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/definition-9"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-workloads-use-roles"
+          ],
+          "pointer": "aws-iam/use-1"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What belongs to that group?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "iam-user-group-holds-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam/definition-3",
+            "text": "A collection of IAM users"
+          },
+          "subject": "aws-iam/group",
+          "text": "A collection of users from the same account."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/component-purpose-1",
+            "text": "An IAM user holds permissions for one person or application"
+          },
+          "facts": [],
+          "id": "iam-user-group-holds-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-2",
+            "text": "One account identity whose permissions belong to a single person or application"
+          },
+          "subject": "aws-iam/user",
+          "text": "An identity whose permissions belong to one person or application."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/component-purpose-3",
+            "text": "An IAM role holds permissions without being tied to one person"
+          },
+          "facts": [],
+          "id": "iam-user-group-holds-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-4",
+            "text": "An AWS account identity with permissions and no tie to a particular person"
+          },
+          "subject": "aws-iam/role",
+          "text": "An identity whose permissions belong to no single person."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/aws-permissions.json#questions[7]",
+      "group": "aws-permissions",
+      "groupPosition": 1,
+      "id": "iam-user-group-holds",
+      "kind": "how",
+      "rests_on": [
+        "aws-iam/definition-3",
+        "aws-iam/definition-2",
+        "aws-iam/definition-4",
+        "aws-iam/component-purpose-1",
+        "aws-iam/component-purpose-3"
+      ],
+      "services": [
+        "aws-iam"
+      ],
+      "situation": "An administrator attaches a policy to an IAM user group.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html#id_iam-users"
+          ],
+          "pointer": "aws-iam/component-purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html#id_iam-roles"
+          ],
+          "pointer": "aws-iam/component-purpose-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html#id_iam-users"
+          ],
+          "pointer": "aws-iam/definition-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html#id_iam-groups"
+          ],
+          "pointer": "aws-iam/definition-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html#id_iam-roles"
+          ],
+          "pointer": "aws-iam/definition-4"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which service can give those staff a common set of permissions?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-iam/use-2",
+            "text": "Limit task permissions in IAM by specifying actions, resources and conditions"
+          },
+          "facts": [],
+          "id": "aws-iam-identity-center-use-2-use-aws-iam",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-1",
+            "text": "A service that controls who can access AWS resources through permissions"
+          },
+          "subject": "aws-iam",
+          "text": "AWS Identity and Access Management"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "aws-iam-identity-center-use-2-use-aws-iam-identity-center",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-1",
+            "text": "Connects workforce users to AWS managed applications"
+          },
+          "subject": "aws-iam-identity-center",
+          "text": "AWS IAM Identity Center"
+        },
+        {
+          "difference": {
+            "pointer": "aws-organizations/definition-5",
+            "text": "Sets a ceiling on permissions for IAM users and roles in member accounts"
+          },
+          "facts": [],
+          "id": "aws-iam-identity-center-use-2-use-aws-organizations",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-organizations/definition-1",
+            "text": "A central hierarchy for managing AWS accounts, grouping them, applying policies and bringing their billing together"
+          },
+          "subject": "aws-organizations",
+          "text": "AWS Organizations"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/workforce-access.json#questions[0]",
+      "group": "workforce-access",
+      "groupPosition": 2,
+      "id": "aws-iam-identity-center/use-2#use",
+      "kind": "when",
+      "rests_on": [
+        "aws-iam-identity-center/use-2",
+        "aws-iam-identity-center/definition-4",
+        "aws-iam-identity-center/purpose-3",
+        "aws-iam-identity-center/definition-1",
+        "aws-organizations/definition-1",
+        "aws-organizations/definition-5",
+        "aws-iam/definition-1",
+        "aws-iam/use-2"
+      ],
+      "services": [
+        "aws-iam-identity-center"
+      ],
+      "situation": "Staff moving between accounts in one AWS organization need the same starting permissions in each.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is"
+          ],
+          "pointer": "aws-iam-identity-center/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#assigning-account-access"
+          ],
+          "pointer": "aws-iam-identity-center/definition-4"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#assigning-account-access",
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#manage-your-accounts"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#assigning-account-access",
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#manage-your-accounts"
+          ],
+          "pointer": "aws-iam-identity-center/use-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html#introduction"
+          ],
+          "pointer": "aws-iam/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+          ],
+          "pointer": "aws-iam/use-2"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#orgs_introduction",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure"
+          ],
+          "pointer": "aws-organizations/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies.html#orgs-policy-types-list-authorization",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#authorization-policies"
+          ],
+          "pointer": "aws-organizations/definition-5"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "How does AD Connector in AWS Directory Service check those logins?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "directory-service-ad-connector-forwards-sign-in-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-directory-service/type-definition-2",
+            "text": "A proxy service"
+          },
+          "subject": "aws-directory-service/ad-connector",
+          "text": "It sends requests to the on-site domain controllers."
+        },
+        {
+          "difference": {
+            "pointer": "aws-directory-service/access-1",
+            "text": "Compatible applications can use credentials held in AWS Managed Microsoft AD (Active Directory)"
+          },
+          "facts": [],
+          "id": "directory-service-ad-connector-forwards-sign-in-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-directory-service/type-definition-1",
+            "text": "Microsoft Active Directory on AWS"
+          },
+          "subject": "aws-directory-service/aws-managed-microsoft-ad",
+          "text": "It uses credentials from a Microsoft directory hosted on AWS."
+        },
+        {
+          "difference": {
+            "pointer": "aws-directory-service/capability-4",
+            "text": "AD Connector adds an AWS application sign-in check through your existing RADIUS setup."
+          },
+          "facts": [],
+          "id": "directory-service-ad-connector-forwards-sign-in-aws-directory-service-multi-factor-authentication",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-directory-service/capability-3",
+            "text": "AD Connector can add multifactor authentication to AWS applications through an existing RADIUS system"
+          },
+          "subject": "aws-directory-service/multi-factor-authentication",
+          "text": "It adds a check through an existing authentication server."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "type-property",
+      "field": "cloudballoon/groups/workforce-access.json#questions[1]",
+      "group": "workforce-access",
+      "groupPosition": 2,
+      "id": "directory-service-ad-connector-forwards-sign-in",
+      "kind": "which",
+      "rests_on": [
+        "aws-directory-service/constraint-1",
+        "aws-directory-service/type-definition-2",
+        "aws-directory-service/type-definition-1",
+        "aws-directory-service/access-1",
+        "aws-directory-service/capability-3",
+        "aws-directory-service/capability-4"
+      ],
+      "services": [
+        "aws-directory-service"
+      ],
+      "situation": "Employees sign in to AWS applications connected to AD Connector.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/access-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html#directory_ad_connector"
+          ],
+          "pointer": "aws-directory-service/capability-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html#directory_ad_connector"
+          ],
+          "pointer": "aws-directory-service/capability-4"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/constraint-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/type-definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/type-definition-2"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which service supplies that domain?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "directory-service-directory-choice-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-directory-service/definition-1",
+            "text": "A service that provides ways to use Microsoft Active Directory with AWS services"
+          },
+          "subject": "aws-directory-service",
+          "text": "AWS Directory Service"
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam-identity-center/definition-2",
+            "text": "A connected provider or directory that supplies workforce identities and groups"
+          },
+          "facts": [],
+          "id": "directory-service-directory-choice-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-1",
+            "text": "Connects workforce users to AWS managed applications"
+          },
+          "subject": "aws-iam-identity-center",
+          "text": "AWS IAM Identity Center"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-cognito/definition-2",
+            "text": "A user directory and OpenID Connect (OIDC) identity provider that authenticates app users"
+          },
+          "facts": [],
+          "id": "directory-service-directory-choice-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/definition-1",
+            "text": "An app identity service for authenticating users and authorizing access"
+          },
+          "subject": "amazon-cognito",
+          "text": "Amazon Cognito"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/workforce-access.json#questions[2]",
+      "group": "workforce-access",
+      "groupPosition": 2,
+      "id": "directory-service-directory-choice",
+      "kind": "when",
+      "rests_on": [
+        "aws-directory-service/use-1",
+        "aws-directory-service/type-definition-1",
+        "aws-directory-service/access-1",
+        "aws-directory-service/definition-1",
+        "aws-iam-identity-center/definition-1",
+        "aws-iam-identity-center/definition-2",
+        "amazon-cognito/definition-1",
+        "amazon-cognito/definition-2"
+      ],
+      "services": [
+        "aws-directory-service"
+      ],
+      "situation": "Compatible cloud applications need to check employee logins against a hosted Windows Server domain.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito"
+          ],
+          "pointer": "amazon-cognito/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools"
+          ],
+          "pointer": "amazon-cognito/definition-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/access-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#what_is"
+          ],
+          "pointer": "aws-directory-service/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/type-definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/use-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is"
+          ],
+          "pointer": "aws-iam-identity-center/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is"
+          ],
+          "pointer": "aws-iam-identity-center/definition-2"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "How does AD Connector in AWS Directory Service handle that information?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "directory-service-forwards-authentication-aws-directory-service-ad-connector",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-directory-service/type-definition-2",
+            "text": "A proxy service"
+          },
+          "subject": "aws-directory-service/ad-connector",
+          "text": "It keeps no cached copy of the directory records."
+        },
+        {
+          "difference": {
+            "pointer": "aws-directory-service/access-1",
+            "text": "Compatible applications can use credentials held in AWS Managed Microsoft AD (Active Directory)"
+          },
+          "facts": [],
+          "id": "directory-service-forwards-authentication-aws-directory-service-aws-managed-microsoft-ad",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-directory-service/type-definition-1",
+            "text": "Microsoft Active Directory on AWS"
+          },
+          "subject": "aws-directory-service/aws-managed-microsoft-ad",
+          "text": "It hosts a Microsoft directory whose credentials apps can use."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam-identity-center/purpose-1",
+            "text": "IAM Identity Center can sync users and groups from the connected directory"
+          },
+          "facts": [],
+          "id": "directory-service-forwards-authentication-aws-iam-identity-center-identity-provider",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-2",
+            "text": "A connected provider or directory that supplies workforce identities and groups"
+          },
+          "subject": "aws-iam-identity-center/identity-provider",
+          "text": "It synchronizes users and groups from the connected source."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/workforce-access.json#questions[3]",
+      "group": "workforce-access",
+      "groupPosition": 2,
+      "id": "directory-service-forwards-authentication",
+      "kind": "when",
+      "rests_on": [
+        "aws-directory-service/constraint-2",
+        "aws-directory-service/type-definition-2",
+        "aws-directory-service/constraint-1",
+        "aws-directory-service/type-definition-1",
+        "aws-directory-service/access-1",
+        "aws-iam-identity-center/purpose-1",
+        "aws-iam-identity-center/definition-2"
+      ],
+      "services": [
+        "aws-directory-service"
+      ],
+      "situation": "A company uses AD Connector with its existing Microsoft directory.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/access-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/constraint-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html#directory_ad_connector"
+          ],
+          "pointer": "aws-directory-service/constraint-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/type-definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/type-definition-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is"
+          ],
+          "pointer": "aws-iam-identity-center/definition-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-1"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "How does that capability check the apps’ users?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "directory-service-managed-ad-authentication-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-directory-service/capability-1",
+            "text": "Compatible apps can use directory credentials held in AWS Managed Microsoft AD (Active Directory)"
+          },
+          "subject": "aws-directory-service/authentication",
+          "text": "It uses logins held in the hosted directory."
+        },
+        {
+          "difference": {
+            "pointer": "aws-directory-service/access-1",
+            "text": "Compatible applications can use credentials held in AWS Managed Microsoft AD (Active Directory)"
+          },
+          "facts": [],
+          "id": "directory-service-managed-ad-authentication-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-directory-service/capability-2",
+            "text": "AWS Managed Microsoft AD (Active Directory) supports federated use cases with Active Directory credentials"
+          },
+          "subject": "aws-directory-service/federation",
+          "text": "It uses directory logins through a federated setup."
+        },
+        {
+          "difference": {
+            "pointer": "aws-directory-service/capability-4",
+            "text": "AD Connector adds an AWS application sign-in check through your existing RADIUS setup."
+          },
+          "facts": [],
+          "id": "directory-service-managed-ad-authentication-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-directory-service/capability-3",
+            "text": "AD Connector can add multifactor authentication to AWS applications through an existing RADIUS system"
+          },
+          "subject": "aws-directory-service/multi-factor-authentication",
+          "text": "It uses an existing server for a second sign-in check."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "type-property",
+      "field": "cloudballoon/groups/workforce-access.json#questions[4]",
+      "group": "workforce-access",
+      "groupPosition": 2,
+      "id": "directory-service-managed-ad-authentication",
+      "kind": "which",
+      "rests_on": [
+        "aws-directory-service/capability-1",
+        "aws-directory-service/capability-2",
+        "aws-directory-service/capability-3",
+        "aws-directory-service/type-definition-1",
+        "aws-directory-service/capability-4",
+        "aws-directory-service/access-1"
+      ],
+      "services": [
+        "aws-directory-service"
+      ],
+      "situation": "Compatible apps use the Authentication capability of AWS Managed Microsoft AD.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/access-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/capability-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/capability-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html#directory_ad_connector"
+          ],
+          "pointer": "aws-directory-service/capability-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html#directory_ad_connector"
+          ],
+          "pointer": "aws-directory-service/capability-4"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/type-definition-1"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "How do employees sign in under that setup?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "directory-service-managed-ad-federation-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-directory-service/capability-2",
+            "text": "AWS Managed Microsoft AD (Active Directory) supports federated use cases with Active Directory credentials"
+          },
+          "subject": "aws-directory-service/federation",
+          "text": "They use credentials from the hosted directory."
+        },
+        {
+          "difference": {
+            "pointer": "aws-directory-service/constraint-1",
+            "text": "Active Directory (AD) Connector forwards sign-in requests to on-premises domain controllers for authentication"
+          },
+          "facts": [],
+          "id": "directory-service-managed-ad-federation-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-directory-service/type-definition-2",
+            "text": "A proxy service"
+          },
+          "subject": "aws-directory-service/ad-connector",
+          "text": "They use credentials checked by their on-site domain controllers."
+        },
+        {
+          "difference": {
+            "pointer": "aws-directory-service/capability-4",
+            "text": "AD Connector adds an AWS application sign-in check through your existing RADIUS setup."
+          },
+          "facts": [],
+          "id": "directory-service-managed-ad-federation-aws-directory-service-multi-factor-authentication",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-directory-service/capability-3",
+            "text": "AD Connector can add multifactor authentication to AWS applications through an existing RADIUS system"
+          },
+          "subject": "aws-directory-service/multi-factor-authentication",
+          "text": "They use an existing authentication server for an extra check."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "type-property",
+      "field": "cloudballoon/groups/workforce-access.json#questions[5]",
+      "group": "workforce-access",
+      "groupPosition": 2,
+      "id": "directory-service-managed-ad-federation",
+      "kind": "which",
+      "rests_on": [
+        "aws-directory-service/capability-2",
+        "aws-directory-service/type-definition-1",
+        "aws-directory-service/type-definition-2",
+        "aws-directory-service/constraint-1",
+        "aws-directory-service/capability-3",
+        "aws-directory-service/capability-4"
+      ],
+      "services": [
+        "aws-directory-service"
+      ],
+      "situation": "A company configures federation in AWS Managed Microsoft AD.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/capability-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html#directory_ad_connector"
+          ],
+          "pointer": "aws-directory-service/capability-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html#directory_ad_connector"
+          ],
+          "pointer": "aws-directory-service/capability-4"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/constraint-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/type-definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/type-definition-2"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What does that instance cover?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "identity-center-account-instance-gives-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-6",
+            "text": "An instance bound to the AWS account where it is enabled"
+          },
+          "subject": "aws-iam-identity-center/account-instance",
+          "text": "It stays within the AWS account where it was set up."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam-identity-center/purpose-4",
+            "text": "Choose it to manage access to AWS accounts"
+          },
+          "facts": [],
+          "id": "identity-center-account-instance-gives-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-5",
+            "text": "An instance integrated with AWS Organizations that enables account access"
+          },
+          "subject": "aws-iam-identity-center/organization-instance",
+          "text": "It manages access to AWS accounts in the organization."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam-identity-center/purpose-5",
+            "text": "Only for isolated deployments of AWS managed applications that support account instances"
+          },
+          "facts": [],
+          "id": "identity-center-account-instance-gives-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam-identity-center/purpose-8",
+            "text": "A replica can preserve AWS account access with permissions provisioned before a Regional disruption"
+          },
+          "subject": "aws-iam-identity-center/multi-region-replication",
+          "text": "It can preserve account access with permissions granted before a Regional disruption."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "type-property",
+      "field": "cloudballoon/groups/workforce-access.json#questions[6]",
+      "group": "workforce-access",
+      "groupPosition": 2,
+      "id": "identity-center-account-instance-gives",
+      "kind": "which",
+      "rests_on": [
+        "aws-iam-identity-center/definition-6",
+        "aws-iam-identity-center/purpose-5",
+        "aws-iam-identity-center/definition-5",
+        "aws-iam-identity-center/purpose-4",
+        "aws-iam-identity-center/limit-1",
+        "aws-iam-identity-center/purpose-8",
+        "aws-iam-identity-center/constraint-1"
+      ],
+      "services": [
+        "aws-iam-identity-center"
+      ],
+      "situation": "One managed application uses an account instance of IAM Identity Center.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/resiliency-regional-behavior.html#resiliency-regional-behavior"
+          ],
+          "pointer": "aws-iam-identity-center/constraint-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#features",
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#manage-your-accounts"
+          ],
+          "pointer": "aws-iam-identity-center/definition-5"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#features"
+          ],
+          "pointer": "aws-iam-identity-center/definition-6"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#features"
+          ],
+          "pointer": "aws-iam-identity-center/limit-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#features"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-4"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#features"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-5"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/resiliency-regional-behavior.html#resiliency-regional-behavior"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-8"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What does that set give staff assigned to several accounts?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "identity-center-permission-set-gives-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-4",
+            "text": "Permissions for users and groups, assignable across accounts in one AWS organization"
+          },
+          "subject": "aws-iam-identity-center/permission-set",
+          "text": "It gives staff a common baseline in the accounts it covers."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam-identity-center/purpose-7",
+            "text": "Workforce users open their assigned cloud applications from the portal"
+          },
+          "facts": [],
+          "id": "identity-center-permission-set-gives-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-3",
+            "text": "A portal that connects workforce users to AWS accounts and cloud applications"
+          },
+          "subject": "aws-iam-identity-center/aws-access-portal",
+          "text": "It gives staff a place to open their accounts and cloud applications."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam-identity-center/purpose-1",
+            "text": "IAM Identity Center can sync users and groups from the connected directory"
+          },
+          "facts": [],
+          "id": "identity-center-permission-set-gives-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-2",
+            "text": "A connected provider or directory that supplies workforce identities and groups"
+          },
+          "subject": "aws-iam-identity-center/identity-provider",
+          "text": "It supplies staff identities and their groups to the service."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/workforce-access.json#questions[7]",
+      "group": "workforce-access",
+      "groupPosition": 2,
+      "id": "identity-center-permission-set-gives",
+      "kind": "how",
+      "rests_on": [
+        "aws-iam-identity-center/purpose-3",
+        "aws-iam-identity-center/definition-4",
+        "aws-iam-identity-center/definition-2",
+        "aws-iam-identity-center/purpose-1",
+        "aws-iam-identity-center/definition-3",
+        "aws-iam-identity-center/purpose-7"
+      ],
+      "services": [
+        "aws-iam-identity-center"
+      ],
+      "situation": "An administrator creates a permission set in IAM Identity Center.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is"
+          ],
+          "pointer": "aws-iam-identity-center/definition-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/using-the-portal.html#using-the-portal"
+          ],
+          "pointer": "aws-iam-identity-center/definition-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#assigning-account-access"
+          ],
+          "pointer": "aws-iam-identity-center/definition-4"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#assigning-account-access",
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#manage-your-accounts"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/using-the-portal.html#using-the-portal",
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#features"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-7"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which service provides that starting page?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "identity-center-portal-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-1",
+            "text": "Connects workforce users to AWS managed applications"
+          },
+          "subject": "aws-iam-identity-center",
+          "text": "AWS IAM Identity Center"
+        },
+        {
+          "difference": {
+            "pointer": "aws-directory-service/access-1",
+            "text": "Compatible applications can use credentials held in AWS Managed Microsoft AD (Active Directory)"
+          },
+          "facts": [],
+          "id": "identity-center-portal-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-directory-service/definition-1",
+            "text": "A service that provides ways to use Microsoft Active Directory with AWS services"
+          },
+          "subject": "aws-directory-service",
+          "text": "AWS Directory Service"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-cognito/purpose-1",
+            "text": "It authenticates app users and issues tokens to their app"
+          },
+          "facts": [],
+          "id": "identity-center-portal-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/definition-1",
+            "text": "An app identity service for authenticating users and authorizing access"
+          },
+          "subject": "amazon-cognito",
+          "text": "Amazon Cognito"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/workforce-access.json#questions[8]",
+      "group": "workforce-access",
+      "groupPosition": 2,
+      "id": "identity-center-portal",
+      "kind": "when",
+      "rests_on": [
+        "aws-iam-identity-center/use-1",
+        "aws-iam-identity-center/definition-3",
+        "aws-iam-identity-center/purpose-2",
+        "aws-iam-identity-center/definition-1",
+        "aws-directory-service/definition-1",
+        "aws-directory-service/access-1",
+        "amazon-cognito/definition-1",
+        "amazon-cognito/purpose-1"
+      ],
+      "services": [
+        "aws-iam-identity-center"
+      ],
+      "situation": "Employees start on one page to open the cloud accounts and applications assigned to them.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito"
+          ],
+          "pointer": "amazon-cognito/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools"
+          ],
+          "pointer": "amazon-cognito/purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/access-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#what_is"
+          ],
+          "pointer": "aws-directory-service/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is"
+          ],
+          "pointer": "aws-iam-identity-center/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/using-the-portal.html#using-the-portal"
+          ],
+          "pointer": "aws-iam-identity-center/definition-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/using-the-portal.html#using-the-portal"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/using-the-portal.html#using-the-portal"
+          ],
+          "pointer": "aws-iam-identity-center/use-1"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What does the provider supply for the workforce setup?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-iam-identity-center/purpose-7",
+            "text": "Workforce users open their assigned cloud applications from the portal"
+          },
+          "facts": [],
+          "id": "identity-center-provider-aws-iam-identity-center-aws-access-portal",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-3",
+            "text": "A portal that connects workforce users to AWS accounts and cloud applications"
+          },
+          "subject": "aws-iam-identity-center/aws-access-portal",
+          "text": "It supplies a place to open accounts and cloud applications."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "identity-center-provider-aws-iam-identity-center-identity-provider",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-2",
+            "text": "A connected provider or directory that supplies workforce identities and groups"
+          },
+          "subject": "aws-iam-identity-center/identity-provider",
+          "text": "It supplies records for employees and their groups."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam-identity-center/purpose-3",
+            "text": "Assign one set to multiple accounts when users need a uniform baseline"
+          },
+          "facts": [],
+          "id": "identity-center-provider-aws-iam-identity-center-permission-set",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-4",
+            "text": "Permissions for users and groups, assignable across accounts in one AWS organization"
+          },
+          "subject": "aws-iam-identity-center/permission-set",
+          "text": "It supplies a common baseline of permissions across assigned accounts."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/workforce-access.json#questions[9]",
+      "group": "workforce-access",
+      "groupPosition": 2,
+      "id": "identity-center-provider",
+      "kind": "how",
+      "rests_on": [
+        "aws-iam-identity-center/definition-2",
+        "aws-iam-identity-center/purpose-1",
+        "aws-iam-identity-center/definition-4",
+        "aws-iam-identity-center/purpose-3",
+        "aws-iam-identity-center/definition-3",
+        "aws-iam-identity-center/purpose-7"
+      ],
+      "services": [
+        "aws-iam-identity-center"
+      ],
+      "situation": "The company’s existing identity provider connects to IAM Identity Center.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is"
+          ],
+          "pointer": "aws-iam-identity-center/definition-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/using-the-portal.html#using-the-portal"
+          ],
+          "pointer": "aws-iam-identity-center/definition-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#assigning-account-access"
+          ],
+          "pointer": "aws-iam-identity-center/definition-4"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#assigning-account-access",
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#manage-your-accounts"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/using-the-portal.html#using-the-portal",
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#features"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-7"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which service can replicate its setup to keep that access usable?",
+      "band": "middle",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "identity-center-regional-access-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-1",
+            "text": "Connects workforce users to AWS managed applications"
+          },
+          "subject": "aws-iam-identity-center",
+          "text": "AWS IAM Identity Center"
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam-identity-center/purpose-8",
+            "text": "A replica can preserve AWS account access with permissions provisioned before a Regional disruption"
+          },
+          "facts": [],
+          "id": "identity-center-regional-access-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-directory-service/definition-1",
+            "text": "A service that provides ways to use Microsoft Active Directory with AWS services"
+          },
+          "subject": "aws-directory-service",
+          "text": "AWS Directory Service"
+        },
+        {
+          "difference": {
+            "pointer": "aws-organizations/definition-5",
+            "text": "Sets a ceiling on permissions for IAM users and roles in member accounts"
+          },
+          "facts": [],
+          "id": "identity-center-regional-access-aws-organizations",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-organizations/definition-1",
+            "text": "A central hierarchy for managing AWS accounts, grouping them, applying policies and bringing their billing together"
+          },
+          "subject": "aws-organizations",
+          "text": "AWS Organizations"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/workforce-access.json#questions[10]",
+      "group": "workforce-access",
+      "groupPosition": 2,
+      "id": "identity-center-regional-access",
+      "kind": "when",
+      "rests_on": [
+        "aws-iam-identity-center/purpose-8",
+        "aws-iam-identity-center/constraint-1",
+        "aws-iam-identity-center/definition-1",
+        "aws-directory-service/definition-1",
+        "aws-directory-service/constraint-2",
+        "aws-organizations/definition-1",
+        "aws-organizations/definition-5"
+      ],
+      "services": [
+        "aws-iam-identity-center"
+      ],
+      "situation": "A disruption hits the primary Region, but staff still need to use the AWS account permissions they already have.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html#directory_ad_connector"
+          ],
+          "pointer": "aws-directory-service/constraint-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#what_is"
+          ],
+          "pointer": "aws-directory-service/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/resiliency-regional-behavior.html#resiliency-regional-behavior"
+          ],
+          "pointer": "aws-iam-identity-center/constraint-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is"
+          ],
+          "pointer": "aws-iam-identity-center/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/resiliency-regional-behavior.html#resiliency-regional-behavior"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-8"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#orgs_introduction",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure"
+          ],
+          "pointer": "aws-organizations/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies.html#orgs-policy-types-list-authorization",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#authorization-policies"
+          ],
+          "pointer": "aws-organizations/definition-5"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which two features give staff the page and apps the domain?",
+      "band": "ace",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "workforce-entry-point-and-directory-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-3",
+            "text": "A portal that connects workforce users to AWS accounts and cloud applications"
+          },
+          "subject": "aws-iam-identity-center/aws-access-portal",
+          "text": "AWS access portal"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "workforce-entry-point-and-directory-2",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-directory-service/type-definition-1",
+            "text": "Microsoft Active Directory on AWS"
+          },
+          "subject": "aws-directory-service/aws-managed-microsoft-ad",
+          "text": "AWS Managed Microsoft AD"
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam-identity-center/purpose-3",
+            "text": "Assign one set to multiple accounts when users need a uniform baseline"
+          },
+          "facts": [],
+          "id": "workforce-entry-point-and-directory-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-4",
+            "text": "Permissions for users and groups, assignable across accounts in one AWS organization"
+          },
+          "subject": "aws-iam-identity-center/permission-set",
+          "text": "Permission set"
+        },
+        {
+          "difference": {
+            "pointer": "aws-directory-service/constraint-1",
+            "text": "Active Directory (AD) Connector forwards sign-in requests to on-premises domain controllers for authentication"
+          },
+          "facts": [],
+          "id": "workforce-entry-point-and-directory-4",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-directory-service/type-definition-2",
+            "text": "A proxy service"
+          },
+          "subject": "aws-directory-service/ad-connector",
+          "text": "AD Connector"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "setting",
+      "field": "cloudballoon/groups/workforce-access.json#questions[11]",
+      "group": "workforce-access",
+      "groupPosition": 2,
+      "id": "workforce-entry-point-and-directory",
+      "kind": "how",
+      "rests_on": [
+        "aws-iam-identity-center/definition-3",
+        "aws-directory-service/use-1",
+        "aws-directory-service/access-1",
+        "aws-directory-service/type-definition-1",
+        "aws-directory-service/type-definition-2",
+        "aws-directory-service/constraint-1",
+        "aws-iam-identity-center/definition-4",
+        "aws-iam-identity-center/purpose-3"
+      ],
+      "services": [
+        "aws-directory-service",
+        "aws-iam-identity-center"
+      ],
+      "situation": "Staff need one page for their accounts and cloud apps. Compatible applications need a cloud-hosted Windows Server domain for sign-in.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/access-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/constraint-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/type-definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/type-definition-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-directory-service"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html#directoryoptions"
+          ],
+          "pointer": "aws-directory-service/use-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/using-the-portal.html#using-the-portal"
+          ],
+          "pointer": "aws-iam-identity-center/definition-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#assigning-account-access"
+          ],
+          "pointer": "aws-iam-identity-center/definition-4"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#assigning-account-access",
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-accounts.html#manage-your-accounts"
+          ],
+          "pointer": "aws-iam-identity-center/purpose-3"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which service can issue that token to the app?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-cognito-use-1-use-amazon-cognito",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-cognito/definition-1",
+            "text": "An app identity service for authenticating users and authorizing access"
+          },
+          "subject": "amazon-cognito",
+          "text": "Amazon Cognito"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-verified-permissions/access-1",
+            "text": "The principal is identified and authenticated through other means before Verified Permissions makes an authorization decision"
+          },
+          "facts": [],
+          "id": "amazon-cognito-use-1-use-amazon-verified-permissions",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-verified-permissions/definition-1",
+            "text": "An authorization service for custom applications"
+          },
+          "subject": "amazon-verified-permissions",
+          "text": "Amazon Verified Permissions"
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam-identity-center/instead-1",
+            "text": "Cognito serves web and mobile identity; Identity Center connects workforce to AWS managed apps"
+          },
+          "facts": [],
+          "id": "amazon-cognito-use-1-use-aws-iam-identity-center",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-1",
+            "text": "Connects workforce users to AWS managed applications"
+          },
+          "subject": "aws-iam-identity-center",
+          "text": "AWS IAM Identity Center"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/customer-identity.json#questions[0]",
+      "group": "customer-identity",
+      "groupPosition": 3,
+      "id": "amazon-cognito/use-1#use",
+      "kind": "when",
+      "rests_on": [
+        "amazon-cognito/use-1",
+        "amazon-cognito/definition-1",
+        "amazon-cognito/purpose-1",
+        "aws-iam-identity-center/definition-1",
+        "aws-iam-identity-center/instead-1",
+        "amazon-verified-permissions/definition-1",
+        "amazon-verified-permissions/access-1"
+      ],
+      "services": [
+        "amazon-cognito"
+      ],
+      "situation": "Customers sign in to a web app, which needs a token from the service that checks their login.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito"
+          ],
+          "pointer": "amazon-cognito/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools"
+          ],
+          "pointer": "amazon-cognito/purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in"
+          ],
+          "pointer": "amazon-cognito/use-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/access-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#what-is-avp",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is"
+          ],
+          "pointer": "aws-iam-identity-center/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito"
+          ],
+          "pointer": "aws-iam-identity-center/instead-1"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which service can give those guests access?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-cognito-use-2-use-amazon-cognito",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-cognito/definition-1",
+            "text": "An app identity service for authenticating users and authorizing access"
+          },
+          "subject": "amazon-cognito",
+          "text": "Amazon Cognito"
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/access-1",
+            "text": "People federate through an identity provider and can use temporary credentials to reach AWS"
+          },
+          "facts": [],
+          "id": "amazon-cognito-use-2-use-aws-iam",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-1",
+            "text": "A service that controls who can access AWS resources through permissions"
+          },
+          "subject": "aws-iam",
+          "text": "AWS Identity and Access Management"
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam-identity-center/definition-3",
+            "text": "A portal that connects workforce users to AWS accounts and cloud applications"
+          },
+          "facts": [],
+          "id": "amazon-cognito-use-2-use-aws-iam-identity-center",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam-identity-center/definition-1",
+            "text": "Connects workforce users to AWS managed applications"
+          },
+          "subject": "aws-iam-identity-center",
+          "text": "AWS IAM Identity Center"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/customer-identity.json#questions[1]",
+      "group": "customer-identity",
+      "groupPosition": 3,
+      "id": "amazon-cognito/use-2#use",
+      "kind": "when",
+      "rests_on": [
+        "amazon-cognito/use-2",
+        "amazon-cognito/purpose-2",
+        "amazon-cognito/definition-3",
+        "amazon-cognito/definition-1",
+        "aws-iam/definition-1",
+        "aws-iam/access-1",
+        "aws-iam-identity-center/definition-1",
+        "aws-iam-identity-center/definition-3"
+      ],
+      "services": [
+        "amazon-cognito"
+      ],
+      "situation": "Guests can browse a mobile app without signing in, but the app still needs to give them access to an AWS resource.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito"
+          ],
+          "pointer": "amazon-cognito/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing"
+          ],
+          "pointer": "amazon-cognito/definition-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-identity-pools"
+          ],
+          "pointer": "amazon-cognito/purpose-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-identity-pools"
+          ],
+          "pointer": "amazon-cognito/use-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html#what-is"
+          ],
+          "pointer": "aws-iam-identity-center/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam-identity-center"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/singlesignon/latest/userguide/using-the-portal.html#using-the-portal"
+          ],
+          "pointer": "aws-iam-identity-center/definition-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-users-federation-idp",
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authentication"
+          ],
+          "pointer": "aws-iam/access-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html#introduction"
+          ],
+          "pointer": "aws-iam/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What does that option do when a customer signs in?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "cognito-federated-sign-in-gives-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-cognito/purpose-5",
+            "text": "App users can sign in through an external directory"
+          },
+          "subject": "amazon-cognito/federated-sign-in",
+          "text": "It accepts authentication from an outside directory."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-cognito/purpose-1",
+            "text": "It authenticates app users and issues tokens to their app"
+          },
+          "facts": [],
+          "id": "cognito-federated-sign-in-gives-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/definition-2",
+            "text": "A user directory and OpenID Connect (OIDC) identity provider that authenticates app users"
+          },
+          "subject": "amazon-cognito/user-pool",
+          "text": "It checks a person’s identity and issues a token."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-cognito/purpose-2",
+            "text": "Use it when authenticated or guest users need AWS resources"
+          },
+          "facts": [],
+          "id": "cognito-federated-sign-in-gives-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/definition-3",
+            "text": "A broker trading trusted tokens for temporary AWS credentials with limited permissions"
+          },
+          "subject": "amazon-cognito/identity-pool",
+          "text": "It exchanges a trusted token for temporary AWS credentials."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "setting",
+      "field": "cloudballoon/groups/customer-identity.json#questions[2]",
+      "group": "customer-identity",
+      "groupPosition": 3,
+      "id": "cognito-federated-sign-in-gives",
+      "kind": "how",
+      "rests_on": [
+        "amazon-cognito/purpose-5",
+        "amazon-cognito/definition-2",
+        "amazon-cognito/purpose-1",
+        "amazon-cognito/definition-3",
+        "amazon-cognito/purpose-2"
+      ],
+      "services": [
+        "amazon-cognito"
+      ],
+      "situation": "Customers use federated sign-in in Amazon Cognito.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools"
+          ],
+          "pointer": "amazon-cognito/definition-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing"
+          ],
+          "pointer": "amazon-cognito/definition-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools"
+          ],
+          "pointer": "amazon-cognito/purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-identity-pools"
+          ],
+          "pointer": "amazon-cognito/purpose-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito"
+          ],
+          "pointer": "amazon-cognito/purpose-5"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What does that pool provide for the app?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "cognito-identity-pool-gives-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-cognito/definition-3",
+            "text": "A broker trading trusted tokens for temporary AWS credentials with limited permissions"
+          },
+          "subject": "amazon-cognito/identity-pool",
+          "text": "It trades a trusted token for temporary AWS credentials."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-cognito/purpose-1",
+            "text": "It authenticates app users and issues tokens to their app"
+          },
+          "facts": [],
+          "id": "cognito-identity-pool-gives-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/definition-2",
+            "text": "A user directory and OpenID Connect (OIDC) identity provider that authenticates app users"
+          },
+          "subject": "amazon-cognito/user-pool",
+          "text": "It issues a token after confirming who the person is."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-cognito/reach-1",
+            "text": "User pools issue tokens; identity pools issue AWS credentials for apps to serve resources"
+          },
+          "facts": [],
+          "id": "cognito-identity-pool-gives-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/purpose-5",
+            "text": "App users can sign in through an external directory"
+          },
+          "subject": "amazon-cognito/federated-sign-in",
+          "text": "It signs people in through an outside directory."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/customer-identity.json#questions[3]",
+      "group": "customer-identity",
+      "groupPosition": 3,
+      "id": "cognito-identity-pool-gives",
+      "kind": "how",
+      "rests_on": [
+        "amazon-cognito/definition-3",
+        "amazon-cognito/definition-2",
+        "amazon-cognito/purpose-1",
+        "amazon-cognito/purpose-5",
+        "amazon-cognito/reach-1"
+      ],
+      "services": [
+        "amazon-cognito"
+      ],
+      "situation": "The sign-in setup for a customer app includes an Amazon Cognito identity pool.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools"
+          ],
+          "pointer": "amazon-cognito/definition-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing"
+          ],
+          "pointer": "amazon-cognito/definition-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools"
+          ],
+          "pointer": "amazon-cognito/purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito"
+          ],
+          "pointer": "amazon-cognito/purpose-5"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-identity-pools"
+          ],
+          "pointer": "amazon-cognito/reach-1"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which two Cognito features cover those needs?",
+      "band": "ace",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "cognito-login-page-and-credentials-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-cognito/purpose-3",
+            "text": "Amazon Cognito hosts the pages where app users sign in"
+          },
+          "subject": "amazon-cognito/managed-login",
+          "text": "Managed login"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "cognito-login-page-and-credentials-2",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-cognito/purpose-2",
+            "text": "Use it when authenticated or guest users need AWS resources"
+          },
+          "subject": "amazon-cognito/identity-pool",
+          "text": "Identity pool"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-cognito/purpose-3",
+            "text": "Amazon Cognito hosts the pages where app users sign in"
+          },
+          "facts": [],
+          "id": "cognito-login-page-and-credentials-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/purpose-5",
+            "text": "App users can sign in through an external directory"
+          },
+          "subject": "amazon-cognito/federated-sign-in",
+          "text": "Federated sign-in"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-cognito/purpose-3",
+            "text": "Amazon Cognito hosts the pages where app users sign in"
+          },
+          "facts": [],
+          "id": "cognito-login-page-and-credentials-amazon-cognito-multi-factor-authentication",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/purpose-4",
+            "text": "Multi-factor authentication (MFA) can follow sign-in"
+          },
+          "subject": "amazon-cognito/multi-factor-authentication",
+          "text": "Multi-factor authentication"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "setting",
+      "field": "cloudballoon/groups/customer-identity.json#questions[4]",
+      "group": "customer-identity",
+      "groupPosition": 3,
+      "id": "cognito-login-page-and-credentials",
+      "kind": "how",
+      "rests_on": [
+        "amazon-cognito/purpose-3",
+        "amazon-cognito/purpose-2",
+        "amazon-cognito/purpose-4",
+        "amazon-cognito/purpose-5",
+        "amazon-cognito/definition-3"
+      ],
+      "services": [
+        "amazon-cognito"
+      ],
+      "situation": "Even guests must reach AWS resources through a customer app. The app also needs a sign-in screen it can use as supplied.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing"
+          ],
+          "pointer": "amazon-cognito/definition-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-identity-pools"
+          ],
+          "pointer": "amazon-cognito/purpose-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in"
+          ],
+          "pointer": "amazon-cognito/purpose-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in"
+          ],
+          "pointer": "amazon-cognito/purpose-4"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito"
+          ],
+          "pointer": "amazon-cognito/purpose-5"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What does that option add to the app’s sign-in?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-cognito/purpose-4",
+            "text": "Multi-factor authentication (MFA) can follow sign-in"
+          },
+          "facts": [],
+          "id": "cognito-sign-in-options-amazon-cognito-managed-login",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/purpose-3",
+            "text": "Amazon Cognito hosts the pages where app users sign in"
+          },
+          "subject": "amazon-cognito/managed-login",
+          "text": "It adds a page where customers can log in."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "cognito-sign-in-options-amazon-cognito-multi-factor-authentication",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-cognito/purpose-4",
+            "text": "Multi-factor authentication (MFA) can follow sign-in"
+          },
+          "subject": "amazon-cognito/multi-factor-authentication",
+          "text": "It adds a second check after the initial login."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-cognito/purpose-1",
+            "text": "It authenticates app users and issues tokens to their app"
+          },
+          "facts": [],
+          "id": "cognito-sign-in-options-amazon-cognito-user-pool",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/definition-2",
+            "text": "A user directory and OpenID Connect (OIDC) identity provider that authenticates app users"
+          },
+          "subject": "amazon-cognito/user-pool",
+          "text": "It adds a directory that checks who customers are."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "setting",
+      "field": "cloudballoon/groups/customer-identity.json#questions[5]",
+      "group": "customer-identity",
+      "groupPosition": 3,
+      "id": "cognito-sign-in-options",
+      "kind": "how",
+      "rests_on": [
+        "amazon-cognito/purpose-4",
+        "amazon-cognito/purpose-3",
+        "amazon-cognito/definition-2",
+        "amazon-cognito/purpose-1"
+      ],
+      "services": [
+        "amazon-cognito"
+      ],
+      "situation": "Sign-in for a customer app uses multi-factor authentication in Amazon Cognito.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools"
+          ],
+          "pointer": "amazon-cognito/definition-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools"
+          ],
+          "pointer": "amazon-cognito/purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in"
+          ],
+          "pointer": "amazon-cognito/purpose-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in"
+          ],
+          "pointer": "amazon-cognito/purpose-4"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What does that pool do for the app?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "cognito-user-pool-gives-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-cognito/definition-2",
+            "text": "A user directory and OpenID Connect (OIDC) identity provider that authenticates app users"
+          },
+          "subject": "amazon-cognito/user-pool",
+          "text": "It checks who signed in and issues a token."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-cognito/purpose-2",
+            "text": "Use it when authenticated or guest users need AWS resources"
+          },
+          "facts": [],
+          "id": "cognito-user-pool-gives-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/definition-3",
+            "text": "A broker trading trusted tokens for temporary AWS credentials with limited permissions"
+          },
+          "subject": "amazon-cognito/identity-pool",
+          "text": "It gives customers temporary credentials to reach AWS resources."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-cognito/reach-1",
+            "text": "User pools issue tokens; identity pools issue AWS credentials for apps to serve resources"
+          },
+          "facts": [],
+          "id": "cognito-user-pool-gives-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/purpose-5",
+            "text": "App users can sign in through an external directory"
+          },
+          "subject": "amazon-cognito/federated-sign-in",
+          "text": "It lets customers sign in through an outside directory."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/customer-identity.json#questions[6]",
+      "group": "customer-identity",
+      "groupPosition": 3,
+      "id": "cognito-user-pool-gives",
+      "kind": "how",
+      "rests_on": [
+        "amazon-cognito/purpose-1",
+        "amazon-cognito/definition-2",
+        "amazon-cognito/definition-3",
+        "amazon-cognito/purpose-5",
+        "amazon-cognito/purpose-2",
+        "amazon-cognito/reach-1"
+      ],
+      "services": [
+        "amazon-cognito"
+      ],
+      "situation": "A customer app uses an Amazon Cognito user pool.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools"
+          ],
+          "pointer": "amazon-cognito/definition-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing"
+          ],
+          "pointer": "amazon-cognito/definition-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools"
+          ],
+          "pointer": "amazon-cognito/purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-identity-pools"
+          ],
+          "pointer": "amazon-cognito/purpose-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito"
+          ],
+          "pointer": "amazon-cognito/purpose-5"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-user-pools",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-identity-pools"
+          ],
+          "pointer": "amazon-cognito/reach-1"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which service can give the app that decision?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-cognito/instead-2",
+            "text": "Use Amazon Verified Permissions because it checks app permissions; Cognito signs users in"
+          },
+          "facts": [],
+          "id": "amazon-verified-permissions-use-1-use-amazon-cognito",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/definition-1",
+            "text": "An app identity service for authenticating users and authorizing access"
+          },
+          "subject": "amazon-cognito",
+          "text": "Amazon Cognito"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-verified-permissions-use-1-use-amazon-verified-permissions",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-verified-permissions/definition-1",
+            "text": "An authorization service for custom applications"
+          },
+          "subject": "amazon-verified-permissions",
+          "text": "Amazon Verified Permissions"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-verified-permissions/purpose-3",
+            "text": "An app can use an authorization decision to hide controls a person cannot access"
+          },
+          "facts": [],
+          "id": "amazon-verified-permissions-use-1-use-aws-verified-access",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-verified-access/definition-1",
+            "text": "Provides secure application access without a VPN and checks each request against security requirements"
+          },
+          "subject": "aws-verified-access",
+          "text": "AWS Verified Access"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/application-authorization.json#questions[0]",
+      "group": "application-authorization",
+      "groupPosition": 4,
+      "id": "amazon-verified-permissions/use-1#use",
+      "kind": "when",
+      "rests_on": [
+        "amazon-verified-permissions/use-1",
+        "amazon-verified-permissions/purpose-3",
+        "amazon-verified-permissions/definition-1",
+        "amazon-cognito/definition-1",
+        "amazon-cognito/instead-2",
+        "aws-verified-access/definition-1"
+      ],
+      "services": [
+        "amazon-verified-permissions"
+      ],
+      "situation": "Customers sign in to a custom app, which then needs to decide which buttons to show.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito"
+          ],
+          "pointer": "amazon-cognito/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/authorization.html#authorization-operations",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#what-is-avp"
+          ],
+          "pointer": "amazon-cognito/instead-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#what-is-avp",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/authorization.html#authorization"
+          ],
+          "pointer": "amazon-verified-permissions/purpose-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/authorization.html#authorization"
+          ],
+          "pointer": "amazon-verified-permissions/use-1"
+        },
+        {
+          "card": {
+            "area": "networking",
+            "service": "aws-verified-access"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verified-access/latest/ug/what-is-verified-access.html"
+          ],
+          "pointer": "aws-verified-access/definition-1"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which service checks access to that record?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "amazon-cognito/instead-2",
+            "text": "Use Amazon Verified Permissions because it checks app permissions; Cognito signs users in"
+          },
+          "facts": [],
+          "id": "amazon-verified-permissions-use-2-use-amazon-cognito",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/definition-1",
+            "text": "An app identity service for authenticating users and authorizing access"
+          },
+          "subject": "amazon-cognito",
+          "text": "Amazon Cognito"
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "amazon-verified-permissions-use-2-use-amazon-verified-permissions",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-verified-permissions/definition-1",
+            "text": "An authorization service for custom applications"
+          },
+          "subject": "amazon-verified-permissions",
+          "text": "Amazon Verified Permissions"
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/use-2",
+            "text": "Limit task permissions in IAM by specifying actions, resources and conditions"
+          },
+          "facts": [],
+          "id": "amazon-verified-permissions-use-2-use-aws-iam",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-1",
+            "text": "A service that controls who can access AWS resources through permissions"
+          },
+          "subject": "aws-iam",
+          "text": "AWS Identity and Access Management"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/application-authorization.json#questions[1]",
+      "group": "application-authorization",
+      "groupPosition": 4,
+      "id": "amazon-verified-permissions/use-2#use",
+      "kind": "when",
+      "rests_on": [
+        "amazon-verified-permissions/use-2",
+        "amazon-verified-permissions/capability-1",
+        "amazon-verified-permissions/definition-1",
+        "aws-iam/definition-1",
+        "aws-iam/use-2",
+        "amazon-cognito/definition-1",
+        "amazon-cognito/instead-2"
+      ],
+      "services": [
+        "amazon-verified-permissions"
+      ],
+      "situation": "The API of a custom app must check whether a caller may read a record before it returns the data.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito"
+          ],
+          "pointer": "amazon-cognito/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/authorization.html#authorization-operations",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#what-is-avp"
+          ],
+          "pointer": "amazon-cognito/instead-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/capability-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#what-is-avp",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/authorization.html#authorization"
+          ],
+          "pointer": "amazon-verified-permissions/use-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html#introduction"
+          ],
+          "pointer": "aws-iam/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+          ],
+          "pointer": "aws-iam/use-2"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "How does the service check one of those rules?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "verified-permissions-app-decision-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-verified-permissions/definition-1",
+            "text": "An authorization service for custom applications"
+          },
+          "subject": "amazon-verified-permissions",
+          "text": "It considers that rule independently of the others."
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/constraint-2",
+            "text": "Within one account, an explicit deny in a policy that applies to the request wins over an allow"
+          },
+          "facts": [],
+          "id": "verified-permissions-app-decision-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-1",
+            "text": "A service that controls who can access AWS resources through permissions"
+          },
+          "subject": "aws-iam",
+          "text": "It gives an explicit deny precedence when rules conflict within one account."
+        },
+        {
+          "difference": {
+            "pointer": "aws-organizations/definition-5",
+            "text": "Sets a ceiling on permissions for IAM users and roles in member accounts"
+          },
+          "facts": [],
+          "id": "verified-permissions-app-decision-aws-organizations",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-organizations/definition-1",
+            "text": "A central hierarchy for managing AWS accounts, grouping them, applying policies and bringing their billing together"
+          },
+          "subject": "aws-organizations",
+          "text": "It caps permissions for IAM users and roles in member accounts."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/application-authorization.json#questions[2]",
+      "group": "application-authorization",
+      "groupPosition": 4,
+      "id": "verified-permissions-app-decision",
+      "kind": "when",
+      "rests_on": [
+        "amazon-verified-permissions/constraint-1",
+        "amazon-verified-permissions/picture-1",
+        "aws-iam/constraint-2",
+        "aws-organizations/definition-5",
+        "amazon-verified-permissions/definition-1",
+        "aws-iam/definition-1",
+        "aws-organizations/definition-1"
+      ],
+      "services": [
+        "amazon-verified-permissions"
+      ],
+      "situation": "Several policies apply to an access check in Amazon Verified Permissions.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policies.html#policies"
+          ],
+          "pointer": "amazon-verified-permissions/constraint-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#what-is-avp",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/picture-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html#intro-structure-authorization"
+          ],
+          "pointer": "aws-iam/constraint-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html#introduction"
+          ],
+          "pointer": "aws-iam/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#orgs_introduction",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure"
+          ],
+          "pointer": "aws-organizations/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies.html#orgs-policy-types-list-authorization",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#authorization-policies"
+          ],
+          "pointer": "aws-organizations/definition-5"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What does that check do for the application?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "verified-permissions-authorization-checks-request-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-verified-permissions/capability-1",
+            "text": "Checks whether a principal can act on a resource in its application context"
+          },
+          "subject": "amazon-verified-permissions/authorization",
+          "text": "It decides whether a principal may act on the resource."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-verified-permissions/component-purpose-1",
+            "text": "An authorization request names the store whose policies should be checked"
+          },
+          "facts": [],
+          "id": "verified-permissions-authorization-checks-request-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-verified-permissions/capability-2",
+            "text": "Stores policies that permit or forbid a principal's actions on a resource"
+          },
+          "subject": "amazon-verified-permissions/policy-management",
+          "text": "It keeps the rules that permit or forbid a principal’s actions."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-verified-permissions/capability-1",
+            "text": "Checks whether a principal can act on a resource in its application context"
+          },
+          "facts": [],
+          "id": "verified-permissions-authorization-checks-request-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-verified-permissions/capability-3",
+            "text": "Uses Cedar to express application authorization policies"
+          },
+          "subject": "amazon-verified-permissions/cedar-policies",
+          "text": "It expresses access rules in the Cedar language."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/application-authorization.json#questions[3]",
+      "group": "application-authorization",
+      "groupPosition": 4,
+      "id": "verified-permissions-authorization-checks-request",
+      "kind": "how",
+      "rests_on": [
+        "amazon-verified-permissions/capability-1",
+        "amazon-verified-permissions/capability-2",
+        "amazon-verified-permissions/capability-3",
+        "amazon-verified-permissions/component-purpose-1",
+        "amazon-verified-permissions/constraint-1"
+      ],
+      "services": [
+        "amazon-verified-permissions"
+      ],
+      "situation": "An application calls Amazon Verified Permissions for an authorization check.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/capability-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policies.html#policies",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policy-stores.html#policy-stores"
+          ],
+          "pointer": "amazon-verified-permissions/capability-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-cedar"
+          ],
+          "pointer": "amazon-verified-permissions/capability-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policy-stores.html#policy-stores",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/authorization.html#authorization-operations"
+          ],
+          "pointer": "amazon-verified-permissions/component-purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policies.html#policies"
+          ],
+          "pointer": "amazon-verified-permissions/constraint-1"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What does policy management do for that app?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "verified-permissions-policy-management-stores-policies-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-verified-permissions/capability-2",
+            "text": "Stores policies that permit or forbid a principal's actions on a resource"
+          },
+          "subject": "amazon-verified-permissions/policy-management",
+          "text": "It stores rules allowing or forbidding actions on application resources."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-verified-permissions/capability-2",
+            "text": "Stores policies that permit or forbid a principal's actions on a resource"
+          },
+          "facts": [],
+          "id": "verified-permissions-policy-management-stores-policies-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-verified-permissions/capability-1",
+            "text": "Checks whether a principal can act on a resource in its application context"
+          },
+          "subject": "amazon-verified-permissions/authorization",
+          "text": "It decides whether the principal may make a specific request."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-verified-permissions/component-purpose-1",
+            "text": "An authorization request names the store whose policies should be checked"
+          },
+          "facts": [],
+          "id": "verified-permissions-policy-management-stores-policies-amazon-verified-permissions-policy-store",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-verified-permissions/component-definition-1",
+            "text": "A container for policies and policy templates, with an optional schema for checking policies"
+          },
+          "subject": "amazon-verified-permissions/policy-store",
+          "text": "It groups policies and their templates for the application."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/application-authorization.json#questions[4]",
+      "group": "application-authorization",
+      "groupPosition": 4,
+      "id": "verified-permissions-policy-management-stores-policies",
+      "kind": "how",
+      "rests_on": [
+        "amazon-verified-permissions/capability-2",
+        "amazon-verified-permissions/capability-1",
+        "amazon-verified-permissions/component-definition-1",
+        "amazon-verified-permissions/component-purpose-1",
+        "amazon-verified-permissions/constraint-1"
+      ],
+      "services": [
+        "amazon-verified-permissions"
+      ],
+      "situation": "Developers use policy management in Amazon Verified Permissions for a custom app.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/capability-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policies.html#policies",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policy-stores.html#policy-stores"
+          ],
+          "pointer": "amazon-verified-permissions/capability-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policy-stores.html#policy-stores"
+          ],
+          "pointer": "amazon-verified-permissions/component-definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policy-stores.html#policy-stores",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/authorization.html#authorization-operations"
+          ],
+          "pointer": "amazon-verified-permissions/component-purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policies.html#policies"
+          ],
+          "pointer": "amazon-verified-permissions/constraint-1"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What role does the store play in that check?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "verified-permissions-policy-store-holds-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-verified-permissions/component-definition-1",
+            "text": "A container for policies and policy templates, with an optional schema for checking policies"
+          },
+          "subject": "amazon-verified-permissions/policy-store",
+          "text": "It holds policies, templates and an optional schema for validation."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-verified-permissions/component-purpose-1",
+            "text": "An authorization request names the store whose policies should be checked"
+          },
+          "facts": [],
+          "id": "verified-permissions-policy-store-holds-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-verified-permissions/capability-1",
+            "text": "Checks whether a principal can act on a resource in its application context"
+          },
+          "subject": "amazon-verified-permissions/authorization",
+          "text": "It returns a decision about a principal’s action on a resource."
+        },
+        {
+          "difference": {
+            "pointer": "amazon-verified-permissions/practice-1",
+            "text": "Turn on policy validation so the store rejects policies that fail its schema"
+          },
+          "facts": [],
+          "id": "verified-permissions-policy-store-holds-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-verified-permissions/capability-3",
+            "text": "Uses Cedar to express application authorization policies"
+          },
+          "subject": "amazon-verified-permissions/cedar-policies",
+          "text": "It expresses application policies in the Cedar language."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "component-to-job",
+      "field": "cloudballoon/groups/application-authorization.json#questions[5]",
+      "group": "application-authorization",
+      "groupPosition": 4,
+      "id": "verified-permissions-policy-store-holds",
+      "kind": "how",
+      "rests_on": [
+        "amazon-verified-permissions/component-definition-1",
+        "amazon-verified-permissions/component-purpose-1",
+        "amazon-verified-permissions/capability-1",
+        "amazon-verified-permissions/capability-3",
+        "amazon-verified-permissions/practice-1",
+        "amazon-verified-permissions/constraint-1"
+      ],
+      "services": [
+        "amazon-verified-permissions"
+      ],
+      "situation": "An access check in Amazon Verified Permissions names a policy store.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/capability-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-cedar"
+          ],
+          "pointer": "amazon-verified-permissions/capability-3"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policy-stores.html#policy-stores"
+          ],
+          "pointer": "amazon-verified-permissions/component-definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policy-stores.html#policy-stores",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/authorization.html#authorization-operations"
+          ],
+          "pointer": "amazon-verified-permissions/component-purpose-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policies.html#policies"
+          ],
+          "pointer": "amazon-verified-permissions/constraint-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policy-stores.html#policy-stores"
+          ],
+          "pointer": "amazon-verified-permissions/practice-1"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "Which service decides access inside the app after that login?",
+      "band": "low",
+      "choice_kind": "name",
+      "choices": [
+        {
+          "difference": null,
+          "facts": [],
+          "id": "verified-permissions-principal-authentication-1",
+          "is_right": true,
+          "statement": {
+            "pointer": "amazon-verified-permissions/definition-1",
+            "text": "An authorization service for custom applications"
+          },
+          "subject": "amazon-verified-permissions",
+          "text": "Amazon Verified Permissions"
+        },
+        {
+          "difference": {
+            "pointer": "amazon-cognito/instead-2",
+            "text": "Use Amazon Verified Permissions because it checks app permissions; Cognito signs users in"
+          },
+          "facts": [],
+          "id": "verified-permissions-principal-authentication-2",
+          "is_right": false,
+          "statement": {
+            "pointer": "amazon-cognito/definition-1",
+            "text": "An app identity service for authenticating users and authorizing access"
+          },
+          "subject": "amazon-cognito",
+          "text": "Amazon Cognito"
+        },
+        {
+          "difference": {
+            "pointer": "aws-iam/use-2",
+            "text": "Limit task permissions in IAM by specifying actions, resources and conditions"
+          },
+          "facts": [],
+          "id": "verified-permissions-principal-authentication-3",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-1",
+            "text": "A service that controls who can access AWS resources through permissions"
+          },
+          "subject": "aws-iam",
+          "text": "AWS Identity and Access Management"
+        }
+      ],
+      "difficulty": "recognise",
+      "family": "job-to-name",
+      "field": "cloudballoon/groups/application-authorization.json#questions[6]",
+      "group": "application-authorization",
+      "groupPosition": 4,
+      "id": "verified-permissions-principal-authentication",
+      "kind": "when",
+      "rests_on": [
+        "amazon-verified-permissions/access-1",
+        "amazon-verified-permissions/instead-1",
+        "amazon-verified-permissions/capability-1",
+        "amazon-verified-permissions/definition-1",
+        "amazon-cognito/definition-1",
+        "amazon-cognito/instead-2",
+        "aws-iam/definition-1",
+        "aws-iam/use-2"
+      ],
+      "services": [
+        "amazon-verified-permissions"
+      ],
+      "situation": "A separate login system confirms who a customer is. The custom app still needs to decide what that customer may do.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito"
+          ],
+          "pointer": "amazon-cognito/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-cognito"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html#what-is-amazon-cognito-choosing",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/authorization.html#authorization-operations",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#what-is-avp"
+          ],
+          "pointer": "amazon-cognito/instead-2"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/access-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/capability-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#what-is-avp",
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization"
+          ],
+          "pointer": "amazon-verified-permissions/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "amazon-verified-permissions"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html#avp-authorization",
+            "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html#cognito-user-pools-sign-in"
+          ],
+          "pointer": "amazon-verified-permissions/instead-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html#introduction"
+          ],
+          "pointer": "aws-iam/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+          ],
+          "pointer": "aws-iam/use-2"
+        }
+      ]
+    },
+    {
+      "area": "identity",
+      "ask": "What can it give the other teams?",
+      "band": "court",
+      "choice_kind": "sentence",
+      "choices": [
+        {
+          "difference": {
+            "pointer": "aws-iam/use-1",
+            "text": "A role supplies temporary credentials, so workloads need no long-lived IAM user keys"
+          },
+          "facts": [],
+          "id": "resource-sharing-use-one-owned-resource-aws-iam",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-iam/definition-1",
+            "text": "A service that controls who can access AWS resources through permissions"
+          },
+          "subject": "aws-iam",
+          "text": "Temporary permissions for workloads that assume a role."
+        },
+        {
+          "difference": {
+            "pointer": "aws-organizations/use-1",
+            "text": "OUs inherit parent policies, so controls can follow the account structure"
+          },
+          "facts": [],
+          "id": "resource-sharing-use-one-owned-resource-aws-organizations",
+          "is_right": false,
+          "statement": {
+            "pointer": "aws-organizations/definition-1",
+            "text": "A central hierarchy for managing AWS accounts, grouping them, applying policies and bringing their billing together"
+          },
+          "subject": "aws-organizations",
+          "text": "Controls inherited through a hierarchy of accounts."
+        },
+        {
+          "difference": null,
+          "facts": [],
+          "id": "resource-sharing-use-one-owned-resource-aws-resource-access-manager",
+          "is_right": true,
+          "statement": {
+            "pointer": "aws-resource-access-manager/definition-1",
+            "text": "Shares supported AWS resources across accounts and, for some types, with IAM roles and users"
+          },
+          "subject": "aws-resource-access-manager",
+          "text": "Use of the same supported infrastructure across accounts."
+        }
+      ],
+      "difficulty": "explain",
+      "family": "tell-apart",
+      "field": "cloudballoon/groups/resource-sharing.json#questions[0]",
+      "group": "resource-sharing",
+      "groupPosition": 5,
+      "id": "resource-sharing-use-one-owned-resource",
+      "kind": "when",
+      "rests_on": [
+        "aws-resource-access-manager/definition-1",
+        "aws-iam/definition-1",
+        "aws-iam/use-1",
+        "aws-organizations/definition-1",
+        "aws-organizations/use-1"
+      ],
+      "services": [
+        "aws-resource-access-manager"
+      ],
+      "situation": "An administrator adds AWS Resource Access Manager to a setup with several AWS accounts.",
+      "thread": [
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html#introduction"
+          ],
+          "pointer": "aws-iam/definition-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-iam"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-workloads-use-roles"
+          ],
+          "pointer": "aws-iam/use-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#orgs_introduction",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure"
+          ],
+          "pointer": "aws-organizations/definition-1"
+        },
+        {
+          "card": {
+            "area": "management",
+            "service": "aws-organizations"
+          },
+          "checked_on": null,
+          "pages": [
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#organization-structure",
+            "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html#use-cases"
+          ],
+          "pointer": "aws-organizations/use-1"
+        },
+        {
+          "card": {
+            "area": "identity",
+            "service": "aws-resource-access-manager"
+          },
+          "checked_on": "2026-11-26",
+          "pages": [
+            "https://docs.aws.amazon.com/ram/latest/userguide/what-is.html#what-is",
+            "https://docs.aws.amazon.com/ram/latest/userguide/shareable.html#shareable"
+          ],
+          "pointer": "aws-resource-access-manager/definition-1"
+        }
+      ]
+    }
+  ]
+}

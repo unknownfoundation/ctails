@@ -1,0 +1,104 @@
+/* Cloud Soup: the page's base. The grid, the reading order, the bars, the drawer, the search view, the states. No
+   colour, face, length, radius or duration of its own: all are tokens (cloudsoup.tokens.json). Narrow first; the
+   sidebar becomes a column at 64em (1024px), the search sitting in its top under the lock-up. A breakpoint is the only
+   literal. White paper: the page asks for the light scheme (the page's own declaration, not a token). */
+:root { color-scheme: light; }
+*, *::before, *::after { box-sizing: border-box; }
+:root [hidden]:not([hidden="until-found"]) { display: none; }
+html:not(.js) .fam-sound { display: none; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+h1, h2, h3, h4, h5, h6, p, ul, ol, figure, table { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { display: block; flex: none; max-width: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+/* .vh is system.css's; Soup adds only that a hidden word inside a control carries no padding or border */
+.vh { padding: 0; border: 0; }
+/* the page is at least the window's height (body.ft-page); the foot closes the
+   main column and stands at the window's foot on a short page */
+.app { display: flex; flex-direction: column; flex: 1 0 auto; }
+.main { min-width: 0; flex: 1 0 auto; display: flex; flex-direction: column; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+.col-main { min-width: 0; container-type: inline-size; display: grid; align-content: start; }
+/* a grid item never grows past its column: a wide table scrolls in its own frame instead */
+.col-main, .head, .pic, .pic-text, .panel, .sec, .uses, .pairs, .pair, .settings, .setting, .item-lines, .lines {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* the browser's own jump to a view's anchor always lands at the page's top, so the bars never cover the head */
+.soup-svc, .overview { scroll-margin-top: 100vh; }
+.close, .clear { flex: none; }
+@media (--q-narrow) {
+  .layer-open { overflow: hidden; }
+}
+@media (--q-wide) {
+  .drawer { display: contents; }
+  .app { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); align-items: stretch; }
+  .main { grid-column: 2; grid-row: 1; padding-bottom: 0; }
+}
+.ours, .retire, .lead, .group-question { max-width: var(--measure); }
+/* Cloud Soup, the skin: white paper printed in a yellow and a blue at full strength, the section colours and one text ink. Pressable controls use the ink block.
+   The token registry supplies the measured values. */
+html { background: var(--paper); color: var(--ink); font: var(--type-body); caret-color: var(--ink); }
+/* A selection is always seen: its colour is never the ground of what is selected (a yellow selection on a yellow
+   ground cannot be seen). The page's blue with the
+   paper's white on every ground but the blue's own; on a blue thing (the tab) the yellow with the ink. */
+::selection { background: var(--blue); color: var(--paper); }
+a { color: var(--ink); text-decoration-thickness: var(--ul); text-underline-offset: var(--ul-off); }
+a:hover { text-decoration-thickness: var(--ul-strong); }
+/* the ring is the keyboard's alone: what a script focuses and a person cannot tab to (a view's name, a jump's
+   target, a dialog's title), and anything a script focused ([data-quiet], the page's script), draws none */
+:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-off); }
+:focus:not(:focus-visible), [tabindex="-1"]:focus, [data-quiet]:focus { outline: none; }
+/* a link out: the leaving mark after its words (the words for a screen reader stand before it, after a space) */
+.out { display: inline-block; inline-size: var(--sign); block-size: var(--sign); margin-inline-start: var(--s-1); vertical-align: var(--icon-drop); background: currentColor; mask: var(--leaving-mark) center / contain no-repeat; }
+.vh + .out { margin-inline-start: 0; }
+.main { overflow-x: clip; }
+/* the first stop, under the bar, in sight only while it holds the keyboard's focus */
+.skip { position: absolute; left: var(--s-4); top: var(--s-8); z-index: 70; padding: var(--s-2) var(--s-4); border-radius: var(--r-icon); background: var(--ink); color: var(--paper); font-weight: var(--w-strong); transform: translateY(-300%); }
+.skip:focus-visible { transform: none; }
+/* every inner scroller has a thin bar in the page's own tones */
+.side .list, .js .side, .soup-search.open, .family-sheet { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
+/* the drawings' plates: the yellow, the blue that overprints it, type knocked out to the paper */
+.py { fill: var(--yellow); }
+.pb { fill: var(--blue); }
+.pk { fill: var(--knock); }
+.ov { mix-blend-mode: multiply; }
+.bowl-l { font-family: var(--face-display); font-weight: var(--w-heavy); font-size: var(--bowl-type); }
+.ov-grp .well { background: var(--backing-on-plate); }
+/* the field's two buttons and a round button keep their pill; a button of words keeps the system's corner. A chip
+   that holds a service's square icon has the row's corner, not the pill's: the icon's tile would stand out past the pill's
+   round end */
+.close.pr, .icon-btn.pr { --button-radius: var(--r-pill); }
+.list { padding: 0 var(--s-5) var(--s-6); }
+.cnt { display: inline-grid; place-items: center; min-width: var(--s-6); height: var(--s-6); padding: 0 var(--s-2); border-radius: var(--r-pill); background: var(--tint); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
+.close.pr { --press-padding: 0 var(--panel-padding); }
+.empty-head { font-family: var(--face-display); font-weight: var(--w-head); font-size: var(--t-3); line-height: var(--lh-head); }
+.art-shelf { fill: var(--blue); }
+.art-body { fill: var(--yellow); }
+.art-shell { fill: var(--blue); mix-blend-mode: multiply; }
+.art-cut { stroke: var(--tint); fill: none; }
+.art-dot { fill: var(--tint); }
+.art-eye { fill: var(--ink); }
+.soup-svc, .overview { padding: 0 var(--gutter) var(--s-7); }
+.col-main { gap: var(--section-gap); }
+.defs { position: relative; display: grid; grid-template-columns: calc(var(--sign-head) + 2 * var(--s-1)) minmax(0, 1fr);
+  align-content: start; gap: var(--card-heading-gap, 0) var(--heading-gap); }
+/* Keep purpose rows from widening the mark's column. */
+.defs > :not(.mark) { grid-column: 2; }
+/* the name's initials: at rest a little heavier than the rest of each word, which grows out of them */
+.dl, .dr { display: inline-block; }
+.dr { font-weight: var(--w-head); }
+.uses, .settings, .pairs { display: grid; gap: var(--item-row-gap); }
+.pair, .setting, .item-lines { display: grid; min-width: 0; gap: var(--card-heading-gap); }
+.pair-nm, .set-name { font: var(--w-heavy) var(--t-2)/var(--heading-leading) var(--face-display); }
+.opts { padding-inline-start: var(--s-4); }
+.opts .pair-nm { font-size: var(--card-body-size); }
+@media (--q-wide) {
+  .soup-svc, .overview { padding: 0 var(--gutter-wide) var(--s-7); }
+}
+
+@media (forced-colors: active) {
+  .out { forced-color-adjust: none; background: LinkText; }
+}

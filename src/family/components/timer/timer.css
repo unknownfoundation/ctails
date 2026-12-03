@@ -1,0 +1,22 @@
+/* ---------- 11. a timer and a counter ---------- */
+.timer { display: grid; gap: var(--s-2); --left: 1; }
+.timer-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--control-gap); }
+.timer-fig { font: var(--type-section); }
+.timer-say { font-weight: var(--label-w); }
+.bar { position: relative; block-size: var(--bar-h); border-radius: var(--r-round); background: var(--bar-track); }
+.bar-fill { position: absolute; inset: 0; border-radius: var(--r-round); background: var(--bar); transform-origin: left center;
+  transform: scaleX(var(--left)); transition: transform var(--d-3) var(--e-in-out); }
+.pips { position: absolute; inset-block: 0; inset-inline-start: calc(var(--left) * 100%); display: flex; align-items: center;
+  gap: var(--s-1); padding-inline-start: var(--s-1); }
+.pips i { display: block; inline-size: var(--s-3); block-size: var(--s-3); border-radius: var(--r-round); background: var(--bar-late); }
+.timer[data-signal="none"] .pips, .timer[data-signal="up"] .pips, .timer[data-signal="paused"] .pips { display: none; }
+.timer[data-signal="up"] .bar-fill { transform: scaleX(0); }
+.timer[data-signal="up"] .timer-fig { font-size: var(--t-5); color: var(--bar-late); }
+.timer[data-signal="paused"] .bar-fill { background: var(--l-soft); }
+.timer-glyph { display: inline-flex; gap: var(--s-1); vertical-align: middle; margin-inline-end: var(--s-2); }
+.timer-glyph i { display: block; inline-size: var(--s-1); block-size: var(--s-4); border-radius: var(--r-round); background: currentColor; }
+.timer[data-signal="60"] .pips i:nth-child(n+2), .timer[data-signal="30"] .pips i:nth-child(n+3) { display: none; }
+.timer[data-signal="10"] .bar { block-size: var(--bar-h-late); }
+.timer[data-signal="10"] .bar-fill { background: var(--bar-late); }
+.timer[data-signal="10"] .timer-fig { font-size: var(--t-5); }
+.counter { display: inline-flex; align-items: center; margin: 0; font-weight: var(--label-w); font-variant-numeric: tabular-nums; }

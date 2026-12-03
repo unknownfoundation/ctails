@@ -1,0 +1,16 @@
+/* ---------- 8. a verdict ---------- */
+.verdict { display: grid; gap: var(--s-3); }
+.verdict > * { margin: 0; }
+.verdict-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); }
+.verdict-label { flex: 1 0 100%; font-weight: var(--text-w); color: var(--l-soft); }
+.verdict-what { display: inline-flex; align-items: center; gap: var(--s-2); white-space: nowrap; }
+.verdict-name { font: var(--type-section); }
+.verdict-answer .verdict-name { font: var(--type-title); }
+.verdict-said .mk { color: var(--l-ink); }
+.stamp { display: inline-block; padding: 0 var(--s-2); border-radius: var(--r-1); background: var(--stamp); color: var(--stamp-ink);
+  font-family: var(--face-head); font-weight: var(--w-head); font-size: var(--t-3); line-height: var(--lh-text);
+  transform: rotate(var(--stamp-tilt)); }
+.verdict-why { display: grid; gap: var(--s-1); padding: var(--s-3); border-radius: var(--r-2); background: var(--l-well); }
+.verdict-why b { font-weight: var(--label-w); }
+.back { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-4); }
+.back .checked { color: var(--l-soft); }

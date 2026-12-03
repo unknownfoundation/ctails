@@ -1,0 +1,177 @@
+{
+  "collect": {
+    "clockEnds": "late",
+    "sample": true,
+    "states": [
+      "question",
+      "right",
+      "wrong",
+      "draw",
+      "set"
+    ],
+    "turnSeat": "1"
+  },
+  "flash": {},
+  "ladder": {},
+  "last-card": {
+    "sample": true,
+    "states": {
+      "abandon": {
+        "cover": "abandon",
+        "face": "q",
+        "picks": [
+          0
+        ],
+        "played": "when8",
+        "veil": "on"
+      },
+      "ace": {
+        "face": "none",
+        "played": "ace",
+        "veil": "off"
+      },
+      "away": {
+        "cover": "away",
+        "face": "q",
+        "picks": [
+          0
+        ],
+        "played": "when8",
+        "veil": "on"
+      },
+      "back": {
+        "cover": "back",
+        "face": "q",
+        "picks": [
+          0
+        ],
+        "played": "when8",
+        "veil": "on"
+      },
+      "choose": {
+        "face": "none",
+        "veil": "off"
+      },
+      "late": {
+        "face": "back",
+        "picks": [
+          0
+        ],
+        "played": "when8",
+        "veil": "on",
+        "verdict": "late"
+      },
+      "paused": {
+        "cover": "paused",
+        "face": "q",
+        "picks": [
+          0
+        ],
+        "played": "when8",
+        "veil": "on"
+      },
+      "picked": {
+        "face": "q",
+        "picks": [
+          0
+        ],
+        "played": "when8",
+        "veil": "on"
+      },
+      "picktwo": {
+        "face": "q",
+        "picks": [
+          3
+        ],
+        "played": "ten",
+        "veil": "on"
+      },
+      "played": {
+        "face": "q",
+        "played": "when8",
+        "veil": "on"
+      },
+      "queen": {
+        "face": "back",
+        "free": true,
+        "picks": [
+          "right"
+        ],
+        "played": "queen",
+        "veil": "on",
+        "verdict": "right"
+      },
+      "resumed": {
+        "cover": "resumed",
+        "face": "q",
+        "picks": [
+          0
+        ],
+        "played": "when8",
+        "veil": "on"
+      },
+      "returned": {
+        "face": "q",
+        "played": "when8",
+        "veil": "on"
+      },
+      "right": {
+        "face": "back",
+        "free": true,
+        "picks": [
+          "right"
+        ],
+        "played": "when8",
+        "veil": "on",
+        "verdict": "right"
+      },
+      "shown": {
+        "face": "back",
+        "played": "when8",
+        "veil": "on"
+      },
+      "signal10": {
+        "face": "q",
+        "picks": [
+          0
+        ],
+        "played": "when8",
+        "signal": "10",
+        "veil": "on"
+      },
+      "signal30": {
+        "face": "q",
+        "picks": [
+          0
+        ],
+        "played": "when8",
+        "signal": "30",
+        "veil": "on"
+      },
+      "signal60": {
+        "face": "q",
+        "played": "when8",
+        "signal": "60",
+        "veil": "on"
+      },
+      "slept": {
+        "cover": "slept",
+        "face": "q",
+        "picks": [
+          0
+        ],
+        "played": "when8",
+        "veil": "on"
+      },
+      "wrong": {
+        "face": "back",
+        "picks": [
+          0
+        ],
+        "played": "when8",
+        "veil": "on",
+        "verdict": "wrong"
+      }
+    }
+  }
+}

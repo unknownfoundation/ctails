@@ -1,0 +1,6 @@
+/* Cloud Forest's window out of the card on the pile, as its script draws it: the pile's card, small, up and to the
+   side, turned and clear, grows to its place. */
+.mv-pile { --_d: var(--d-4); --_e: var(--e-out); --_from: translate(calc(var(--s-7) * -1), calc(var(--s-6) * -1)) scale(.3) rotate(var(--pile-turn)); --_from-o: 0;
+  --_near: scale(.94); }
+.mv-pile .stage > .mover { grid-area: 1 / 1; }
+.mv-pile .mover { inline-size: 70%; block-size: var(--s-8); border-radius: var(--r-3); background: var(--raised); box-shadow: var(--s-1) var(--s-1) 0 var(--shadow); }

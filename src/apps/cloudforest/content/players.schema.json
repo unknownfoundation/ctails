@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by scripts/generate/schema.mjs from players.json; not edited by hand.",
+  "type": "object",
+  "properties": {
+    "typing": {
+      "type": "string"
+    },
+    "animals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "players": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "animal": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sample"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "typing",
+    "animals",
+    "players"
+  ],
+  "additionalProperties": false
+}

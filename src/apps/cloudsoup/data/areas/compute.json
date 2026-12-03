@@ -1,0 +1,133 @@
+{
+  "bowlNames": [
+    "EC2",
+    "EC2",
+    "EC2"
+  ],
+  "form": "full",
+  "groups": [
+    {
+      "id": "application-runtime",
+      "name": {
+        "ref": "cloudsoup/areas/compute.json#groups[id=application-runtime].name",
+        "text": "Application platforms"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/compute.json#groups[id=application-runtime].statement",
+        "text": "Managed hosting for web apps and runtimes for application code."
+      },
+      "table": null
+    },
+    {
+      "id": "batch-compute",
+      "name": {
+        "ref": "cloudsoup/areas/compute.json#groups[id=batch-compute].name",
+        "text": "Batch compute"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/compute.json#groups[id=batch-compute].statement",
+        "text": "Queued jobs that run as compute capacity becomes available."
+      },
+      "table": null
+    },
+    {
+      "id": "hybrid-and-edge-compute",
+      "name": {
+        "ref": "cloudsoup/areas/compute.json#groups[id=hybrid-and-edge-compute].name",
+        "text": "Hybrid and edge compute"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/compute.json#groups[id=hybrid-and-edge-compute].statement",
+        "text": "AWS compute at a customer site or closer to where users connect."
+      },
+      "table": null
+    },
+    {
+      "id": "machine-image-building",
+      "name": {
+        "ref": "cloudsoup/areas/compute.json#groups[id=machine-image-building].name",
+        "text": "Machine image building"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/compute.json#groups[id=machine-image-building].statement",
+        "text": "Server images rebuilt from a pipeline for repeatable deployments."
+      },
+      "table": null
+    },
+    {
+      "id": "virtual-servers",
+      "name": {
+        "ref": "cloudsoup/areas/compute.json#groups[id=virtual-servers].name",
+        "text": "Virtual servers"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/compute.json#groups[id=virtual-servers].statement",
+        "text": "Amazon EC2 virtual servers come in different instance types and can scale in Auto Scaling groups."
+      },
+      "table": null
+    },
+    {
+      "id": "iot-device-compute",
+      "name": {
+        "ref": "cloudsoup/areas/compute.json#groups[id=iot-device-compute].name",
+        "text": "IoT device compute"
+      },
+      "statement": {
+        "ref": "cloudsoup/areas/compute.json#groups[id=iot-device-compute].statement",
+        "text": "Connections from devices to AWS and runtimes for code on the devices."
+      },
+      "table": null
+    }
+  ],
+  "id": "compute",
+  "lead": {
+    "ref": "cloudsoup/index.json#areas[id=compute].lead",
+    "text": "A virtual server gives you a machine of your choice. Application platforms run code and web apps with less server management, while batch compute runs queued jobs. Hybrid and edge compute puts AWS capacity at your site or closer to users. Machine image building prepares server images for deployment, and IoT device compute connects devices to AWS or runs code on them."
+  },
+  "name": {
+    "ref": "cloudsoup/areas/compute.json#name",
+    "text": "Compute"
+  },
+  "terms": [
+    {
+      "aliases": [],
+      "definition": {
+        "ref": "cloudsoup/areas/compute.json#terms[id=ssr].definition",
+        "text": "A page whose rendering happens on the server."
+      },
+      "expansion": {
+        "ref": "cloudsoup/areas/compute.json#terms[id=ssr].expansion",
+        "text": "server-side rendered"
+      },
+      "id": "ssr",
+      "matters": {
+        "ref": "cloudsoup/areas/compute.json#terms[id=ssr].matters",
+        "text": "Amplify requires separate apps for server-rendered and statically generated branches."
+      },
+      "name": {
+        "ref": "cloudsoup/areas/compute.json#terms[id=ssr].name",
+        "text": "SSR"
+      },
+      "quote": {
+        "href": "https://docs.aws.amazon.com/amplify/latest/userguide/ssr-supported-features.html",
+        "id": "compute-abbr-ssr",
+        "ref": "cloudsoup/areas/compute.json#term_quotes[id=compute-abbr-ssr].text",
+        "text": "Server-side rendered pages (SSR)"
+      },
+      "quotes": [
+        {
+          "href": "https://docs.aws.amazon.com/amplify/latest/userguide/ssr-supported-features.html",
+          "id": "compute-abbr-ssr",
+          "ref": "cloudsoup/areas/compute.json#term_quotes[id=compute-abbr-ssr].text",
+          "text": "Server-side rendered pages (SSR)"
+        },
+        {
+          "href": "https://docs.aws.amazon.com/amplify/latest/userguide/ssr-supported-features.html#ssr-and-ssg-branches",
+          "id": "compute-ssr-vs-ssg",
+          "ref": "cloudsoup/areas/compute.json#term_quotes[id=compute-ssr-vs-ssg].text",
+          "text": "You can't deploy an app that has both SSR and SSG branches."
+        }
+      ]
+    }
+  ]
+}

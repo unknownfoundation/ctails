@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "items": {
+    "additionalProperties": false,
+    "properties": {
+      "icon": {
+        "type": "string"
+      },
+      "iconFile": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "iconLetter": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "prefix": {
+        "type": "string"
+      },
+      "short": {
+        "type": "string"
+      },
+      "soupCard": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "prefix",
+      "short",
+      "soupCard",
+      "icon",
+      "iconFile",
+      "iconLetter"
+    ],
+    "type": "object"
+  },
+  "type": "array"
+}

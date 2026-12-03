@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="t d">
+  <title id="t">Fox</title>
+  <desc id="d">An orange fox's head, a triangle to a pointed chin, eyes half-closed and pleased with itself; the tip of one ear folded over.</desc>
+  <!-- Parts: left ear, right ear cut at its fold, folded tip, face triangle, cream cheeks with a V, smug half-disc eyes, nose diamond. -->
+  <circle cx="36" cy="40" r="30" fill="#fbf6ea"/>
+  <circle cx="36" cy="40" r="26.5" fill="#3d9b69"/>
+  <g fill="#e8692f" stroke="#e8692f" stroke-width="3" stroke-linejoin="round">
+    <path d="M12 32 16 3 34 24Z"/>
+    <path d="M38 24 47 14H57.4L60 32Z"/>
+    <path d="M12 30H60L36 64Z"/>
+  </g>
+  <path fill="#b84a1c" d="M47 14H57.4L58.5 23.5Z"/>
+  <path fill="#18203a" d="M17.5 27 18.6 11 27.5 23.5Z"/>
+  <path fill="#fbf6ea" d="M20.5 42 36 48.5 51.5 42 36 64Z"/>
+  <g fill="#18203a">
+    <path d="M19.5 36H30.5A5.5 5.5 0 0 1 19.5 36Z"/>
+    <path d="M41.5 36H52.5A5.5 5.5 0 0 1 41.5 36Z"/>
+    <path d="M36 54.5 40 58.8 36 63 32 58.8Z"/>
+  </g>
+</svg>

@@ -1,0 +1,41 @@
+// Start the configured games on both local areas and their union.
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { collect } from '../../../src/apps/cloudforest/lib/game-collect.mjs';
+import { flash } from '../../../src/apps/cloudforest/lib/game-flash.mjs';
+import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
+import { lastCardGame } from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
+import { ruleBook } from '../../../src/apps/cloudforest/build/page-data.mjs';
+import { card } from './fixtures.mjs';
+import { offerFor, startBoardGame } from './board-game-position.mjs';
+
+const AREAS=['one','two'];
+const QUESTIONS=AREAS.flatMap(area=>['low','middle','court','ace'].flatMap(band=>
+  Array.from({length:3},(_,index)=>card(area+'-'+band+'-'+index,{area,band,service:'service-'+index}))));
+const OPEN_ACTION={'last-card':'play',ladder:'play',collect:'play',flash:'choose'};
+
+describe('Playing the offered setups',()=>{
+  for (const game of [lastCardGame,ladder,collect,flash]) {
+    const rule=ruleBook.games[game.id];
+    for (const areas of [['one'],['two'],AREAS]) for (const seats of rule.seats) {
+      const heights=rule.heights ?? [undefined];
+      const offer=offerFor(game,QUESTIONS,seats,areas);
+      for (const height of heights) {
+        it([game.id,areas.join('+'),seats,height].filter(Boolean).join(' / ')+' starts and has a playable turn',()=>{
+          assert.deepEqual(offer.reasons,[]);
+          if (height!==undefined) assert.ok(offer.counts.includes(height));
+          const position=startBoardGame(game,{cards:QUESTIONS,areas,seats,count:height,seed:42});
+          assert.ok(position.table);
+          assert.equal(position.table.endReason,null);
+          position.act(OPEN_ACTION[game.id]);
+          assert.ok(areas.includes(QUESTIONS.find(card=>card.id===position.table.question.id).area));
+          position.act('show');
+          position.act('mark',{outcome:'wrong'});
+          position.act('next');
+          while(position.table.phase==='owing') position.act('draw');
+          assert.equal(position.table.completedTurns,1);
+        });
+      }
+    }
+  }
+});

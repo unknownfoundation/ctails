@@ -1,0 +1,21 @@
+/* A product's palette by role, a swatch a role; its contrast, a pair a row with its chip, its ratio and its need; and
+   what changed. */
+.pal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-3); margin: 0; padding: 0; list-style: none; }
+.pal li { display: flex; align-items: center; gap: var(--s-2); min-inline-size: 0; }
+.pal .sw { inline-size: var(--s-6); block-size: var(--s-6); flex: none; border-radius: var(--r-1); box-shadow: inset 0 0 0 var(--hair) var(--l-soft); }
+.pal code { font-family: inherit; overflow-wrap: anywhere; }
+.pal b { display: block; overflow-wrap: anywhere; }
+.matrix { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.more .matrix { inline-size: calc(100% - 2 * var(--s-4)); }
+.matrix caption { text-align: start; font-weight: 700; padding-block-end: var(--s-2); }
+.matrix th, .matrix td { padding: var(--s-1) var(--s-1); text-align: start; vertical-align: middle; }
+.matrix thead th { color: var(--ink-soft); }
+.matrix tbody tr:nth-child(odd) { background: var(--surface); }
+.matrix td.r { text-align: end; white-space: nowrap; }
+.matrix .pair { display: flex; align-items: center; gap: var(--s-2); }
+.matrix .pair > span:last-child { min-inline-size: 0; overflow-wrap: anywhere; }
+.matrix .chipx { display: inline-grid; place-items: center; inline-size: var(--s-6); block-size: var(--s-6); flex: none; border-radius: var(--r-1);
+  font-weight: 700; }
+.matrix .chipx-stamp { font-size: var(--t-3); }
+.matrix .fail { font-weight: 700; }
+.reasons { display: grid; gap: var(--s-2); margin: 0; padding-inline-start: var(--s-5); }

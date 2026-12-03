@@ -1,0 +1,10 @@
+/* ---------- 12. links and a quoted line ---------- */
+.a-card, .a-aws { color: var(--l-link); font-weight: var(--label-w); text-decoration-thickness: var(--line); text-underline-offset: var(--s-1); }
+.a-card:hover, .a-aws:hover, .a-card.is-hover { text-decoration-thickness: calc(var(--line) * 2); }
+.a-card:focus-visible, .a-aws:focus-visible, .a-card.is-focus { outline: var(--line) solid var(--l-focus); outline-offset: var(--ring-gap); border-radius: var(--r-1); }
+.a-aws svg, .a-card svg { display: inline-block; inline-size: var(--sign); block-size: var(--sign); margin-inline-start: var(--s-1); vertical-align: var(--icon-drop); fill: currentColor; }
+.host { color: var(--l-soft); font-weight: var(--text-w); }
+.quote { display: grid; gap: var(--s-2); margin: 0; padding: var(--s-3) var(--panel-padding); border-radius: var(--r-2); background: var(--l-well); }
+.quote p { margin: 0; font-family: var(--face-quote); font-style: italic; font-size: var(--t-2); line-height: var(--lh-text); }
+.quote footer { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); align-items: baseline; }
+.quote .who { font-weight: var(--label-w); font-style: normal; }

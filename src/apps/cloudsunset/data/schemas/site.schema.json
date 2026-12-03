@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "assets": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "credit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "licence": {
+            "enum": [
+              "aws-icon-terms",
+              "cc-by-4.0",
+              "cc-by-sa-4.0",
+              "mit",
+              "ofl-1.1"
+            ],
+            "type": "string"
+          },
+          "licence_address": {
+            "type": "string"
+          },
+          "source_address": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "credit",
+          "id",
+          "licence",
+          "licence_address",
+          "source_address"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "aws": {
+      "additionalProperties": false,
+      "properties": {
+        "architecture_icons": {
+          "type": "string"
+        },
+        "documentation": {
+          "type": "string"
+        },
+        "documentation_licence": {
+          "type": "string"
+        },
+        "glossary": {
+          "type": "string"
+        },
+        "lifecycle_changes": {
+          "type": "string"
+        },
+        "site_terms": {
+          "type": "string"
+        },
+        "trademark_guidelines": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "architecture_icons",
+        "documentation",
+        "documentation_licence",
+        "glossary",
+        "lifecycle_changes",
+        "site_terms",
+        "trademark_guidelines"
+      ],
+      "type": "object"
+    },
+    "name": {
+      "type": "string"
+    },
+    "ref": {
+      "type": "string"
+    },
+    "tagline": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "assets",
+    "aws",
+    "name",
+    "ref",
+    "tagline"
+  ],
+  "type": "object"
+}

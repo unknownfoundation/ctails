@@ -1,0 +1,6 @@
+/* The status half sun and its words. */
+.st { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--status-ink); font-family: var(--face-text);
+  font-size: var(--t-1); font-weight: 400; line-height: var(--lh-tight); text-decoration: none; }
+.st-sun { display: block; flex: none; inline-size: var(--s-5); block-size: var(--s-4); }
+.st-sun .sun { fill: var(--status-sun); }
+.st-sun .hz { fill: var(--status-line); }

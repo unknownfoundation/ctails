@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "items": {
+    "additionalProperties": false,
+    "properties": {
+      "alternative": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "field": {
+        "type": "string"
+      },
+      "nullable": {
+        "type": "boolean"
+      },
+      "product": {
+        "type": "string"
+      },
+      "schema": {
+        "type": "string"
+      },
+      "values": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "product",
+      "schema",
+      "field",
+      "alternative",
+      "nullable",
+      "values"
+    ],
+    "type": "object"
+  },
+  "type": "array"
+}

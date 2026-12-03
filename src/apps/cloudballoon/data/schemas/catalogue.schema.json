@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "areas": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "groups": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "area",
+          "name",
+          "field"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "labels": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "text_for_one": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "key",
+          "text",
+          "text_for_one"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "quizzes": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "icons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "icons",
+          "id"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sittingSize": {
+      "type": "integer"
+    },
+    "smallestOfferedQuiz": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "areas",
+    "labels",
+    "quizzes",
+    "sittingSize",
+    "smallestOfferedQuiz",
+    "groups"
+  ],
+  "type": "object"
+}

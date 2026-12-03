@@ -1,0 +1,38 @@
+<!-- The family's bar: the project name and the way between the four products. The four products' names drawn as marks in each product's
+     own face (this folder's wordmarks.css), the Unknown Foundation as words alone, and the one sound switch at its far
+     end. It stands first in <body>, with the faces (assets/fonts/fonts.css), the scale's tokens and this folder's
+     wordmarks.css and bar.css, and data-product on <html> (the bar takes its dress from it). Every href and src is
+     written from the family's folder: rewrite each relative to your page. Put aria-current="page" on the product the
+     page belongs to, on its home and on every page under it.
+     The logos are decorative beside their names (alt=""), keep their own colours and are not redrawn.
+     The sound switch: aria-pressed="true" is "Sound on", "false" is "Sound off"; one switch for the whole site, kept
+     under sound.
+     Its words are the family's locales: each element's text names its key in data-word, the nav's name in
+     data-word-aria, a name a key gives in two parts as key:first and key:rest, two keys as one text with a space
+     between. The build fills the words and drops the marks. -->
+<nav class="fam" aria-label="" data-word-aria="bar.label">
+  <ul>
+    <li class="fam-project"><span class="fam-title" data-word="about.project"></span></li>
+    <li><a class="fam-item fam-soup" href="../cloudsoup/index.html">
+      <span class="fam-logo"><img src="logos/cloud-soup-bar.svg" alt="" width="29" height="24"></span>
+      <span class="fam-name"><span class="fam-cloud" data-word="masthead.cloud"> </span><span class="fam-word" data-word="bar.products.cloudsoup"></span></span></a></li>
+    <li><a class="fam-item fam-balloon" href="../cloudballoon/index.html">
+      <span class="fam-logo"><img src="logos/cloud-balloon-bar.svg" alt="" width="26" height="24"></span>
+      <span class="fam-name"><span class="fam-cloud" data-word="masthead.cloud"> </span><span class="fam-word" data-word="bar.products.cloudballoon"></span></span></a></li>
+    <li><a class="fam-item fam-forest" href="../cloudforest/index.html">
+      <span class="fam-logo"><img src="logos/cloud-forest-bar.svg" alt="" width="28" height="24"></span>
+      <span class="fam-name"><span class="fam-cloud" data-word="masthead.cloud"> </span><span class="fam-word" data-word="bar.products.cloudforest"></span></span></a></li>
+    <li><a class="fam-item fam-sunset" href="../cloudsunset/index.html">
+      <span class="fam-logo"><img src="logos/cloud-sunset-bar.svg" alt="" width="35" height="24"></span>
+      <span class="fam-name"><span class="fam-cloud" data-word="masthead.cloud"> </span><span class="fam-word" data-word="bar.products.cloudsunset"></span></span></a></li>
+    <li class="fam-end">
+      <a class="fam-btn fam-maker" data-word-href="about.foot.makerAddress" target="_blank" rel="noopener">
+        <span class="fam-maker-name" aria-hidden="true"><span class="fam-cloud" data-word="common.maker:first"> </span><span class="fam-word" data-word="common.maker:rest"></span></span>
+        <span class="fam-says" data-word="common.maker common.newTab"></span></a>
+      <button class="fam-btn fam-sound" type="button" aria-pressed="true">
+        <svg class="s-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.2h3.6L11.4 5v14l-4.8-4.2H3z"/><path class="stroke" d="M15 9a4.2 4.2 0 0 1 0 6M17.8 6.4a8 8 0 0 1 0 11.2"/></svg>
+        <svg class="s-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.2h3.6L11.4 5v14l-4.8-4.2H3z"/><path class="stroke" d="M15.4 9.4l5.2 5.2M20.6 9.4l-5.2 5.2"/></svg>
+        <span class="fam-says" data-word="bar.sound"></span></button>
+    </li>
+  </ul>
+</nav>

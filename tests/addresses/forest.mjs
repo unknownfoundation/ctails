@@ -1,0 +1,2172 @@
+// Drive the built Forest table through the play, focus and saved-game contracts.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { sleep } from '../lib/browser.mjs';
+import {bindQuestion} from '../../src/apps/cloudforest/lib/card-deck.mjs';
+import { snapshotKey } from '../../src/apps/cloudforest/lib/table-snapshot.mjs';
+import { tableEngine } from '../../src/apps/cloudforest/lib/table.mjs';
+import {frozenTable} from '../../src/apps/cloudforest/build/table-reviews.mjs';
+import { forest, ruleBook } from '../../src/apps/cloudforest/build/page-data.mjs';
+import { lastCardGame } from '../../src/apps/cloudforest/lib/game-last-card.mjs';
+import { collect } from '../../src/apps/cloudforest/lib/game-collect.mjs';
+import { ladder } from '../../src/apps/cloudforest/lib/game-ladder.mjs';
+import { flash } from '../../src/apps/cloudforest/lib/game-flash.mjs';
+import { seeded } from '../../src/family/lib/random.mjs';
+import { forestWindowCases } from './windows.mjs';
+import { expectedSourceTargets, readSourceTargets, SOURCE_EDGE_SAMPLE } from './source-targets.mjs';
+
+const RULE_CARD_HEIGHT_RATIO = 7 / 5;
+const GAME_TILE_COUNT = 4;
+const RULE_CARD_PHONE_WIDTH = 36;
+const RULE_CARD_DESKTOP_WIDTH = 48;
+const RULE_SHEET_DESKTOP_WIDTH = 720;
+
+const GAME_KEY = 'cloudforest.game.current';
+const SETTINGS_KEY = 'cloudforest.settings.v7';
+const QUESTION = '#question-window';
+const HEADING = '#question-heading';
+const TABLE = '#table';
+const DESKTOP_VIEWPORT = {width:1440,height:900,mobile:false};
+const PHONE_VIEWPORT = {width:360,height:740,mobile:true};
+const VERDICT_TIME = 320;
+const FOLD_TIME = 200;
+const TURN_STAGES = [320,520,320,200,600];
+const DRAW_FLIGHT = [600,0];
+const LIGHT_FADES = [200,320];
+const FLIGHT_SHADOW = 'rgba(0, 0, 0, 0.2) 16px 16px 0px 0px';
+const KING_PHONE_RAIL = {width:336,scroll:376,steps:Array(7).fill(40),scrolled:40};
+const PEEK_WAIT = {min:20000,max:40000};
+const PEEK_OPEN = 120;
+const PEEK_HOLD = 1600;
+const TREE_GROWTH = {groups:3,duration:1400,step:80};
+const RULE_FACE_COUNTS = {'last-card':5,ladder:3,flash:4,collect:1};
+const RULE_PHONE_WIDTH = 328;
+const WINNER_SAMPLES = [[0,0,1],[270,-10,1.08],[500,0,1],[680,-5,1],[900,0,1]];
+const WINNER_MOMENT = 900;
+const OWL_PLATE_WIDTH = 264;
+const OWL_BOARD_WORDS = JSON.parse(readFileSync(new URL("../../src/apps/cloudforest/locales/owl.json",import.meta.url),"utf8")).table;
+const NARROW_PHONE_VIEWPORT = {...PHONE_VIEWPORT,width:320};
+const TABLE_STEP = 2;
+const GAME_STEP = 3;
+// the question window and the pause lie on the table, with the table's three buttons live above them; every other window is a native modal
+const TABLE_STATE_ADDRESSES = ['?state=played','?state=paused'];
+// the pause window holds Play on, Rules and End game itself, so the table's own tools stand hidden behind its cover
+const PLAY_ON = '#cover [data-go=resume]';
+const PAUSED_RULES = '#cover [data-paused-tool=rules]';
+const PAUSED_LEAVE = '#cover [data-paused-tool=leave]';
+const SUITS = 4;
+const SCENE_WAIT = 100;
+const SWIPE = {start:240,end:60};
+const CREATURE_ANIMATION_MS = 600;
+const CREATURE_REPEAT_PRESS_MS = 360;
+const FLIGHT_CLOCK_TOLERANCE_MS = 250;
+const COMPACT_CARD_TARGET = 24;
+const CARD_TARGET = 44;
+const VERDICT_SOURCE_TARGET = 44;
+const PHONE_HAND_STEP = 40;
+const COLLECT_OPEN_HAND_SEATS=[3,4];
+const COLLECT_HAND=7;
+const COLLECT_RELOAD_SEED=17;
+const LADDER_TURN_ALLOWANCE=3;
+const COLLECT_PHONE_CARD=96;
+const COLLECT_PHONE_LANE=336;
+const CORNER_INSET = 6;
+// the browser scrolls and reports sizes in whole pixels, so a box scrolled to the edge or one line high can read one pixel off
+const WHOLE_PIXEL = 1;
+const CEREMONY_DURATION = 5000;
+const FOUR_SEATS = 4;
+const MULTIPLAYER_SEATS = [2,3,4];
+const TABLE_CONTROLS = 3;
+const LADDER_HAND = 6;
+const LADDER_HEIGHTS = [5,10,15];
+const LADDER_REFILL_DEALS = [[1,36102],[2,36202]];
+const LADDER_DEFAULT_HEIGHT = 10;
+const LADDER_WRAPPING_PROMPT_SEED = 3218976787;
+const FLASH_PLATE_DEAL_SEEDS = Object.freeze({ 3: 51164642, 4: 1372040735 });
+const CROWDED_HAND_SIZE = 12;
+const KING_RECEIVER_HAND_SIZES = [10,11,CROWDED_HAND_SIZE];
+const LAST_CARD_FULL_HAND_SEED = 3677075927;
+const WRAPPING_FLASH_SEAT_NAME = 'Emoji-Only Reviewer';
+const LADDER_CAPTION_SAMPLE_SHARES = Object.freeze([0.1, 0.5, 0.9]);
+const FLASH_BOARD_BY_SEATS = [20,20,30,20];
+const FLASH_SEAT_COUNTS = [1,2,3,4];
+const FLASH_RELOAD_SEED = 42;
+const FLASH_GAME_KEY = snapshotKey('flash');
+const SHORTEST_FLASH_ANSWER_SECONDS = Math.min(...ruleBook.shared.timer.choices);
+const MILLISECONDS_PER_SECOND = 1000;
+const SHORTEST_FLASH_ANSWER_MS = SHORTEST_FLASH_ANSWER_SECONDS * MILLISECONDS_PER_SECOND;
+const SHORTEST_LADDER_HEIGHT = 5;
+const BOARD_CASE_SEATS = [2,4];
+const TABLE_VIEWPORTS = [PHONE_VIEWPORT, DESKTOP_VIEWPORT];
+const REMAINING = /\b\d[\d,]*\s+(?:questions?|cards?|games?)\s+(?:left|remaining)\b/i;
+const REMOVED_INSTRUCTIONS = /Pick one, then confirm\.|Back again|See the ladders|One card for all\.|Each writes a letter|This round/;
+const move = type => QUESTION + ' [data-g-go=' + type + ']';
+
+function forestControl(selector, action) {
+  const element = [...document.querySelectorAll(selector)].find(candidate => {
+    if (candidate.closest('[hidden],dialog:not([open])')) return false;
+    const section = candidate.closest('main > .screen, main > #table');
+    if (section && (section.id === 'table' ? 'play' : section.id) !== document.querySelector('main').dataset.screen) return false;
+    const phase = candidate.closest('[data-in]');
+    return !phase || phase.dataset.in.split(' ').includes(document.querySelector('#table').dataset.gstate);
+  });
+  if (!element) return null;
+  if (action === 'focus') {
+    element.focus();
+    return element === document.activeElement;
+  }
+  if (action === 'click') {
+    if (element.disabled || element.getAttribute('aria-disabled') === 'true') return false;
+    element.click();
+    return true;
+  }
+  return { text: element.textContent, dataset: { ...element.dataset } };
+}
+
+function visibleWords(selector, { step, phase } = {}) {
+  const read = element => {
+    if (element.nodeType === Node.TEXT_NODE) return element.textContent;
+    if (element.matches('[hidden], script, style, svg, .vh')) return '';
+    if (step && element.dataset.pageOf && element.dataset.pageOf !== step) return '';
+    if (phase && element.dataset.in && !element.dataset.in.split(' ').includes(phase)) return '';
+    return [...element.childNodes].map(read).join(' ');
+  };
+  return read(document.querySelector(selector));
+}
+
+async function settledHands() {
+  await document.fonts.ready;
+  await new Promise(resolve => requestAnimationFrame(resolve));
+  const hands = [...document.querySelectorAll('.hand')];
+  await Promise.all(hands.flatMap(hand => hand.getAnimations({ subtree: true }))
+    .map(animation => animation.finished.catch(() => {})));
+}
+
+// A table slot lies inside the table; on a desktop the whole table is one screen, on a phone the first screen holds the
+// title, the tools, the centre and the acting seat, and the waiting seats and creatures follow below it. Where the centre is a board of
+// cards longer than the screen (Flash's twenty cards on a phone), the first screen holds the title, the tools and the top of the board, the
+// rest of the page follows below it, and a card is a target where the screen holds it.
+function measureTableSlots(target, handTarget, cornerInset, rounding, isWholeTableInScreen, isBoardLongerThanScreen = false) {
+  const table = document.querySelector('#table');
+  const box = element => element.getBoundingClientRect();
+  const visible = element => element.checkVisibility({visibilityProperty:true});
+  const bar = document.querySelector('.fam').getBoundingClientRect();
+  // The middle is its objects (the deck, the pile, the lantern with its clock, the pile's rule line and a game's board), not the layer that holds
+  // them, and a hand is its cards as well as its lane: a card of a hand lying over the deck, the pile or the lantern is an overlap, as a plate
+  // over a card is (the cards of one hand overlap by design and are not read against one another). A narrow table's hand is a row that scrolls, whose
+  // cards out of sight lie outside the table by design, so its cards are read on the wide table only.
+  const stencil = '#table :is(.title,.tools,.heap .deck,.heap .pile,.heap .timer,.heap .rule,.centre > .g,.plate,.hand,.earned-cards,.critter)';
+  const isWideTable = getComputedStyle(document.querySelector('#table .centre')).position === 'absolute';
+  // a card of a row that scrolls, out of sight beyond its lane, is not on the table
+  const isInSight = element => {
+    const hand = element.closest('.hand[data-hand-scroll]');
+    if (!hand || !element.matches('.card')) return true;
+    const card = box(element), lane = box(hand);
+    return card.left >= lane.left-rounding && card.right <= lane.right+rounding;
+  };
+  const slots = [...document.querySelectorAll(stencil + (isWideTable ? ', #table .hand li .card' : ''))].filter(visible).filter(isInSight);
+  const name = element => element.className + (element.closest('.seat')?.dataset.p ?? '');
+  const tableBox = box(table);
+  const isInFirstScreen = element => isWholeTableInScreen || element.matches('.title,.tools') ||
+    !isBoardLongerThanScreen && element.closest('.centre,.seat.is-turn');
+  const clipped = slots.flatMap(element=>{
+    const bounds=box(element);
+    const bottom = isInFirstScreen(element) ? innerHeight : tableBox.bottom;
+    return bounds.left < tableBox.left - rounding || bounds.right > tableBox.right + rounding ||
+      bounds.top < bar.bottom - rounding || bounds.bottom > bottom + rounding
+      ? [{ name: name(element), box: bounds.toJSON(), bottom }]
+      : [];
+  });
+  const hitPoints = bounds => {
+    const x = bounds.left + bounds.width / 2, y = bounds.top + bounds.height / 2;
+    const left = bounds.left + cornerInset, right = bounds.right - cornerInset, top = bounds.top + cornerInset, bottom = bounds.bottom - cornerInset;
+    return [[x,y],[left,top],[right,top],[left,bottom],[right,bottom]];
+  };
+  const isTextCut = plate => {
+    const control = plate.querySelector('.hand-toggle');
+    const controlBox = control && visible(control) ? box(control) : null;
+    const slot = box(plate);
+    return [...plate.querySelectorAll('.who .w,.stand .sc,.hand-count')].filter(visible).some(text=>{
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const [first,...rest] = range.getClientRects();
+      return !first || (text.matches('.w') && rest.length > 0) || [first,...rest].some(line=>line.left < slot.left || line.right > slot.right ||
+        (controlBox && Math.min(line.right,controlBox.right) > Math.max(line.left,controlBox.left) &&
+          Math.min(line.bottom,controlBox.bottom) > Math.max(line.top,controlBox.top)));
+    });
+  };
+  const cut = slots.filter(element=>element.matches('.plate') && isTextCut(element)).map(name);
+  const isInside = (inner, outer) => inner.left >= outer.left - rounding && inner.right <= outer.right + rounding &&
+    inner.top >= outer.top - rounding && inner.bottom <= outer.bottom + rounding;
+  const linesOf = element => {
+    const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const lines = [];
+    for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+      const text = node.parentElement;
+      const style = getComputedStyle(text);
+      if (!node.data.trim() || text.closest('svg') || !visible(text) || style.clipPath === 'inset(50%)') continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const fragments = [...range.getClientRects()];
+      if (text.matches('.caption-text') && Number(style.webkitLineClamp) > 0 && style.overflow === 'hidden') {
+        const bounds = box(text);
+        lines.push(...fragments.filter(fragment => fragment.bottom <= bounds.bottom + rounding).map(fragment =>
+          style.textOverflow === 'ellipsis' ? {
+            left: Math.max(fragment.left, bounds.left), right: Math.min(fragment.right, bounds.right), top: fragment.top, bottom: fragment.bottom,
+          } : fragment));
+      } else lines.push(...fragments);
+    }
+    return lines;
+  };
+  const isCardCut = card => {
+    const field = box(card.querySelector('.field'));
+    const fieldLabel = card.querySelector('.field > :not(svg)');
+    if (fieldLabel && !linesOf(fieldLabel).every(line=>isInside(line,field))) return true;
+    const caption = card.querySelector('.caption');
+    if (!caption || !visible(caption)) return false;
+    const captionBox = box(caption);
+    const icon = caption.querySelector('.ib');
+    return Math.min(field.right,captionBox.right) > Math.max(field.left,captionBox.left) &&
+      Math.min(field.bottom,captionBox.bottom) > Math.max(field.top,captionBox.top) ||
+      !linesOf(caption).every(line=>isInside(line,captionBox)) ||
+      Boolean(icon) && (!visible(icon) || !isInside(box(icon),captionBox));
+  };
+  // a waiting hand's cards are tilted and scaled, which turns every inner rectangle into the box that holds it: a card's rows are read upright
+  const tilted = [...table.querySelectorAll('.hand > li')].filter(li=>getComputedStyle(li).rotate !== 'none' || getComputedStyle(li).scale !== 'none');
+  for (const li of tilted) { li.style.transition = 'none'; li.style.rotate = 'none'; li.style.scale = 'none'; }
+  const cardsCut = [...table.querySelectorAll('.hand .card,.pile .card')].filter(card=>visible(card) && isCardCut(card)).map(card=>card.dataset.id);
+  for (const li of tilted) { li.style.removeProperty('transition'); li.style.removeProperty('rotate'); li.style.removeProperty('scale'); }
+  const opacityOf = element => {
+    let product = 1;
+    for (let node = element; node && node !== table; node = node.parentElement) product *= Number(getComputedStyle(node).opacity);
+    return product;
+  };
+  const seeThrough = slots.filter(element=>element.matches('.plate,.hand,.earned-cards') && opacityOf(element) < 1).map(name);
+  const isPartOfOther = (first,second) => first.contains(second) || second.contains(first) || Boolean(first.closest('.hand')) && first.closest('.hand') === second.closest('.hand');
+  const overlaps = slots.flatMap((first,index)=>slots.slice(index+1).flatMap(second=>{
+    if (isPartOfOther(first,second)) return [];
+    const a=box(first), b=box(second);
+    return Math.min(a.right,b.right)>Math.max(a.left,b.left) && Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top) ?
+      [[name(first),name(second)]] : [];
+  }));
+  const hand = table.querySelector('.seat.is-turn .hand');
+  const controls = hand ? [...hand.querySelectorAll('button:has([data-playable])')] : [];
+  const scroll = hand?.scrollLeft;
+  const misses = controls.flatMap((control,index)=>{
+    const slot=box(hand);
+    const before=box(control);
+    hand.scrollTo({left:hand.scrollLeft+before.left-slot.left-(slot.width-before.width)/2,behavior:'instant'});
+    const bounds=box(control);
+    const left=Math.max(bounds.left,slot.left,0), top=Math.max(bounds.top,slot.top,bar.bottom);
+    // an open row's cards overlap by a small step, each over the one before it: a press lands on the part of a card in sight, which ends where the next begins
+    const nextCard=control.closest('li')?.nextElementSibling?.querySelector('.card');
+    const right=Math.min(bounds.right,nextCard ? box(nextCard).left : Infinity,slot.left+hand.clientWidth,innerWidth);
+    const bottom=Math.min(bounds.bottom,slot.top+hand.clientHeight,innerHeight);
+    if (right-left<handTarget-rounding || bottom-top<target) return [{index,width:right-left,height:bottom-top}];
+    const x=(left+right)/2, y=(top+bottom)/2, inset=handTarget/2-1;
+    const points=[[x,y],[x-inset,y-inset],[x+inset,y-inset],[x-inset,y+inset],[x+inset,y+inset]];
+    const covered = points.filter(([pointX,pointY])=>!control.contains(document.elementFromPoint(pointX,pointY)));
+    return covered.length ? [{index,covered}] : [];
+  });
+  if (hand) hand.scrollLeft=scroll;
+  const centreTargets = [...table.querySelectorAll('.centre button,.tools button')].filter(button=>visible(button) && !button.disabled &&
+    (!isBoardLongerThanScreen || box(button).bottom <= innerHeight));
+  const cardPoints = bounds => {
+    const x = bounds.left + bounds.width / 2, y = bounds.top + bounds.height / 2, inset = target / 2 - 1;
+    return [[x,y],[x-inset,y-inset],[x+inset,y-inset],[x-inset,y+inset],[x+inset,y+inset]];
+  };
+  const blocked = centreTargets.filter(control=>{
+    const bounds=box(control);
+    return Math.min(bounds.width,bounds.height)<target ||
+      !(control.matches('.pick') ? cardPoints(bounds) : hitPoints(bounds)).every(([px,py])=>control.contains(document.elementFromPoint(px,py)));
+  }).map(control=>control.id || control.dataset.move);
+  return {clipped,overlaps,misses,blocked,cut,cardsCut,seeThrough,cards:controls.length,faces:hand?.children.length ?? 0,plates:slots.filter(node=>node.matches('.plate')).length,
+    centre:slots.some(node=>node.matches('.heap .deck,.heap .timer,.centre > .g')),current:table.querySelectorAll('.seat[aria-current=true]').length,
+    flights:table.querySelectorAll('.dealing-card').length,
+    horizontal:document.documentElement.scrollWidth-innerWidth};
+}
+
+function forestPage(page, built) {
+  const { read, until, clean } = page;
+  async function waitForStartup(setupPage) {
+    await until(setupPage => !document.documentElement.hasAttribute('data-opening-table') &&
+      (!setupPage || document.querySelector('#set:not([hidden])')?.dataset.page === setupPage),
+    'Forest startup did not settle', setupPage);
+    assert.equal(await read(() => document.querySelector('#part-error').hidden), true, 'Forest showed a part error');
+  }
+  async function open(query = '', { file = 'index.html', storage } = {}) {
+    await page.open(pathToFileURL(join(built, file)).href + query, storage);
+    if (file !== 'index.html') return;
+    const params = new URLSearchParams(query);
+    const step = Number(params.get('step'));
+    const game = params.get('game');
+    const unknownGame = game && !Object.hasOwn(ruleBook.games,game);
+    const setupPage = step > 1 && !unknownGame ? String(Math.min(2,step-1)) : null;
+    await waitForStartup(setupPage);
+  }
+  async function reload() {
+    await page.reload();
+    await waitForStartup(null);
+  }
+  async function active(selector) {
+    const element = await read(forestControl, selector, 'read');
+    assert.ok(element, 'Expected an active ' + selector);
+    return element;
+  }
+  async function click(selector) {
+    await until(forestControl, 'Expected an enabled ' + selector, selector, 'click');
+  }
+  async function focus(selector) {
+    await until(forestControl, 'Expected to focus ' + selector, selector, 'focus');
+  }
+  async function press(selector, ready, ...args) {
+    await focus(selector);
+    await click(selector);
+    await until(ready, 'No successor for ' + selector, ...args);
+  }
+  return { open, reload, read, until, clean, expectConsoleError:page.expectConsoleError, setScripts:page.setScripts,pointer:page.pointer,key:page.key, active, click, focus, press, words: (selector, options = {}) => read(visibleWords, selector, options) };
+}
+
+async function startPublicGame(page,game,seats,{firstSeatName,hideCaptions=false,expectSaved=true} = {}) {
+  await page.click('.g-open[data-game='+game+']');
+  await page.click('#set input[name=seats][value="'+seats+'"]');
+  if (firstSeatName) await page.read(name => {
+    const field = document.querySelector('#pn-1');
+    field.value = name;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  }, firstSeatName);
+  await page.click('#set[data-page="1"] .set-next');
+  if (hideCaptions) await page.click('#set input[name=captions][value=off]');
+  await page.press('#start',forestControl,'#table .seat[aria-current=true]','read');
+  const position = await readSaved(page);
+  if (expectSaved) assert.ok(position,'the public game was stored');
+  return position;
+}
+
+async function readSaved(page) {
+  return page.read(key => JSON.parse(localStorage.getItem(localStorage.getItem(key))), GAME_KEY);
+}
+
+async function waitForRestoredQuestion(page,saved) {
+  const readRestore=key=>{
+    const pointer=localStorage.getItem(key);
+    const stored=JSON.parse(localStorage.getItem(pointer));
+    return {pointer,tableId:stored?.tableId,revision:stored?.revision,screen:document.querySelector('main').dataset.screen,
+      cover:document.querySelector('#table').dataset.cover,opening:document.documentElement.hasAttribute('data-opening-table'),
+      notice:document.querySelector('#notice:not([hidden])')?.innerText};
+  };
+  try {
+    await page.until((read,key,tableId)=> {
+      const state=read(key);
+      return state.tableId===tableId && state.screen==='play' && state.cover==='paused';
+    },'The saved question did not return behind Pause',readRestore,GAME_KEY,saved.tableId);
+  } catch (error) {
+    throw new Error(error.message+' '+JSON.stringify(await page.read(readRestore,GAME_KEY)),{cause:error});
+  }
+}
+
+function savedTableStorage(table) {
+  const key = snapshotKey(table.game);
+  return { [GAME_KEY]: key, [key]: table };
+}
+
+async function restore(page, table) {
+  await page.open('', { storage: savedTableStorage(table) });
+  assert.equal((await page.active(TABLE)).dataset.cover, 'paused');
+  await page.press(PLAY_ON, () => !document.querySelector('#table').dataset.cover);
+}
+
+async function assertFocus(page, selector) {
+  assert.ok(await page.read(selector => document.activeElement === document.querySelector(selector), selector),
+    'Expected focus at ' + selector);
+}
+
+const shownWaitingHand = selector => {
+  const seat=document.querySelector(selector);
+  return seat.querySelector('.hand-toggle').getAttribute('aria-expanded')==='true' &&
+    seat.querySelector('.hand').checkVisibility();
+};
+const exists = selector => Boolean(document.querySelector(selector));
+const hidden = selector => document.querySelector(selector)?.matches('[hidden],dialog:not([open])') === true;
+const shown = selector => document.querySelector(selector)?.hidden === false;
+const enabled = selector => document.querySelector(selector)?.disabled === false;
+const pressed = selector => document.querySelector(selector)?.getAttribute('aria-pressed') === 'true';
+
+function nextHandOrPlaces(hand,key) {
+  return document.querySelector('main').dataset.screen==='end' ?
+    Boolean(document.querySelector('#end .end-seat-score')) :
+    document.querySelector('#question-window').hidden &&
+      Boolean(localStorage.getItem(key) && document.querySelector(hand)?.closest('ul').inert===false);
+}
+
+// a seat with no card to play sees the deck lit and takes its card by pressing it
+function nextHandOrDeck(hand,key) {
+  return document.querySelector('main').dataset.screen==='end' ?
+    Boolean(document.querySelector('#end .end-seat-score')) :
+    document.querySelector('#question-window').hidden && Boolean(localStorage.getItem(key)) &&
+      (document.querySelector('#draw-card')?.hidden===false || document.querySelector(hand)?.closest('ul').inert===false);
+}
+
+const engines = {'last-card':lastCardGame,collect,ladder,flash};
+
+function forestEngine(game) {
+  return tableEngine({game:engines[game],rule:ruleBook.games[game],shared:ruleBook.shared,
+    cards:forest.cards,areaOrder:forest.parts.map(part=>part.id),seeded,fingerprint:forest.fingerprint});
+}
+
+export function finalEnginePosition(before, action) {
+  const engine = forestEngine(before.game);
+  const {table} = engine.step(before,{...action,tableId:before.tableId,revision:before.revision,now:before.runningSince ?? 0});
+  assert.equal(table.revision,before.revision+1,'the engine accepted the last press');
+  assert.ok(table.report, 'the last press ends the engine table');
+  return table;
+}
+
+async function assertEnding(page, before, action, names) {
+  const table = finalEnginePosition(before,action);
+  const actual = await page.read(() => ({
+    seats:[...document.querySelectorAll('#end .end-seat')].map(row=>({
+      id:row.dataset.seat, place:Number(row.dataset.place), animal:row.dataset.animal,
+      name:row.querySelector('.end-seat-name').textContent, score:Number(row.dataset.score), right:Number(row.dataset.right),
+    })),
+    scores:[...document.querySelectorAll('#end .end-seat-score')].map(row=>row.textContent),
+    rights:[...document.querySelectorAll('#end .end-seat-right')].map(row=>row.textContent),
+    misses:[...document.querySelectorAll('#end .end-miss')].map(row=>({id:row.dataset.card,seat:row.dataset.seat})),
+  }));
+  assert.deepEqual(actual.seats,table.report.places.map(({seat,place,keys})=>({
+    id:seat,place,animal:table.seats.find(row=>row.id===seat).animals[0],name:names[seat],score:keys[0],
+    right:table.results.filter(row=>row.seat===seat && row.outcome==='right').length,
+  })));
+  for (const [index,row] of actual.seats.entries()) {
+    assert.ok(actual.scores[index].split(' ').includes(String(row.score)),actual.scores[index]);
+    assert.equal(actual.rights[index],row.right+' right');
+  }
+  assert.deepEqual(actual.misses,table.report.misses.map(({id,seat})=>({id,seat})));
+}
+
+async function readNames(page, table) {
+  return page.read(ids=>Object.fromEntries(ids.map(id=>[id,
+    document.querySelector('.seat[data-p="'+id+'"] .who b').textContent])),table.seats.map(seat=>seat.id));
+}
+
+export function forestCases(tab, { root, built, browserTab }) {
+  const page = forestPage(tab, built);
+  const cases = [];
+  function test(name, run) {
+    testAtViews(name, [PHONE_VIEWPORT], run);
+  }
+
+  function testAtViews(name, views, run, { prepare } = {}) {
+    const steps = views.map((view, index) => ({
+      view,
+      async run(prepared) {
+        const context = index === 0 && prepare ? await prepare() : prepared;
+        await run(view, context);
+        return context;
+      },
+    }));
+    cases.push({ name, steps });
+  }
+
+  testAtViews('T.11 a pointer or Enter on a focused suit key immediately closes the picker', TABLE_VIEWPORTS, async () => {
+    const chosen = '.suits button[data-suit="acorn"]';
+    const finished = () => document.querySelector('#table').dataset.state === 'choose' &&
+      document.querySelector('.follow-mark .suit-sign')?.dataset.suit === 'acorn';
+    await page.open('?state=suit');
+    await page.pointer(chosen);
+    await page.until(finished,'the pointer did not commit the suit');
+    await page.open('?state=suit');
+    await page.focus(chosen);
+    await page.key('Enter');
+    await page.until(finished,'Enter did not commit the suit');
+  });
+
+  testAtViews('T.17 T.18 T.19 the owl wakes, keeps its place and yields to Space or a table tap', TABLE_VIEWPORTS, async () => {
+    const isPaused = () => document.querySelector('#table').dataset.cover === 'paused';
+    const isPlaying = () => !document.querySelector('#table').dataset.cover;
+    const line = () => document.querySelector('.pause-art[data-owl-mood="wake"] .pause-bubble')?.textContent;
+    await page.open('?state=paused');
+    const heading = await page.read(() => document.querySelector('#cover-h').getBoundingClientRect().toJSON());
+    await page.pointer('.pause-owl');
+    const first = await page.until(line,'the owl did not wake when pressed');
+    const bubble = await page.read(() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      return { left:box('.pause-bubble').left, owlRight:box('.pause-owl').right,
+        heading:box('#cover-h').toJSON() };
+    });
+    assert.ok(bubble.left > bubble.owlRight,'the bubble must be on the owl’s right');
+    assert.deepEqual(bubble.heading,heading,'showing the bubble must leave the heading in place');
+    await page.focus('.pause-owl');
+    await page.key('Enter');
+    await page.until(before => document.querySelector('.pause-bubble').textContent !== before,
+      'Enter must choose a different line', first);
+    assert.ok(await page.read(isPaused));
+    await page.key(' ');
+    await page.until(isPlaying,'Space on the owl must play on');
+    await page.open('?state=paused');
+    await page.read(() => document.querySelector('.pause-art').click());
+    assert.ok(await page.read(isPaused),'a tap in the clear ground must keep the pause');
+    await page.read(() => document.querySelector('#cover').click());
+    await page.until(isPlaying,'a tap on the cover must play on');
+  });
+
+  testAtViews('F01 T.22 public Play again preserves the displayed names and remembered settings', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    const name = 'Night Tester';
+    const before = await startPublicGame(page,'last-card',2,{firstSeatName:name,hideCaptions:true});
+    const names = () => readNames(page,before);
+    const displayed = await names();
+    assert.ok(Object.values(displayed).includes(name), JSON.stringify(displayed));
+    const settings = () => page.read(key=>JSON.parse(localStorage.getItem(key)),SETTINGS_KEY);
+    const original = await settings();
+    await page.press('#over',()=>document.querySelector('#leave').open);
+    await page.pointer('#leave [data-go="replay"]');
+    await page.until(key => !document.querySelector('#leave').open &&
+      JSON.parse(localStorage.getItem(localStorage.getItem(key)))?.tableId, 'Play again did not start a new deal', GAME_KEY);
+    const after = await readSaved(page);
+    assert.notEqual(after.tableId,before.tableId);
+    assert.notEqual(after.seed,before.seed);
+    assert.deepEqual(after.results,[]);
+    assert.deepEqual(after.playerNames,displayed);
+    assert.deepEqual((await settings()).table,original.table);
+    assert.deepEqual((await settings()).names,original.names);
+    assert.deepEqual(await names(),displayed);
+    await page.reload();
+    await page.until(()=>document.querySelector('#table')?.dataset.cover==='paused','The replacement table did not restore');
+    assert.equal((await readSaved(page)).tableId,after.tableId);
+    assert.deepEqual(await names(),displayed);
+    assert.equal((await settings()).names[0],name);
+  });
+
+  for (const state of ['choose','king']) testAtViews(
+    'F02 F08 T.09 ?state='+state+' transfers one card per press after the question folds',TABLE_VIEWPORTS,async({mobile})=>{
+    const first = '.seat.is-turn button.pick:has([data-playable])';
+    const next = move('next');
+      await page.open('?state='+state);
+      await page.read(() => {
+        const original = Element.prototype.animate;
+        const light = document.querySelector('.turn-light');
+        const changes = () => [light.style.cssText,light.hasAttribute('data-out')].join('|');
+        window.turnTrace = {motions:[],light:[],fades:[],initial:changes()};
+        const trace = window.turnTrace;
+        light.addEventListener('transitionrun',event=>{
+          if (event.propertyName!=='opacity') return;
+          const fade=light.getAnimations().find(animation=>animation.transitionProperty==='opacity');
+          if (fade) trace.fades.push(Math.round(fade.effect.getTiming().duration));
+        });
+        new MutationObserver(() => trace.light.push({at:performance.now(),value:changes()}))
+          .observe(light,{attributes:true,attributeFilter:['style','data-out']});
+        Element.prototype.animate = function (...args) {
+          const motion = original.apply(this,args);
+          if (!this.matches('.top-card.in-flight,.dealing-card,#question-window,#question-window .question-body')) return motion;
+          const row = {at:performance.now(),window:document.querySelector('#question-window').open,
+            target:this.className,duration:motion.effect.getTiming().duration,delay:motion.effect.getTiming().delay,
+            easing:motion.effect.getTiming().easing,
+            shadow:getComputedStyle(this.querySelector('.card') ?? this).boxShadow,
+            size:[this.offsetWidth,this.offsetHeight],
+            keys:[...new Set(args[0].flatMap(Object.keys))].filter(key=>key!=='offset')};
+          trace.motions.push(row);
+          motion.finished.then(()=>{row.end=performance.now();});
+          return motion;
+        };
+      });
+      if (state==='choose') {
+        await page.focus(first);
+        await page.key('Enter');
+        await page.until(shown,'?state=choose did not open a question',QUESTION);
+        await page.press(QUESTION+' .choice-item button',enabled,QUESTION+' .confirm');
+        await page.press(QUESTION+' .confirm',exists,next);
+        assert.equal((await page.active(TABLE)).dataset.verdict,'wrong');
+        await page.until(duration=>window.turnTrace.motions.some(row=>row.duration===duration && row.end && row.target==='question-body'),
+          'The verdict fade did not finish',VERDICT_TIME);
+      }
+      await page.read(()=>{window.turnTrace.continueAt=performance.now();});
+      await page.press(next,()=>!document.querySelector('#question-window').open);
+      const count = state==='king' ? 2 : 1;
+      assert.deepEqual(await page.read(()=>window.turnTrace.motions.filter(row=>row.target==='dealing-card')),[]);
+      for(let press=1;press<=count;press++){
+        await page.press('#draw-card',n=>window.turnTrace.motions.filter(row=>row.target==='dealing-card' && row.end).length===n,press);
+      }
+      await page.until(()=>!document.querySelector('.turn-light').hasAttribute('data-out'),'The new hand did not light');
+      const trace = await page.read(()=>window.turnTrace);
+      const draws = trace.motions.filter(row=>row.target==='dealing-card');
+      const fold = trace.motions.find(row=>row.duration===FOLD_TIME);
+      assert.ok(fold?.end>=trace.continueAt,'The question must fold after Continue');
+      assert.ok(draws.every(row=>!row.window && row.at>=fold.end && row.shadow===FLIGHT_SHADOW && row.size.every(length=>length>0) &&
+        row.easing==='cubic-bezier(0.16, 1, 0.3, 1)' && row.keys.every(key=>['opacity','transform'].includes(key))),
+        'The transfer must start after the question folds '+JSON.stringify(trace));
+      assert.equal(draws.length,count);
+      assert.deepEqual(draws.map(row=>[row.duration,row.delay]),Array(count).fill(DRAW_FLIGHT));
+      assert.ok(draws.every((row,i)=>i===0 || row.at>=draws[i-1].end),'each separate press starts a new flight');
+      if(state==='choose'){
+        const transferEnd=draws.at(-1).end;
+        assert.ok(trace.light.every(row=>row.value===trace.initial || row.at>=transferEnd),'The hand light moved before the penalty transfer ended '+JSON.stringify(trace));
+      }else{
+        assert.ok(trace.light.some(row=>row.value!==trace.initial && row.at<=draws[0].at),'The owing hand must light for its first press');
+      }
+      assert.ok(trace.motions.every(row=>row.easing==='cubic-bezier(0.16, 1, 0.3, 1)' &&
+        row.keys.every(key=>['opacity','transform'].includes(key))), JSON.stringify(trace));
+      assert.ok(trace.light.some(row=>row.value!==trace.initial),'The next hand never lit');
+      await page.until(count=>window.turnTrace.fades.length>=count,'Both opacity transitions must run on the next hand light',LIGHT_FADES.length);
+      assert.deepEqual(await page.read(()=>window.turnTrace.fades),LIGHT_FADES);
+      if (state==='choose') {
+        assert.equal(trace.motions[0].shadow,FLIGHT_SHADOW);
+        assert.deepEqual(trace.motions.map(row=>row.duration),TURN_STAGES);
+        assert.ok(trace.motions.slice(1).every((row,index)=>row.at>=trace.motions[index].end),
+          'A turn stage began before the previous stage finished '+JSON.stringify(trace));
+      }
+      if (mobile && state==='king') {
+        const rail = await page.read(()=>{
+          const hand = document.querySelector('.seat.is-turn .hand');
+          const cards = [...hand.children].map(card=>card.getBoundingClientRect());
+          const steps = cards.slice(1).map((card,index)=>card.left-cards[index].left);
+          hand.scrollLeft=hand.scrollWidth;
+          return {width:hand.clientWidth,scroll:hand.scrollWidth,steps,scrolled:hand.scrollLeft};
+        });
+        assert.deepEqual(rail,KING_PHONE_RAIL,'Z.01 King opens the eight-card rail');
+      }
+  });
+
+  testAtViews('F09 T.16 paused holds two seeded peeks fully open before closing', TABLE_VIEWPORTS, async () => {
+    const { identifier } = await browserTab.send('Page.addScriptToEvaluateOnNewDocument',{source:`
+      (() => {
+      window.pausePeeks=[];
+      window.pauseHolds=[];
+      const timer=window.setTimeout;
+      window.setTimeout=function (callback, delay, ...args) {
+        if (delay>=${PEEK_WAIT.min} && delay<=${PEEK_WAIT.max}) {
+          pausePeeks.push({delay,run:()=>callback(...args)});
+          return timer(()=>{},delay);
+        }
+        if (document.querySelector('.pause-art')?.dataset.owlMood==='peek' && delay>=${PEEK_HOLD} && delay<=${PEEK_OPEN+PEEK_HOLD})
+          pauseHolds.push(delay);
+        return timer(callback,delay,...args);
+      };
+      })();
+    `});
+    assert.ok(identifier);
+    try {
+      await page.open('?state=paused');
+      await page.until(()=>window.pausePeeks.length===1,'The first seeded peek was not scheduled');
+      const lines = [];
+      const eyes = [];
+      for (let index=0; index<2; index++) {
+        const delay = await page.read(index=>{
+          const peek=window.pausePeeks[index];
+          peek.run();
+          return peek.delay;
+        },index);
+        assert.ok(delay>=PEEK_WAIT.min && delay<=PEEK_WAIT.max);
+        const hold = await page.read(()=>window.pauseHolds.at(-1));
+        assert.equal(hold,PEEK_OPEN+PEEK_HOLD,'The peek needs 120 ms to open and 1600 ms fully open');
+        const open = await page.until(()=>{
+          const eye = document.querySelector('.pause-owl .pause-open-eye');
+          return eye && Number(getComputedStyle(eye).opacity)===1 && {
+            words:document.querySelector('.pause-bubble').textContent,
+            side:eye.getBoundingClientRect().left < document.querySelector('.pause-owl').getBoundingClientRect().left+
+              document.querySelector('.pause-owl').getBoundingClientRect().width/2,
+          };
+        },'The peek eye never opened');
+        lines.push(open.words);
+        eyes.push(open.side);
+        await page.until(()=>Number(getComputedStyle(document.querySelector('.pause-owl .pause-open-eye')).opacity)===0 &&
+          !document.querySelector('.pause-bubble').textContent,'The peek eye never closed');
+      }
+      assert.notEqual(lines[0],lines[1]);
+      assert.notEqual(eyes[0],eyes[1]);
+    } finally {
+      const removed = await browserTab.send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
+      assert.equal(removed.message,undefined);
+    }
+  });
+
+  testAtViews('F03 T.12 ?state=joker-ready fits both long draw lines with a portrait and suit', TABLE_VIEWPORTS, async () => {
+    await page.open('?state=joker-ready');
+    const measurements = await page.read(variants=>{
+      const plate=document.querySelector('.owl-line');
+      const words=plate.querySelector('.owl-words');
+      const suit=words?.querySelector('.suit-sign');
+      const portrait=plate.querySelector('.owl-actor');
+      if (!portrait || !suit) return [];
+      return variants.map(variant=>{
+        const [before,after]=variant.split('{mark}');
+        words.replaceChildren(before,suit,after);
+        const outer=plate.getBoundingClientRect();
+        const inner=words.getBoundingClientRect();
+        const text=document.createRange();
+        text.selectNodeContents(words.firstChild);
+        const lines=[...text.getClientRects()].length;
+        return {width:outer.width,inside:inner.left>=outer.left && inner.right<=outer.right,lines};
+      });
+    },OWL_BOARD_WORDS.draw);
+    assert.equal(measurements.length,OWL_BOARD_WORDS.draw.length,'Both long lines need the rendered portrait and suit');
+    assert.ok(measurements.every(({width,inside,lines})=>width>0 && width<=OWL_PLATE_WIDTH && inside && lines===1),
+      JSON.stringify(measurements));
+  });
+
+  testAtViews('F08 T.24 index.html grows at least three fir groups at 80 ms intervals', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    const growth = await page.until(minimum=>{
+      const effects = document.getAnimations().filter(animation=>animation.animationName==='fir-grow' &&
+        animation.effect.target.checkVisibility()).map(animation=>animation.effect.getTiming());
+      const delays = [...new Set(effects.map(timing=>timing.delay))].sort((a,b)=>a-b);
+      return delays.length>=minimum ? {delays,durations:[...new Set(effects.map(timing=>timing.duration))]} : null;
+    },'Three distinct fir growth starts must render on index.html',TREE_GROWTH.groups);
+    assert.deepEqual(growth.durations,[TREE_GROWTH.duration]);
+    assert.ok(growth.delays.every(delay=>delay%TREE_GROWTH.step===0),JSON.stringify(growth));
+    assert.ok(growth.delays.slice(1).some((delay,index)=>delay-growth.delays[index]===TREE_GROWTH.step),JSON.stringify(growth));
+  });
+
+  testAtViews('F06 T.14 all four live rules sheets keep the foot and small card faces usable', TABLE_VIEWPORTS, async ({mobile}) => {
+    for (const [game,minimumFaces] of Object.entries(RULE_FACE_COUNTS)) {
+      await page.open();
+      await startPublicGame(page,game,2);
+      await page.press('#rules-open',()=>document.querySelector('#rules').open);
+      const sheet = await page.read(()=>{
+        const rules=document.querySelector('#rules');
+        const body=rules.querySelector('.r-body');
+        const foot=rules.querySelector('.r-foot');
+        const top=foot.getBoundingClientRect().top;
+        const max=body.scrollHeight-body.clientHeight;
+        body.scrollTop=max;
+        const faces=[...body.querySelectorAll('.rule-picture .card')].map(card=>{
+          const {width,height}=card.getBoundingClientRect();
+          return [width,height];
+        });
+        return {width:rules.getBoundingClientRect().width, faces, max, scrolled:body.scrollTop,
+          foot:foot.getBoundingClientRect().top-top};
+      });
+      const cardWidth = mobile ? RULE_CARD_PHONE_WIDTH : RULE_CARD_DESKTOP_WIDTH;
+      assert.ok(sheet.faces.length>=minimumFaces && sheet.faces.every(([width,height])=>
+        width===cardWidth && Math.abs(height - cardWidth * RULE_CARD_HEIGHT_RATIO)<1),game+' card faces '+JSON.stringify(sheet));
+      assert.ok(sheet.width===(mobile ? RULE_PHONE_WIDTH : RULE_SHEET_DESKTOP_WIDTH) && sheet.max>0 && sheet.scrolled>0 && sheet.foot===0,
+        game+' rules sheet '+JSON.stringify(sheet));
+    }
+  });
+
+  test('F07 T.13 ?screen=end&ceremony=1 draws a 900 ms winner’s moment above the phone standings', async () => {
+    await page.open('?screen=end&ceremony=1');
+    const result=await page.read(times=>{
+      const stage=document.querySelector('.end-seat[data-place="1"] .end-figure');
+      const who=stage.querySelector('.w-who');
+      const hop=who.getAnimations().find(animation=>animation.animationName==='winner-hop');
+      hop.pause();
+      return {duration:hop.effect.getTiming().duration,iterations:hop.effect.getTiming().iterations,
+        stump:stage.querySelector('.w-stump').getBoundingClientRect().width,ring:!!stage.querySelector('.end-winner-ring'),
+        samples:times.map(time=>{
+          hop.currentTime=time;
+          const transform=new DOMMatrix(getComputedStyle(who).transform);
+          return [transform.f,transform.a];
+        }),still:[...document.querySelectorAll('.end-seat:not([data-place="1"])')].every(seat=>seat.getAnimations({subtree:true}).length===0)};
+    },WINNER_SAMPLES.map(([time])=>time));
+    assert.ok(result.stump>0);
+    assert.equal(result.samples.length,WINNER_SAMPLES.length);
+    assert.equal(result.duration,WINNER_MOMENT);
+    assert.equal(result.iterations,1);
+    assert.equal(result.ring,false);
+    assert.equal(result.still,true);
+    for(const [index,[rise,grow]] of result.samples.entries()){
+      const [,expectedRise,expectedGrow]=WINNER_SAMPLES[index];
+      assert.ok(Math.abs(rise-expectedRise)<.1 && Math.abs(grow-expectedGrow)<.001,JSON.stringify(result));
+    }
+  });
+
+  testAtViews('FR.03 the game tile offers a reading and a setup route', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    assert.deepEqual(await page.read(() => [...document.querySelectorAll('.game')].map(tile =>
+      [...tile.querySelectorAll('button')].map(button => button.className))), Array(GAME_TILE_COUNT).fill(['g-open','g-rules']));
+    await page.click('[data-rules=last-card]');
+    await page.until(() => document.querySelector('#rules').open, 'The Rules control did not open the reading');
+    await page.active('#rules .r-close');
+    await page.click('#rules .r-close');
+    await page.click('.g-open[data-game=last-card]');
+    await page.until(() => document.querySelector('#set[data-page="1"]')?.open === true,'The setup did not open on its first setting');
+    assert.equal(await page.read(() => document.querySelector('#rules').open),false);
+  });
+
+  testAtViews('FR.07 setup ignores swipes and turns by its buttons', TABLE_VIEWPORTS, async () => {
+    await page.open('?step=2');
+    await page.read(({start,end}) => {
+      const setup = document.querySelector('#set');
+      const touch = clientX => new Touch({identifier:1,target:setup,clientX});
+      setup.dispatchEvent(new TouchEvent('touchstart', {touches:[touch(start)]}));
+      setup.dispatchEvent(new TouchEvent('touchend', {changedTouches:[touch(end)]}));
+    },SWIPE);
+    assert.equal((await page.active('#set')).dataset.page, '1');
+    await page.click('#set .set-next');
+    assert.equal((await page.active('#set')).dataset.page, '2');
+    await page.click('#set .set-back');
+    await page.active('#set[data-page="1"]');
+  });
+
+  testAtViews('FR.09 four-seat setup omits wider-screen advice', TABLE_VIEWPORTS, async () => {
+    await page.open('?step=2&seats=4');
+    assert.doesNotMatch(await page.words('#set', {step:'1'}), /A wider screen/);
+    assert.equal(await page.read(() => document.querySelector('#set input[name=seats]:checked').value), '4');
+  });
+
+  testAtViews('F032 Back retains the four-seat setting before closing setup', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    await page.click('.g-open[data-game=last-card]');
+    await page.click('#set input[name=seats][value="4"]');
+    await page.click('#set .set-next');
+    await page.click('#set .set-back');
+    assert.equal(await page.read(() => document.querySelector('#set input[name=seats]:checked').value), '4');
+    await page.click('#set .set-back');
+    await page.until(() => !document.querySelector('#set').open, 'Back did not close the first setting');
+  });
+
+  testAtViews('FR.06 FR.11 F023 the deck shows stocked ranks and links to Cloud Forest', TABLE_VIEWPORTS, async () => {
+    await page.open('', {file:'deck.html'});
+    assert.equal(await page.read(() => document.querySelectorAll('[data-part=kind]').length), 0);
+    assert.equal(await page.read(() => document.querySelector('[data-label="deck.back"]').textContent), 'Cloud Forest');
+    assert.equal(await page.read(() => document.querySelector('[data-label="deck.back"]').closest('a').getAttribute('href')), 'index.html');
+    await page.open('', {file:'deck-networking.html'});
+    assert.equal(await page.read(() => document.querySelectorAll('.slot[data-n="0"]').length), 0);
+    assert.ok(await page.read(() => document.querySelectorAll('.slot').length));
+  });
+
+  async function failNextPart(name) {
+    await page.read(name => {
+      const head = document.head;
+      const append = head.appendChild.bind(head);
+      head.appendChild = node => {
+        if (!node.src?.endsWith('/' + name + '.js')) return append(node);
+        delete head.appendChild;
+        queueMicrotask(() => node.dispatchEvent(new Event('error')));
+        return node;
+      };
+    }, name);
+  }
+
+  testAtViews('F020 retrying the selected rules clears its warning', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    await failNextPart('rules-last-card');
+    // FR.03 and RL.06 give the rules request its own control next to setup.
+    const tile = '.g-rules[data-rules=last-card]';
+    await page.click(tile);
+    await page.expectConsoleError('rules-last-card: parts/rules-last-card.js did not load');
+    await page.active('#part-error');
+    await page.click(tile);
+    await page.until(() => document.querySelector('#rules').open, 'The rules did not open on retry');
+    assert.equal(await page.read(shown, '#part-error'), false);
+  });
+
+  testAtViews('F020 retrying an area deck clears its warning', TABLE_VIEWPORTS, async () => {
+    await page.open('?step=3&areas=storage');
+    await failNextPart('deck-networking');
+    const chip = '#set .chip[data-area=networking]';
+    await page.read(forestControl, chip, 'click');
+    await page.expectConsoleError('deck-networking: parts/deck-networking.js did not load');
+    assert.equal(await page.read(shown, '#part-error'), true);
+    await page.click(chip);
+    await page.click(chip);
+    await page.until(() => !document.querySelector('#start').disabled, 'The recovered deck did not enable Start');
+    assert.equal(await page.read(shown, '#part-error'), false);
+  });
+
+  testAtViews('F020 a superseded rules failure leaves the selected rules and warning alone', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    await page.read(() => {
+      const head = document.head;
+      const append = head.appendChild.bind(head);
+      head.appendChild = node => {
+        if (!node.src?.endsWith('/rules-last-card.js')) return append(node);
+        delete head.appendChild;
+        head.addEventListener('fail-superseded-rules', () => node.dispatchEvent(new Event('error')), {once:true});
+        head.dataset.rulesHeld = '';
+        return node;
+      };
+    });
+    // FR.03 and RL.06 give the rules request its own control next to setup.
+    await page.click('.g-rules[data-rules=last-card]');
+    await page.until(() => 'rulesHeld' in document.head.dataset, 'The rules request was not held');
+    await page.click('.g-rules[data-rules=ladder]');
+    await page.until(() => document.querySelector('#rules').open, 'Ladder Rules did not open');
+    const afterFailure = await page.read(async () => {
+      document.head.dispatchEvent(new Event('fail-superseded-rules'));
+      await new Promise(resolve => setTimeout(resolve,0));
+      return {warning:!document.querySelector('#part-error').hidden, title:document.querySelector('#rules .r-title').textContent};
+    });
+    assert.deepEqual(afterFailure, {warning:false,title:'Ladder'});
+  });
+
+  for (const handSize of KING_RECEIVER_HAND_SIZES) {
+    testAtViews('F047 a hand of '+handSize+' takes the king’s two cards on separate presses',TABLE_VIEWPORTS,async(_,opening)=>{
+      await restore(page,opening);
+      await page.press(move('next'),shown,'#draw-card');
+      const owing=await readSaved(page);
+      const handSelector='.seat[data-p="'+owing.turnSeat+'"] .hand li[data-card]';
+      assert.equal(owing.zones['hand:'+owing.turnSeat].length,handSize);
+      for(const count of [1,2]){
+        await page.press('#draw-card',(selector,size)=>document.querySelectorAll(selector).length===size,handSelector,handSize+count);
+        const saved=await readSaved(page);
+        assert.equal(saved.zones['hand:'+owing.turnSeat].length,handSize+count);
+        assert.deepEqual(saved.owed[owing.turnSeat],count===1?[{reason:'king',count:1}]:[]);
+      }
+    },{prepare:()=>{
+      const table=frozenTable('last-card',new URLSearchParams('state=king'));
+      const receiver=lastCardGame.nextSeat(table,table.turnSeat);
+      const hand=table.zones['hand:'+receiver];
+      for(const id of table.zones.deck.splice(0,handSize-hand.length)){
+        hand.push(id);
+        bindQuestion(table,id,()=>0);
+      }
+      assert.ok(forestEngine('last-card').validate(table));
+      return table;
+    }});
+  }
+
+  testAtViews('F108 a missed special loses its effect and retains the penalty', TABLE_VIEWPORTS, async () => {
+    await page.open('?state=special-miss');
+    assert.match(await page.words(QUESTION), /The card’s effect is lost/);
+    assert.match(await page.words('.owl-prompt'), /You take 2 from the top/);
+  });
+
+  testAtViews('FR.02 a verdict links its current ask', TABLE_VIEWPORTS, async () => {
+    const link = () => {
+      const anchor = document.querySelector('#question-window a[data-ask-ai]');
+      return {href:anchor?.href, target:anchor?.target, ask:document.querySelector('#question-heading').textContent};
+    };
+    await page.open('?state=wrong&face=back');
+    const first = await page.read(link);
+    assert.equal(first.target, '_blank');
+    assert.ok(new URL(first.href).searchParams.get('q').includes(first.ask));
+    assert.equal(await page.read(() => {
+      const anchor = document.querySelector('#question-window a[data-ask-ai]');
+      let followed = false;
+      anchor.addEventListener('click', event => {
+        followed = !event.defaultPrevented;
+        event.preventDefault();
+      }, {once:true});
+      anchor.click();
+      return followed;
+    }), true, 'the link must reach native activation without game interception');
+    await page.open('?state=wrong&face=explanation');
+    const second = await page.read(link);
+    assert.ok(new URL(second.href).searchParams.get('q').includes(second.ask));
+    assert.notEqual(second.href, first.href);
+  });
+
+  testAtViews('F044 a timed-out question records no answer', TABLE_VIEWPORTS, async () => {
+    await page.open('?game=collect&state=late');
+    assert.doesNotMatch(await page.words(QUESTION), /Your answer/);
+    assert.match(await page.words(QUESTION), /Time is up: no answer/);
+  });
+
+  testAtViews('FR.08 arrival grows the trees and the logo does not replay the scene', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    await page.until(() => !document.querySelector('.m-twinkle'), 'The entrance star did not settle');
+    await page.read(() => document.querySelector('.mh-large .mh-logo').dispatchEvent(new MouseEvent('click', {bubbles:true})));
+    assert.equal(await page.read(() => !!document.querySelector('.m-twinkle')), false);
+    await page.open();
+    await page.until(() => [...document.querySelectorAll('.m-grow use[href="#fir"]')].some(tree =>
+      tree.getAnimations().length > 0), 'No visible fir began its entrance animation');
+  });
+
+  for (const [creature, views] of [['hedgehog',TABLE_VIEWPORTS],['mushroom',[DESKTOP_VIEWPORT]],['owl',TABLE_VIEWPORTS]]) {
+    testAtViews('FR.08 F048 '+creature+' ignores a press while moving and replays after finishing', views, async () => {
+      await page.open('?state=choose');
+      const observed = await page.read(async (name,{ duration, repeatPressAt }) => {
+        const critter = document.querySelector('.c-' + name);
+        if (!critter?.checkVisibility()) throw new Error(name + ' is outside this table');
+        // The mushroom is hidden on phones, so give the longer hedgehog curl the same test interval.
+        if (name === 'hedgehog') critter.style.setProperty('--dur-curl', duration + 'ms');
+        const animations = drawing => drawing.getAnimations({subtree:true})
+          .filter(animation => animation instanceof CSSAnimation);
+        const otherMoving = () => [...document.querySelectorAll('.critter')]
+          .filter(other => other !== critter && animations(other).length > 0).length;
+        critter.click();
+        const first = animations(critter);
+        if (!first.length) throw new Error(name + ' did not begin its animation');
+        const lengths = [...new Set(first.map(animation => animation.effect.getComputedTiming().endTime))];
+        const finish = Promise.all(first.map(animation => animation.finished.then(() => true, () => false)));
+        await Promise.all(first.map(animation => animation.ready));
+        for (const animation of first) animation.currentTime = repeatPressAt;
+        critter.click();
+        const afterRepeat = animations(critter);
+        const stillRunning = afterRepeat.length === first.length && first.every(animation =>
+          afterRepeat.includes(animation) && animation.playState === 'running' && animation.currentTime === repeatPressAt);
+        const otherDuring = otherMoving();
+        const finished = (await finish).every(Boolean);
+        await new Promise(requestAnimationFrame);
+        const idle = animations(critter).length === 0;
+        critter.click();
+        const afterEnd = animations(critter);
+        const replayed = afterEnd.length === first.length && afterEnd.every(animation =>
+          !first.includes(animation) && animation.currentTime === 0);
+        return { lengths, stillRunning, otherDuring, finished, idle, replayed, otherAfter:otherMoving() };
+      }, creature, { duration:CREATURE_ANIMATION_MS, repeatPressAt:CREATURE_REPEAT_PRESS_MS });
+      assert.deepEqual(observed, {
+        lengths:[CREATURE_ANIMATION_MS], stillRunning:true, otherDuring:0, finished:true, idle:true, replayed:true, otherAfter:0,
+      });
+    });
+  }
+
+  testAtViews('FR.10 an unreadable save clears silently', TABLE_VIEWPORTS, async () => {
+    await page.open('', {storage:{[GAME_KEY]:'unreadable'}});
+    assert.equal(await page.read(() => document.querySelector('#notice').hidden), true);
+    assert.equal(await page.read(key => localStorage.getItem(key), GAME_KEY), null);
+  });
+
+  testAtViews('FR.01 F017 an adjacent unregistered Flash seat combination remains at game choice', TABLE_VIEWPORTS, async () => {
+    await page.open('?game=flash&state=question&seats=3');
+    assert.equal(await page.read(() => document.querySelector('main').dataset.screen), 'setup');
+    await page.open('?game=flash&state=question');
+    await page.active(HEADING);
+  });
+
+  testAtViews('FR.10 an obsolete timeout does not open a table', TABLE_VIEWPORTS, async () => {
+    await page.open('?state=timeout');
+    await page.active('#setup .g-open');
+  });
+
+  const storeNotices = ['notice','notice-settings','notice-history'];
+  const visibleStoreNotices = ids => ids.flatMap(id => {
+    const notice = document.getElementById(id);
+    return notice.hidden ? [] : [notice.querySelector('[data-label]').textContent];
+  });
+  async function blockStoreWrites(prefix) {
+    await page.read(prefix => {
+      const storage = window.localStorage;
+      Object.defineProperty(window, 'localStorage', {configurable:true,value:{
+        get length() { return storage.length; },
+        key: storage.key.bind(storage),
+        getItem: storage.getItem.bind(storage),
+        removeItem: storage.removeItem.bind(storage),
+        setItem(key,value) {
+          if (key.startsWith(prefix)) throw new DOMException('This store refused the write', 'QuotaExceededError');
+          storage.setItem(key,value);
+        },
+      }});
+    }, prefix);
+  }
+
+  testAtViews('F022 a refused game write names only the game store', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    await blockStoreWrites('cloudforest.game.');
+    await startPublicGame(page,'last-card',2,{expectSaved:false});
+    assert.deepEqual(await page.read(visibleStoreNotices,storeNotices), ['This browser can’t save the game in progress.']);
+    assert.ok(await page.read(key => localStorage.getItem(key), SETTINGS_KEY));
+  });
+
+  testAtViews('F022 a refused settings write names only the settings store', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    await blockStoreWrites(SETTINGS_KEY);
+    await startPublicGame(page,'last-card',2);
+    assert.deepEqual(await page.read(visibleStoreNotices,storeNotices), ['This browser can’t save the table settings.']);
+  });
+
+  testAtViews('F022 a refused answer write names only the history store', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    await blockStoreWrites('cloudforest.answered.');
+    const opening = await startPublicGame(page,'last-card',2);
+    await page.press('#table .seat.is-turn .hand button[data-move]', shown, QUESTION);
+    const saved = await readSaved(page);
+    const question = forest.cards.find(card => card.id === saved.question.id);
+    const correct = saved.question.choices.indexOf(question.right[0]);
+    await page.click('#board-choice-' + correct + ' ~ button, [aria-labelledby="board-choice-' + correct + '"]');
+    await page.press(move('confirm'), exists, '.verdict-right');
+    assert.deepEqual(await page.read(visibleStoreNotices,storeNotices), ['This browser can’t save the cards answered right.']);
+    assert.equal((await readSaved(page)).tableId,opening.tableId);
+  });
+
+  testAtViews('F043 clearing a live game from another tab explains the change', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    await startPublicGame(page,'last-card',2);
+    await page.read(key => {
+      const previous = localStorage.getItem(key);
+      localStorage.removeItem(key);
+      window.dispatchEvent(new StorageEvent('storage', {key,oldValue:previous,storageArea:localStorage}));
+    }, GAME_KEY);
+    assert.equal((await page.active('#notice-tabs span')).text,'The game changed in another tab. Play on to load the latest game.');
+  });
+
+  testAtViews('F045 tab return and screen sleep explain the same Paused heading', TABLE_VIEWPORTS, async () => {
+    await page.open('?state=back');
+    assert.match((await page.active('#cover-h')).text,/Paused/);
+    assert.equal((await page.active('.pause-reason')).text,'You switched away from this tab.');
+    await page.open('?state=slept');
+    assert.equal((await page.active('.pause-reason')).text,'The screen went to sleep.');
+  });
+
+  testAtViews('FR.05 FR.11 F030 a mouse plays at once and touch lifts before the answer clock starts', TABLE_VIEWPORTS, async () => {
+    const pick = '#table .seat.is-turn .hand button[data-move]';
+    async function activate(pointerType) {
+      await page.read(type => document.querySelector('#table .seat.is-turn .hand button[data-move]')
+        .dispatchEvent(new PointerEvent('click', {bubbles:true, pointerType:type, detail:1})), pointerType);
+    }
+    await page.open('?state=choose');
+    await activate('mouse');
+    await page.until(shown, 'A mouse click did not play', QUESTION);
+    await page.open('?state=choose');
+    await activate('touch');
+    assert.ok(await page.read(() => document.querySelector('#table .hand .picked')));
+    assert.equal(await page.read(shown, QUESTION), false);
+    await activate('touch');
+    await page.until(shown, 'A second touch did not play', QUESTION);
+
+    await page.open();
+    await startPublicGame(page,'last-card',2);
+    await page.press(pick,shown,QUESTION);
+    const saved = await readSaved(page);
+    assert.ok(saved.answerLeftMs >= saved.answerMs - FLIGHT_CLOCK_TOLERANCE_MS, 'The flight consumed answer time');
+  });
+
+  function inFirstScreen(selector, inset, rounding = 0) {
+    const element = document.querySelector(selector);
+    if (!element?.checkVisibility()) return false;
+    const {left,top,right,bottom,width,height} = element.getBoundingClientRect();
+    const x = [left + inset,left + width / 2,right - inset], y = [top + inset,top + height / 2,bottom - inset];
+    return width > 0 && height > 0 && top >= 0 && bottom <= innerHeight + rounding && left >= 0 && right <= innerWidth &&
+      [[x[1],y[1]],[x[0],y[0]],[x[2],y[0]],[x[0],y[2]],[x[2],y[2]]]
+        .every(([px,py])=>element.contains(document.elementFromPoint(px,py)));
+  }
+
+  testAtViews('F2 Forest About gives each AWS reference the family inline link', TABLE_VIEWPORTS, async () => {
+    await page.open('?dialog=about');
+    const links = await page.read(() => [...document.querySelectorAll('#about :is([data-notice="icons"],[data-part="facts"]) .source-link')]
+      .map(link=>({name:link.textContent.trim(),tab:link.target,face:getComputedStyle(link).backgroundColor,
+        underlined:getComputedStyle(link).textDecorationLine==='underline',inline:getComputedStyle(link).display==='inline'})));
+    assert.deepEqual(links,['AWS’s documentation','AWS glossary','AWS lifecycle list','AWS Architecture Icons','AWS site terms']
+      .map(name=>({name,tab:'_blank',face:'rgba(0, 0, 0, 0)',underlined:true,inline:true})));
+  });
+
+  testAtViews('F6 Forest’s verdict keeps all three source targets clear', TABLE_VIEWPORTS, async () => {
+    await page.open('?state=right');
+    await page.active('.why .source-links a');
+    assert.deepEqual(await page.read(readSourceTargets, '.why .source-links .source-link', SOURCE_EDGE_SAMPLE),
+      expectedSourceTargets(['Cloud Soup', 'AWS page', 'Ask AI'], VERDICT_SOURCE_TARGET));
+  });
+
+  for (const viewport of [PHONE_VIEWPORT,DESKTOP_VIEWPORT]) {
+    testAtViews('both ending actions stay reachable with four seats at ' + viewport.width, [viewport], async () => {
+      await page.open('?screen=end&ceremony=1');
+      assert.equal(await page.read(()=>document.querySelectorAll('#end .end-seat').length),FOUR_SEATS);
+      for (const selector of ['#end-again','#end-other']) {
+        assert.ok(await page.read(inFirstScreen,selector,CORNER_INSET),selector);
+      }
+      assert.ok(await page.read(()=>document.documentElement.scrollWidth<=innerWidth));
+      if (viewport.mobile) {
+        assert.ok(await page.read(() => [...document.querySelectorAll('.end-seat')].every(seat=>{
+          const outline=seat.getBoundingClientRect();
+          const [portrait,details]=['.end-portrait','.end-seat-details'].map(selector=>seat.querySelector(selector).getBoundingClientRect());
+          const fits=box=>box.width>0 && box.height>0 && box.left>=0 && box.right<=innerWidth &&
+            box.left>=outline.left && box.right<=outline.right && box.top>=outline.top && box.bottom<=outline.bottom;
+          const winner = seat.querySelector('.end-figure');
+          const figure = winner.getBoundingClientRect();
+          const stump = winner.querySelector('.w-stump').getBoundingClientRect();
+          const portraitFits = seat.dataset.place==='1' ? fits(stump) && figure.bottom<=details.top : fits(portrait) && portrait.right<=details.left;
+          return portraitFits && fits(details) &&
+            [...seat.querySelectorAll('.end-seat-details > :not(.vh,.end-tied-badge)')].every(label=>fits(label.getBoundingClientRect()));
+        })), 'every portrait and label fits its seat row');
+        const footer = '.ft [data-opens=about]';
+        await page.read(selector=>document.querySelector(selector).scrollIntoView({block:'end'}),footer);
+        assert.ok(await page.read(inFirstScreen,footer,CORNER_INSET,WHOLE_PIXEL),footer);
+      }
+      assert.deepEqual(await page.read(()=>[...document.querySelectorAll('#end-again,#end-other')].map(action=>{
+        action.focus();
+        return getComputedStyle(action).textDecorationLine;
+      })),['none','none']);
+    });
+
+    testAtViews('setup, rules, About and play each fit one window at ' + viewport.width, [viewport], async () => {
+      for (const [address,selectors] of [
+        ['?step=3&seats=4',['#set-h','#start','#set .set-back']],
+        ['?rules=last-card',['#rules-h','#rules .r-close']],
+        ['?dialog=about',['#about-heading','#about [data-do=close]']],
+        ['?state=played',[HEADING,QUESTION+' .question-actions button']],
+        ['?state=paused',['#cover-h',PLAY_ON]],
+        ['?state=abandon',['#leave-h','.leave [data-go=resume]']],
+      ]) {
+        await page.open(address);
+        if (TABLE_STATE_ADDRESSES.includes(address)) {
+          assert.equal(await page.read(() => document.querySelectorAll('dialog:modal').length),0,address+' lies on the table, not over it');
+          for (const selector of selectors) assert.ok(await page.read(inFirstScreen,selector,CORNER_INSET),selector);
+          continue;
+        }
+        assert.equal(await page.read(() => document.querySelectorAll('dialog:modal').length),1);
+        assert.ok(await page.read(()=>{
+          const sheet = document.querySelector('dialog:modal');
+          const swatch = document.createElement('span');
+          swatch.style.backgroundColor = 'var(--sheet-veil)';
+          sheet.append(swatch);
+          const shared = getComputedStyle(swatch).backgroundColor;
+          swatch.remove();
+          return getComputedStyle(sheet,'::backdrop').backgroundColor === shared && shared !== 'rgba(0, 0, 0, 0)';
+        }),address+' family veil');
+        for (const selector of selectors) assert.ok(await page.read(inFirstScreen,selector,CORNER_INSET),selector);
+      }
+    });
+  }
+
+  testAtViews('Question and Pause lie on the table, Rules and Leave are the one modal sheet, through successive presses at 320', [NARROW_PHONE_VIEWPORT], async () => {
+    await page.open('?state=played');
+    const modal = selector => document.querySelector(selector)?.matches(':modal');
+    const covered = () => document.querySelector('#table').dataset.cover === 'paused' && !document.querySelector('dialog:modal');
+    const soleModal = async ids => {
+      assert.deepEqual(await page.read(() => [...document.querySelectorAll('dialog:modal')].map(sheet=>sheet.id)),ids);
+    };
+    await soleModal([]);
+    assert.ok(await page.read(() => document.querySelector('#question-window').open));
+    await page.press('#pause', covered);
+    await soleModal([]);
+    await page.pointer(PAUSED_RULES);
+    await page.until(modal,'Rules did not open','#rules');
+    await soleModal(['rules']);
+    await page.press('#rules .r-play', covered);
+    await assertFocus(page,PAUSED_RULES);
+    await page.focus(PAUSED_LEAVE);
+    await page.key('Enter');
+    await page.until(modal,'Leave did not open','#leave');
+    await soleModal(['leave']);
+    await page.press('#leave [data-go=resume]', covered);
+    await assertFocus(page,PAUSED_LEAVE);
+    await page.press(PLAY_ON, () => !document.querySelector('#table').dataset.cover && document.querySelector('#question-window').open);
+    await soleModal([]);
+    assert.ok(await page.read(inFirstScreen,HEADING,CORNER_INSET));
+  });
+
+  testAtViews('the four ending fireflies rise at distinct times inside the ceremony', [DESKTOP_VIEWPORT], async () => {
+    await page.open('?screen=end&ceremony=1');
+    await page.until(()=>document.querySelector('.end-animated .w-ff')?.getAnimations().length,
+      'The firefly ceremony did not start');
+    const result = await page.read(()=>{
+      const ending=document.querySelector('.end-animated');
+      const flies=[...ending.querySelector('.end-figure .podium-ffs').querySelectorAll('.w-ff')];
+      const flights=flies.map(fly=>fly.getAnimations()[0].effect);
+      return {delays:flights.map(flight=>flight.getTiming().delay),
+        rising:flights.every(flight=>flight.getKeyframes()[0].transform.includes('translateY(') &&
+          !flight.getKeyframes()[0].transform.includes('translateY(-')),
+        finishes:Math.max(...ending.getAnimations({subtree:true}).map(animation=>animation.effect.getComputedTiming().endTime))};
+    });
+    assert.equal(new Set(result.delays).size,FOUR_SEATS);
+    assert.ok(result.rising);
+    assert.equal(Math.round(result.finishes),CEREMONY_DURATION,JSON.stringify(result));
+  });
+
+  test('the catalogue, About and deck remain readable with scripts disabled',async()=>{
+    await page.setScripts(false);
+    try {
+      await page.open('',{storage:null});
+      assert.ok(await page.read(()=>['main .setup','noscript','#about'].every(selector=>
+        document.querySelector(selector)?.checkVisibility({visibilityProperty:true}))));
+      for (const file of ['deck.html','deck-networking.html']) {
+        await page.open('',{file,storage:null});
+        assert.ok(await page.read(()=>document.querySelector('main h1')?.checkVisibility({visibilityProperty:true})),file);
+      }
+    } finally {
+      await page.setScripts(true);
+    }
+  });
+
+  test('Stay closes Leave above Rules and restores the question after Play on',async()=>{
+    await page.open();
+    await startPublicGame(page,'ladder',FOUR_SEATS);
+    await page.press('.hand button[data-move]',shown,QUESTION);
+    const held=await readSaved(page);
+    const modal=id=>document.querySelector(id).matches(':modal');
+    await page.press('#pause',() => document.querySelector('#table').dataset.cover==='paused');
+    await page.press(PAUSED_RULES,modal,'#rules');
+    // Enter Leave through the live action handler while the native Rules sheet owns pointer focus.
+    await page.read(()=>document.getElementById('over').click());
+    await page.until(modal,'Leave did not open above Rules','#leave');
+    await page.press('#leave [data-go=resume]',modal,'#rules');
+    await page.press('#rules .r-play',() => document.querySelector('#table').dataset.cover==='paused' && !document.querySelector('dialog:modal'));
+    await assertFocus(page,PAUSED_RULES);
+    await page.press(PLAY_ON,() => !document.querySelector('#table').dataset.cover && document.querySelector('#question-window').open);
+    const restored=await readSaved(page);
+    assert.equal(restored.question.id,held.question.id);
+    assert.deepEqual(restored.covers,[]);
+  });
+
+  test('Flash Next gives focus to the first live slot', async () => {
+    await page.open('?game=flash&state=marked&seats=1');
+    const card = '.flash-board button';
+    await page.press(move('next'), exists, card);
+    await assertFocus(page, card);
+  });
+
+  const playableHand = '#table .seat[aria-current=true] .pick:has([data-playable])';
+  testAtViews('3.01, 3.02, 3.03, 3.16, 3.17, D.A1 and D.A2 show Ladder’s setup and clamped miss at both widths', TABLE_VIEWPORTS, async ({ width }) => {
+    await page.open('?step=3&game=ladder&seats=4');
+    await page.active('#set input[name=length]:checked');
+    const setup=await page.read(()=>({
+      heights:[...document.querySelectorAll('#set input[name=length]')].map(input=>Number(input.value)),
+      selected:Number(document.querySelector('#set input[name=length]:checked').value),
+      captions:document.querySelector('#set input[name=captions][value=on]').checked,
+      ready:!document.querySelector('#start').disabled
+    }));
+    assert.deepEqual(setup,{heights:LADDER_HEIGHTS,selected:LADDER_DEFAULT_HEIGHT,captions:true,ready:true},String(width));
+    await page.open('?game=ladder&state=choose');
+    const opening=await page.read(()=>({
+      rungs:[...document.querySelectorAll('.seat:not([hidden]) progress')].map(bar=>bar.value),
+      hands:[...document.querySelectorAll('.seat .hand')].map(hand=>hand.children.length),
+      medals:document.querySelectorAll('.rung-bar .pl').length,
+      board:document.querySelector('.c-fig').textContent
+    }));
+    assert.deepEqual(opening,{rungs:[0,0,0,0],hands:Array(FOUR_SEATS).fill(LADDER_HAND),medals:0,board:''},String(width));
+    await page.focus(playableHand);
+    assert.match((await page.active('.owl-prompt')).text,/This card moves you [123] rungs?\. Rung 0\./);
+    await page.open('?game=ladder&state=down');
+    assert.match(await page.read(()=>document.querySelector('.owl-prompt').textContent),/Down 1 rung\. Rung 0\./);
+    await page.active('#question-window .verdict-wrong');
+    await page.active(move('next'));
+
+    await page.open();
+    const solo=await startPublicGame(page,'ladder',1,{hideCaptions:true});
+    assert.equal(solo.height,LADDER_DEFAULT_HEIGHT);
+    assert.equal(await page.read(()=>document.querySelectorAll('.seat[aria-current=true] .hand .caption').length),0);
+    const settings=await page.read(key=>JSON.parse(localStorage.getItem(key)),SETTINGS_KEY);
+    assert.equal(settings.tableId,solo.tableId);
+    assert.equal(settings.table.captionShown,false);
+    await page.open('',{storage:{...savedTableStorage(solo),[SETTINGS_KEY]:settings}});
+    assert.equal((await page.active(TABLE)).dataset.cover,'paused');
+    await page.press(PLAY_ON,exists,playableHand);
+    assert.equal(await page.read(()=>document.querySelectorAll('.seat[aria-current=true] .hand .caption').length),0);
+    await page.press(playableHand,shown,QUESTION);
+    assert.equal((await readSaved(page)).question.seats[0],solo.starter);
+  });
+
+  testAtViews('LR-04 keeps the refill receipt when the new Ladder hand receives focus', TABLE_VIEWPORTS, async ({ mobile }) => {
+    for (const [seats,seed] of LADDER_REFILL_DEALS) {
+      await page.open();
+      await page.read(seed => {
+        crypto.getRandomValues = values => values.fill(seed);
+      },seed);
+      await page.click('.g-open[data-game=ladder]');
+      await page.click('#set input[name=seats][value="'+seats+'"]');
+      await page.click('#set[data-page="1"] .set-next');
+      await page.click('#set input[name=answers][value=aloud]');
+      await page.click('#set input[name=length][value="'+LADDER_HEIGHTS.at(-1)+'"]');
+      if (await page.read(pressed,'#set .chip[data-area=all]')) await page.click('#set .chip[data-area=all]');
+      if (!(await page.read(pressed,'#set .chip[data-area=cost]'))) await page.click('#set .chip[data-area=cost]');
+      await page.press('#start',exists,playableHand);
+      assert.deepEqual(await page.read(()=>[...document.querySelectorAll('.seat:not([hidden]) progress')].map(bar=>({
+        rung:bar.value,target:bar.max
+      }))),Array(seats).fill({rung:0,target:LADDER_HEIGHTS.at(-1)}));
+      for (let turn=0;turn<seats*LADDER_HAND;turn++) {
+        await page.press(playableHand,shown,QUESTION);
+        await page.press(move('show'),exists,QUESTION+' [data-verdict-pick=wrong]');
+        await page.press(QUESTION+' [data-verdict-pick=wrong]',exists,move('next'));
+        await page.press(move('next'),nextHandOrDeck,playableHand,GAME_KEY);
+      }
+      await page.press('#draw-card',exists,playableHand);
+      const refilled=await readSaved(page);
+      assert.equal(refilled.ladder.drawn,1);
+      const card=await page.until(selector=>document.activeElement===document.querySelector(selector),
+        'Continue did not focus the only drawn card',playableHand);
+      assert.equal(card,true);
+      const expectsReceipt=/drew 1 card to find a play/;
+      const expectsStakes=/This card moves you [123] rungs?\. Rung 0\./;
+      const owl=async()=> (await page.active('.owl-prompt')).text;
+      assert.match(await owl(),expectsReceipt);
+      assert.match(await owl(),expectsStakes);
+      await page.key('Tab');
+      assert.match(await owl(),expectsReceipt);
+      await restore(page,refilled);
+      await page.focus(playableHand);
+      assert.match(await owl(),expectsReceipt);
+      assert.match(await owl(),expectsStakes);
+      await page.pointer(playableHand,{touch:mobile});
+      if (mobile) {
+        await page.until(exists,'The drawn card did not lift on the first tap','.hand li.picked');
+        assert.match(await owl(),expectsReceipt);
+        await page.pointer(playableHand,{touch:mobile});
+      }
+      await page.until(shown,'The drawn card did not open its question',QUESTION);
+      assert.match(await page.read(()=>document.querySelector('.owl-prompt').textContent),expectsStakes);
+    }
+  });
+
+  testAtViews('LR-05 presents the complete Ladder turn from the catalogue and the live table', TABLE_VIEWPORTS, async ({ width }) => {
+    for (const address of ['?rules=ladder','?game=ladder&state=choose']) {
+      await page.open(address);
+      if (address.includes('state=')) await page.click('#rules-open');
+      await page.until(shown,'Ladder Rules did not open','#rules');
+      const rules=await page.words('#rules .r-body');
+      for (const line of [
+        /The middle height is selected when you set up a new game/,
+        /press the deck to take 1 card\. Play it if you can; otherwise the turn passes/,
+        /free question in its area/,
+        /answer timer starts when the question opens/,
+        /The next seat clockwise plays unless the game is over/,
+        /1 rung and asks a simple question/,
+        /2 rungs and asks a middle question/,
+        /3 rungs and asks a hard question/,
+        /It still moves you 1 rung/,
+        /Draw from unasked questions before repeats/
+      ]) assert.match(rules,line,address+' at '+width);
+    }
+  });
+
+  testAtViews('CS.02 and CS.06 every game can Start in Cost at every supported seat count',TABLE_VIEWPORTS,async()=>{
+    for (const [game,rule] of Object.entries(ruleBook.games)) {
+      for (const seats of rule.seats) {
+        await page.open('?step=3&game='+game+'&seats='+seats+'&areas=cost');
+        await page.until(enabled,'Start is disabled for '+game+' and '+seats+' seats','#start');
+        assert.equal(await page.read(()=>Boolean(document.querySelector('.area-short'))),false);
+        assert.equal(await page.read(()=>document.querySelector('.c-fig')?.checkVisibility() ?? false),false);
+      }
+    }
+  });
+
+  test('Last card keeps the actor with the question and Continue', async () => {
+    await page.open('?state=played');
+    const ring = '.seat[aria-current=true]';
+    const responder = await page.active(ring);
+    const portrait = await page.read(ring => document.querySelector(ring + ' .portrait').outerHTML, ring);
+    await page.press(move('pick'), enabled, move('confirm'));
+    await page.press(move('confirm'), exists, move('next'));
+    const actor = JSON.parse((await page.active(move('next'))).dataset.move).seat;
+    assert.equal(actor, responder.dataset.p);
+    // the signs of the turn (outline, open hand, pool) stay on the seat whose question it is until the answer's window has closed; the window's
+    // line still names the owner of Next
+    assert.equal((await page.active(ring)).dataset.p, responder.dataset.p);
+    assert.ok(await page.read(actor => document.querySelector('.question-turn').textContent.includes(
+      document.querySelector('.seat[data-p="' + actor + '"] .who b').textContent), actor));
+    assert.equal(await page.read(() => document.querySelector('.question-portraits .portrait').outerHTML), portrait);
+  });
+
+  for (const game of ['ladder','flash']) test(game+' keeps the named actor and pins Right and Missed below the reading', async () => {
+    const missed=QUESTION+' [data-verdict-pick=wrong]';
+    await page.open('?game='+game+'&state=shown'+(game==='ladder'?'&answers=aloud':''));
+    await page.active('.question-content .answer-line');
+    const marks=await page.read(()=>{
+      const footer=document.querySelector('.question-actions');
+      const body=document.querySelector('.question-body');
+      const buttons=[...footer.querySelectorAll('button')];
+      const actor=document.querySelector('.seat[aria-current=true]');
+      if (body.scrollHeight===body.clientHeight) body.style.maxBlockSize=body.clientHeight/2+'px';
+      const reading=document.querySelector('.question-content');
+      const top=reading.getBoundingClientRect().top;
+      const before=buttons.map(button=>button.getBoundingClientRect().top);
+      body.scrollTop=body.scrollHeight;
+      return { before,after:buttons.map(button=>button.getBoundingClientRect().top),
+        distance:body.scrollTop,moved:top-reading.getBoundingClientRect().top,labels:buttons.map(button=>button.textContent),
+        actor:actor.dataset.p,verdictSeat:JSON.parse(buttons[0].dataset.move).seat };
+    });
+    assert.deepEqual(marks.labels,['Missed','Right']);
+    assert.equal(marks.actor,marks.verdictSeat);
+    assert.deepEqual(marks.after,marks.before);
+    assert.ok(Math.abs(marks.moved-marks.distance)<=WHOLE_PIXEL);
+    assert.ok(marks.distance>0,'The question body scrolls when the answer exceeds the available height');
+    await page.press(missed,exists,move('next'));
+    assert.equal((await page.active('.question-verdict')).text.trim(),'Missed');
+  });
+
+  for (const game of ['last-card','collect','ladder','flash']) {
+    const flashSeeds = game === 'flash' ? FLASH_PLATE_DEAL_SEEDS : {};
+    for (const seats of MULTIPLAYER_SEATS) {
+      const name = `FM3.02 ${Object.hasOwn(flashSeeds, seats) ? 'LM.03 ' : ''}${game} has disjoint slots and fully reachable controls with ${seats} seats`;
+      async function prepare() {
+        await page.open();
+        const flashSeed = flashSeeds[seats];
+        const seed = game === 'last-card' && seats === 2 ? LAST_CARD_FULL_HAND_SEED :
+          game === 'ladder' && seats === FOUR_SEATS ? LADDER_WRAPPING_PROMPT_SEED : flashSeed;
+        if (seed !== undefined) {
+          await page.read(seed => {
+            crypto.getRandomValues = values => values.fill(seed);
+          }, seed);
+        }
+        const firstSeatName = flashSeed === undefined ? undefined : WRAPPING_FLASH_SEAT_NAME;
+        const position=await startPublicGame(page,game,seats,{firstSeatName});
+        assert.equal(position.seats.length,seats);
+        const hand=position.zones['hand:'+position.turnSeat];
+        if (game==='last-card') {
+          for(const id of position.zones.deck.splice(0,CROWDED_HAND_SIZE-hand.length)){
+            hand.push(id);
+            bindQuestion(position,id,()=>0);
+          }
+          assert.equal(hand.length,CROWDED_HAND_SIZE);
+          assert.ok(forestEngine(game).validate(position),'the full hand must be a valid checkpoint');
+          await restore(page,position);
+        }
+        await page.until(() => !document.querySelector('#table .dealing-card'), 'The opening deal did not settle');
+        const saved=await readSaved(page);
+        const playable=forestEngine(game).legalActions(saved).filter(action=>hand?.includes(action.id));
+        return { playable, hand, position };
+      }
+      testAtViews(name, TABLE_VIEWPORTS, async ({ width, mobile }, { playable, hand, position }) => {
+        await page.until(wide => document.querySelector('.seat:not([hidden])').hasAttribute('data-place') === wide,
+          'The hands did not settle at the new width', !mobile);
+        await page.read(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        // a focused card lifts above its neighbour, so the hands at rest are measured with the focus off the cards
+        await page.read(() => document.activeElement?.blur());
+        await page.read(settledHands);
+        const exposed=mobile ? PHONE_HAND_STEP : game==='last-card' || game==='ladder' ? COMPACT_CARD_TARGET : CARD_TARGET;
+        const result=await page.read(measureTableSlots,CARD_TARGET,exposed,
+          CORNER_INSET,WHOLE_PIXEL,!mobile,
+          game==='flash' && mobile);
+        assert.deepEqual(result,{clipped:[],overlaps:[],misses:[],blocked:[],cut:[],cardsCut:[],seeThrough:[],cards:playable.length,faces:hand?.length ?? 0,
+          plates:seats,centre:true,current:1,flights:0,horizontal:0},width+' wide, deal '+position.seed+': '+JSON.stringify(result));
+      }, { prepare });
+    }
+  }
+
+  testAtViews('G1 Last card brings a focused overlapping card wholly into reach at a desktop', [DESKTOP_VIEWPORT], async () => {
+    for (const address of ['?game=last-card&state=choose','?state=choose&seats=2']) {
+      await page.open(address);
+      const last=await page.read(selector=>{
+        const buttons=[...document.querySelectorAll(selector)];
+        return buttons.at(-1)?.closest('li')?.dataset.card;
+      },'.seat.is-turn .hand button[data-move]');
+      assert.ok(last);
+      const target='.seat.is-turn .hand li[data-card="'+last+'"] button';
+      await page.focus(target);
+      await page.until((selector, inset) => {
+        const button = document.querySelector(selector);
+        const { left, top, right, bottom } = button.getBoundingClientRect();
+        return [[(left + right) / 2, (top + bottom) / 2],
+          [left + inset, top + inset], [right - inset, top + inset],
+          [left + inset, bottom - inset], [right - inset, bottom - inset]]
+          .every(([x, y]) => button.contains(document.elementFromPoint(x, y)));
+      }, address + ': all five points on the focused card must be reachable', target, CORNER_INSET);
+    }
+  });
+
+  test('G1 Last card offers the suit buttons and suspends hand controls during a suit choice', async () => {
+    await page.open('?state=suit');
+    assert.equal(await page.read(() => document.querySelector('#table .seat.is-turn .hand').inert), true);
+    assert.equal(await page.read(() => [...document.querySelectorAll('.suits button')].filter(button => !button.disabled).length), SUITS);
+    await page.pointer('.suits button[data-suit="leaf"]');
+    await page.until(() => document.querySelector('#table').dataset.state === 'choose', 'The suit choice did not finish');
+    assert.equal(await page.read(() => document.querySelector('#table .seat.is-turn .hand').inert), false);
+  });
+
+  test('each opening deal shows its first mover, animates all cards and leaves the dealt faces in place',async()=>{
+    for (const game of ['last-card','collect','ladder','flash']) {
+        await page.open();
+        const position=await startPublicGame(page,game,FOUR_SEATS);
+        const cards=game==='flash' ? position.zones.laid.length :
+          position.seats.reduce((sum,{id})=>sum+position.zones['hand:'+id].length,0);
+        assert.ok(cards>0,game+' opening receipts');
+        const first=await page.read(()=>document.querySelector('#table .seat[aria-current=true]').dataset.p);
+        assert.equal(first,position.starter,game);
+        await page.until(count=>document.querySelectorAll('#table .dealing-card').length===count,
+          'The opening did not animate all '+cards+' cards for '+game,cards);
+        await page.until(()=>!document.querySelector('#table .dealing-card'),'The opening deal did not finish for '+game);
+        const board=game==='flash';
+        const visible=board?'.flash-board .card':'.seat[aria-current=true] .hand .card';
+        const settled=await page.read(selector=>{
+          const faces=[...document.querySelectorAll(selector)];
+          return {count:faces.length,visible:faces.every(face=>face.checkVisibility({opacityProperty:true,visibilityProperty:true}))};
+        },visible);
+        assert.deepEqual(settled,{count:board ? cards : position.zones['hand:'+first].length,visible:true},game);
+    }
+  });
+
+  test('waiting hand discloses its cards on a phone and the acting hand stays in its slot', async()=>{
+    await page.open('?state=choose');
+    const waiting='#table .seat:not(.is-turn):not([hidden])';
+    const toggle=waiting+' .hand-toggle';
+    assert.equal(await page.read(selector=>document.querySelector(selector).checkVisibility(),waiting+' .hand'),false);
+    const before=await page.read(()=>document.querySelector('.seat.is-turn .hand').getBoundingClientRect().top + scrollY);
+    await page.press(toggle,shownWaitingHand,waiting);
+    assert.ok(await page.read(selector=>Boolean(document.querySelector(selector+' .hand .card')),waiting));
+    assert.equal(await page.read(()=>document.querySelector('.seat.is-turn .hand').getBoundingClientRect().top + scrollY),before);
+    await page.press(toggle,selector=>document.querySelector(selector).getAttribute('aria-expanded')==='false',toggle);
+  });
+
+  testAtViews('Ladder keeps the four rung bars at rest, during a question, after a verdict and through Pause', TABLE_VIEWPORTS, async ({ width }) => {
+    for (const state of ['choose','question','up','down','stay','late','paused','abandon']) {
+      await page.open('?game=ladder&state='+state);
+      const reading=await page.read(()=>{
+        const slots=[...document.querySelectorAll('.seat:not([hidden]) .rung-bar')];
+        return {all:slots.length,visible:slots.every(slot=>{
+          const progress=slot.querySelector('progress'),rect=progress.getBoundingClientRect();
+          return slot.checkVisibility() && rect.width>0 && rect.height>0 && progress.value<=progress.max &&
+            slot.closest('.plate').querySelector('.score').textContent==='Rung '+progress.value;
+        }),board:!!document.querySelector('.ladders'),source:document.querySelector('.deck').checkVisibility({visibilityProperty:true})};
+      });
+      assert.deepEqual(reading,{all:FOUR_SEATS,visible:true,board:false,source:true},state+' '+width);
+    }
+  });
+
+  test('Last card draws a place only after seats differ and keeps the joker controls clear',async()=>{
+    await page.open('?state=choose&seats=2');
+    // the deck and the clock's plate carry count badges of the same class, which are no seat's place
+    assert.equal(await page.read(()=>document.querySelectorAll('#table .plate .pl:not([hidden])').length),0);
+    await page.open('?state=suit');
+    const result=await page.read(()=>{
+      const suits=[...document.querySelectorAll('.suits button')].filter(button=>!button.disabled);
+      return {count:suits.length,hits:suits.every(button=>{
+        const {left,right,top,bottom}=button.getBoundingClientRect();
+        return button.contains(document.elementFromPoint((left+right)/2,(top+bottom)/2));
+      })};
+    });
+    assert.ok(result.count>=2);
+    assert.equal(result.hits,true);
+  });
+
+  testAtViews('RM.03 Pause and Play on and Escape each return focus to the same card',TABLE_VIEWPORTS,async()=>{
+    for (const game of ['last-card','collect','ladder','flash']) {
+      const state=game==='flash'?'pick':game==='collect'?'ready':'choose';
+      await page.open('?game='+game+'&state='+state);
+      const card=game==='flash'?'.flash-board button[data-move]':game==='collect'?'.collect-top':'.seat.is-turn .pick:has([data-playable])';
+      await page.focus(card);
+      const id=await page.read(()=>document.activeElement.closest('li')?.dataset.card ?? document.activeElement.className);
+      await page.click('#pause');
+      await page.until(()=>Boolean(document.querySelector('#table').dataset.cover),'Expected table to pause');
+      await page.press(PLAY_ON,()=>!document.querySelector('#table').dataset.cover);
+      assert.equal(await page.read(()=>document.activeElement.closest('li')?.dataset.card ?? document.activeElement.className),id,game);
+    }
+    await page.open('?game=ladder&state=choose');
+    const second=await page.read(()=>{
+      const card=document.querySelectorAll('.seat.is-turn .pick:has([data-playable])')[1];
+      card?.focus();
+      return card?.closest('li').dataset.card;
+    });
+    assert.ok(second,'Expected a second playable Ladder card');
+    await page.key('Escape');
+    await page.until(()=>Boolean(document.querySelector('#table').dataset.cover),'Escape did not pause the table');
+    await page.key('Escape');
+    await page.until(()=>!document.querySelector('#table').dataset.cover,'Escape did not resume the table');
+    assert.equal(await page.read(()=>document.activeElement.closest('li')?.dataset.card),second);
+  });
+
+  testAtViews('the twenty cards of the Flash board stand whole in the window at 1440 by 900 and reach by scrolling the page at 360 by 740', TABLE_VIEWPORTS, async ({ width, mobile }) => {
+    await page.open('?game=flash&state=pick&seats=4');
+    await page.until(exists,'Expected the complete Flash board','.flash-board button');
+    const result=await page.read((target,rounding)=>{
+      const board=document.querySelector('.flash-board');
+      const seats=[...document.querySelectorAll('.seat .plate')];
+      const controls=[...document.querySelectorAll('.table .tools button')];
+      const bounds=element=>element.getBoundingClientRect();
+      const fits=element=>{
+        const box=bounds(element);
+        return box.top>=0 && box.left>=0 && box.right<=innerWidth && box.bottom<=innerHeight &&
+          box.width>0 && box.height>0;
+      };
+      const root=document.documentElement;
+      return {slots:board.children.length,seats:seats.length,seatsInWindow:seats.filter(fits).length,controls:controls.length,
+        fit:[...board.children].every(fits),controlsFit:controls.every(fits),
+        targets:[...board.querySelectorAll('button')].every(button=>bounds(button).height>=target),
+        scrollDown:root.scrollHeight-innerHeight,scrollAcross:root.scrollWidth-innerWidth,
+        names:seats.every(plate=>[...plate.querySelectorAll('.who .w')].every(word=>{
+          const range=document.createRange();
+          range.selectNodeContents(word);
+          const [box,...rest]=range.getClientRects(), slot=plate.getBoundingClientRect();
+          return box && !rest.length && box.left>=slot.left && box.right<=slot.right;
+        })),
+        cards:[...board.querySelectorAll('li .card')].map(card=>({
+          area:card.querySelector('.caption').textContent,field:card.querySelector('.caption').dataset.field.match(/id=([^\]]+)/)[1],
+          fit:card.querySelector('.caption').scrollWidth<=card.querySelector('.caption').clientWidth+rounding})),
+        records:new Set([...board.children].map(tile=>tile.dataset.recordId)).size,
+        worths:[...board.querySelectorAll('.rk.worth')].every(points=>/^\d+$/.test(points.textContent)),
+        loose:document.querySelector('.flash-unit')};
+    },CARD_TARGET,WHOLE_PIXEL);
+    assert.equal(result.slots,FLASH_BOARD_BY_SEATS[FOUR_SEATS-1]);
+    assert.equal(result.seats,FOUR_SEATS,width+' seats');
+    if (!mobile) assert.equal(result.seatsInWindow,FOUR_SEATS,width+' seats in the window');
+    assert.equal(result.controls,TABLE_CONTROLS,width+' controls');
+    assert.equal(result.controlsFit,true,width+' controls');
+    assert.equal(result.targets,true,width+' card targets');
+    assert.equal(result.scrollAcross,0,width+' page overflow sideways');
+    assert.equal(result.cards.length,FLASH_BOARD_BY_SEATS[FOUR_SEATS-1]);
+    assert.ok(result.cards.every(card=>card.fit && card.area===forest.areaNames[card.field]),JSON.stringify(result.cards));
+    assert.ok(result.names,width+' full seat names');
+    assert.equal(result.worths,true);
+    assert.equal(result.loose,null,'no loose word over the board');
+    assert.equal(result.records,FLASH_BOARD_BY_SEATS[FOUR_SEATS-1]);
+    if (mobile) {
+      assert.ok(result.scrollDown>0,'the board scrolls as the page');
+    } else {
+      assert.equal(result.fit,true,'the whole board stands in the window');
+      assert.equal(result.scrollDown,0,'the page does not scroll');
+    }
+  });
+
+  testAtViews('each Ladder hand uses equal full faces and keeps every card\'s area on its caption visible', TABLE_VIEWPORTS, async ({ width, mobile }) => {
+    await page.open('?game=ladder&state=choose&seats=4');
+    await page.active('.hand button[data-move]');
+    await page.until(wide => document.querySelector('.seat:not([hidden])').hasAttribute('data-place') === wide,
+      'The caption lanes did not settle at the requested width', !mobile);
+    await page.read(() => window.scrollTo({top:0,behavior:'instant'}));
+    await page.read(settledHands);
+    const hands=await page.read(sampleShares=>[...document.querySelectorAll('.seat .hand')].map(hand=>
+      [...hand.querySelectorAll('.card')].map(face=>{
+        if (hand.hasAttribute('data-hand-scroll')) face.scrollIntoView({block:'nearest',inline:'nearest'});
+        const label=face.querySelector('.caption');
+        const bounds=label?.getBoundingClientRect();
+        const hasClearCaption = !hand.checkVisibility() || Boolean(bounds) && sampleShares.every(share =>
+          face.contains(document.elementFromPoint(bounds.left + bounds.width * share, bounds.top + bounds.height / 2)));
+        return {width:face.offsetWidth,height:face.offsetHeight,
+          suit:!!face.querySelector('.corner .sign use'),rank:!!face.querySelector('.corner .rk')?.textContent,
+          label:!hand.checkVisibility() || !!bounds && bounds.width>0 && bounds.height>0 &&
+            getComputedStyle(label).clipPath==='none',
+          visible:hasClearCaption && (!hand.checkVisibility() || bounds && bounds.left>=0 && bounds.right<=innerWidth),
+          fullName:!face.closest('button') || face.closest('button').getAttribute('aria-label')?.includes(label.textContent),
+          wholeWords:getComputedStyle(label).overflowWrap==='normal',
+          concealed:!face.querySelector('.service-name,.long-name,.caption img,.caption .letter-tile')};
+      })), LADDER_CAPTION_SAMPLE_SHARES);
+    assert.deepEqual(hands.map(hand=>hand.length),Array(FOUR_SEATS).fill(LADDER_HAND));
+    const faces=hands.flat();
+    const seen=faces.filter(face=>face.width>0);
+    assert.ok(seen.length>=LADDER_HAND);
+    assert.equal(new Set(seen.map(face=>face.width+'x'+face.height)).size,1);
+    assert.ok(seen.every(face=>face.width>=CARD_TARGET && face.suit && face.rank &&
+      face.label && face.visible && face.concealed && face.fullName && face.wholeWords), JSON.stringify({ width, seen }));
+  });
+
+  for (const [game,length,card] of [['ladder',SHORTEST_LADDER_HEIGHT,'.hand button[data-move]'],['flash',null,'.flash-board button']]) {
+    const isFlash=game==='flash';
+    for (const seats of isFlash ? FLASH_SEAT_COUNTS : BOARD_CASE_SEATS) {
+      const name=isFlash ? 'F10 Flash plays and resumes a durable game for '+seats+' seats' :
+        game+' plays and resumes the shortest durable game for '+seats+' seats';
+      testAtViews(name,isFlash ? TABLE_VIEWPORTS : [PHONE_VIEWPORT],async()=>{
+        await page.open();
+        assert.equal(await readSaved(page),null);
+        if (isFlash) await page.read(seed=>{crypto.getRandomValues=values=>values.fill(seed);},FLASH_RELOAD_SEED);
+        await page.click('.g-open[data-game='+game+']');
+        await page.click('#set input[name=seats][value="'+seats+'"]');
+        await page.click('#set[data-page="1"] .set-next');
+        if (isFlash) {
+          assert.equal(await page.read(()=>document.querySelector('#set input[name=length]:checked')?.checkVisibility() ?? false),false);
+        } else {
+          await page.click('#set input[name=answers][value=aloud]');
+          await page.click('#set input[name=length][value="'+length+'"]');
+        }
+        await page.press('#start',forestControl,card,'read');
+        const boardSize=FLASH_BOARD_BY_SEATS[seats-1];
+        const boards=ruleBook.games.flash.boardCountBySeats['forSeats'+seats];
+        const turns=isFlash ? boardSize*boards : length*seats*LADDER_TURN_ALLOWANCE;
+        if (isFlash) {
+          assert.equal((await readSaved(page)).zones.laid.length,boardSize);
+          const marker=await page.read(()=>document.querySelector('.c-fig').textContent);
+          assert.equal(marker,boards===2?'Board 1 of 2':'');
+        }
+        const starter=JSON.parse((await page.active(card)).dataset.move).seat;
+        const names = await readNames(page,await readSaved(page));
+        let last, lastAction;
+        for (let turn=0;turn<turns;turn++) {
+          if(!isFlash && await page.read(shown,'#draw-card')) await page.press('#draw-card',enabled,card);
+          const selected=await page.active(card);
+          const {id,seat}=JSON.parse(selected.dataset.move);
+          await page.press(card,forestControl,move('show'),'read');
+          if (turn===0 || isFlash && boards===2 && turn===boardSize) {
+            const saved=await readSaved(page);
+            assert.equal(saved.game,game);
+            assert.equal(saved.question.placeId ?? saved.question.slotId,id);
+            assert.ok(saved.revision>0);
+            if (isFlash && turn===boardSize) {
+              assert.equal(await page.read(()=>document.querySelector('.c-fig').textContent),'Board 2 of 2');
+              assert.equal(saved.zones.laid.length,boardSize);
+            }
+            if (isFlash) {
+              assert.equal(saved.seed,FLASH_RELOAD_SEED);
+              assert.equal(await page.read(key=>localStorage.getItem(key),GAME_KEY),FLASH_GAME_KEY);
+            }
+            await page.reload();
+            await waitForRestoredQuestion(page,saved);
+            assert.equal((await page.active(TABLE)).dataset.cover,'paused');
+            const paused=await readSaved(page);
+            assert.equal(paused.tableId,saved.tableId);
+            assert.deepEqual(paused.question,saved.question);
+            await page.press(PLAY_ON,exists,move('show'));
+            assert.equal((await page.active('.question-panel')).dataset.card,saved.question.id);
+          }
+          await page.press(move('show'),exists,move('mark'));
+          await page.press(QUESTION+' [data-verdict-pick='+(seat===starter?'right':'wrong')+']',exists,move('next'));
+          last = await readSaved(page);
+          if (isFlash && turn===(boards-1)*boardSize) {
+            assert.equal(last?.phase,'judged');
+            await page.reload();
+            await waitForRestoredQuestion(page,last);
+            assert.deepEqual((await readSaved(page)).question,last.question);
+            await page.press(PLAY_ON,exists,move('next'));
+          }
+          lastAction = JSON.parse((await page.active(move('next'))).dataset.move);
+          const terminal=isFlash ? turn===turns-1 : Boolean(forestEngine(game).step(last,{...lastAction,
+            tableId:last.tableId,revision:last.revision,now:last.runningSince ?? 0}).table.endReason);
+          await page.press(move('next'),terminal ? () => document.querySelector('main').dataset.screen==='end' : hidden,QUESTION);
+          if (terminal) break;
+        }
+        await page.active('#end-again');
+        await assertEnding(page,last,lastAction,names);
+        assert.equal(await readSaved(page),null);
+      });
+    }
+  }
+
+
+  test('an ordinary Last card miss puts the penalty in the table prompt and the explanation in the verdict', async () => {
+    await page.open('?state=wrong');
+    assert.match(await page.words('.owl-prompt'), /take 1 from the top/);
+    assert.equal(await page.read(()=>document.querySelectorAll('.question-content .effect').length),0);
+    await page.active('.question-content .why .from');
+    await page.active('.question-content .verdict-wrong');
+  });
+
+
+  test('a spoken Last card judgement focuses the ask again', async () => {
+    await page.open('?state=shown&answers=aloud');
+    await page.press('[data-verdict-pick=right]', exists, move('next'));
+    await assertFocus(page, HEADING);
+  });
+
+  for (const [game,query] of [['last-card','?state=signal30'],['collect','?game=collect&state=signal30'],
+      ['ladder','?game=ladder&state=signal30'],
+      ['flash','?game=flash&state=signal30']]) {
+    test('the first warning offers no control that changes the time, and Pause and Play on leave none, in '+game, async () => {
+      await page.open(query);
+      const timeControls = QUESTION + ' [data-extend], ' + QUESTION + ' .t-bar button';
+      assert.equal(await page.read(exists, timeControls), false);
+      await page.pointer('#pause');
+      await page.until(hidden, 'Question did not pause', QUESTION);
+      await page.pointer(PLAY_ON);
+      await page.until(() => !document.querySelector('#question-window').hidden, 'Question did not return', QUESTION);
+      assert.equal(await page.read(exists, timeControls), false);
+    });
+  }
+
+  test('Flash keeps its chosen answer time through a reload and records active time and a verdict', async () => {
+    await page.open();
+    await page.click('.g-open[data-game=flash]');
+    await page.click('#set[data-page="1"] .set-next');
+    await page.click('#set input[name=timer][value="' + SHORTEST_FLASH_ANSWER_SECONDS + '"]');
+    await page.press('#start',forestControl,'.flash-board button','read');
+    await page.press('.flash-board button', shown, QUESTION);
+    const before = await readSaved(page);
+    assert.equal(before.answerMs, SHORTEST_FLASH_ANSWER_MS);
+    assert.ok(before.answerLeftMs > 0 && before.answerLeftMs <= SHORTEST_FLASH_ANSWER_MS);
+    await page.reload();
+    await waitForRestoredQuestion(page,before);
+    await page.press(PLAY_ON,shown,QUESTION);
+    const resumed = await readSaved(page);
+    assert.equal(resumed.question.id, before.question.id);
+    assert.ok(resumed.answerLeftMs > 0 && resumed.answerLeftMs <= before.answerLeftMs);
+    assert.equal(await page.read(exists, QUESTION+' .question-timer .t-fig'), true);
+    assert.equal(await page.read(exists, QUESTION+' [data-extend]'), false);
+    await page.until(key => JSON.parse(localStorage.getItem(localStorage.getItem(key))).activeMs > 0,
+      'Active time did not advance', GAME_KEY);
+    await page.press(move('show'), exists, move('mark'));
+    await page.press(QUESTION+' [data-verdict-pick=right]', exists, move('next'));
+    const judged = await readSaved(page);
+    assert.equal(judged.results.at(-1).outcome, 'right');
+    assert.equal(judged.answerLeftMs, null);
+    assert.ok(judged.activeMs > before.activeMs);
+  });
+
+
+  test('the Last card table shows the played rank, printed suit and no follow disc during the first question', async () => {
+    await page.open('?state=played');
+    const shown = await page.read(() => {
+      const window = document.querySelector('#question-window');
+      const face = document.querySelector('#table .pile .last-card-face');
+      const marker = document.querySelector('#table .pile .sp-suit');
+      return {
+        rank: face?.querySelector('.rk').textContent,
+        suit: face?.querySelector('.corner .sign').dataset.suit,
+        followVisible: Boolean(marker?.checkVisibility({visibilityProperty:true})),
+        deckMarker: Boolean(document.querySelector('.deck .sp-suit')),
+        hasKind: Boolean(window.querySelector('[data-label^="kind."]')),
+        repeatedFace: Boolean(window.querySelector('.card')),
+      };
+    });
+    assert.match(shown.rank,/^(?:[2-9]|10|J|Q|K|A)$/);
+    assert.match(shown.suit,/^(cone|leaf|acorn|mushroom)$/);
+    assert.equal(shown.followVisible,false);
+    assert.equal(shown.deckMarker,false);
+    assert.equal(shown.hasKind, false);
+    assert.equal(shown.repeatedFace, false);
+  });
+
+  test('Ladder opens the chosen hand card through its delegated control', async () => {
+    await page.open('?game=ladder&state=choose');
+    await page.press('.seat[aria-current=true] .hand button[data-move]',shown,QUESTION);
+    assert.ok((await page.active(HEADING)).text.trim());
+    await page.active(QUESTION+' .confirm');
+    await assertFocus(page,HEADING);
+  });
+
+  testAtViews('C.A1 shows Captions on cards in the other three game settings',TABLE_VIEWPORTS,async()=>{
+    for (const game of ['last-card','collect','ladder','flash']) {
+      await page.open('?step=3&game='+game);
+      const caption=await page.read(()=>document.querySelector('.caption-setting').checkVisibility());
+      assert.equal(caption,game!=='collect',game);
+    }
+  });
+
+  testAtViews('Collect keeps every hand open through payment and the clockwise pass',TABLE_VIEWPORTS,async({mobile})=>{
+    const hands=()=>[...document.querySelectorAll('.seat:not([hidden])')].map(seat=>({
+      id:seat.dataset.p, turn:seat.classList.contains('is-turn'), source:seat.hasAttribute('data-source-hand'),
+      faces:[...seat.querySelectorAll('.hand .collect-face')].filter(face=>face.checkVisibility()).length,
+      toggle:seat.querySelector('.hand-toggle').checkVisibility()
+    }));
+    for (const count of COLLECT_OPEN_HAND_SEATS) {
+      for (const phase of ['ready','pay']) {
+        await page.open(`?game=collect&state=${phase}${count===3 ? '&seats=3' : ''}`);
+        const before=await page.read(hands);
+        assert.equal(before.length,count);
+        assert.deepEqual(before.map(({faces,toggle})=>[faces,toggle]),Array(count).fill([COLLECT_HAND,false]),phase);
+        if (phase==='ready') continue;
+        await page.press('.g-collect [data-g-go=pay]',()=>document.querySelector('#table').dataset.gstate==='exchanged');
+        await page.press('.g-collect [data-g-go=next]',()=>document.querySelector('#table').dataset.gstate==='ready');
+        const after=await page.read(hands);
+        assert.equal(after.find(seat=>seat.turn).id,before.find(seat=>seat.source).id);
+        const next=after[(after.findIndex(seat=>seat.turn)+1)%count];
+        assert.equal(after.find(seat=>seat.source).id,next.id);
+        assert.deepEqual(after.map(({faces,toggle})=>[faces,toggle]),Array(count).fill([COLLECT_HAND,false]));
+      }
+    }
+    if (mobile) {
+      await page.open('?state=choose');
+      const waiting='.seat:not([hidden],.is-turn)';
+      assert.equal(await page.read(selector=>document.querySelector(selector+' .hand').checkVisibility(),waiting),false);
+      assert.equal(await page.read(selector=>document.querySelector(selector+' .hand-count').checkVisibility(),waiting),
+        false,'Last card already prints its hand count in the score');
+      await page.press(waiting+' .hand-toggle',()=>document.querySelector('.seat[data-hand-open] .hand').checkVisibility());
+    }
+  });
+
+  testAtViews('C.A2 and C.A4 Collect keeps the lower-left service icon whole in a seven-card hand',TABLE_VIEWPORTS,async({mobile})=>{
+    await page.open('?game=collect&state=ready');
+    await page.read(()=>Promise.all(document.getAnimations().filter(animation=>animation.effect?.target?.closest?.('.hand')).map(animation=>animation.finished.catch(()=>{}))));
+    const result=await page.read(()=>{
+      const hand=document.querySelector('.seat.is-turn .hand');
+      const faces=[...hand.querySelectorAll('.collect-face')];
+      const cards=faces.map(face=>face.getBoundingClientRect());
+      const frames=faces.map(face=>face.querySelector('.caption .ib').getBoundingClientRect());
+      const boxes=frames.every((icon,index)=>{
+        const card=cards[index];
+        return icon.left>card.left && icon.right<card.left+card.width/2 && icon.top>card.top+card.height/2 &&
+          icon.bottom<card.bottom && (!cards[index+1] || icon.right<=cards[index+1].left);
+      });
+      return {count:cards.length,card:cards[0]?.width,step:cards[1]?.left-cards[0]?.left,boxes,
+        oneRow: cards.every(card=>Math.abs(card.top-cards[0].top)<=1),
+        rails:hand.clientWidth,icons:faces.map(face=>face.querySelectorAll('.ib').length)};
+    });
+    assert.equal(result.count,COLLECT_HAND);
+    assert.deepEqual(result.icons,Array(COLLECT_HAND).fill(1));
+    assert.ok(result.boxes,'every icon sits inside the lower-left corner, clear of the next card');
+    if (mobile) assert.deepEqual([result.card,result.step,result.rails,result.oneRow],[COLLECT_PHONE_CARD,PHONE_HAND_STEP,COLLECT_PHONE_LANE,true]);
+  });
+
+  for (const viewport of [DESKTOP_VIEWPORT,PHONE_VIEWPORT]) testAtViews('setup keeps Start pinned with one row of scroll at '+viewport.width, [viewport], async () => {
+    const heights = [];
+    for (const step of viewport.mobile ? [GAME_STEP] : [TABLE_STEP,GAME_STEP]) {
+      await page.open('?step='+step+'&game=collect&seats=4');
+      if (step===GAME_STEP) await page.until(() => document.querySelector('#start').getAttribute('aria-disabled')!=='true','The length offer did not settle');
+      const layout = await page.read(step => {
+        const region = document.querySelector('.set-pages');
+        const heading = region.querySelector('[data-page-of="'+(step-1)+'"] h3');
+        const foot = document.querySelector('.set-foot').getBoundingClientRect();
+        const row = document.querySelector(step===2?'.players li':'.area-chips .chip');
+        const after = heading.nextElementSibling;
+        region.scrollTop = region.scrollHeight;
+        // the window pads by the family inset and parts its footer by a gap and a rule, which the page's room gives up
+        const probe = document.createElement('span');
+        probe.style.cssText = 'padding:var(--window-row-gap) var(--panel-padding);border-top:var(--line) solid';
+        document.body.append(probe);
+        const style = getComputedStyle(probe);
+        const footerRoom = 2 * parseFloat(style.paddingTop) + 2 * parseFloat(style.paddingLeft) + parseFloat(style.borderTopWidth);
+        probe.remove();
+        return {gap:after.getBoundingClientRect().top-heading.getBoundingClientRect().bottom,footerRoom,
+          overflow:region.scrollHeight-region.clientHeight,row:row.getBoundingClientRect().height,
+          foot:foot.top,footAfter:document.querySelector('.set-foot').getBoundingClientRect().top};
+      },step);
+      heights.push(layout.gap);
+      assert.ok(layout.overflow <= layout.row + layout.footerRoom,JSON.stringify(layout));
+      assert.equal(layout.footAfter,layout.foot);
+    }
+    if (!viewport.mobile) assert.equal(heights[0],heights[1]);
+    assert.ok(await page.read(inFirstScreen,'#start',CORNER_INSET));
+    const chip = '#set .chip[data-area=storage]';
+    assert.equal(await page.read(selector => document.querySelector(selector).getAttribute('aria-pressed'), chip), 'false');
+    await page.click(chip);
+    assert.equal(await page.read(selector => document.querySelector(selector).getAttribute('aria-pressed'), chip), 'true');
+  });
+
+  testAtViews('4.08 and 4.19 Collect restores the hidden top and pays from the old hand',TABLE_VIEWPORTS,async()=>{
+    await page.open();
+    await page.read(seed=>{crypto.getRandomValues=values=>values.fill(seed);},COLLECT_RELOAD_SEED);
+    await page.click('.g-open[data-game=collect]');
+    await page.click('#set[data-page="1"] .set-next');
+    await page.click('#set input[name=answers][value=aloud]');
+    await page.press('#start',forestControl,'.collect-top','read');
+    const old=await readSaved(page);
+    assert.ok(old?.zones.deck.length,'Collect has no durable opening position');
+    await page.press('.collect-top',shown,QUESTION);
+    const held=await readSaved(page);
+    assert.equal(held.question.placeId,old.zones.deck[0]);
+    assert.equal(await page.read(()=>Boolean(document.querySelector('.question-band .card'))),false);
+    await page.reload();
+    await waitForRestoredQuestion(page,held);
+    await page.press(PLAY_ON,exists,move('show'));
+    await page.press(move('show'),exists,move('mark'));
+    await page.press(QUESTION+' [data-verdict-pick=right]',exists,move('next'));
+    await page.press(move('next'),exists,'.g-collect button');
+    const options='.seat.is-turn .hand [data-move]';
+    await page.click(options);
+    await page.until(enabled,'The payment was not selected','.g-collect [data-g-go=pay]');
+    const pending=await readSaved(page);
+    assert.ok(pending?.collect.pending.payment);
+    await page.reload();
+    await waitForRestoredQuestion(page,pending);
+    const restored=await readSaved(page);
+    assert.deepEqual(restored.collect.pending,pending.collect.pending);
+    assert.deepEqual(restored.question,pending.question);
+    await page.press(PLAY_ON,enabled,'.g-collect [data-g-go=pay]');
+    await page.press('.g-collect [data-g-go=pay]',exists,'.g-collect [data-g-go=next]');
+    const paid=await readSaved(page);
+    assert.equal(paid.zones.pile.at(-1),pending.collect.pending.payment);
+    assert.ok(paid.zones['hand:'+held.turnSeat].includes(old.zones.deck[0]));
+    assert.equal(paid.zones.deck.length,old.zones.deck.length-1);
+  });
+
+  test('the deck and suit picker name their suit shapes accessibly', async () => {
+    for (const [query, file, selector, count] of [
+      ['', 'deck.html', '.kind h3', SUITS],
+      ['?state=suit', 'index.html', '.suits button', SUITS],
+    ]) {
+      await page.open(query, { file });
+      const shapes = await page.read(selector => [...document.querySelectorAll(selector)].map(element => {
+        const suit = element.querySelector('svg[role=img]');
+        return { name: suit?.getAttribute('aria-label') || suit?.querySelector('title')?.textContent.trim(),
+          text: element.innerText };
+      }), selector);
+      assert.equal(shapes.length, count);
+      const names=file==='deck.html'?/^(Circle|Diamond|Square|Triangle) suit$/:/^(Cone|Leaf|Acorn|Mushroom)$/;
+      assert.ok(shapes.every(shape=>names.test(shape.name)));
+      for (const { text } of shapes) assert.doesNotMatch(text, /What it is|How it works|When to take it|Which to pick/);
+    }
+  });
+
+  test('the actual ask is the focused question heading', async () => {
+    await page.open('?state=played');
+    assert.equal((await page.active(HEADING)).text, 'Name the service.');
+    await assertFocus(page, HEADING);
+  });
+
+  test('the answer retains its explanation and source without the repeated quote', async () => {
+    await page.open('?state=wrong&face=back');
+    assert.ok((await page.active('.why .from')).text.trim());
+    await page.active('.why .source-links a');
+    assert.equal(await page.read(exists, '.question-content blockquote'), false);
+  });
+
+  for (const [query, selector] of [
+    ['?state=choose', '.seat.is-turn .hand .caption'],
+    ['?state=late', '[data-label="verdict.noAnswer"]'],
+  ]) test('displays the word at ' + query + ' ' + selector, async () => {
+    await page.open(query);
+    assert.ok((await page.active(selector)).text.trim());
+  });
+
+  const sceneStates = ['?state=signal60', '?state=picked'];
+  const scenes = ['presses', 'motion'].flatMap(kind =>
+    JSON.parse(readFileSync(join(root, 'tests', kind, 'cloudforest.json'), 'utf8')))
+    .filter(scene => sceneStates.includes(scene.state));
+  for (const scene of scenes) test(scene.name, async () => {
+    await page.open(scene.state);
+    for (const { press: selector } of scene.steps) {
+      await page.click(selector);
+      await sleep(SCENE_WAIT);
+      page.clean();
+    }
+  });
+
+  test('FR.04 starts and restores a live table with unrelated address parameters', async () => {
+    const query = '?game=unknown&sound=off&keep=reading';
+    await page.open(query);
+    assert.equal(await page.read(() => location.search), '?sound=off&keep=reading');
+    assert.equal(await readSaved(page), null, 'The visit starts without a table');
+    const table = await startPublicGame(page,'ladder',2);
+    await page.until(() => document.querySelector('main').dataset.screen === 'play', 'Ladder did not start');
+    await page.active('#pause');
+    assert.equal(await page.read(() => location.search), '?sound=off&keep=reading');
+    assert.equal(table.game, 'ladder');
+    await page.reload();
+    assert.equal((await readSaved(page))?.tableId, table.tableId, 'The reload restores the same table');
+    assert.equal((await page.active(TABLE)).dataset.cover,'paused');
+    await page.press(PLAY_ON,()=>!document.querySelector('#table').dataset.cover);
+    assert.equal((await readSaved(page))?.tableId, table.tableId, 'Resume keeps the restored table');
+  });
+
+  test('an unknown address starts in memory when browser storage cannot keep the table',async()=>{
+    await page.open('?game=unknown');
+    await page.read(key=>{
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (name,value) {
+        if (name === key) throw new DOMException('The checkpoint was refused','QuotaExceededError');
+        return write.call(this,name,value);
+      };
+    },GAME_KEY);
+    await page.click('.g-open[data-game=ladder]');
+    await page.click('#set .set-next');
+    await page.click('#start');
+    await page.until(()=>document.querySelector('#set').hidden && !document.querySelector('#notice').hidden,
+      'Start did not show the storage notice');
+    assert.equal(await page.read(()=>document.querySelector('main').dataset.screen),'play');
+    assert.equal(await readSaved(page),null);
+  });
+
+
+
+  test('catalogue, setup and deck omit visible remaining counts', async () => {
+    await page.open();
+    assert.deepEqual(await page.read(() => [...document.querySelectorAll('.games .g-open')].map(button => button.dataset.game)),
+      ['last-card', 'ladder', 'collect', 'flash']);
+    assert.doesNotMatch(await page.words('#setup'), REMAINING);
+    await page.click('.g-open[data-game=ladder]');
+    for (const step of ['1', '2']) {
+      await page.until(forestControl, 'Ladder did not open setup page ' + step, '#set[data-page="' + step + '"]', 'read');
+      assert.doesNotMatch(await page.words('#set', { step }), REMAINING);
+      if (step !== '2') await page.click('#set .set-next');
+    }
+    await page.active('#start');
+    await page.open('', { file: 'deck.html' });
+    await page.active('[data-label="deck.grid"]');
+    assert.doesNotMatch(await page.words('main'), REMAINING);
+  });
+
+  test('the remaining instructions still lead to choices, the spoken ask and Next', async () => {
+    for (const [query, control] of [
+      ['?state=played', '.confirm'],
+      ['?game=ladder&state=question', '.confirm'],
+      ['?game=collect&state=question', '.confirm'],
+      ['?state=played&answers=aloud', '.show-ans'],
+      ['?game=collect&state=right', '[data-g-go=next]'],
+    ]) {
+      await page.open(query);
+      await page.active(QUESTION + ' ' + control);
+      const { gstate: phase } = (await page.active(TABLE)).dataset;
+      const words = await page.words(QUESTION, { phase });
+      assert.ok(words.trim(), query);
+      assert.doesNotMatch(words, REMOVED_INSTRUCTIONS, query);
+      if (query.includes('aloud')) assert.match(words, /Say your answer aloud/);
+      if (query.includes('result')) assert.match(words, /Correct answer:/);
+    }
+  });
+
+  test('picked and spoken answers keep the labels in the question window', async () => {
+    await page.open('?state=played&seats=2');
+    assert.equal((await page.active(TABLE)).dataset.seats, '2');
+    await page.read(() => { window.questionBeforeConfirm = document.querySelector('#question-window'); });
+    await page.press(QUESTION + ' .choices button', enabled, QUESTION + ' .confirm');
+    assert.doesNotMatch(await page.words(QUESTION), /Change until you confirm/);
+    const answer = () => document.querySelector('#table').dataset.questionFace === 'answer';
+    await page.press(QUESTION + ' .confirm', answer);
+    assert.ok(await page.read(() => window.questionBeforeConfirm === document.querySelector('#question-window')));
+    await assertFocus(page, HEADING);
+    const words = await page.words(QUESTION);
+    assert.match(words, /Your answer:/);
+    assert.match(words, /Correct answer:/);
+    await page.active(move('next'));
+
+    await page.open('?state=played&answers=aloud');
+    await page.press(QUESTION + ' .show-ans', answer);
+    assert.match(await page.words(QUESTION), /Correct answer:/);
+    await page.active(QUESTION + ' [data-verdict-pick=right]');
+  });
+
+  forestWindowCases({ test, testAtViews, page, tab, built });
+  return cases;
+}
+
+function pageAddress(built) {
+  return pathToFileURL(join(built, 'index.html')).href;
+}
