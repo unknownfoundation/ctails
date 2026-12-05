@@ -32,8 +32,9 @@
   away.addEventListener("animationend", (e) => { if (e.animationName === "fly-off") away.classList.add("is-gone"); });
   if (small) {
     logo.addEventListener("click", () => {
-      if (!root.classList.contains("is-entered")) return;
-      play(logo, "is-again");
+      // as on the family's other logos, a press while the sun still sinks starts nothing
+      if (!root.classList.contains("is-entered") || logo.classList.contains("is-again")) return;
+      logo.classList.add("is-again");
     });
     small.addEventListener("animationend", () => logo.classList.remove("is-again"));
   }

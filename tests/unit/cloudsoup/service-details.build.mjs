@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { AREAS, areaById } from '../../../src/apps/cloudsoup/build/content.mjs';
+import { areaById } from '../../../src/apps/cloudsoup/build/content.mjs';
 import { service } from '../../../src/apps/cloudsoup/components/service-card/service-card.mjs';
 import { areaPage, cardPage } from '../../../src/apps/cloudsoup/build/paths.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
@@ -32,11 +32,11 @@ describe('Cloud Soup service details', () => {
       const panel = nodes(markup).find(node => node.attributes?.id === serviceId + '--' + section);
       const link = panel.children.filter(node => node.name).at(-1);
       assert.equal(link.name, 'a');
-      assert.ok(hasClass(link, 'ask-ai-mark'));
-      assert.equal(link.attributes['data-ask-ai'], place);
+      assert.ok(hasClass(link, 'web-search-mark'));
+      assert.equal(link.attributes['data-web-search'], 'section');
       const question = new URL(link.attributes.href).searchParams.get('q');
       assert.ok(question.startsWith(start), question);
-      assert.ok(question.endsWith('? Answer from the AWS documentation with links, in English.'));
+      assert.ok(question.endsWith('?'));
     });
   }
 
@@ -167,8 +167,8 @@ describe('Cloud Soup service details', () => {
     }
   });
 
-  it('keeps area squares and definitions of terms after removing their masthead counts', () => {
-    for (const [page, content] of [[areaPage('storage'), 'ov-grp'], ['cloudsoup/terms/index.html', 'term']]) {
+  it('keeps area squares after removing their masthead counts', () => {
+    for (const [page, content] of [[areaPage('storage'), 'ov-grp']]) {
       const elements = nodes(built(page));
       assert.ok(byClass(elements, content), page);
       assert.ok(!byClass([...walk(byClass(elements, 'ov-head'))], 'soup-tab'), page);

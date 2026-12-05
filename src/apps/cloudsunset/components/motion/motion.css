@@ -5,7 +5,8 @@
 /* the masthead's logo does the same in small (the family's rule: the cloud stands, the product's thing moves): its
    sun sinks 10 of the logo's 64 units (--mh-sun-rise) to its place with the large sun, and again at a press on the
    logo */
-:root:not(.is-entered) .mh-sun, .mh-logo.is-again .mh-sun { animation: mh-sun-sink var(--d-7) var(--e-in-out) both; }
+:root:not(.is-entered) .mh-sun { animation: mh-sun-sink var(--d-7) var(--e-in-out) var(--logo-start) both; }
+.mh-logo.is-again .mh-sun { animation: mh-sun-sink var(--d-7) var(--e-in-out) both; }
 :root:not(.is-entered) .cell-n { animation: count-rise var(--d-6) var(--e-in-out) calc(var(--d-7) - var(--d-6)) both; }
 /* The date controls and counts settle on the new day before the sun travels. */
 .is-live .sun-carrier, .is-live .sun { transition: transform var(--d-5) var(--e-in-out); }

@@ -197,6 +197,12 @@
           "$description": "a state of a control changing in place"
         },
         {
+          "name": "--logo-start",
+          "$value": "100ms",
+          "$type": "duration",
+          "$description": "how long after a page opens its logo starts to move, the same on all four sites"
+        },
+        {
           "name": "--d-3",
           "$value": "320ms",
           "$type": "duration",

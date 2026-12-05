@@ -101,3 +101,27 @@ describe('The table light',()=>{
     assert.ok(pools.every(pool=>!pool.bright));
   });
 });
+
+describe('The shape of the light',()=>{
+  it('lays every pool, a hand of one card, of six or of twenty and the deck, in the lantern\'s one flat shape',()=>{
+    const share=config.turnLight.poolHeightShare;
+    for (const count of [1,6,20]) {
+      const scene=layoutTable(config,{game:'last-card',box:BOX,seatCount:4,turn:0,counts:[count,count,count,count]});
+      const pools=tableLights(config,scene,{actor:0,seats:[0,1,2,3],deck:true});
+      assert.equal(pools.length,5,count+' cards');
+      const deck = scene.centre.deck;
+      const { deckPadShare, deckWidenShare } = config.turnLight;
+      const cardHeight = deck.width * config.cardHeightShare;
+      const deckPool = pools.find(pool => pool.key === 'deck');
+      assert.ok(Math.abs(deckPool.width - cardHeight * (1 + deckPadShare) * deckWidenShare / share) < 1e-9,
+        'the deck pool keeps its existing margin');
+      assert.ok(Math.abs(deckPool.y - (deck.y + cardHeight / 2)) < 1e-9, 'the deck pool stays centred');
+      for (const pool of pools) assert.ok(Math.abs(pool.height - pool.width * share) < 1e-9, pool.key+' at '+count+' cards');
+      // a pool covers its hand
+      for (const seat of scene.seats) {
+        const pool=pools.find(entry=>entry.key==='hand:'+seat.index);
+        assert.ok(pool.width>=seat.row.width && pool.height>=seat.row.height,seat.at+' at '+count+' cards');
+      }
+    }
+  });
+});

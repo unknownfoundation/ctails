@@ -22,7 +22,7 @@
 .ff5 { fill: var(--f5); }
 .ff6 { fill: var(--f6); }
 .ff { transform-box: fill-box; transform-origin: center; }
-.ff { animation: drift var(--dur-fly-a) var(--e-in-out) 2 alternate; }
+.ff { animation: var(--firefly-motion, none) var(--dur-fly-a) var(--e-in-out) infinite alternate; }
 .ff2, .ff5 { animation-duration: var(--dur-fly-b); animation-direction: alternate-reverse; }
 .ff3, .ff6 { animation-duration: var(--dur-fly-b); }
 .fb-sky { fill: var(--night-deep); }

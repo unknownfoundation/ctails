@@ -5,7 +5,6 @@
   const NIGHT_DIGITS = 3;
   const NIGHT_MARK = 0.5;   // from this much night on, the page is dressed for the night (data-night)
   function show(index) {
-    updateRetirementQuestions(index);
     let next = 0;
     for (const d of dated) {
       const left = d.end - index;
@@ -16,6 +15,7 @@
       if (!d.isNext) continue;
       const on = left > 0 && next < words.next; d.el.hidden = !on; if (on) next++;
     }
+    updateRetirementQuestions(index);
     nextNone.hidden = next > 0;
 
     const ahead = ends.filter((e) => e > index).length;

@@ -12,7 +12,7 @@ The game's page: the way in ("Choose a game" and "Set the table"), the table of 
 
 | Parameter | Opens |
 |---|---|
-| `answers` | aloud: the game is answered by saying the answer aloud ("Say aloud" pressed in "Set the table"); on Last card's table, its questions drawn the said-aloud way |
+| `answers` | pick or aloud: Choose or Say in setup. Existing Flash review addresses without this parameter keep their spoken questions. |
 | `areas` | area ids, comma between (storage,databases): the areas in play on the second setup step; all of them when left out |
 | `at` | The millisecond at which a shuffle review opens paused |
 | `card` | with state=late, the card whose question runs out of time: ace or queen (the "when" question without it) |
@@ -23,12 +23,13 @@ The game's page: the way in ("Choose a game" and "Set the table"), the table of 
 | `face` | long, clue, ask, back or explanation for a question |
 | `game` | last-card, ladder, collect or flash selects the game. Review addresses can open their tables |
 | `height` | the selected rung count on the Ladder review table |
-| `notice` | 1 or tabs: the notice that this browser cannot save the game in progress, or that the game was open in another tab |
+| `notice` | 1 shows the lost-game notice as a fresh game starts. unavailable shows the storage notice. tabs shows the other-tab notice. |
 | `outcome` | The sharing of places in an end review |
 | `screen` | setup or end: "Choose a game" or the end of a game |
 | `seats` | 1, 2, 3 or 4: the seats at the table, or the podium of that many at the end |
+| `services` | 3, 4 or 5 services to collect on setup and review tables |
 | `sound` | off: the bar's sound switch off |
-| `state` | a review state of the game on the table (Last card's choose, joker-ready, suit, remove, jack, king, reverse, special-miss, played, picked, signal60, signal30, signal10, right, wrong, late, queen, paused, resumed, abandon, away, back, slept, shown; another game's own), or of the way in (small, naming, setup) |
+| `state` | a review state of the game on the table (Last card's choose, joker-ready, suit, remove, jack, king, reverse, special-miss, played, picked, signal60, signal30, signal10, right, wrong, late, queen, paused, resumed, away, back, slept, shown; another game's own), or of the way in (small, naming, setup) |
 | `step` | 1 opens Choose a game, 2 opens Your table and 3 opens The game. |
 | `turn` | 1 to 4: the seat whose turn it is |
 
@@ -36,7 +37,6 @@ The game's page: the way in ("Choose a game" and "Set the table"), the table of 
 |---|---|---|
 | `(plain)` | "Choose a game": Last card, Ladder, Collect, Flash cards. A plain visit with a compatible saved table opens that table paused | the page's firs grow out of the ground, the farther first; the masthead's star turns once |
 | `?dialog=about` | the dialog "About this page" over the way in |  |
-| `?game=collect&state=abandon` | Collect showing the Leave sheet while the question is held |  |
 | `?game=collect&state=away` | Collect hidden during a question |  |
 | `?game=collect&state=back` | Collect visible again, awaiting Play on |  |
 | `?game=collect&state=last-deck` | The final deck lies on the table |  |
@@ -44,9 +44,10 @@ The game's page: the way in ("Choose a game" and "Set the table"), the table of 
 | `?game=collect&state=must-take` | After a right answer the card is gone and the deck owes its top |  |
 | `?game=collect&state=paused` | Collect paused with the current question held |  |
 | `?game=collect&state=question` | A question from a card the mover plays from its hand |  |
-| `?game=collect&state=ready` | Seven cards per hand, each seat’s list of five services, the mover’s cards ready to play |  |
+| `?game=collect&state=ready` | Six cards per hand, each seat’s list of four services, the mover’s cards ready to play |  |
 | `?game=collect&state=ready&seats=2` | Collect with 2 seats at the table |  |
 | `?game=collect&state=ready&seats=3` | Collect with 3 seats at the table |  |
+| `?game=collect&state=ready&services=5` | The opening Collect hand and a list of five different services |  |
 | `?game=collect&state=right` | The right answer, before the card goes to the pile |  |
 | `?game=collect&state=round-finishing` | A remaining seat plays its finishing turn |  |
 | `?game=collect&state=shown&answers=aloud` | The correct answer appears beneath the question with the judging buttons at the foot |  |
@@ -54,7 +55,6 @@ The game's page: the way in ("Choose a game" and "Set the table"), the table of 
 | `?game=collect&state=signal30` | Collect question at the 30-second warning |  |
 | `?game=collect&state=slept` | Collect awake after sleep, awaiting Play on |  |
 | `?game=collect&state=wrong` | The question window shows the answer and the missed verdict |  |
-| `?game=flash&state=abandon` | Flash showing the Leave sheet while the question is held |  |
 | `?game=flash&state=away` | Flash hidden during a question |  |
 | `?game=flash&state=back` | Flash visible again, awaiting Play on |  |
 | `?game=flash&state=board-two&seats=4` | Four seats with Board 2 of 2 and twenty new slots |  |
@@ -71,7 +71,6 @@ The game's page: the way in ("Choose a game" and "Set the table"), the table of 
 | `?game=flash&state=shown&seats=1` | The answer appears under the clue in the same window with Right and Missed |  |
 | `?game=flash&state=signal30` | Flash question at the 30-second warning |  |
 | `?game=flash&state=slept` | Flash awake after sleep, awaiting Play on |  |
-| `?game=ladder&state=abandon` | Ladder showing the Leave sheet while the question is held |  |
 | `?game=ladder&state=away` | Ladder hidden during a question |  |
 | `?game=ladder&state=back` | Ladder visible again, awaiting Play on |  |
 | `?game=ladder&state=choose` | The ladder lanes, opening hands and the acting seat’s plate outlined in gold |  |
@@ -98,19 +97,20 @@ The game's page: the way in ("Choose a game" and "Set the table"), the table of 
 | `?game=ladder&state=up&seats=2` | A seat gains a rung at the 2-seat table |  |
 | `?game=ladder&state=up&seats=3` | A seat gains a rung at the 3-seat table |  |
 | `?game=last-card&state=choose` | Last card at the table with a card ready to play |  |
-| `?notice=1` | The lost saved game dialog |  |
-| `?notice=tabs` | "Choose a game" under the notice that the game changed in another tab |  |
-| `?notice=unavailable` | "Choose a game" under the notice that this browser cannot save the game in progress |  |
+| `?notice=1` | A new game at the table with the lost-game notice |  |
+| `?notice=tabs` | "Choose a game" with the information notice about play in another tab |  |
+| `?notice=unavailable` | "Choose a game" with the information notice about unavailable game storage |  |
 | `?screen=end` | the end of Last card at rest: four seats, two actions and missed answers |  |
 | `?screen=end&ceremony=1` | the end of Last card once its ceremony has played | seats settle from last place to first; first place cheers while both actions stay in sight |
 | `?screen=end&game=collect` | Collect standings by entries filled and right answers |  |
 | `?screen=end&game=collect&seats=4&end=decks&outcome=shared-first-2` | Two Collect players share first after the decks run out |  |
 | `?screen=end&game=flash` | The final Flash standings and answer report |  |
+| `?screen=end&game=flash&seats=1` | The one-seat podium and answer report |  |
 | `?screen=end&game=ladder` | The final Ladder standings and answer report |  |
+| `?screen=end&game=ladder&seats=1` | The one-seat podium and answer report |  |
 | `?screen=end&seats=2` | the end of two seats |  |
 | `?screen=end&seats=3` | the end of three seats, the second place shared |  |
 | `?sound=off` | "Choose a game" with the bar's sound switch off |  |
-| `?state=abandon` | "End the game?" in the middle of the window over the paused board |  |
 | `?state=away` | the cover of a tab hidden while the time ran |  |
 | `?state=back` | the pause cover with the reason it stopped as the tab returns |  |
 | `?state=choose` | Last card’s hand and pile, with the acting seat’s plate outlined in gold |  |
@@ -129,7 +129,7 @@ The game's page: the way in ("Choose a game" and "Set the table"), the table of 
 | `?state=late&card=queen` | The question window shows the result of a timed-out queen |  |
 | `?state=must-take` | A seat owes a press on the deck |  |
 | `?state=no-deck` | The deck is empty while a hand can play |  |
-| `?state=paused` | the pause's cover over the question: the lantern out, the owl asleep, "Paused" |  |
+| `?state=paused` | the pause's cover over the question: the firefly lantern beside the sleeping owl, "Paused" |  |
 | `?state=picked` | The question window with a choice picked and Choose at the foot |  |
 | `?state=picked&face=long` | A selected long answer and Choose in the question window |  |
 | `?state=played` | The question window over the lit table, with the answering portrait and opening controls and choices in one column |  |
@@ -168,9 +168,12 @@ The game's page: the way in ("Choose a game" and "Set the table"), the table of 
 | `?step=3&areas=storage` | The cards with Storage alone in play |  |
 | `?step=3&areas=storage,databases` | "The game" with Storage and Databases in play |  |
 | `?step=3&game=collect` | "The game" for Collect |  |
+| `?step=3&game=collect&areas=containers&services=5` | Collect keeps five services selected and Start waits when Containers cannot deal five |  |
+| `?step=3&game=collect&areas=cost` | Cost cannot deal any Collect list |  |
 | `?step=3&game=collect&seats=3` | Full-deck Collect with three seats |  |
 | `?step=3&game=collect&seats=4&areas=identity` | Collect starts with four seats in one area |  |
-| `?step=3&game=flash` | "The game" for Flash cards: no group Answers, the game is said aloud already |  |
+| `?step=3&game=collect&services=3` | Collect setup with three services selected |  |
+| `?step=3&game=flash` | "The game" for Flash cards: Choose or Say under Answers |  |
 | `?step=3&game=flash&seats=4` | The fixed-board Flash setup for four seats |  |
 | `?step=3&game=ladder&seats=1&areas=generative-ai` | Solo Ladder in Generative AI with its rung choices |  |
 | `?step=3&game=ladder&seats=3&areas=containers` | Three-seat Ladder in Containers with its rung choices |  |
@@ -178,6 +181,7 @@ The game's page: the way in ("Choose a game" and "Set the table"), the table of 
 | `?step=3&game=ladder&seats=4` | Four-seat Ladder across all areas with the full rung menu |  |
 | `?step=3&game=ladder&seats=4&areas=storage` | Four-seat Ladder in Storage with its rung choices |  |
 | `?step=3&game=last-card` | The game setup step for Last card. |  |
+| `?step=3&game=last-card&areas=` | Last card needs an area before Start is available |  |
 | `?step=3&game=last-card&seats=2&areas=storage` | Storage Last card with two seats |  |
 | `?step=3&game=last-card&seats=3` | Last card with three seats |  |
 | `?step=3&game=last-card&seats=4` | The full deck at four seats |  |
@@ -208,9 +212,13 @@ Collect's rules page: its rules, then the cards it deals, row by row from the lo
 
 `cloudforest/rules-collect.html`
 
+The fragment opens services-3 or services-5 chooses the rules for that list size. The page opens at four services by default..
+
 | Address Suffix | Shows | Plays |
 |---|---|---|
 | `(plain)` | Collect's rules, then its cards row by row |  |
+| `#services-3` | Collect's rules with three services |  |
+| `#services-5` | Collect's rules with five services |  |
 
 ## Flash Cards Rules
 

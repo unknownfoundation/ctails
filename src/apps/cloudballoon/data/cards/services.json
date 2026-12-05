@@ -171,19 +171,19 @@
   },
   {
     "field": "cloudsoup/areas/application-integration.json#terms[id=amqp].name",
-    "href": "../cloudsoup/terms/index.html#term-amqp",
+    "href": null,
     "key": "terms/application-integration/amqp",
     "name": "AMQP"
   },
   {
     "field": "cloudsoup/areas/application-integration.json#terms[id=fifo].name",
-    "href": "../cloudsoup/terms/index.html#term-fifo",
+    "href": null,
     "key": "terms/application-integration/fifo",
     "name": "First-in, first-out"
   },
   {
     "field": "cloudsoup/areas/application-integration.json#terms[id=stomp].name",
-    "href": "../cloudsoup/terms/index.html#term-stomp",
+    "href": null,
     "key": "terms/application-integration/stomp",
     "name": "STOMP"
   },
@@ -259,13 +259,13 @@
   },
   {
     "field": "cloudsoup/areas/business-applications.json#terms[id=persistent-desktop].name",
-    "href": "../cloudsoup/terms/index.html#term-persistent-desktop",
+    "href": null,
     "key": "terms/business-applications/persistent-desktop",
     "name": "Persistent desktop"
   },
   {
     "field": "cloudsoup/areas/business-applications.json#terms[id=sandbox].name",
-    "href": "../cloudsoup/terms/index.html#term-sandbox",
+    "href": null,
     "key": "terms/business-applications/sandbox",
     "name": "Sandbox"
   },
@@ -321,7 +321,7 @@
   },
   {
     "field": "cloudsoup/areas/compute.json#terms[id=ssr].name",
-    "href": "../cloudsoup/terms/index.html#term-ssr",
+    "href": null,
     "key": "terms/compute/ssr",
     "name": "SSR"
   },
@@ -447,13 +447,13 @@
   },
   {
     "field": "cloudsoup/areas/containers.json#terms[id=eni].name",
-    "href": "../cloudsoup/terms/index.html#term-eni",
+    "href": null,
     "key": "terms/containers/eni",
     "name": "ENI"
   },
   {
     "field": "cloudsoup/areas/containers.json#terms[id=oci].name",
-    "href": "../cloudsoup/terms/index.html#term-oci",
+    "href": null,
     "key": "terms/containers/oci",
     "name": "OCI"
   },
@@ -539,13 +539,13 @@
   },
   {
     "field": "cloudsoup/areas/databases.json#terms[id=ecpu].name",
-    "href": "../cloudsoup/terms/index.html#term-ecpu",
+    "href": null,
     "key": "terms/databases/ecpu",
     "name": "ECPU"
   },
   {
     "field": "cloudsoup/areas/databases.json#terms[id=rdf].name",
-    "href": "../cloudsoup/terms/index.html#term-rdf",
+    "href": null,
     "key": "terms/databases/rdf",
     "name": "RDF"
   },
@@ -659,7 +659,7 @@
   },
   {
     "field": "cloudsoup/areas/developer-tools.json#terms[id=adot].name",
-    "href": "../cloudsoup/terms/index.html#term-adot",
+    "href": null,
     "key": "terms/developer-tools/adot",
     "name": "ADOT"
   },
@@ -755,7 +755,7 @@
   },
   {
     "field": "cloudsoup/areas/generative-ai.json#terms[id=ui].name",
-    "href": "../cloudsoup/terms/index.html#term-ui",
+    "href": null,
     "key": "terms/generative-ai/ui",
     "name": "UI"
   },
@@ -791,7 +791,7 @@
   },
   {
     "field": "cloudsoup/areas/identity.json#terms[id=ad].name",
-    "href": "../cloudsoup/terms/index.html#term-ad",
+    "href": null,
     "key": "terms/identity/ad",
     "name": "AD"
   },
@@ -857,19 +857,19 @@
   },
   {
     "field": "cloudsoup/areas/machine-learning.json#terms[id=nlu].name",
-    "href": "../cloudsoup/terms/index.html#term-nlu",
+    "href": null,
     "key": "terms/machine-learning/nlu",
     "name": "NLU"
   },
   {
     "field": "cloudsoup/areas/machine-learning.json#terms[id=rag].name",
-    "href": "../cloudsoup/terms/index.html#term-rag",
+    "href": null,
     "key": "terms/machine-learning/rag",
     "name": "RAG"
   },
   {
     "field": "cloudsoup/areas/machine-learning.json#terms[id=ssml].name",
-    "href": "../cloudsoup/terms/index.html#term-ssml",
+    "href": null,
     "key": "terms/machine-learning/ssml",
     "name": "SSML"
   },
@@ -965,7 +965,7 @@
   },
   {
     "field": "cloudsoup/areas/management.json#terms[id=scp].name",
-    "href": "../cloudsoup/terms/index.html#term-scp",
+    "href": null,
     "key": "terms/management/scp",
     "name": "SCP"
   },
@@ -1161,31 +1161,31 @@
   },
   {
     "field": "cloudsoup/areas/migration.json#terms[id=cdc].name",
-    "href": "../cloudsoup/terms/index.html#term-cdc",
+    "href": null,
     "key": "terms/migration/cdc",
     "name": "CDC"
   },
   {
     "field": "cloudsoup/areas/migration.json#terms[id=fips].name",
-    "href": "../cloudsoup/terms/index.html#term-fips",
+    "href": null,
     "key": "terms/migration/fips",
     "name": "FIPS"
   },
   {
     "field": "cloudsoup/areas/migration.json#terms[id=ide].name",
-    "href": "../cloudsoup/terms/index.html#term-ide",
+    "href": null,
     "key": "terms/migration/ide",
     "name": "IDE"
   },
   {
     "field": "cloudsoup/areas/migration.json#terms[id=mcp].name",
-    "href": "../cloudsoup/terms/index.html#term-mcp",
+    "href": null,
     "key": "terms/migration/mcp",
     "name": "MCP"
   },
   {
     "field": "cloudsoup/areas/migration.json#terms[id=sftp].name",
-    "href": "../cloudsoup/terms/index.html#term-sftp",
+    "href": null,
     "key": "terms/migration/sftp",
     "name": "SFTP"
   },
@@ -1271,61 +1271,61 @@
   },
   {
     "field": "cloudsoup/areas/networking.json#terms[id=acl].name",
-    "href": "../cloudsoup/terms/index.html#term-acl",
+    "href": null,
     "key": "terms/networking/acl",
     "name": "ACL"
   },
   {
     "field": "cloudsoup/areas/networking.json#terms[id=bgp].name",
-    "href": "../cloudsoup/terms/index.html#term-bgp",
+    "href": null,
     "key": "terms/networking/bgp",
     "name": "BGP"
   },
   {
     "field": "cloudsoup/areas/networking.json#terms[id=cidr-block].name",
-    "href": "../cloudsoup/terms/index.html#term-cidr-block",
+    "href": null,
     "key": "terms/networking/cidr-block",
     "name": "CIDR block"
   },
   {
     "field": "cloudsoup/areas/networking.json#terms[id=cne].name",
-    "href": "../cloudsoup/terms/index.html#term-cne",
+    "href": null,
     "key": "terms/networking/cne",
     "name": "CNE"
   },
   {
     "field": "cloudsoup/areas/networking.json#terms[id=elastic-ip-address].name",
-    "href": "../cloudsoup/terms/index.html#term-elastic-ip-address",
+    "href": null,
     "key": "terms/networking/elastic-ip-address",
     "name": "Elastic IP address"
   },
   {
     "field": "cloudsoup/areas/networking.json#terms[id=lag].name",
-    "href": "../cloudsoup/terms/index.html#term-lag",
+    "href": null,
     "key": "terms/networking/lag",
     "name": "LAG"
   },
   {
     "field": "cloudsoup/areas/networking.json#terms[id=longest-prefix-match].name",
-    "href": "../cloudsoup/terms/index.html#term-longest-prefix-match",
+    "href": null,
     "key": "terms/networking/longest-prefix-match",
     "name": "Longest prefix match"
   },
   {
     "field": "cloudsoup/areas/networking.json#terms[id=nat].name",
-    "href": "../cloudsoup/terms/index.html#term-nat",
+    "href": null,
     "key": "terms/networking/nat",
     "name": "NAT"
   },
   {
     "field": "cloudsoup/areas/networking.json#terms[id=stateful].name",
-    "href": "../cloudsoup/terms/index.html#term-stateful",
+    "href": null,
     "key": "terms/networking/stateful",
     "name": "Stateful"
   },
   {
     "field": "cloudsoup/areas/networking.json#terms[id=vpn].name",
-    "href": "../cloudsoup/terms/index.html#term-vpn",
+    "href": null,
     "key": "terms/networking/vpn",
     "name": "VPN"
   },
@@ -1511,31 +1511,31 @@
   },
   {
     "field": "cloudsoup/areas/security.json#terms[id=cng].name",
-    "href": "../cloudsoup/terms/index.html#term-cng",
+    "href": null,
     "key": "terms/security/cng",
     "name": "CNG"
   },
   {
     "field": "cloudsoup/areas/security.json#terms[id=hsm].name",
-    "href": "../cloudsoup/terms/index.html#term-hsm",
+    "href": null,
     "key": "terms/security/hsm",
     "name": "HSM"
   },
   {
     "field": "cloudsoup/areas/security.json#terms[id=jce].name",
-    "href": "../cloudsoup/terms/index.html#term-jce",
+    "href": null,
     "key": "terms/security/jce",
     "name": "JCE"
   },
   {
     "field": "cloudsoup/areas/security.json#terms[id=ksp].name",
-    "href": "../cloudsoup/terms/index.html#term-ksp",
+    "href": null,
     "key": "terms/security/ksp",
     "name": "KSP"
   },
   {
     "field": "cloudsoup/areas/security.json#terms[id=pkcs].name",
-    "href": "../cloudsoup/terms/index.html#term-pkcs",
+    "href": null,
     "key": "terms/security/pkcs",
     "name": "PKCS"
   },
@@ -1701,103 +1701,103 @@
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=ami].name",
-    "href": "../cloudsoup/terms/index.html#term-ami",
+    "href": null,
     "key": "terms/storage/ami",
     "name": "AMI"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=az].name",
-    "href": "../cloudsoup/terms/index.html#term-az",
+    "href": null,
     "key": "terms/storage/az",
     "name": "AZ"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=dsse].name",
-    "href": "../cloudsoup/terms/index.html#term-dsse",
+    "href": null,
     "key": "terms/storage/dsse",
     "name": "DSSE-KMS"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=ha].name",
-    "href": "../cloudsoup/terms/index.html#term-ha",
+    "href": null,
     "key": "terms/storage/ha",
     "name": "HA"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=hdd].name",
-    "href": "../cloudsoup/terms/index.html#term-hdd",
+    "href": null,
     "key": "terms/storage/hdd",
     "name": "HDD"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=ia].name",
-    "href": "../cloudsoup/terms/index.html#term-ia",
+    "href": null,
     "key": "terms/storage/ia",
     "name": "IA"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=kvm].name",
-    "href": "../cloudsoup/terms/index.html#term-kvm",
+    "href": null,
     "key": "terms/storage/kvm",
     "name": "KVM"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=mpio].name",
-    "href": "../cloudsoup/terms/index.html#term-mpio",
+    "href": null,
     "key": "terms/storage/mpio",
     "name": "MPIO"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=nfs].name",
-    "href": "../cloudsoup/terms/index.html#term-nfs",
+    "href": null,
     "key": "terms/storage/nfs",
     "name": "NFS"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=ou].name",
-    "href": "../cloudsoup/terms/index.html#term-ou",
+    "href": null,
     "key": "terms/storage/ou",
     "name": "OU"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=sla].name",
-    "href": "../cloudsoup/terms/index.html#term-sla",
+    "href": null,
     "key": "terms/storage/sla",
     "name": "SLA"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=smb].name",
-    "href": "../cloudsoup/terms/index.html#term-smb",
+    "href": null,
     "key": "terms/storage/smb",
     "name": "SMB"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=ssd].name",
-    "href": "../cloudsoup/terms/index.html#term-ssd",
+    "href": null,
     "key": "terms/storage/ssd",
     "name": "SSD"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=sse].name",
-    "href": "../cloudsoup/terms/index.html#term-sse",
+    "href": null,
     "key": "terms/storage/sse",
     "name": "SSE"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=vm].name",
-    "href": "../cloudsoup/terms/index.html#term-vm",
+    "href": null,
     "key": "terms/storage/vm",
     "name": "VM"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=vtl].name",
-    "href": "../cloudsoup/terms/index.html#term-vtl",
+    "href": null,
     "key": "terms/storage/vtl",
     "name": "VTL"
   },
   {
     "field": "cloudsoup/areas/storage.json#terms[id=worm].name",
-    "href": "../cloudsoup/terms/index.html#term-worm",
+    "href": null,
     "key": "terms/storage/worm",
     "name": "WORM"
   },

@@ -1,25 +1,31 @@
   // Setup hands the selected game and seats to the table that owns play.
-  function startTable(g, seatsValue) {
-    return startPlaying(g, seatsValue);
-  }
   async function routeTable({screen, playView, gameId}) {
     if (!reviewSetup && !playView) return restorePlaying();
     if (!playView && screen !== 'end') return false;
     return openPlayReview(gameId);
   }
-  async function startGame(start) {
-    var v = chosen(PARAM_SEATS) || '2', g = setEl.dataset.game || GAME_LAST_CARD;
-    areasLine();
-    if (!isOfferReady(DATA.offers[g],currentOffer)) return;
-    if (soundOn) audio();
-    await loadTable(g);
-    if (setEl.hidden || setEl.dataset.game !== g || chosen(PARAM_SEATS) !== v || !isOfferReady(DATA.offers[g],currentOffer)) return;
-    if (start) {
-      await start(g, v);
-      clearPartError();
-    }
+  function readStart() {
+    const seatsValue = chosen(PARAM_SEATS) || '2';
+    const game = setEl.dataset.game || GAME_LAST_CARD;
+    if (setEl.hidden || setEl.dataset.page !== '2' || !isOfferReady(DATA.offers[game], currentOffer)) return null;
+    const draft = setupPosition(game, seatsValue);
+    return { game, draft, scope: JSON.stringify(draft) };
   }
-  var starting = null;
-  var startB = d.getElementById(START);
-  if (startB) startB.addEventListener('click', function () { if (!starting) starting = startGame(startTable).catch(error=>showPartError(error,startB,()=>startB.click())).finally(() => { starting = null; }); });
-
+  let starting = null;
+  function startGame(selection = readStart()) {
+    if (!selection || readStart()?.scope !== selection.scope) return Promise.resolve();
+    return starting ??= (async () => {
+      if (soundOn) audio();
+      await Promise.all([loadTable(selection.game), loadBoardViews()]);
+      if (readStart()?.scope === selection.scope) await startPlaying(selection.game, selection.draft);
+    })().finally(() => { starting = null; });
+  }
+  const startB = d.getElementById(START);
+  startB?.addEventListener('click', () => {
+    if (starting) return;
+    const selection = readStart();
+    startGame(selection).then(() => familyNotices.withdraw(startGame), error => {
+      if (readStart()?.scope === selection?.scope) showPartError(error, startGame, () => startGame(selection));
+      else if (!(error instanceof ForestPartError)) showGameProblem(error);
+    });
+  });

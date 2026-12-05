@@ -1,11 +1,52 @@
-  // Display the engine’s current cover: the pause is a state of the table, a cover over all of it; "End the game?" is
-  // a native sheet over it.
+  // The cover keeps the table in view while both clocks are stopped.
   var pauseCover, leaveEl, pauseShown = false;
+  let confirmingEnd = false;
+  let leavingByBack = false;
+  let returningToMenu = false;
+  // Two entries for one live visit give Back a same-document edge before it can leave the table.
+  const TABLE_HISTORY = 'forestTableHistory';
+  const BEFORE_TABLE = 'before';
+  const AT_TABLE = 'playing';
+  const PREVIOUS_PAGE_OFFSET = -2;
   const PAUSE_OWL = '.pause-owl';
   const PAUSE_BUBBLE = '.pause-bubble';
   let owlSleep, owlPeek, pauseRandom, pauseSeed;
   const pauseLines = { peek:-1, wake:-1 };
   let otherPeekEye = false;
+
+  async function openRulesFromTable(href) {
+    const tableId = playing.table.tableId;
+    await sendPlay('pause');
+    if (playing.table?.tableId !== tableId || !playing.table.covers.includes('pause')) return;
+    window.history.replaceState({...window.history.state,[RULES_DEPARTURE]:tableId},'');
+    // A cached return must not restore the visible Pause while the engine releases its covers.
+    hidePauseCover();
+    const rules = new URL(href);
+    // File pages do not supply a referrer; Back still needs to identify a departure from play.
+    if (rules.protocol==='file:') rules.hash='from-table:'+rules.hash.slice(1);
+    location.assign(rules.href);
+  }
+
+  async function resumeAfterRules() {
+    const id = window.history?.state?.[RULES_DEPARTURE];
+    if (!id || !playing?.table || lostTable) return;
+    if (id !== playing.table.tableId) {
+      clearRulesDeparture();
+      return;
+    }
+    if (d.hidden || !playing.actions().some(({type})=>type==='resume')) return;
+    quietRulesReturn = true;
+    clearRulesDeparture();
+    await resumePlaying();
+  }
+
+  function clearRulesDeparture() {
+    const state = window.history.state;
+    if (!Object.hasOwn(state ?? {},RULES_DEPARTURE)) return;
+    const rest = {...state};
+    delete rest[RULES_DEPARTURE];
+    window.history.replaceState(rest,'');
+  }
 
   function closePauseOwl() {
     const art = $(PAUSE_ART,pauseCover);
@@ -59,17 +100,16 @@
     resumePlaying();
   });
 
-  function bindPlaySheets() {
+  function bindPauseCover() {
     pauseCover = $(PLAY_COVER,table);
-    leaveEl = $(LEAVE_DIALOG,table);
-    leaveEl.addEventListener('cancel', async event => {
+    leaveEl = d.getElementById('leave');
+    leaveEl.addEventListener('cancel', event => {
       event.preventDefault();
-      await sendPlay('pause');
-      await resumePlaying();
+      resumePlaying();
     });
     pauseCover.addEventListener('click', event => {
       if (event.target.closest(PAUSE_OWL)) showPauseOwl('wake');
-      else if (!event.target.closest(PAUSE_ART)) resumePlaying();
+      else if (!event.target.closest(PAUSE_ART+', .pause-actions')) resumePlaying();
     });
   }
 
@@ -84,6 +124,7 @@
     if (pauseShown) return;
     pauseShown = true;
     table.setAttribute('data-pause-window','');
+    pauseCover.setAttribute('data-window-open','');
     holdTable();
     if (seed !== pauseSeed) {
       pauseSeed = seed;
@@ -99,60 +140,110 @@
     if (!pauseShown) return;
     pauseShown = false;
     table.removeAttribute('data-pause-window');
+    pauseCover.removeAttribute('data-window-open');
     holdTable();
     quietPauseOwl();
   }
 
+  function confirmEndGame(byBack = false) {
+    if (lostTable || playing.table.endReason) return;
+    if (confirmingEnd) {
+      if (byBack) leavingByBack = true;
+      return;
+    }
+    const covers = playing.table.covers;
+    if (covers.length && !playing.actions().some(({type})=>type===ABANDON)) return;
+    confirmingEnd = true;
+    leavingByBack = byBack;
+    tablePauseFocus = {control:d.getElementById(END_GAME)};
+    if (covers.length) return paintPlayCover(playing.table);
+    return sendPlay('pause');
+  }
+
+  function closeEndConfirmation() {
+    confirmingEnd = false;
+    leavingByBack = false;
+    if (leaveEl?.open) leaveEl.close();
+  }
+
+  function guardPlayHistory() {
+    const state = window.history.state;
+    if (state?.[TABLE_HISTORY] === AT_TABLE || window.history.length < 2) return;
+    window.history.replaceState({...state,[TABLE_HISTORY]:BEFORE_TABLE},'');
+    window.history.pushState({...state,[TABLE_HISTORY]:AT_TABLE},'');
+  }
+
+  function showGameMenu() {
+    const catalogue = reviewing || reviewSetup ? 'index.html?' + PARAM.screen + '=setup' : 'index.html';
+    window.history.replaceState({[ENDED_VISIT]:gameStorageUnavailable},'',catalogue);
+    location.reload();
+  }
+
+  function leaveEndedTable() {
+    if (window.history.state?.[TABLE_HISTORY] !== AT_TABLE) return showGameMenu();
+    if (leavingByBack) {
+      window.history.go(PREVIOUS_PAGE_OFFSET);
+      return;
+    }
+    returningToMenu = true;
+    window.history.back();
+  }
+
+  window.addEventListener('popstate', event => {
+    if (event.state?.[TABLE_HISTORY] !== BEFORE_TABLE) return;
+    if (returningToMenu) {
+      returningToMenu = false;
+      return showGameMenu();
+    }
+    if (!playing?.table || playing.table.endReason || lostTable) return window.history.back();
+    window.history.pushState({...event.state,[TABLE_HISTORY]:AT_TABLE},'');
+    confirmEndGame(true);
+  });
+
   function coverGame(on, why) {
+    closeEndConfirmation();
     table.dataset.cover = on ? why : '';
+    if (on) $(PAUSE_END,pauseCover).disabled = true;
     pausedIs(on);
     holdTable();
-    if (on) {
-      if (leaveEl?.open) leaveEl.close();
-      showPauseCover(why,playing.table.seed);
-    } else {
-      hidePauseCover();
-      if (leaveEl?.open) leaveEl.close();
-    }
+    if (on) showPauseCover(why,playing.table.seed);
+    else hidePauseCover();
   }
 
   function resume() {
     if (playing?.table && !playing.table.endReason) return resumePlaying();
   }
 
-  let leaveOpener;
-  function confirmLeave(opener) {
-    leaveOpener = opener;
-    $(REPLAY_CONTROL,leaveEl).hidden = opener.matches('a');
-    return sendPlay('leave');
-  }
-
-  function topPlayCover(covers) {
-    if (covers.includes('leave')) return 'leave';
-    return covers.length ? 'pause' : null;
-  }
-
   async function paintPlayCover(t,action) {
     if (action === 'visible') backCover = 'back';
     if (action === 'wake') backCover = COVER_SLEPT;
-    if (!t.covers.length) backCover = null;
+    if (!t.covers.length) {
+      backCover = null;
+      clearRulesDeparture();
+    }
+    const returnedFromRules = Boolean(t.tableId && window.history.state?.[RULES_DEPARTURE] === t.tableId);
     const {covers} = t;
-    const cover = topPlayCover(covers);
-    table.dataset.cover = cover === 'leave' ? COVER_ABANDON : covers.includes('sleep') ? COVER_SLEPT :
-      covers.includes('away') ? 'away' : cover ? backCover || COVER_PAUSED : '';
-    pausedIs(cover !== null);
+    const covered = covers.length > 0;
+    // The confirmation is a view of an ordinary engine pause, never a distinct saved position.
+    const confirmation = confirmingEnd && covers.length === 1 && covers[0] === 'pause' && !lostTable;
+    if (!confirmation) closeEndConfirmation();
+    // A rules return is not a tab departure while its lifecycle events settle.
+    const reason = returnedFromRules ? COVER_PAUSED : covers.includes('sleep') ? COVER_SLEPT :
+      covers.includes('away') ? 'away' : backCover || COVER_PAUSED;
+    $(PAUSE_END,pauseCover).disabled = lostTable || !playing.actions().some(({type})=>type===ABANDON);
+    table.dataset.cover = confirmation ? 'abandon' : covered ? reason : '';
+    pausedIs(covered);
     holdTable();
-
-    if (cover !== 'leave' && leaveEl.open) {
-      leaveEl.close();
-      if (action === 'close-leave') focusQuiet(leaveOpener ?? d.getElementById(END_GAME));
-    }
-    if (cover !== 'pause') hidePauseCover();
-
-    if (cover === 'leave' && !leaveEl.open) leaveEl.showModal();
-    if (cover === 'pause') {
-      showPauseCover(table.dataset.cover,t.seed);
-      if (action === 'close-leave') focusQuiet(leaveOpener ?? d.getElementById(END_GAME));
-    }
+    if (confirmation) {
+      hidePauseCover();
+      if (!leaveEl.open) {
+        const lines = DATA.shared.owlVariants['cover.leave'];
+        d.getElementById('leave-owl').textContent = lines[(t.seed + t.completedTurns) % lines.length];
+        leaveEl.showModal();
+        // the first action takes the focus quietly after a pointer or Back, with its ring only for the keyboard
+        giveBack(leaveEl.querySelector('[autofocus]'));
+      }
+    } else if (covered && !returnedFromRules) showPauseCover(reason,t.seed);
+    else hidePauseCover();
     updatePlayWake();
   }

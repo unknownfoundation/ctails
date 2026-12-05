@@ -21,6 +21,7 @@
       "src/family/components/service/service.css",
       "src/family/components/timer/timer.css",
       "src/family/components/links/links.css",
+      "src/family/components/about/credits.css",
       "src/family/components/notice/notice.css",
       "src/family/components/motion/motion.css",
       "src/family/components/reset/reset.css",

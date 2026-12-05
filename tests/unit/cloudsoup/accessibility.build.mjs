@@ -9,7 +9,6 @@ import { searchIndex } from '../../../src/apps/cloudsoup/components/search/searc
 const read = path => readFileSync(new URL('../../../src/apps/cloudsoup/' + path, import.meta.url), 'utf8');
 const nodes = path => [...walk(parse(read('dist/cloudsoup/' + path + 'index.html')))];
 const card = nodes('storage/amazon-efs/');
-const terms = nodes('terms/');
 const hasClass = (node, cls) => (node.attributes?.class ?? '').split(' ').includes(cls);
 const inside = (node, name) => [...lineage(node.parent)].some(n => n.name === name);
 const css = read('dist/cloudsoup/cloudsoup.css');
@@ -65,18 +64,11 @@ describe('Soup accessibility review', () => {
       else assert.ok(['h3', 'h5'].includes(heading.name), heading.name);
     }
   });
-  it('B1 uses the family Button for terms and keeps full targets on footer links', () => {
-    assert.ok(terms.filter(node => hasClass(node, 'row-btn')).every(node => hasClass(node, 'pr')));
+  it('B1 keeps a full target on the footer maker link', () => {
     for (const s of ['.ft-maker', '.ft-link']) {
       assert.ok(css.split('}').some(rule => /min-(?:height|block-size):\s*var\(--target\)/.test(rule.slice(rule.lastIndexOf('{') + 1)) &&
         rule.slice(0, rule.lastIndexOf('{')).trim().split(/,\s*/).some(sel => sel.endsWith(s))), s);
     }
-  });
-  it('gives the Terms button its full target in the row flow', () => {
-    const buttons = terms.filter(n => hasClass(n, 'row-btn') && [...lineage(n)].some(parent => hasClass(parent, 'term')));
-    assert.ok(buttons.length > 0);
-    assert.ok(buttons.every(button => hasClass(button.parent, 'row-name') && hasClass(button.parent.parent, 'row-text')));
-    assert.match(css, /\.row-btn\s*\{[^}]*min-inline-size:\s*var\(--target\)/);
   });
   it('names tables by their headings and adds the frame stop only on overflow', () => {
     const tables = card.filter(n => n.name === 'table');
@@ -100,6 +92,7 @@ describe('Soup accessibility review', () => {
       assert.equal(scope, drawer);
       return [opener, last, search];
     };
+    page.familyNotices = { controls: () => [] };
     runInNewContext(read('features/phone-layers.js'), page);
     for (const [from, shiftKey, to] of [[last, false, opener], [opener, true, last]]) {
       page.d.activeElement = from;

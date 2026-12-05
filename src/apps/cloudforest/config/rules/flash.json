@@ -7,6 +7,7 @@
     "4"
   ],
   "ways": [
+    "pick",
     "aloud"
   ],
   "answerBandsByType": {
@@ -35,7 +36,6 @@
     "ace": 300
   },
   "initialScore": 0,
-  "scoreFloor": 0,
   "hardPlacesPerBoard": 1,
   "boardCountBySeats": {
     "forSeats1": 1,

@@ -2,7 +2,7 @@
   const NOTE_DURATION_TOKEN = '--snd-note';
   function openSuitChoice() {
     focusPlay($(SUITS_BUTTON,table));
-    fromPile($('.name-suit',table));
+    fromPile($(SUIT_WINDOW,table));
   }
   // The suit choice unfolds from the centre card.
   function fromPile(el, from, duration = '--dur-open') {

@@ -10,7 +10,7 @@ import { labels } from './content.mjs';
 const SLOT = /\{(\w+)\}/g;
 const GAP_MARK = /\[[^\[\]]+: [^\[\]]+\]/g;
 
-const { ABOUT, used, find: localeWord, ownWords, aboutLabel } = wordsOf(join(APP, 'locales'));
+const { ABOUT, used, find: localeWord, ownWords } = wordsOf(join(APP, 'locales'));
 const PAGE_KEYS = { 'next-question': 'question.next' };
 const supplied = new Map();
 for (const label of labels) {
@@ -53,4 +53,4 @@ function counted(key, count, cls = '') {
   return L(key, { count }, 'span', attrs);
 }
 
-export { counted, T, L, say, gapped, scriptWords, ABOUT, aboutLabel, ownWords, used };
+export { counted, T, L, say, gapped, scriptWords, ABOUT, ownWords, used };

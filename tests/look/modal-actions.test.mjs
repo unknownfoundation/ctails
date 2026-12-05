@@ -7,24 +7,19 @@ import { browser } from '../lib/browser.mjs';
 import { PORT, VIEWS, builtAddress } from './built-address.mjs';
 import { assertActionPositions, readActionPositions } from '../lib/action-positions.mjs';
 
-const NARROW_PHONE = { ...VIEWS[0], width: 320 };
 // A measured rule may differ from its content box by a rounded pixel of layout.
 const RENDERING_TOLERANCE = 1;
-const FOREST_LEAVE = ['cloudforest', '?state=abandon', '#leave:modal', ['Keep playing', 'Restart game', 'Leave']];
-
 export const ACTION_WINDOWS = [
   ['cloudballoon', '?state=setup', '#d-set:modal', ['Back', 'Start']],
-  ['cloudballoon', '?state=setup&load=failed', '#d-set:modal', ['Back', 'Try again']],
+  ['cloudballoon', '?state=setup&load=failed', '#d-set:modal', ['Back', 'Start']],
   ['cloudballoon', '?state=end', '.end-ordinary', ['Retry missed', 'Start new']],
   ['cloudballoon', '?state=summit', '.end-summit', ['Other quizzes', 'Start new']],
   ['cloudballoon', '?state=question&dialog=leave', '#d-leave:modal', ['Keep answering', 'Leave quiz']],
   ['cloudballoon', '?state=question&dialog=away', '#d-away:modal', ['Resume quiz']],
   ['cloudballoon', '?state=home&dialog=about', '#d-about:modal', ['Close']],
-  FOREST_LEAVE,
-  ['cloudforest', '?state=picked', '#question-window[open]', ['Confirm']],
+  ['cloudforest', '?state=picked', '#question-window[open]', ['Choose']],
   ['cloudforest', '?game=flash&state=shown', '#question-window[open]', ['Missed', 'Right']],
   ['cloudforest', '?step=2', '#set:modal', ['Back', 'Next']],
-  ['cloudforest', '?rules=collect', '#rules:modal', ['Close']],
   ['cloudforest', '?dialog=about', '#about:modal', ['Close']],
   ['cloudsoup', 'storage/index.html?dialog=about', '#about:modal', ['Close']],
   ['cloudsunset', '?dialog=about', '#about:modal', ['Close']],
@@ -34,7 +29,7 @@ before(async () => { tab = await browser(PORT, { settled: true, steady: true });
 after(async () => { await tab?.close(); });
 
 describe('RF.12 window actions', () => {
-  for (const windowCase of ACTION_WINDOWS) for (const view of windowCase === FOREST_LEAVE ? [NARROW_PHONE, ...VIEWS] : VIEWS) {
+  for (const windowCase of ACTION_WINDOWS) for (const view of VIEWS) {
     const [site, state, container, labels] = windowCase;
     it(`${site} ${state} places its fitted actions at the content edges at ${view.width}`, async () => {
       await tab.load(builtAddress(site, state), view);

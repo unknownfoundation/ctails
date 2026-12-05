@@ -102,13 +102,6 @@ export function familyKeyCases({ product, address, url }) {
       assert.equal(await page.read(() => document.querySelector('#table').dataset.gstate), 'suit', 'FM.03 Escape dismissed the suit choice');
     });
   }
-  if (address === 'cloudforest/index.html?state=abandon') {
-    check('Escape dismisses Leave to the paused table', async page => {
-      await page.key('Escape');
-      await page.until(() => !document.querySelector('#leave').open && document.querySelector('#table').dataset.cover === 'paused',
-        'FM.07 Escape did not return to the paused table');
-    });
-  }
   if (product === 'cloudsoup' && address === 'cloudsoup/storage/index.html') {
     check('Space keeps native reading-page scrolling', async page => {
       const spaceAvailable = await page.read(() => {

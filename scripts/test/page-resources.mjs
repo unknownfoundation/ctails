@@ -37,7 +37,7 @@ function listedImages(dist, read) {
   };
 }
 
-export function runtimeResources(dist, manifest) {
+function runtimeResources(dist, manifest) {
   const partRoot = manifest.parts?.out;
   const partIndex = partRoot && join(dist, partRoot, 'parts.json');
   const parts = partIndex && existsSync(partIndex)

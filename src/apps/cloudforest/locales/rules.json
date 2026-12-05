@@ -5,6 +5,10 @@
     "game": "The game",
     "end": "The end"
   },
+  "table": {
+    "rules": "Opening Rules holds both clocks. Back returns straight to play.",
+    "end": "End game on the table asks whether to keep playing, restart or leave. In Pause, End game returns straight to game choice."
+  },
   "quantity": {
     "card": {
       "one": "{count} card",
@@ -63,18 +67,18 @@
   "flash": {
     "goal": "Finish with the most points.",
     "board": "A board holds {forSeats1} cards, {forSeats3} with {seat3} seats. With {seat4} seats, play {boards4} boards.",
-    "chooseCard": "{pick} a lit card and answer it aloud: right adds its points, wrong or late takes them away, down to {scoreFloor}.",
+    "chooseCard": "{pick} a lit card and answer it: right adds its points, wrong or late adds none. Choose an answer or say it aloud.",
     "end": "The game ends with the last board.",
     "rank": "More points rank higher, then more right answers. Equal seats share a place."
   },
   "collect": {
     "game": {
       "goal": "Fill the {fixedListEntries} places on your list.",
-      "opening": "Each seat gets {handSize} cards and a list of {fixedListEntries} services.",
+      "opening": "Each seat gets {handSize} cards and a list of {fixedListEntries} services. Your opening hand has none of the listed services and no joker.",
       "targets": "A card with a service fills its place, and a joker fills any place."
     },
     "turn": {
-      "play": "{play} a card you don't need and answer it: right swaps it for the deck's top card, wrong or late keeps it."
+      "play": "{play} a card you don't need and answer it: right swaps it for the deck's top card. Wrong or late keeps your card and burns the deck's top card."
     },
     "knowing": {
       "joker": "Any of the {jokerCount} jokers fills a missing place on your list and asks a hard question."

@@ -6,7 +6,7 @@ import {combinations} from '../../lib/combinations.mjs';
 import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {findSeatsKey,layoutTable} from '../../../src/apps/cloudforest/features/table-layout.mjs';
+import {layoutTable} from '../../../src/apps/cloudforest/features/table-layout.mjs';
 
 import {TABLE_LAYOUT as config} from '../../../src/apps/cloudforest/build/config.mjs';
 const source = readFileSync(new URL('../../../src/apps/cloudforest/features/table-layout.mjs',import.meta.url),'utf8');
@@ -124,21 +124,19 @@ describe('The desktop table',() => {
     }
   }));
 
-  it('lays every hand at one card width, the hand in turn a share larger where it fits, a crowded hand down to the least card share before it scrolls, and scrolls one only past the least step',() => eachTable(({label,tables}) => {
+  it('lays every hand at one card width that never changes as it grows, the hand in turn a share larger, and scrolls one only past the least step',() => eachTable(({label,tables}) => {
     for (const {count,layout} of tables) for (const seat of layout.seats) {
       if (!seat.lane) continue;
       const common=layout.waitingWidth;
       const width=seat.row.cardWidth;
-      // the hand in turn starts a share larger, every other hand at the common size
-      const sizes=seat.isTurn ? [common*config.turnCardShare,common] : [common];
-      const isWhole=sizes.some(size=>Math.abs(width-size)<0.5);
-      // a crowded hand gives up card width before it scrolls, never below the least card share of the size it started at
-      const isShrunk=sizes.some(size=>width<size && width>=size*config.leastCardShare-0.5);
-      assert.ok(isWhole || isShrunk,`${label}: a ${seat.at} hand of ${count} at ${Math.round(width)} beside ${Math.round(common)}`);
-      if (!isWhole) assert.equal(seat.row.isScrolling,false,`${label}: a shrunk ${seat.at} hand scrolls`);
+      // the hand in turn is a share larger, every other hand at the common size, whatever the count of its cards
+      const size=seat.isTurn ? common*config.turnCardShare : common;
+      assert.ok(Math.abs(width-size)<0.5,`${label}: a ${seat.at} hand of ${count} at ${Math.round(width)} beside ${Math.round(size)}`);
       if (count>1) {
         const fitting=(seat.lane[1]-seat.lane[0]-width)/(count-1);
         assert.equal(seat.row.isScrolling,fitting<width*config.leastStepShare-1e-9,`${label}: a ${seat.at} hand of ${count}`);
+        // a scrolling hand lies at the least step, so a drawn card neither resizes nor spreads the others
+        if (seat.row.isScrolling) assert.ok(Math.abs(seat.row.step-width*config.leastStepShare)<1,`${label}: a scrolling ${seat.at} hand of ${count} at step ${seat.row.step}`);
       }
     }
   }));
@@ -151,7 +149,7 @@ describe('The desktop table',() => {
         const other=reference.seats[index];
         assert.deepEqual(seat.plate,ladder.seats[index].plate);
         assert.deepEqual(seat.row,ladder.seats[index].row);
-        assert.equal(seat.bar,Object.values(config.plateBar).reduce((sum,length)=>sum+length,0));
+        assert.equal(seat.bar,config.plateBar.offset+config.plateBar.icon+config.plateBar.markGap+config.plateBar.mark);
         assert.equal(seat.plate.width,other.plate.width);
         assert.equal(seat.plate.height,other.plate.height);
         assert.ok(near(seat.plate.y,other.plate.y-(seat.at==='top'?0:seat.bar)));

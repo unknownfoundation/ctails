@@ -49,7 +49,7 @@ The selector follows imports from integration tests and the checks they run. The
 | Prose, a source comment or a diagnostic | Run `mentions`. |
 | A generator or a registry that feeds documentation | Refresh affected generated documents. Run `docs`, `docpaths`. |
 | A check or its exceptions | Include the check’s own unit files. Run the changed or importing checks. Plant the fault and confirm the count in the check before running it on the current tree. |
-| Generated records or other page content | Build the affected sites. Include product build and page tests. Run `follow-up-links`, `domains`, `link-fragments`, `links`, `notices`, `robots`, `texts`, `closed-words`, `weight`, `laws`, `pseudo-locale`, `balloon-catalogue`. Use `frames`, `geometry`, `presses` on changed pages where applicable at 360 px. |
+| Generated records or other page content | Build the affected sites. Include product build and page tests. Run `web-search-links`, `domains`, `link-fragments`, `links`, `notices`, `robots`, `texts`, `closed-words`, `weight`, `laws`, `pseudo-locale`, `balloon-catalogue`. Use `frames`, `geometry`, `presses` on changed pages where applicable at 360 px. |
 | Data used by the shared area check | Run `areas`. |
 | Installed inputs to the product records check | Include `tests/integration/checks/product-records.test.mjs`. |
 | A supplemental record or its metadata | Run `supplements`. |
@@ -57,10 +57,10 @@ The selector follows imports from integration tests and the checks they run. The
 | A site content file or its schema | Run `schemas`. |
 | A Cloud Forest played-game input | Consider [Cloud Forest played games](../cloudforest/played-games.md). Include `tests/unit/scripts/forest-runs.test.mjs`, `tests/unit/scripts/forest-run-report.test.mjs`, `tests/unit/scripts/forest-run-game.test.mjs`. |
 | A loader or a part | Build the affected sites. Include `tests/unit/loader/*.mjs`. Run `weight`, `texts`, `closed-words`, `pseudo-locale`. Run the loader browser fixture. Use `presses` on changed pages where applicable. |
-| A page, word or drawing | Build the affected sites. Include product build and page tests. Run `follow-up-links`, `domains`, `link-fragments`, `links`, `notices`, `robots`, `texts`, `closed-words`, `weight`, `laws`, `assets`, `layout`, `magic`, `leftovers`, `locales`. Use `frames`, `geometry`, `presses` on changed pages where applicable. |
+| A page, word or drawing | Build the affected sites. Include product build and page tests. Run `web-search-links`, `domains`, `link-fragments`, `links`, `notices`, `robots`, `texts`, `closed-words`, `weight`, `laws`, `assets`, `layout`, `magic`, `leftovers`, `locales`. Use `frames`, `geometry`, `presses` on changed pages where applicable. |
 | A state or address | Build the affected sites. Run `pages`, `params`, `keyboard`, `links`. Use `frames`, `geometry`, `presses`, `motion` on changed pages where applicable. |
 | A script, sound or resource a page loads | Build the affected sites. Include the product’s bundle test where required, or its build and page tests. Run `domains`, `layout`, `magic`, `leftovers`, `locales`, `hooks`, `keyboard`, `keys`, `laws`, `params`, `weight`. Use `frames`, `motion`, `presses` on changed pages where applicable, with press sound. |
-| A build-time template, adapter or site setting | Build the affected sites. Include product build and page tests. Run `follow-up-links`, `domains`, `link-fragments`, `links`, `notices`, `robots`, `texts`, `closed-words`, `weight`, `laws`. Use `frames`, `geometry`, `presses` on changed pages where applicable. |
+| A build-time template, adapter or site setting | Build the affected sites. Include product build and page tests. Run `web-search-links`, `domains`, `link-fragments`, `links`, `notices`, `robots`, `texts`, `closed-words`, `weight`, `laws`. Use `frames`, `geometry`, `presses` on changed pages where applicable. |
 | A stylesheet, component style or token | Build the affected sites. Run `assets`, `laws`, `magic`, `weight`, `window-shadow-token`, `wrapped-paint`. Use `frames`, `geometry`, `motion` on changed pages where applicable. |
 | A public product’s source or registry, a family file, or the address suite | Build the affected sites. Run `addresses` at both widths for every registered address of each affected public product. |
 | The registered-state visibility gate or its proofs | Build the affected sites. Include `tests/unit/addresses/visibility.test.mjs`, `tests/unit/addresses/visibility-kinds.test.mjs`, `tests/unit/addresses/visibility-records.test.mjs`, `tests/unit/addresses/visibility-registered.test.mjs`, `tests/unit/addresses/visibility-visit.test.mjs`, `tests/unit/addresses/appearance.test.mjs`, `tests/unit/addresses/wrapped-paint.test.mjs`. Run `addresses` at both widths for every registered address of each affected public product. |
@@ -169,12 +169,12 @@ The catalogue groups checks by what they hold. Build an app before a check of it
 | Browser Contracts | `params` | Bundled scripts use registered address parameters through their named constants and read each registered parameter. |
 | Built Resources | `assets` | Registered files, descriptions, licences and uses match the asset folders and their consumers. |
 | Built Resources | `domains` | App files respect site boundaries and each built page loads its resources from its own distribution. |
-| Built Resources | `follow-up-links` | Hold the search address in family config and check the placement of links in built documents. |
 | Built Resources | `laws` | Held builds are checked for prices, choice sources, local resources and declared CSS sizes for selected controls. |
 | Built Resources | `link-fragments` | Links on built pages lead to AWS pages without a fragment. |
 | Built Resources | `links` | Relative page destinations resolve and the public builds follow the family source-link contract. |
 | Built Resources | `notices` | Built pages carry the required notices and links, including the credit wherever an AWS icon appears. |
 | Built Resources | `robots` | Every built document carries the family crawler template exactly once in its head. |
+| Built Resources | `web-search-links` | Hold the search address in family config and check the placement of links in built documents. |
 | Built Resources | `weight` | Each held page’s first load fits the site’s byte budget excluding fonts. Each declared loader part fits the default budget. |
 | Built Resources | `window-shadow-token` | Require a shadow colour token in each public product palette. |
 | Built Resources | `wrapped-paint` | Refuse line-height declarations too small for wrapped inline paint in built stylesheets. |
@@ -191,7 +191,8 @@ The catalogue groups checks by what they hold. Build an app before a check of it
 | Other Checks | `family-cycle` | The cycle of coloured area marks belongs to Cloud Soup. Refuse retired family names in tokens and styles. |
 | Other Checks | `interface-words` | Check authored pages, templates, scripts and styles for interface words outside the locale files. |
 | Other Checks | `metadata` | Built meta elements carry no AWS, Amazon or service names. The release rule covers every meta attribute. |
-| Other Checks | `motion-tokens` | Keep CSS and inline shorthands on the family motion scale and refuse system preference reads. |
+| Other Checks | `motion-tokens` | Keep CSS and inline shorthands on the family motion scale and limit system preference reads to the named controls. |
+| Other Checks | `owl-lines` | The Forest rules for owl wording are checked in the source locale before the build splits the portraits from the words. |
 | Other Checks | `review-addresses` | Published pages and scripts keep review queries out. Cloud Sunset accepts its public date query. |
 | Other Checks | `screen-breakpoints` | Does Forest choose its viewport layout through the screen classes? |
 | Other Checks | `service-icons` | Every service icon file or AWS sprite symbol reaches a built page, as required by Service Icons. |
@@ -199,6 +200,8 @@ The catalogue groups checks by what they hold. Build an app before a check of it
 | Other Checks | `source-roots` | Refuse entries at retired source roots, including empty directories and symlinks. |
 | Other Checks | `text-button-padding` | Check raw padding declarations for the shared .btn face, including conditional rules. |
 | Other Checks | `ui-design-system` | The five design system pages match their source, tokens and specimen renders. |
+| Other Checks | `unimported-exports` | A named export must have an importing module or a reader in a joined browser script. |
+| Other Checks | `web-search-rules` | The web search types and routes must cover the page's section kinds, verdicts and register states. |
 
 <!-- End Checks -->
 

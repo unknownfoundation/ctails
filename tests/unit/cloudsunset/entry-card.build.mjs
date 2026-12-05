@@ -21,7 +21,7 @@ const WRITTEN_DAY = /\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|De
 // a retirement made up for the card: only what a test names differs
 function entry(fields = {}) {
   const record = { name: 'Amazon Madeup', category: null, scope: 'service', summary: null, stands_on: 'page',
-    key_day: null, key_day_kind: 'ends', announced: null, closed_to_new: null, ends: null, page: null, page_role: null,
+    replacement_status: 'not-recorded', replacement: null, key_day: null, key_day_kind: 'ends', announced: null, closed_to_new: null, ends: null, page: null, page_role: null,
     guide: null, listed_on: null, support_page: null, announcement: null, related_announcement: null, ...fields };
   return { id: 'madeup', ref: 'cloudsunset/register.json#retirements[id=madeup]', kind: 'entry', card: null, note: null, record };
 }

@@ -65,7 +65,16 @@ export function savedGame({store,origin,exclusive,notice,lost,fingerprint,valida
     const restored=table && structuredClone(table);
     let incompatible=false, key=restored && snapshotKey(restored.game);
     if (restored) {
-      try { incompatible=!check(restored); }
+      const {covers}=restored;
+      try {
+        if (Array.isArray(covers) && covers.includes('leave')) {
+          // Validate uniqueness before merging the two reasons for a pause.
+          if (new Set(covers).size!==covers.length) throw new Error('Duplicate covers in saved game');
+          restored.covers=covers.includes('pause') ? covers.filter(reason=>reason!=='leave') :
+            covers.map(reason=>reason==='leave' ? 'pause' : reason);
+        }
+        incompatible=!check(restored);
+      }
       catch { incompatible=true; }
     } else if (keepsPosition) {
       try { key=access().getItem(CURRENT_GAME_KEY); incompatible=key!==null; }

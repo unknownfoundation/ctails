@@ -40,4 +40,4 @@ function requireWholeMinuteChoices(time) {
 }
 requireWholeMinuteChoices(QUIZ_RULES.time);
 
-export { KEYS, QUIZ_RULES, RULES, requireOfferedStartTime, requireWholeMinuteChoices };
+export { QUIZ_RULES, RULES, requireOfferedStartTime, requireWholeMinuteChoices };

@@ -55,10 +55,8 @@ function wordsOf(ownDir) {
     walk('', OWN);
     return out;
   };
-  // the attribute that names a sentence of the family's about.json by its whole key (about.<path>), counted as used
-  const aboutLabel = (path) => { used.add(`about.${path}`); return ` data-label="about.${path}"`; };
   // "About this page" and the foot: the family's one text for the four products, read whole
-  return { OWN, SHARED, ABOUT: SHARED.about, used, find, ownWords, aboutLabel };
+  return { OWN, SHARED, ABOUT: SHARED.about, used, find, ownWords };
 }
 
 // a word of the family's own locales by its key, for the family's shared markup (the bar), which no site's front reads
@@ -70,4 +68,4 @@ function familyWord(key) {
   return w === undefined ? undefined : form(w);
 }
 
-export { wordsOf, form, familyWord, familyTree, ONE };
+export { wordsOf, form, familyWord, familyTree };

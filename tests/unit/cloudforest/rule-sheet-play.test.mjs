@@ -10,7 +10,7 @@ import { defaultLengthOf } from './board-game-position.mjs';
 
 // All seat counts offer the same heights in Ladder.
 const expectedMenus = {
-  collect:[[2, []], [3, []], [4, []]],
+  collect:[[2, [3,4,5], 4], [3, [3,4,5], 4], [4, [3,4,5], 4]],
   ladder:[[1, [5,10,15], 10], [2, [5,10,15], 10], [3, [5,10,15], 10], [4, [5,10,15], 10]]
 };
 

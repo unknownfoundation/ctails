@@ -1,4 +1,5 @@
 // Formats checked question records for both the static reading and the current sitting.
+import { renderWebSearch } from '../../../../family/components/source-links/web-search-link.mjs';
 import { fillMarkup, labelAttributes } from '../../lib/phrase.mjs';
 
 // A choice carries the role of the native control it stands for, so a reader of the screen hears one pick or two.
@@ -17,14 +18,14 @@ export function questionField(question, path, escape, field) {
   return source ? ' data-field="' + escape(source) + '"' : '';
 }
 
-export function questionView({ question, order, services, say, field, escape, renderFace, staticReading = false, render, verdictPicks = null }) {
+export function questionView({ question, order, services, say, field, escape, renderFace, staticReading = false, render, verdict = null }) {
   const ref = path => questionField(question, path, escape, field);
   const text = (path, value) => '<span' + ref(path) + '>' + escape(value) + '</span>';
   const required = question.choices.filter(choice => choice.is_right).length;
   const positions = new Map(question.choices.map((choice, index) => [choice.id, index]));
   const role = required > 1 ? CHECK_BOX_ROLE : RADIO_ROLE;
-  const sources = verdictPicks === null ? null :
-    verdictAnswerLinks({ question, order, pickedIds: verdictPicks, services, word: say, render, escape });
+  const sources = verdict === null ? null :
+    verdictAnswerLinks({ question, order, verdict, services, word: say, render, escape });
   function choiceRow(id) {
     const index = positions.get(id);
     const choice = question.choices[index];
@@ -71,40 +72,39 @@ export function explanationMark(index, explanation, escape) {
 }
 
 // Cite each choice’s own line and list shared destinations only once.
-export function answerLinks({ question, index, explanation = 'statement', services, word, render, escape, askAi, namedCards }) {
+export function answerLinks({ question, index, explanation = 'statement', services, word, render, escape, webSearch, namedCards }) {
   const { card, awsPage } = linkSources({ question, index, explanation, services, namedCard: namedCards });
   const offered = new Set(question.choices.flatMap((other, at) => other.is_right && at !== index && other.statement?.pointer ?
     Object.values(linkSources({ question, index: at, explanation: 'statement', services })).filter(Boolean).map(source => source.address) : []));
   const repeated = !question.choices[index].is_right;
-  return render({ cards: repeated && offered.has(card.address) ? [] : [card],
+  return render({ cards: !card || repeated && offered.has(card.address) ? [] : [card],
     awsPage: repeated && offered.has(awsPage?.address) ? undefined : awsPage,
-    askAi, namedCards, compact: Boolean(askAi), word, escape });
+    webSearch, namedCards, compact: Boolean(webSearch), word, escape });
 }
 
 function verdictReasonField(choice) {
   return choice.statement?.text === choice.text && choice.difference?.text ? 'difference' : 'statement';
 }
 
-export function verdictAnswerLinks({ question, order, pickedIds, services, word, render, escape }) {
+export function verdictAnswerLinks({ question, order, verdict: { outcome, pickedIds }, services, word, render, escape }) {
   const positions = new Map(question.choices.map((choice, index) => [choice.id, index]));
   const indexes = order.map(id => positions.get(id));
   const answers = indexes.filter(index => question.choices[index].is_right);
   const picks = pickedIds.map(id => question.choices[positions.get(id)]);
-  const place = picks.some(choice => !choice.is_right) ? 'wrong' : 'right';
-  const subject = { situation: question.situation, ask: question.ask, answer: answers.map(index => question.choices[index].text),
+  const subject = { type: 'answer', mode: 'pick', moment: outcome, situation: question.situation, ask: question.ask, answer: answers.map(index => question.choices[index].text),
     pick: picks.map(choice => choice.text) };
   const citedAnswers = answers.filter(index => question.choices[index].statement?.pointer);
   const nameAnswerCards = new Set(citedAnswers.map(index =>
-    linkSources({ question, index, explanation: 'statement', services }).card.address)).size > 1;
+    linkSources({ question, index, explanation: 'statement', services }).card?.address).filter(Boolean)).size > 1;
   return new Map(indexes.flatMap(index => {
     const choice = question.choices[index];
     const explanation = verdictReasonField(choice);
     if (!choice[explanation]?.pointer) return [];
     const namedCards = nameAnswerCards && choice.is_right;
     const { card, awsPage } = linkSources({ question, index, explanation, services, namedCard: namedCards });
-    const askAi = index === citedAnswers.at(-1) ? { place, subject } : undefined;
-    return [[index, render({ cards: [card], awsPage,
-      askAi, namedCards, compact: Boolean(askAi) && !namedCards, word, escape })]];
+    const webSearch = index === citedAnswers.at(-1) ? renderWebSearch({ subject, word, escape }) : undefined;
+    return [[index, render({ cards: card ? [card] : [], awsPage,
+      webSearch, namedCards, compact: Boolean(webSearch) && !namedCards, word, escape })]];
   }));
 }
 
@@ -130,7 +130,7 @@ export function linkSources({ question, index, explanation, services, namedCard 
   const line = question.thread[position];
   const key = cardKey(line.card);
   const record = services[key];
-  if (!record?.href) throw new Error(question.id + ': no registered card ' + key);
+  if (!record || line.card.service != null && !record.href) throw new Error(question.id + ': no registered card ' + key);
 
   const deciding = question.thread.filter(entry => question.rests_on.includes(entry.pointer));
   const candidates = line.pages;
@@ -140,7 +140,7 @@ export function linkSources({ question, index, explanation, services, namedCard 
   const pageIndex = line.pages.indexOf(address);
   const name = namedCard ? record.reportName ?? record.name : record.name;
   const ref = namedCard ? record.reportField ?? record.field : record.field;
-  const card = { address: record.href, name, ref, standsOn: record.field, nameRef: ref };
+  const card = record.href ? { address: record.href, name, ref, standsOn: record.field, nameRef: ref } : undefined;
   const awsPage = address === undefined ? undefined : {
     address,
     name: explanation === 'difference' ? choice.difference.text : choice.text,

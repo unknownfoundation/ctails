@@ -1,0 +1,724 @@
+{
+  "v": 18,
+  "fingerprint": "sheet",
+  "ruleFingerprint": "cc04f23b",
+  "game": "collect",
+  "tableId": "sheet",
+  "revision": 0,
+  "seats": [
+    {
+      "id": "seat-0",
+      "slots": [
+        0
+      ],
+      "animals": [
+        "fox"
+      ]
+    },
+    {
+      "id": "seat-1",
+      "slots": [
+        1
+      ],
+      "animals": [
+        "hare"
+      ]
+    }
+  ],
+  "areas": [
+    "one"
+  ],
+  "playerNames": {},
+  "rules": {
+    "shared": {
+      "timer": {
+        "choices": [
+          60,
+          120,
+          180
+        ],
+        "chosen": 120,
+        "signals": [
+          30
+        ],
+        "lastTicks": [
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "wrongChoiceCount": 2,
+      "starterAdvance": 1,
+      "firstPlace": 1,
+      "handSize": 6,
+      "seatNames": {
+        "minimumSuggestions": 20,
+        "maximumSuggestions": 30,
+        "maximumWords": 2,
+        "maximumCharacters": 14
+      },
+      "owl": {
+        "minimumVariants": 3
+      },
+      "awards": {
+        "durationMs": 4500
+      },
+      "deck": {
+        "suits": [
+          "what",
+          "when",
+          "which",
+          "how"
+        ],
+        "ranks": [
+          {
+            "rank": "2",
+            "print": "light"
+          },
+          {
+            "rank": "3",
+            "print": "light"
+          },
+          {
+            "rank": "4",
+            "print": "light"
+          },
+          {
+            "rank": "5",
+            "print": "light"
+          },
+          {
+            "rank": "6",
+            "print": "light"
+          },
+          {
+            "rank": "7",
+            "print": "light"
+          },
+          {
+            "rank": "8",
+            "print": "light"
+          },
+          {
+            "rank": "9",
+            "print": "light"
+          },
+          {
+            "rank": "10",
+            "print": "light"
+          },
+          {
+            "rank": "J",
+            "print": "half"
+          },
+          {
+            "rank": "Q",
+            "print": "half"
+          },
+          {
+            "rank": "K",
+            "print": "half"
+          },
+          {
+            "rank": "A",
+            "print": "solid"
+          }
+        ],
+        "creatures": [
+          {
+            "creature": "mushroom",
+            "art": "mushrooms"
+          },
+          {
+            "creature": "bird",
+            "art": "raven"
+          },
+          {
+            "creature": "beast",
+            "art": "fox-head"
+          },
+          {
+            "creature": "tree",
+            "art": "oak"
+          }
+        ],
+        "playSuits": [
+          "cone",
+          "leaf",
+          "acorn",
+          "mushroom"
+        ],
+        "rankKinds": {
+          "number": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ],
+          "jack": [
+            "J"
+          ],
+          "queen": [
+            "Q"
+          ],
+          "king": [
+            "K"
+          ],
+          "ace": [
+            "A"
+          ],
+          "joker": [
+            "joker"
+          ]
+        },
+        "difficultyByKind": {
+          "number": "simple",
+          "jack": "middle",
+          "queen": "middle",
+          "king": "middle",
+          "ace": "hard",
+          "joker": "hard"
+        },
+        "jokerPictureIds": [
+          "moth",
+          "firefly",
+          "ladybird",
+          "crow"
+        ],
+        "numberPrintBands": {
+          "low": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "middle": [
+            "8",
+            "9",
+            "10"
+          ]
+        }
+      },
+      "rankBands": [
+        {
+          "band": "low",
+          "ranks": [
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          "band": "middle",
+          "ranks": [
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ]
+        },
+        {
+          "band": "court",
+          "ranks": [
+            "J",
+            "Q",
+            "K"
+          ]
+        },
+        {
+          "band": "ace",
+          "ranks": [
+            "A"
+          ]
+        }
+      ]
+    },
+    "game": {
+      "seats": [
+        2,
+        3,
+        4
+      ],
+      "ways": [
+        "pick",
+        "aloud"
+      ],
+      "deckChoices": [
+        1,
+        2,
+        3
+      ],
+      "deckRebuildLimit": 2,
+      "restrictOpeningHand": true,
+      "fixedListEntries": 3,
+      "targetKitByType": {
+        "simple": 1,
+        "middle": 1,
+        "hard": 1
+      },
+      "entryCopies": 2,
+      "spareCardsPerSeat": 5,
+      "jokerCount": 4,
+      "answerBandsByType": {
+        "simple": [
+          "low",
+          "middle"
+        ],
+        "middle": [
+          "court"
+        ],
+        "hard": [
+          "ace"
+        ]
+      },
+      "handSize": 6,
+      "id": "collect",
+      "enabled": true
+    }
+  },
+  "answerMs": 120000,
+  "way": "aloud",
+  "seed": 17,
+  "draws": 78,
+  "zones": {
+    "hand:seat-0": [
+      "place-0",
+      "place-4",
+      "place-7",
+      "place-8",
+      "place-9",
+      "place-10"
+    ],
+    "hand:seat-1": [
+      "place-11",
+      "place-14",
+      "place-20",
+      "place-21",
+      "place-23",
+      "place-25"
+    ],
+    "deck": [
+      "place-1",
+      "place-2",
+      "place-3",
+      "place-5",
+      "place-6",
+      "place-12",
+      "place-13",
+      "place-15",
+      "place-16",
+      "place-17",
+      "place-18",
+      "place-19",
+      "place-22",
+      "place-24",
+      "place-26",
+      "place-27"
+    ],
+    "pile": []
+  },
+  "results": [],
+  "question": null,
+  "answerCounts": {
+    "seat-0": {
+      "rightAnswers": 0,
+      "missedAnswers": 0
+    },
+    "seat-1": {
+      "rightAnswers": 0,
+      "missedAnswers": 0
+    }
+  },
+  "completedTurns": 0,
+  "starter": "seat-1",
+  "turnSeat": "seat-1",
+  "phase": "ready",
+  "endReason": null,
+  "report": null,
+  "signalSeconds": [
+    30
+  ],
+  "activeMs": 0,
+  "seatTimes": {
+    "seat-0": 0,
+    "seat-1": 0
+  },
+  "answerLeftMs": null,
+  "signalsSent": [],
+  "covers": [],
+  "visible": true,
+  "runningSince": null,
+  "checkpointMs": 0,
+  "earlierAnswers": {
+    "seat-0": {
+      "rightAnswers": 0,
+      "missedAnswers": 0
+    },
+    "seat-1": {
+      "rightAnswers": 0,
+      "missedAnswers": 0
+    }
+  },
+  "earlierMisses": [],
+  "previouslyAnswered": [],
+  "owed": {
+    "seat-0": [],
+    "seat-1": []
+  },
+  "rebuilds": 0,
+  "cardQuestions": {},
+  "finishingRound": null,
+  "collect": {
+    "aims": {
+      "seat-0": [
+        "oak",
+        "fir",
+        "birch"
+      ],
+      "seat-1": [
+        "oak",
+        "fir",
+        "birch"
+      ]
+    }
+  },
+  "cardPlaces": {
+    "place-0": {
+      "id": "place-0",
+      "rank": "7",
+      "kind": "number",
+      "type": "simple",
+      "printedBand": "low",
+      "suit": "cone"
+    },
+    "place-4": {
+      "id": "place-4",
+      "rank": "A",
+      "kind": "ace",
+      "type": "hard",
+      "printedBand": "ace",
+      "suit": "mushroom"
+    },
+    "place-7": {
+      "id": "place-7",
+      "rank": "A",
+      "kind": "ace",
+      "type": "hard",
+      "printedBand": "ace",
+      "suit": "acorn"
+    },
+    "place-8": {
+      "id": "place-8",
+      "rank": "J",
+      "kind": "jack",
+      "type": "middle",
+      "printedBand": "court",
+      "suit": "mushroom"
+    },
+    "place-9": {
+      "id": "place-9",
+      "rank": "A",
+      "kind": "ace",
+      "type": "hard",
+      "printedBand": "ace",
+      "suit": "mushroom"
+    },
+    "place-10": {
+      "id": "place-10",
+      "rank": "A",
+      "kind": "ace",
+      "type": "hard",
+      "printedBand": "ace",
+      "suit": "leaf"
+    },
+    "place-11": {
+      "id": "place-11",
+      "rank": "3",
+      "kind": "number",
+      "type": "simple",
+      "printedBand": "low",
+      "suit": "cone"
+    },
+    "place-14": {
+      "id": "place-14",
+      "rank": "8",
+      "kind": "number",
+      "type": "simple",
+      "printedBand": "middle",
+      "suit": "cone"
+    },
+    "place-20": {
+      "id": "place-20",
+      "rank": "J",
+      "kind": "jack",
+      "type": "middle",
+      "printedBand": "court",
+      "suit": "acorn"
+    },
+    "place-21": {
+      "id": "place-21",
+      "rank": "3",
+      "kind": "number",
+      "type": "simple",
+      "printedBand": "low",
+      "suit": "leaf"
+    },
+    "place-23": {
+      "id": "place-23",
+      "rank": "Q",
+      "kind": "queen",
+      "type": "middle",
+      "printedBand": "court",
+      "suit": "acorn"
+    },
+    "place-25": {
+      "id": "place-25",
+      "rank": "Q",
+      "kind": "queen",
+      "type": "middle",
+      "printedBand": "court",
+      "suit": "cone"
+    },
+    "place-1": {
+      "id": "place-1",
+      "rank": "joker",
+      "kind": "joker",
+      "type": "hard",
+      "artId": "ladybird"
+    },
+    "place-2": {
+      "id": "place-2",
+      "rank": "joker",
+      "kind": "joker",
+      "type": "hard",
+      "artId": "moth"
+    },
+    "place-3": {
+      "id": "place-3",
+      "service": "oak",
+      "rank": "4",
+      "kind": "number",
+      "type": "simple",
+      "printedBand": "low",
+      "suit": "mushroom"
+    },
+    "place-5": {
+      "id": "place-5",
+      "service": "fir",
+      "rank": "J",
+      "kind": "jack",
+      "type": "middle",
+      "printedBand": "court",
+      "suit": "cone"
+    },
+    "place-6": {
+      "id": "place-6",
+      "service": "oak",
+      "rank": "8",
+      "kind": "number",
+      "type": "simple",
+      "printedBand": "middle",
+      "suit": "cone"
+    },
+    "place-12": {
+      "id": "place-12",
+      "service": "fir",
+      "rank": "K",
+      "kind": "king",
+      "type": "middle",
+      "printedBand": "court",
+      "suit": "acorn"
+    },
+    "place-13": {
+      "id": "place-13",
+      "rank": "joker",
+      "kind": "joker",
+      "type": "hard",
+      "artId": "firefly"
+    },
+    "place-15": {
+      "id": "place-15",
+      "service": "birch",
+      "rank": "A",
+      "kind": "ace",
+      "type": "hard",
+      "printedBand": "ace",
+      "suit": "mushroom"
+    },
+    "place-16": {
+      "id": "place-16",
+      "service": "birch",
+      "rank": "A",
+      "kind": "ace",
+      "type": "hard",
+      "printedBand": "ace",
+      "suit": "mushroom"
+    },
+    "place-17": {
+      "id": "place-17",
+      "service": "fir",
+      "rank": "J",
+      "kind": "jack",
+      "type": "middle",
+      "printedBand": "court",
+      "suit": "mushroom"
+    },
+    "place-18": {
+      "id": "place-18",
+      "rank": "joker",
+      "kind": "joker",
+      "type": "hard",
+      "artId": "crow"
+    },
+    "place-19": {
+      "id": "place-19",
+      "service": "oak",
+      "rank": "10",
+      "kind": "number",
+      "type": "simple",
+      "printedBand": "middle",
+      "suit": "leaf"
+    },
+    "place-22": {
+      "id": "place-22",
+      "service": "birch",
+      "rank": "A",
+      "kind": "ace",
+      "type": "hard",
+      "printedBand": "ace",
+      "suit": "acorn"
+    },
+    "place-24": {
+      "id": "place-24",
+      "service": "oak",
+      "rank": "9",
+      "kind": "number",
+      "type": "simple",
+      "printedBand": "middle",
+      "suit": "acorn"
+    },
+    "place-26": {
+      "id": "place-26",
+      "service": "fir",
+      "rank": "Q",
+      "kind": "queen",
+      "type": "middle",
+      "printedBand": "court",
+      "suit": "acorn"
+    },
+    "place-27": {
+      "id": "place-27",
+      "service": "birch",
+      "rank": "A",
+      "kind": "ace",
+      "type": "hard",
+      "printedBand": "ace",
+      "suit": "cone"
+    }
+  },
+  "ledger": {
+    "questions": {
+      "birch-ace": {
+        "id": "birch-ace",
+        "area": "one",
+        "band": "ace",
+        "service": "birch",
+        "rests_on": [
+          "birch-ace/line"
+        ]
+      },
+      "birch-court": {
+        "id": "birch-court",
+        "area": "one",
+        "band": "court",
+        "service": "birch",
+        "rests_on": [
+          "birch-court/line"
+        ]
+      },
+      "birch-low": {
+        "id": "birch-low",
+        "area": "one",
+        "band": "low",
+        "service": "birch",
+        "rests_on": [
+          "birch-low/line"
+        ]
+      },
+      "fir-ace": {
+        "id": "fir-ace",
+        "area": "one",
+        "band": "ace",
+        "service": "fir",
+        "rests_on": [
+          "fir-ace/line"
+        ]
+      },
+      "fir-court": {
+        "id": "fir-court",
+        "area": "one",
+        "band": "court",
+        "service": "fir",
+        "rests_on": [
+          "fir-court/line"
+        ]
+      },
+      "fir-low": {
+        "id": "fir-low",
+        "area": "one",
+        "band": "low",
+        "service": "fir",
+        "rests_on": [
+          "fir-low/line"
+        ]
+      },
+      "oak-ace": {
+        "id": "oak-ace",
+        "area": "one",
+        "band": "ace",
+        "service": "oak",
+        "rests_on": [
+          "oak-ace/line"
+        ]
+      },
+      "oak-court": {
+        "id": "oak-court",
+        "area": "one",
+        "band": "court",
+        "service": "oak",
+        "rests_on": [
+          "oak-court/line"
+        ]
+      },
+      "oak-low": {
+        "id": "oak-low",
+        "area": "one",
+        "band": "low",
+        "service": "oak",
+        "rests_on": [
+          "oak-low/line"
+        ]
+      }
+    },
+    "attempts": [],
+    "discarded": 0
+  },
+  "takenThisTurn": 0,
+  "askedThisTurn": false
+}

@@ -112,7 +112,7 @@ export function frozenTable(g,params) {
   }
   if (state === 'late') { now += table.answerLeftMs; move('clock'); return table; }
   if (draft.way === SPOKEN_WAY) {
-    const cover = {paused:'pause',away:'hide',abandon:'leave'}[state];
+    const cover = {paused:'pause',away:'hide'}[state];
     if (cover) { move(cover); return table; }
     move('show');
     if (state !== 'shown') move('mark',{outcome:outcome});
@@ -120,7 +120,7 @@ export function frozenTable(g,params) {
   }
   if (['picked',VERDICT_RIGHT,VERDICT_WRONG,QUEEN_STATE,STATE_RESULT,'special-miss','jack','king','reverse'].includes(state)) pickAnswer(outcome);
   if ([VERDICT_RIGHT,VERDICT_WRONG,QUEEN_STATE,STATE_RESULT,'special-miss','jack','king','reverse'].includes(state)) move('confirm');
-  const cover = {paused:'pause',away:'hide',back:'hide',slept:'sleep',abandon:'leave',resumed:'pause'}[state];
+  const cover = {paused:'pause',away:'hide',back:'hide',slept:'sleep',resumed:'pause'}[state];
   if (cover) move(cover);
   if (state === 'back') move('visible');
   if (state === RESUMED_STATE) move('resume');

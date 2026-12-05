@@ -34,7 +34,7 @@ function plant(t, file, edit) {
 before(() => {
   mkdirSync(join(scratch, 'src'), { recursive: true });
   symlinkSync(join(root, 'src/family'), join(scratch, 'src/family'), 'dir');
-  for (const path of ['scripts', app]) {
+  for (const path of ['package.json', 'scripts', app]) {
     mkdirSync(dirname(join(scratch, path)), { recursive: true });
     cpSync(join(root, path), join(scratch, path), { recursive: true, filter: source => !source.endsWith('/dist') });
   }
@@ -90,13 +90,15 @@ it('BM.03 D07 the Balloon page selection rule has no retired choice note', () =>
   assert.doesNotMatch(css, /\.choice-note\b/);
 });
 
-it('setup offers one, two and three minutes with one minute chosen, and an address that asks for the retired thirty seconds falls back to it', async () => {
-  const page = openBuiltQuiz('?state=setup&time=30');
-  await page.ready;
-  const times = page.document.querySelectorAll('input[name=time]');
-  assert.deepEqual(times.map(input => input.value), ['60', '120', '180']);
-  assert.deepEqual(page.set.querySelectorAll('.time-choices .len-choice').map(label => label.textContent.trim()), ['1 min', '2 min', '3 min']);
-  assert.equal(page.select('input[name=time]:checked').value, '60');
+it('setup selects two minutes by default and honours the other offered times', async () => {
+  for (const [time, selected] of [['', '120'], ['&time=30', '120'], ['&time=60', '60'], ['&time=180', '180']]) {
+    const page = openBuiltQuiz('?state=setup' + time);
+    await page.ready;
+    const times = page.document.querySelectorAll('input[name=time]');
+    assert.deepEqual(times.map(input => input.value), ['60', '120', '180']);
+    assert.deepEqual(page.set.querySelectorAll('.time-choices .len-choice').map(label => label.textContent.trim()), ['1 min', '2 min', '3 min']);
+    assert.equal(page.select('input[name=time]:checked').value, selected);
+  }
 });
 
 it('RR.03 R002 VF.01 the result ends in an action row, in either form, after the result content', async () => {
@@ -159,7 +161,9 @@ it('the shipped reading marks each displayed explanation and both source chips',
     for (const fact of facts) {
       const links = [...walk(fact)].filter(node => node.attributes?.class === 'source-link');
       assert.ok(links.length <= 2);
-      assert.ok(links.every(({ attributes }) => attributes.target === '_blank' && attributes.rel === 'noopener' &&
+      // a source opens with noopener; web search also names no referring page
+      assert.ok(links.every(({ attributes }) => attributes.target === '_blank' &&
+        attributes.rel === (Object.hasOwn(attributes, 'data-web-search') ? 'noopener noreferrer' : 'noopener') &&
         attributes['data-stands-on'] && attributes['data-field-aria']));
     }
   }
@@ -282,7 +286,7 @@ for (const { state } of states) {
       assert.equal(labels.filter(label => label === 'timer.toAnswer').length, 1);
       assert.equal(page.set.querySelectorAll('.set-fields p, .set-fields legend').filter(element =>
         element.textContent.trim() === 'Time to answer').length, 1);
-      assert.equal(page.select('[data-do="retry-load"]').hidden, params.get('load') !== 'failed');
+      assert.equal(typeof page.notice()?.retry === 'function', params.get('load') === 'failed');
       const short = (params.get('area') === 'cost' || params.get('steps') === '12');
       if (short) {
         assert.equal(page.select('fieldset.set-len').hidden, true);
@@ -328,26 +332,26 @@ for (const { state } of states) {
       assert.ok(explanations.every(explanation => explanation.querySelector('.choice-say')?.textContent.trim()));
       const ofRightAnswer = explanation => ['right', 'answer'].includes(explanation.parentElement.querySelector('.choice')?.dataset.state);
       const right = explanations.filter(ofRightAnswer);
-      const askAi = question.querySelectorAll('[data-ask-ai]');
-      assert.equal(askAi.length, 1);
-      assert.equal(askAi[0].parentElement.querySelectorAll('a').at(-1), askAi[0]);
-      assert.equal(right.at(-1).querySelector('[data-ask-ai]'), askAi[0]);
-      assert.equal(askAi[0].getAttribute('target'), '_blank');
-      assert.equal(askAi[0].getAttribute('rel'), 'noopener');
+      const webSearch = question.querySelectorAll('[data-web-search]');
+      assert.equal(webSearch.length, 1);
+      assert.equal(webSearch[0].parentElement.querySelectorAll('a').at(-1), webSearch[0]);
+      assert.equal(right.at(-1).querySelector('[data-web-search]'), webSearch[0]);
+      assert.equal(webSearch[0].getAttribute('target'), '_blank');
+      assert.equal(webSearch[0].getAttribute('rel'), 'noopener noreferrer');
       for (const explanation of explanations) {
-        const links = explanation.querySelectorAll('.source-link').filter(link => link.getAttribute('data-ask-ai') === null);
+        const links = explanation.querySelectorAll('.source-link').filter(link => link.getAttribute('data-web-search') === null);
         assert.ok(links.length <= 2);
         assert.ok(links.every(link => link.getAttribute('data-stands-on') && link.getAttribute('data-field-aria')));
       }
       if (screen === 'paired-services') {
         assert.deepEqual(right.map(element => element.querySelector('a').textContent.trim()),
           ['Amazon OpenSearch Service', 'Amazon Redshift']);
-        assert.match(new URL(askAi[0].getAttribute('href')).searchParams.get('q'), /Amazon OpenSearch Service and Amazon Redshift/);
+        assert.match(new URL(webSearch[0].getAttribute('href')).searchParams.get('q'), /Amazon OpenSearch Service and Amazon Redshift/);
       }
       if (screen === 'paired-evidence') {
         assert.equal(right.length, 2);
         const sources = right.flatMap(element => element.querySelectorAll('.source-link'))
-          .filter(link => link.getAttribute('data-ask-ai') === null);
+          .filter(link => link.getAttribute('data-web-search') === null);
         assert.deepEqual(sources.map(link => link.textContent.trim()), ['Cloud Soup', 'AWS page', 'Cloud Soup', 'AWS page']);
       }
     }

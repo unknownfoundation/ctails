@@ -8,6 +8,7 @@
     if (!links.length) return false;
     var stops = $$('a[href], button, input, summary, [tabindex="0"]', searchOpen ? search : d)
       .filter(el => el.tabIndex >= 0 && !el.disabled && !el.closest(INERT) && el.getClientRects().length);
+    if (searchOpen) stops.push(...familyNotices.controls());
     var ordered = stops.filter(el => !drop.contains(el));
     ordered.splice(ordered.indexOf(find) + 1, 0, ...links);
     var at = ordered.indexOf(d.activeElement);

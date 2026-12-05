@@ -19,7 +19,7 @@ it('The page builder takes the engine with the existing Balloon features and adm
   for (const name of engine) assert.ok(manifest.scripts.parts.includes(app + 'lib/' + name + '.mjs'), name);
   assert.ok(manifest.scripts.parts.includes(app + 'features/answers.mjs'), 'answers');
   const builder = 'scripts/build/js.mjs';
-  for (const path of [builder, 'scripts/build/review-addresses.mjs', 'scripts/build/registered-queries.mjs', 'src/family/consts/keyboard.json', app + 'consts/keyboard.json', app + 'pages.json', ...manifest.scripts.parts]) {
+  for (const path of [builder, 'scripts/build/review-addresses.mjs', 'scripts/build/registered-queries.mjs', 'scripts/build/code-walk.mjs', 'src/family/consts/keyboard.json', app + 'consts/keyboard.json', app + 'pages.json', ...manifest.scripts.parts]) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     copyFileSync(new URL(path, repository), join(root, path));
   }

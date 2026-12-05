@@ -118,17 +118,17 @@ async function openPlainForest(store) {
     STORE_NOTICE:'store-notice', PARAM_SEATS:'seats', ANSWERS_ALOUD:'aloud',
     PARAM:{screen:'screen',state:'state',game:'game',rules:'rules',dialog:'dialog',turn:'turn',
       critter:'critter',step:'step',answers:'answers',notice:'notice'},
-    address:new URLSearchParams(), reviewSetup:false, DATA:{games:['flash'],offers:{flash:{}},rulesPages:{flash:'rules-flash.html'}}, populatedAreas:['one'],
+    address:new URLSearchParams(), URLSearchParams, location:{search:''}, reviewSetup:false, DATA:{games:['flash'],offers:{flash:{}},rulesPages:{flash:'rules-flash.html'}}, populatedAreas:['one'],
     RULES_OPEN:'rules-open', PAUSE_RULES:'[data-paused-tool="rules"]',
     readScheduledGames:()=>({flash}), decks:new Map([['one',cards]]), tableEngine:()=>engine, playSession, seeded:ignorePageEffects,
-    checkpoints:keeper, preferences, history:undefined, loadAnswerIndex:ignorePageEffects, loadDecks:ignorePageEffects,
+    lostGame:null, checkpoints:keeper, preferences, history:undefined, loadAnswerIndex:ignorePageEffects, loadDecks:ignorePageEffects,
     loadTable:ignorePageEffects, loadBoardViews:ignorePageEffects, performance:{now:()=>0}, structuredClone,
     answerSecondsOf:milliseconds=>milliseconds/1000, ms:()=>1000,
-    window:{addEventListener:ignorePageEffects,clearInterval:ignorePageEffects,setInterval:ignorePageEffects},
+    window:{history:{state:null},addEventListener:ignorePageEffects,clearInterval:ignorePageEffects,setInterval:ignorePageEffects},
     d:{addEventListener:ignorePageEffects,getElementById:id=>id==='store-notice' ? notice : id==='rules-open' ? {href:''} : null},
     narrow:{addEventListener:ignorePageEffects}, table:{dataset:{}}, main, setup:{}, setEl:{},
     $:selector=>selector==='span' ? noticeText : selector==='[data-paused-tool="rules"]' ? {href:''} : null, $$:()=>[],
-    wrapNames:ignorePageEffects, chosen:ignorePageEffects, setSeats:ignorePageEffects, grow:ignorePageEffects, twinkle:ignorePageEffects,
+    wrapNames:ignorePageEffects, chosen:ignorePageEffects, setSeats:ignorePageEffects, grow:ignorePageEffects, twinkle:ignorePageEffects, later:ignorePageEffects,
     word:key=>key, recordPosition:table=>painted.push(table), showPartError:error=>{throw error;},
   });
   return {screen:main.dataset.screen,notice:notice.hidden ? null : noticeText.textContent,painted};
@@ -175,7 +175,7 @@ function openReview(store, search='game=flash&state=choose', sound=null) {
     setEl:{hidden:true}, questionWindow:null,
     bindReadingSheet, play:sound?.play ?? ignorePageEffects, giveBack:opener=>opener.focus(),
     checkpoints:savedGame({origin:window,exclusive}), preferences:settings({origin:window}), history:answers({origin:window,areas:{one:ids}}),
-    location:{assign:destination=>destinations.push(destination)}, showPartError:error=>{throw error;},
+    location:{assign:destination=>destinations.push(destination)}, showGameProblem:error=>{throw error;},
     recordPaint:(table,events)=>paints.push({tableId:table.tableId,covers:[...table.covers],events:Array.from(events,event=>event.type)}),
   });
   return {frame,paints,destinations,storeAccesses,about,close};
@@ -197,7 +197,7 @@ async function paintConflict({table,events}) {
     GAME:{collect:'collect'}, GAME_LAST_CARD:'last-card', endPrompt,motionBusy:false,lastCardGame:null, collect:null, TABS_NOTICE:'notice-tabs', COVER_PAUSED:'paused',
     d:{addEventListener:ignorePresentation,getElementById:id=>id==='notice-tabs' ? notice : null},
     window:{addEventListener:ignorePresentation,clearInterval:ignorePresentation}, narrow:{addEventListener:ignorePresentation},
-    closeQuestionWindow:ignorePresentation, coverGame:(on,reason)=>covers.push({on,reason}),
+    showTabsNotice:()=>{notice.hidden=false;}, closeQuestionWindow:ignorePresentation, coverGame:(on,reason)=>covers.push({on,reason}),
   });
   await paint(table,events);
   return {noticeHidden:notice.hidden,covers};
@@ -417,7 +417,7 @@ describe('Browser stores at a Forest table', () => {
       tablePosition => {tableScene={endOwl:endPrompt(tablePosition,DATA.shared.owlVariants)}; return showPlayReport(tablePosition,false);};
     `].join('\n'),{
       GAME:{collect:'collect'}, GAME_LAST_CARD:'last-card', endPrompt,motionBusy:false,lastCardGame:null, collect:null, preferences, finishedTable:play,
-      GAME:{collect:'collect'}, END_AGAIN:'end-again', END_OTHER:'end-other', END_HEADING:'end-h', PARAM_SEATS:'seats',
+      END_AGAIN:'end-again', END_OTHER:'end-other', END_HEADING:'end-h', PARAM_SEATS:'seats',
       START:'start',SET_NEXT:'.set-next',RESUME_CONTROL:'.r-play', soundOn:false,
       DATA:{offers:{flash:{seats:[1,2,3,4],ways:['aloud']}},shared:{owlVariants:{'ended.board-empty':['Finished.']}}}, main, setup:null, about:null, table:{dataset:{}},
       end:{dataset:{},classList:{remove:ignorePresentation}}, readEnding,
@@ -432,7 +432,8 @@ describe('Browser stores at a Forest table', () => {
       outsideSheet:()=>false,
       areasLine:ignorePresentation, focusQuiet:ignorePresentation, giveBack:ignorePresentation, play:ignorePresentation,
       ignorePresentation, restoreSettings:(game,_allowed,position)=>setups.push({game,position}),
-      showPartError:error=>pageErrors.push(error),
+      familyNotices:{withdraw:ignorePresentation}, startGame:ignorePresentation,
+      showPartError:error=>pageErrors.push(error), showGameProblem:error=>pageErrors.push(error),
       location:{assign:destination=>destinations.push(destination)},
     });
     await showEnding(play.table);
@@ -475,8 +476,8 @@ describe('Browser stores at a Forest table', () => {
 
   for (const leaving of [
     {cases:['9.10','9.11','9.12'],event:'confirmed End game',go:async ({play})=>{
-      await act(play,'leave');
-      await act(play,'abandon',{destination:'choose'});
+      await act(play,'pause');
+      await act(play,'abandon');
     }},
     {cases:['9.13','9.14','9.15'],event:'game choice',go:({play})=>play.home()},
   ]) {
@@ -637,10 +638,10 @@ describe('Browser stores at a Forest table', () => {
     const setup = first.store.getItem(settingsKey);
     const history = first.store.getItem(answerKey);
 
-    await act(first.play,'leave');
-    const ended = await act(first.play,'abandon',{destination:'choose'});
+    await act(first.play,'pause');
+    const ended = await act(first.play,'abandon');
 
-    assert.deepEqual(ended.events,[{type:'abandoned',destination:'choose'}]);
+    assert.deepEqual(ended.events,[{type:'abandoned'}]);
     const reloaded = visit(first.store,ladderEngine);
     await reloaded.play.restore();
     assert.deepEqual([reloaded.play.table?.tableId,reloaded.play.table?.revision],['newer-durable-ladder',3]);
@@ -676,8 +677,8 @@ describe('Browser stores at a Forest table', () => {
     assert.equal(first.play.table.revision,1);
     assert.equal(storedSnapshot(first.store).revision,0);
 
-    await act(first.play,'leave');
-    await act(first.play,'abandon',{destination:'choose'});
+    await act(first.play,'pause');
+    await act(first.play,'abandon');
 
     assert.equal(first.store.getItem(current),null);
     assert.equal(first.store.getItem(flashKey),null);
@@ -823,14 +824,14 @@ describe('Browser stores at a Forest table', () => {
 
   it('N085 End in an older tab reports the newer table and leaves its snapshot and history intact', async () => {
     const first = await active();
-    await act(first.play,'leave');
+    await act(first.play,'pause');
     const second = visit(first.store,ladderEngine,'newer-ladder');
     await second.play.start(ladderDraft);
     await act(second.play,'pause');
     const snapshot = first.store.getItem(ladderKey);
     const writes = first.store.writes.length;
 
-    const stale = await act(first.play,'abandon',{destination:'choose'});
+    const stale = await act(first.play,'abandon');
 
     assert.equal(first.store.getItem(current),ladderKey);
     assert.equal(first.store.getItem(ladderKey),snapshot);

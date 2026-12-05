@@ -1,5 +1,6 @@
 // Starts and advances a single shared-screen game using injected services.
-import { GAME, selectedOffer, SPOKEN_WAY } from './offer.mjs';
+import { collectListRule } from './collect-supply.mjs';
+import { COLLECT_NO_LIST, defaultOfferCount, GAME, selectedOffer, SPOKEN_WAY } from './offer.mjs';
 import { randomAt, drawStartingSeat, answeredIds, sampleChoices, exactPicks, requireWrongChoices } from './draw-cards.mjs';
 import { countSeatAnswers } from './answer-counts.mjs';
 import { validTableCheckpoint } from './table-checkpoint.mjs';
@@ -24,7 +25,7 @@ const FINGERPRINT_OFFSET = 0x811c9dc5;
 const FINGERPRINT_PRIME = 0x01000193;
 const HEXADECIMAL=16;
 const FINGERPRINT_WIDTH=8;
-const COVER_ACTIONS = ['pause','hide','sleep','leave','visible','wake','close-leave','resume'];
+const COVER_ACTIONS = ['pause','hide','sleep','visible','wake','resume'];
 
 function fingerprintRules(rules) {
   let hash=FINGERPRINT_OFFSET;
@@ -83,8 +84,18 @@ export function tableEngine({cards,areaOrder,game,rule,shared,seeded,fingerprint
   if (usesPlaces) delete sharedPlay.stock;
   else delete sharedPlay.deck;
   const ledgerRules={bands:rule.answerBandsByType,accepts:game.acceptsQuestion};
-  const playRules=structuredClone({shared:sharedPlay,game:gamePlay});
+  const configuredRules=services=>structuredClone({shared:sharedPlay,game:collectListRule(gamePlay,services)});
+  const playRules=configuredRules(rule.listKits ? rule.listKits.at(-1).services : undefined);
   const ruleFingerprint=fingerprintRules(playRules);
+  // Existing Collect positions already hold their opening hands and can keep the rules they were dealt under.
+  const legacyCollectRules=game.id===GAME.collect && Object.hasOwn(gamePlay,'restrictOpeningHand')
+    ? structuredClone(playRules) : null;
+  if (legacyCollectRules) delete legacyCollectRules.game.restrictOpeningHand;
+  const legacyCollectFingerprint=legacyCollectRules && fingerprintRules(legacyCollectRules);
+  // A saved Flash table retains the answer mode and exact rules it was dealt with.
+  const legacyFlashRules=fixedBoard && rule.ways.includes('pick')
+    ? {...playRules,game:{...playRules.game,ways:[SPOKEN_WAY]}} : null;
+  const legacyFlashFingerprint=legacyFlashRules && fingerprintRules(legacyFlashRules);
   if (rule.ways.includes('pick')) {
     for (const card of cards) requireWrongChoices(card,shared.wrongChoiceCount);
   }
@@ -216,8 +227,10 @@ export function tableEngine({cards,areaOrder,game,rule,shared,seeded,fingerprint
     return offer;
   }
 
-  function validSetup(height,offer) {
-    return !offer.reasons.length && offer.pool.length>0 && (!rule.heights || offer.counts.includes(height));
+  function validSetup(height,offer,services,replaying=false) {
+    return !offer.reasons.some(({code})=>!replaying || code!==COLLECT_NO_LIST) &&
+      (!rule.heights || offer.counts.includes(height)) &&
+      (!rule.listKits || (replaying ? offer.menu.includes(services) : offer.counts.includes(services)));
   }
 
   function begin(draft,{seed,tableId,now,histories={}},candidate,{replaying=false}={}) {
@@ -236,12 +249,13 @@ export function tableEngine({cards,areaOrder,game,rule,shared,seeded,fingerprint
       return typeof name==='string' && name.trim() ? [[id,[...name.trim()].slice(0,nameLimit).join('')]] : [];
     }));
     const offer=tableOffer(draft.areas,seats.length,histories,candidate);
-    if (!validSetup(draft.height,offer)) return rejected;
+    const services=draft.services ?? defaultOfferCount(rule,offer);
+    if (!validSetup(draft.height,offer,services,replaying)) return rejected;
     const decks=draft.decks ?? rule.deckRebuildLimit;
     if (rule.deckChoices && !rule.deckChoices.includes(decks)) return rejected;
     const areas=areaOrder.filter(id=>offer.areas.includes(id));
     const t={v:version,fingerprint,ruleFingerprint,game:game.id,tableId,revision:0,seats:structuredClone(seats),areas,playerNames,
-      rules:structuredClone(playRules),answerMs:draft.answerSeconds*MILLISECONDS,way:draft.way,seed,draws:0,
+      rules:configuredRules(services),answerMs:draft.answerSeconds*MILLISECONDS,way:draft.way,seed,draws:0,
       ...(!usesPlaces && {stock:[]}),zones:{},results:[],question:null,answerCounts:countSeatAnswers(seats,[]),
       completedTurns:0,starter:seats[0].id,turnSeat:seats[0].id,phase:null,
       endReason:null,report:null,signalSeconds:[...shared.timer.signals],...initialTime(now,seats)};
@@ -255,7 +269,8 @@ export function tableEngine({cards,areaOrder,game,rule,shared,seeded,fingerprint
     const random=randomAt(t,seeded);
     t.starter=t.turnSeat=drawStartingSeat(seats,random);
     const answered=answeredIds(offer.pool,areas,histories);
-    const prepared=game.prepare({questions:offer.pool,areas,seats:seats.length,rule,deck:shared.deck,random,answered});
+    const prepared=game.prepare({questions:offer.pool,areas,seats:seats.length,rule:rule.listKits ? t.rules.game : rule,deck:shared.deck,random,answered,replaying});
+    if (!prepared) return rejected;
     t.previouslyAnswered=[...answered].sort();
     if (fixedBoard) t.pool=[...prepared.ordered].sort();
     if(usesPlaces) startCycle(t,game,context(t,events),prepared);
@@ -267,7 +282,8 @@ export function tableEngine({cards,areaOrder,game,rule,shared,seeded,fingerprint
   function legalActions(t) {
     if (!t || t.endReason) return [];
     const actions=COVER_ACTIONS.filter(type=>changeCover({...t,covers:[...t.covers]},type,t.runningSince)).map(type=>({type}));
-    if (t.covers.includes('leave')) for (const destination of ['replay','choose']) actions.push({type:ABANDON,destination});
+    // End game stands in every pause, whatever stopped the game: a tab left, a device asleep or the player's own Pause
+    if (t.covers.length) actions.push({type:ABANDON});
     if (t.covers.length) return actions;
     const access=usesPlaces ? {place:id=>place(t,id),askable:id=>placeIsReady(t,id)} : {card};
     actions.push({type:'clock'},...(usesPlaces?cycleActions(t,game,access):game.legalActions(t,access)));
@@ -317,7 +333,7 @@ export function tableEngine({cards,areaOrder,game,rule,shared,seeded,fingerprint
       play.emit(!t.covers.length ? RESUMED : t.covers.includes('pause') ? 'resumeRequired' : 'covered',{reasons:[...t.covers]});
     } else if (action.type===ABANDON) {
       t.endReason=ABANDON; t.runningSince=null;
-      play.emit('abandoned',{destination:action.destination});
+      play.emit('abandoned');
     } else if (!clockExpired && action.type!=='clock') {
       switch (action.type) {
         case 'next':
@@ -353,15 +369,20 @@ export function tableEngine({cards,areaOrder,game,rule,shared,seeded,fingerprint
     const histories=Object.fromEntries(saved.areas.map(area=>[area,
       saved.previouslyAnswered.filter(id=>records.get(id)?.area===area)]));
     const draft={game:saved.game,seats:saved.seats,areas:saved.areas,
-      height:saved.height,way:saved.way,answerSeconds:answerSecondsOf(saved.answerMs),
+      height:saved.height,services:saved.rules.game.fixedListEntries,way:saved.way,answerSeconds:answerSecondsOf(saved.answerMs),
       ...(saved.rules.game.deckChoices && {decks:saved.rules.game.deckRebuildLimit})};
     return begin(draft,{seed:saved.seed,tableId:saved.tableId,now:0,histories},false,{replaying:true}).table;
   }
 
   const validate = table => validTableCheckpoint(table,{
     version,fingerprint,ruleFingerprint,game,rule,shared,areaOrder,records,playRules,tableOffer,validSetup,card,validSeat,
+    legacyCollectRules,legacyCollectFingerprint,legacyFlashRules,legacyFlashFingerprint,configuredRules,
     whole,uniqueList,cardSuit,seedRange:SEED_RANGE,outcomes:OUTCOMES,
     answerSecondsOf,lastTicks,opening:()=>replayOpening(table),
+    replayChoices:opened=>{
+      const random=randomAt(opened,seeded);
+      return id=>sampleChoices(card(id),random,shared.wrongChoiceCount);
+    },
     ...(usesPlaces && {place:id=>place(table,id),askable:id=>placeIsReady(table,id)})
   });
   return {start:(draft,inputs)=>begin(draft,inputs),startCandidate:(draft,inputs)=>begin(draft,inputs,true),

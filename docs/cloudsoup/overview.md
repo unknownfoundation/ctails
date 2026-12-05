@@ -8,7 +8,7 @@ The site opens to the Storage overview. Choose an area in the navigation or sear
 
 The overview gives each group its own tile. The desktop sidebar and the phone’s Areas drawer list services beneath the current area, each in its group’s colour. The card names its group under the service title.
 
-A service card opens with its definition and When to use, followed by the kinds it covers. Choosing shows neighbour buttons and comparison tables with plain-text row names. Facts uses the same reading scale as the neighbouring sections. The numbered AWS sources list at the foot gives each documentation address and a separate row for pricing where the record supplies it. Ask AI appears at the end of the sections under each kind. The footer links to Terms.
+A service card opens with its definition and When to use, followed by the kinds it covers. Choosing shows neighbour buttons and comparison tables with plain-text row names. Facts uses the same reading scale as the neighbouring sections. The numbered AWS sources list at the foot gives each documentation address and a separate row for pricing where the record supplies it. Search the web appears at the end of the sections under each kind. The footer links to Terms.
 
 
 Cards use two reading columns when the content area is wide enough and one column on narrower screens. Each comparison takes the full section width. Narrow comparisons stack each value with its label. A comparison that scrolls sideways has a scrollbar below the rows and can take keyboard focus.

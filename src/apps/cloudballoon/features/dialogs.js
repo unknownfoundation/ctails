@@ -9,7 +9,11 @@
     syncClock();
   }
   function hideDialog() {
-    if (dialog === set) request++;
+    if (dialog === set) {
+      request++;
+      familyNotices.withdraw(openSet);
+      familyNotices.withdraw(startVisit);
+    }
     const closing = dialog;
     dialog = null;
     closing.close();

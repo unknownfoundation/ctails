@@ -5,9 +5,9 @@ import {join} from 'node:path';
 import {after,before,describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {pixelsAt} from '../lib/pixels.mjs';
-import {tableClock} from '../../src/apps/cloudforest/lib/table-time.mjs';
 import {openPage} from '../../scripts/look/page.mjs';
 import {openTable,setHandCount} from './table-page.mjs';
+import {TABLE_LAYOUT} from '../../src/apps/cloudforest/build/config.mjs';
 
 const games = ['last-card','ladder','collect','flash'];
 const ready = ['choose','choose','ready','pick'];
@@ -101,26 +101,26 @@ describe('Forest owners’ remarks',()=>{
   before(async()=>{ page=await openPage(process.env.FOREST_BROWSER_PORT); });
   after(async()=>{ await page?.close(); });
 
-  remark('RM.02','FW.01 gives every suit a round mark on the joker and keeps its name accessible','?state=suit',async(width)=>{
+  remark('RM.02','FW.01 gives every suit its sign in the joker\u2019s corner and keeps its name accessible','?state=suit',async(width)=>{
     for (const [index,suit] of ['mushroom','cone','leaf','acorn'].entries()) {
       if (index) await openTable(page,'?state=suit',width);
       const namingSeat=await read(()=>document.querySelector('.seat.is-turn').dataset.p);
       await read(suit=>document.querySelector('.suits [data-suit="'+suit+'"]').click(),suit);
       await page.settle();
       const badge=await read(()=>{
-        const marker=document.querySelector('.top-card .follow-mark');
-        const count=document.querySelector('.deck .deck-left');
-        const sign=marker.querySelector('.suit-sign');
-        const label=marker.closest('.pile').getAttribute('aria-label');
-        const pile=marker.parentElement.getBoundingClientRect(), right=marker.getBoundingClientRect();
-        return {size:[right.width,right.height],
-          inside:right.top>=pile.top && right.right<=pile.right && right.left>pile.left+pile.width/2,
-          round:getComputedStyle(marker).borderRadius===getComputedStyle(count).borderRadius,
-          visible:sign.checkVisibility({visibilityProperty:true}) && count.checkVisibility({visibilityProperty:true}),
-          label};
+        const card=document.querySelector('.pile-stack .top-card .card');
+        const sign=card.querySelector('.corner .sign');
+        const label=card.closest('.pile').getAttribute('aria-label');
+        const face=card.getBoundingClientRect(), box=sign.getBoundingClientRect();
+        return {kind:card.dataset.kind,named:sign.dataset.suit,size:[box.width,box.height],
+          inside:box.top>=face.top && box.left>=face.left && box.right<=face.left+face.width/2,
+          visible:sign.checkVisibility({visibilityProperty:true}),marks:document.querySelectorAll('.follow-mark').length,label};
       });
+      assert.equal(badge.kind,'joker',suit);
+      assert.equal(badge.named,suit);
       assert.ok(badge.size[0]>0 && badge.size[0]===badge.size[1],suit);
-      assert.equal(badge.visible && badge.round && badge.inside,true,suit);
+      assert.equal(badge.visible && badge.inside,true,suit);
+      assert.equal(badge.marks,0,'no second mark beside the joker\u2019s corner');
       assert.ok(badge.label.toLowerCase().endsWith(suit),badge.label);
       const hand=await read(()=>{
         const seat=document.querySelector('.seat.is-turn');
@@ -142,17 +142,23 @@ describe('Forest owners’ remarks',()=>{
       assert.equal(await read(owlAndSpeech),true,game);
     }
   });
-  remark('FW.03','fits long hands in their lanes without a rail',table,async(width)=>{
+  remark('FW.03','scrolls long hands from the start of their lane, keeping the acting hand larger',table,async(width)=>{
     if (width===1440) {
       for (const seat of ['1','2','3','4']) await setHandCount(page,{seat,count:12});
       await page.settle();
-      assert.equal(await read(()=>[...document.querySelectorAll('.seat .hand')].every(hand=>{
+      const hands=await read(()=>[...document.querySelectorAll('.seat .hand')].map(hand=>{
         const box=hand.getBoundingClientRect();
-        return !hand.hasAttribute('data-hand-scroll') && [...hand.children].every(card=>{
-          const face=card.getBoundingClientRect();
-          return face.left>=box.left-6 && face.right<=box.right+6;
-        });
-      })),true);
+        return {scrolls:hand.hasAttribute('data-hand-scroll'),turn:hand.closest('.seat').classList.contains('is-turn'),
+          face:parseFloat(getComputedStyle(hand.querySelector('li .card')).width),
+          startsInLane:hand.firstElementChild.getBoundingClientRect().left>=box.left-1};
+      }));
+      assert.equal(hands.length,4);
+      assert.ok(hands.every(hand=>hand.scrolls),'a hand of twelve scrolls at every seat: '+JSON.stringify(hands));
+      const acting=hands.filter(hand=>hand.turn),waiting=hands.filter(hand=>!hand.turn);
+      assert.equal(acting.length,1);
+      assert.equal(new Set(waiting.map(hand=>hand.face)).size,1,'one waiting card size: '+JSON.stringify(hands));
+      assert.ok(Math.abs(acting[0].face-waiting[0].face*TABLE_LAYOUT.turnCardShare)<=0.5,JSON.stringify(hands));
+      assert.ok(hands.every(hand=>hand.startsInLane));
     } else assert.equal(await read(()=>document.querySelector('.seat.is-turn .hand').checkVisibility()),true);
   });
   remark('FW.04','swipes and drags only an overflowing hand',table,async(width)=>{
@@ -208,8 +214,15 @@ describe('Forest owners’ remarks',()=>{
       assert.ok((await read(portraitLights)).every(Boolean),game);
     }
   });
-  remark('FW.07','gives the game choices the window’s shadow','?state=abandon',async(width)=>{
-    const shadow=await read(()=>getComputedStyle(document.querySelector('#leave')).boxShadow);
+  remark('FW.07','gives the game choices the window’s shadow','?step=2',async(width)=>{
+    const shadow=await read(()=>{
+      const sample = document.createElement('span');
+      sample.style.boxShadow='var(--window-shadow-on-veil)';
+      document.body.append(sample);
+      const value=getComputedStyle(sample).boxShadow;
+      sample.remove();
+      return value;
+    });
     await openTable(page,'?step=1',width);
     assert.deepEqual(await read(()=>[...new Set([...document.querySelectorAll('.games .game')].map(game=>getComputedStyle(game).boxShadow))]),[shadow]);
   });
@@ -240,29 +253,26 @@ describe('Forest owners’ remarks',()=>{
     const title={textContent:''}, pause={textContent:''};
     const source=readFileSync(new URL('../../src/apps/cloudforest/features/clock.js',import.meta.url),'utf8');
     const paint=runInNewContext(source+'\npaintTableClock',{
-      DATA:{shared:{timer:{signals:[],lastTicks:[]}}},tableClock,CLOCK_MINUTE:60,MS_PER_S:1000,table:{},
+      DATA:{shared:{timer:{signals:[],lastTicks:[]}}},CLOCK_MINUTE:60,MS_PER_S:1000,table:{},
       $:selector=>selector.startsWith('.title') ? title : pause,
     });
     for (const [activeMs,label,dateTime] of [[1859999,'00:30:59','PT0H30M59S'],[1860000,'00:31:00','PT0H31M0S'],
       [1919999,'00:31:59','PT0H31M59S'],[3600000,'01:00:00','PT1H0M0S'],[360000000,'100:00:00','PT100H0M0S']]) {
       paint({activeMs});
       assert.deepEqual([title.textContent,title.dateTime],[label,dateTime]);
+      assert.deepEqual([pause.textContent,pause.dateTime],[label,dateTime]);
     }
     assert.equal(await read(clockAnimations),0);
   });
-  remark('FW.10','puts the three named actions in one row in the end window','?state=abandon',async()=>{
+  remark('FW.10','puts the three named actions in one row on the paused table','?state=paused',async()=>{
     const info=await read(()=>{
-      const dialog=document.querySelector('#leave');
-      const row=dialog.querySelector('footer');
-      const actions=[...row.children];
-      const {clientWidth,offsetWidth}=dialog;
-      const inset=parseFloat(getComputedStyle(dialog).paddingInlineStart);
-      return {labels:actions.map(action=>action.textContent.trim()),rows:new Set(actions.map(action=>action.offsetTop)).size,
-        noNote:!dialog.querySelector('#leave-d'),fits:Math.abs(offsetWidth-row.offsetWidth-2*inset)<=1,
-        inside:actions.every(action=>action.offsetLeft>=inset-1 && action.offsetLeft+action.offsetWidth<=clientWidth-inset+1),
-        focused:document.activeElement===actions[0]};
+      const actions=[...document.querySelectorAll('.pause-actions > *')];
+      const boxes=actions.map(action=>action.getBoundingClientRect());
+      return {labels:actions.map(action=>action.textContent.trim()),rows:new Set(boxes.map(box=>box.top)).size,
+        inside:boxes.every(box=>box.left>=0 && box.right<=innerWidth && box.bottom<=innerHeight),
+        focused:document.activeElement.id};
     });
-    assert.deepEqual(info,{labels:['Keep playing','Restart game','Leave'],rows:1,noNote:true,fits:true,inside:true,focused:true});
+    assert.deepEqual(info,{labels:['End game','Rules','Play on'],rows:1,inside:true,focused:'cover-h'});
   });
   remark('FW.11','places Ladder speech by the owl and replays its eight-second fade','?game=ladder&state=choose',async width=>{
     const timing=()=>read(()=>{
@@ -343,25 +353,25 @@ describe('Forest owners’ remarks',()=>{
     assert.ok(names.length>=20 && names.length<=30 && names.every(name=>name.split(/\s+/).length<=2 && !/^(?:Dead\b|Yak Shave$|Null$)/i.test(name)));
     for (const name of ['Closure','Event Loop','Kafka','Undefined']) assert.ok(names.includes(name),name);
   });
-  remark('FW.18','centres the winner in a five-slot row or the phone list','?screen=end&seats=2',async(width)=>{
-    const layout=()=>read(()=>{
-      const row=document.querySelector('.end-places');
-      const [winner,...others]=row.querySelectorAll('.end-seat');
-      const box=winner.getBoundingClientRect(), middle=(box.left+box.right)/2;
-      return {centre:Math.abs(middle-innerWidth/2)<=1,slots:getComputedStyle(row).gridTemplateColumns.split(' ').length,
-        others:others.map(other=>{const r=other.getBoundingClientRect();return {left:r.left<middle,below:r.top>box.top};})};
-    });
-    const first=await layout();
-    assert.ok(first.centre && (width===1440 ? first.slots===5 : first.others.every(row=>row.below)),JSON.stringify(first));
-    await openTable(page,'?screen=end',width);
-    const full=await layout();
-    assert.ok(full.centre && (width===1440 ? full.others.map(row=>row.left).join() === 'true,false,true' : full.others.every(row=>row.below)),JSON.stringify(full));
+  remark('FW.18','centres the podium as one group','?screen=end&seats=2',async(width)=>{
+    for (const [count,query] of [[2,'?screen=end&seats=2'],[3,'?screen=end&seats=3'],[4,'?screen=end']]) {
+      if (count!==2) {
+        await openTable(page,query,width);
+        await page.settle();
+      }
+      const layout=await read(()=>{
+        const boxes=[...document.querySelectorAll('.end-places .end-seat')].map(seat=>seat.getBoundingClientRect());
+        const left=Math.min(...boxes.map(box=>box.left));
+        const right=Math.max(...boxes.map(box=>box.right));
+        return {count:boxes.length,centre:(left+right)/2,pageCentre:document.documentElement.clientWidth/2,
+          listedBelow:boxes.slice(1).every(box=>box.top>boxes[0].top)};
+      });
+      assert.equal(layout.count,count,query);
+      assert.ok(Math.abs(layout.centre-layout.pageCentre)<=1,query+' '+JSON.stringify(layout));
+      if (width===360) assert.ok(layout.listedBelow,query+' lists the other seats below the winner');
+    }
   });
-  remark('FW.19','links to the Terms glossary from the footer','?step=1',async()=>{
-    assert.equal(await read(()=>[...document.querySelectorAll('footer a')].find(a=>a.querySelector('[data-label="credits.terms"]')?.textContent==='Terms')?.getAttribute('href')),
-      '../cloudsoup/terms/index.html');
-  });
-  remark('FW.20','shows every collection list in its plate slot','?game=collect&state=exchanged',async width=>{
+  remark('FW.20','shows every collection list in its plate slot','?game=collect&state=ready',async width=>{
     const slots=await read(()=>[...document.querySelectorAll('.seat:not([hidden]) .plate')].map(plate=>{
       const list=plate.querySelector('.collect-aim'),p=plate.getBoundingClientRect(),r=list.getBoundingClientRect();
       return {offset:r.top-p.bottom,centre:r.left+r.width/2-p.left-p.width/2,
@@ -384,27 +394,15 @@ describe('Forest owners’ remarks',()=>{
   });
   remark('FN.07 FW.22','paints each window above the table and full hands','?state=paused',async width=>{
     const windows=[['?state=paused','#cover'],['?state=played','#question-window'],['?state=right','#question-window'],
-      ['?state=abandon','#leave'],['?state=suit','.name-suit'],['?state=choose','#rules']];
+      ['?state=suit','.name-suit']];
     for (const [query,selector] of windows) {
       await openTable(page,query,width);
-      if (selector==='#rules') {
-        await page.press("document.querySelector('#rules-open')");
-        await page.js(`new Promise((resolve,reject)=>{
-          const deadline=performance.now()+4000;
-          const open=()=>{
-            if (document.querySelector('#rules')?.open) resolve(true);
-            else if (performance.now()>deadline) reject(new Error('The rules window did not open'));
-            else requestAnimationFrame(open);
-          };
-          open();
-        })`);
-      }
       for (const seat of ['1','2','3','4']) await setHandCount(page,{seat,count:12});
       await read(()=>document.querySelectorAll('.seat').forEach(seat=>seat.setAttribute('data-hand-open','')));
       await page.settle();
       await page.hold(0);
       const frames = process.env.FULL_TABLE_WINDOW_FRAMES;
-      if (frames && ['#cover','#rules'].includes(selector)) {
+      if (frames && selector==='#cover') {
         mkdirSync(frames,{recursive:true});
         writeFileSync(join(frames,`FN.07-${selector.slice(1)}-${width}.png`),await page.frame());
       }
@@ -419,7 +417,11 @@ describe('Forest owners’ remarks',()=>{
       const above=pixelsAt(await page.frame(),points);
       await read(windowSelector=>{
         const sheet=document.querySelector(windowSelector);
-        for (const part of document.querySelector('#table').children) if (!part.contains(sheet)) part.style.opacity='0';
+        for (const part of document.querySelector('#table').children) {
+          // A question or suit stays below the live Pause, Rules and End game controls.
+          if (part.contains(sheet) || (windowSelector !== '#cover' && part.classList.contains('tools'))) continue;
+          part.style.opacity='0';
+        }
       },selector);
       const isolated=pixelsAt(await page.frame(),points);
       const changed=above.filter((pixel,index)=>pixel.some((channel,i)=>channel!==isolated[index][i])).length;
@@ -427,6 +429,40 @@ describe('Forest owners’ remarks',()=>{
       assert.deepEqual(counts,[12,12,12,12],query+' '+selector);
       assert.ok(points.length,query+' '+selector);
     }
+  });
+  remark('FW.25','opens End the game? with no focus ring on its first action unless the keyboard opened it',table,async()=>{
+    // a script's press, as Back or the bar's link opens the window, with no key used
+    await read(()=>document.getElementById('over').click());
+    await page.js('new Promise(resolve=>setTimeout(resolve,400))');
+    const ring=await read(()=>{
+      const focused=document.activeElement;
+      const style=getComputedStyle(focused);
+      return {inWindow:Boolean(focused.closest('dialog[open]')),ring:style.outlineStyle!=='none' && parseFloat(style.outlineWidth)>0};
+    });
+    assert.deepEqual(ring,{inWindow:true,ring:false});
+  });
+  remark('FW.26','keeps the table\'s Play on as green as the other tools while the game is held','?state=paused',async()=>{
+    const faces=await read(()=>{
+      const face=id=>getComputedStyle(document.getElementById(id).querySelector(':scope > span')).backgroundColor;
+      return {play:face('pause'),rules:face('rules-open') ?? face('over'),over:face('over')};
+    });
+    assert.equal(faces.play,faces.over,JSON.stringify(faces));
+  });
+  remark('FW.24','frames every owl bubble in the gold of the turn, at the table and on the pause, before and after a press','?state=paused',async()=>{
+    const edge=()=>read(()=>{
+      const bubble=document.querySelector('.pause-bubble'),probe=document.createElement('span');
+      probe.style.color='var(--gold)';
+      document.body.append(probe);
+      const gold=getComputedStyle(probe).color;
+      probe.remove();
+      const style=getComputedStyle(bubble);
+      return {text:bubble.textContent.trim()!=='',gold:style.outlineColor===gold,width:parseFloat(style.outlineWidth)};
+    });
+    const shown=await edge();
+    assert.ok(!shown.text || (shown.gold && shown.width>0),'the bubble shown with the pause has the gold edge '+JSON.stringify(shown));
+    await read(()=>document.querySelector('.pause-owl').click());
+    const pressed=await edge();
+    assert.ok(pressed.text && pressed.gold && pressed.width>0,'the bubble of a pressed owl has the gold edge '+JSON.stringify(pressed));
   });
   remark('FW.23','lets the pause owl look for three seconds when pressed','?state=paused',async()=>{
     const delay = await read(()=>{

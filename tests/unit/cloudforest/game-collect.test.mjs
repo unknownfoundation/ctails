@@ -4,11 +4,13 @@
 // RULE SCOPE EARN FILE ASSERT TWIN DOUBLE DETERMINISM HONEST RUN
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
+import {readFileSync} from 'node:fs';
+import {savedGame} from '../../../src/apps/cloudforest/features/saved-game.mjs';
 import {collect,collectProgress,collectStandings} from '../../../src/apps/cloudforest/lib/game-collect.mjs';
 import {tableEngine} from '../../../src/apps/cloudforest/lib/table.mjs';
 import {seeded} from '../../../src/family/lib/random.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
-import {card,makeSeats} from './fixtures.mjs';
+import {card,makeSeats,storeFixture,storeSnapshot} from './fixtures.mjs';
 import {hand,rule,shared} from './sheet-table.mjs';
 
 const SEED=17;
@@ -24,10 +26,15 @@ const records=SERVICES.flatMap((service,index)=>Object.entries(BANDS).flatMap(([
   }))));
 const settings=rule('collect');
 
-function game({size=2,cards=records,seed=SEED}={}) {
-  const engine=tableEngine({cards,areaOrder:AREAS,game:collect,rule:settings,shared,seeded,fingerprint:'collect'});
+const savedCards=['birch','oak','fir'].flatMap(service=>['low','court','ace'].map(band=>
+  card(service+'-'+band,{service,band})));
+const savedCollect=()=>JSON.parse(readFileSync(new URL('./collect-with-added-spares.json',import.meta.url),'utf8'));
+const savedEngine=()=>tableEngine({cards:savedCards,areaOrder:['one'],game:collect,rule:settings,shared,seeded,fingerprint:'sheet'});
+
+function game({size=2,cards=records,seed=SEED,rule=settings,services}={}) {
+  const engine=tableEngine({cards,areaOrder:AREAS,game:collect,rule,shared,seeded,fingerprint:'collect'});
   const input={seed,tableId:'collect-test',now:CLOCK_START};
-  let position=engine.start({game:'collect',seats:makeSeats(size),way:'aloud',answerSeconds:ANSWER_SECONDS,areas:AREAS},input);
+  let position=engine.start({game:'collect',seats:makeSeats(size),way:'aloud',answerSeconds:ANSWER_SECONDS,areas:AREAS,services},input);
   assert.ok(position.table,'the deal is admitted');
   const actions=type=>engine.legalActions(position.table).filter(action=>!type || action.type===type);
   function move(type,fields={},now=position.table.runningSince ?? CLOCK_START) {
@@ -54,7 +61,60 @@ function playAndAnswer(match,outcome) {
 }
 
 describe('Collect',()=>{
-  it('deals every seat a list of five different services and a hand at random from one shuffled deck of every list\'s cards and the jokers',()=>{
+  it('refuses a new opening when both lists would need a sixth spare per seat',()=>{
+    const draft={game:'collect',seats:makeSeats(2),way:'aloud',areas:['one'],services:3,answerSeconds:ANSWER_SECONDS};
+    assert.deepEqual(savedEngine().start(draft,{seed:SEED,tableId:'new-collect',now:CLOCK_START}),{table:null,events:[]});
+  });
+
+  it('resumes and plays a Collect save dealt with extra spares',async()=>{
+    const saved=savedCollect();
+    const store=storeFixture(),engine=savedEngine();
+    storeSnapshot(store,saved);
+    const keeper=savedGame({store,exclusive:operation=>operation(),fingerprint:saved.fingerprint});
+    const {table}=await keeper.restore(engine.validate);
+    assert.ok(table,'the keeper restores the pre-change save');
+    assert.equal(Object.keys(table.cardPlaces).length,28);
+    assert.deepEqual(table.zones,saved.zones);
+    const press=(table,type)=>{
+      const action=engine.legalActions(table).find(action=>action.type===type);
+      assert.ok(action,type);
+      return engine.step(table,{...action,tableId:table.tableId,revision:table.revision,now:CLOCK_START});
+    };
+    const resumed=press(table,'resume');
+    const played=press(resumed.table,'play');
+    assert.equal(played.table.phase,'question');
+    assert.ok(played.events.some(({type})=>type==='questionOpened'));
+    const committed=await keeper.commit(table,played);
+    assert.equal((await keeper.restore(engine.validate)).table.revision,committed.table.revision);
+  });
+
+  it('refuses the same saved deal when one physical card is missing',()=>{
+    const saved=savedCollect();
+    delete saved.cardPlaces[saved.zones.deck.pop()];
+    assert.equal(savedEngine().validate(saved),false);
+  });
+
+  it('defaults to four services and keeps the selected kit in a saved table',()=>{
+    assert.equal(Object.values(game().table.collect.aims)[0].length,4);
+    for (const [services,simple] of [[3,1],[4,2],[5,3]]) for (const size of [2,3,4]) {
+      const match=game({size,services});
+      const {table}=match;
+      assert.deepEqual(table.rules.game.targetKitByType,{simple,middle:1,hard:1});
+      for (const {id} of table.seats) {
+        const list=table.collect.aims[id];
+        const opening=hand(table,id).map(card=>table.cardPlaces[card]);
+        assert.equal(new Set(list).size,services);
+        assert.equal(opening.length,6);
+        assert.ok(opening.every(place=>place.kind!=='joker' && !list.includes(place.service)));
+      }
+      assert.equal(match.engine.validate(table),true);
+      const fault=structuredClone(table);
+      fault.collect.aims[fault.turnSeat][1]=fault.collect.aims[fault.turnSeat][0];
+      assert.equal(match.engine.validate(fault),false);
+    }
+  });
+
+  it('deals every seat a list of four different services and a hand at random from one shuffled deck of every list\'s cards and the jokers',()=>{
     const match=game({size:2});
     const {table}=match;
     const {fixedListEntries,handSize,entryCopies,spareCardsPerSeat,jokerCount}=table.rules.game;
@@ -71,21 +131,73 @@ describe('Collect',()=>{
       assert.equal(match.engine.validate(table),true);
       for (const service of list) assert.equal(all.filter(place=>place.service===service).length,entryCopies,service);
     }
-    // the hands are dealt at random: across seeds, a seat's opening holds different counts of its own list's services
-    const counts=new Set();
-    for (let seed=1;seed<=12;seed++) {
-      const other=game({size:2,seed}).table;
-      const [seat]=other.seats.map(({id})=>id);
-      counts.add(hand(other,seat).filter(card=>other.collect.aims[seat].includes(other.cardPlaces[card].service)).length);
+  });
+
+  it('uses the five-spare deck when overlapping lists leave enough eligible cards',()=>{
+    const cards=records.filter(record=>SERVICES.slice(0,7).includes(record.service));
+    const match=game({size:2,cards});
+    const {table}=match;
+    assert.equal(new Set(Object.values(table.collect.aims).flat()).size,7);
+    assert.deepEqual(table.seats.map(({id})=>hand(table,id).length),[6,6]);
+    assert.equal(table.zones.deck.length,18);
+    assert.equal(match.engine.validate(table),true);
+  });
+
+  for (const size of [2,3,4]) {
+    it('opens '+size+' seats with six cards, no matched places and no jokers across 40 seeds',()=>{
+      const selections=[records,records.filter(record=>SERVICES.slice(0,5).includes(record.service))];
+      for (const cards of selections) for (let seed=1;seed<=40;seed++) {
+        const match=game({size,cards,seed});
+        const {table}=match;
+        for (const {id} of table.seats) {
+          const places=hand(table,id).map(card=>table.cardPlaces[card]);
+          assert.equal(places.length,6);
+          assert.deepEqual(collectProgress(table.collect.aims[id],places),[false,false,false,false],
+            'seed '+seed+', seat '+id);
+          assert.ok(places.every(place=>place.kind!=='joker'),'seed '+seed+', seat '+id);
+        }
+        assert.equal(match.engine.validate(table),true);
+      }
+    });
+  }
+
+  it('passes over forbidden cards in order and leaves the plain shuffled deal available',()=>{
+    const restricted=game().table;
+    const plain=game({rule:{...settings,restrictOpeningHand:false}}).table;
+    const deck=[...plain.seats.flatMap(({id})=>hand(plain,id)),...plain.zones.deck];
+    for (const {id} of restricted.seats) {
+      const expected=[];
+      while (expected.length<6) {
+        const eligible=deck.findIndex(card=>{
+          const place=plain.cardPlaces[card];
+          return place.kind!=='joker' && !restricted.collect.aims[id].includes(place.service);
+        });
+        assert.ok(eligible>=0);
+        expected.push(...deck.splice(eligible,1));
+      }
+      assert.deepEqual(hand(restricted,id),expected);
     }
-    assert.ok(counts.size>1,'every opening hand held the same number of its own services: '+[...counts]);
+    assert.deepEqual(restricted.zones.deck,deck);
+    assert.deepEqual(restricted.cardPlaces,plain.cardPlaces);
+    assert.ok(plain.seats.some(({id})=>hand(plain,id).some(card=>
+      plain.cardPlaces[card].kind==='joker' || plain.collect.aims[id].includes(plain.cardPlaces[card].service))));
+  });
+
+  it('restores a saved Collect hand dealt before the restriction was added',()=>{
+    const {restrictOpeningHand,...previous}=settings;
+    const match=game({rule:previous,services:5});
+    const opening=structuredClone(match.table);
+    assert.equal(game().engine.validate(opening),true);
+    const changed=structuredClone(opening);
+    changed.rules.game.restrictOpeningHand=restrictOpeningHand;
+    assert.equal(game().engine.validate(changed),false);
   });
 
   it('offers the mover every card of its own hand to play, and no other source',()=>{
     const match=game();
     const {table}=match;
     // the covers and the clock are the table's own; of the game's actions, only plays are offered
-    const covers=new Set(['pause','hide','sleep','leave','clock']);
+    const covers=new Set(['pause','hide','sleep','clock']);
     assert.deepEqual(match.actions().map(action=>action.type).filter(type=>!covers.has(type)),Array(table.rules.game.handSize).fill('play'));
     assert.deepEqual(match.actions('play').map(action=>action.id).sort(),[...hand(table,table.turnSeat)].sort());
   });
@@ -168,7 +280,7 @@ describe('Collect',()=>{
     const {table}=match;
     const mover=table.turnSeat;
     const list=table.collect.aims[mover];
-    // the mover holds four of its five services and the deck's top is the fifth
+    // the mover lacks one service and the deck's top fills that place
     const held=hand(table,mover);
     const missing=list[4];
     held.slice(0,4).forEach((id,index)=>{ table.cardPlaces[id]={...table.cardPlaces[id],service:list[index],kind:'number'}; });

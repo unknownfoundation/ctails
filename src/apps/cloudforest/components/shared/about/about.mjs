@@ -1,7 +1,7 @@
 // "About this page": the family's six parts in Forest's dress, with Forest's own line of what it is and its credits.
 // The text stands in the page: without a script it is read in place; with one it is a dialog in the middle of the
 // window.
-import { ABOUT, T } from '../../../build/locales.mjs';
+import { used, ABOUT, T } from '../../../build/locales.mjs';
 import { maker } from '../../../../../family/components/about/maker.mjs';
 import { awsDocumentation, awsLicences, bundledCredits } from '../../../../../family/components/about/credits.mjs';
 import { aboutCredits } from '../../../build/content.mjs';
@@ -28,7 +28,7 @@ const credit = (term, line, rest, source = '') => `      <dt data-label="about.c
 
 export default () => renderReadingSheet({
   id:'about', heading:wordSpan('about.project'), close:wordSpan('common.close'), initiallyOpen:true,
-  body:renderAboutBody({
+  body:renderAboutBody({ used,
     about:ABOUT,product:PRODUCT,label:wordSpan,facts:awsDocumentation(attribution),
     privacy:p('about.parts.privacy.cloudforest'),
     credits:awsLicences(attribution) + bundledCredits(attribution) + `

@@ -31,8 +31,11 @@
 <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5Q7 3 8.4 3.8L19.6 10.7Q21 11.6 19.6 12.5L8.4 19.4Q7 20.2 7 18.7Z"/></symbol>
 <symbol id="i-rules" viewBox="0 0 24 24"><path d="M3 5Q3 4 4 4H9Q12 4 12 7V20Q12 18 9 18H4Q3 18 3 17Z"/><path d="M21 5Q21 4 20 4H15Q12.6 4 12.6 7V20Q12.6 18 15 18H20Q21 18 21 17Z"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M12 4H5A2 2 0 0 0 3 6V18A2 2 0 0 0 5 20H12V17H6V7H12Z"/><path d="M16 6.5 22 12 16 17.5V13.5H10V10.5H16Z"/></symbol>
 <!-- the turn mark on a player's animal and name in the setup: a tap takes the next one in order; the head's
      "Start over" wears it too -->
+<!-- back: an arrow pointing left, in the tools' stroke -->
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M3 12 10 5V19Z"/></symbol>
 <symbol id="i-next" viewBox="0 0 24 24"><path d="M19 12.5A7 7 0 1 1 16.4 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20.5 3.5V10.5H13.5Z"/></symbol>
 <!-- the marks of the games, one set on one grid (48), in the forest's flat manner and palette, each with its
      flat shadow in the paper's darker tone. Last card shows a card flying onto a pile. Ladder shows a counter on a rung.

@@ -2,7 +2,7 @@
 export const LAST_CARD_QUEEN='queen';
 export const LAST_CARD_JOKER='joker';
 export const LAST_CARD_NUMBER='number';
-export const LAST_CARD_RIGHT='right';
+const LAST_CARD_RIGHT='right';
 
 export function pendingCardEffect({kind,outcome,remaining,rule}) {
   if (outcome && outcome!==LAST_CARD_RIGHT) return {kind:'penalty',count:kind==='king'?rule.kingDrawCount:rule.wrongDrawCount};

@@ -1,6 +1,6 @@
 // Reconcile quiz questions and artwork with the indexed area, thread and reference cards.
-import { buildAddress, makeDomId } from '../../../src/family/lib/addresses.mjs';
-import { awsIcon, cardPage, TERMS_PAGE } from '../../../src/apps/cloudsoup/build/paths.mjs';
+import { buildAddress } from '../../../src/family/lib/addresses.mjs';
+import { awsIcon, cardPage } from '../../../src/apps/cloudsoup/build/paths.mjs';
 import { isObject } from './relations.mjs';
 import { serviceRef, termRef } from './cloudsoup.mjs';
 import { checkThread } from './evidence.mjs';
@@ -29,9 +29,8 @@ function checkCards(reader, soup) {
     const term = isTerm ? soup.terms.get(area + '/' + id) : undefined;
     if (soup.index) expect(card || term, path + '.key', 'must name an actual Soup ' + (isTerm ? 'term' : 'service'));
     if (term || card) {
-      const page = isTerm ? TERMS_PAGE : cardPage(area, id);
-      const fragment = isTerm ? '#term-' + makeDomId(id) : '';
-      const href = soup.pages && Object.hasOwn(soup.pages, page) ? buildAddress({ page, from: LANDING }) + fragment : null;
+      const page = isTerm ? null : cardPage(area, id);
+      const href = page && soup.pages && Object.hasOwn(soup.pages, page) ? buildAddress({ page, from: LANDING }) : null;
       equal(row.href, href, path + '.href', 'must lead to the registered page of ' + row.key);
       equal(row.name, (term?.name ?? card?.shortName ?? card.name).text, path + '.name', 'name must belong to ' + row.key);
       const ref = term ? termRef(area, id) + '.name' : serviceRef(area, id) + (card.shortName ? '.short_name' : '.name');

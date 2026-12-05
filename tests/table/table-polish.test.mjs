@@ -8,6 +8,9 @@ import {forestIndex,forestOrigin,openTable,tableWithSeats} from './table-page.mj
 const games=['?state=choose','?game=collect&state=ready','?game=ladder&state=choose','?game=flash&state=pick'];
 const speechStates=['?state=must-take','?state=played','?state=round-finishing','?state=last-deck','?game=ladder&state=must-take','?game=ladder&state=up'];
 const heights={360:780,1440:847};
+const balloonIndex=process.env.FOREST_TEST_ORIGIN || process.env.FOREST_TEST_BUILD
+  ? new URL('../cloudballoon/index.html',forestIndex)
+  : new URL('../../src/apps/cloudballoon/dist/cloudballoon/index.html',import.meta.url);
 let page;
 const read=(fn,...args)=>page.js('('+fn+')(...'+JSON.stringify(args)+')');
 const open=(query,width)=>openTable(page,query,width,heights[width]);
@@ -32,18 +35,14 @@ function plateMeasurements(){
       const range=document.createRange();range.selectNodeContents(word);
       return new Set([...range.getClientRects()].map(r=>r.top)).size>1;
     }).map(word=>word.textContent);
-    return {faults,broken,box:[box.x,box.y,box.width,box.height].map(Math.round),
+    return {at:plate.closest('.seat').dataset.at,faults,broken,box:[box.x,box.y,box.width,box.height].map(Math.round),
       lines:Math.round(rect(plate.querySelector('.pts')).height/parseFloat(getComputedStyle(plate.querySelector('.answer-counts')).lineHeight))};
   });
 }
 function speech(){
   const line=document.querySelector('.owl-line');
-  const gaps=[...line.querySelectorAll('img')].flatMap(img=>{
-    const sibling=img.nextElementSibling;
-    if(!sibling || !/^[,.]/.test(sibling.textContent)) return [];
-    const range=document.createRange();range.setStart(sibling.firstChild,0);range.setEnd(sibling.firstChild,1);
-    return [range.getBoundingClientRect().left-img.getBoundingClientRect().right];
-  });
+  const portrait=line.querySelector('img');
+  const next=portrait?.nextElementSibling?.textContent.trim();
   const rows=new Map();
   const walker=document.createTreeWalker(line,NodeFilter.SHOW_TEXT);
   while(walker.nextNode()){
@@ -54,22 +53,44 @@ function speech(){
       rows.set(top,(rows.get(top)??0)+1);
     }
   }
-  return {count:line.querySelectorAll('img').length,gaps,text:line.innerText,rows:[...rows.values()]};
+  return {count:line.querySelectorAll('img').length,address:portrait===line.firstElementChild ? next : null,text:line.innerText,rows:[...rows.values()]};
 }
-function corners(rank){
-  return [...document.querySelectorAll('.hand')].filter(hand=>hand.checkVisibility()).flatMap(hand=>{
-    const cards=[...hand.querySelectorAll('li:not(.gone,.drawn) .card')];
-    return cards.slice(0,-1).flatMap((card,index)=>{
+function widenCornerRanks(rank){
+  for (const card of document.querySelectorAll('.hand li:not(.gone,.drawn) .card')) {
+    const value=card.querySelector('.effect-figure') ?? card.querySelector('.rk');
+    if (value && getComputedStyle(value).clipPath==='none') value.textContent=rank;
+  }
+  // Give the painter the new rank width before reading which parts of it are in reach.
+  window.dispatchEvent(new Event('resize'));
+}
+function corners(){
+  const found=[];
+  for (const hand of [...document.querySelectorAll('.hand')].filter(hand=>hand.checkVisibility())) {
+    const cards=[...hand.querySelectorAll('li:not(.gone,.drawn):has(.card)')];
+    for (const [index,slot] of cards.slice(0,-1).entries()) {
+      const box=slot.getBoundingClientRect();
       const next=cards[index+1].getBoundingClientRect();
-      if(next.left>=card.getBoundingClientRect().right) return [];
-      const value=card.querySelector('.effect-figure') ?? card.querySelector('.rk');
-      if(!value || !card.querySelector('.corner .sign') || getComputedStyle(value).clipPath!=='none') return [];
-      value.textContent=rank;
-      return [value,card.querySelector('.corner .sign')].map(mark=>{
-        const r=mark.getBoundingClientRect();return Math.round(r.right-next.left);
-      });
-    });
-  });
+      if (next.left>=box.right) continue;
+      const angle=(parseFloat(getComputedStyle(slot).rotate) || 0)*Math.PI/180;
+      const marks=[slot.querySelector('.effect-figure') ?? slot.querySelector('.rk'),slot.querySelector('.corner .sign')];
+      for (const mark of marks.filter(mark=>mark && getComputedStyle(mark).clipPath==='none')) {
+        const bounds=mark.getBoundingClientRect();
+        const style=getComputedStyle(mark);
+        const width=mark.offsetWidth ?? parseFloat(style.width);
+        const height=mark.offsetHeight ?? parseFloat(style.height);
+        const points=[-.35,0,.35].flatMap(a=>[-.35,0,.35].map(b=>{
+          const x=a*width,y=b*height;
+          return [bounds.x+bounds.width/2+x*Math.cos(angle)-y*Math.sin(angle),
+            bounds.y+bounds.height/2+x*Math.sin(angle)+y*Math.cos(angle)];
+        }));
+        for (const [x,y] of points) {
+          const hit=document.elementsFromPoint(x,y).map(node=>node.closest('.hand > li')).find(node=>node?.parentElement===hand);
+          if (hit) found.push({card:slot.dataset.card,mark:mark.textContent,covered:hit!==slot});
+        }
+      }
+    }
+  }
+  return found;
 }
 function shuffle(){
   const deck=document.querySelector('.deck .stack').getBoundingClientRect();
@@ -99,7 +120,7 @@ describe('Forest review table',()=>{
         if(width===1440 && game.includes('ladder')) assert.equal(new Set(plates.map(p=>p.lines)).size,1);
       });
     }
-    for(const seats of [2,3,4]) it('shares each plate size and each clear place with Flash at '+width+' seats '+seats,async()=>{
+    for(const seats of [2,3,4]) it('shares each plate size with Flash, keeps its end plates on the axis and shares each clear place at '+width+' seats '+seats,async()=>{
       await open(tableWithSeats(games[0],seats),width);
       const reference=await read(plateMeasurements);
       await open(tableWithSeats(games[3],seats),width);
@@ -108,7 +129,9 @@ describe('Forest review table',()=>{
       for(const [index,plate] of flash.entries()){
         const [x,y,w,h]=reference[index].box;
         assert.deepEqual(plate.box.slice(2),[w,h]);
-        if(width===1440){
+        if(width===1440 && ['top','bottom'].includes(plate.at)) {
+          assert.ok(Math.abs(plate.box[0]+w/2-width/2)<=1,plate.at+' end plate on the axis '+plate.box);
+        } else if(width===1440) {
           const fits=await read(([x,y,w,h])=>{
             const b=document.querySelector('.flash-board').getBoundingClientRect();
             return Math.hypot(Math.max(b.left-x-w,x-b.right,0),Math.max(b.top-y-h,y-b.bottom,0))>=16;
@@ -117,13 +140,13 @@ describe('Forest review table',()=>{
         }
       }
     });
-    for(const query of speechStates) it('speaks once with punctuation against the portrait at '+width+' '+query,async()=>{
+    for(const query of speechStates) it('speaks once with its address after the portrait at '+width+' '+query,async()=>{
       await open(query,width);
       const line=await read(speech);
       assert.ok(line.text);
       assert.ok(line.count<=1,JSON.stringify(line));
       assert.ok(line.rows.length<=1 || line.rows.every(count=>count>1),JSON.stringify(line));
-      assert.ok(line.gaps.every(gap=>Math.abs(gap)<1),JSON.stringify(line));
+      if (line.address!==null) assert.match(line.address,/^[A-Z]/,JSON.stringify(line));
     });
     it('says the next Ladder act without repeating the rung at '+width,async()=>{
       await open(games[2],width);
@@ -144,27 +167,50 @@ describe('Forest review table',()=>{
     for(const query of ['?state=king-take',games[1],games[2]]) it('exposes the widest rank and suit at '+width+' '+query,async()=>{
       await open(query,width);
       for(const rank of ['10','+2','-1']){
-        const edges=await read(corners,rank);
-        assert.ok(edges.length);
-        assert.ok(edges.every(overlap=>overlap<=0),rank+' protrudes by '+Math.max(...edges));
+        await read(widenCornerRanks,rank);
+        await page.settle();
+        const marks=await read(corners);
+        assert.ok(marks.length);
+        assert.deepEqual(marks.filter(mark=>mark.covered),[],rank+' and its suit are within the exposed strip');
       }
     });
-    it('fits each area caption on one line at '+width,async()=>{
-      for(const query of [games[0],games[2],games[3]]){
+    it('keeps hand and Flash captions on one line with the full name available',async()=>{
+      for (const query of [games[0],games[2],games[3]]) {
         await open(query,width);
-        const lines=await read(()=>[...document.querySelectorAll('.caption-text')].filter(e=>e.checkVisibility()).map(e=>e.offsetHeight/parseFloat(getComputedStyle(e).lineHeight)));
-        assert.ok(lines.length && Math.max(...lines)<1.1,query+' '+lines);
+        const captions=await read(()=>[...document.querySelectorAll('.caption-text')].filter(node=>node.checkVisibility()).map(node=>{
+          const style=getComputedStyle(node);
+          return {text:node.textContent.trim(),lines:Math.round(node.offsetHeight/parseFloat(style.lineHeight)),
+            overflow:style.textOverflow,whiteSpace:style.whiteSpace};
+        }));
+        assert.ok(captions.length,query+' has visible captions');
+        assert.ok(captions.every(({text,lines,overflow,whiteSpace})=>
+          text.length>0 && lines===1 && overflow==='ellipsis' && whiteSpace==='nowrap'),JSON.stringify(captions));
       }
     });
+
     it('shows the suit heading and its four keys in the footer at '+width,async()=>{
       await open('?state=suit',width);
       assert.equal(await page.js("document.querySelector('#ns-h').getBoundingClientRect().height>2"),true);
       assert.equal(await page.js("document.querySelectorAll('.name-suit .family-sheet-actions [data-suit]').length"),4);
     });
-    it('keeps the head above the open question and verdict at '+width,async()=>{
+    it('keeps the table tools reachable during the question and verdict at '+width,async()=>{
       for(const query of ['?state=played','?game=ladder&state=up']){
         await open(query,width);
-        assert.ok(await page.js("document.querySelector('.question-window').getBoundingClientRect().top>=document.querySelector('.title .decks-left').getBoundingClientRect().bottom"));
+        assert.ok(await read(()=>{
+          const window = document.querySelector('.question-window').getBoundingClientRect();
+          const bar = document.querySelector('.fam').getBoundingClientRect();
+          const tools = [...document.querySelectorAll('.tools :is(button,a)')].filter(tool=>tool.checkVisibility());
+          const portrait = document.querySelector('.question-portraits img')?.getBoundingClientRect();
+          const hit = tool => {
+            const { x, y, width, height } = tool.getBoundingClientRect();
+            return tool.contains(document.elementFromPoint(x+width/2,y+height/2));
+          };
+          return window.top >= bar.bottom && tools.length > 0 && tools.every(hit) &&
+            (!portrait || tools.every(tool => {
+              const { left, top, right, bottom } = tool.getBoundingClientRect();
+              return portrait.right <= left || portrait.left >= right || portrait.bottom <= top || portrait.top >= bottom;
+            }));
+        }));
       }
     });
     it('keeps the deck row above the flight and shows the gather in progress at '+width,async()=>{
@@ -224,50 +270,67 @@ describe('Forest review table',()=>{
       assert.doesNotMatch(await page.js("document.querySelector('.end-owl').innerText"),/place|leader|leads/);
       assert.ok(await page.js("document.querySelector('.end-seat-score').getBoundingClientRect().bottom<=document.querySelector('.end-seat-totals').getBoundingClientRect().top+1"));
     });
-    it('opens the two storage notices separately at '+width,async()=>{
-      await open('?notice=1',width);
-      assert.ok(await page.js("document.querySelector('#lost-game').open"));
-      assert.ok(await read(()=>{
-        const dialog=document.querySelector('#lost-game'),style=getComputedStyle(dialog),text=document.createRange();
-        text.selectNodeContents(dialog.querySelector('p'));
-        return dialog.offsetWidth<=Math.ceil(text.getBoundingClientRect().width+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight))+1;
-      }));
+    it('starts the replacement before Got it and dismisses each storage notice at '+width,async()=>{
+      await open('?notice=1&game=ladder',width);
+      assert.equal(await page.js("document.querySelector('#table').dataset.engine"),'ladder');
+      assert.equal(await page.js("document.querySelector('.family-notice:popover-open .notice-words').textContent"),
+        'Your saved game couldn’t be restored, so a new one starts.');
       await open('?notice=unavailable',width);
-      assert.ok(await page.js("document.querySelector('#notice').checkVisibility()"));
-      assert.ok(await page.press("document.querySelector('#notice button')"));
-      assert.equal(await page.js("document.querySelector('#notice').checkVisibility()"),false);
+      assert.ok(await page.press("document.querySelector('[data-notice-acknowledge]')"));
+      assert.ok(await read(async()=>{
+        const plate=document.querySelector('.family-notice');
+        for(let attempt=0;attempt<30 && plate.matches(':popover-open');attempt++){
+          await new Promise(done=>requestAnimationFrame(done));
+        }
+        return !plate.matches(':popover-open');
+      }));
     });
-    it('retries the failed rules from its warning at '+width,async()=>{
-      await open('',width);
+    it('retries the failed table part with a pointer over Setup at '+width,async()=>{
+      await open('?step=3&game=last-card&seats=2',width);
       await page.send('Network.enable');
-      await page.send('Network.setBlockedURLs',{urls:['*rules-last-card.js']});
+      await page.send('Network.setBlockedURLs',{urls:['*table.js']});
       try{
-        assert.ok(await page.press("document.querySelector('.g-rules[data-rules=last-card]')"));
-        await read(()=>new Promise(resolve=>{
-          const warning=document.querySelector('#part-error');
-          if(!warning.hidden) return resolve();
-          new MutationObserver(()=>resolve()).observe(warning,{attributes:true});
+        assert.ok(await page.press("document.querySelector('#start')"));
+        assert.ok(await read(async()=>{
+          for(let attempt=0;attempt<50;attempt++){
+            if(document.querySelector('#set:modal .family-notice:popover-open')) return true;
+            await new Promise(done=>setTimeout(done,30));
+          }
+          return false;
         }));
       }finally{await page.send('Network.setBlockedURLs',{urls:[]});}
-      assert.ok(await page.press("document.querySelector('#part-error button')"));
+      const hit=await read(async()=>{
+        const button=document.querySelector('[data-notice-retry]');
+        await Promise.all(button.closest('.family-notice').getAnimations().map(animation=>animation.finished));
+        const {x,y,width,height}=button.getBoundingClientRect();
+        return button.contains(document.elementFromPoint(x+width/2,y+height/2));
+      });
+      assert.equal(hit,true);
+      assert.ok(await page.press("document.querySelector('[data-notice-retry]')"));
       assert.ok(await read(async()=>{
-        for(let i=0;i<50;i++){
-          if(document.querySelector('#rules').open && document.querySelector('#part-error').hidden) return true;
+        for(let attempt=0;attempt<50;attempt++){
+          if(document.querySelector('#table').dataset.engine==='last-card' && !document.querySelector('#set').open &&
+            !document.querySelector('.family-notice:popover-open')) return true;
           await new Promise(done=>setTimeout(done,30));
         }
         return false;
       }));
     });
-    it('dismisses the quiet Balloon line at '+width,async()=>{
+    it('shows and dismisses Balloon’s storage notice at '+width,async()=>{
       const refusal=await page.send('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Storage denied','SecurityError')}})"});
       try{
-        await page.load(new URL('../cloudballoon/index.html',forestIndex).href,{width,height:heights[width],wait:300,origin:forestOrigin});
+        assert.ok(await page.load(balloonIndex.href,{width,height:heights[width],wait:300,origin:forestOrigin}));
       }finally{await page.send('Page.removeScriptToEvaluateOnNewDocument',{identifier:refusal.identifier});}
-      assert.equal(await page.js("document.querySelector('.storage-unavailable').checkVisibility()"),true);
-      const style=await page.js("(()=>{const s=getComputedStyle(document.querySelector('.storage-unavailable'));return [s.padding,s.backgroundColor]})()");
-      assert.deepEqual(style,['0px','rgba(0, 0, 0, 0)']);
-      assert.ok(await page.press("document.querySelector('.storage-unavailable button')"));
-      assert.equal(await page.js("document.querySelector('.storage-unavailable').checkVisibility()"),false);
+      assert.equal(await page.js("document.querySelector('.family-notice:popover-open .notice-words').textContent"),
+        'This browser won’t keep the questions you answered right, so each visit starts over.');
+      assert.ok(await page.press("document.querySelector('[data-notice-acknowledge]')"));
+      assert.ok(await read(async()=>{
+        const plate=document.querySelector('.family-notice');
+        for(let attempt=0;attempt<30 && plate.matches(':popover-open');attempt++){
+          await new Promise(done=>requestAnimationFrame(done));
+        }
+        return !plate.matches(':popover-open');
+      }));
     });
     it('names the start action once in the setup prompt at '+width,async()=>{
       await open('?step=3',width);

@@ -8,8 +8,8 @@
 //      An id joined by hyphens, or an address of ids
 //      joined by slashes, in a code span (an address of the content) is not a mention, nor is AWS's name of an area or a
 //      service name in the generated records.
-//   5. The label of the family's follow-up link, read from the family's locale file, is the interface's own word and
-//      no mention; the same word beside it still is.
+//   5. The working folder of a checkout is named neither in a doc nor in code; the system's temporary folder may be used.
+//   6. A locale label cannot exempt a banned word.
 //   The banned words are put together from parts below, so that this file names none of them itself.
 import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -57,7 +57,7 @@ describe('mentions check', () => {
     const result = runCheck('mentions', tree({
       'src/apps/cloudsoup/data/areas/example.json': { name: { text: area } },
       'src/apps/cloudsoup/data/cards/example.json': [],
-      'src/family/locales/search.json': { followUp: { label } },
+      'src/family/locales/search.json': { webSearch: { label } },
       'src/apps/soup/README.md': `${area}\n${label}\n`,
     }));
     assert.equal(result.code, 1, result.stderr);
@@ -145,6 +145,22 @@ describe('mentions check', () => {
     assert.deepEqual(result.lines.filter(line => line.includes('time-relative wording')), [
       'mentions: src/apps/soup/order.mjs:1: time-relative wording: // The build used to read the whole table.'
     ]);
+  });
+
+  it('finds the working folder named in a doc and in a code literal', () => {
+    const folder = ['.', 'tmp'].join('');
+    const result = runCheck('mentions', tree({
+      'src/apps/soup/README.md': `Results stay in ${folder}/runs.\n`,
+      'tests/run.mjs': `const saved = '${folder}/golden/golden.json';\n`,
+    }));
+    assert.equal(result.code, 1);
+    assert.ok(result.lines.some(line => line.startsWith('mentions: src/apps/soup/README.md:1: a working folder')));
+    assert.ok(result.lines.some(line => line.startsWith('mentions: tests/run.mjs:1: a working folder')));
+  });
+
+  it('leaves the system temporary folder of a test alone', () => {
+    const result = runCheck('mentions', tree({ 'tests/run.mjs': "const scratch = mkdtempSync(join(tmpdir(), 'run-'));\n" }));
+    assert.equal(result.code, 0);
   });
 
   it('finds a machine-specific executable path in source code', () => {
@@ -236,11 +252,11 @@ describe('mentions check', () => {
     assert.equal(result.lines.filter(line => line.includes('an open task marker')).length, 4, result.lines.join('\n'));
     for (const path of [manifest, schema, fixture]) assert.ok(result.lines.some(line => line.startsWith(`mentions: ${path}:`)));
   });
-  it('lets a doc quote the label of the family\'s follow-up link from its locale file, and still finds the same word outside the label', () => {
+  it('refuses a banned word even when a locale label contains it', () => {
     const word = ['A', 'I'].join('');
-    const locale = { followUp: { label: `Ask ${word}` } };
+    const locale = { webSearch: { label: `Ask ${word}` } };
     const label = runCheck('mentions', tree({ 'src/family/locales/search.json': locale, 'src/apps/soup/README.md': `The mark "Ask ${word}" stands beside a sub-heading.\n` }));
-    assert.equal(label.code, 0, label.lines.join('\n'));
+    assert.equal(label.code, 1, label.lines.join('\n'));
     const prose = runCheck('mentions', tree({ 'src/family/locales/search.json': locale, 'src/apps/soup/README.md': `The mark "Ask ${word}" was drawn by ${word}.\n` }));
     assert.equal(prose.code, 1);
     assert.ok(prose.lines.some(text => text.startsWith('mentions: src/apps/soup/README.md:1: a mention of')), prose.lines.join('\n'));

@@ -14,11 +14,8 @@ html:not(.controls-ready) .fam-sound { visibility: hidden; }
 .js [data-state="home"] #home, .js [data-state="end"] #end, .js [data-state="summit"] #end,
 .js [data-state="question"] .question.is-current, .js [data-state="right"] .question.is-current, .js [data-state="wrong"] .question.is-current { display: block; }
 .landing .question.is-current { position: relative; animation: land var(--dur-open) var(--e-settle) both; }
-.storage-unavailable { max-width: var(--card-w); margin: 0 auto var(--s-3); }
-:is(.notice,.storage-unavailable)[hidden] { display: none; }
 @media (min-width: 64rem) {
   main { --main-gutter: var(--page-edge); --card-inset: var(--s-6); padding-block-start: var(--s-4); }
-  .storage-unavailable { margin-inline: 0; }
   .card.c-card { margin-inline: 0; padding-block: var(--s-5) var(--s-6); }
 }
 

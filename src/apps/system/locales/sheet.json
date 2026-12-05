@@ -11,12 +11,10 @@
   "swipe": {
     "three": "On a phone: swipe the row for the other three.",
     "two": "On a phone: swipe the row for the other two.",
-    "single": "On a phone: swipe the row for the other one.",
     "motion": "On a phone: swipe the row for the next motion."
   },
   "dresses": {
     "four": "The four dresses",
-    "three": "The three dresses",
-    "two": "The two dresses"
+    "three": "The three dresses"
   }
 }

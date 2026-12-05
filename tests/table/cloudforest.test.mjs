@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import {after, before, describe, it} from 'node:test';
 import {gunzipSync} from 'node:zlib';
-import {readFileSync} from 'node:fs';
+import {readFileSync, writeFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {openPage} from '../../scripts/look/page.mjs';
 import {forestBuildIndex,forestIndex,forestOrigin} from './table-page.mjs';
 import {podiumMoves} from './podium-moves.mjs';
+import {pressNext} from './live-table.mjs';
 import {sleep,viewsOf} from '../lib/browser.mjs';
 import {ladderReview} from '../../src/apps/cloudforest/build/ladder-review.mjs';
 import {snapshotKey} from '../../src/apps/cloudforest/lib/table-snapshot.mjs';
@@ -127,7 +128,7 @@ async function open(query,width,height=width===360?740:900,wait=300) {
     assert.ok(await page.js("document.querySelector('#set').checkVisibility()"),query);
   }
   assert.deepEqual(page.errors(),[],query);
-  assert.ok(await page.js("document.querySelector('#part-error')?.hidden ?? true"),query+' loader failed');
+  assert.ok(await page.js("!document.querySelector('.family-notice[data-kind=error]:popover-open')"),query+' loader failed');
 }
 async function enter(selector,index=0,successor) {
   // A control is closed while a move runs (the deal included); wait for it to open before pressing it.
@@ -151,11 +152,11 @@ async function enter(selector,index=0,successor) {
     assert.ok(await page.js(successor),'Successor did not open after '+label);
   }
   assert.deepEqual(page.errors(),[],label);
-  assert.ok(await page.js("document.querySelector('#part-error').hidden"),'Loader failed after '+label);
+  assert.ok(await page.js("!document.querySelector('.family-notice[data-kind=error]:popover-open')"),'Loader failed after '+label);
   await page.js(`(async () => {
     const deadline=performance.now()+5000;
     while (performance.now()<deadline) {
-      if (document.activeElement.closest('#table,#question-window,#rules,#end')) return true;
+      if (document.activeElement.closest('#table,#question-window,#end')) return true;
       await new Promise(resolve=>requestAnimationFrame(resolve));
     }
     return false;
@@ -163,7 +164,7 @@ async function enter(selector,index=0,successor) {
   await page.settle();
   const focus=await page.js(`(() => {
     const e=document.activeElement,r=e.getBoundingClientRect();
-    return {address:location.search,element:e.outerHTML.slice(0,180),table:!!e.closest('#table,#question-window,#rules,#end'),
+    return {address:location.search,element:e.outerHTML.slice(0,180),table:!!e.closest('#table,#question-window,#end'),
       bounds:r.toJSON(),visible:e.checkVisibility({visibilityProperty:true})&&!e.closest('[inert]') && r.width>0 && r.height>0 &&
       r.top>=-1 && r.bottom<=innerHeight+1 && r.left>=-1 && r.right<=innerWidth+1};
   })()`);
@@ -179,7 +180,7 @@ async function enterPodiumMove(selector){
   const focused=await page.js(`(() => {
     const visible=element=>element.checkVisibility({visibilityProperty:true}) && !element.closest('[inert]');
     const first=selectors=>[...document.querySelectorAll(selectors)].find(visible);
-    const target=first('#table .pick:enabled') ?? first('#draw-card:enabled,.collect-top:enabled');
+    const target=first('#table .pick:enabled') ?? first('#draw-card:enabled');
     return Boolean(target && target===document.activeElement);
   })()`);
   assert.ok(focused,'the first playable control has focus after the seat changes');
@@ -206,22 +207,229 @@ async function interruptPlay() {
   await enter(PLAY_ON);
   assert.equal(await cover(),'');
   await focusIs('#pause','Play on');
-  for (const [opener,focus,opened,close] of [
-    ['#rules-open','#rules-h','paused','#rules .r-play'],
-    ['#over','.leave [data-go=resume]','abandon','.leave [data-go=resume]'],
-  ]) {
-    await enter(opener,0,"Boolean(document.querySelector('dialog:modal'))");
-    assert.equal(await cover(),opened);
-    await focusIs(focus,opener);
-    await enter(close,0,"!document.querySelector('dialog:modal')");
-    assert.equal(await cover(),'');
-    await focusIs(opener,close);
-  }
+  // Rules is a link to the game's own page: it leaves the table, so its pressing is proved with the rules pages, not here.
+  await enter('#over',0,"document.querySelector('#leave')?.open");
+  await focusIs('#leave [data-go=resume]','#over');
+  await enter('#leave [data-go=resume]');
+  assert.equal(await cover(),'');
+  await focusIs('#over','Play on');
 }
 
 describe('The built Forest table in a browser',()=>{
   before(async()=>{page=await openPage(process.env.FOREST_BROWSER_PORT);});
   after(async()=>{await page?.close();});
+  for (const width of [320,360,768,1440]) {
+    it('D1 End game confirms before ending and focuses Choose a game at '+width,async()=>{
+      await open('?state=choose',width);
+      const before = await page.js('location.href');
+      assert.ok(await page.press("document.querySelector('#over')"));
+      await page.settle();
+      if (process.env.FOREST_CONFIRMATION_FRAMES && [360,1440].includes(width)) {
+        writeFileSync(process.env.FOREST_CONFIRMATION_FRAMES+'-'+width+'.png',await page.frame());
+      }
+      assert.equal(await page.js("Boolean(document.querySelector('#leave[open]')?.checkVisibility())"),true);
+      assert.equal(await page.js('location.href'),before);
+      assert.equal(await page.js("document.activeElement.matches('#leave [data-go=resume]')"),true);
+      const actions=await page.js(`[...document.querySelectorAll('#leave .family-sheet-actions > *')].map(action=>{
+        const {left,right,top,bottom}=action.getBoundingClientRect();
+        return {text:action.textContent.trim(),visible:action.checkVisibility() &&
+          left>=0 && right<=innerWidth && top>=0 && bottom<=innerHeight &&
+          action.contains(document.elementFromPoint((left+right)/2,(top+bottom)/2))};
+      })`);
+      assert.deepEqual(actions,['Keep playing','Restart game','Leave'].map(text=>({text,visible:true})));
+      assert.ok(await page.js("document.querySelector('#leave-owl').textContent.trim().length>0"));
+      if (width>=360) assert.equal(await page.js("new Set([...document.querySelectorAll('#leave .family-sheet-actions > *')].map(control=>control.getBoundingClientRect().top)).size"),1);
+      assert.notEqual(await page.js("getComputedStyle(document.querySelector('#leave')).boxShadow"),'none');
+      await page.key('Escape');
+      await page.settle();
+      assert.equal(await page.js("document.querySelector('#table').dataset.cover"),'');
+      assert.equal(await page.js('document.activeElement.id'),'over');
+      assert.ok(await page.press("document.querySelector('.fam-forest')"));
+      await page.settle();
+      assert.equal(await page.js("document.querySelector('#table').dataset.cover"),'abandon');
+      assert.equal(await page.js('location.href'),before);
+      assert.ok(await page.press("document.querySelector('#leave .btn-leave')"));
+      for (let attempt=0;attempt<100 && await page.js('document.activeElement.id')!=='setup-h';attempt++) await sleep(30);
+      assert.equal(await page.js('document.activeElement.id'),'setup-h');
+      assert.equal(await page.js("document.querySelector('main').dataset.screen"),'setup');
+      assert.deepEqual(page.errors(),[]);
+    });
+  }
+
+  for (const width of [360,1440]) {
+    for (const way of ['bar','back','back-reloaded','ended','podium']) {
+      it('Exit ways: '+way+' at '+width,async()=>{
+        const tableAddress=forestIndex.href;
+        const previous=new URL('rules-ladder.html',tableAddress).href;
+        assert.ok(await page.load(previous,{width,height:width===360?740:900,wait:500,origin:forestOrigin}));
+        await page.js('localStorage.clear()');
+        await page.send('Page.navigate',{url:tableAddress});
+        const waitFor=async expression=>{
+          for (let i=0;i<160 && !await page.js(expression);i++) await sleep(50);
+          assert.ok(await page.js(expression),expression);
+        };
+        const press=async selector=>{
+          await waitFor(`Boolean(document.querySelector(${JSON.stringify(selector)})?.checkVisibility())`);
+          assert.ok(await page.press('document.querySelector('+JSON.stringify(selector)+')'),selector);
+        };
+        await waitFor(`location.href===${JSON.stringify(tableAddress)} && document.readyState==='complete' && !document.documentElement.hasAttribute('data-opening-table')`);
+        const setupPress=async(selector,successor)=>{
+          await page.settle();
+          const control='document.querySelector('+JSON.stringify(selector)+')';
+          await waitFor('Boolean('+control+'?.checkVisibility() && !'+control+'.disabled)');
+          assert.ok(await page.js(`(() => {const button=${control};button.focus();return document.activeElement===button;})()`),selector);
+          await page.key('Enter');
+          await waitFor(successor);
+        };
+        await setupPress('.g-open[data-game=ladder]',"document.querySelector('#set[open]')?.dataset.page==='1'");
+        await page.settle();
+        await press('#set label:has(input[name=seats][value="'+(way==='podium'?'1':'2')+'"])');
+        await setupPress('#set[data-page="1"] .set-next',"document.querySelector('#set').dataset.page==='2'");
+        if (way==='podium') {
+          await press('#set label:has(input[name=answers][value=aloud])');
+          await press('#set label:has(input[name=length][value="5"])');
+        }
+        await page.js('crypto.getRandomValues = values => values.fill(11)');
+        await setupPress('#start',"document.querySelector('main').dataset.screen==='play'");
+        await waitFor("Boolean(document.querySelector('main[data-screen=play] #table:not([data-opening-deal],[data-moving])'))");
+        const position=()=>page.js(`(() => {
+          const saved=JSON.parse(localStorage.getItem(localStorage.getItem('cloudforest.game.current')));
+          return {id:saved.tableId,zones:saved.zones,turn:saved.turnSeat,completed:saved.completedTurns,phase:saved.phase};
+        })()`);
+        if (way==='podium') {
+          for (let presses=0;presses<100 && !await page.js("document.querySelector('main').dataset.screen==='end'");presses++)
+            assert.ok(await pressNext(page,{settled:true}),'the Ladder offers the next play');
+          await waitFor("document.querySelector('main').dataset.screen==='end'");
+          await page.js('history.back()');
+          await waitFor('location.href==='+JSON.stringify(previous));
+          assert.equal(await page.js("Boolean(document.querySelector('#leave[open]'))"),false);
+          assert.deepEqual(page.errors(),[]);
+          return;
+        }
+        const first=await position();
+        const opened="Boolean(document.querySelector('#leave[open]'))";
+        const resumed="document.querySelector('#table')?.dataset.cover==='' && !document.querySelector('#leave').open";
+        const confirm=async origin=>{
+          if (origin==='back') await page.js('history.back()');
+          else await press(origin==='bar'?'.fam-forest':'#over');
+          try { await waitFor(opened); }
+          catch (error) {
+            if (process.env.FOREST_CONFIRMATION_FRAMES)
+              writeFileSync(process.env.FOREST_CONFIRMATION_FRAMES+'-'+way+'-'+origin+'-missing-'+width+'.png',await page.frame());
+            throw error;
+          }
+          await page.settle();
+          assert.equal(await page.js('location.href'),tableAddress);
+          assert.equal(await page.js('document.activeElement.matches("#leave [data-go=resume]")'),true);
+          assert.deepEqual(await position(),first);
+          const window=await page.js(`(() => {
+            const dialog=document.querySelector('#leave');
+            const controls=[...dialog.querySelectorAll('.family-sheet-actions > *')];
+            return {heading:dialog.querySelector('#leave-h').textContent.trim(),owl:dialog.querySelector('#leave-owl').textContent,
+              shadow:getComputedStyle(dialog).boxShadow,actions:controls.map(control=>{
+                const r=control.getBoundingClientRect();
+                return {text:control.textContent.trim(),reachable:r.left>=0 && r.top>=0 && r.right<=innerWidth &&
+                  r.bottom<=innerHeight && control.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+              })};
+          })()`);
+          assert.equal(window.heading,'End the game?');
+          assert.deepEqual(window.actions,['Keep playing','Restart game','Leave'].map(text=>({text,reachable:true})));
+          if (process.env.FOREST_CONFIRMATION_FRAMES)
+            writeFileSync(process.env.FOREST_CONFIRMATION_FRAMES+'-'+way+'-'+origin+'-'+width+'.png',await page.frame());
+          return window;
+        };
+        const before=await confirm('table');
+        await press('#leave [data-go=resume]');
+        await waitFor(resumed);
+        assert.equal(await page.js('document.activeElement.id'),'over');
+        if (way==='back-reloaded') {
+          await page.send('Page.reload');
+          await waitFor("document.querySelector('main[data-screen=play] #table')?.dataset.cover==='paused'");
+          await press('#cover [data-go=resume]');
+          await waitFor(resumed);
+          assert.deepEqual(await position(),first);
+        }
+        const exitWay=way.startsWith('back')?'back':way;
+        if (way!=='ended') {
+          assert.deepEqual(await confirm(exitWay),before);
+          await press('#leave [data-go=resume]');
+          await waitFor(resumed);
+          assert.equal(await page.js('document.activeElement.id'),'over');
+          assert.deepEqual(await position(),first);
+          assert.deepEqual(await confirm(exitWay),before);
+          await page.key('Escape');
+          await waitFor(resumed);
+          assert.deepEqual(await position(),first);
+          assert.deepEqual(await confirm(exitWay),before);
+        } else await confirm('table');
+        await press('#leave .btn-leave');
+        if (exitWay==='back') await waitFor('location.href==='+JSON.stringify(previous));
+        else {
+          await waitFor("document.querySelector('main')?.dataset.screen==='setup'");
+          assert.equal(await page.js("localStorage.getItem('cloudforest.game.current')"),null);
+          if (way==='ended') {
+            await page.js('history.back()');
+            await waitFor('location.href==='+JSON.stringify(previous));
+          }
+        }
+        assert.equal(await page.js(opened),false);
+        assert.deepEqual(page.errors(),[]);
+      });
+    }
+  }
+
+  for (const width of [360,1440]) {
+    it('D1 a live Ladder can cancel, restart the same game, Leave, and end straight from Pause at '+width,async()=>{
+      await open('',width);
+      const startLadder=async()=>{
+        for (const selector of ['.g-open[data-game=ladder]','#set label:has(input[name=seats][value="2"])','#set[data-page="1"] .set-next','#start']) {
+          const control = 'document.querySelector('+JSON.stringify(selector)+')';
+          for (let i=0;i<100 && !await page.js(`Boolean(${control}?.checkVisibility() && !${control}.disabled)`);i++) await sleep(30);
+          assert.ok(await page.press(control),selector);
+        }
+      };
+      await startLadder();
+      const playing = "document.querySelector('main[data-screen=play] #table:not([data-opening-deal],[data-moving])')?.dataset.engine==='ladder'";
+      for (let i=0;i<160 && !await page.js(playing);i++) await sleep(30);
+      assert.ok(await page.js(playing));
+      const saved = () => page.js("JSON.parse(localStorage.getItem(localStorage.getItem('cloudforest.game.current')))");
+      const first = await saved();
+      assert.equal(first.game,'ladder');
+      await enter('#over',0,"document.querySelector('#leave')?.open");
+      assert.equal(await page.js("document.querySelector('#leave-h').textContent.trim()"),'End the game?');
+      assert.equal(await page.js("getComputedStyle(document.querySelector('#leave .btn-leave')).getPropertyValue('--button-face').trim()"),await page.js("getComputedStyle(document.querySelector('#leave')).getPropertyValue('--verdict-wrong').trim()"));
+      await enter('#leave [data-go=resume]');
+      assert.equal(await page.js('document.activeElement.id'),'over');
+      assert.equal((await saved()).tableId,first.tableId);
+      await enter('#over',0,"document.querySelector('#leave')?.open");
+      await enter('#leave [data-go=replay]',0,"!document.querySelector('#leave').open");
+      for (let i=0;i<400 && !await page.js(playing);i++) await sleep(30);
+      assert.ok(await page.js(playing),'the restarted game finished dealing');
+      const restarted=await saved();
+      assert.notEqual(restarted.tableId,first.tableId);
+      assert.equal(restarted.game,first.game);
+      assert.deepEqual(restarted.seats,first.seats);
+      assert.deepEqual(restarted.areas,first.areas);
+      assert.deepEqual(restarted.rules.game,first.rules.game);
+      assert.equal(restarted.answerMs,first.answerMs);
+      assert.equal(restarted.way,first.way);
+      assert.deepEqual(restarted.playerNames,first.playerNames);
+      await enter('#over',0,"document.querySelector('#leave')?.open");
+      assert.ok(await page.press("document.querySelector('#leave .btn-leave')"));
+      for (let i=0;i<100 && !await page.js("document.querySelector('main').dataset.screen==='setup'");i++) await sleep(30);
+      assert.equal(await page.js("localStorage.getItem('cloudforest.game.current')"),null);
+      assert.equal(await page.js("document.querySelector('main').dataset.screen"),'setup');
+      await startLadder();
+      for (let i=0;i<400 && !await page.js(playing);i++) await sleep(30);
+      await enter('#pause',0,"document.querySelector('#cover').checkVisibility()");
+      assert.ok(await page.press("document.querySelector('#cover [data-paused-tool=end]')"));
+      for (let i=0;i<100 && !await page.js("document.querySelector('main').dataset.screen==='setup'");i++) await sleep(30);
+      assert.equal(await page.js("localStorage.getItem('cloudforest.game.current')"),null);
+      assert.equal(await page.js("document.querySelector('main').dataset.screen"),'setup');
+      assert.deepEqual(page.errors(),[]);
+    });
+  }
+
   for (const [,width,height] of viewsOf('360,768,1280,1440,1280x720')) {
     for (const [query,expected] of Object.entries(questionAddresses)) it('keeps the question window and its actions whole at '+width+'×'+height+' '+query,async()=>{
       await open(query,width,height);
@@ -230,8 +438,13 @@ describe('The built Forest table in a browser',()=>{
     });
   }
   for (const width of [360,1440]) {
-    it('returns Next turn to the acting Collect hand at '+width,async()=>{
+    it('returns Next turn after a right Collect answer to the deck its refill owes at '+width,async()=>{
       await open('?game=collect&state=right',width);
+      await enter('#question-window [data-g-go=next]');
+      assert.ok(await page.js("document.activeElement.matches('#draw-card:enabled')"));
+    });
+    it('returns Next turn after a wrong Collect answer to the hand of the next seat at '+width,async()=>{
+      await open('?game=collect&state=wrong',width);
       await enter('#question-window [data-g-go=next]');
       assert.ok(await page.js("document.activeElement.matches('.seat[aria-current=true] .hand .pick')"));
     });
@@ -344,17 +557,31 @@ describe('The built Forest table in a browser',()=>{
         hit:button.contains(document.elementFromPoint(after.x+after.width/2,after.y+after.height/2))};
     })()`);
     assert.deepEqual(scroll,{scrolled:true,stayed:true,hit:true});
+    const readVerdict = () => page.js(`({
+      scroll:document.querySelector('#question-window .question-body').scrollTop,
+      explanation:document.querySelector('#question-window .why').textContent,
+      verdict:document.querySelector('#question-window .verdict-wrong').textContent,
+      focus:document.activeElement.dataset.gGo
+    })`);
+    await page.js("document.querySelector('#question-window [data-g-go=next]').focus({preventScroll:true})");
+    const verdict = await readVerdict();
+    assert.ok(verdict.scroll>0 && verdict.focus==='next');
+    await enter('#over');
+    await enter('#leave [data-go=resume]',0,"document.querySelector('#question-window').open");
+    assert.deepEqual(await readVerdict(),verdict);
   });
-  it('restores the held question, its choice and focus after Pause, Rules and End game',async()=>{
+  it('restores the held question, its choice and focus after Pause and End game',async()=>{
     await open('?state=played',360);
     await enter('#question-window .choice-item button');
-    for (const [opener,close] of [['#pause',null],['#rules-open','#rules .r-play'],['#over','.leave [data-go=resume]']]) {
+    for (const opener of ['#pause','#over']) {
       await enter(opener);
       assert.equal(await page.js("document.querySelector('#question-window').hidden"),true);
-      if (close) await enter(close,0,"!document.querySelector('dialog:modal')");
-      if (await page.js("document.querySelector('#question-window').hidden")) {
-        await enter(PLAY_ON,0,"document.querySelector('#question-window').open");
-      }
+      const readings = () => page.js(`['#cover .game-elapsed','#question-window .t-fig .s0'].map(selector=>document.querySelector(selector).textContent)`);
+      const held = await readings();
+      assert.ok(held.every(Boolean));
+      await sleep(1_100);
+      assert.deepEqual(await readings(),held);
+      await enter(opener==='#pause'?PLAY_ON:'#leave [data-go=resume]',0,"document.querySelector('#question-window').open");
       assert.equal(await page.js("document.activeElement.getAttribute('aria-labelledby')"),'board-choice-0');
       assert.equal(await page.js("document.activeElement.getAttribute('aria-checked')"),'true');
     }
@@ -363,9 +590,10 @@ describe('The built Forest table in a browser',()=>{
     for (const game of ['last-card','collect','flash']) {
       if (game==='collect') {
         await startFromSetup(game,360,{aloud:true});
-        await enter(`#table button[data-move*='"type":"take"'][data-move*='"source":"deck"']`,0,
-          "document.querySelector('#question-window').open");
-        assert.equal(await page.js('document.activeElement.id'),'question-heading','after trying the top card');
+        // a card pressed while the opening deal is still laid is not played
+        for (let wait=0;wait<100 && await page.js("document.querySelector('#table').hasAttribute('data-opening-deal')");wait++) await page.settle();
+        await enter('#table .seat.is-turn .hand .pick:enabled',0,"document.querySelector('#question-window').open");
+        assert.equal(await page.js('document.activeElement.id'),'question-heading','after playing a card');
       } else {
         await open(game==='last-card'?'?state=played&answers=aloud':'?game=flash&state=question&seats=1',360);
       }
@@ -405,9 +633,9 @@ describe('The built Forest table in a browser',()=>{
   });
   const actingSeats = {
     // The seat whose question is open keeps the active plate until the answer window closes.
-    'last-card': {choose:'turn',reverse:'turn',played:'turn',picked:'turn',shown:'turn',right:'turn',wrong:'turn',late:'turn',paused:null,abandon:null},
+    'last-card': {choose:'turn',reverse:'turn',played:'turn',picked:'turn',shown:'turn',right:'turn',wrong:'turn',late:'turn',paused:null},
     ladder: {choose:true,question:true,shown:true,up:true,down:true,stay:true,late:true},
-    collect: {ready:'turn',deck:'turn',question:'turn',shown:'turn',right:'turn',wrong:'turn',exchanged:'turn',late:'turn'},
+    collect: {ready:'turn',question:'turn',shown:'turn',right:'turn','must-take':'turn',wrong:'turn',late:'turn'},
     flash: {pick:true,question:true,shown:true,'marked&seats=1':true,late:true,paused:null},
   };
 

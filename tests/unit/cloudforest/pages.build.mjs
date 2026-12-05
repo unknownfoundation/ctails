@@ -40,11 +40,30 @@ function setup(query) {
 }
 
 describe('Forest pages', () => {
-  it('F023 a rules page\'s back link names Cloud Forest and returns to game choice', () => {
-    const deck = parse(html['rules-ladder.html']);
-    const label = [...walk(deck)].find(node => node.attributes?.['data-label'] === 'deck.back');
-    assert.equal(textOf(label),'Cloud Forest');
-    assert.equal([...lineage(label)].find(node=>node.name==='a')?.attributes.href,'index.html');
+  it('F023 heads a rules page with the game\'s name and one Back link to the catalogue', () => {
+    for (const game of ['last-card','ladder','collect','flash']) {
+      const head = html['rules-'+game+'.html'].split('<header class="sheet-head">')[1].split('</header>')[0];
+      const parts = [...walk(parse(head))];
+      const title = parts.find(node=>node.name==='h1');
+      assert.equal(title?.attributes['data-label'],'game.'+game,game);
+      const links = parts.filter(node=>node.name==='a');
+      assert.deepEqual(links.map(link=>[link.attributes.href,textOf(link).trim()]),[['index.html','Back']],game);
+      assert.doesNotMatch(head,/class="mh"|class="masthead"/,game);
+    }
+  });
+
+  it('lets the catalogue logo replay and keeps the small table masthead plain', () => {
+    const logoOf = (markup, kind) => [...walk(parse(markup))].find(node =>
+      node.attributes?.class?.split(' ').includes('mh-logo') &&
+      lineage(node).some(parent=>parent.attributes?.class?.split(' ').includes(kind)));
+    const catalogue = logoOf(html['index.html'],'mh-large');
+    assert.ok(Object.hasOwn(catalogue.attributes,'data-animated-press'));
+    assert.equal(catalogue.parent.name,'h1');
+    assert.equal(lineage(catalogue).some(parent=>parent.name==='a'),false);
+    const tableLogo = logoOf(chunks.table.board,'mh-small');
+    assert.ok(tableLogo);
+    assert.equal(tableLogo.parent.name,'p');
+    assert.equal(lineage(tableLogo).some(parent=>parent.name==='a' || Object.hasOwn(parent.attributes ?? {},'tabindex')),false);
   });
 
   it('FR.03 gives each game tile its setup action and a separate link to its rules page', () => {
@@ -186,22 +205,23 @@ describe('Forest pages', () => {
       const main = {dataset:{screen:'setup'}}, table = {dataset:{}};
       const context = {address,main,table,routeTable:()=>false,setup:element,setEl:element, PARAM:params, PARAM_SEATS:'seats',
         GAME_LAST_CARD:'last-card',ANSWERS_ALOUD:'aloud',GAMES:ruleBook.games, DATA:gameData,
-        checkpoints:{peek:()=>null},
-        gameCard:()=>element, STORE_NOTICE:'notice', showLostGame:noop, soundOn:false, standings:noop,wrapNames:noop,chosen:noop,setSeats:noop,openAbout:noop,
-        twinkle:noop,grow:noop, $:()=>element,$$:()=>[],setupAreas:()=>[],loadAnswerIndex:noop,
+        checkpoints:{peek:()=>null},familyNotices:{show:noop},word:key=>key,
+        gameCard:()=>element, STORE_NOTICE:'notice', replaceLostGame:noop,showGameStorageNotice:noop,showForestNotice:noop, soundOn:false, standings:noop,wrapNames:noop,chosen:noop,setSeats:noop,openAbout:noop,
+        twinkle:noop,later:noop,ms:()=>0,grow:noop, $:()=>element,$$:()=>[],setupAreas:()=>[],loadAnswerIndex:noop,
         d:{getElementById:()=>element,createElement:()=>({}),querySelector:()=>null},console:{error:error=>errors.push(error.message)},
-        window:{FamilyParts:{start:()=>({retry:async name=>({state:'ready',content:chunks[name]})})}} };
+        window:{history:{state:null},FamilyParts:{start:()=>({retry:async name=>({state:'ready',content:chunks[name]})})}} };
       runInNewContext(feature('parts'),context);
       context.routeTable = async ({gameId, playView, screen}) => {
         if (!(playView || screen === 'end')) return false;
         await context.styleTable();
         return true;
       };
+      context.replaceLostGame=()=>context.styleTable();
       context.setupAreas=()=>[];
       const opening=runInNewContext(feature('address'),context);
       // Let every immediately available part resolve. The stylesheet has no load event yet.
       await new Promise(resolve=>setImmediate(resolve));
-      const home = (!address.has('step') || address.get('step')==='1') &&
+      const home = address.get('notice') !== '1' && (!address.has('step') || address.get('step')==='1') &&
         (address.get('screen')==='setup' || !['screen','game','state'].some(key=>address.has(key)) ||
           (address.size === 1 && ['all'].includes(address.get('game'))));
       if (home) await opening;
@@ -240,10 +260,10 @@ describe('Forest pages', () => {
     }
   });
 
-  it('four-seat Collect offers Start for a single area without a round menu',()=>{
+  it('four-seat Collect offers a list size and Start for Identity',()=>{
     const offer=selectedOffer({rule:ruleBook.games.collect,cards:forest.cards,areas:['identity'],seats:4});
     assert.deepEqual(offer.reasons,[]);
-    assert.equal(offer.menu,undefined);
+    assert.deepEqual(offer.menu,[3,4,5]);
     assert.match(registry.states.find(row=>row.state==='?step=3&game=collect&seats=4&areas=identity')?.shows ?? '',/starts with four seats/);
   });
   it('setup holds seats and names on its first step, and on its second the answer mode first, then the length, timer and areas', () => {
@@ -290,13 +310,13 @@ describe('Forest pages', () => {
     for (const game of ['last-card','ladder','collect','flash']) assert.doesNotMatch(html['rules-'+game+'.html'],/class="(?:nm|pre)"/);
   });
   it('2.18 Start uses admission even though Last card has no length menu',async()=>{
+    const starts=[];
     const startGame=runInNewContext(feature('start')+'\nstartGame',{
       chosen:()=> '2',PARAM_SEATS:'seats',GAME_LAST_CARD:'last-card',START:'start',
-      d:{getElementById:()=>null},setEl:{dataset:{game:'last-card'}},areasLine:noop,soundOn:false,
-      DATA:{offers:ruleBook.games},isOfferReady,currentOffer:{counts:[],reasons:[]},loadTable:noop,clearPartError:noop
+      d:{getElementById:()=>null},setEl:{dataset:{game:'last-card',page:'2'}},areasLine:noop,soundOn:false,
+      DATA:{offers:ruleBook.games},isOfferReady,currentOffer:{counts:[],reasons:[]},loadTable:noop,loadBoardViews:noop,setupPosition:(_,seats)=>({seats}),startPlaying:(game,draft)=>starts.push([game,draft.seats])
     });
-    const starts=[];
-    await startGame((game,seats)=>starts.push([game,seats]));
+    await startGame();
     assert.deepEqual(starts,[['last-card','2']]);
   });
 

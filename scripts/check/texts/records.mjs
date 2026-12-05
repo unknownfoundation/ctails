@@ -119,8 +119,12 @@ const products = { cloudsoup: soup, cloudballoon: balloon, cloudforest: forest, 
 
 export function recordReader(site, root = ROOT) {
   const record = (product, file, kind) => readRecord(product, file, kind, root);
-  let fields;
+  let fields, manifest;
   return ref => {
+    if (ref==='package.json#version') {
+      manifest ??= JSON.parse(read(join(root,'package.json')));
+      return follow(manifest,'version');
+    }
     if (!fields) {
       fields = new Map();
       products[site]?.((key, value) => {

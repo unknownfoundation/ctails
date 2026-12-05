@@ -4,14 +4,11 @@
 .drop:not(.has-query):not(.loading) { display: none; }
 @media (--q-narrow) {
   .js .soup-search { display: none; }
-  .js .soup-search.open { display: grid; align-content: start; position: fixed; inset: 0; z-index: 40; overflow-y: auto; overscroll-behavior: contain; }
+  .js .soup-search.open { display: grid; align-content: start; position: fixed; inset: var(--bar-end) 0 0; z-index: 40; overflow-y: auto; overscroll-behavior: contain; }
 }
 @media (--q-wide) {
   /* the results stand in the main column, in the cards' place (the page's script moves them there) */
   .finding #main > .overview, .finding #main > .soup-svc { display: none; }
-}
-@media (--q-narrow) {
-  .js .soup-search.open { top: var(--search-top, 0); }
 }
 .search-slot:empty { display: none; }
 /* the field (system.css: label + .field > input + .clear), a pill of ink: a magnifier and the word inside it,
@@ -33,7 +30,6 @@
 .find-mag svg { width: var(--icon-s); height: var(--icon-s); fill: none; stroke: var(--ink); stroke-width: var(--line-2); stroke-linecap: round; }
 .field input::-webkit-search-cancel-button { display: none; }
 .drop { display: grid; gap: var(--s-2); background: var(--paper); }
-.search-retry { justify-self: start; }
 .found { color: var(--ink-soft); font-weight: var(--w-strong); padding: 0 var(--s-3); }
 .results { display: grid; gap: var(--list-gap); }
 .results > .pr { --button-radius: var(--r-row); --button-face-display: grid; --press-padding: var(--list-gap) var(--control-gap); }
@@ -48,7 +44,7 @@
 /* nothing found: the kit's empty shelf and its hurrying snail, inked in the sheet's two plates */
 .empty { display: grid; justify-items: center; gap: var(--s-2); padding: var(--s-4); border-radius: var(--r-row); background: var(--tint); text-align: center; }
 .empty svg { width: 100%; max-width: var(--empty-art); height: auto; }
-.soup-search.open { background: var(--paper); padding: var(--s-3) var(--gutter); gap: var(--s-3); }
+.soup-search.open { background: var(--paper); padding: var(--s-3) var(--gutter); padding-block-end: calc(var(--s-3) + var(--notice-room)); gap: var(--s-3); }
 @media (--q-wide) {
   .find { grid-template-columns: minmax(0, 1fr); }
 }

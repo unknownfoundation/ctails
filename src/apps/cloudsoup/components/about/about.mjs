@@ -1,7 +1,7 @@
 // Cloudsoup uses the generated About record for its product-specific description and credits.
 import { isAwsHost } from '../../../../family/components/source-links/source-links.mjs';
 import { E, field, fieldDay } from '../../build/html.mjs';
-import { L, paired, ABOUT } from '../../build/locales.mjs';
+import { used, L, paired, ABOUT } from '../../build/locales.mjs';
 import { ASSETS, AWS, SITE } from '../../build/content.mjs';
 import { namedOutLink, outLink } from '../../build/links.mjs';
 import { namedSource } from '../../build/sources.mjs';
@@ -102,12 +102,15 @@ function aboutLabel(label) {
   return part ? legacyHeading('ab-' + part[1], label) : L(label);
 }
 
-const body = renderAboutBody({
+function aboutSheet() {
+  const body = renderAboutBody({
+    used,
   about: ABOUT, product: PRODUCT, label: aboutLabel, description: whatItIs(), facts: whereFrom(),
   credits: credits(), maker: maker(ABOUT.foot.makerAddress, L, outLink),
 });
 
-const aboutSheet = renderReadingSheet({ id: 'about', heading: legacyHeading('about-h', 'about.project'),
-  close: L('common.close'), body, initiallyOpen: true });
+  return renderReadingSheet({ id: 'about', heading: legacyHeading('about-h', 'about.project'),
+    close: L('common.close'), body, initiallyOpen: true });
+}
 
 export { aboutSheet };

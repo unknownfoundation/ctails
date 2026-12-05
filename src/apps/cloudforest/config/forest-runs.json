@@ -24,7 +24,6 @@
   "defaultAnswerTimeFraction": 0.5,
   "timeoutEvery": 7,
   "handSizeTrials": {
-    "collect": [6, 7, 8, 9],
     "lastCard": [6, 7, 8, 9]
   },
   "ladderLengthBandMinutes": {

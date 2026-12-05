@@ -48,37 +48,6 @@
         "states": {
           "additionalProperties": false,
           "properties": {
-            "abandon": {
-              "additionalProperties": false,
-              "properties": {
-                "cover": {
-                  "type": "string"
-                },
-                "face": {
-                  "type": "string"
-                },
-                "picks": {
-                  "items": {
-                    "type": "integer"
-                  },
-                  "type": "array"
-                },
-                "played": {
-                  "type": "string"
-                },
-                "veil": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "face",
-                "veil",
-                "played",
-                "picks",
-                "cover"
-              ],
-              "type": "object"
-            },
             "ace": {
               "additionalProperties": false,
               "properties": {
@@ -618,7 +587,6 @@
             "picktwo",
             "paused",
             "resumed",
-            "abandon",
             "away",
             "back",
             "slept",

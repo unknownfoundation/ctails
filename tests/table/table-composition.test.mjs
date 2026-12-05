@@ -86,9 +86,9 @@ describe('The playing table composition',()=>{
       assert.deepEqual(measured,[width,height,0,0,width,height,'100%','1.5rem']);
     }
   });
-  it('keeps the suit keys and Leave action at their reference spacing across phone widths',async()=>{
-    for (const [width,padding,gap,actionSize,wraps] of [
-      [320,8,8,14,true],[359,8,8,14,true],[360,16,12,12,false],[391,16,12,12,false],[392,16,12,14,false],
+  it('keeps the suit keys at their reference spacing across phone widths',async()=>{
+    for (const [width,padding,gap] of [
+      [320,8,8],[359,8,8],[360,16,12],[391,16,12],[392,16,12],
     ]) {
       await openTable(page,'?state=suit',width);
       const suit=await read(()=>{
@@ -97,29 +97,77 @@ describe('The playing table composition',()=>{
           parseFloat(getComputedStyle(sheet.querySelector('.suits')).gap)];
       });
       assert.deepEqual(suit,[true,padding,gap],String(width));
-      await openTable(page,'?state=abandon',width);
-      const leave=await read(()=>{
-        const controls=document.querySelector('.leave .family-sheet-actions');
-        const first=controls.firstElementChild,last=controls.lastElementChild,style=getComputedStyle(last);
-        return [last.checkVisibility(),parseFloat(style.fontSize),parseFloat(style.marginInlineStart)>0,
-          last.offsetTop>first.offsetTop];
-      });
-      assert.deepEqual(leave,[true,actionSize,wraps,wraps],String(width));
     }
   });
-  it('keeps the scaled tablet faces between the phone and desktop boundaries',async()=>{
+  it('gives tablet hands the full stacked-table width at their approved face size',async()=>{
     for (const [width,face] of [[767,104],[768,72.5],[900,85],[999,94.4]]) {
       await openTable(page,'?state=choose',width);
       const measured=await read(()=>{
         const seat=document.querySelector('.seat.is-turn');
-        return {width:parseFloat(getComputedStyle(seat.querySelector('.hand .card')).width),
-          seated:seat.hasAttribute('data-place'),gutter:getComputedStyle(document.documentElement).getPropertyValue('--gutter').trim()};
+        const hand=seat.querySelector('.hand');
+        return {width:hand.getBoundingClientRect().width,face:parseFloat(getComputedStyle(hand.querySelector('.card')).width),
+          display:getComputedStyle(hand).display};
       });
-      assert.ok(Math.abs(measured.width-face)<=0.1,width+' px viewport, '+measured.width+' px face');
-      assert.equal(measured.seated,width>=768);
-      assert.equal(measured.gutter,width>=768?'1.5rem':'1rem');
+      assert.ok(Math.abs(measured.face-face)<=0.15,width+' px viewport, '+measured.face+' px face');
+      assert.ok(measured.width>=width-24,JSON.stringify(measured));
+      assert.equal(measured.display,'flex');
     }
   });
+  for (const [width,height] of [[360,740],[767,900],[768,900],[999,900],[1000,900],
+    [1024,768],[1199,800],[1200,800],[1280,800],[1440,900],[1920,1080]]) {
+    it(`J2 and J3 keep hand marks and plate words uncovered at ${width}×${height}`,async()=>{
+      for (const address of ['?state=choose','?game=ladder&state=choose','?game=collect&state=ready','?game=flash&state=pick&seats=4']) {
+        await openTable(page,address,width,height);
+        await page.settle();
+        const marks=await read(async ()=>{
+          await document.fonts.ready;
+          const rows=[...document.querySelectorAll('.seat .hand')];
+          const slides=rows.flatMap(row=>row.getAnimations({subtree:true}))
+            .filter(animation=>Number.isFinite(animation.effect.getComputedTiming().endTime));
+          await Promise.all(slides.map(animation=>animation.finished.catch(error=>{
+            if (error.name!=='AbortError') throw error;
+          })));
+          const hits=(owner,box)=>[.2,.5,.8].every(share=>
+            owner.contains(document.elementFromPoint(box.left+box.width*share,box.top+box.height/2)));
+          const failures=[];
+          const plates=[...document.querySelectorAll('.seat:not([hidden]) .plate')];
+          for (const plate of plates) {
+            plate.scrollIntoView({block:'center'});
+            const outer=plate.getBoundingClientRect();
+            const walker=document.createTreeWalker(plate,NodeFilter.SHOW_TEXT);
+            for (let node=walker.nextNode();node;node=walker.nextNode()) {
+              if (!node.textContent.trim() || node.parentElement.closest('.vh,[hidden]') ||
+                  !node.parentElement.checkVisibility()) continue;
+              const range=document.createRange();
+              range.selectNodeContents(node);
+              for (const box of range.getClientRects()) {
+                if (box.left<outer.left-1 || box.right>outer.right+1 || !hits(plate,box)) failures.push(node.textContent);
+              }
+            }
+          }
+          const hands=[...document.querySelectorAll('.seat:not([hidden]) .hand')].filter(hand=>hand.checkVisibility());
+          const corners=hands.flatMap(hand=>[...hand.querySelectorAll('li:not(.gone,.drawn) .corner')]);
+          for (const corner of corners) {
+            const owner=corner.closest('li');
+            const rail=corner.closest('.hand');
+            corner.scrollIntoView({block:'center',inline:'center',behavior:'instant'});
+            if (rail.hasAttribute('data-hand-scroll')) {
+              const mark=corner.getBoundingClientRect(), track=rail.getBoundingClientRect();
+              rail.scrollLeft+=(mark.left+mark.right-track.left-track.right)/2;
+            }
+            const bounds=corner.getBoundingClientRect();
+            const comparable=owner.parentElement.querySelector('li:not(.gone,.drawn):last-child .corner');
+            const sameSize=!comparable || getComputedStyle(comparable).fontSize===getComputedStyle(corner).fontSize;
+            if (!sameSize || !hits(owner,bounds)) failures.push(corner.closest('.card').getAttribute('aria-label'));
+          }
+          return {plates:plates.length,corners:corners.length,failures};
+        });
+        assert.equal(marks.plates,4,address);
+        if (!address.includes('game=flash')) assert.ok(marks.corners>1,address);
+        assert.deepEqual(marks.failures,[],address);
+      }
+    });
+  }
   it('uses the phone Flash grid up to 767 and the five-column tablet grid through 999',async()=>{
     for(const [width,columns,gap] of [[767,4,6],[768,5,8],[900,5,8],[999,5,8]]) {
       await openTable(page,'?game=flash&state=pick',width);
@@ -130,11 +178,11 @@ describe('The playing table composition',()=>{
       assert.deepEqual(grid,[columns,gap],String(width));
     }
   });
-  it('lays the hand in turn a tenth larger than a waiting hand where it fits, and at the common size where it scrolls',async()=>{
+  it('keeps the hand in turn a tenth larger than a waiting hand, including when it scrolls',async()=>{
     const {turnCardShare}=TABLE_LAYOUT;
     for (const [width,height] of [[1288,660],[1440,900]]) {
       await openTable(page,tableWithSeats('?state=choose',4),width,height);
-      for (const [count,share] of [[4,turnCardShare],[20,1]]) {
+      for (const [count,shouldScroll] of [[4,false],[20,true]]) {
         await setHandCount(page,{seat:'turn',count});
         await page.settle();
         const [turn,waiting,scrolls]=await read(()=>{
@@ -142,25 +190,34 @@ describe('The playing table composition',()=>{
           return [face('.seat.is-turn .hand li:not(.gone,.drawn) .card'),face('.seat:not(.is-turn) .hand li:not(.gone,.drawn) .card'),
             document.querySelector('.seat.is-turn .hand').hasAttribute('data-hand-scroll')];
         });
-        assert.equal(scrolls,share===1,width+' px, '+count+' cards: the scroll');
-        assert.ok(Math.abs(turn-waiting*share)<=0.5,width+' px, '+count+' cards: '+turn+' px against '+waiting+' px');
+        assert.equal(scrolls,shouldScroll,width+' px, '+count+' cards: the scroll');
+        assert.ok(Math.abs(turn-waiting*turnCardShare)<=0.5,width+' px, '+count+' cards: '+turn+' px against '+waiting+' px');
       }
     }
   });
-  it('keeps the twenty Flash faces at 100 px with all four plates clear of the board',async()=>{
+  it('keeps the twenty Flash faces one size, the largest that leaves endPlateAir to the top and foot plates with the board midway, and every plate clear of it',async()=>{
+    const {endPlateAir,cardWidth,board:{rows}}=TABLE_LAYOUT.games.flash;
     await openTable(page,tableWithSeats('?game=flash&state=pick',4),1440,900);
-    const {widths,gaps}=await read(()=>{
+    const {widths,gaps,vertical}=await read(()=>{
       const board=document.querySelector('.flash-board').getBoundingClientRect();
       const widths=[...document.querySelectorAll('.flash-board > li .card')].map(card=>parseFloat(getComputedStyle(card).width));
-      const gaps=[...document.querySelectorAll('.seat .plate')].filter(plate=>plate.checkVisibility()).map(plate=>{
+      const plates=[...document.querySelectorAll('.seat .plate')].filter(plate=>plate.checkVisibility());
+      const gaps=plates.map(plate=>{
         const box=plate.getBoundingClientRect();
         return Math.hypot(Math.max(0,box.left-board.right,board.left-box.right),Math.max(0,box.top-board.bottom,board.top-box.bottom));
       });
-      return {widths,gaps};
+      const box=at=>document.querySelector('.seat[data-at="'+at+'"] .plate').getBoundingClientRect();
+      return {widths,gaps,vertical:{top:board.top-box('top').bottom,foot:box('bottom').top-board.bottom}};
     });
-    assert.deepEqual(widths,Array(20).fill(100));
+    assert.equal(widths.length,20);
+    assert.equal(new Set(widths).size,1,'one card size on the board');
+    assert.ok(widths[0]<=cardWidth.tall,'no card wider than the tall table\'s '+cardWidth.tall);
     assert.equal(gaps.length,4);
-    assert.ok(gaps.every(gap=>gap>=16-0.1),String(gaps));
+    assert.ok(gaps.every(gap=>gap>=TABLE_LAYOUT.air-0.1),String(gaps));
+    assert.ok(vertical.top>=endPlateAir-0.1 && vertical.foot>=endPlateAir-0.1,'endPlateAir above and below '+JSON.stringify(vertical));
+    assert.ok(Math.abs(vertical.top-vertical.foot)<=1,'the board stands midway '+JSON.stringify(vertical));
+    // one pixel more of card width would take half of the board's added height from each of the two gaps
+    assert.ok(Math.min(vertical.top,vertical.foot)-endPlateAir<rows*TABLE_LAYOUT.cardHeightShare/2+0.5,'a larger card would still clear '+JSON.stringify(vertical));
   });
   it('switches the game catalogue from one column to two at the phone class boundary',async()=>{
     for (const [width,columns] of [[767,1],[768,2]]) {
@@ -170,32 +227,42 @@ describe('The playing table composition',()=>{
       assert.equal(new Set(positions).size,columns,'game columns at '+width);
     }
   });
-  it('keeps every rank of a hand in turn exposed at the owners’ screen until the hand scrolls',async()=>{
+  it('keeps every rank of a hand in turn exposed until the hand scrolls, and scrolls it at the same length at every seat',async()=>{
+    const {ring:{dealtHand,longestInTurn}}=TABLE_LAYOUT;
     await openTable(page,tableWithSeats('?state=choose',4),1288,660);
     assert.deepEqual(await read(()=>{const box=document.querySelector('#table').getBoundingClientRect();return [box.width,box.height];}),[1288,607]);
-    // the bottom seat, whose lane is the widest, is the hand in turn
-    await setSeatInTurn(page,1);
-    await setHandCount(page,{seat:3,count:6});
-    let unscrolled=0;
-    for (let count=6;count<=12;count++) {
-      await setHandCount(page,{seat:'turn',count});
-      await page.settle();
-      const result=await read(()=>{
-        const hand=document.querySelector('.seat.is-turn .hand');
-        const ranks=[...hand.querySelectorAll('.corner .rk')].filter(e=>e.checkVisibility());
-        return {scroll:hand.hasAttribute('data-hand-scroll'),ranks:ranks.filter(rank=>{
-          const {x,y,width,height}=rank.getBoundingClientRect();
-          return rank.closest('li').contains(document.elementFromPoint(x+width/2,y+height/2));
-        }).length};
-      });
-      if (result.scroll) break;
-      assert.equal(result.ranks,count,count+' cards');
-      unscrolled=count;
+    // Both seats receive the same rank, mark width and card ID from the same face.
+    await page.js(`(() => {
+      const source=document.querySelector('.seat[data-p="1"] .hand > li:has(.corner .rk)');
+      document.querySelector('.seat[data-p="3"] .hand').prepend(source.cloneNode(true));
+    })()`);
+    const unscrolledAt={};
+    for (const seat of [1,3]) {
+      await setSeatInTurn(page,seat);
+      let unscrolled=0;
+      for (let count=dealtHand;count<=longestInTurn+1;count++) {
+        await setHandCount(page,{seat:'turn',count});
+        await page.settle();
+        const result=await read(()=>{
+          const hand=document.querySelector('.seat.is-turn .hand');
+          const ranks=[...hand.querySelectorAll('.corner .rk')].filter(e=>e.checkVisibility());
+          return {scroll:hand.hasAttribute('data-hand-scroll'),ranks:ranks.filter(rank=>{
+            const {x,y,width,height}=rank.getBoundingClientRect();
+            return rank.closest('li').contains(document.elementFromPoint(x+width/2,y+height/2));
+          }).length};
+        });
+        if (result.scroll) break;
+        assert.equal(result.ranks,count,'seat '+seat+', '+count+' cards');
+        unscrolled=count;
+      }
+      unscrolledAt[seat]=unscrolled;
     }
-    assert.equal(unscrolled,12,'the hand scrolls from '+(unscrolled+1)+' cards');
+    assert.ok(unscrolledAt[1]>=dealtHand,'a dealt hand of '+dealtHand+' never scrolls: '+JSON.stringify(unscrolledAt));
+    assert.equal(unscrolledAt[1],unscrolledAt[3],'a hand scrolls at the same length at the bottom and the top seat');
   });
   it('keeps the owl at its common home on each occupied table',async()=>{
-    for (const [width,inset] of [[1440,64],[1100,24]]) {
+    const small=TABLE_LAYOUT.screenClasses.find(screenClass=>screenClass.name==='small-desktop').table.creatures.owl;
+    for (const [width,{right,top}] of [[1440,TABLE_LAYOUT.creatures.owl],[1100,{...TABLE_LAYOUT.creatures.owl,...small}]]) {
       for (const address of ['?state=choose','?game=collect&state=ready','?game=ladder&state=choose','?game=flash&state=pick']) {
         await openTable(page,address,width,900);
         const home=await read(()=>{
@@ -203,7 +270,7 @@ describe('The playing table composition',()=>{
           const owl=document.querySelector('#table .c-owl').getBoundingClientRect();
           return [table.right-owl.right,owl.top-table.top];
         });
-        assert.ok(Math.abs(home[0]-inset)<=1 && Math.abs(home[1]-80)<=1,address+' '+home);
+        assert.ok(Math.abs(home[0]-right)<=1 && Math.abs(home[1]-top)<=1,address+' '+home);
       }
     }
   });

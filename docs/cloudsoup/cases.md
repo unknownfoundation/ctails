@@ -6,7 +6,7 @@ Use this guide to find the pages included in the frame comparison and the contro
 
 ## Frames
 
-The default run compares all 31 states of the 13 pages in `tests/frames/cloudsoup.sample.json` at the runner's default widths. Use `--all` for all 199 registered states.
+The default run compares all 28 states of the 12 pages in `tests/frames/cloudsoup.sample.json` at the runner's default widths. Use `--all` for all 196 registered states.
 
 ## Presses
 
@@ -16,7 +16,6 @@ The sweep opens each selected page at its plain address. It presses each control
 - `cloudsoup/storage/index.html`
 - `cloudsoup/business-applications/index.html`
 - `cloudsoup/developer-tools/index.html`
-- `cloudsoup/terms/index.html`
 - `cloudsoup/storage/amazon-s3/index.html`
 - `cloudsoup/databases/amazon-dynamodb/index.html`
 

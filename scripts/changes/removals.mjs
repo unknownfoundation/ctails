@@ -4,7 +4,7 @@
 // name; any other form is refused by its name. Nothing runs when loaded.
 
 const ITEM_LINE = /^\|\s*(\d+)\s*\|(.+)\|([^|]+)\|\s*$/;
-export const ALL_SITES = 'all';
+const ALL_SITES = 'all';
 const SITE_PREFIX = 'cloud';
 const SPELLING_NOISE = /[\s_-]+/g;
 

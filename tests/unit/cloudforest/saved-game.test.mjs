@@ -3,6 +3,8 @@ import { describe,it } from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {ladder} from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
+import {startBoardGame} from './board-game-position.mjs';
 import {lastCardTable} from './sheet-table.mjs';
 import { savedGame } from '../../../src/apps/cloudforest/features/saved-game.mjs';
 import { storeFixture, storeSnapshot } from './fixtures.mjs';
@@ -38,6 +40,58 @@ describe('saved game',()=>{
       assert.equal(fixture(store).restore().table?.game,game);
     });
   }
+
+  for (const [covers, normalized] of [
+    [['leave'], ['pause']],
+    [['leave','pause'], ['pause']],
+    [['sleep','leave'], ['sleep','pause']],
+    [['away','leave'], ['away','pause']],
+    [['leave','leave'], null],
+    [['leave','unknown'], null],
+    ['leave', null],
+  ]) {
+    it('reopens only a valid legacy cover list ' + JSON.stringify(covers), () => {
+      const position = startBoardGame(ladder, {count:5,way:'pick'});
+      position.act('play');
+      position.act('pick',{choice:'answer'},91_000);
+      const checkpoint = {...position.table,covers,visible:!covers.includes('away'),runningSince:null};
+      delete checkpoint.answerDeadline;
+      const store = storeFixture(), lost = [];
+      const key = storeSnapshot(store,checkpoint);
+      const keeper = savedGame({store,exclusive:operation=>operation(),lost:game=>lost.push(game)});
+      const {table} = keeper.restore(candidate => {
+        if (normalized) assert.deepEqual(candidate.covers,normalized);
+        return Array.isArray(candidate.covers) && !candidate.covers.includes('leave') && position.engine.validate(candidate);
+      },keeper.peek());
+
+      if (normalized === null) {
+        assert.equal(table,null);
+        assert.deepEqual(lost,['ladder']);
+        assert.equal(store.getItem(key),null);
+        return;
+      }
+      assert.deepEqual(lost,[]);
+      assert.deepEqual(table,{...checkpoint,visible:true,covers:['pause']});
+      assert.deepEqual(JSON.parse(store.getItem(key)),checkpoint);
+      assert.deepEqual(table.question.picks,['answer']);
+      assert.equal(table.answerLeftMs,29_000);
+      assert.ok(table.signalsSent.length);
+      const resumed = position.engine.step(table,{type:'resume',now:95_000,revision:table.revision,tableId:table.tableId});
+      assert.deepEqual(resumed.table.covers,[]);
+      assert.deepEqual(resumed.table.question.picks,['answer']);
+    });
+  }
+
+  it('keeps a newer checkpoint when the same game replaces a legacy table', () => {
+    const store = storeFixture();
+    storeSnapshot(store,{...base,covers:['leave']});
+    const keeper = fixture(store);
+    const expected = keeper.peek();
+    const newer = {...base,tableId:'newer',covers:['pause']};
+    const key = storeSnapshot(store,newer);
+    assert.deepEqual(keeper.restore(undefined,expected),{table:null,events:[],changed:true});
+    assert.deepEqual(JSON.parse(store.getItem(key)),newer);
+  });
 
   it('restores a current one-character table ID behind Pause',()=>{
     const raw=storeFixture();
@@ -82,21 +136,20 @@ describe('saved game',()=>{
 });
 
 describe('The saved table at opening',()=>{
-  it('acknowledging a lost Collect save starts Collect through its setup',async()=>{
-    let acknowledge,chosen;
-    const dialog={addEventListener:(type,fn)=>{if(type==='close') acknowledge=fn;},showModal(){}};
+  it('a lost Collect save starts Collect and sends its information notice',async()=>{
+    let chosen;
     const started=[];
+    const notices=[];
     const areas=readFileSync(new URL('../../../src/apps/cloudforest/features/areas.js',import.meta.url),'utf8');
-    const lose=runInNewContext(areas+'\nloadAnswerIndex=async()=>{};showLostGame',{
-      d:{getElementById:()=>dialog},window:{},setEl:null,PARAM:{},address:new URLSearchParams(),
-      GAME_LAST_CARD:'last-card',DATA:{shared:{},offers:{}},STORE_NOTICE:'notice',savedGame(){},settings(){},
+    const replace=runInNewContext(areas+'\nloadAnswerIndex=async()=>{};replaceLostGame',{
+      window:{},setEl:null,PARAM:{},address:new URLSearchParams(),
+      GAME_LAST_CARD:'last-card',DATA:{shared:{},offers:{}},savedGame(){},settings(){},
       setupAreas:()=>[],loadDecks(){},styleTable(){},setGame:game=>{chosen=game;},gameCard:g=>g,openSet(){},
-      startTable:()=>started.push(chosen),startGame:start=>start(),showPartError:assert.fail,
+      startGame:()=>started.push(chosen),showPartError:assert.fail,showForestNotice:key=>notices.push(key),
     });
-    lose('collect');
-    assert.deepEqual(started,[]);
-    await acknowledge();
+    await replace('collect');
     assert.deepEqual(started,['collect']);
+    assert.deepEqual(notices,['notice.lost']);
   });
   for(const [label,edit,outcome] of [
     ['this build',()=>{},'restored'],

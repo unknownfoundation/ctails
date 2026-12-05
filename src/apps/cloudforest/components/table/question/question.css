@@ -26,9 +26,15 @@
 .tog[aria-pressed="true"] { translate: 0 var(--family-press-depth); background: var(--paper-ink); color: var(--paper); box-shadow: none; }
 
 .question-window { --family-sheet-width: var(--question-w); box-shadow: var(--window-shadow-on-wood); }
-.question-window[open] { position: fixed; z-index: var(--layer-sheet); inset: calc(var(--fam-h) + var(--head-h)) 0 0; margin: auto; block-size: fit-content;
-  max-block-size: calc(100svh - var(--fam-h) - var(--head-h) - var(--panel-padding)); grid-template-rows: minmax(0, 1fr);
+.question-window[open] { position: fixed; z-index: var(--layer-sheet); inset: calc(var(--fam-h) + var(--head-h)) 0 var(--notice-room); margin: auto; block-size: fit-content;
+  max-block-size: calc(100svh - var(--notice-room) - var(--fam-h) - var(--head-h) - var(--panel-padding)); grid-template-rows: minmax(0, 1fr);
   padding-block-start: calc(var(--s-7) / 2 + var(--panel-padding)); }
+@scope (:root[data-screen-class="phone"]) {
+  .question-window[open] { padding-block-start: var(--panel-padding); grid-template-rows: minmax(0, max-content); align-content: start; }
+  .question-window .question-panel { grid-template-rows: minmax(0, max-content); }
+  .question-window .question-portraits { inset: var(--panel-padding) auto auto var(--panel-padding); translate: none; }
+  .question-window:has(.question-portraits img) { padding-block-start: calc(var(--panel-padding) + var(--s-7)); }
+}
 .question-window::backdrop { background: transparent; }
 /* The mover's portrait stays above the window as the reading scrolls. */
 .question-portraits { position: absolute; inset-block-start: 0; inset-inline-start: 50%; translate: -50% -50%; display: flex; pointer-events: none; }
@@ -85,7 +91,7 @@
 .choices.lines .choice-face { line-height: var(--lh-text); }
 
 @scope (:root:is([data-screen-class="phone"],[data-screen-class="tablet"])) {
-  .question-window[open] { inset-block-start: var(--table-title-bottom); max-block-size: calc(100svh - var(--table-title-bottom) - var(--panel-padding)); }
+  .question-window[open] { inset-block-start: var(--table-title-bottom); max-block-size: calc(100svh - var(--notice-room) - var(--table-title-bottom) - var(--panel-padding)); }
 }
 /* every answer of Forest's question window keeps the label weight; a closed or capped answer fades only its colour */
 .question-window .choice:is([data-state="locked"], .is-capped) .choice-face { font-weight: var(--label-w); }

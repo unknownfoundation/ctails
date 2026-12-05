@@ -38,6 +38,20 @@ const KEY_CODES = { Escape: 27, Enter: 13, Tab: 9, ' ': 32 };   // the keys a sc
 const CLOCK_NOON = 'T12:00:00Z', CLOCK_ZONE = 'UTC';
 const clockRecord = new URL('../../src/apps/cloudsunset/data/register/index.json', import.meta.url);
 const CLOCK_FROM = JSON.parse(readFileSync(clockRecord)).checkedOn + CLOCK_NOON;
+// Chrome's hide-scrollbars flag hides the paint but still reserves a classic stable gutter.
+// Keep the ordinary frame tests in their no-scrollbar layout; visible-scrollbar tests get the page unchanged.
+const NO_SCROLLBAR_ROOM = `(() => {
+  const hide = () => document.documentElement.style.setProperty('scrollbar-width', 'none');
+  if (document.documentElement) hide();
+  else {
+    const observer = new MutationObserver(() => {
+      if (!document.documentElement) return;
+      hide();
+      observer.disconnect();
+    });
+    observer.observe(document, {childList:true});
+  }
+})();`;
 const STEADY = `(() => { let s = 20261121; Math.random = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
   const Real = Date, start = Real.now(), from = Real.parse('${CLOCK_FROM}'), now = () => from + (Real.now() - start);
   class Steady extends Real { constructor(...a) { if (a.length) super(...a); else super(now()); } static now() { return now(); } }
@@ -137,12 +151,12 @@ async function openBrowserSocket(socket) {
   }
 }
 
-export async function browser(port, { settled = false, steady = false, score = false, watchConsole = false, softwareRaster = false,
+export async function browser(port, { settled = false, steady = false, score = false, watchConsole = false, softwareRaster = false, hideScrollbars = true,
   env = process.env, readTargets = readBrowserTargets, socketFor = address => new WebSocket(address) } = {}) {
   const executable = browserExecutable(env);
   const profile = mkdtempSync(join(tmpdir(), 'tests-profile-'));
   const chrome = spawn(executable, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
-    '--no-first-run', '--use-mock-keychain', '--hide-scrollbars', '--mute-audio', ...(softwareRaster ? ['--disable-gpu'] : []),
+    '--no-first-run', '--use-mock-keychain', ...(hideScrollbars ? ['--hide-scrollbars'] : []), '--mute-audio', ...(softwareRaster ? ['--disable-gpu'] : []),
     'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const dropProfile = () => rmSync(profile, { recursive: true, force: true, maxRetries: REMOVE_TRIES });
   try {
@@ -201,7 +215,8 @@ export async function browser(port, { settled = false, steady = false, score = f
     }
     socket = socketFor(address.href);
     await openBrowserSocket(socket);
-    let id = 0, errors = [];
+    let id = 0, errors = [], rootFrame;
+    let rootScrollbars = Promise.resolve();
     // the animations started since the last load, by the browser's id: what each is, as a reader names it
     const waiting = new Map(), started = new Map();
     const told = (x) => { const s = x.source || {}; return `${x.name || x.type} (${x.type}) delay ${s.delay} ms, ${s.duration} ms × ${s.iterations ?? 'infinite'}, ${s.direction}, ${s.easing}`; };
@@ -212,6 +227,17 @@ export async function browser(port, { settled = false, steady = false, score = f
         clearTimeout(request.timeout);
         waiting.delete(d.id);
         request.answer(d.result ?? d.error);
+      }
+      // Set the no-gutter test mode only in the top document, never in a sandboxed specimen frame.
+      if (d.method === 'Page.frameNavigated' && !d.params.frame.parentId) rootFrame = d.params.frame.id;
+      if (hideScrollbars && d.method === 'Runtime.executionContextCreated') {
+        const context = d.params.context;
+        if (context.auxData?.isDefault && context.auxData.frameId === rootFrame) {
+          rootScrollbars = rawSend('Runtime.evaluate', {expression:NO_SCROLLBAR_ROOM, contextId:context.id})
+            .then(result => {
+              if (result.exceptionDetails) errors.push(result.exceptionDetails.text);
+            }, error => { errors.push(error.message); });
+        }
       }
       if (d.method === 'Animation.animationStarted') started.set(d.params.animation.id, told(d.params.animation));
       if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description?.split('\n')[0] || d.params.exceptionDetails.text);
@@ -231,7 +257,7 @@ export async function browser(port, { settled = false, steady = false, score = f
       }
       waiting.clear();
     });
-    const send = (method, params = {}) => new Promise((answer, fail) => {
+    const rawSend = (method, params = {}) => new Promise((answer, fail) => {
       if (socket.readyState !== WebSocket.OPEN) {
         fail(new Error(`${method}: the browser socket is closed`));
         return;
@@ -243,8 +269,13 @@ export async function browser(port, { settled = false, steady = false, score = f
       waiting.set(i, { answer, fail, timeout });
       socket.send(JSON.stringify({ id: i, method, params }));
     });
+    const send = async (method, params = {}) => {
+      if (method === 'Runtime.evaluate' || method === 'Page.captureScreenshot') await rootScrollbars;
+      return rawSend(method, params);
+    };
     const js = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.value;
-    await send('Runtime.enable'); await send('Page.enable'); await send('Animation.enable');
+    await send('Page.enable');
+    await send('Runtime.enable'); await send('Animation.enable');
     if (watchConsole) await send('Log.enable');
     // a headless tab has no window focus until an input reaches it, so :focus would match nothing; a person's window has it
     await send('Emulation.setFocusEmulationEnabled', { enabled: true });

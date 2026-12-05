@@ -1,7 +1,7 @@
   // A hidden thing: a press on the home masthead's bowl and three short names rise out of the soup and sink back. The
   // letters are made at the press and removed when the last has sunk (nothing of them stands in the page at rest); a
   // press while they are up does nothing; the logo stays a picture, not a control.
-  // The same plays once when the page opens on the overview, after the inks have come into register, as well as at
+  // The same plays once when the page opens on the overview, as every site's logo does at --logo-start, as well as at
   // a press.
   var home = $('.mh-home'), bowl = home && $('.mh-logo', home);
   function raiseBowlLetters() {
@@ -20,7 +20,7 @@
   }
   if (bowl && home.dataset.soup) {
     bowl.addEventListener('click', raiseBowlLetters);
-    var register = css('--dur-register');
+    var logoStart = css('--logo-start');
     var MS_PER_SECOND = 1000;
-    window.setTimeout(raiseBowlLetters, parseFloat(register) * (register.endsWith('ms') ? 1 : MS_PER_SECOND));
+    window.setTimeout(raiseBowlLetters, parseFloat(logoStart) * (logoStart.endsWith('ms') ? 1 : MS_PER_SECOND));
   }

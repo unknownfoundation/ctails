@@ -1,4 +1,5 @@
 // Builds the static reading and one independently loadable, checked part per public area.
+import { requireWebSearchRules } from '../../../scripts/build/web-search-words.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -15,6 +16,8 @@ import { checkPage, figuresInWords, wordsShown } from '../../../scripts/build/pa
 import { soundScript, soundsPlayed } from '../../../scripts/build/sound.mjs';
 import { buildStamp } from '../../../scripts/build/build-stamp.mjs';
 import { addRobotsMeta, readRobotsAgents } from '../../../scripts/build/robots.mjs';
+
+requireWebSearchRules();
 
 const ROBOTS_AGENTS = readRobotsAgents();
 

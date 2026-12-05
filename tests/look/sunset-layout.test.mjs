@@ -8,6 +8,7 @@ import { PORT, VIEWS, builtAddress } from './built-address.mjs';
 
 const TOLERANCE = 1;
 const SERVICE_SLOTS = 3;
+const REGISTER_GROUPS = 5;
 const THEMES = ['light', 'dark'];
 const COMPACT_DESKTOP = { width: 1024, height: 900, wait: VIEWS[0].wait };
 const INTERMEDIATE = { width: 768, height: 900, wait: VIEWS[0].wait };
@@ -126,6 +127,78 @@ describe('Cloud Sunset register layout', () => {
       if (view === COMPACT_DESKTOP) assert.ok(chips.some(chip => chip.top > chips[0].top + TOLERANCE));
 
     }
+  });
+
+  lesson('E9', 'the section heads stick and every section, versions included, starts its list on one rail',
+    '', '.sec-versions', [VIEWS[1]], async () => {
+      const groups = await tab.js(`[...document.querySelectorAll('#register .sec')].map(section => {
+        const head = section.querySelector('.sec-head');
+        const list = section.querySelector('.sec-body');
+        return {position:getComputedStyle(head).position, listLeft:list.getBoundingClientRect().left};
+      })`);
+      assert.equal(groups.length, REGISTER_GROUPS);
+      assert.ok(groups.every(group=>group.position==='sticky'),JSON.stringify(groups));
+      assert.ok(groups.every(group=>Math.abs(group.listLeft-groups[0].listLeft)<=1),JSON.stringify(groups));
+      const schedules = await tab.js(`[...document.querySelectorAll('.sec-lists a')].map(link => link.textContent.trim())`);
+      assert.deepEqual(schedules, ['Lambda runtimes', 'EKS versions', 'AWS SDKs', 'Amazon Linux 2']);
+    });
+
+  lesson('K6', 'every group plate with rows counts its shown rows, the quarters ahead too', '', '#register', VIEWS, async () => {
+    const plates = await tab.js(`[...document.querySelectorAll('#register .sub')].filter(sub => sub.checkVisibility())
+      .map(sub => ({id:sub.id, count:sub.querySelector('.gplate .sub-n')?.textContent ?? null,
+        rows:[...sub.querySelectorAll('.rows > li')].filter(row => row.checkVisibility()).length}))
+      .filter(plate => plate.rows > 0)`);
+    assert.ok(plates.some(plate => plate.id.startsWith('ends-')), JSON.stringify(plates));
+    assert.deepEqual(plates.filter(plate => plate.count !== String(plate.rows)), []);
+  });
+
+  lesson('K5', 'a press on the logo while its sun still sinks starts nothing, as on the other sites', '', '.mh-large .mh-logo', VIEWS, async () => {
+    const logo = 'document.querySelector(".mh-large .mh-logo")';
+    await tab.js(`document.documentElement.classList.add('is-entered')`);
+    assert.ok(await tab.press(logo));
+    const playing = await tab.js(`(() => {
+      const sun=${logo}.querySelector('.mh-sun');
+      window.firstSinking=sun.getAnimations()[0];
+      return {again:${logo}.classList.contains('is-again'),playing:Boolean(window.firstSinking)};
+    })()`);
+    assert.deepEqual(playing, { again:true, playing:true });
+    assert.ok(await tab.press(logo));
+    // a restart would take the class off and put it back, and the sun would carry a new animation
+    assert.equal(await tab.js(`${logo}.querySelector('.mh-sun').getAnimations()[0]===window.firstSinking`), true);
+  });
+
+  lesson('K4', 'ended version years open like Ended and make their rows reachable', '', '#versions-gone-2026', VIEWS, async () => {
+    const year = 'document.querySelector("#versions-gone-2026 details")';
+    const summary = year + '.querySelector("summary")';
+    const read = () => tab.js(`(() => {
+      const year=${year};
+      const control=year.querySelector('summary');
+      const rows=[...year.querySelectorAll('.rows .row')];
+      return {open:year.open,count:Number(control.querySelector('.sub-n').textContent),
+        rows:rows.length,shown:rows[0].checkVisibility({contentVisibilityAuto:true})};
+    })()`);
+    await tab.js(`${summary}.scrollIntoView({block:'center',behavior:'instant'})`);
+    const closed = await read();
+    assert.ok(closed.rows > 0);
+    assert.deepEqual(closed, { open:false, count:closed.rows, rows:closed.rows, shown:false });
+    assert.ok(await tab.press(summary));
+    assert.deepEqual(await read(), {...closed, open:true, shown:true});
+    await tab.js(`${summary}.focus()`);
+    await tab.key('Enter');
+    assert.deepEqual(await read(), closed);
+    const search = await tab.js(`${year}.querySelector('.row').dataset.name`);
+    await tab.js(`(() => {
+      const input=document.querySelector('#q');
+      input.value=${JSON.stringify(search)};
+      input.dispatchEvent(new Event('input'));
+    })()`);
+    assert.equal((await read()).open,true);
+    await tab.js(`(() => {
+      const input=document.querySelector('#q');
+      input.value='';
+      input.dispatchEvent(new Event('input'));
+    })()`);
+    assert.deepEqual(await read(),closed);
   });
 
   lesson('FN.10', 'schedule links have equal tile widths and keep a label on one line',

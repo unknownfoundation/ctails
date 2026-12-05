@@ -1,22 +1,24 @@
 {
   "look": {
-    "tests": 489,
+    "tests": 575,
     "files": [
       "tests/look/action-roles.test.mjs",
       "tests/look/appearance-gate.test.mjs",
       "tests/look/balloon-owner-cases.test.mjs",
+      "tests/look/bar-above-windows.test.mjs",
       "tests/look/button-registry.test.mjs",
       "tests/look/capture.test.mjs",
       "tests/look/choice-mark.test.mjs",
       "tests/look/choice-sign.test.mjs",
       "tests/look/dump.test.mjs",
       "tests/look/family-components.test.mjs",
-      "tests/look/final-owner-cases.test.mjs",
       "tests/look/family-key-actions.test.mjs",
       "tests/look/family-rules.test.mjs",
+      "tests/look/final-owner-cases.test.mjs",
       "tests/look/foot-emblem.test.mjs",
       "tests/look/foot-height.test.mjs",
       "tests/look/modal-actions.test.mjs",
+      "tests/look/night-remarks.test.mjs",
       "tests/look/project-about.test.mjs",
       "tests/look/remaining-family-rules.test.mjs",
       "tests/look/result-actions.test.mjs",
@@ -24,15 +26,16 @@
       "tests/look/source-link-measure.test.mjs",
       "tests/look/sunset-layout.test.mjs",
       "tests/look/system-states.test.mjs",
-      "tests/look/term-row-motion.test.mjs",
       "tests/look/ui-design-system.test.mjs",
       "tests/look/unavailable-length.test.mjs",
-      "tests/look/visibility-gate.test.mjs"
+      "tests/look/visibility-gate.test.mjs",
+      "tests/look/window-keeps-page.test.mjs"
     ]
   },
   "table": {
-    "tests": 756,
+    "tests": 948,
     "files": [
+      "tests/table/answer-verdicts.test.mjs",
       "tests/table/card-captions.test.mjs",
       "tests/table/card-text-size.test.mjs",
       "tests/table/centre-keeps-its-place.test.mjs",
@@ -47,6 +50,7 @@
       "tests/table/forest-mend-results.test.mjs",
       "tests/table/forest-mend.test.mjs",
       "tests/table/hand-clear-of-centre.test.mjs",
+      "tests/table/hand-service-icons.test.mjs",
       "tests/table/hand-gap.test.mjs",
       "tests/table/judging-pair.test.mjs",
       "tests/table/ladder-lanes.test.mjs",
@@ -55,6 +59,7 @@
       "tests/table/notice.test.mjs",
       "tests/table/one-shadow.test.mjs",
       "tests/table/owner-remarks.test.mjs",
+      "tests/table/owl-line.test.mjs",
       "tests/table/phone-hand.test.mjs",
       "tests/table/pile-rule.test.mjs",
       "tests/table/playable-cards.test.mjs",
@@ -63,6 +68,7 @@
       "tests/table/seat-place-mark.test.mjs",
       "tests/table/seats-around-the-stump.test.mjs",
       "tests/table/setup-chosen.test.mjs",
+      "tests/table/start-check.test.mjs",
       "tests/table/stump.test.mjs",
       "tests/table/suit-paint.test.mjs",
       "tests/table/table-composition.test.mjs",
@@ -70,7 +76,8 @@
       "tests/table/turn-plate.test.mjs",
       "tests/table/two-answers.test.mjs",
       "tests/table/waiting-hand.test.mjs",
-      "tests/table/table-polish.test.mjs"
+      "tests/table/table-polish.test.mjs",
+      "tests/table/window-keeps-table.test.mjs"
     ]
   }
 }

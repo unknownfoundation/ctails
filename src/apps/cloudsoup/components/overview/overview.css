@@ -17,8 +17,8 @@
 /* The phone plate leaves room for an area name at the sheet’s compact heading size. */
 .ov-head .plate h2 { overflow-wrap: normal; hyphens: manual; }
 @media (width < 30rem) {
-  .overview:not(.terms-area) .ov-head .plate { padding-inline: var(--s-4); }
-  .overview:not(.terms-area) .ov-head .plate h2 { font-size: var(--t-5); }
+  .overview .ov-head .plate { padding-inline: var(--s-4); }
+  .overview .ov-head .plate h2 { font-size: var(--t-5); }
 }
 .bowl { display: none; }
 .to-arrow { display: inline-block; width: var(--s-5); height: var(--s-3); margin-right: var(--s-2); fill: none; stroke: currentColor; stroke-width: var(--line-2); stroke-linecap: round; stroke-linejoin: round; }

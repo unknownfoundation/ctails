@@ -6,7 +6,7 @@ import { CONFIG,TABLE_LAYOUT } from '../../../build/config.mjs';
 import { EARLY,SCREEN_CLASS_SCRIPT } from '../../../build/table-opening.mjs';
 
 const {plateBar,cardTilt,cardHeightShare,creatures,turnLight}=TABLE_LAYOUT;
-export const TABLE_DIMENSIONS_STYLE=`--laid-tilt:${cardTilt.turn}deg;--card-height-share:${cardHeightShare};--light-pool-share:${turnLight.poolHeightShare};--owl-speech-width:${creatures.owl.speech.width}px;--owl-speech-gap:${creatures.owl.speech.gap}px;--plate-bar-offset:${plateBar.offset}px;--bar-icon:${plateBar.icon}px;--bar-mark:${plateBar.mark}px;--bar-mark-gap:${plateBar.markGap}px`;
+export const TABLE_DIMENSIONS_STYLE=`--laid-tilt:${cardTilt.turn}deg;--card-height-share:${cardHeightShare};--light-pool-share:${turnLight.poolHeightShare};--lantern-foot-share:${TABLE_LAYOUT.centre.lanternFootShare};--owl-speech-width:${creatures.owl.speech.width}px;--owl-speech-gap:${creatures.owl.speech.gap}px;--plate-bar-offset:${plateBar.offset}px;--rung-bar-offset:${plateBar.rungOffset}px;--bar-icon:${plateBar.icon}px;--bar-mark:${plateBar.mark}px;--bar-mark-gap:${plateBar.markGap}px`;
 
 function documentHead({ title, description, game }) {
   return `<!DOCTYPE html>

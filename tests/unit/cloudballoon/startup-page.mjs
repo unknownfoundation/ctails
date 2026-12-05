@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
 import { setImmediate } from 'node:timers/promises';
 import { builtDocument } from '../tests-lib/built-document.mjs';
+import { withNoticeBinding } from '../tests-lib/notice-binding.mjs';
 import { storeOf } from './fixtures.mjs';
 
 export function openQuizPage({ search, html, bundle, loadPart, savedAnswers = {}, delay = false, seed = 0 }) {
@@ -18,9 +19,14 @@ export function openQuizPage({ search, html, bundle, loadPart, savedAnswers = {}
   const requests = [];
   const storage = storeOf(savedAnswers);
   const listeners = new Map();
+  let notice = null;
   const window = {
     addEventListener(type, listener) { listeners.set(type, [...(listeners.get(type) ?? []), listener]); },
     scrollTo() {}, localStorage: storage,
+    notices: {
+      show(message) { notice = message; },
+      withdraw(owner) { if (notice?.owner === owner) notice = null; },
+    },
   };
   const notifyStorage = () => {
     const subscribers = listeners.get('storage') ?? [];
@@ -36,6 +42,7 @@ export function openQuizPage({ search, html, bundle, loadPart, savedAnswers = {}
   const sandbox = {
     window, document, location: { search }, performance: { now: () => 10 },
     structuredClone, URL, URLSearchParams, atob, Blob, DecompressionStream,
+    MutationObserver: class { observe() {} },
     Response: readResponse, TextEncoder, console: { error: error => logged.push(error.message) },
     matchMedia: () => ({ matches: true, addEventListener() {} }), getComputedStyle: () => ({ getPropertyValue: () => '' }),
     requestAnimationFrame() {}, queueMicrotask, getSelection: () => '',
@@ -44,10 +51,16 @@ export function openQuizPage({ search, html, bundle, loadPart, savedAnswers = {}
   const early = document.querySelector('script:not([src]):not([type])');
   assert.ok(early, 'the page declares its early script');
   runInNewContext(early.textContent, sandbox);
-  const ready = runInNewContext(bundle, sandbox);
+  const ready = runInNewContext(withNoticeBinding(bundle), sandbox);
   const select = selector => document.querySelector(selector);
   const set = select('#d-set');
   return { document, select, set, start: set.querySelector('[data-do="start"]'), ready, logged, requests, storage, notifyStorage,
+    notice: () => notice,
+    retryNotice: async () => {
+      const message = notice;
+      await message.retry();
+      if (notice === message) notice = null;
+    },
     failDecode: () => rejectDecode(new Error('planted decode failure')) };
 }
 

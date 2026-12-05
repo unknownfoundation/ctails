@@ -21,9 +21,12 @@
   function holdTable() {
     const questionOpen=Boolean(questionWindow && !questionWindow.hidden);
     const held=questionOpen || Boolean(table.dataset.cover) || table.dataset.state==='suit';
+    table.toggleAttribute('data-question-open',questionOpen);
+    for (const part of $$('.ft,.skip')) part.inert=held;
     for (const part of table.children) {
       const followCue=questionOpen && part.matches(TABLE_OWL_GROUP);
       part.inert=held && !part.matches(LIVE_TABLE_PARTS) && !followCue;
+      if (part.matches(SUIT_WINDOW)) part.toggleAttribute('data-window-open',table.dataset.state==='suit' && !table.dataset.cover);
       if (part.matches(TABLE_OWL_GROUP)) $('button',part).disabled=held;
     }
   }
@@ -88,22 +91,31 @@
       const home = event.target.closest('.fam-forest');
       if (home && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
         event.preventDefault();
-        return confirmLeave(home);
+        return confirmEndGame();
       }
-      if (!event.target.closest('#table,#question-window')) return;
+      const rules = event.target.closest('#'+RULES_OPEN+','+PAUSE_RULES);
+      if (rules && !reviewing && event.button===0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        openRulesFromTable(rules.href).catch(showGameProblem);
+        return;
+      }
+      if (event.target.closest('#family-notices') || !event.target.closest('#table,#question-window')) return;
       const control = event.target.closest('button,a,.choice-item');
       if (!control || control.closest(CRITTER) || control.closest(PAUSE_ART)) return;
       if (control.matches('a') && !control.closest(LEAVE_DIALOG)) return;
       event.stopImmediatePropagation();
       event.preventDefault();
-      if (control.matches(REPLAY_CONTROL) && control.closest(LEAVE_DIALOG)) return replayFromLeave(control).catch(showPartError);
-      if (control.closest(LEAVE_LINK)) return sendPlay(ABANDON,{destination:'choose'});
+      if (control.closest(LEAVE_DIALOG)) {
+        if (control.matches('.btn-leave')) return sendPlay(ABANDON);
+        if (control.matches('[data-go="replay"]')) return restartFromConfirmation(control).catch(showGameProblem);
+      }
       if (control.matches(PAUSE_CONTROLS)) {
         if (table.dataset.cover) return resumePlaying();
         rememberTableFocus(control,event);
         return sendPlay('pause');
       }
-      if (control.id === END_GAME || control.matches(PAUSE_LEAVE)) return confirmLeave(control);
+      if (control.id === END_GAME) return confirmEndGame();
+      if (control.matches(PAUSE_END)) return sendPlay(ABANDON);
       if (table.dataset.cover || motionBusy && !control.closest(QUESTION_PANEL)) return;
       if (control.id === DRAW_CARD) {
         const draw = tableScene.controls.find(({action})=>action.type==='draw')?.action;

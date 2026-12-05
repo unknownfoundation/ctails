@@ -73,6 +73,19 @@ const buttonsIn = (box, count) => `<div id="${box.id}" style="${box.style}">` +
   Array.from({ length: count }, (_, index) => `<button id="b${index + 1}" style="display:block;height:${BUTTON_HEIGHT}px">Button ${index + 1}</button>`).join('') + '</div>';
 
 describe('the visibility gate on planted pages', () => {
+  it('G2 measures a modal’s own actions and lets a popover give its actions a separate surface', async () => {
+    const findings = await findingsOf('G2', `
+      <dialog id="window" style="position:fixed;inset:40px 10px auto;margin:0">
+        <h2>Setup</h2>
+        <button id="outside" style="position:fixed;top:200px">Outside the window</button>
+        <div id="plate" popover="manual" style="position:fixed;inset:auto 10px 10px;margin:0">
+          <button id="retry">Retry</button>
+        </div>
+      </dialog>
+      <script>document.getElementById('window').showModal(); document.getElementById('plate').showPopover()</script>`);
+    assert.deepEqual(findings, ['#outside']);
+  });
+
   it('FM3.05 samples new content but does not duplicate it when Sunset artwork replays on scroll', async () => {
     const file = join(folder, 'scrolling-artwork.html');
     writeFileSync(file, `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">

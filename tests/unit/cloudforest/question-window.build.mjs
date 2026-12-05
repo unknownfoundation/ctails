@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parse, walk } from '../../../scripts/check/html.mjs';
+import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 
 const built = fileURLToPath(new URL('../../../src/apps/cloudforest/dist/cloudforest/', import.meta.url));
 const site = fileURLToPath(new URL('../../../', import.meta.url));
@@ -37,19 +37,21 @@ describe('The built question window', () => {
       [['div','question-body'],['footer','question-actions family-sheet-actions family-sheet-foot']]);
     assert.deepEqual(rows[0].children.filter(node=>node.name).map(node=>node.attributes.class),
       ['question-context','question-timer','question-content']);
-    const nodes = [...walk(parse(registeredPart('table').cover))];
-    const leave = nodes.find(node => node.attributes?.id === 'leave');
-    assert.equal(leave?.name, 'dialog');
-    assert.match(leave.attributes.class, /\bfamily-sheet\b/);
-    const leaveControls = [...walk(leave)].filter(node => ['button','a'].includes(node.name));
-    assert.deepEqual(leaveControls.map(node=>[...walk(node)].find(child=>child.attributes?.['data-label'])?.attributes['data-label']), ['leave.keep','leave.restart','common.leave']);
   });
 
-  it('9.41 End game names its three actions without explanatory copy', () => {
-    const nodes=[...walk(parse(registeredPart('table').cover))];
-    const leave=nodes.find(node=>node.attributes?.id==='leave');
-    assert.deepEqual([...walk(leave)].filter(node=>node.name==='p').map(node=>node.attributes['data-label']),[]);
-    assert.equal(leave.attributes['aria-describedby'],undefined);
+  it('ships the pause, its distinct table confirmation and results', () => {
+    const table = registeredPart('table');
+    const nodes = [...walk(parse(table.cover))];
+    assert.ok(nodes.some(node=>node.attributes?.id==='cover-h'));
+    const leave = nodes.find(node=>node.name==='dialog' && node.attributes?.id==='leave');
+    assert.equal(leave.attributes.role,'alertdialog');
+    assert.equal(leave.attributes['aria-describedby'],'leave-owl');
+    const words = ['leave.title','leave.keep','leave.restart','common.leave'].map(key=>
+      textOf([...walk(leave)].find(node=>node.attributes?.['data-label']===key)));
+    assert.deepEqual(words,['End the game?','Keep playing','Restart game','Leave']);
+    const ending = [...walk(parse(registeredPart('end').markup))];
+    assert.ok(ending.some(node=>node.name==='a' && node.attributes.id==='end-other'));
+    assert.ok(ending.some(node=>node.name==='button' && node.attributes.id==='end-again'));
   });
 
   it('9.43 Play again is a native button for Space activation', () => {

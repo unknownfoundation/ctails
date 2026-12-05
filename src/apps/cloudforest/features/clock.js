@@ -21,8 +21,10 @@
     const minuteReading = minutes % CLOCK_MINUTE;
     const secondReading = seconds % CLOCK_MINUTE;
     const reading = [hours,minuteReading,secondReading].map(value=>String(value).padStart(2,'0')).join(':');
-    paintElapsed($('.title .game-elapsed',table),reading,`PT${hours}H${minuteReading}M${secondReading}S`);
-    paintElapsed($('.pause-clock .game-elapsed',table),tableClock(t.activeMs),`PT${seconds}S`);
+    // the game's time, never the answer's countdown
+    const duration=`PT${hours}H${minuteReading}M${secondReading}S`;
+    paintElapsed($('.title .game-elapsed',table),reading,duration);
+    paintElapsed($('.pause-clock .game-elapsed',table),reading,duration);
   }
 
   function paintDecks(t) {
@@ -53,7 +55,6 @@
   }
 
   function paintQuestionClock(t,events) {
-    $(PILE_TIME,table).setAttribute('aria-hidden',String(!!t.question && !t.question.revealed));
     if (t.answerLeftMs > 0 && !t.question?.revealed) {
       clock.total = answerSecondsOf(t.answerMs);
       clock.left = Math.ceil(t.answerLeftMs/MS_PER_S);
@@ -71,7 +72,7 @@
         el.classList.toggle('signal-word',!!text && !inFinalCount);
       });
       if (text && events.some(e=>e.type==='signal')) tell(text);
-    } else {
-      if (!t.question) { table.dataset.signal = NO_SIGNAL; $(TIMER_SETTING,table).textContent = clockFigure(answerSecondsOf(t.answerMs)); }
+    } else if (!t.question) {
+      table.dataset.signal = NO_SIGNAL;
     }
   }

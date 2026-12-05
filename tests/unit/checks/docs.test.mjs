@@ -2,7 +2,7 @@
 import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, symlinkSync } from 'node:fs';
+import { mkdirSync, readFileSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
@@ -11,6 +11,8 @@ import { keepingDoc } from '../../../scripts/generate/keeping.mjs';
 const GENERATORS = ['docs', 'rules', 'keyboard', 'keeping'];
 const generators = Object.fromEntries(GENERATORS.map((name) => [`scripts/generate/${name}.mjs`, readFileSync(fileURLToPath(new URL(`../../../scripts/generate/${name}.mjs`, import.meta.url)), 'utf8')]));
 const PAGES = { pages: { 'soup/index.html': { name: 'Home', is: 'the page' } }, states: [{ page: 'soup/index.html', state: '', shows: 'the page' }] };
+const PAGES_WORKFLOW = '.github/workflows/pages.yml';
+const RELEASE_CONFIGURATION_FINDING = 'docs: .github: keep only workflows/pages.yml or remove the directory';
 
 const tree = (changes = {}) => makeTree({ ...generators, 'docs/soup/overview.md': 'A site.\n', 'src/apps/soup/content/catalogue.json': {}, 'docs/soup/data.md': 'How a value is read.\n', ...changes });
 
@@ -22,6 +24,17 @@ const keepingTree = document => tree({
 });
 const generate = (root, ...args) =>
   spawnSync(process.execPath, ['scripts/generate/docs.mjs', ...args], { cwd: root, encoding: 'utf8' });
+const releaseTree = (changes = {}) => {
+  const root = tree({
+    [keepingPath]: keeping,
+    'src/family/storage-keys.json': { keys: [], managers: [] },
+    'scripts/generate/repository.mjs': 'export const repositoryDocs = () => [];\n',
+    ...changes,
+  });
+  const rendered = generate(root, 'family');
+  assert.equal(rendered.status, 0, rendered.stderr);
+  return root;
+};
 
 describe('docs check', () => {
   after(removeTrees);
@@ -138,18 +151,46 @@ describe('docs check', () => {
     assert.ok(result.lines.includes('docs: src/apps/soup/README.md: use the product overview'));
   });
 
-  it('rejects a nested readme, release hosting instructions and configuration for release automation', () => {
+  it('rejects a nested readme and release hosting instructions', () => {
     const result = runCheck('docs', tree({
       'family/README.md': '# Repeated guide',
-      '.github/empty/.keep': '',
       'docs/soup/data.md': 'Publish with GitHub Pages.\n'
     }));
     for (const finding of ['family/README.md: use the site documentation',
-      '.github: remove the release configuration directory',
       'docs/soup/data.md:1: release and hosting instructions belong outside the site documentation']) {
       assert.ok(result.lines.includes('docs: ' + finding), result.lines.join('\n'));
     }
   });
+
+  it('allows the site layout without .github', () => {
+    const result = runCheck('docs', releaseTree());
+    assert.equal(result.code, 0, result.lines.join('\n'));
+    assert.equal(result.last, 'docs: 3 docs read, 0 generated docs read, 0 findings');
+  });
+
+  it('allows .github with only the Pages workflow', () => {
+    const result = runCheck('docs', releaseTree({ [PAGES_WORKFLOW]: 'name: Pages\n' }));
+    assert.equal(result.code, 0, result.lines.join('\n'));
+    assert.equal(result.last, 'docs: 3 docs read, 0 generated docs read, 0 findings');
+  });
+
+  for (const extraFile of ['.github/empty/.keep', '.github/workflows/preview.yml']) {
+    it(`rejects .github with the Pages workflow and an extra file at ${extraFile}`, () => {
+      const result = runCheck('docs', releaseTree({ [PAGES_WORKFLOW]: 'name: Pages\n', [extraFile]: '' }));
+      assert.equal(result.code, 1, result.lines.join('\n'));
+      assert.deepEqual(result.lines, [RELEASE_CONFIGURATION_FINDING, 'docs: 3 docs read, 0 generated docs read, 1 finding']);
+    });
+  }
+
+  for (const directory of ['.github', PAGES_WORKFLOW]) {
+    it(`requires a Pages workflow file when ${directory} is a directory`, () => {
+      const root = releaseTree();
+      mkdirSync(join(root, directory), { recursive: true });
+      const result = runCheck('docs', root);
+      assert.equal(result.code, 1, result.lines.join('\n'));
+      assert.deepEqual(result.lines, [RELEASE_CONFIGURATION_FINDING, 'docs: 3 docs read, 0 generated docs read, 1 finding']);
+    });
+  }
 
   it('keeps AWS feature and service names in the reference', () => {
     const result = runCheck('docs', tree({

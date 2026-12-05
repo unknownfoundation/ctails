@@ -4,7 +4,6 @@ import { describe, it } from 'node:test';
 import { forestRunInputs, planForestRuns, prepareRunCell } from '../../../scripts/lib/forest-run-cells.mjs';
 import { playForestGame } from '../../../scripts/lib/forest-run-game.mjs';
 import { answerOutcome } from '../../../scripts/lib/forest-run-player.mjs';
-import { forestRunActivity, summarizeRunActivity } from '../../../scripts/lib/forest-run-activity.mjs';
 import { seeded } from '../../../src/family/lib/random.mjs';
 
 describe('Forest played-game measurements',()=>{
@@ -23,7 +22,7 @@ describe('Forest played-game measurements',()=>{
   it('7.11 a Collect game that exceeds its allotted turns has exact replay coordinates',()=>{
     const inputs=forestRunInputs();
     for (const seats of ['2','3','4']) {
-      const plan=planForestRuns(inputs,{game:'collect',seats,setting:'7',areas:'cost',way:'aloud',timer:'60'});
+      const plan=planForestRuns(inputs,{game:'collect',seats,setting:'5',areas:'storage',way:'aloud',timer:'60'});
       const [cell]=plan.cells;
       const prepared=prepareRunCell(inputs,cell);
       const replay={seed:23,gameIndex:0,turnBound:0};

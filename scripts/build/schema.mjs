@@ -24,7 +24,7 @@ const FORMS = Object.freeze({
   type: judgeTypeForm,
 });
 
-export const KEYWORDS = Object.freeze(Object.keys(FORMS));
+const KEYWORDS = Object.freeze(Object.keys(FORMS));
 
 export class SchemaError extends Error {
   constructor(findings) {

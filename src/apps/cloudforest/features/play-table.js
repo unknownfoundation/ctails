@@ -5,7 +5,11 @@
 
   function playSeat(id) { return seats.find(el => el.dataset.p === id); }
   function playName(id) { return nameOf(playSeat(id)); }
-  function tableDecks(t) { return t.rules.game.deckChoices ? {decks:t.rules.game.deckRebuildLimit} : {}; }
+  function tableChoices(t) {
+    const rule=t.rules.game;
+    return {...(rule.deckChoices && {decks:rule.deckRebuildLimit}),
+      ...(t.game===GAME.collect && {services:rule.fixedListEntries})};
+  }
   function engineDraft(settings, nameAtSeat) {
     const players = [];
     for (const seat of settings.seats) {
@@ -23,7 +27,7 @@
     const names = rows.map(row=>cappedSeatName($(NAME_IN,row).value));
     const settings = {game:g,seats,names,way:waySaid() ? ANSWERS_ALOUD : DATA.offers[g].ways[0],
       ...(DATA.offers[g].captionShown!==undefined && {captionShown:$(CAPTION_SWITCH,setEl).checked}),
-      ...(g===GAME.ladder && {height:lengthChoice?.value}),...(DATA.offers[g].deckChoices && {decks:setupDecks()}),
+      ...(g===GAME.ladder && {height:lengthChoice?.value}),...(g===GAME.collect && {services:lengthChoice?.value}),...(DATA.offers[g].deckChoices && {decks:setupDecks()}),
       areas:selectedAreas(),answerSeconds:setupSeconds()};
     return engineDraft(settings,(_,slot)=>names[slot] || $(NAME_IN,rows[slot]).placeholder);
   }
@@ -33,8 +37,8 @@
   }
   function makePlaying(g,areas,options={}) {
     playingGame = g===GAME.collect ? collect : readScheduledGames()[g];
-    // the table's two Rules controls lead to this game's rules page; leaving the page pauses the game, and it opens paused on return
-    for (const link of [d.getElementById(RULES_OPEN),$(PAUSE_RULES)]) link.href = DATA.rulesPages[g];
+    // Both links leave by the same rules page and resume the same table on return.
+    for (const link of [d.getElementById(RULES_OPEN),$(PAUSE_RULES)]) link.href=DATA.rulesPages[g];
     const cards = areas.flatMap(id => decks.get(id));
     reviewing = !!options.keeper;
     showCardCaptions=options.captionShown ?? DATA.offers[g].captionShown;
@@ -88,7 +92,7 @@
     if (!t.report && !engine.validate(t)) throw new Error('Invalid review '+entry[0]);
     playDraft = {game:t.game,seats:t.seats,names:t.seats.map(row=>t.playerNames[row.id] ?? ''),
       areas:t.areas,way:t.way,height:t.height,captionShown:showCardCaptions,answerSeconds:answerSecondsOf(t.answerMs),
-      ...tableDecks(t)};
+      ...tableChoices(t)};
     table.dataset.seats = main.dataset.seats = String(t.seats.length);
     await playing.restore();
     if (boardDetail.state==='shuffle') previewShuffle(Number(address.get(PARAM.at) ?? 0));
@@ -99,10 +103,7 @@
     showReviewNotice();
     return true;
   }
-  async function startPlaying(g,value) {
-    await loadBoardViews();
-    if (setEl.hidden || setEl.dataset.game!==g || chosen(PARAM_SEATS)!==value || !isOfferReady(DATA.offers[g],currentOffer)) return;
-    const draft = setupPosition(g,value);
+  async function startPlaying(g,draft) {
     makePlaying(g,draft.areas,{captionShown:draft.captionShown});
     if (!validSetupPortraits(draft.seats)) {
       paintSetupPrompt('setup.blocked',word('setup.portraitTaken'));
@@ -111,6 +112,7 @@
     await playing.start(draft);
     if (!playing.table || lostTable) return;
     playDraft = draft;
+    guardPlayHistory();
     armPlayClock();
   }
   async function restorePlaying() {
@@ -125,7 +127,13 @@
         if (result.changed) continue;
       }
       const home=await checkpoints.home(null,()=>preferences.reset());
-      if (!home.events.length) return false;
+      if (!home.events.length) {
+        if (!lostGame) return false;
+        const game = lostGame;
+        lostGame = null;
+        await replaceLostGame(game);
+        return true;
+      }
     }
   }
 
@@ -140,8 +148,10 @@
       const t=restored.table;
       playDraft={game:t.game,seats:t.seats,names:preferences.read().names,
         height:t.height,captionShown:showCardCaptions,way:t.way,areas:t.areas,answerSeconds:answerSecondsOf(t.answerMs),
-        ...tableDecks(t)};
+        ...tableChoices(t)};
+      guardPlayHistory();
       armPlayClock();
+      await resumeAfterRules();
     }
     return restored;
   }
@@ -155,20 +165,20 @@
     if (!playing?.table || playing.table.endReason || lostTable) return;
     if (motionBusy && type!==ABANDON && !COVER_ACTIONS.includes(type) && !(ANSWER_PRESSES.has(type) && !questionWindow.hidden && !questionWindow.getAnimations().length)) return;
     const action = playing.actions().find(a => a.type === type && Object.entries(fields).every(([k,v]) => a[k] === v));
-    if (action) return playing.send(action).catch(showPartError);
+    if (action) return playing.send(action).catch(showGameProblem);
   }
   function resumePlaying() {
     if (lostTable) { location.reload(); return; }
     const covers = playing.table.covers;
-    const cover = topPlayCover(covers);
-    if (cover === 'leave') return sendPlay('close-'+cover);
     if (reviewSetup && !d.hidden && covers.includes('away')) return sendPlay('visible');
     if (reviewSetup && covers.includes('sleep')) return sendPlay('wake');
     if (!covers.length) { table.dataset.cover = ''; return; }
     return sendPlay('resume');
   }
-  function visibilityMove() {
-    if (!lostTable) return playing.visibility(d.hidden).catch(showPartError);
+  async function visibilityMove() {
+    if (lostTable) return;
+    await playing.visibility(d.hidden).catch(showGameProblem);
+    if (!d.hidden) await resumeAfterRules();
   }
   function paintLadderFocus(focused) {
     const t=playing?.table;
@@ -187,9 +197,9 @@
   });
   d.addEventListener('focusout',event=>paintLadderFocus(event.relatedTarget));
   d.addEventListener('freeze', () => sendPlay('sleep'));
-  d.addEventListener('resume', () => sendPlay('wake'));
+  d.addEventListener('resume', async () => { await sendPlay('wake'); await resumeAfterRules(); });
   window.addEventListener('pagehide', () => sendPlay('hide'));
-  window.addEventListener('pageshow', event => { if (event.persisted) sendPlay('visible'); });
+  window.addEventListener('pageshow', event => { if (event.persisted && playing?.table) visibilityMove(); });
   window.addEventListener(STORAGE_EVENT, event => {
     if (reviewing || reviewSetup || !playing?.table || playing.table.endReason) return;
     if (!checkpoints.observes(event.key) || checkpoints.matches(playing.table)) return;
@@ -201,7 +211,7 @@
     updatePlayWake();
     window.clearInterval(playingClock);
     coverGame(true,COVER_PAUSED);
-    d.getElementById(TABS_NOTICE).hidden = false;
+    showTabsNotice();
   }
   function playPlace(row,rows) {
     return placeLabel(row.place, rows.filter(r => r.place === row.place).length > 1);
@@ -349,7 +359,10 @@
     }
     tableScene=scene;
     if (scene.moves.length || action==='next' && !questionWindow.hidden) {
-      startTableMotion(()=>paintPosition(t,events,action),showPartError,()=>paintDeckArrow(tableScene.deckArrow));
+      startTableMotion(()=>paintPosition(t,events,action),showGameProblem,()=>{
+        paintDeckArrow(tableScene.deckArrow);
+        paintLadderFocus(d.activeElement);
+      });
       return;
     }
     return paintPosition(t,events,action);
@@ -385,7 +398,7 @@
     if (abandoned) {
       window.clearInterval(playingClock);
       updatePlayWake();
-      location.assign('index.html');
+      leaveEndedTable();
       return;
     }
     main.dataset.screen = 'play';
@@ -399,8 +412,13 @@
     const deal=moves.filter(move=>move.kind==='deal' || move.kind==='board-deal');
     const receipts=deal.map(move=>move.card);
     if (receipts.length) {
-      table.setAttribute('data-opening-deal','');
+      table.setAttribute(OPENING_DEAL,'');
       table.setAttribute('data-before-deal','');
+    }
+    if (t.game===GAME.collect && t.rules.game.fixedListEntries!==previousView?.rules?.game.fixedListEntries) {
+      const count=t.rules.game.fixedListEntries;
+      const selected=count===DATA.offers[GAME.collect].defaultListEntries ? '' : 'services-'+count;
+      for (const link of d.querySelectorAll('#rules-open, [data-paused-tool=rules]')) link.hash=selected;
     }
     if (started) {
       closeSet(true);
@@ -441,7 +459,9 @@
         const total=t.flash.total;
         figure.dataset.board=board;
         figure.dataset.boardCount=total;
-        figure.textContent=word('score.flashBoard',{board,total});
+        // boards left, as the decks count
+        figure.textContent=word('score.flashBoard',{board:total-board+1,total});
+        figure.toggleAttribute('data-last-deck',board===total);
       }
       await paintPlayCover(playing.table ?? t,action);
       if(!receivingSeat) {
@@ -455,14 +475,17 @@
         paintQuestionContents(t.game,question);
         paintQuestionAttribution(t,actor);
         openQuestionWindow();
-        if (landed) questionMotion = openLastCardQuestion(landed);
+        if (landed) {
+          questionWindow.inert = true;
+          questionMotion = openLastCardQuestion(landed).finally(() => { questionWindow.inert = false; });
+        }
         if (lastCardStep && t.question.judged && !previousView?.question?.judged) questionMotion = swapLastCardVerdict();
       }
     }
     paintTableClock(t);
     paintDecks(t);
     paintQuestionClock(t,events);
-    if (question && !questionWindow.hidden) {
+    if (question && !questionWindow.hidden && !questionMotion) {
       tablePauseFocus = null;
       restoreQuestionFocus(question.phase,priorQuestionFocus);
     }
@@ -500,7 +523,13 @@
     if (!clockOnly && !t.covers.length) focusTableAfterPlay(t,{action,handover:handover && questionWindow.hidden});
     if (reviewSetup && action && !playingClock) armPlayClock();
     await questionMotion;
-    if (question && !t.covers.length && !questionWindow.hidden) playing.questionShown(t);
+    if (question && !playing.table.covers.length && !questionWindow.hidden) {
+      playing.questionShown(t);
+      if (questionMotion) {
+        tablePauseFocus = null;
+        restoreQuestionFocus(question.phase,priorQuestionFocus);
+      }
+    }
     previousView = t;
   }
   function focusTableAfterPlay(t,{action,handover}) {
@@ -514,7 +543,7 @@
     const wanted = () => playing?.table && !reviewing && !reviewSetup && !lostTable && !d.hidden &&
       !playing.table.endReason && !playing.table.covers.length && DATA.shared.keepScreenAwake;
     if (!wanted()) {
-      if (heldWake) heldWake.release().catch(showPartError);
+      if (heldWake) heldWake.release().catch(showGameProblem);
       return;
     }
     if (heldWake || requestingWake || !navigator.wakeLock) return;
@@ -523,7 +552,7 @@
       if (!wanted()) return lock.release();
       heldWake=lock;
       lock.addEventListener('release',()=>{ if (heldWake===lock) heldWake=null; });
-    }).catch(error=>console.warn(error)).finally(()=>{ requestingWake=false; });
+    }).catch(showGameProblem).finally(()=>{ requestingWake=false; });
   }
   function soundScene(cues) {
     if(!soundOn) return;
@@ -535,22 +564,34 @@
   function playTableEvent(e,t) {
     if (t.phase==='suit' && previousView?.phase!=='suit' && e.type==='effectChoice') openSuitChoice();
     if (e.type === 'verdict') for (const row of e.seatOutcomes) {
-      tell(word(row.outcome===STATE_WRONG && t.question.mode===ANSWERS_ALOUD ? 'verdict.missed' : 'verdict.'+row.outcome));
+      const key = row.outcome==='late' ? 'verdict.noAnswer'
+        : row.outcome===STATE_WRONG && t.question.mode===ANSWERS_ALOUD ? 'verdict.missed' : 'verdict.'+row.outcome;
+      tell(word(key));
 
     }
   }
-  async function replayFromLeave(control) {
+  async function restartFromConfirmation(control) {
+    if (control.disabled || lostTable || !confirmingEnd) return;
     const draft=(reviewing ? null : preferences.forTable(playing.table.tableId)) ?? playDraft;
+    const before=playing.table.tableId;
+    const rule=DATA.offers[draft.game];
+    const offer=selectedOffer({rule,cards:[...playingCards.values()],areas:draft.areas,seats:draft.seats.length});
+    if (!isOfferReady(rule,offer) || rule.listKits && !offer.counts.includes(draft.services) ||
+        rule.heights && !offer.counts.includes(draft.height) || !validSetupPortraits(draft.seats)) {
+      showGameProblem(new Error('The table cannot restart with its current settings'));
+      return;
+    }
     control.disabled = true;
     try {
-      if(motionBusy) {
+      if (motionBusy) {
         finishTableMotion();
         await tableMotionDone;
         freezeTableMotion(false);
       }
       holdTurnLight = false;
-      await playing.start(engineDraft(draft,playName));
-      if (!lostTable) armPlayClock();
+      const result=await playing.start(engineDraft(draft,playName));
+      if (!result.table) showGameProblem(new Error('The table cannot restart with its current settings'));
+      else if (playing.table.tableId !== before && !lostTable) armPlayClock();
     } finally {
       control.disabled = false;
     }

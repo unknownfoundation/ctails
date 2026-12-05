@@ -4,25 +4,23 @@ Fill the list the game gives you with cards in your hand. Keep any cards you alr
 
 ## Opening Hands
 
-Each seat starts with seven cards and a list of five copies of a service. Each seat can see one copy in the next hand. The deal adds one kit for each seat’s target, including when several seats share it. A selection without a spare icon supplies unmarked trade cards.
+Each seat gets six cards and a list of three, four or five services. The deal starts at the top of the shuffled deck. It passes over jokers and cards that fill an entry on that seat’s list. Passed cards stay in the deck in shuffled order. The deck has five spare cards per seat. A spare shows a service with an icon that appears on no list. If no such service is available, the spares are unmarked. Choose any list size in setup. Start waits until the selected areas can deal that list and a full hand to every seat.
 
 ## Take a Turn
 
-Try the hidden top of the deck or take a card from the next hand. Only a card of your list's service, or a joker, can be taken from the next hand; when it holds none and the deck is spent, any card with a question can. Answer in Choose or Say. A miss or timeout leaves both hands as they are, puts the top card of the deck on the pile and passes the turn.
-
-After a right answer, press Continue, then press a card of your old hand to give it back. It goes to the pile, and the card you took fills its slot. If you took the card from the next hand, press the deck: its top card fills the gap there. The turn then passes; there is no Continue after the exchange.
+Play a card from your hand and answer its question. After a right answer, press Continue to send that card to the pile. Then take the top card of the deck to fill its slot. After a wrong or late answer, press Continue to keep your card and burn the top card of the deck. The turn passes after the draw or burn.
 
 ## Cards and Questions
 
-A card with a service icon fills one entry of that service. A joker fills one missing entry. Service cards ask about another service. If neither source has a question about another service, the hidden top can ask about its own.
-
-Try the card’s own band first. Then try lower bands from nearest to farthest, followed by higher bands in the same order. Play through the unasked questions before any repeat.
+A card with a service icon fills one entry of that service. A joker fills one missing entry. Service cards ask about another service when a question is available. The game goes through the least-used questions first and looks for a question near the card’s own band.
 
 ## Finish and Place
 
-A full list after the card is given back wins. If both hands fill their lists on the same move, the mover wins and the neighbour comes next. When the deck is spent, the pile is laid as the next deck; when the last deck is spent, the game ends. Places go by entries filled, then right answers. Equal seats share the place.
+When a seat fills its list, the remaining seats finish their turns in the round. When the deck is spent, the pile is shuffled to make the next deck. If the last deck runs out, the game ends. Places go by entries filled and then by right answers. Equal seats share the place.
 
-The [answer clock](../config.md#answer-clock) starts when the question opens. Reloading keeps the same sources and answer behind Pause.
+The [answer clock](../config.md#answer-clock) starts when the question opens. Reloading keeps the hand, deck and answer behind Pause.
+
+Opening Rules holds both clocks. Back returns directly to play. End game on the table asks whether to keep playing, restart or leave; End game in Pause returns to game choice at once.
 
 ## Settings
 
@@ -35,13 +33,14 @@ These values come from the product’s rules configuration.
 | `answerBandsByType` | simple (low, middle), middle (court), hard (ace) |
 | `deckChoices` | 1, 2, 3 |
 | `deckRebuildLimit` | 2 |
+| `defaultListEntries` | 4 |
 | `entryCopies` | 2 |
-| `fixedListEntries` | 5 |
 | `handSize` | 6 |
 | `jokerCount` | 4 |
+| `listKits` | services 3, simple 1, middle 1, hard 1; services 4, simple 2, middle 1, hard 1; services 5, simple 3, middle 1, hard 1 |
+| `restrictOpeningHand` | true |
 | `seats` | 2, 3, 4 |
 | `spareCardsPerSeat` | 5 |
-| `targetKitByType` | simple 3, middle 1, hard 1 |
 | `ways` | pick, aloud |
 
 The [configuration reference](../config.md) describes the settings.

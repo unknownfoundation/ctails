@@ -3,7 +3,7 @@ import { E } from './escape.mjs';
 import { familyWord } from './words.mjs';
 
 const GENERATOR = '<meta name="generator" content="scripts/build/site.mjs">';
-export const HOME = 'cloudsoup/index.html';
+const HOME = 'cloudsoup/index.html';
 
 export function rootPage() {
   const name = ['masthead.cloud', 'bar.products.cloudsoup'].map((key) => {

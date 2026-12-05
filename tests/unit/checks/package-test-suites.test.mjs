@@ -138,6 +138,7 @@ it('RR.01 reuses a prepared review build and refuses prepared publication output
     const run = runTests(['test:suite', '--', 'build'], { prepared: true, files: {
       prepared: '',
       'scripts/build/sound.mjs': readFileSync(new URL('scripts/build/sound.mjs', site), 'utf8'),
+      'scripts/build/code-walk.mjs': readFileSync(new URL('scripts/build/code-walk.mjs', site), 'utf8'),
       [press]: 'const SOUND_QUERY = new URLSearchParams(' + query + ');',
     } });
     assert.equal(run.status, expected, run.stdout + run.stderr);

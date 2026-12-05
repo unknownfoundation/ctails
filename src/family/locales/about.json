@@ -49,7 +49,8 @@
     ],
     "build": "{date} · {commit}",
     "makerAddress": "https://github.com/unknownfoundation",
-    "button": "About this page"
+    "button": "About this page",
+    "version": "v{version}"
   },
   "project": "CTales",
   "tagline": "Once upon a cloud..."

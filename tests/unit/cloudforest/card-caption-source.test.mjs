@@ -3,7 +3,7 @@
 // the deck page all take what it returns. This reads the app's own sources, so a second decider fails here and not in a frame.
 import assert from 'node:assert/strict';
 import {readdirSync,readFileSync} from 'node:fs';
-import {join,relative} from 'node:path';
+import {join,} from 'node:path';
 import {describe,it} from 'node:test';
 import {fileURLToPath} from 'node:url';
 

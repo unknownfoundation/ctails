@@ -726,6 +726,10 @@
           "$type": "color"
         },
         {
+          "name": "--notice-corner",
+          "$value": "var(--r-2) var(--r-2) 0 var(--r-2)"
+        },
+        {
           "name": "--shadow",
           "$value": "#8a5a33",
           "$type": "color"

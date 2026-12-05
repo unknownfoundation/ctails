@@ -22,7 +22,7 @@ const sunsetWords = { checkedOn: date, start: date, span: DATE_SPAN, months: ['J
 const fixture = {
   'cloudsoup/index.html': '<main><h1>Review</h1></main>',
   'cloudballoon/index.html': '<div class="world settled" data-state="home"><div id="home"><button data-area="review">Quiz</button></div></div>',
-  'cloudforest/deck.html': '<main><h1>Deck</h1></main>',
+  'cloudforest/rules-last-card.html': '<main data-engine="last-card"><h1>Last card</h1><section class="rules-page">Rules</section></main>',
   'cloudsunset/index.html': '<main><h2>Register</h2></main><input id="when" type="range" value="0">' +
     '<time class="dial-date" datetime="' + date + '">1 January 2026</time>' +
     '<script type="application/json" id="sunset-words">' + JSON.stringify(sunsetWords) + '</script>',

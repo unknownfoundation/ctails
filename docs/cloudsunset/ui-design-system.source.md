@@ -30,7 +30,7 @@ The 30 px dusk frame has 6 px corners and holds 24 px artwork or a letter tile. 
 
 ## Entry Links {#links}
 
-The opened card names the destinations it has. Cloud Soup comes first when the record carries a card. The AWS source and any support policy, lifecycle list, migration guide or announcement follow. Ask AI comes last and builds its question from the date shown when the link is activated. The [family link component](../family/ui-design-system.html#source-links) draws the row, opens external destinations in a new tab and provides the focus treatment.
+The opened card names the destinations it has. Cloud Soup comes first when the record carries a card. The AWS source and any support policy, lifecycle list, migration guide or announcement follow. Search the web comes last and builds its question from the date shown when the link is activated. The [family link component](../family/ui-design-system.html#source-links) draws the row, opens external destinations in a new tab and provides the focus treatment.
 
 Entry source links take their widths from their labels and marks. On desktop the links share a row in the card’s right column when they fit. Groups of four or more use narrower insets. An announcement’s read day sits below its link.
 

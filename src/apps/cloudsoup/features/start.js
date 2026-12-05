@@ -41,7 +41,7 @@
   if (p.get(PARAM.drawer) === 'open') openDrawer(true);
   if (p.get(PARAM.search) === 'open' || p.has(PARAM.q)) {
     openSearch();
-    if (p.has(PARAM.q)) { find.value = p.get(PARAM.q); loadSearch(); runSearch(); }
+    if (p.has(PARAM.q)) { find.value = p.get(PARAM.q); requestSearch(); runSearch(); }
   }
   var aboutId = fragmentId(location.hash);
   var aboutTarget = aboutId ? d.getElementById(aboutId) : null;

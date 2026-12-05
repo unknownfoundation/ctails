@@ -39,6 +39,6 @@ describe('bar', () => {
   });
 
   it('writes a logo\'s address from the page\'s folder', () => {
-    assert.match(bar('cloudsoup/storage/amazon-s3'), /src="\.\.\/\.\.\/\.\.\/family\/logos\/cloud-soup-bar\.svg"/);
+    assert.match(bar('cloudsoup/storage/amazon-s3'), /src="\.\.\/\.\.\/\.\.\/family\/logos\/cloud-soup\.svg"/);
   });
 });

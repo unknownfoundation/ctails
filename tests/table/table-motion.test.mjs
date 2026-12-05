@@ -184,12 +184,13 @@ describe('The Forest table in motion',()=>{
       await until(page,"document.querySelector('#question-window').hidden && !document.querySelector('#table').hasAttribute('data-moving')");
       const face=await page.js(`(()=>{
         const card=document.querySelector('.pile .top-card .card');
-        const sign=card.querySelector('.follow-mark .suit-sign');
+        // a joker wears the suit it was named in its own corner; a king's followed suit stands in a mark beside its face
+        const sign=card.querySelector(card.dataset.kind==='joker' ? '.corner .sign' : '.follow-mark .suit-sign');
         const label=card.closest('.pile').getAttribute('aria-label');
         const box=sign?.getBoundingClientRect(),top=card.getBoundingClientRect();
         return {kind:card.dataset.kind,suit:card.dataset.suit,mark:sign?.dataset.suit ?? null,label,
-          inside:Boolean(box && box.width>0 && box.left>top.left+top.width/2 && box.right<=top.right &&
-            box.top>=top.top && box.bottom<=top.bottom)};
+          inside:Boolean(box && box.width>0 && box.right<=top.right && box.top>=top.top && box.bottom<=top.bottom &&
+            (card.dataset.kind==='joker' ? box.left>=top.left : box.left>top.left+top.width/2))};
       })()`);
       assert.deepEqual([face.kind,face.suit,face.mark,face.inside],[kind,kind==='king'?'leaf':'joker','cone',true]);
       assert.match(face.label,/Follow Cone$/);
@@ -199,13 +200,31 @@ describe('The Forest table in motion',()=>{
     const {table,id,next}=openingFor(rank);
     await savedOpening(page,table);
     await resumeSaved(page);
-    await pressKeyboard(page,'.hand li[data-card='+JSON.stringify(id)+'] button.pick');
+    const handCard='.hand li[data-card='+JSON.stringify(id)+']';
+    const centre=selector=>`(() => {
+      const box=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+      return [box.x+box.width/2,box.y+box.height/2];
+    })()`;
+    // Keyboard focus raises the card with a transition. Measure the take-off from its settled raised position.
+    await focusKeyboard(page,handCard+' button.pick');
+    const raisedCard='document.querySelector('+JSON.stringify(handCard)+')';
+    assert.equal(await page.js(`Promise.all(${raisedCard}.getAnimations().map(animation=>animation.finished)).then(()=>true)`),true);
+    const origin=await page.js(centre(handCard+' .card'));
+    const pile=await page.js(centre('.pile-stack'));
+    await page.key('Enter');
     const flight=pileFlight(id);
     await until(page,flight+"?.playState==='running'");
     assert.equal(await page.js(flight+'.effect.getTiming().duration'),900);
+    const start=await page.js(`(() => {
+      const matrix=new DOMMatrix((${flight}).effect.getKeyframes()[0].transform);
+      return [matrix.e,matrix.f];
+    })()`);
+    assert.ok(pile.every((value,axis)=>Math.abs(value+start[axis]-origin[axis])<2));
     assert.equal(await page.js("document.querySelector('#question-window').hidden"),true);
     assert.equal(await page.js(snapshot+'.answerLeftMs'),table.answerMs);
     await until(page,"!document.querySelector('#question-window').hidden && !document.querySelector('#table').hasAttribute('data-moving')");
+    const landed=await page.js(centre('.pile-stack .top-card'));
+    assert.ok(pile.every((value,axis)=>Math.abs(value-landed[axis])<2));
     const figure="document.querySelector('#question-window .t-fig .s0').textContent";
     const full=await page.js(figure);
     assert.ok(full);
@@ -261,13 +280,15 @@ describe('The Forest table in motion',()=>{
     const beatsOfShuffle=[0,900,1220,1540,2140,2460,3060,3260,4160,4360];
     assert.deepEqual(phases.filter(beat=>beatsOfShuffle.includes(beat)),beatsOfShuffle);
     assert.ok(phases.some(beat=>beat>1540 && beat<2140) && phases.some(beat=>beat>2460 && beat<3060));
-    assert.ok(await page.press("document.querySelector('#lamp')"));
+    assert.ok(await page.press("document.querySelector('#pause')"));
     const animation="document.querySelector('.shuffle-card').getAnimations()[0]";
     // A requested pause reports "paused" before the browser holds its final frame.
     await until(page,animation+".playState==='paused' && !"+animation+".pending");
     const held=await page.js(animation+'.currentTime');
+    const cueCount=await page.js('window.shuffleCues.length');
     await sleep(120);
     assert.equal(await page.js(animation+'.currentTime'),held);
+    assert.equal(await page.js('window.shuffleCues.length'),cueCount);
     assert.ok(await page.press(resumeButton));
     await until(page,"!document.querySelector('.shuffle-card') && document.querySelectorAll('.deck-arrow:not([hidden])').length===1");
     const cues=await page.js("window.shuffleCues.filter(({name})=>['flip','riffle','knock','deal','count'].includes(name))");
@@ -285,6 +306,39 @@ describe('The Forest table in motion',()=>{
     await until(page,snapshot+'.owed['+JSON.stringify(next)+'].length===0');
     assert.equal(await page.js("document.querySelector('.deck-arrow').checkVisibility({visibilityProperty:true})"),false);
   });
+  for (const width of [360,1440]) for (const seats of [2,4]) {
+    it(`deals every card from the relocated deck at ${width}px with ${seats} seats`,async()=>{
+      await startGame(page,{game:'last-card',seats,width,seed:11});
+      await until(page,"document.querySelector('.dealing-card')?.getAnimations().length>0");
+      const flights=await page.js(`(() => {
+        const centre=box=>({x:box.x+box.width/2,y:box.y+box.height/2});
+        const contains=(box,point)=>point.x>=box.left && point.x<=box.right && point.y>=box.top && point.y<=box.bottom;
+        const stock=document.querySelector('.deck .stack').getBoundingClientRect();
+        return [...document.querySelectorAll('.dealing-card')].map(card=>{
+          const motion=card.getAnimations()[0];
+          const target=document.querySelector('.hand li[data-card="'+CSS.escape(card.dataset.card)+'"]');
+          const hand=target.closest('.hand');
+          const bounds=hand.getBoundingClientRect();
+          const landing=bounds.width ? bounds : target.closest('.seat').querySelector('.hand-toggle').getBoundingClientRect();
+          const now=motion.currentTime, {delay,duration,easing}=motion.effect.getTiming();
+          const sample=progress=>{
+            motion.currentTime=delay+duration*progress;
+            return centre(card.getBoundingClientRect());
+          };
+          const first=sample(0),middle=sample(.5),last=sample(.999);
+          motion.currentTime=now;
+          return {id:card.dataset.card,fromStock:contains(stock,first),toHand:contains(landing,last),
+            moved:Math.hypot(first.x-middle.x,first.y-middle.y)>1,duration,easing};
+        });
+      })()`);
+      assert.equal(flights.length,seats*6);
+      for (const flight of flights) {
+        assert.ok(flight.fromStock && flight.toHand && flight.moved,JSON.stringify(flight));
+        assert.equal(flight.duration,900);
+      }
+    });
+  }
+
   it('lights the lantern before the opening hand starts to fly',async()=>{
     await openTable(page,'?step=3&game=last-card&seats=2',1440);
     await pressKeyboard(page,'#start');
@@ -297,16 +351,27 @@ describe('The Forest table in motion',()=>{
     assert.equal(await page.js("document.querySelectorAll('.dealing-card').length"),0);
     await until(page,"document.querySelector('.dealing-card')?.getAnimations().length>0");
     assert.equal(await page.js(dark+'.checkVisibility()'),false);
-    await pressKeyboard(page,'#pause');
-    await until(page,"document.querySelector('#cover').checkVisibility()");
-    assert.ok(await page.js("document.querySelector('#table').hasAttribute('data-moving')"));
-    await resumeSaved(page);
+    const flight="document.querySelector('.dealing-card')?.getAnimations()[0]";
+    await pressKeyboard(page,'#over');
+    await until(page,flight+"?.playState==='paused' && !"+flight+".pending");
+    assert.ok(await page.js("document.activeElement.matches('#leave [data-go=resume]')"));
+    const at=await page.js(flight+'.currentTime');
+    await sleep(120);
+    assert.equal(await page.js(flight+'.currentTime'),at);
+    await pressKeyboard(page,'#leave [data-go=resume]');
+    await until(page,"document.querySelector('#table').dataset.cover==='' && !document.querySelector('#leave').open");
     const focus=await page.js(`(() => {
-      const button=document.querySelector('#pause'),style=getComputedStyle(button);
+      const button=document.querySelector('#over'),style=getComputedStyle(button);
       return button===document.activeElement && button.checkVisibility({visibilityProperty:true}) &&
         button.matches(':focus-visible') && style.outlineStyle!=='none' && parseFloat(style.outlineWidth)>0;
     })()`);
-    assert.ok(focus,'Play on restores visible keyboard focus to Pause during the opening deal');
+    assert.ok(focus,'Keep playing restores visible keyboard focus to End game during the opening deal');
+    await until(page,flight+'?.currentTime>'+at);
+    await pressKeyboard(page,'#over');
+    await until(page,flight+"?.playState==='paused' && !"+flight+".pending");
+    await pressKeyboard(page,'#leave .btn-leave');
+    await until(page,"document.activeElement.id==='setup-h'");
+    assert.equal(await page.js("document.querySelectorAll('.dealing-card').length"),0);
   });
   it('keeps the deck keyboard ring during a take and accepts the next take after a paused resize',async()=>{
     await openTable(page,'?state=king-take',1440);
@@ -336,21 +401,22 @@ describe('The Forest table in motion',()=>{
     await pressKeyboard(page,'#pause');
     await until(page,"document.querySelector('#cover').checkVisibility()");
   });
-  it('discards the deck top over 900 ms when a neighbour question is missed',async()=>{
+  it('keeps the played card and discards the deck top over 900 ms when its question is missed',async()=>{
     const match=reviewPosition(collect,new URLSearchParams('answers=aloud&seats=2'));
     const {table}=match;
-    const neighbour=match.actions('take').find(a=>a.source==='seat');
-    assert.ok(neighbour);
-    const owner=table.seats.find(seat=>seat.id!==table.turnSeat).id;
-    const hand='.seat[data-p="'+owner+'"] .hand > li';
+    const play=match.actions('play')[0];
+    assert.ok(play);
+    const player=table.turnSeat;
+    const next=table.seats.find(seat=>seat.id!==player).id;
+    const hand='.seat[data-p="'+player+'"] .hand > li';
     const ids='[...document.querySelectorAll('+JSON.stringify(hand)+')].map(row=>row.dataset.card)';
     const top=table.zones.deck[0];
     await savedOpening(page,table);
     await resumeSaved(page);
-    await pressKeyboard(page,hand+'[data-card="'+neighbour.id+'"] button');
+    await pressKeyboard(page,hand+'[data-card="'+play.id+'"] button');
     await pressKeyboard(page,'#question-window .show-ans');
     await pressKeyboard(page,'[data-verdict-pick=wrong]');
-    assert.deepEqual(await page.js(ids),table.zones['hand:'+owner]);
+    assert.deepEqual(await page.js(ids),table.zones['hand:'+player]);
     assert.equal(await page.js(snapshot+'.zones.deck[0]'),top);
     const centre=selector=>{
       const box=document.querySelector(selector).getBoundingClientRect();
@@ -370,9 +436,9 @@ describe('The Forest table in motion',()=>{
     assert.ok(deck.every((coordinate,axis)=>Math.abs(pile[axis]+offset[axis]-coordinate)<2),
       JSON.stringify({deck,pile,offset}));
     await until(page,"!document.querySelector('#table').hasAttribute('data-moving')");
-    assert.deepEqual(await page.js(ids),table.zones['hand:'+owner]);
+    assert.deepEqual(await page.js(ids),table.zones['hand:'+player],'the missed card stays in its hand');
     assert.equal(await page.js("document.querySelector('.pile-stack .top-card').dataset.card"),top);
-    assert.equal(await page.js(snapshot+'.turnSeat'),owner);
+    assert.equal(await page.js(snapshot+'.turnSeat'),next);
     assert.deepEqual(await page.js(snapshot+'.zones.deck'),table.zones.deck.slice(1));
   });
   it('holds the shuffle at half a second and continues through lay before the count',async()=>{
@@ -415,13 +481,14 @@ describe('The Forest table in motion',()=>{
     const {table}=reviewPosition(collect,new URLSearchParams('seats=2'));
     table.fingerprint='another-build';
     await savedOpening(page,table);
-    await until(page,"document.querySelector('#lost-game')?.open");
-    assert.deepEqual(await page.js(`[document.querySelector('#lost-game').open,
-      document.querySelectorAll('#lost-game button').length,localStorage.getItem(${JSON.stringify(snapshotKey(table.game))})]`),[true,1,null]);
-    assert.ok(await page.press("document.querySelector('#lost-game button')"));
-    assert.equal(await page.js("document.querySelector('#lost-game').open"),false);
+    await until(page,"document.querySelector('.family-notice:popover-open [data-label=\"notice.lost\"]')");
     await until(page,"document.querySelector('#main').dataset.screen==='play'");
     const fresh=await page.js(snapshot);
+    assert.deepEqual(await page.js(
+      "Array.from(document.querySelectorAll('.family-notice:popover-open button:not([hidden])'), button => button.textContent.trim())"),['Got it']);
+    assert.ok(await page.press("document.querySelector('[data-notice-acknowledge]')"));
+    await until(page,"!document.querySelector('.family-notice:popover-open')");
+    assert.equal((await page.js(snapshot)).tableId,fresh.tableId);
     assert.equal(fresh.game,table.game);
     assert.notEqual(fresh.tableId,table.tableId);
     assert.equal(fresh.fingerprint,forest.fingerprint);

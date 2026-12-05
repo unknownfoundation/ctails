@@ -68,7 +68,7 @@ function measureHeadingMarks() {
   for (const heading of document.querySelectorAll('.sec-head > h3')) {
     const section = heading.closest('.sec');
     const row = section.lastElementChild;
-    const mark = row.matches('[data-ask-ai]') ? row : null;
+    const mark = row.matches('[data-web-search]') ? row : null;
     if (!mark) continue;
     const plateBox = heading.getBoundingClientRect(), markBox = mark.getBoundingClientRect();
     const range = document.createRange();
@@ -81,7 +81,7 @@ function measureHeadingMarks() {
 
 // the two links of the first fact that shows two
 function groupTops(count, scope, answers = false) {
-  const selector = answers ? '.source-link' : '.source-link:not([data-ask-ai])';
+  const selector = answers ? '.source-link' : '.source-link:not([data-web-search])';
   const group = [...document.querySelectorAll(scope)].find(list => list.querySelectorAll(selector).length === count);
   return group ? [...group.querySelectorAll(selector)].map(link => link.getBoundingClientRect().top) : [];
 }
@@ -148,18 +148,18 @@ describe('The source link on the four products', () => {
     }
   });
 
-  it('A18 shares one top between the two citations and Ask AI at 360', async () => {
+  it('A18 shares one top between the two citations and Search the web at 360', async () => {
     assert.ok(await tab.load(builtAddress('cloudballoon', PAGES.cloudballoon[0]), PHONE));
     const tops = await tab.js(`(${groupTops.toString()})(${BALLOON_VERDICT_LINK_COUNT}, ".source-links-compact", true)`);
     assert.equal(tops.length, BALLOON_VERDICT_LINK_COUNT);
     assert.equal(new Set(tops).size, 1);
   });
 
-  it('A18 fits the verdict row with Ask AI at 320 without horizontal overflow', async () => {
+  it('A18 fits the verdict row with Search the web at 320 without horizontal overflow', async () => {
     const { width } = NARROW_PHONE;
     assert.ok(await tab.load(builtAddress('cloudballoon', PAGES.cloudballoon[0]), NARROW_PHONE));
     const report = await tab.js(`(() => {
-      const link = document.querySelector('.source-links-compact [data-ask-ai]');
+      const link = document.querySelector('.source-links-compact [data-web-search]');
       const row = link?.parentElement;
       const boxes = row ? [...row.children].map(child => child.getBoundingClientRect().toJSON()) : [];
       const frame = row?.closest('.choice-explanation')?.getBoundingClientRect().toJSON();
@@ -184,18 +184,18 @@ describe('The source link on the four products', () => {
       const sample = evidence.filter(heading => heading.lines === lines);
       assert.ok(sample.length > 0, `Cloud Soup shows ${description} with a source row at 360`);
       for (const { address, text, bottom, mark, followsBody } of sample) {
-        assert.ok(mark >= bottom && followsBody, `${address}: ${text} ends with Ask AI`);
+        assert.ok(mark >= bottom && followsBody, `${address}: ${text} ends with Search the web`);
       }
     }
   });
 
   it('A17 opens a separate tab on Enter and middle click', async () => {
     const address = builtAddress('cloudballoon', PAGES.cloudballoon[0]);
-    const selector = '[data-ask-ai]';
+    const selector = '[data-web-search]';
     for (const gesture of ['Enter', 'middle']) {
       assert.ok(await tab.load(address, DESKTOP));
       const localDestination = new URL(address);
-      localDestination.hash = 'ask-ai-' + gesture;
+      localDestination.hash = 'web-search-' + gesture;
       const point = await tab.js(`(() => {
         const link = document.querySelector(${JSON.stringify(selector)});
         if (link?.tagName !== 'A' || !link.href.startsWith('https:') ||
@@ -278,7 +278,7 @@ describe('The source link on the four products', () => {
   });
   it('LS.05 fits the three Snowball Edge citations with 44 px targets at both widths', async () => {
     const page = addressPage(tab);
-    const selector = '#snowball-edge .source-link:not([data-ask-ai])';
+    const selector = '#snowball-edge .source-link:not([data-web-search])';
     for (const view of VIEWS) {
       assert.ok(await tab.load(builtAddress('cloudsunset', PAGES.cloudsunset[0]), view));
       const boxes = await page.read(selector => [...document.querySelectorAll(selector)]

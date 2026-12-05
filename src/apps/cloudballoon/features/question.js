@@ -103,7 +103,7 @@
     const info = evidence(question, event.pickedIds);
     const order = sitting.choiceOrders[question.id];
     const view = questionView({ question, order, services: servicesInPlay, say, escape: escapeHtml, renderFace: choiceFace,
-      render: renderSourceLinks, verdictPicks: event.pickedIds });
+      render: renderSourceLinks, verdict: event });
     $(CHOICES, liveCard).innerHTML = view.choices;
     const classOf = { 'picked-right': 'right', 'picked-wrong': 'wrong', 'omitted-right': 'answer' };
     for (const button of $$(CHOICE, liveCard)) {

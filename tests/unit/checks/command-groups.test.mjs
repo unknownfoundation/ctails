@@ -34,7 +34,8 @@ describe('site command groups', () => {
 
   it('RP.02 Git and the source walk skip only the site report tree', () => {
     const fixture = makeTree({
-      '.gitignore': readFileSync(new URL('../../.gitignore', root), 'utf8'),
+      // The site's rule must also work inside a repository that ignores reports at any depth.
+      '.gitignore': 'reports/\n',
       'src/site/.gitignore': readFileSync(new URL('.gitignore', root), 'utf8'),
     });
     const git = (...args) => spawnSync('git', args, { cwd: fixture, encoding: 'utf8' });

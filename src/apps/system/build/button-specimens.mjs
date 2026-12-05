@@ -52,7 +52,7 @@ function example(markup, { source, wrap = html => html, open = false, disabled =
 
 function soupExamples() {
   const markup = builtFile(SOUP_PAGE);
-  const askAi = control(markup, 'a', 'class="ask-ai-mark"');
+  const webSearch = control(markup, 'a', 'class="web-search-mark"');
   const step = control(markup, 'a', 'class="btn btn-quiet step"');
   const label = control(markup, 'label', 'class="find-l vh"').replace(/<[^>]+>/g, '');
   // The field's wrapper draws the rim and holds its magnifier.
@@ -61,7 +61,7 @@ function soupExamples() {
   const style = /<style>([^<]*--leaving-mark:[^<]*)<\/style>/.exec(markup)[1];
   return { style, controls: [
     example(control(markup, 'button', 'class="pr areas-button"'), { open: true, disabled: true }),
-    example(askAi),
+    example(webSearch),
     example(step, { source: SOUP_PAGE }),
     example(field, { field: true, wrap: html => `<div class="find">${html}</div>` }),
   ] };
@@ -81,18 +81,20 @@ function balloonExamples() {
 function forestExamples() {
   const home = builtFile(FOREST_PAGE);
   const part = builtFile('cloudforest/parts/table.js');
-  const { board, cover } = JSON.parse(part.slice(part.indexOf(',') + 1, part.lastIndexOf(')')));
+  const { board } = JSON.parse(part.slice(part.indexOf(',') + 1, part.lastIndexOf(')')));
+  const end = builtFile('cloudforest/parts/end.js');
+  const { markup: results } = JSON.parse(end.slice(end.indexOf(',') + 1, end.lastIndexOf(')')));
   const sprite = /<svg\b[^>]*\bclass="[^"]*sprite[^"]*"[^>]*>[\s\S]*?<\/svg>/.exec(home)[0];
   return { sprite, controls: [
     example(control(home, 'button', 'class="btn set-next"'), { disabled: true }),
     example(control(board, 'a', 'id="rules-open"'), {
       wrap: html => `<div class="tools specimen-tools">${html}</div>`, disabled: true,
     }),
-    example(control(cover, 'button', 'class="btn btn-quiet" type="button" data-go="resume"'), {
+    example(control(home, 'button', 'class="btn btn-quiet set-back"'), {
       wrap: html => `<div class="c-sheet">${html}</div>`, disabled: true,
     }),
-    example(control(cover, 'a', 'class="btn btn-leave"'), { source: FOREST_PAGE,
-      wrap: html => `<div class="c-sheet leave">${html}</div>`,
+    example(control(results, 'a', 'id="end-other"'), { source: FOREST_PAGE,
+      wrap: html => `<div class="c-sheet">${html}</div>`,
     }),
   ] };
 }

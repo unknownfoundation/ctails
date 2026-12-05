@@ -3,7 +3,8 @@ import { posix } from 'node:path';
 import { escapeHtml as escape } from '../../build/escape.mjs';
 import { bar } from '../../build/bar.mjs';
 import { renderConfirmationSheet, renderReadingSheet } from '../../../src/family/components/sheet/sheet.mjs';
-import { renderAskAi, renderNamedSourceLink, renderSourceLinks, renderSourceMark } from '../../../src/family/components/source-links/source-links.mjs';
+import { renderWebSearch } from '../../../src/family/components/source-links/web-search-link.mjs';
+import { renderNamedSourceLink, renderSourceLinks, renderSourceMark } from '../../../src/family/components/source-links/source-links.mjs';
 import { renderSearch } from '../../../src/apps/cloudsunset/components/search/search.mjs';
 import { word } from '../../../src/apps/cloudsoup/build/locales.mjs';
 import { L as balloonLabel } from '../../../src/apps/cloudballoon/build/locales.mjs';
@@ -42,7 +43,7 @@ const sample = byId.get('amazon-aurora');
 const area = areaById.get('databases');
 const address = mainAddress(statementAddresses(sample.definitions));
 const evidence = { address, name: sample.name.text };
-const followUp = { place: 'parts', subject: { service: sample.name.text, subHeading: word('panel.parts') } };
+const webSearch = { subject: { type: 'section', kind: 'comps', service: sample.name.text, subHeading: word('panel.parts') } };
 const target = (selector, token, floor, value) => ({ selector, token, floor, value });
 const states = (names, draw) => Object.fromEntries(names.map(name => [name, product => draw(name, product)]));
 
@@ -94,11 +95,11 @@ const familySpecimens = {
   },
   'src/family/components/source-links/source-links.mjs': {
     ...states(interaction, () => sourceSpecimen(renderNamedSourceLink({ ...sources, source: { ...evidence, label: 'source.awsPage' } }), '.source-link', '--s-6', COMPACT_LINK_FLOOR)),
-    ...Object.fromEntries(Object.entries(states(interaction, () => sourceSpecimen(renderAskAi({ ...sources, ...followUp }), '.source-link', '--s-6', COMPACT_LINK_FLOOR))).map(([state, draw]) => [`ask-${state}`, draw])),
+    ...Object.fromEntries(Object.entries(states(interaction, () => sourceSpecimen(renderWebSearch({ ...sources, ...webSearch }), '.source-link', '--s-6', COMPACT_LINK_FLOOR))).map(([state, draw]) => [`web-search-${state}`, draw])),
     ...Object.fromEntries(Object.entries(states(interaction, () => sourceSpecimen(renderSourceMark({ ...sources, source: evidence }), '.section-source', '--s-5', HEADING_MARK_FLOOR))).map(([state, draw]) => [`mark-${state}`, draw])),
     compact: () => ({
       markup: renderSourceLinks({ ...sources, cards: [{ address: '../../cloudsoup/databases/amazon-aurora/index.html', name: sample.name.text }],
-        awsPage: evidence, askAi: followUp, compact: true }),
+        awsPage: evidence, webSearch: webSearch, compact: true }),
       width: 'both',
     }),
   },

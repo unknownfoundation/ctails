@@ -111,6 +111,9 @@ describe('appearance in planted browser pages', () => {
   it('G14 puts distinct actions at the edges of one final row within the sheet', async () => {
     const rule = 'G14';
     assert.deepEqual(await findings(rule, SHEET), []);
+    const withPopover = SHEET.replace('</dialog>', `<div id="plate" popover="manual"><button type="button" class="btn">Retry</button></div>
+      </dialog><script>document.getElementById('plate').showPopover()</script>`);
+    assert.deepEqual(await findings(rule, withPopover, '#plate { position:fixed; inset:auto 0 0; }'), []);
     for (const css of [
       '.family-sheet-actions button:last-child { background: gold; }',
       '.family-sheet-actions { flex-direction: column; }',

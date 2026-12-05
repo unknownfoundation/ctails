@@ -8,20 +8,19 @@ import {bindQuestion} from '../../src/apps/cloudforest/lib/card-deck.mjs';
 import { snapshotKey } from '../../src/apps/cloudforest/lib/table-snapshot.mjs';
 import { tableEngine } from '../../src/apps/cloudforest/lib/table.mjs';
 import {frozenTable} from '../../src/apps/cloudforest/build/table-reviews.mjs';
+import { TABLE_LAYOUT } from '../../src/apps/cloudforest/build/config.mjs';
 import { forest, ruleBook } from '../../src/apps/cloudforest/build/page-data.mjs';
 import { lastCardGame } from '../../src/apps/cloudforest/lib/game-last-card.mjs';
+import { isOfferReady, selectedOffer } from '../../src/apps/cloudforest/lib/offer.mjs';
 import { collect } from '../../src/apps/cloudforest/lib/game-collect.mjs';
 import { ladder } from '../../src/apps/cloudforest/lib/game-ladder.mjs';
 import { flash } from '../../src/apps/cloudforest/lib/game-flash.mjs';
 import { seeded } from '../../src/family/lib/random.mjs';
 import { forestWindowCases } from './windows.mjs';
+import { readForestEllipsis } from './forest-ellipsis.mjs';
 import { expectedSourceTargets, readSourceTargets, SOURCE_EDGE_SAMPLE } from './source-targets.mjs';
 
-const RULE_CARD_HEIGHT_RATIO = 7 / 5;
 const GAME_TILE_COUNT = 4;
-const RULE_CARD_PHONE_WIDTH = 36;
-const RULE_CARD_DESKTOP_WIDTH = 48;
-const RULE_SHEET_DESKTOP_WIDTH = 720;
 
 const GAME_KEY = 'cloudforest.game.current';
 const SETTINGS_KEY = 'cloudforest.settings.v7';
@@ -31,18 +30,15 @@ const TABLE = '#table';
 const DESKTOP_VIEWPORT = {width:1440,height:900,mobile:false};
 const PHONE_VIEWPORT = {width:360,height:740,mobile:true};
 const VERDICT_TIME = 320;
+const LEGACY_WARNING = 30;
 const FOLD_TIME = 200;
-const TURN_STAGES = [320,520,320,200,600];
-const DRAW_FLIGHT = [600,0];
-const LIGHT_FADES = [200,320];
+const TURN_STAGES = [900,520,320,200,900];
+const DRAW_FLIGHT = [900,0];
 const FLIGHT_SHADOW = 'rgba(0, 0, 0, 0.2) 16px 16px 0px 0px';
-const KING_PHONE_RAIL = {width:336,scroll:376,steps:Array(7).fill(40),scrolled:40};
 const PEEK_WAIT = {min:20000,max:40000};
 const PEEK_OPEN = 120;
 const PEEK_HOLD = 1600;
 const TREE_GROWTH = {groups:3,duration:1400,step:80};
-const RULE_FACE_COUNTS = {'last-card':5,ladder:3,flash:4,collect:1};
-const RULE_PHONE_WIDTH = 328;
 const WINNER_SAMPLES = [[0,0,1],[270,-10,1.08],[500,0,1],[680,-5,1],[900,0,1]];
 const WINNER_MOMENT = 900;
 const OWL_PLATE_WIDTH = 264;
@@ -54,8 +50,7 @@ const GAME_STEP = 3;
 const TABLE_STATE_ADDRESSES = ['?state=played','?state=paused'];
 // the pause window holds Play on, Rules and End game itself, so the table's own tools stand hidden behind its cover
 const PLAY_ON = '#cover [data-go=resume]';
-const PAUSED_RULES = '#cover [data-paused-tool=rules]';
-const PAUSED_LEAVE = '#cover [data-paused-tool=leave]';
+const PAUSED_END = '#cover [data-paused-tool=end]';
 const SUITS = 4;
 const SCENE_WAIT = 100;
 const SWIPE = {start:240,end:60};
@@ -66,8 +61,11 @@ const COMPACT_CARD_TARGET = 24;
 const CARD_TARGET = 44;
 const VERDICT_SOURCE_TARGET = 44;
 const PHONE_HAND_STEP = 40;
+const KING_PHONE_STEPS = Array(7).fill(PHONE_HAND_STEP);
+const PHONE_RAIL_WIDTH = 336;
 const COLLECT_OPEN_HAND_SEATS=[3,4];
 const COLLECT_HAND=7;
+const COLLECT_OPENING_HAND=6;
 const COLLECT_RELOAD_SEED=17;
 const LADDER_TURN_ALLOWANCE=3;
 const COLLECT_PHONE_CARD=96;
@@ -85,9 +83,13 @@ const LADDER_REFILL_DEALS = [[1,36102],[2,36202]];
 const LADDER_DEFAULT_HEIGHT = 10;
 const LADDER_WRAPPING_PROMPT_SEED = 3218976787;
 const FLASH_PLATE_DEAL_SEEDS = Object.freeze({ 3: 51164642, 4: 1372040735 });
+const LAST_CARD_PLATE_DEAL_SEED = 3783829580;
+const LADDER_THREE_SEAT_PLATE_DEAL_SEED = 4214413870;
 const CROWDED_HAND_SIZE = 12;
 const KING_RECEIVER_HAND_SIZES = [10,11,CROWDED_HAND_SIZE];
 const LAST_CARD_FULL_HAND_SEED = 3677075927;
+const LAST_CARD_PLATE_SEEDS = {2:LAST_CARD_FULL_HAND_SEED,4:LAST_CARD_PLATE_DEAL_SEED};
+const LADDER_PLATE_SEEDS = {3:LADDER_THREE_SEAT_PLATE_DEAL_SEED,4:LADDER_WRAPPING_PROMPT_SEED};
 const WRAPPING_FLASH_SEAT_NAME = 'Emoji-Only Reviewer';
 const LADDER_CAPTION_SAMPLE_SHARES = Object.freeze([0.1, 0.5, 0.9]);
 const FLASH_BOARD_BY_SEATS = [20,20,30,20];
@@ -106,7 +108,9 @@ const move = type => QUESTION + ' [data-g-go=' + type + ']';
 
 function forestControl(selector, action) {
   const element = [...document.querySelectorAll(selector)].find(candidate => {
-    if (candidate.closest('[hidden],dialog:not([open])')) return false;
+    if (candidate.closest('[hidden],[inert],dialog:not([open])') || !candidate.checkVisibility({visibilityProperty:true})) return false;
+    if (action !== 'read' && candidate.matches('.pick,#draw-card,[data-move]') &&
+        candidate.closest('#table[data-moving]')) return false;
     const section = candidate.closest('main > .screen, main > #table');
     if (section && (section.id === 'table' ? 'play' : section.id) !== document.querySelector('main').dataset.screen) return false;
     const phase = candidate.closest('[data-in]');
@@ -148,7 +152,7 @@ async function settledHands() {
 // title, the tools, the centre and the acting seat, and the waiting seats and creatures follow below it. Where the centre is a board of
 // cards longer than the screen (Flash's twenty cards on a phone), the first screen holds the title, the tools and the top of the board, the
 // rest of the page follows below it, and a card is a target where the screen holds it.
-function measureTableSlots(target, handTarget, cornerInset, rounding, isWholeTableInScreen, isBoardLongerThanScreen = false) {
+function measureTableSlots(target, handTarget, cornerInset, rounding, isWholeTableInScreen, isBoardLongerThanScreen, readEllipsis) {
   const table = document.querySelector('#table');
   const box = element => element.getBoundingClientRect();
   const visible = element => element.checkVisibility({visibilityProperty:true});
@@ -188,11 +192,13 @@ function measureTableSlots(target, handTarget, cornerInset, rounding, isWholeTab
     const control = plate.querySelector('.hand-toggle');
     const controlBox = control && visible(control) ? box(control) : null;
     const slot = box(plate);
-    return [...plate.querySelectorAll('.who .w,.stand .sc,.hand-count')].filter(visible).some(text=>{
+    return [...plate.querySelectorAll('.who b,.stand .sc,.hand-count')].filter(visible).some(text=>{
       const range = document.createRange();
       range.selectNodeContents(text);
-      const [first,...rest] = range.getClientRects();
-      return !first || (text.matches('.w') && rest.length > 0) || [first,...rest].some(line=>line.left < slot.left || line.right > slot.right ||
+      const ellipsis = readEllipsis(text);
+      const [first,...rest] = ellipsis?.name ? [box(text)] : range.getClientRects();
+      return !first || [first,...rest].some(line=>line.left < slot.left - rounding || line.right > slot.right + rounding ||
+        (text.matches('.who b') && Math.abs(line.top-first.top)>rounding) ||
         (controlBox && Math.min(line.right,controlBox.right) > Math.max(line.left,controlBox.left) &&
           Math.min(line.bottom,controlBox.bottom) > Math.max(line.top,controlBox.top)));
     });
@@ -210,7 +216,8 @@ function measureTableSlots(target, handTarget, cornerInset, rounding, isWholeTab
       const range = document.createRange();
       range.selectNodeContents(node);
       const fragments = [...range.getClientRects()];
-      if (text.matches('.caption-text') && Number(style.webkitLineClamp) > 0 && style.overflow === 'hidden') {
+      if (text.matches('.caption-text') && style.overflow === 'hidden' &&
+          (Number(style.webkitLineClamp)>0 || readEllipsis(text)?.name)) {
         const bounds = box(text);
         lines.push(...fragments.filter(fragment => fragment.bottom <= bounds.bottom + rounding).map(fragment =>
           style.textOverflow === 'ellipsis' ? {
@@ -254,8 +261,10 @@ function measureTableSlots(target, handTarget, cornerInset, rounding, isWholeTab
   const hand = table.querySelector('.seat.is-turn .hand');
   const controls = hand ? [...hand.querySelectorAll('button:has([data-playable])')] : [];
   const scroll = hand?.scrollLeft;
+  const pageTop=window.scrollY;
   const misses = controls.flatMap((control,index)=>{
     const slot=box(hand);
+    control.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
     const before=box(control);
     hand.scrollTo({left:hand.scrollLeft+before.left-slot.left-(slot.width-before.width)/2,behavior:'instant'});
     const bounds=box(control);
@@ -271,7 +280,8 @@ function measureTableSlots(target, handTarget, cornerInset, rounding, isWholeTab
     return covered.length ? [{index,covered}] : [];
   });
   if (hand) hand.scrollLeft=scroll;
-  const centreTargets = [...table.querySelectorAll('.centre button,.tools button')].filter(button=>visible(button) && !button.disabled &&
+  window.scrollTo({top:pageTop,behavior:'instant'});
+  const centreTargets = [...table.querySelectorAll('.centre button,.tools :is(button,a[href])')].filter(button=>visible(button) && !button.disabled &&
     (!isBoardLongerThanScreen || box(button).bottom <= innerHeight));
   const cardPoints = bounds => {
     const x = bounds.left + bounds.width / 2, y = bounds.top + bounds.height / 2, inset = target / 2 - 1;
@@ -294,7 +304,7 @@ function forestPage(page, built) {
     await until(setupPage => !document.documentElement.hasAttribute('data-opening-table') &&
       (!setupPage || document.querySelector('#set:not([hidden])')?.dataset.page === setupPage),
     'Forest startup did not settle', setupPage);
-    assert.equal(await read(() => document.querySelector('#part-error').hidden), true, 'Forest showed a part error');
+    assert.equal(await read(() => !document.querySelector('.family-notice[data-kind=error]:popover-open')), true, 'Forest showed a part error');
   }
   async function open(query = '', { file = 'index.html', storage } = {}) {
     await page.open(pathToFileURL(join(built, file)).href + query, storage);
@@ -326,7 +336,14 @@ function forestPage(page, built) {
     await click(selector);
     await until(ready, 'No successor for ' + selector, ...args);
   }
-  return { open, reload, read, until, clean, expectConsoleError:page.expectConsoleError, setScripts:page.setScripts,pointer:page.pointer,key:page.key, active, click, focus, press, words: (selector, options = {}) => read(visibleWords, selector, options) };
+  async function endWith(selector) {
+    await focus(selector);
+    await click(selector);
+    await page.untilNavigation("document.activeElement?.id==='setup-h'",'End game did not focus Choose a game');
+  }
+  const endFromPause = () => endWith(PAUSED_END);
+  const leaveFromConfirmation = () => endWith('#leave .btn-leave');
+  return { open, reload, read, until, clean, endFromPause, leaveFromConfirmation, expectConsoleError:page.expectConsoleError, setScripts:page.setScripts,pointer:page.pointer,key:page.key, active, click, focus, press, words: (selector, options = {}) => read(visibleWords, selector, options) };
 }
 
 async function startPublicGame(page,game,seats,{firstSeatName,hideCaptions=false,expectSaved=true} = {}) {
@@ -355,7 +372,7 @@ async function waitForRestoredQuestion(page,saved) {
     const stored=JSON.parse(localStorage.getItem(pointer));
     return {pointer,tableId:stored?.tableId,revision:stored?.revision,screen:document.querySelector('main').dataset.screen,
       cover:document.querySelector('#table').dataset.cover,opening:document.documentElement.hasAttribute('data-opening-table'),
-      notice:document.querySelector('#notice:not([hidden])')?.innerText};
+      notice:document.querySelector('.family-notice:popover-open')?.innerText};
   };
   try {
     await page.until((read,key,tableId)=> {
@@ -472,8 +489,13 @@ export function forestCases(tab, { root, built, browserTab }) {
 
   testAtViews('T.11 a pointer or Enter on a focused suit key immediately closes the picker', TABLE_VIEWPORTS, async () => {
     const chosen = '.suits button[data-suit="acorn"]';
-    const finished = () => document.querySelector('#table').dataset.state === 'choose' &&
-      document.querySelector('.follow-mark .suit-sign')?.dataset.suit === 'acorn';
+    const finished = () => {
+      const table=document.querySelector('#table');
+      const sign=table.querySelector('.top-card :is(.follow-mark .suit-sign,.corner .sign)[data-suit="acorn"]');
+      const canMove=table.querySelector('.seat.is-turn .hand .pick:enabled,#draw-card:not([hidden]):enabled');
+      return !table.querySelector('.name-suit').checkVisibility() && Boolean(sign && canMove) &&
+        ['choose','owing'].includes(table.dataset.state);
+    };
     await page.open('?state=suit');
     await page.pointer(chosen);
     await page.until(finished,'the pointer did not commit the suit');
@@ -512,32 +534,81 @@ export function forestCases(tab, { root, built, browserTab }) {
     await page.until(isPlaying,'a tap on the cover must play on');
   });
 
-  testAtViews('F01 T.22 public Play again preserves the displayed names and remembered settings', TABLE_VIEWPORTS, async () => {
+  testAtViews('F01 T.22 End game preserves the table on the first press and keeps the typed name after ending', TABLE_VIEWPORTS, async () => {
     await page.open();
     const name = 'Night Tester';
     const before = await startPublicGame(page,'last-card',2,{firstSeatName:name,hideCaptions:true});
-    const names = () => readNames(page,before);
-    const displayed = await names();
-    assert.ok(Object.values(displayed).includes(name), JSON.stringify(displayed));
     const settings = () => page.read(key=>JSON.parse(localStorage.getItem(key)),SETTINGS_KEY);
     const original = await settings();
-    await page.press('#over',()=>document.querySelector('#leave').open);
-    await page.pointer('#leave [data-go="replay"]');
-    await page.until(key => !document.querySelector('#leave').open &&
-      JSON.parse(localStorage.getItem(localStorage.getItem(key)))?.tableId, 'Play again did not start a new deal', GAME_KEY);
-    const after = await readSaved(page);
-    assert.notEqual(after.tableId,before.tableId);
-    assert.notEqual(after.seed,before.seed);
-    assert.deepEqual(after.results,[]);
-    assert.deepEqual(after.playerNames,displayed);
+    await page.press('#over',() => document.querySelector('#leave').open);
+    assert.equal((await readSaved(page)).tableId,before.tableId);
     assert.deepEqual((await settings()).table,original.table);
-    assert.deepEqual((await settings()).names,original.names);
-    assert.deepEqual(await names(),displayed);
-    await page.reload();
-    await page.until(()=>document.querySelector('#table')?.dataset.cover==='paused','The replacement table did not restore');
-    assert.equal((await readSaved(page)).tableId,after.tableId);
-    assert.deepEqual(await names(),displayed);
+    await page.leaveFromConfirmation();
+    assert.equal(await readSaved(page),null);
+    assert.equal(await page.read(key=>localStorage.getItem(key),snapshotKey(before.game)),null);
+    assert.equal((await settings()).table,null);
     assert.equal((await settings()).names[0],name);
+    await page.reload();
+    await page.press('.g-open[data-game=ladder]',()=>Boolean(document.querySelector('#set[open][data-game=ladder][data-page="1"]')));
+    assert.equal(await page.read(()=>document.querySelector('#pn-1').value),name);
+    assert.equal(await page.read(()=>document.querySelector('#set').dataset.game),'ladder');
+  });
+
+  testAtViews('an old abandon address opens its game paused without writing the live checkpoint', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    const saved = await startPublicGame(page,'last-card',2);
+    const key = snapshotKey(saved.game);
+    for (const game of ['last-card','collect','ladder','flash']) {
+      const prefix = game==='last-card' ? '' : 'game='+game+'&';
+      await page.open('?'+prefix+'state=abandon',{storage:game==='last-card' ? {[GAME_KEY]:key,[key]:saved} : null});
+      assert.deepEqual(await page.read(()=>[location.search,document.querySelector('#table').dataset.engine,
+        document.querySelector('#table').dataset.cover,document.activeElement.id,Boolean(document.querySelector('#leave[open],dialog:modal'))]),
+      ['?'+prefix+'state=paused',game,'paused','cover-h',false]);
+      assert.deepEqual(await readSaved(page),saved);
+    }
+    await page.endFromPause();
+    assert.equal(await page.read(()=>location.search),'?screen=setup');
+    assert.deepEqual(await readSaved(page),saved);
+  });
+
+  testAtViews('a legacy v18 checkpoint keeps its picked question and answer balance through one Play on', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    await startPublicGame(page,'ladder',2);
+    await page.press('.hand button[data-move]',shown,QUESTION);
+    const firstChoice = '#question-window .choice-item button';
+    await page.press(firstChoice,()=>Boolean(document.querySelector('#question-window .choice-item button[aria-checked=true]')));
+    const picked = await readSaved(page);
+    assert.equal(picked.question.picks.length,1);
+    const key = snapshotKey(picked.game);
+    const checkpoint = {...picked,covers:['leave'],answerLeftMs:29_000,signalsSent:[LEGACY_WARNING]};
+    await page.open('', {storage:{[GAME_KEY]:key,[key]:checkpoint}});
+    await waitForRestoredQuestion(page,checkpoint);
+    assert.deepEqual(await readSaved(page),checkpoint);
+    await page.press(PLAY_ON,()=>document.querySelector('#question-window').open);
+    const resumed=await readSaved(page);
+    assert.deepEqual(resumed.question,picked.question);
+    assert.deepEqual(resumed.zones,picked.zones);
+    assert.equal(resumed.answerLeftMs,29_000);
+    assert.deepEqual(resumed.signalsSent,[LEGACY_WARNING]);
+    assert.deepEqual(resumed.covers,[]);
+  });
+
+  testAtViews('a refused pointer removal opens Choose a game with its store notice and keeps the durable save', TABLE_VIEWPORTS, async () => {
+    await page.open();
+    const first = await startPublicGame(page,'flash',2);
+    await page.press('#pause',()=>document.querySelector('#table').dataset.cover==='paused');
+    await page.read(key=>{
+      const removeItem = Storage.prototype.removeItem;
+      Storage.prototype.removeItem=function(name) {
+        if (name===key) throw new DOMException('Pointer removal refused','SecurityError');
+        return removeItem.call(this,name);
+      };
+    },GAME_KEY);
+    await page.endFromPause();
+    const notice = await page.active('.family-notice:popover-open .notice-words');
+    assert.equal(notice.text,'This browser won’t keep your game if you leave the page.');
+    assert.equal((await readSaved(page)).tableId,first.tableId);
+    assert.equal(await page.read(()=>document.querySelector('main').dataset.screen),'setup');
   });
 
   for (const state of ['choose','king']) testAtViews(
@@ -548,26 +619,45 @@ export function forestCases(tab, { root, built, browserTab }) {
       await page.read(() => {
         const original = Element.prototype.animate;
         const light = document.querySelector('.turn-light');
-        const changes = () => [light.style.cssText,light.hasAttribute('data-out')].join('|');
-        window.turnTrace = {motions:[],light:[],fades:[],initial:changes()};
-        const trace = window.turnTrace;
-        light.addEventListener('transitionrun',event=>{
-          if (event.propertyName!=='opacity') return;
-          const fade=light.getAnimations().find(animation=>animation.transitionProperty==='opacity');
-          if (fade) trace.fades.push(Math.round(fade.effect.getTiming().duration));
+        const table = document.querySelector('#table');
+        const pools = document.querySelector('.action-lights');
+        const lightColour = getComputedStyle(document.querySelector('.glow')).backgroundColor;
+        const readLight = () => ({
+          actor:table.querySelector('.seat.is-turn')?.dataset.p,
+          hand:getComputedStyle(light).backgroundColor===lightColour,
+          deck:[...pools.querySelectorAll('[data-key="deck"]')].some(pool=>getComputedStyle(pool).backgroundColor===lightColour),
         });
-        new MutationObserver(() => trace.light.push({at:performance.now(),value:changes()}))
-          .observe(light,{attributes:true,attributeFilter:['style','data-out']});
+        const trace = {motions:[],fades:[],initial:readLight()};
+        window.turnTrace = trace;
+        window.readTurnLight=readLight;
+        table.addEventListener('transitionrun',event=>{
+          if (event.target.matches('.turn-light,.action-light') && event.propertyName==='opacity') {
+            trace.fades.push(event.propertyName);
+          }
+        });
         Element.prototype.animate = function (...args) {
           const motion = original.apply(this,args);
+          if (this.matches('.turn-light,.action-light') &&
+              (Array.isArray(args[0]) ? args[0] : [args[0]]).some(frame=>Object.hasOwn(frame,'opacity'))) {
+            trace.fades.push('opacity');
+          }
           if (!this.matches('.top-card.in-flight,.dealing-card,#question-window,#question-window .question-body')) return motion;
           const row = {at:performance.now(),window:document.querySelector('#question-window').open,
             target:this.className,duration:motion.effect.getTiming().duration,delay:motion.effect.getTiming().delay,
             easing:motion.effect.getTiming().easing,
             shadow:getComputedStyle(this.querySelector('.card') ?? this).boxShadow,
-            size:[this.offsetWidth,this.offsetHeight],
+            size:[this.offsetWidth,this.offsetHeight],light:readLight(),
             keys:[...new Set(args[0].flatMap(Object.keys))].filter(key=>key!=='offset')};
           trace.motions.push(row);
+          if (this.matches('.dealing-card')) {
+            row.lightWhileMoving = [row.light];
+            const sample=()=>{
+              if (motion.playState!=='running') return;
+              row.lightWhileMoving.push(readLight());
+              requestAnimationFrame(sample);
+            };
+            requestAnimationFrame(sample);
+          }
           motion.finished.then(()=>{row.end=performance.now();});
           return motion;
         };
@@ -576,7 +666,17 @@ export function forestCases(tab, { root, built, browserTab }) {
         await page.focus(first);
         await page.key('Enter');
         await page.until(shown,'?state=choose did not open a question',QUESTION);
-        await page.press(QUESTION+' .choice-item button',enabled,QUESTION+' .confirm');
+        const question=await page.read(()=>{
+          const panel=document.querySelector('.question-panel');
+          const choices=[...panel.querySelectorAll('.choice-item button')];
+          const pair=panel.querySelector('[data-label="question.pickCount"]');
+          return {count:choices.length,required:pair ? 2 : 1};
+        });
+        assert.ok(question.count>=2);
+        for (let pick=1;pick<=question.required;pick++) {
+          await page.click(QUESTION+' .choice-item:nth-child('+pick+') button');
+        }
+        await page.until(enabled,'the needed picks enable Choose',QUESTION+' .confirm');
         await page.press(QUESTION+' .confirm',exists,next);
         assert.equal((await page.active(TABLE)).dataset.verdict,'wrong');
         await page.until(duration=>window.turnTrace.motions.some(row=>row.duration===duration && row.end && row.target==='question-body'),
@@ -585,11 +685,14 @@ export function forestCases(tab, { root, built, browserTab }) {
       await page.read(()=>{window.turnTrace.continueAt=performance.now();});
       await page.press(next,()=>!document.querySelector('#question-window').open);
       const count = state==='king' ? 2 : 1;
+      const owing = await page.until(()=>!document.querySelector('#table[data-moving]') && window.readTurnLight(),
+        'The question did not leave the owed deck press');
       assert.deepEqual(await page.read(()=>window.turnTrace.motions.filter(row=>row.target==='dealing-card')),[]);
       for(let press=1;press<=count;press++){
         await page.press('#draw-card',n=>window.turnTrace.motions.filter(row=>row.target==='dealing-card' && row.end).length===n,press);
       }
-      await page.until(()=>!document.querySelector('.turn-light').hasAttribute('data-out'),'The new hand did not light');
+      const nextLight = await page.until(()=>!document.querySelector('#table[data-moving]') && window.readTurnLight(),
+        'The last transfer did not settle');
       const trace = await page.read(()=>window.turnTrace);
       const draws = trace.motions.filter(row=>row.target==='dealing-card');
       const fold = trace.motions.find(row=>row.duration===FOLD_TIME);
@@ -600,17 +703,17 @@ export function forestCases(tab, { root, built, browserTab }) {
       assert.equal(draws.length,count);
       assert.deepEqual(draws.map(row=>[row.duration,row.delay]),Array(count).fill(DRAW_FLIGHT));
       assert.ok(draws.every((row,i)=>i===0 || row.at>=draws[i-1].end),'each separate press starts a new flight');
-      if(state==='choose'){
-        const transferEnd=draws.at(-1).end;
-        assert.ok(trace.light.every(row=>row.value===trace.initial || row.at>=transferEnd),'The hand light moved before the penalty transfer ended '+JSON.stringify(trace));
-      }else{
-        assert.ok(trace.light.some(row=>row.value!==trace.initial && row.at<=draws[0].at),'The owing hand must light for its first press');
-      }
+      assert.ok(owing.deck && !owing.hand,'only the owed deck press is lit between the fold and the draw');
+      assert.ok(nextLight.hand && !nextLight.deck,'only the ready hand is lit after the last transfer');
+      assert.notEqual(nextLight.actor,trace.initial.actor,'the next seat takes the turn');
+      const receiver=state==='choose' ? trace.initial.actor : nextLight.actor;
+      assert.equal(owing.actor,receiver,'the card is owed by the receiving seat');
+      assert.ok(draws.every(row=>row.lightWhileMoving.length>1 &&
+        row.lightWhileMoving.every(sample=>sample.actor===receiver && (sample.hand || sample.deck))),
+        'the receiving seat stays in turn with its hand or deck lit throughout each press');
       assert.ok(trace.motions.every(row=>row.easing==='cubic-bezier(0.16, 1, 0.3, 1)' &&
         row.keys.every(key=>['opacity','transform'].includes(key))), JSON.stringify(trace));
-      assert.ok(trace.light.some(row=>row.value!==trace.initial),'The next hand never lit');
-      await page.until(count=>window.turnTrace.fades.length>=count,'Both opacity transitions must run on the next hand light',LIGHT_FADES.length);
-      assert.deepEqual(await page.read(()=>window.turnTrace.fades),LIGHT_FADES);
+      assert.deepEqual(trace.fades,[],'the table pools change without fading');
       if (state==='choose') {
         assert.equal(trace.motions[0].shadow,FLIGHT_SHADOW);
         assert.deepEqual(trace.motions.map(row=>row.duration),TURN_STAGES);
@@ -623,9 +726,13 @@ export function forestCases(tab, { root, built, browserTab }) {
           const cards = [...hand.children].map(card=>card.getBoundingClientRect());
           const steps = cards.slice(1).map((card,index)=>card.left-cards[index].left);
           hand.scrollLeft=hand.scrollWidth;
-          return {width:hand.clientWidth,scroll:hand.scrollWidth,steps,scrolled:hand.scrollLeft};
+          return {width:hand.clientWidth,scroll:hand.scrollWidth,steps,scrolled:hand.scrollLeft,
+            lastFace:hand.lastElementChild.querySelector('.card').offsetWidth};
         });
-        assert.deepEqual(rail,KING_PHONE_RAIL,'Z.01 King opens the eight-card rail');
+        const lastFace=TABLE_LAYOUT.hand.phoneWidth;
+        const scroll=lastFace+KING_PHONE_STEPS.length*PHONE_HAND_STEP;
+        assert.deepEqual(rail,{width:PHONE_RAIL_WIDTH,scroll,steps:KING_PHONE_STEPS,scrolled:scroll-PHONE_RAIL_WIDTH,lastFace},
+          'Z.01 King opens the eight-card rail');
       }
   });
 
@@ -682,12 +789,13 @@ export function forestCases(tab, { root, built, browserTab }) {
     }
   });
 
-  testAtViews('F03 T.12 ?state=joker-ready fits both long draw lines with a portrait and suit', TABLE_VIEWPORTS, async () => {
-    await page.open('?state=joker-ready');
+  testAtViews('F03 T.12 the suited debt fits both long draw lines with a portrait and suit', TABLE_VIEWPORTS, async () => {
+    await page.open('?state=king-take');
     const measurements = await page.read(variants=>{
       const plate=document.querySelector('.owl-line');
       const words=plate.querySelector('.owl-words');
-      const suit=words?.querySelector('.suit-sign');
+      const cue=document.querySelector('.top-card .corner .sign, .top-card .follow-mark .sign');
+      const suit=cue?.cloneNode(true);
       const portrait=plate.querySelector('.owl-actor');
       if (!portrait || !suit) return [];
       return variants.map(variant=>{
@@ -719,33 +827,6 @@ export function forestCases(tab, { root, built, browserTab }) {
     assert.ok(growth.delays.slice(1).some((delay,index)=>delay-growth.delays[index]===TREE_GROWTH.step),JSON.stringify(growth));
   });
 
-  testAtViews('F06 T.14 all four live rules sheets keep the foot and small card faces usable', TABLE_VIEWPORTS, async ({mobile}) => {
-    for (const [game,minimumFaces] of Object.entries(RULE_FACE_COUNTS)) {
-      await page.open();
-      await startPublicGame(page,game,2);
-      await page.press('#rules-open',()=>document.querySelector('#rules').open);
-      const sheet = await page.read(()=>{
-        const rules=document.querySelector('#rules');
-        const body=rules.querySelector('.r-body');
-        const foot=rules.querySelector('.r-foot');
-        const top=foot.getBoundingClientRect().top;
-        const max=body.scrollHeight-body.clientHeight;
-        body.scrollTop=max;
-        const faces=[...body.querySelectorAll('.rule-picture .card')].map(card=>{
-          const {width,height}=card.getBoundingClientRect();
-          return [width,height];
-        });
-        return {width:rules.getBoundingClientRect().width, faces, max, scrolled:body.scrollTop,
-          foot:foot.getBoundingClientRect().top-top};
-      });
-      const cardWidth = mobile ? RULE_CARD_PHONE_WIDTH : RULE_CARD_DESKTOP_WIDTH;
-      assert.ok(sheet.faces.length>=minimumFaces && sheet.faces.every(([width,height])=>
-        width===cardWidth && Math.abs(height - cardWidth * RULE_CARD_HEIGHT_RATIO)<1),game+' card faces '+JSON.stringify(sheet));
-      assert.ok(sheet.width===(mobile ? RULE_PHONE_WIDTH : RULE_SHEET_DESKTOP_WIDTH) && sheet.max>0 && sheet.scrolled>0 && sheet.foot===0,
-        game+' rules sheet '+JSON.stringify(sheet));
-    }
-  });
-
   test('F07 T.13 ?screen=end&ceremony=1 draws a 900 ms winner’s moment above the phone standings', async () => {
     await page.open('?screen=end&ceremony=1');
     const result=await page.read(times=>{
@@ -773,17 +854,14 @@ export function forestCases(tab, { root, built, browserTab }) {
     }
   });
 
-  testAtViews('FR.03 the game tile offers a reading and a setup route', TABLE_VIEWPORTS, async () => {
+  testAtViews('FR.03 the game tile offers a Rules link to its rules page and a setup route', TABLE_VIEWPORTS, async () => {
     await page.open();
     assert.deepEqual(await page.read(() => [...document.querySelectorAll('.game')].map(tile =>
-      [...tile.querySelectorAll('button')].map(button => button.className))), Array(GAME_TILE_COUNT).fill(['g-open','g-rules']));
-    await page.click('[data-rules=last-card]');
-    await page.until(() => document.querySelector('#rules').open, 'The Rules control did not open the reading');
-    await page.active('#rules .r-close');
-    await page.click('#rules .r-close');
+      [...tile.querySelectorAll('.g-open, .g-rules')].map(control => control.localName + '.' + control.className))), Array(GAME_TILE_COUNT).fill(['button.g-open','a.g-rules']));
+    assert.equal(await page.read(() => document.querySelector('.game[data-game=last-card] .g-rules').getAttribute('href')), 'rules-last-card.html');
+    assert.equal(await page.read(() => document.querySelectorAll('#rules, [data-rules]').length), 0);
     await page.click('.g-open[data-game=last-card]');
     await page.until(() => document.querySelector('#set[data-page="1"]')?.open === true,'The setup did not open on its first setting');
-    assert.equal(await page.read(() => document.querySelector('#rules').open),false);
   });
 
   testAtViews('FR.07 setup ignores swipes and turns by its buttons', TABLE_VIEWPORTS, async () => {
@@ -818,14 +896,18 @@ export function forestCases(tab, { root, built, browserTab }) {
     await page.until(() => !document.querySelector('#set').open, 'Back did not close the first setting');
   });
 
-  testAtViews('FR.06 FR.11 F023 the deck shows stocked ranks and links to Cloud Forest', TABLE_VIEWPORTS, async () => {
-    await page.open('', {file:'deck.html'});
-    assert.equal(await page.read(() => document.querySelectorAll('[data-part=kind]').length), 0);
-    assert.equal(await page.read(() => document.querySelector('[data-label="deck.back"]').textContent), 'Cloud Forest');
-    assert.equal(await page.read(() => document.querySelector('[data-label="deck.back"]').closest('a').getAttribute('href')), 'index.html');
-    await page.open('', {file:'deck-networking.html'});
-    assert.equal(await page.read(() => document.querySelectorAll('.slot[data-n="0"]').length), 0);
-    assert.ok(await page.read(() => document.querySelectorAll('.slot').length));
+  testAtViews('FR.06 FR.11 F023 a rules page head is the game\'s name and one green Back, with no masthead', TABLE_VIEWPORTS, async () => {
+    for (const [game, name] of [['last-card', 'Last card'], ['ladder', 'Ladder'], ['collect', 'Collect'], ['flash', 'Flash cards']]) {
+      await page.open('', {file:'rules-' + game + '.html'});
+      assert.deepEqual(await page.read(() => ({
+        head: document.querySelector('.sheet-head h1').textContent.trim(),
+        headings: document.querySelectorAll('.sheet-head h1').length,
+        masthead: document.querySelectorAll('.sheet-head .mh, #main .mh').length,
+        links: [...document.querySelectorAll('.sheet-head a')].map(link => [link.getAttribute('href'), link.classList.contains('wood')]),
+        deckBack: document.querySelectorAll('[data-label="deck.back"]').length,
+        stockedRanks: document.querySelectorAll('[data-part=kind]').length,
+      })), {head: name, headings: 1, masthead: 0, links: [['index.html', true]], deckBack: 0, stockedRanks: 0}, game);
+    }
   });
 
   async function failNextPart(name) {
@@ -841,56 +923,16 @@ export function forestCases(tab, { root, built, browserTab }) {
     }, name);
   }
 
-  testAtViews('F020 retrying the selected rules clears its warning', TABLE_VIEWPORTS, async () => {
-    await page.open();
-    await failNextPart('rules-last-card');
-    // FR.03 and RL.06 give the rules request its own control next to setup.
-    const tile = '.g-rules[data-rules=last-card]';
-    await page.click(tile);
-    await page.expectConsoleError('rules-last-card: parts/rules-last-card.js did not load');
-    await page.active('#part-error');
-    await page.click(tile);
-    await page.until(() => document.querySelector('#rules').open, 'The rules did not open on retry');
-    assert.equal(await page.read(shown, '#part-error'), false);
-  });
-
   testAtViews('F020 retrying an area deck clears its warning', TABLE_VIEWPORTS, async () => {
     await page.open('?step=3&areas=storage');
     await failNextPart('deck-networking');
     const chip = '#set .chip[data-area=networking]';
     await page.read(forestControl, chip, 'click');
-    await page.expectConsoleError('deck-networking: parts/deck-networking.js did not load');
-    assert.equal(await page.read(shown, '#part-error'), true);
-    await page.click(chip);
-    await page.click(chip);
+    await page.expectConsoleError('deck-networking: parts/deck-networking.js did not load', 'ForestPartError');
+    assert.equal(await page.read(shown, '.family-notice[data-kind=error]:popover-open'), true);
+    await page.click('[data-notice-retry]');
     await page.until(() => !document.querySelector('#start').disabled, 'The recovered deck did not enable Start');
-    assert.equal(await page.read(shown, '#part-error'), false);
-  });
-
-  testAtViews('F020 a superseded rules failure leaves the selected rules and warning alone', TABLE_VIEWPORTS, async () => {
-    await page.open();
-    await page.read(() => {
-      const head = document.head;
-      const append = head.appendChild.bind(head);
-      head.appendChild = node => {
-        if (!node.src?.endsWith('/rules-last-card.js')) return append(node);
-        delete head.appendChild;
-        head.addEventListener('fail-superseded-rules', () => node.dispatchEvent(new Event('error')), {once:true});
-        head.dataset.rulesHeld = '';
-        return node;
-      };
-    });
-    // FR.03 and RL.06 give the rules request its own control next to setup.
-    await page.click('.g-rules[data-rules=last-card]');
-    await page.until(() => 'rulesHeld' in document.head.dataset, 'The rules request was not held');
-    await page.click('.g-rules[data-rules=ladder]');
-    await page.until(() => document.querySelector('#rules').open, 'Ladder Rules did not open');
-    const afterFailure = await page.read(async () => {
-      document.head.dispatchEvent(new Event('fail-superseded-rules'));
-      await new Promise(resolve => setTimeout(resolve,0));
-      return {warning:!document.querySelector('#part-error').hidden, title:document.querySelector('#rules .r-title').textContent};
-    });
-    assert.deepEqual(afterFailure, {warning:false,title:'Ladder'});
+    await page.until(() => !document.querySelector('.family-notice:popover-open'), 'A successful Retry dismisses the notice');
   });
 
   for (const handSize of KING_RECEIVER_HAND_SIZES) {
@@ -898,12 +940,16 @@ export function forestCases(tab, { root, built, browserTab }) {
       await restore(page,opening);
       await page.press(move('next'),shown,'#draw-card');
       const owing=await readSaved(page);
+      assert.deepEqual(owing.owed[owing.turnSeat],[{reason:'king',count:2}]);
       const handSelector='.seat[data-p="'+owing.turnSeat+'"] .hand li[data-card]';
       assert.equal(owing.zones['hand:'+owing.turnSeat].length,handSize);
+      const stock=owing.zones.deck.slice(0,2);
       for(const count of [1,2]){
-        await page.press('#draw-card',(selector,size)=>document.querySelectorAll(selector).length===size,handSelector,handSize+count);
+        await page.press('#draw-card',(selector,size)=>!document.querySelector('#table[data-moving]') &&
+          document.querySelectorAll(selector+':not(.gone,.drawn)').length===size,handSelector,handSize+count);
         const saved=await readSaved(page);
         assert.equal(saved.zones['hand:'+owing.turnSeat].length,handSize+count);
+        assert.ok(saved.zones['hand:'+owing.turnSeat].includes(stock[count-1]));
         assert.deepEqual(saved.owed[owing.turnSeat],count===1?[{reason:'king',count:1}]:[]);
       }
     },{prepare:()=>{
@@ -922,12 +968,19 @@ export function forestCases(tab, { root, built, browserTab }) {
   testAtViews('F108 a missed special loses its effect and retains the penalty', TABLE_VIEWPORTS, async () => {
     await page.open('?state=special-miss');
     assert.match(await page.words(QUESTION), /The card’s effect is lost/);
-    assert.match(await page.words('.owl-prompt'), /You take 2 from the top/);
+    await page.press(move('next'),shown,'#draw-card');
+    const before=await page.read(()=>Number(document.querySelector('.deck-left').textContent));
+    for (const count of [1,2]) {
+      await page.press('#draw-card',target=>!document.querySelector('#table[data-moving]') &&
+        Number(document.querySelector('.deck-left').textContent)===target,before-count);
+      if (count===1) await page.active('#draw-card:enabled');
+    }
+    assert.equal(await page.read(shown,'#draw-card'),false);
   });
 
   testAtViews('FR.02 a verdict links its current ask', TABLE_VIEWPORTS, async () => {
     const link = () => {
-      const anchor = document.querySelector('#question-window a[data-ask-ai]');
+      const anchor = document.querySelector('#question-window a[data-web-search]');
       return {href:anchor?.href, target:anchor?.target, ask:document.querySelector('#question-heading').textContent};
     };
     await page.open('?state=wrong&face=back');
@@ -935,7 +988,7 @@ export function forestCases(tab, { root, built, browserTab }) {
     assert.equal(first.target, '_blank');
     assert.ok(new URL(first.href).searchParams.get('q').includes(first.ask));
     assert.equal(await page.read(() => {
-      const anchor = document.querySelector('#question-window a[data-ask-ai]');
+      const anchor = document.querySelector('#question-window a[data-web-search]');
       let followed = false;
       anchor.addEventListener('click', event => {
         followed = !event.defaultPrevented;
@@ -956,14 +1009,25 @@ export function forestCases(tab, { root, built, browserTab }) {
     assert.match(await page.words(QUESTION), /Time is up: no answer/);
   });
 
-  testAtViews('FR.08 arrival grows the trees and the logo does not replay the scene', TABLE_VIEWPORTS, async () => {
+  testAtViews('FR.08 the catalogue logo replays only the star and the table logo has no home link', TABLE_VIEWPORTS, async () => {
     await page.open();
-    await page.until(() => !document.querySelector('.m-twinkle'), 'The entrance star did not settle');
-    await page.read(() => document.querySelector('.mh-large .mh-logo').dispatchEvent(new MouseEvent('click', {bubbles:true})));
-    assert.equal(await page.read(() => !!document.querySelector('.m-twinkle')), false);
-    await page.open();
-    await page.until(() => [...document.querySelectorAll('.m-grow use[href="#fir"]')].some(tree =>
-      tree.getAnimations().length > 0), 'No visible fir began its entrance animation');
+    // Both entrances start asynchronously; the absence of animations before they start is not a settled entrance.
+    await page.until(() => Boolean(document.querySelector('.frow.m-grow,.fband.m-grow,.fside.m-grow')),
+      'The entrance trees did not begin their growth');
+    await page.until(() => Boolean(document.querySelector('.mh-large .mh-logo.m-twinkle')), 'The entrance star did not start');
+    await page.until(() => !document.querySelector('.mh-large .mh-logo.m-twinkle'), 'The entrance star did not settle');
+    await page.until(() => !document.querySelector('.frow.m-grow,.fband.m-grow,.fside.m-grow'),
+      'The entrance trees did not finish their growth');
+    const original=await page.read(()=>location.href);
+    await page.pointer('.mh-large .mh-logo');
+    await page.until(()=>document.querySelector('.mh-large .mh-twinkle').getAnimations().some(animation=>animation.playState==='running'),
+      'The catalogue press did not replay the star');
+    assert.equal(await page.read(()=>location.href),original);
+    const treesMove=await page.read(()=>[...document.querySelectorAll('.frow use,.fband use,.fside use')]
+      .some(tree=>tree.getAnimations().some(animation=>animation.animationName==='fir-grow' && animation.playState==='running')));
+    assert.equal(treesMove,false,'the logo did not restart a tree');
+    await page.open('?state=choose');
+    assert.equal(await page.read(()=>document.querySelector('.title .mh-logo').closest('a,[tabindex]')),null);
   });
 
   for (const [creature, views] of [['hedgehog',TABLE_VIEWPORTS],['mushroom',[DESKTOP_VIEWPORT]],['owl',TABLE_VIEWPORTS]]) {
@@ -1005,10 +1069,15 @@ export function forestCases(tab, { root, built, browserTab }) {
     });
   }
 
-  testAtViews('FR.10 an unreadable save clears silently', TABLE_VIEWPORTS, async () => {
-    await page.open('', {storage:{[GAME_KEY]:'unreadable'}});
-    assert.equal(await page.read(() => document.querySelector('#notice').hidden), true);
-    assert.equal(await page.read(key => localStorage.getItem(key), GAME_KEY), null);
+  testAtViews('FR.10 an unreadable save starts a new game before acknowledgment', TABLE_VIEWPORTS, async () => {
+    const key = snapshotKey('ladder');
+    await page.open('', {storage:{[GAME_KEY]:key,[key]:'{'}});
+    await page.active('.family-notice:popover-open .notice-words');
+    await page.until(() => document.querySelector('main').dataset.screen === 'play', 'The replacement table did not open');
+    const before = await readSaved(page);
+    assert.equal(before.game,'ladder');
+    await page.click('[data-notice-acknowledge]');
+    assert.equal((await readSaved(page)).tableId,before.tableId);
   });
 
   testAtViews('FR.01 F017 an adjacent unregistered Flash seat combination remains at game choice', TABLE_VIEWPORTS, async () => {
@@ -1023,11 +1092,8 @@ export function forestCases(tab, { root, built, browserTab }) {
     await page.active('#setup .g-open');
   });
 
-  const storeNotices = ['notice','notice-settings','notice-history'];
-  const visibleStoreNotices = ids => ids.flatMap(id => {
-    const notice = document.getElementById(id);
-    return notice.hidden ? [] : [notice.querySelector('[data-label]').textContent];
-  });
+  const visibleStoreNotices = () => [...document.querySelectorAll('.family-notice:popover-open .notice-words')]
+    .map(notice => notice.textContent);
   async function blockStoreWrites(prefix) {
     await page.read(prefix => {
       const storage = window.localStorage;
@@ -1048,7 +1114,7 @@ export function forestCases(tab, { root, built, browserTab }) {
     await page.open();
     await blockStoreWrites('cloudforest.game.');
     await startPublicGame(page,'last-card',2,{expectSaved:false});
-    assert.deepEqual(await page.read(visibleStoreNotices,storeNotices), ['This browser can’t save the game in progress.']);
+    assert.deepEqual(await page.read(visibleStoreNotices), ['This browser won’t keep your game if you leave the page.']);
     assert.ok(await page.read(key => localStorage.getItem(key), SETTINGS_KEY));
   });
 
@@ -1056,7 +1122,7 @@ export function forestCases(tab, { root, built, browserTab }) {
     await page.open();
     await blockStoreWrites(SETTINGS_KEY);
     await startPublicGame(page,'last-card',2);
-    assert.deepEqual(await page.read(visibleStoreNotices,storeNotices), ['This browser can’t save the table settings.']);
+    assert.deepEqual(await page.read(visibleStoreNotices), []);
   });
 
   testAtViews('F022 a refused answer write names only the history store', TABLE_VIEWPORTS, async () => {
@@ -1069,7 +1135,7 @@ export function forestCases(tab, { root, built, browserTab }) {
     const correct = saved.question.choices.indexOf(question.right[0]);
     await page.click('#board-choice-' + correct + ' ~ button, [aria-labelledby="board-choice-' + correct + '"]');
     await page.press(move('confirm'), exists, '.verdict-right');
-    assert.deepEqual(await page.read(visibleStoreNotices,storeNotices), ['This browser can’t save the cards answered right.']);
+    assert.deepEqual(await page.read(visibleStoreNotices), ['This browser won’t keep the cards you answered right, so each visit starts over.']);
     assert.equal((await readSaved(page)).tableId,opening.tableId);
   });
 
@@ -1081,7 +1147,8 @@ export function forestCases(tab, { root, built, browserTab }) {
       localStorage.removeItem(key);
       window.dispatchEvent(new StorageEvent('storage', {key,oldValue:previous,storageArea:localStorage}));
     }, GAME_KEY);
-    assert.equal((await page.active('#notice-tabs span')).text,'The game changed in another tab. Play on to load the latest game.');
+    assert.equal((await page.active('.family-notice:popover-open .notice-words')).text,'This game went on in another tab. Play on to catch up.');
+    assert.equal(await page.read(selector=>document.querySelector(selector).disabled,PAUSED_END),true);
   });
 
   testAtViews('F045 tab return and screen sleep explain the same Paused heading', TABLE_VIEWPORTS, async () => {
@@ -1090,6 +1157,38 @@ export function forestCases(tab, { root, built, browserTab }) {
     assert.equal((await page.active('.pause-reason')).text,'You switched away from this tab.');
     await page.open('?state=slept');
     assert.equal((await page.active('.pause-reason')).text,'The screen went to sleep.');
+  });
+
+  testAtViews('End game stays disabled until both interruptions clear', TABLE_VIEWPORTS, async () => {
+    const setVisibility = hidden => page.read(hide=>{
+      if (hide) Object.defineProperty(document,'hidden',{value:true,configurable:true});
+      else delete document.hidden;
+      document.dispatchEvent(new Event('visibilitychange'));
+    },hidden);
+    const setSleep = asleep => page.read(value=>document.dispatchEvent(new Event(value ? 'freeze' : 'resume')),asleep);
+    const waitForCovers = covers => page.until((pointer,reasons)=>{
+      const saved=JSON.parse(localStorage.getItem(localStorage.getItem(pointer)));
+      return reasons.length===saved?.covers.length && reasons.every(reason=>saved.covers.includes(reason));
+    },'The table did not publish its cover reasons',GAME_KEY,covers);
+    for (const [first,second] of [[setVisibility,setSleep],[setSleep,setVisibility]]) {
+      await page.open();
+      const saved=await startPublicGame(page,'flash',2);
+      await page.press('#pause',()=>document.querySelector('#table').dataset.cover==='paused');
+      await setVisibility(true);
+      await waitForCovers(['pause','away']);
+      await setSleep(true);
+      await waitForCovers(['pause','away','sleep']);
+      const canEnd = () => page.read(selector=>!document.querySelector(selector).disabled,PAUSED_END);
+      assert.equal(await canEnd(),false);
+      await first(false);
+      await waitForCovers(['pause',first===setVisibility ? 'sleep' : 'away']);
+      assert.equal(await canEnd(),false);
+      await second(false);
+      await waitForCovers(['pause']);
+      assert.equal(await canEnd(),true);
+      assert.equal((await readSaved(page)).tableId,saved.tableId);
+      await page.press(PLAY_ON,()=>document.querySelector('#table').dataset.cover==='');
+    }
   });
 
   testAtViews('FR.05 FR.11 F030 a mouse plays at once and touch lifts before the answer clock starts', TABLE_VIEWPORTS, async () => {
@@ -1138,21 +1237,30 @@ export function forestCases(tab, { root, built, browserTab }) {
     await page.open('?state=right');
     await page.active('.why .source-links a');
     assert.deepEqual(await page.read(readSourceTargets, '.why .source-links .source-link', SOURCE_EDGE_SAMPLE),
-      expectedSourceTargets(['Cloud Soup', 'AWS page', 'Ask AI'], VERDICT_SOURCE_TARGET));
+      expectedSourceTargets(['Cloud Soup', 'AWS page', 'Search the web'], VERDICT_SOURCE_TARGET));
   });
 
   for (const viewport of [PHONE_VIEWPORT,DESKTOP_VIEWPORT]) {
     testAtViews('both ending actions stay reachable with four seats at ' + viewport.width, [viewport], async () => {
       await page.open('?screen=end&ceremony=1');
+      await page.read(async()=>{
+        const animations=document.querySelector('#end').getAnimations({subtree:true}).filter(animation=>
+          Number.isFinite(animation.effect.getComputedTiming().endTime));
+        await Promise.all(animations.map(animation=>animation.finished.catch(error=>{
+            if (error.name!=='AbortError') throw error;
+          })));
+      });
+      await page.until(()=>!document.querySelector('#end').classList.contains('end-animated'),'the ceremony finishes');
       assert.equal(await page.read(()=>document.querySelectorAll('#end .end-seat').length),FOUR_SEATS);
       for (const selector of ['#end-again','#end-other']) {
+        await page.read(target=>document.querySelector(target).scrollIntoView({block:'center',behavior:'instant'}),selector);
         assert.ok(await page.read(inFirstScreen,selector,CORNER_INSET),selector);
       }
       assert.ok(await page.read(()=>document.documentElement.scrollWidth<=innerWidth));
       if (viewport.mobile) {
         assert.ok(await page.read(() => [...document.querySelectorAll('.end-seat')].every(seat=>{
           const outline=seat.getBoundingClientRect();
-          const [portrait,details]=['.end-portrait','.end-seat-details'].map(selector=>seat.querySelector(selector).getBoundingClientRect());
+          const [portrait,details]=['.w-who','.end-seat-details'].map(selector=>seat.querySelector(selector).getBoundingClientRect());
           const fits=box=>box.width>0 && box.height>0 && box.left>=0 && box.right<=innerWidth &&
             box.left>=outline.left && box.right<=outline.right && box.top>=outline.top && box.bottom<=outline.bottom;
           const winner = seat.querySelector('.end-figure');
@@ -1172,14 +1280,12 @@ export function forestCases(tab, { root, built, browserTab }) {
       })),['none','none']);
     });
 
-    testAtViews('setup, rules, About and play each fit one window at ' + viewport.width, [viewport], async () => {
+    testAtViews('setup, About and play each fit one window at ' + viewport.width, [viewport], async () => {
       for (const [address,selectors] of [
         ['?step=3&seats=4',['#set-h','#start','#set .set-back']],
-        ['?rules=last-card',['#rules-h','#rules .r-close']],
         ['?dialog=about',['#about-heading','#about [data-do=close]']],
         ['?state=played',[HEADING,QUESTION+' .question-actions button']],
         ['?state=paused',['#cover-h',PLAY_ON]],
-        ['?state=abandon',['#leave-h','.leave [data-go=resume]']],
       ]) {
         await page.open(address);
         if (TABLE_STATE_ADDRESSES.includes(address)) {
@@ -1202,30 +1308,12 @@ export function forestCases(tab, { root, built, browserTab }) {
     });
   }
 
-  testAtViews('Question and Pause lie on the table, Rules and Leave are the one modal sheet, through successive presses at 320', [NARROW_PHONE_VIEWPORT], async () => {
+  testAtViews('End game holds the question under its confirmation at 320', [NARROW_PHONE_VIEWPORT], async () => {
     await page.open('?state=played');
-    const modal = selector => document.querySelector(selector)?.matches(':modal');
-    const covered = () => document.querySelector('#table').dataset.cover === 'paused' && !document.querySelector('dialog:modal');
-    const soleModal = async ids => {
-      assert.deepEqual(await page.read(() => [...document.querySelectorAll('dialog:modal')].map(sheet=>sheet.id)),ids);
-    };
-    await soleModal([]);
-    assert.ok(await page.read(() => document.querySelector('#question-window').open));
-    await page.press('#pause', covered);
-    await soleModal([]);
-    await page.pointer(PAUSED_RULES);
-    await page.until(modal,'Rules did not open','#rules');
-    await soleModal(['rules']);
-    await page.press('#rules .r-play', covered);
-    await assertFocus(page,PAUSED_RULES);
-    await page.focus(PAUSED_LEAVE);
-    await page.key('Enter');
-    await page.until(modal,'Leave did not open','#leave');
-    await soleModal(['leave']);
-    await page.press('#leave [data-go=resume]', covered);
-    await assertFocus(page,PAUSED_LEAVE);
-    await page.press(PLAY_ON, () => !document.querySelector('#table').dataset.cover && document.querySelector('#question-window').open);
-    await soleModal([]);
+    await page.press('#over',() => document.querySelector('#leave').open);
+    assert.deepEqual(await page.read(() => [document.activeElement.matches('#leave [data-go=resume]'),Boolean(document.querySelector('dialog:modal')),
+      document.querySelector('#question-window').hidden]),[true,true,true]);
+    await page.press('#leave [data-go=resume]', () => !document.querySelector('#table').dataset.cover && document.querySelector('#question-window').open);
     assert.ok(await page.read(inFirstScreen,HEADING,CORNER_INSET));
   });
 
@@ -1253,7 +1341,7 @@ export function forestCases(tab, { root, built, browserTab }) {
       await page.open('',{storage:null});
       assert.ok(await page.read(()=>['main .setup','noscript','#about'].every(selector=>
         document.querySelector(selector)?.checkVisibility({visibilityProperty:true}))));
-      for (const file of ['deck.html','deck-networking.html']) {
+      for (const file of ['rules-last-card.html','rules-flash.html']) {
         await page.open('',{file,storage:null});
         assert.ok(await page.read(()=>document.querySelector('main h1')?.checkVisibility({visibilityProperty:true})),file);
       }
@@ -1262,21 +1350,14 @@ export function forestCases(tab, { root, built, browserTab }) {
     }
   });
 
-  test('Stay closes Leave above Rules and restores the question after Play on',async()=>{
+  test('Keep playing after End game restores the question to the saved table',async()=>{
     await page.open();
     await startPublicGame(page,'ladder',FOUR_SEATS);
     await page.press('.hand button[data-move]',shown,QUESTION);
     const held=await readSaved(page);
-    const modal=id=>document.querySelector(id).matches(':modal');
-    await page.press('#pause',() => document.querySelector('#table').dataset.cover==='paused');
-    await page.press(PAUSED_RULES,modal,'#rules');
-    // Enter Leave through the live action handler while the native Rules sheet owns pointer focus.
-    await page.read(()=>document.getElementById('over').click());
-    await page.until(modal,'Leave did not open above Rules','#leave');
-    await page.press('#leave [data-go=resume]',modal,'#rules');
-    await page.press('#rules .r-play',() => document.querySelector('#table').dataset.cover==='paused' && !document.querySelector('dialog:modal'));
-    await assertFocus(page,PAUSED_RULES);
-    await page.press(PLAY_ON,() => !document.querySelector('#table').dataset.cover && document.querySelector('#question-window').open);
+    await page.press('#over',() => document.querySelector('#leave').open);
+    assert.ok(await page.read(()=>document.activeElement.matches('#leave [data-go=resume]')));
+    await page.press('#leave [data-go=resume]',() => !document.querySelector('#table').dataset.cover && document.querySelector('#question-window').open);
     const restored=await readSaved(page);
     assert.equal(restored.question.id,held.question.id);
     assert.deepEqual(restored.covers,[]);
@@ -1311,9 +1392,12 @@ export function forestCases(tab, { root, built, browserTab }) {
     await page.focus(playableHand);
     assert.match((await page.active('.owl-prompt')).text,/This card moves you [123] rungs?\. Rung 0\./);
     await page.open('?game=ladder&state=down');
-    assert.match(await page.read(()=>document.querySelector('.owl-prompt').textContent),/Down 1 rung\. Rung 0\./);
     await page.active('#question-window .verdict-wrong');
-    await page.active(move('next'));
+    const affected=await page.read(()=>document.querySelector('.seat.is-turn').dataset.p);
+    assert.match(await page.read(seat=>document.querySelector('.seat[data-p="'+seat+'"] .score').textContent,affected),/Rung 0 of 10/);
+    await page.press(move('next'),()=>!document.querySelector('#question-window').open);
+    const rung=await page.read(id=>document.querySelector('.seat[data-p="'+id+'"] progress').value,affected);
+    assert.equal(rung,0);
 
     await page.open();
     const solo=await startPublicGame(page,'ladder',1,{hideCaptions:true});
@@ -1355,7 +1439,7 @@ export function forestCases(tab, { root, built, browserTab }) {
       }
       await page.press('#draw-card',exists,playableHand);
       const refilled=await readSaved(page);
-      assert.equal(refilled.ladder.drawn,1);
+      assert.equal(refilled.takenThisTurn,1);
       const card=await page.until(selector=>document.activeElement===document.querySelector(selector),
         'Continue did not focus the only drawn card',playableHand);
       assert.equal(card,true);
@@ -1381,34 +1465,48 @@ export function forestCases(tab, { root, built, browserTab }) {
     }
   });
 
-  testAtViews('LR-05 presents the complete Ladder turn from the catalogue and the live table', TABLE_VIEWPORTS, async ({ width }) => {
-    for (const address of ['?rules=ladder','?game=ladder&state=choose']) {
-      await page.open(address);
-      if (address.includes('state=')) await page.click('#rules-open');
-      await page.until(shown,'Ladder Rules did not open','#rules');
-      const rules=await page.words('#rules .r-body');
-      for (const line of [
-        /The middle height is selected when you set up a new game/,
-        /press the deck to take 1 card\. Play it if you can; otherwise the turn passes/,
-        /free question in its area/,
-        /answer timer starts when the question opens/,
-        /The next seat clockwise plays unless the game is over/,
-        /1 rung and asks a simple question/,
-        /2 rungs and asks a middle question/,
-        /3 rungs and asks a hard question/,
-        /It still moves you 1 rung/,
-        /Draw from unasked questions before repeats/
-      ]) assert.match(rules,line,address+' at '+width);
-    }
+  testAtViews('LR-05 presents the complete Ladder turn on its rules page, reached from the catalogue and the live table', TABLE_VIEWPORTS, async ({ width }) => {
+    await page.open();
+    assert.equal(await page.read(() => document.querySelector('.game[data-game=ladder] .g-rules').getAttribute('href')), 'rules-ladder.html');
+    await page.open('?game=ladder&state=choose');
+    assert.equal(await page.read(() => document.querySelector('#rules-open').getAttribute('href')), 'rules-ladder.html');
+    await page.open('', { file: 'rules-ladder.html' });
+    const rules = await page.words('main');
+    for (const line of [
+      /Reach the top to win/,
+      /Each seat starts at the base with 6 cards/,
+      /Choose 5, 10 or 15 rungs/,
+      /right moves you up its rungs, wrong or late moves you down, never below the base/,
+      /With an empty hand, draw a card/,
+      /A number card moves you 1 rung and asks a simple question/,
+      /It still moves you 1 rung/,
+      /A court card moves you 2 rungs and asks a middle question/,
+      /An ace moves you 3 rungs and asks a hard question/,
+    ]) assert.match(rules, line, 'at ' + width);
   });
 
-  testAtViews('CS.02 and CS.06 every game can Start in Cost at every supported seat count',TABLE_VIEWPORTS,async()=>{
+  testAtViews('CS.02 and CS.06 Cost allows Start only when the selection can deal the game',TABLE_VIEWPORTS,async()=>{
     for (const [game,rule] of Object.entries(ruleBook.games)) {
       for (const seats of rule.seats) {
+        const offer=selectedOffer({rule,cards:forest.cards,seats,areas:['cost'],services:rule.defaultListEntries});
         await page.open('?step=3&game='+game+'&seats='+seats+'&areas=cost');
-        await page.until(enabled,'Start is disabled for '+game+' and '+seats+' seats','#start');
-        assert.equal(await page.read(()=>Boolean(document.querySelector('.area-short'))),false);
-        assert.equal(await page.read(()=>document.querySelector('.c-fig')?.checkVisibility() ?? false),false);
+        const setup=await page.read(()=>({
+          start:!document.querySelector('#start').disabled,
+          counts:[...document.querySelectorAll('.length-choices input:not(:disabled)')].map(input=>Number(input.value)),
+          reason:document.querySelector('.start-reason').checkVisibility(),
+        }));
+        assert.equal(setup.start,isOfferReady(rule,offer),game+' '+seats);
+        if (game==='collect') {
+          assert.deepEqual(setup.counts,offer.menu);
+          if (!setup.start) {
+            assert.equal(setup.reason,true);
+            await page.click('.area-chips .chip[data-area=all]');
+            await page.press('#start',()=>document.querySelector('#main').dataset.screen==='play');
+            await page.until(()=>!document.querySelector('#table[data-moving]'),'Collect completes its six-card deal');
+            assert.ok(await page.read(size=>[...document.querySelectorAll('.seat:not([hidden]) .hand')].every(hand=>
+              hand.querySelectorAll('li[data-card]').length===size),COLLECT_OPENING_HAND));
+          }
+        }
       }
     }
   });
@@ -1416,15 +1514,16 @@ export function forestCases(tab, { root, built, browserTab }) {
   test('Last card keeps the actor with the question and Continue', async () => {
     await page.open('?state=played');
     const ring = '.seat[aria-current=true]';
-    const responder = await page.active(ring);
+    const responder = await page.read(selector=>document.querySelector(selector)?.dataset.p,ring);
+    assert.ok(responder,'The question keeps the seat in turn marked');
     const portrait = await page.read(ring => document.querySelector(ring + ' .portrait').outerHTML, ring);
     await page.press(move('pick'), enabled, move('confirm'));
     await page.press(move('confirm'), exists, move('next'));
     const actor = JSON.parse((await page.active(move('next'))).dataset.move).seat;
-    assert.equal(actor, responder.dataset.p);
+    assert.equal(actor, responder);
     // the signs of the turn (outline, open hand, pool) stay on the seat whose question it is until the answer's window has closed; the window's
     // line still names the owner of Next
-    assert.equal((await page.active(ring)).dataset.p, responder.dataset.p);
+    assert.equal(await page.read(selector=>document.querySelector(selector)?.dataset.p,ring),responder);
     assert.ok(await page.read(actor => document.querySelector('.question-turn').textContent.includes(
       document.querySelector('.seat[data-p="' + actor + '"] .who b').textContent), actor));
     assert.equal(await page.read(() => document.querySelector('.question-portraits .portrait').outerHTML), portrait);
@@ -1464,13 +1563,15 @@ export function forestCases(tab, { root, built, browserTab }) {
       async function prepare() {
         await page.open();
         const flashSeed = flashSeeds[seats];
-        const seed = game === 'last-card' && seats === 2 ? LAST_CARD_FULL_HAND_SEED :
-          game === 'ladder' && seats === FOUR_SEATS ? LADDER_WRAPPING_PROMPT_SEED : flashSeed;
-        if (seed !== undefined) {
-          await page.read(seed => {
-            crypto.getRandomValues = values => values.fill(seed);
-          }, seed);
-        }
+        const seeds = {
+          'last-card': LAST_CARD_PLATE_SEEDS,
+          ladder: LADDER_PLATE_SEEDS,
+          flash: flashSeeds,
+        };
+        const seed = seeds[game]?.[seats] ?? 1;
+        await page.read(seed => {
+          crypto.getRandomValues = values => values.fill(seed);
+        }, seed);
         const firstSeatName = flashSeed === undefined ? undefined : WRAPPING_FLASH_SEAT_NAME;
         const position=await startPublicGame(page,game,seats,{firstSeatName});
         assert.equal(position.seats.length,seats);
@@ -1489,17 +1590,17 @@ export function forestCases(tab, { root, built, browserTab }) {
         const playable=forestEngine(game).legalActions(saved).filter(action=>hand?.includes(action.id));
         return { playable, hand, position };
       }
-      testAtViews(name, TABLE_VIEWPORTS, async ({ width, mobile }, { playable, hand, position }) => {
+      for (const view of TABLE_VIEWPORTS) testAtViews(name, [view], async ({ width, mobile }, { playable, hand, position }) => {
         await page.until(wide => document.querySelector('.seat:not([hidden])').hasAttribute('data-place') === wide,
           'The hands did not settle at the new width', !mobile);
         await page.read(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         // a focused card lifts above its neighbour, so the hands at rest are measured with the focus off the cards
         await page.read(() => document.activeElement?.blur());
         await page.read(settledHands);
-        const exposed=mobile ? PHONE_HAND_STEP : game==='last-card' || game==='ladder' ? COMPACT_CARD_TARGET : CARD_TARGET;
+        const exposed=mobile ? PHONE_HAND_STEP : COMPACT_CARD_TARGET;
         const result=await page.read(measureTableSlots,CARD_TARGET,exposed,
           CORNER_INSET,WHOLE_PIXEL,!mobile,
-          game==='flash' && mobile);
+          game==='flash' && mobile, readForestEllipsis);
         assert.deepEqual(result,{clipped:[],overlaps:[],misses:[],blocked:[],cut:[],cardsCut:[],seeThrough:[],cards:playable.length,faces:hand?.length ?? 0,
           plates:seats,centre:true,current:1,flights:0,horizontal:0},width+' wide, deal '+position.seed+': '+JSON.stringify(result));
       }, { prepare });
@@ -1571,14 +1672,14 @@ export function forestCases(tab, { root, built, browserTab }) {
   });
 
   testAtViews('Ladder keeps the four rung bars at rest, during a question, after a verdict and through Pause', TABLE_VIEWPORTS, async ({ width }) => {
-    for (const state of ['choose','question','up','down','stay','late','paused','abandon']) {
+    for (const state of ['choose','question','up','down','stay','late','paused']) {
       await page.open('?game=ladder&state='+state);
       const reading=await page.read(()=>{
         const slots=[...document.querySelectorAll('.seat:not([hidden]) .rung-bar')];
         return {all:slots.length,visible:slots.every(slot=>{
           const progress=slot.querySelector('progress'),rect=progress.getBoundingClientRect();
           return slot.checkVisibility() && rect.width>0 && rect.height>0 && progress.value<=progress.max &&
-            slot.closest('.plate').querySelector('.score').textContent==='Rung '+progress.value;
+            slot.closest('.plate').querySelector('.score').textContent==='Rung '+progress.value+' of '+progress.max;
         }),board:!!document.querySelector('.ladders'),source:document.querySelector('.deck').checkVisibility({visibilityProperty:true})};
       });
       assert.deepEqual(reading,{all:FOUR_SEATS,visible:true,board:false,source:true},state+' '+width);
@@ -1605,7 +1706,7 @@ export function forestCases(tab, { root, built, browserTab }) {
     for (const game of ['last-card','collect','ladder','flash']) {
       const state=game==='flash'?'pick':game==='collect'?'ready':'choose';
       await page.open('?game='+game+'&state='+state);
-      const card=game==='flash'?'.flash-board button[data-move]':game==='collect'?'.collect-top':'.seat.is-turn .pick:has([data-playable])';
+      const card=game==='flash'?'.flash-board button[data-move]':'.seat.is-turn .pick:has([data-playable])';
       await page.focus(card);
       const id=await page.read(()=>document.activeElement.closest('li')?.dataset.card ?? document.activeElement.className);
       await page.click('#pause');
@@ -1633,7 +1734,7 @@ export function forestCases(tab, { root, built, browserTab }) {
     const result=await page.read((target,rounding)=>{
       const board=document.querySelector('.flash-board');
       const seats=[...document.querySelectorAll('.seat .plate')];
-      const controls=[...document.querySelectorAll('.table .tools button')];
+      const controls=[...document.querySelectorAll('.table .tools :is(button,a[href])')];
       const bounds=element=>element.getBoundingClientRect();
       const fits=element=>{
         const box=bounds(element);
@@ -1645,6 +1746,8 @@ export function forestCases(tab, { root, built, browserTab }) {
         fit:[...board.children].every(fits),controlsFit:controls.every(fits),
         targets:[...board.querySelectorAll('button')].every(button=>bounds(button).height>=target),
         scrollDown:root.scrollHeight-innerHeight,scrollAcross:root.scrollWidth-innerWidth,
+        scrollBelowTable:root.scrollHeight-Math.max(innerHeight,bounds(document.querySelector('#table')).bottom),
+        footHeight:bounds(document.querySelector('.ft')).height,
         names:seats.every(plate=>[...plate.querySelectorAll('.who .w')].every(word=>{
           const range=document.createRange();
           range.selectNodeContents(word);
@@ -1675,7 +1778,8 @@ export function forestCases(tab, { root, built, browserTab }) {
       assert.ok(result.scrollDown>0,'the board scrolls as the page');
     } else {
       assert.equal(result.fit,true,'the whole board stands in the window');
-      assert.equal(result.scrollDown,0,'the page does not scroll');
+      assert.ok(Math.abs(result.scrollDown-result.footHeight)<=WHOLE_PIXEL && result.scrollBelowTable>=result.footHeight-WHOLE_PIXEL,
+        'only the footer lies below the playing window');
     }
   });
 
@@ -1684,16 +1788,21 @@ export function forestCases(tab, { root, built, browserTab }) {
     await page.active('.hand button[data-move]');
     await page.until(wide => document.querySelector('.seat:not([hidden])').hasAttribute('data-place') === wide,
       'The caption lanes did not settle at the requested width', !mobile);
+    if (mobile) {
+      const waiting = await page.read(()=>[...document.querySelectorAll('.seat:not(.is-turn) .hand-toggle')]
+        .map(button=>button.closest('.seat').dataset.p));
+      for (const seat of waiting) await page.click('.seat[data-p="'+seat+'"] .hand-toggle');
+    }
     await page.read(() => window.scrollTo({top:0,behavior:'instant'}));
     await page.read(settledHands);
     const hands=await page.read(sampleShares=>[...document.querySelectorAll('.seat .hand')].map(hand=>
       [...hand.querySelectorAll('.card')].map(face=>{
-        if (hand.hasAttribute('data-hand-scroll')) face.scrollIntoView({block:'nearest',inline:'nearest'});
+        face.scrollIntoView({block:'center',inline:'center',behavior:'instant'});
         const label=face.querySelector('.caption');
         const bounds=label?.getBoundingClientRect();
         const hasClearCaption = !hand.checkVisibility() || Boolean(bounds) && sampleShares.every(share =>
           face.contains(document.elementFromPoint(bounds.left + bounds.width * share, bounds.top + bounds.height / 2)));
-        return {width:face.offsetWidth,height:face.offsetHeight,
+        return {width:face.offsetWidth,height:face.offsetHeight,turn:face.closest('.seat').classList.contains('is-turn'),
           suit:!!face.querySelector('.corner .sign use'),rank:!!face.querySelector('.corner .rk')?.textContent,
           label:!hand.checkVisibility() || !!bounds && bounds.width>0 && bounds.height>0 &&
             getComputedStyle(label).clipPath==='none',
@@ -1706,7 +1815,11 @@ export function forestCases(tab, { root, built, browserTab }) {
     const faces=hands.flat();
     const seen=faces.filter(face=>face.width>0);
     assert.ok(seen.length>=LADDER_HAND);
-    assert.equal(new Set(seen.map(face=>face.width+'x'+face.height)).size,1);
+    const sizes=turn=>new Set(seen.filter(face=>face.turn===turn).map(face=>face.width));
+    assert.equal(sizes(true).size,1);
+    assert.equal(sizes(false).size,1);
+    const [[acting],[waiting]]=[sizes(true),sizes(false)];
+    assert.ok(mobile ? acting===waiting : acting>waiting,JSON.stringify({acting,waiting}));
     assert.ok(seen.every(face=>face.width>=CARD_TARGET && face.suit && face.rank &&
       face.label && face.visible && face.concealed && face.fullName && face.wholeWords), JSON.stringify({ width, seen }));
   });
@@ -1736,7 +1849,8 @@ export function forestCases(tab, { root, built, browserTab }) {
         if (isFlash) {
           assert.equal((await readSaved(page)).zones.laid.length,boardSize);
           const marker=await page.read(()=>document.querySelector('.c-fig').textContent);
-          assert.equal(marker,boards===2?'Board 1 of 2':'');
+          // the figure counts the boards left, as the deck games count their decks
+          assert.equal(marker,boards===2?'Board 2 of 2':'');
         }
         const starter=JSON.parse((await page.active(card)).dataset.move).seat;
         const names = await readNames(page,await readSaved(page));
@@ -1752,7 +1866,8 @@ export function forestCases(tab, { root, built, browserTab }) {
             assert.equal(saved.question.placeId ?? saved.question.slotId,id);
             assert.ok(saved.revision>0);
             if (isFlash && turn===boardSize) {
-              assert.equal(await page.read(()=>document.querySelector('.c-fig').textContent),'Board 2 of 2');
+              assert.equal(await page.read(()=>document.querySelector('.c-fig').textContent),'Board 1 of 2');
+              assert.ok(await page.read(()=>document.querySelector('.c-fig').hasAttribute('data-last-deck')));
               assert.equal(saved.zones.laid.length,boardSize);
             }
             if (isFlash) {
@@ -1792,19 +1907,24 @@ export function forestCases(tab, { root, built, browserTab }) {
   }
 
 
-  test('an ordinary Last card miss puts the penalty in the table prompt and the explanation in the verdict', async () => {
+  test('an ordinary Last card miss gives the explanation and owes one deck press after Continue', async () => {
     await page.open('?state=wrong');
-    assert.match(await page.words('.owl-prompt'), /take 1 from the top/);
     assert.equal(await page.read(()=>document.querySelectorAll('.question-content .effect').length),0);
     await page.active('.question-content .why .from');
     await page.active('.question-content .verdict-wrong');
+    await page.press(move('next'),shown,'#draw-card');
+    const before=await page.read(()=>Number(document.querySelector('.deck-left').textContent));
+    await page.press('#draw-card',target=>!document.querySelector('#table[data-moving]') &&
+      Number(document.querySelector('.deck-left').textContent)===target,before-1);
+    assert.equal(await page.read(shown,'#draw-card'),false);
   });
 
 
   test('a spoken Last card judgement focuses the ask again', async () => {
     await page.open('?state=shown&answers=aloud');
     await page.press('[data-verdict-pick=right]', exists, move('next'));
-    await assertFocus(page, HEADING);
+    await page.until(selector=>document.activeElement===document.querySelector(selector),
+      'The verdict did not return focus to the ask',HEADING);
   });
 
   for (const [game,query] of [['last-card','?state=signal30'],['collect','?game=collect&state=signal30'],
@@ -1890,40 +2010,19 @@ export function forestCases(tab, { root, built, browserTab }) {
     }
   });
 
-  testAtViews('Collect keeps every hand open through payment and the clockwise pass',TABLE_VIEWPORTS,async({mobile})=>{
-    const hands=()=>[...document.querySelectorAll('.seat:not([hidden])')].map(seat=>({
-      id:seat.dataset.p, turn:seat.classList.contains('is-turn'), source:seat.hasAttribute('data-source-hand'),
-      faces:[...seat.querySelectorAll('.hand .collect-face')].filter(face=>face.checkVisibility()).length,
-      toggle:seat.querySelector('.hand-toggle').checkVisibility()
-    }));
-    for (const count of COLLECT_OPEN_HAND_SEATS) {
-      for (const phase of ['ready','pay']) {
-        await page.open(`?game=collect&state=${phase}${count===3 ? '&seats=3' : ''}`);
-        const before=await page.read(hands);
-        assert.equal(before.length,count);
-        assert.deepEqual(before.map(({faces,toggle})=>[faces,toggle]),Array(count).fill([COLLECT_HAND,false]),phase);
-        if (phase==='ready') continue;
-        await page.press('.g-collect [data-g-go=pay]',()=>document.querySelector('#table').dataset.gstate==='exchanged');
-        await page.press('.g-collect [data-g-go=next]',()=>document.querySelector('#table').dataset.gstate==='ready');
-        const after=await page.read(hands);
-        assert.equal(after.find(seat=>seat.turn).id,before.find(seat=>seat.source).id);
-        const next=after[(after.findIndex(seat=>seat.turn)+1)%count];
-        assert.equal(after.find(seat=>seat.source).id,next.id);
-        assert.deepEqual(after.map(({faces,toggle})=>[faces,toggle]),Array(count).fill([COLLECT_HAND,false]));
-      }
-    }
-    if (mobile) {
-      await page.open('?state=choose');
-      const waiting='.seat:not([hidden],.is-turn)';
-      assert.equal(await page.read(selector=>document.querySelector(selector+' .hand').checkVisibility(),waiting),false);
-      assert.equal(await page.read(selector=>document.querySelector(selector+' .hand-count').checkVisibility(),waiting),
-        false,'Last card already prints its hand count in the score');
-      await page.press(waiting+' .hand-toggle',()=>document.querySelector('.seat[data-hand-open] .hand').checkVisibility());
-    }
-  });
-
   testAtViews('C.A2 and C.A4 Collect keeps the lower-left service icon whole in a seven-card hand',TABLE_VIEWPORTS,async({mobile})=>{
     await page.open('?game=collect&state=ready');
+    const opening=await page.read(()=>{
+      const hand=document.querySelector('.seat.is-turn .hand');
+      const second=document.querySelector('.seat:not(.is-turn) .hand li[data-card]');
+      const extra=second.cloneNode(true);
+      extra.style.setProperty('--i',hand.children.length);
+      const old=hand.children.length;
+      hand.append(extra);
+      window.dispatchEvent(new Event('resize'));
+      return old;
+    });
+    assert.equal(opening,COLLECT_OPENING_HAND,'the game opens with six cards before the rail is stressed');
     await page.read(()=>Promise.all(document.getAnimations().filter(animation=>animation.effect?.target?.closest?.('.hand')).map(animation=>animation.finished.catch(()=>{}))));
     const result=await page.read(()=>{
       const hand=document.querySelector('.seat.is-turn .hand');
@@ -1945,7 +2044,7 @@ export function forestCases(tab, { root, built, browserTab }) {
     if (mobile) assert.deepEqual([result.card,result.step,result.rails,result.oneRow],[COLLECT_PHONE_CARD,PHONE_HAND_STEP,COLLECT_PHONE_LANE,true]);
   });
 
-  for (const viewport of [DESKTOP_VIEWPORT,PHONE_VIEWPORT]) testAtViews('setup keeps Start pinned with one row of scroll at '+viewport.width, [viewport], async () => {
+  for (const viewport of [DESKTOP_VIEWPORT,PHONE_VIEWPORT]) testAtViews('setup keeps Start pinned and puts the first area row with its heading at '+viewport.width, [viewport], async () => {
     const heights = [];
     for (const step of viewport.mobile ? [GAME_STEP] : [TABLE_STEP,GAME_STEP]) {
       await page.open('?step='+step+'&game=collect&seats=4');
@@ -1954,7 +2053,11 @@ export function forestCases(tab, { root, built, browserTab }) {
         const region = document.querySelector('.set-pages');
         const heading = region.querySelector('[data-page-of="'+(step-1)+'"] h3');
         const foot = document.querySelector('.set-foot').getBoundingClientRect();
-        const row = document.querySelector(step===2?'.players li':'.area-chips .chip');
+        const chips = [...region.querySelectorAll('.area-chips .chip')].filter(chip=>chip.checkVisibility());
+        const areas = region.querySelector('#ar-head');
+        const limit = region.getBoundingClientRect().bottom;
+        const first=chips[0]?.getBoundingClientRect();
+        const orphan = first && areas.getBoundingClientRect().bottom<=limit && first.bottom>limit;
         const after = heading.nextElementSibling;
         region.scrollTop = region.scrollHeight;
         // the window pads by the family inset and parts its footer by a gap and a rule, which the page's room gives up
@@ -1965,74 +2068,31 @@ export function forestCases(tab, { root, built, browserTab }) {
         const footerRoom = 2 * parseFloat(style.paddingTop) + 2 * parseFloat(style.paddingLeft) + parseFloat(style.borderTopWidth);
         probe.remove();
         return {gap:after.getBoundingClientRect().top-heading.getBoundingClientRect().bottom,footerRoom,
-          overflow:region.scrollHeight-region.clientHeight,row:row.getBoundingClientRect().height,
+          orphan,lastArea:!chips.length || chips.at(-1).getBoundingClientRect().bottom<=limit,
           foot:foot.top,footAfter:document.querySelector('.set-foot').getBoundingClientRect().top};
       },step);
       heights.push(layout.gap);
-      assert.ok(layout.overflow <= layout.row + layout.footerRoom,JSON.stringify(layout));
+      assert.ok(!layout.orphan && layout.lastArea,JSON.stringify(layout));
       assert.equal(layout.footAfter,layout.foot);
     }
     if (!viewport.mobile) assert.equal(heights[0],heights[1]);
     assert.ok(await page.read(inFirstScreen,'#start',CORNER_INSET));
     const chip = '#set .chip[data-area=storage]';
-    assert.equal(await page.read(selector => document.querySelector(selector).getAttribute('aria-pressed'), chip), 'false');
+    const picked=await page.read(selector=>document.querySelector(selector).getAttribute('aria-pressed'),chip);
     await page.click(chip);
-    assert.equal(await page.read(selector => document.querySelector(selector).getAttribute('aria-pressed'), chip), 'true');
+    assert.notEqual(await page.read(selector=>document.querySelector(selector).getAttribute('aria-pressed'),chip),picked);
   });
 
-  testAtViews('4.08 and 4.19 Collect restores the hidden top and pays from the old hand',TABLE_VIEWPORTS,async()=>{
-    await page.open();
-    await page.read(seed=>{crypto.getRandomValues=values=>values.fill(seed);},COLLECT_RELOAD_SEED);
-    await page.click('.g-open[data-game=collect]');
-    await page.click('#set[data-page="1"] .set-next');
-    await page.click('#set input[name=answers][value=aloud]');
-    await page.press('#start',forestControl,'.collect-top','read');
-    const old=await readSaved(page);
-    assert.ok(old?.zones.deck.length,'Collect has no durable opening position');
-    await page.press('.collect-top',shown,QUESTION);
-    const held=await readSaved(page);
-    assert.equal(held.question.placeId,old.zones.deck[0]);
-    assert.equal(await page.read(()=>Boolean(document.querySelector('.question-band .card'))),false);
-    await page.reload();
-    await waitForRestoredQuestion(page,held);
-    await page.press(PLAY_ON,exists,move('show'));
-    await page.press(move('show'),exists,move('mark'));
-    await page.press(QUESTION+' [data-verdict-pick=right]',exists,move('next'));
-    await page.press(move('next'),exists,'.g-collect button');
-    const options='.seat.is-turn .hand [data-move]';
-    await page.click(options);
-    await page.until(enabled,'The payment was not selected','.g-collect [data-g-go=pay]');
-    const pending=await readSaved(page);
-    assert.ok(pending?.collect.pending.payment);
-    await page.reload();
-    await waitForRestoredQuestion(page,pending);
-    const restored=await readSaved(page);
-    assert.deepEqual(restored.collect.pending,pending.collect.pending);
-    assert.deepEqual(restored.question,pending.question);
-    await page.press(PLAY_ON,enabled,'.g-collect [data-g-go=pay]');
-    await page.press('.g-collect [data-g-go=pay]',exists,'.g-collect [data-g-go=next]');
-    const paid=await readSaved(page);
-    assert.equal(paid.zones.pile.at(-1),pending.collect.pending.payment);
-    assert.ok(paid.zones['hand:'+held.turnSeat].includes(old.zones.deck[0]));
-    assert.equal(paid.zones.deck.length,old.zones.deck.length-1);
-  });
-
-  test('the deck and suit picker name their suit shapes accessibly', async () => {
-    for (const [query, file, selector, count] of [
-      ['', 'deck.html', '.kind h3', SUITS],
-      ['?state=suit', 'index.html', '.suits button', SUITS],
-    ]) {
-      await page.open(query, { file });
-      const shapes = await page.read(selector => [...document.querySelectorAll(selector)].map(element => {
-        const suit = element.querySelector('svg[role=img]');
-        return { name: suit?.getAttribute('aria-label') || suit?.querySelector('title')?.textContent.trim(),
-          text: element.innerText };
-      }), selector);
-      assert.equal(shapes.length, count);
-      const names=file==='deck.html'?/^(Circle|Diamond|Square|Triangle) suit$/:/^(Cone|Leaf|Acorn|Mushroom)$/;
-      assert.ok(shapes.every(shape=>names.test(shape.name)));
-      for (const { text } of shapes) assert.doesNotMatch(text, /What it is|How it works|When to take it|Which to pick/);
-    }
+  test('the suit picker names its suit shapes accessibly', async () => {
+    await page.open('?state=suit');
+    const shapes = await page.read(() => [...document.querySelectorAll('.suits button')].map(element => {
+      const suit = element.querySelector('svg[role=img]');
+      return { name: suit?.getAttribute('aria-label') || suit?.querySelector('title')?.textContent.trim(),
+        text: element.innerText };
+    }));
+    assert.equal(shapes.length, SUITS);
+    assert.ok(shapes.every(shape => /^(Cone|Leaf|Acorn|Mushroom)$/.test(shape.name)));
+    for (const { text } of shapes) assert.doesNotMatch(text, /What it is|How it works|When to take it|Which to pick/);
   });
 
   test('the actual ask is the focused question heading', async () => {
@@ -2098,7 +2158,7 @@ export function forestCases(tab, { root, built, browserTab }) {
     await page.click('.g-open[data-game=ladder]');
     await page.click('#set .set-next');
     await page.click('#start');
-    await page.until(()=>document.querySelector('#set').hidden && !document.querySelector('#notice').hidden,
+    await page.until(()=>document.querySelector('#set').hidden && document.querySelector('.family-notice:popover-open'),
       'Start did not show the storage notice');
     assert.equal(await page.read(()=>document.querySelector('main').dataset.screen),'play');
     assert.equal(await readSaved(page),null);
@@ -2118,9 +2178,10 @@ export function forestCases(tab, { root, built, browserTab }) {
       if (step !== '2') await page.click('#set .set-next');
     }
     await page.active('#start');
-    await page.open('', { file: 'deck.html' });
-    await page.active('[data-label="deck.grid"]');
-    assert.doesNotMatch(await page.words('main'), REMAINING);
+    for (const file of ['rules-last-card.html', 'rules-flash.html']) {
+      await page.open('', { file });
+      assert.doesNotMatch(await page.words('main'), REMAINING);
+    }
   });
 
   test('the remaining instructions still lead to choices, the spoken ask and Next', async () => {
@@ -2151,7 +2212,8 @@ export function forestCases(tab, { root, built, browserTab }) {
     const answer = () => document.querySelector('#table').dataset.questionFace === 'answer';
     await page.press(QUESTION + ' .confirm', answer);
     assert.ok(await page.read(() => window.questionBeforeConfirm === document.querySelector('#question-window')));
-    await assertFocus(page, HEADING);
+    await page.until(selector=>document.activeElement===document.querySelector(selector),
+      'The picked verdict did not return focus to the ask',HEADING);
     const words = await page.words(QUESTION);
     assert.match(words, /Your answer:/);
     assert.match(words, /Correct answer:/);

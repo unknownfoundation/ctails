@@ -1,7 +1,5 @@
 {
   "reading": "{clock}",
-  "name": "Answer timer",
   "minutesLeft": "{count} min left",
-  "secondsLeft": "{count} s left",
-  "stopped": "Stopped"
+  "secondsLeft": "{count} s left"
 }

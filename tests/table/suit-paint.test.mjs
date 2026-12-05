@@ -38,7 +38,7 @@ describe('Free-standing suit signs',()=>{
   after(async()=>{await page?.close();});
   for (const [label,query,selector] of [
     ['suit buttons','?state=suit','.suits button svg'],
-    ['named joker','?state=suit','.follow-mark .suit-sign'],
+    ['named joker','?state=suit','.pile-stack .top-card .corner .sign'],
     ['missed answer in the end report','?screen=end&seats=3','.end-miss:first-child .end-rank svg'],
   ]) {
     it('paints the suit colour inside the white lines of the '+label,async()=>{

@@ -5,7 +5,7 @@
 import { join } from 'node:path';
 import { APPS, ROOT, read, rel, report, walk } from './lib.mjs';
 
-const BUTTON = /(?:^|[\s>+~,(])button(?![\w-])|(?<!\\)\.(?:btn|pr|pr-face|choice|choice-text|chip|source-link|cell-press|ask-ai-mark)(?![\w-])/;
+const BUTTON = /(?:^|[\s>+~,(])button(?![\w-])|(?<!\\)\.(?:btn|pr|pr-face|choice|choice-text|chip|source-link|cell-press|web-search-mark)(?![\w-])/;
 const ATTRIBUTE_SELECTOR = /\[(?:[^\]"']|"[^"]*"|'[^']*')*\]/g;
 const START_DECLARATION = /(?:^|;)\s*((?:text-align|justify-content|justify-items)\s*:\s*(?:start|left|flex-start|self-start))(?=\s*(?:!important\s*)?(?:;|$))/;
 const RULE = /([^{}]+)\{([^{}]*)\}/g;

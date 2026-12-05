@@ -6,7 +6,6 @@ import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {parse,textOf,walk} from '../../../scripts/check/html.mjs';
 import {seeded} from '../../../src/family/lib/random.mjs';
-import {areaCards} from '../../../src/apps/cloudforest/components/shared/game-data/game-data.mjs';
 import {answers} from '../../../src/apps/cloudforest/features/answers.mjs';
 import {decksLeft} from '../../../src/apps/cloudforest/lib/card-deck.mjs';
 import {rankedReportRows} from '../../../src/apps/cloudforest/lib/table-rank.mjs';
@@ -27,13 +26,12 @@ import {ladder} from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
 import {flash,flashPoints} from '../../../src/apps/cloudforest/lib/game-flash.mjs';
 import {clockwiseSeat,handZone} from '../../../src/apps/cloudforest/lib/hands.mjs';
 import { tableClock } from '../../../src/apps/cloudforest/lib/table-time.mjs';
-import { constellateOwl, OWL_SEED_OFFSET, tableOwlKey } from '../../../src/apps/cloudforest/lib/owl.mjs';
+import { OWL_SEED_OFFSET, tableOwlKey } from '../../../src/apps/cloudforest/lib/owl.mjs';
 import { handPress } from '../../../src/apps/cloudforest/lib/hand-press.mjs';
 import {settings} from '../../../src/apps/cloudforest/features/settings.mjs';
 import {endPrompt} from '../../../src/apps/cloudforest/lib/table-scene.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 import {storeFixture, storedSnapshot } from './fixtures.mjs';
-import {defaultLengthOf} from './board-game-position.mjs';
 import {readEnding} from '../../../src/apps/cloudforest/components/end/game-end/ending.mjs';
 import {endReviews} from '../../../src/apps/cloudforest/build/end-reviews.mjs';
 import {REVIEW_ADDRESSES} from '../../../scripts/build/review-addresses.mjs';
@@ -182,17 +180,17 @@ function mountBoard(game,way,store,history,now,loadHistory=async()=>history,seat
     paintPhysicalCard:(row,physical)=>{row.innerHTML=physical.id;},escapeHtml:views.escape,suitWord:suit=>'suit.'+suit,cardName:()=> 'Physical card',
     spokenCardName:(rank,kind,service)=>[rank,kind,service].filter(Boolean).join(" "),flashAreas:forest.areaNames,...SCHEDULED_ENGINE_INPUTS,narrow:{addEventListener:noop},reviewSetup:false,GAME_LAST_CARD:'last-card',
     decks:new Map(areas.map(a=>[a,cards.filter(c=>c.area===a)])),
-    populatedAreas:areas,DATA:{offers:ruleBook.games,areaNames:forest.areaNames,shared:ruleBook.shared,fingerprint:forest.fingerprint,
+    lostGame:null,populatedAreas:areas,DATA:{offers:ruleBook.games,areaNames:forest.areaNames,shared:ruleBook.shared,fingerprint:forest.fingerprint,
       rulesPages:Object.fromEntries(Object.keys(ruleBook.games).map(id=>[id,rulesFile(id)]))},
     preferences:settings({store}),history,structuredClone,navigator:{},performance:{now},
     crypto:{getRandomValues:()=>[game===collect?11:game===lastCardGame?7:12],randomUUID:()=>'live'},closeSet:noop,focusQuiet:noop,light:noop,ms:()=>1000,
-    loadTable:noop,loadDecks:noop,loadAnswerIndex:async()=>{runtime.history=await loadHistory();},
-    showPartError:e=>{throw e;},table:{dataset:{},addEventListener:noop},
+    loadTable:noop,loadDecks:noop,guardPlayHistory:noop,resumeAfterRules:noop,loadAnswerIndex:async()=>{runtime.history=await loadHistory();},
+    showGameProblem:e=>{throw e;},table:{dataset:{},addEventListener:noop},
     // the table's two Rules links are given their game's page as the table opens
     d:{addEventListener:(type,listener)=>listeners.set(type,listener),getElementById:id=>id==='rules-open'?rulesLinks.table:undefined,createElement},
-    main:{dataset:{screen:'play'}},CARD_SEAL:'.sp',CARD:'.card',CARD_CAPTION:'.caption',SERVICE_NAME:'.service-name',CRITTER:'.critter',DECK_STACK:'.deck',LEAVE_LINK:'.leave a', REPLAY_CONTROL: '[data-go="replay"]', END_GAME: 'over',
-    RULES_OPEN:'rules-open',PAUSE_RULES:'[data-paused-tool=rules]',PAUSE_LEAVE:'[data-paused-tool=leave]',DRAW_CARD:'draw-card',PAUSE_ART:'.pause-art',PAUSE_CONTROLS:'#pause',CHOICE_ITEM:'.choice-item',SUITS_BUTTON:'.suits button',PICK:'.pick',
-    LEAVE_DIALOG:'.leave',HAND_TOGGLE:'.hand-toggle',HAND_LI:'.hand > li',FLASH_PLACES:'.flash-board > li',lowerLiftedCards:noop,play:noop,window:{ForestBoards:views,history:{state:null},addEventListener:noop,scrollTo:noop,
+    main:{dataset:{screen:'play'}},CARD_SEAL:'.sp',CARD:'.card',CARD_CAPTION:'.caption',SERVICE_NAME:'.service-name',CRITTER:'.critter',DECK_STACK:'.deck',END_GAME: 'over',
+    RULES_OPEN:'rules-open',PAUSE_RULES:'[data-paused-tool=rules]',PAUSE_END:'[data-paused-tool=end]',DRAW_CARD:'draw-card',LEAVE_DIALOG:'#leave',PAUSE_ART:'.pause-art',PAUSE_CONTROLS:'#pause',CHOICE_ITEM:'.choice-item',SUITS_BUTTON:'.suits button',PICK:'.pick',
+    HAND_TOGGLE:'.hand-toggle',HAND_LI:'.hand > li',FLASH_PLACES:'.flash-board > li',lowerLiftedCards:noop,play:noop,window:{ForestBoards:views,history:{state:null},addEventListener:noop,scrollTo:noop,
       setInterval:()=>1,clearInterval:noop}};
   runtime.click=button=>listeners.get('click')({target:button,detail:0,stopImmediatePropagation:noop,preventDefault:noop});
   return runInNewContext(read('features/board-play.js',site)+read('features/play-table.js',site)+read('features/play-question.js',site)+`
@@ -204,7 +202,7 @@ function mountBoard(game,way,store,history,now,loadHistory=async()=>history,seat
       if (t?.report) ending=await paintEnding(t,boardNames(t));
       else if (t) html=readView(boardRender(t,playing.actions()));
     };
-    ({start:()=>startPlaying(`+JSON.stringify(game.id)+','+JSON.stringify(String(seatCount))+`),restore:restorePlaying,
+    ({start:()=>startPlaying(`+JSON.stringify(game.id)+`,setupPosition(`+JSON.stringify(game.id)+','+JSON.stringify(String(seatCount))+`)),restore:restorePlaying,
       clickHand(cardId) {
         const t=playing.table, id=cardId ?? t.zones['hand:'+t.turnSeat][0];
         const playable=new Map(playing.actions().filter(action=>action.id===id && ['take','pay','choose','play','remove'].includes(action.type))
@@ -275,6 +273,22 @@ for (const winners of [1,2,4]) {
     const owl=parts.map(part=>part.alt ?? part.textContent).join('');
     assert.equal(parts.filter(part=>part.tag==='img').length,0);
     assert.equal(owl,ruleBook.shared.owlVariants['ended.board-empty'][0]);
+  });
+}
+
+for (const game of [lastCardGame,collect,ladder,flash]) {
+  it(game.id+' ships a paused question in place of its old abandon review', () => {
+    const registry = JSON.parse(read('pages.json',site));
+    const gallery = part('review-'+game.id);
+    assert.ok(Object.keys(gallery.positions).length);
+    assert.ok(!Object.keys(gallery.positions).some(query=>new URLSearchParams(query).get('state')==='abandon'));
+    assert.ok(!registry.states.some(row=>new URLSearchParams(row.state).get('state')==='abandon'));
+    const paused = Object.entries(gallery.positions).find(([query])=>new URLSearchParams(query).get('state')==='paused');
+    assert.ok(paused,game.id);
+    const table = Object.fromEntries(Object.entries(paused[1]).map(([field,index])=>[field,gallery.fields[field][index]]));
+    assert.deepEqual(table.covers,['pause']);
+    assert.ok(table.question?.id);
+    assert.ok(tableFor(game,cards).validate(table));
   });
 }
 
@@ -532,20 +546,21 @@ describe('Forest table controls on the generated deck',()=>{
     const engine = tableFor(lastCardGame, cards);
     for (const [state, place] of [
       ['played', null], ['shown&answers=aloud', null], ['wrong', 'wrong'],
-      ['right', 'right'], ['right&answers=aloud', 'right'],
+      ['right', 'right'], ['right&answers=aloud', 'spoken'],
     ]) {
       const table = Object.fromEntries(Object.entries(positions['?state=' + state])
         .map(([key, index]) => [key, fields[key][index]]));
       const html = draw(table, engine, cards).question.body;
-      const links = [...walk(parse(html))].filter(node => node.name === 'a' && Object.hasOwn(node.attributes, 'data-ask-ai'));
+      const links = [...walk(parse(html))].filter(node => node.name === 'a' && Object.hasOwn(node.attributes, 'data-web-search'));
       assert.equal(links.length, Number(place !== null), state);
       if (!place) continue;
-      assert.equal(links[0].attributes['data-ask-ai'], place);
+      assert.equal(links[0].attributes['data-web-search'], 'answer');
       const question = new URL(links[0].attributes.href).searchParams.get('q');
       const card = cards.find(card => card.id === table.question.id);
       assert.ok(question.includes(card.page.prompt.ask), state);
-      assert.match(question, place === 'wrong' ? /; I picked "[^"]+"\. Why is the first right and mine wrong\?/ :
-        /"\. Why is it right, and what is the nearest wrong answer\?/);
+      const follows = { wrong: /I picked .+\. Why does the correct answer fit/, right: /Answer: [^.]+\. Which clue confirms/,
+        spoken: /Which clue supports the answer I gave aloud/ };
+      assert.match(question, follows[place]);
     }
   });
 
@@ -694,8 +709,8 @@ describe('Forest table controls on the generated deck',()=>{
             !t.question.picks.includes(move.choice)) ?? press(controls(session.html),t);
           if(action.type==='draw') await session.clickControl({id:'draw-card'});
           else await session.send(action);
-          // a reload in the middle of a turn: after Flash's answer is shown, after Collect's card is played, after Ladder's pick
-          if (!partial && ((game===flash && action.type==='show')||(game===collect && action.type==='play')||(game===ladder && ['pick','show'].includes(action.type)))) {
+          // Reload after a selection or spoken reveal, or after Collect plays its card.
+          if (!partial && ((game===flash && ['pick','show'].includes(action.type))||(game===collect && action.type==='play')||(game===ladder && ['pick','show'].includes(action.type)))) {
             const before=session.table;
             session=open();
             await session.restore();
@@ -735,9 +750,9 @@ describe('Forest table controls on the generated deck',()=>{
       let table=Object.fromEntries(Object.entries(refs).map(([k,i])=>[k,group.fields[k][i]]));
       const view=draw(table,engine,deck,{state,drawing:group.drawing});
       const links=[...walk(parse(viewMarkup(view)))].filter(n=>n.name==='a' && n.attributes.target==='_blank');
-      const followUps = links.filter(node => Object.hasOwn(node.attributes, 'data-ask-ai'));
-      assert.deepEqual(followUps, table.question.judged ? [links.at(-1)] : []);
-      const anchors = links.filter(node => !Object.hasOwn(node.attributes, 'data-ask-ai'));
+      const webSearches = links.filter(node => Object.hasOwn(node.attributes, 'data-web-search'));
+      assert.deepEqual(webSearches, table.question.judged ? [links.at(-1)] : []);
+      const anchors = links.filter(node => !Object.hasOwn(node.attributes, 'data-web-search'));
       const {page}=deck.find(c=>c.id===table.question.id);
       assert.ok(page.soup.length);
       assert.deepEqual(anchors.map(n=>n.attributes.href),[page.soup[0],...page.sources]);
@@ -767,8 +782,8 @@ describe('Forest table controls on the generated deck',()=>{
         if(q.get('screen')==='end') {assert.ok(t.report,row.state); continue;}
         assert.ok(engine.validate(t),row.state);
         const state=q.get('state'),view=draw(t,engine,deck,{state,drawing:gallery.drawing});
-        if (['paused','away','back','slept','abandon'].includes(state)) {
-          assert.ok(t.covers.includes(({away:'away',abandon:'leave'})[state]??'pause'),row.state);
+        if (['paused','away','back','slept'].includes(state)) {
+          assert.ok(t.covers.includes(({away:'away'})[state]??'pause'),row.state);
           assert.ok(t.question,row.state);
         } else if (state) {
           const cycleStates={

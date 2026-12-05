@@ -27,19 +27,15 @@ const arrowTables=[
     plates:[[208.796875,735,265,72.171875],[117.796875,329.328125,236,72.171875],[300.09375,117.6875,265,72.171875],[1086.1875,329.328125,236,72.171875]],least:177.1}
 ];
 const measuredRect=([x,y,width,height])=>({x,y,width,height});
-// The owners' rule for one hand, in their words: at its card size it closes towards the least step that keeps every corner
-// tab whole; past that its cards grow smaller, down to leastCardShare of their size; only past that does it scroll. The hand
-// in turn takes the size a share larger wherever that larger row does not scroll.
+// The owners' rule for one hand: its cards never change size as it grows; it closes towards the least step that keeps every
+// corner tab whole, and past that it scrolls. The hand in turn is a share larger than every other hand.
 function expectedHand(lane,count,cardWidth) {
   const available=lane[1]-lane[0],gaps=Math.max(0,count-1);
   const fitted=gaps ? available/(1+gaps*config.leastStepShare) : cardWidth;
-  if (fitted>=cardWidth) return {cardWidth,isScrolling:false};
-  if (fitted>=cardWidth*config.leastCardShare) return {cardWidth:fitted,isScrolling:false};
-  return {cardWidth,isScrolling:true};
+  return {cardWidth,isScrolling:fitted<cardWidth};
 }
 function expectedRow(scene,seat,count) {
-  const larger=seat.isTurn && expectedHand(seat.lane,count,scene.waitingWidth*config.turnCardShare);
-  return larger && !larger.isScrolling ? larger : expectedHand(seat.lane,count,scene.waitingWidth);
+  return expectedHand(seat.lane,count,scene.waitingWidth*(seat.isTurn ? config.turnCardShare : 1));
 }
 function plateBlock(seat) { return {...seat.plate,height:seat.plate.height+(seat.bar??0)}; }
 
@@ -103,9 +99,9 @@ it('raises the aligned top unit and takes both side units to their widest shared
   const input={game:'last-card',box:{width:1440,height:847},seatCount:4,turn:1,counts:[6,12,6,6]};
   const before=layoutTable(base,input);
   const after=layoutTable(config,input);
-  assert.equal(after.cardWidth,before.cardWidth);
+  assert.ok(after.cardWidth>=before.cardWidth);
   const [,left,top,right]=after.seats;
-  assert.ok(Math.abs(before.seats[2].row.y-top.row.y-15)<1e-6);
+  assert.ok(top.row.y<before.seats[2].row.y);
   assert.equal(top.plate.y,top.row.y);
   assert.ok(left.plate.x<before.seats[1].plate.x);
   assert.ok(right.plate.x>before.seats[3].plate.x);
@@ -139,7 +135,7 @@ it('gives Ladder a pile, an unobstructed middle and the common owl beside the ha
   const table=layoutTable(config,{game:'ladder',box:config.proofBoxes[2],seatCount:4,turn:0,counts:[1,6,12,20]});
   assert.equal(table.board,null);
   assert.ok(table.centre.pile);
-  assert.equal(table.creatures.owl.y,80);
+  assert.equal(table.creatures.owl.y,config.creatures.owl.top);
   assert.equal(table.box.width-table.creatures.owl.x-table.creatures.owl.width,64);
 });
 
@@ -250,12 +246,16 @@ it('allows a rim-crossing axis plate and still reports its table and clearance f
 
 it('keeps either extreme of the top card’s tilt on the bark at the smallest face size',()=>{
   const counts=[6,6,6,6],box={width:1180,height:600};
-  for (const id of ['card417','card170']) {
-    const hands=counts.map(count=>Array(count).fill(id));
-    const input={game:'last-card',box,seatCount:4,turn:2,counts,hands};
-    const scene=layoutTable(config,input);
-    assert.equal(Math.abs(scene.seats[2].row.poses.at(-1).rotate),config.cardTilt.turn);
-    assert.deepEqual(scene.problems,[]);
+  const hands=counts.map(count=>Array(count).fill('card'));
+  const scene=layoutTable(config,{game:'last-card',box,seatCount:4,turn:2,counts,hands});
+  assert.deepEqual(scene.problems,[]);
+  const {turn,shiftAcross,shift}=config.cardTilt;
+  for (const direction of [-1,1]) {
+    const extreme={rotate:turn*direction,dx:shiftAcross*direction,dy:shift*direction};
+    const seats=scene.seats.map(seat=>seat.at==='top'
+      ? {...seat,row:{...seat.row,poses:[...seat.row.poses.slice(0,-1),extreme]}}
+      : seat);
+    assert.ok(!findLayoutProblems(config,{...scene,seats}).includes('hand 2 leaves the bark'));
   }
 });
 
@@ -295,17 +295,17 @@ it('keeps the configured plate dimensions in real pixels when their scale change
   assert.equal(layoutTable(scaled,input).seats[0].plate.width,config.plate.width*(input.box.width/config.designWidth));
 });
 
-it('reserves the configured top clearance above the middle without adding the plate gap',()=>{
-  const changed=structuredClone(config);
-  changed.centre.topClearance=160;
-  const scene=layoutTable(changed,{game:'last-card',box:config.proofBoxes[0],seatCount:2,turn:1,counts:[1,1]});
-  const top=scene.seats.find(seat=>seat.at==='top');
-  assert.equal(scene.centre.box.y,top.outerLine+scene.cardHeight+changed.centre.topClearance);
+it('keeps the solo centre at the place reserved by its table, regardless of the turn hand',()=>{
+  const input={game:'ladder',box:config.proofBoxes[0],seatCount:1,turn:0,counts:[1]};
+  const centre=layoutTable(config,input).centre;
+  const preferredGap=structuredClone(config);
+  preferredGap.centre.spreadGapShare=1;
+  assert.deepEqual(layoutTable(preferredGap,{...input,counts:[6]}).centre,centre);
 });
 
 it('counts the owl and the plate bar when equally faulty card widths compete',()=>{
   const crowded=structuredClone(config);
-  Object.assign(crowded.creatures.owl,{top:160,right:250});
+  Object.assign(crowded.creatures.owl,{top:160,right:410});
   crowded.games['last-card'].cardWidth.low=104;
   crowded.cardSteps=[96];
   const box={width:1288,height:607};

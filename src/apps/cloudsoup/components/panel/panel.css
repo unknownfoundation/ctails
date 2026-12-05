@@ -61,7 +61,7 @@
 .see { font-weight: var(--w-strong); }
 /* Inline focus and selection need room on every fragment of the link. */
 .ours:has(a.to), .see:has(a) { line-height: var(--lh-inline-link); }
-.col-main a:where(:not(.pr, .btn, .section-source, .source-link, .ask-ai-mark)) { line-height: var(--lh-inline-link); box-decoration-break: clone; }
+.col-main a:where(:not(.pr, .btn, .section-source, .source-link, .web-search-mark)) { line-height: var(--lh-inline-link); box-decoration-break: clone; }
 .see a { font-family: var(--face-display); font-weight: var(--w-head); line-height: var(--lh-inline-link); }
 .dflt { font-weight: var(--w-text); }
 

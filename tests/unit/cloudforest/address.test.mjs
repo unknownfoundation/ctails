@@ -9,7 +9,7 @@ const games = ['last-card', 'ladder', 'collect', 'flash'];
 const dimensions = ['game','rules','dialog','state','screen','step','turn','critter','answers','notice','areas'];
 const seatValues = ['1','2','3','4'];
 
-async function openAddress(query, { hash='', saved=false, unsupported=false, hiddenSeats=[], hasSetup=true, hasWay=true, failedPart=false }={}) {
+async function openAddress(query, { hash='', saved=false, unsupported=false, hiddenSeats=[], hasSetup=true, hasWay=true, failedPart=false, historyState=null }={}) {
   const routed = [], replaced = [], calls = [], errors = [];
   const address = new URLSearchParams(query);
   const main = { dataset: { screen: 'opening' } };
@@ -17,7 +17,7 @@ async function openAddress(query, { hash='', saved=false, unsupported=false, hid
   const end = { dataset: {} };
   const store = { hidden:true }, tabs = { hidden:true };
   const way = { checked:false };
-  let releaseFocus;
+  let releaseFocus, opening = true;
   const field = {
     value:'', focused:false,
     setAttribute(name,value) { this[name]=value; },
@@ -31,22 +31,30 @@ async function openAddress(query, { hash='', saved=false, unsupported=false, hid
   }
   const seats = seatValues.map(seat);
   const setEl = hasSetup ? { dataset:{ game:'last-card' } } : null;
-  const location = { pathname:'/cloudforest/index.html', hash };
+  const location = { search:query, pathname:'/cloudforest/index.html', hash };
   const context = {
-    address, main, table, end, setEl, location, setup:hasSetup ? {} : null,
+    URLSearchParams, address, main, table, end, setEl, location, setup:hasSetup ? {} : null,
     PARAM: Object.fromEntries(dimensions.map(key=>[key,key])),
     PARAM_SEATS:'seats', PARAM_AREAS:'areas', ANSWERS_ALOUD:'aloud', NAME_IN:'input.name',
-    GAME_LAST_CARD:'last-card', STORE_NOTICE:'notice', DATA:{games,typing:'Sample Name'},
+    GAME_LAST_CARD:'last-card', COVER_PAUSED:'paused', STORE_NOTICE:'notice', DATA:{games,typing:'Sample Name'},
     NEEDS:Object.fromEntries(games.map(game=>[game,true])),
-    window:{location,history:{replaceState:(...args)=>replaced.push(args[2])}},
+    window:{location,history:{state:historyState,replaceState:(...args)=>replaced.push(args[2])}},
     d:{
-      documentElement:{removeAttribute:name=>calls.push('release '+name)},
-      getElementById:id=>({'notice':store,'notice-tabs':tabs})[id],
+      documentElement:{removeAttribute(name) {
+        if (opening) calls.push('release '+name);
+        opening = false;
+      }},
+      getElementById:id=>({'notice':store,'notice-tabs':tabs,'setup-h':{id:'setup-h'}})[id],
     },
-    showLostGame:()=>calls.push('lost game'),
+    replaceLostGame:()=>calls.push('lost game'),
+    showGameStorageNotice:()=>{store.hidden=false;},
+    showForestNotice:key=>{if(key==='notice.tabs') tabs.hidden=false;},
     openAbout:()=>calls.push('about'),
+    focusQuiet:element=>calls.push('focus '+element.id),
     grow:()=>calls.push('grow'),
     twinkle:()=>calls.push('twinkle'),
+    // the logo's start is timed by a token; the double runs it at once to keep the order
+    later:fn=>fn(), ms:()=>0,
     wrapNames:()=>calls.push('wrap names'),
     routeTable({screen,playView,gameId}) {
       routed.push({screen,playView,gameId});
@@ -90,6 +98,16 @@ describe('Forest address', () => {
     assert.equal(String(issued.address), 'state=choose&sound=off');
   });
 
+  for (const game of games) {
+    it('opens the old ' + game + ' review at its canonical pause URL', async () => {
+      const prefix = game === 'last-card' ? '' : 'game=' + game + '&';
+      const issued = await openAddress(prefix + 'state=abandon&sound=off',{saved:true,hash:'#anchor'});
+      assert.deepEqual(issued.replaced,['/cloudforest/index.html?' + prefix + 'state=paused&sound=off#anchor']);
+      assert.deepEqual(issued.routed,[{gameId:game,playView:true,screen:null}]);
+      assert.equal(issued.address.get('state'),'paused');
+    });
+  }
+
   it('routes a supported game, the end view and a plain saved game to the table', async () => {
     for (const game of games) {
       const issued = await openAddress(`game=${game}&state=question`,{saved:true});
@@ -99,6 +117,14 @@ describe('Forest address', () => {
     }
     assert.deepEqual((await openAddress('screen=end')).routed, [{gameId:'last-card',playView:false,screen:'end'}]);
     assert.deepEqual((await openAddress('',{saved:true})).calls, ['release data-opening-table']);
+  });
+
+  it('opens the catalogue once on deliberate return, even while the old save is durable',async()=>{
+    const issued = await openAddress('',{saved:true,historyState:{forestEndedTable:true}});
+    assert.deepEqual(issued.routed,[]);
+    assert.equal(issued.main.dataset.screen,'setup');
+    assert.equal(issued.store.hidden,false);
+    assert.deepEqual(issued.calls,['grow','twinkle','release data-opening-table','focus setup-h']);
   });
 
   it('opens About from its query or fragment and leaves it closed on ordinary arrival', async () => {

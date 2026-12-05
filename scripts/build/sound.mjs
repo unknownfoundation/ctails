@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withoutLineComments } from './code-walk.mjs';
 import { reviewQuerySource } from './review-addresses.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -30,7 +31,8 @@ function read(f) { return readFileSync(f, 'utf8'); }
 // the built file: `title` is whose sound it is, `from` what it is built from
 export function soundScript({ title, from, settings, api, then = '' }) {
   return [`// ${title}, built from ${from}; nobody edits it by hand.`, '(() => {', "'use strict';",
-    `const SETTINGS = ${JSON.stringify(settings)};`, `const API = '${api}';`, `const SOUND_QUERY = ${reviewQuerySource(process.env)};`, `${read(ENGINE)}${then}})();`, ''].join('\n');
+    `const SETTINGS = ${JSON.stringify(settings)};`, `const API = '${api}';`, `const SOUND_QUERY = ${reviewQuerySource(process.env)};`,
+    `${withoutLineComments(read(ENGINE) + then)}})();`, ''].join('\n');
 }
 
 export function familyPress() {

@@ -46,7 +46,7 @@ const lastLine = text => text.trimEnd().split('\n').at(-1) ?? '';
 
 // Each judge returns { passed, summary (the lines as printed), figures (for the product line) }.
 export const judgeUnitStep = result => judgeTestStep('unit', result);
-export const judgeFamilyStep = result => judgeTestStep('family', result);
+const judgeFamilyStep = result => judgeTestStep('family', result);
 
 function judgeTestStep(label, { status, stdout }) {
   if (SPEC_TEST_COUNT.test(stdout)) {
@@ -124,7 +124,7 @@ function findSoupCountDifferences(plan, lines) {
   return differences;
 }
 
-export function planFamilyStep(files = requiredTestFiles(FAMILY_FOLDER)) {
+function planFamilyStep(files = requiredTestFiles(FAMILY_FOLDER)) {
   return { name: 'family', judge: judgeFamilyStep, command: process.execPath, args: ['--test', '--test-reporter=tap', ...files] };
 }
 

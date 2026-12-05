@@ -19,7 +19,7 @@ function deckReading() {
   const holder=element(), count=element(), words=element(), badge=element(), deck=element();
   const parts={'.title .decks-left':holder,'.decks-count':count,'.decks-words':words,'.deck .deck-left':badge};
   const sandbox={DATA:{shared:{timer:{signals:[],lastTicks:[]}}},table:{},DECKS_LEFT:'.title .decks-left',DECK_STACK:'.deck',
-    $:selector=>parts[selector],MS_PER_S:1000,CLOCK_MINUTE:60,tableClock:()=>'',
+    $:selector=>parts[selector],MS_PER_S:1000,CLOCK_MINUTE:60,
     word:(key,values,count)=>key+':'+(values?.count ?? '')+(values?.total ? '/'+values.total : '')+':'+(count ?? '')};
   const paint=runInNewContext(read('features/clock.js')+'\npaintDecks',sandbox);
   return {paint:table=>{sandbox.tableScene=tableSceneFor(table);paint(table);},holder,count,words,badge,deck};

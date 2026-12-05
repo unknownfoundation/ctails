@@ -18,7 +18,9 @@
       "src/family/components/source-links/source-links.css",
       "src/family/components/service/service.css",
       "src/family/components/timer/timer.css",
+      "src/family/components/about/credits.css",
       "src/family/components/notice/notice.css",
+      "src/family/components/notice/notice.motion.css",
       "src/family/components/motion/motion.css",
       "src/family/components/reset/reset.css",
       "src/family/components/status-marks/status-marks.css",
@@ -49,6 +51,7 @@
   },
   "scripts": {
     "async": true,
+    "stripLineComments": true,
     "out": "cloudballoon/balloon.js",
     "head": [
       "Cloud Balloon's quiz, drawn from the area parts. Progress stays in this browser."
@@ -56,6 +59,10 @@
     "parts": [
       "src/apps/cloudballoon/features/core.js",
       "src/family/features/keyboard.js",
+      "src/family/features/scrollbar-room.js",
+      "src/family/features/present-notices.mjs",
+      "src/family/features/mount-notices.js",
+      "src/family/features/window-bar.js",
       "src/family/lib/random.mjs",
       "src/family/features/stored-progress.mjs",
       "src/family/features/loader.js",
@@ -66,9 +73,10 @@
       "src/apps/cloudballoon/lib/evidence.mjs",
       "scripts/build/escape.mjs",
       "src/apps/cloudballoon/lib/phrase.mjs",
-      "src/family/components/source-links/follow-up-search-config.mjs",
-      "src/family/components/source-links/follow-up-search.mjs",
+      "src/family/components/source-links/web-search-config.mjs",
+      "src/family/components/source-links/web-search.mjs",
       "src/family/components/source-links/source-links.mjs",
+      "src/family/components/source-links/web-search-link.mjs",
       "src/family/components/choice/choice-face.mjs",
       "src/apps/cloudballoon/components/question/question-view.mjs",
       "src/apps/cloudballoon/components/end-report/report-view.mjs",

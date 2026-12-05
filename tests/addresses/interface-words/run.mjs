@@ -14,7 +14,7 @@ import { browser, viewsOf } from '../../lib/browser.mjs';
 import { knownAs, ROOT, roots, RUN_FAILED } from '../../lib/roots.mjs';
 import { stateSelector } from '../../lib/selection.mjs';
 import { addressPage } from '../page.mjs';
-import { reachedState, registeredAddresses } from '../registered.mjs';
+import { forestStateLabels, reachedState, registeredAddresses } from '../registered.mjs';
 import { factsForAddress, pageFacts } from './facts.mjs';
 import { observeInterfaceWords } from './observe.mjs';
 import { findStateWords } from './words.mjs';
@@ -69,6 +69,7 @@ export async function runInterfaceWords({ tab, root = ROOT, products, select = s
     const built = openPseudoBuild({ root, site: product, reviewAddresses: true });
     try {
       const { b } = roots(product, ['--root=' + built.root], { comparison: false });
+      const labels = product==='cloudforest' ? forestStateLabels(built.root) : undefined;
       const sources = pageFacts(root, product);
       const attributes = [...contentAttributes(walk(built.dist, name => name.endsWith('.css')).map(read))];
       const baselineFacts = factsForAddress(sources, 'file:///');
@@ -87,10 +88,10 @@ export async function runInterfaceWords({ tab, root = ROOT, products, select = s
             const facts = hasQuery ? factsForAddress(sources, url) : baselineFacts;
             await page.open(url);
             const condition = product === 'system' ? systemState : reachedState;
-            const args = product === 'system' ? [name] : [product, name, view.mobile];
+            const args = product === 'system' ? [name] : [product, name, view.mobile, labels];
             await page.until(condition, 'the page did not reach its registered state', ...args);
             await page.read(() => document.fonts.ready.then(() => true));
-            await tab.settle();
+            if (!(product==='cloudforest' && new URL(url).searchParams.get('state')==='shuffle')) await tab.settle();
             if (plant) await page.read(plantWords);
             const observations = await page.read(observeInterfaceWords, attributes);
             page.clean();

@@ -23,6 +23,8 @@ Reaching the top ends the game. When a seat must draw and the last deck is spent
 
 The [answer clock](../config.md#answer-clock) starts when the question opens. It stops when you confirm in Choose or show the answer in Say. Pausing holds both clocks. Reopening a saved game keeps the open question, any verdict, the hands and the rungs behind Pause until you resume.
 
+Opening Rules holds both clocks. Back returns directly to play. End game on the table asks whether to keep playing, restart or leave; End game in Pause returns to game choice at once.
+
 ## Question Supply
 
 <!-- Written by scripts/generate/rules.mjs from locales/rules.json; not edited by hand. -->

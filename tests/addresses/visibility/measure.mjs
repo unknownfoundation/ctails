@@ -2,11 +2,12 @@
 import { measureBorderGestures } from './border-gestures.mjs';
 import { createControlReader } from './controls.mjs';
 import { readVisibleContent } from './content.mjs';
+import { readForestEllipsis } from '../forest-ellipsis.mjs';
 import { createLayoutReader } from './layout.mjs';
 import { readWrappedPaint } from './wrapped-paint.mjs';
 import { createAppearanceReader } from './read-appearance.mjs';
 
-async function measureInBrowser(view, makeLayout, makeControls, readContent, makeAppearance, readLinePaint, shadowToken) {
+async function measureInBrowser(view, makeLayout, makeControls, readContent, makeAppearance, readLinePaint, shadowToken, readEllipsis) {
   // Three equal animation-frame samples let resize and scroll callbacks from one frame affect the following one.
   const QUIET_FRAMES = 3;
   // Allow the page's final entrance to settle while keeping a changing viewport from stalling the suite.
@@ -60,7 +61,7 @@ async function measureInBrowser(view, makeLayout, makeControls, readContent, mak
 
   // The text the reader finds in a scroll box and the controls the same boxes hold are the cuts one rule judges.
   const readPageContent = () => {
-    const content = readContent(layout, controls.isControl);
+    const content = readContent(layout, controls.isControl, readEllipsis);
     return { ...content, scrollCuts: [...content.scrollCuts, ...controls.all().flatMap(controls.readScrollCuts)] };
   };
   const readViewport = () => ({ width: view.width, height: view.height, scrollWidth: layout.scrollWidth() });
@@ -202,7 +203,7 @@ async function measureInBrowser(view, makeLayout, makeControls, readContent, mak
 
 export async function measureVisibility(page, view, shadowToken, tab, builtGestures = []) {
   const observations = await page.read(measureInBrowser, view, createLayoutReader, createControlReader, readVisibleContent,
-    createAppearanceReader, readWrappedPaint, shadowToken ?? null);
+    createAppearanceReader, readWrappedPaint, shadowToken ?? null, readForestEllipsis);
   if (tab && observations.appearance) {
     observations.appearance.controls.push(...await measureBorderGestures(page, tab, view, builtGestures));
   }

@@ -1,7 +1,5 @@
 // Render the presentation entry without drawing a new prompt.
   const TABLE_OWL='.owl-prompt';
-  // the marks a name can be followed by in an owl line
-  const OWL_NAME_MARK=/^[,.;:!?]/;
   let spokenPrompt;
   function owlTemplate(prompt,fields) {
     return DATA.shared.owlVariants[prompt.key][prompt.index].replace('{detail}',()=>fields.detail ?? '');
@@ -15,34 +13,20 @@
     portrait.alt = '';
     return portrait;
   }
-  // a portrait stands where a name stands, so it keeps the mark that follows the name, in one piece with it
-  function portraitWithMark(portrait,text) {
-    const mark=text.match(OWL_NAME_MARK)?.[0];
-    if (!mark) return [portrait,text];
-    const seat=playElement('span','owl-seat');
-    seat.append(portrait,mark);
-    return [seat,text.slice(mark.length)];
-  }
   // a whole owl line with the seat's portrait where its name stands in the words, so every line shows the seat the same way: by its animal
   function owlLineParts(t,prompt,fields,actor) {
     const template=owlTemplate(prompt,fields);
     const seats={name:actor,answerer:t.question?.seats[0] ?? actor};
-    const parts=[];
-    let seat=null;
-    for (const part of template.split(/(\{(?:name|answerer)\})/)) {
+    return template.split(/(\{(?:name|answerer)\})/).flatMap(part => {
       const slot=part.slice(1,-1);
       if (Object.hasOwn(seats,slot) && part==='{'+slot+'}') {
-        if (seat) parts.push(seat);
-        seat=owlPortrait(t,seats[slot]);
-        seat.alt=fields[slot] ?? '';
-        continue;
+        const portrait=owlPortrait(t,seats[slot]);
+        portrait.alt=fields[slot] ?? '';
+        return [portrait];
       }
-      let words=part.replace(/\{(\w+)\}/g,(_,key)=>fields[key] ?? '');
-      if (seat) { [seat,words]=portraitWithMark(seat,words); parts.push(seat); seat=null; }
-      if (words.trim()) parts.push(playElement('span','owl-words',words));
-    }
-    if (seat) parts.push(seat);
-    return parts;
+      const words=part.replace(/\{(\w+)\}/g,(_,key)=>fields[key] ?? '');
+      return words.trim() ? [playElement('span','owl-words',words)] : [];
+    });
   }
   function paintShortOwl(t,prompt,{suit,actor,joker,fields}) {
     const line=$(SHORT_OWL_LINE,table);
@@ -52,8 +36,8 @@
     // a line with no short form of its own is shown whole, in the same line and with the same portrait, so every owl line reads alike
     if (!variants) { line.replaceChildren(...owlLineParts(t,prompt,fields,actor)); return; }
     const [before,after]=variants[prompt.fields.shortVariant].split('{mark}');
-    const [seat,opening] = portraitWithMark(owlPortrait(t,actor),before);
-    const words = playElement('span','owl-words owl-short-words',opening);
+    const seat = owlPortrait(t,actor);
+    const words = playElement('span','owl-words owl-short-words',before);
     if (suit && (after!==undefined || t.question)) {
       const sign=$('.suits [data-suit="'+CSS.escape(suit)+'"] .sign',table).cloneNode(true);
       sign.setAttribute('class','suit-sign');
@@ -112,7 +96,7 @@
           const weight=readScheduledGames().ladderWeight(t.cardPlaces[choice.id],t.rules.game);
           movement=word('ladder.stakes',{count:weight,rung},weight);
         }
-        const receipt=count ? word('ladder.drawReceipt',{name:'{name}',count},count) : '';
+        const receipt=count ? word('ladder.drawReceipt',{count},count) : '';
         detail=[word('ladder.choose',{detail:movement}),receipt].filter(Boolean).join(' ');
       }
     }

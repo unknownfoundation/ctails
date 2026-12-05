@@ -31,7 +31,7 @@ function sidesOf(kind) {
 }
 
 // the files of a row's frames, by side and width; a side the kind has none for is null
-export function framePaths({ id, kind }) {
+function framePaths({ id, kind }) {
   const held = sidesOf(kind);
   return Object.fromEntries(SIDES.map((side) => [side, held.includes(side)
     ? Object.fromEntries(WIDTHS.map((width) => [width, `${FRAMES_FOLDER}/${id}-${side}-${width}.png`]))

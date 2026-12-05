@@ -4,9 +4,10 @@
 .side-in { display: grid; align-content: start; }
 @media (--q-narrow) {
   .js .side {
-      position: fixed; top: calc(var(--drawer-head-top, 0px) + var(--top-h)); left: 0; right: 0; bottom: 0; z-index: 30;
+      position: fixed; top: calc(var(--bar-end) + var(--top-h)); left: 0; right: 0; bottom: 0; z-index: 30;
       overflow-y: auto; overscroll-behavior: contain; transform: translateX(-100%);
     }
+  .drawer-open .side { position: absolute; top: var(--top-h); }
   .js .side.open { transform: none; }
   .js .side .site { display: none; }
 }

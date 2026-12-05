@@ -2,8 +2,8 @@
 /* on a phone the head scrolls away with the page; the tabs stay */
 .js .topbar { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 25; }
 @media (--q-narrow) {
-  .drawer-open .drawer { min-block-size: var(--top-h); }
-  .drawer-open .topbar { position: fixed; inset-inline: 0; inset-block-start: var(--drawer-head-top); }
+  .drawer-open .app { padding-block-start: var(--top-h); }
+  .drawer-open .drawer { position: fixed; inset: var(--bar-end) 0 0; z-index: var(--layer-sheet); background: var(--paper); }
 }
 @media (--q-wide) {
   .js .topbar { display: none; }

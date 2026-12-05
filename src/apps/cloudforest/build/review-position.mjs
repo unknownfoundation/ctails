@@ -10,8 +10,9 @@ import {tableEngine} from '../lib/table.mjs';
 
 const SECOND_MS = 1000;
 const HEIGHT_PARAM='height';
+const SERVICES_PARAM='services';
 
-export const COVER_STATES = ['paused','away','back','slept','abandon'];
+export const COVER_STATES = ['paused','away','back','slept'];
 
 export function reviewPosition(game, params, options = {}) {
   const rule = ruleBook.games[game.id];
@@ -26,7 +27,8 @@ export function reviewPosition(game, params, options = {}) {
     answerSeconds:ruleBook.shared.timer.chosen,game});
   const draft = {game:game.id,seats,way:params.get('answers') ?? rule.ways[0],
     answerSeconds:ruleBook.shared.timer.chosen,
-    ...(rule.heights ? {height:Number(params.get(HEIGHT_PARAM) ?? defaultOfferCount(rule,offer))} : {})};
+    ...(rule.heights && {height:Number(params.get(HEIGHT_PARAM) ?? defaultOfferCount(rule,offer))}),
+    ...(rule.listKits && {services:Number(params.get(SERVICES_PARAM) ?? defaultOfferCount(rule,offer))})};
   let now = 0;
   const inputs = {seed:options.seed ?? 0,tableId:'review-' + game.id,now};
   let {table} = engine.start(draft,inputs);
@@ -53,7 +55,7 @@ export function reviewPosition(game, params, options = {}) {
     return move('confirm');
   }
   function cover(state) {
-    for (const type of ({paused:['pause'],away:['hide'],back:['hide','visible'],slept:['sleep','wake'],abandon:['leave']}[state] ?? [])) move(type);
+    for (const type of ({paused:['pause'],away:['hide'],back:['hide','visible'],slept:['sleep','wake']}[state] ?? [])) move(type);
     return table;
   }
   function firstWarning() {

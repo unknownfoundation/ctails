@@ -1,4 +1,5 @@
 // Forest renders its pages from the locale words, review records and gameplay settings. The build uses no clock.
+import { requireWebSearchRules } from '../../../scripts/build/web-search-words.mjs';
 import { constants, gzipSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -34,6 +35,8 @@ import { buildStamp } from '../../../scripts/build/build-stamp.mjs';
 import { addRobotsMeta, readRobotsAgents } from '../../../scripts/build/robots.mjs';
 
 import { REVIEW_ADDRESSES, REVIEW_CASES_FILE } from '../../../scripts/build/review-addresses.mjs';
+
+requireWebSearchRules();
 
 const ROBOTS_AGENTS = readRobotsAgents();
 
@@ -98,22 +101,22 @@ if (!problems) {
   const bindings = Object.entries({...states,ANSWERS_ALOUD,GAME_FLASH,GAME,JOKER_KIND_ID}).map(([key,value]) => 'const '+key+'='+JSON.stringify(value)+';').join('\n');
   const plainSources = paths => paths.map(path =>
     readFileSync(join(ROOT,path+'.mjs'),'utf8').replace(/^import [^\n]*\n/gm,'').replace(/^export /gm,'')).join('\n');
-  const sourceCode = plainSources(['src/family/components/source-links/follow-up-search-config','src/family/components/source-links/follow-up-search',
-    'src/family/components/source-links/source-links','src/apps/cloudforest/lib/source-topic','src/apps/cloudforest/lib/last-card-effect','src/apps/cloudforest/components/table/game-collect/collect-face',
+  const sourceCode = plainSources(['src/family/components/source-links/web-search-config','src/family/components/source-links/web-search',
+    'src/family/components/source-links/source-links','src/family/components/source-links/web-search-link','src/apps/cloudforest/lib/source-topic','src/apps/cloudforest/lib/last-card-effect','src/apps/cloudforest/components/table/game-collect/collect-face',
     'src/apps/cloudforest/components/shared/card/area-card-caption','src/apps/cloudforest/components/shared/card/last-card-face']);
   const sceneCode=plainSources(['src/apps/cloudforest/lib/table-scene']);
   const browserScene=`function({decksLeft,collectStandings,rankedReportRows,places,QUESTION_PHASE,tableOwlKey}) {
 ${sceneCode}
 return sceneOf;
 }`;
-  const layoutCode=plainSources(['screen-class','laid-tilt','table-layout'].map(name=>'src/apps/cloudforest/features/'+name));
+  const layoutCode=plainSources(['screen-class','laid-tilt','seat-measurements','table-layout'].map(name=>'src/apps/cloudforest/features/'+name));
   const scheduledCode = plainSources(['table-rank','game-last-card','game-ladder','game-flash'].map(name=>'src/apps/cloudforest/lib/'+name));
   const browserScheduled = `function ({GAME,clockwiseSeat,handZone,prepareRankedGame,
   flashBoardQuestions,flashBoardSize,prepareFlash}) {
 ${scheduledCode}
 return {[GAME.lastCard]:lastCardGame,ladder,ladderWeight,flash,flashPoints};
 }`;
-  writeFileSync(join(PAGE_DIR,'board-views.js'),'(() => {\n'+bindings+'\n'+escapeHtml+'\n'+sourceCode+'\n'+aceReasonWord+'\nconst cardSuit='+cardSuit+';\nconst suitWord='+suitWord+';\n'+cardChoiceLabel+'\nconst layout = (() => {\n'+layoutCode+'\nreturn {deckSpotlight,findSeatsKey,handSpotlight,layoutTable,tableLights};\n})();\nwindow.ForestBoards = {scene:'+browserScene+',focusAfterTableAction:'+focusAfterTableAction.toString()+',layout,lastCardFace,lastCardCopyNumbers,collectFace,collectAim,escape:'+E.toString()+',view:'+boardView.toString()+',scheduled:'+browserScheduled+',render:{'+browserViews+'}};\n})();\n');
+  writeFileSync(join(PAGE_DIR,'board-views.js'),'(() => {\n'+bindings+'\n'+escapeHtml+'\n'+sourceCode+'\n'+aceReasonWord+'\nconst cardSuit='+cardSuit+';\nconst suitWord='+suitWord+';\n'+cardChoiceLabel+'\nconst layout = (() => {\n'+layoutCode+'\nreturn {deckSpotlight,findSeatsKey,handSpotlight,layoutTable,seatMeasurements,tableLights};\n})();\nwindow.ForestBoards = {scene:'+browserScene+',focusAfterTableAction:'+focusAfterTableAction.toString()+',layout,lastCardFace,lastCardCopyNumbers,collectFace,collectAim,escape:'+E.toString()+',view:'+boardView.toString()+',scheduled:'+browserScheduled+',render:{'+browserViews+'}};\n})();\n');
   const folder = join(PAGE_DIR, 'parts');
   mkdirSync(folder, { recursive: true });
   for (const [name, content] of Object.entries(contents)) {

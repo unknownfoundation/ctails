@@ -181,6 +181,6 @@ function newestFirst(items) {
 
 export {
   MONTHS, SOON_STEPS, SPAN, WINDOW_END, WINDOW_START, aheadGroups, compare, dateKey, daysBetween, daysLeft, dmy, frac,
-  keyDate, lower, monthRange, monthYear, newestFirst, nowTime, periodSoonOn, quarters, soonOn, sortName, stateOf, time,
+  keyDate, monthRange, monthYear, newestFirst, nowTime, periodSoonOn, quarters, soonOn, sortName, stateOf, time,
   yearOf, yearTime,
 };

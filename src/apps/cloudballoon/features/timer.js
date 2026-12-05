@@ -7,7 +7,7 @@
   }
   let clock = null, away = false;
   const pendingSignals = [];
-  function clockAvailable() { return !document.hidden && !away && !dialog && notice.hidden; }
+  function clockAvailable() { return !document.hidden && !away && !dialog; }
   function stopClock() { clearInterval(clock); clock = null; }
   function runClock() {
     stopClock();

@@ -22,6 +22,35 @@ const VERDICT_REASONS = [
 const close = (actual, expected, description) =>
   assert.ok(Math.abs(actual - expected) <= VISIBLE_EDGE_TOLERANCE, description + ': ' + actual + ' vs ' + expected);
 
+async function confirmReachable(page) {
+  return page.read(() => {
+    const confirm=document.querySelector('.is-current .confirm-two');
+    confirm.scrollIntoView({block:'center',behavior:'instant'});
+    const {x,y,width,height}=confirm.getBoundingClientRect();
+    const notice=document.querySelector('.family-notice:popover-open');
+    return y >= 0 && y+height <= (notice?.getBoundingClientRect().top ?? innerHeight) &&
+      confirm.contains(document.elementFromPoint(x+width/2,y+height/2));
+  });
+}
+
+export async function reachConfirmWithNotice(page) {
+  assert.ok(await page.read(() => Boolean(document.querySelector('.family-notice:popover-open'))),
+    'the lost-answers notice is open');
+  assert.notEqual(await page.read(() => getComputedStyle(document.documentElement).overflowY), 'hidden',
+    'the notice leaves the question scrollable');
+  assert.equal(await confirmReachable(page), true, 'Confirm is reachable above the notice without dismissing it');
+}
+
+async function dismissLossBeforeConfirm({page,press}) {
+  const picks=()=>page.read(() => [...document.querySelectorAll('.is-current .choice[data-state="picked"]')].map(choice=>choice.textContent));
+  const before=await picks();
+  await reachConfirmWithNotice(page);
+  await press('[data-notice-acknowledge]');
+  await page.until(() => !document.querySelector('.family-notice:popover-open'), 'Got it dismisses the notice');
+  assert.equal(await confirmReachable(page),true,'Confirm is reachable after dismissing the notice');
+  assert.deepEqual(await picks(),before);
+}
+
 async function selectLinkText(page, selector, name) {
   return page.read(async (selector, name) => {
     const link = [...document.querySelectorAll(selector)].find(link => link.innerText.trim().startsWith(name));
@@ -75,30 +104,42 @@ export const balloonReviewCases = [
       assert.match(round.time, /^(?:1:59|2:00)$/);
     }
   }],
-  ['BM.02 D02 setup keeps its footprint and choices across load states', async ({ open, page }) => {
+  ['BM.02 D02 Setup keeps its choices when a failed load makes it stand above Retry', async ({ open, page }) => {
     for (const area of ['storage', 'cost', 'all']) {
       const snapshots = [];
       for (const load of ['', '&load=loading', '&load=failed']) {
         await open('?state=setup&area=' + area + load);
-        const [status, canStart, canRetry] = await page.read(() => {
+        const state = await page.read(async phoneWidth => {
+          await document.fonts.ready;
           const dialog = document.querySelector('#d-set');
           const start = dialog.querySelector('[data-do=start]');
-          return [dialog.querySelector('[role=status]').getAttribute('data-label'),
-            !start.hidden && !start.disabled, !dialog.querySelector('[data-do=retry-load]').hidden];
-        });
-        const mark = load.endsWith('loading') ? (area === 'all' ? 'setup.loadingAll' : 'setup.loading') :
-          load.endsWith('failed') ? 'setup.failed' : null;
-        assert.deepEqual([status, canStart, canRetry], [mark, !load, load.endsWith('failed')], area + load);
-        snapshots.push(await page.read(async () => {
-          await document.fonts.ready;
-          return ['#d-set', '#d-set-heading', '.set-what', '.set-time', '.family-sheet-foot', '.set-load'].map(selector => {
-            const { x, y, width, height } = document.querySelector(selector).getBoundingClientRect();
-            return [x, y, width, height];
+          const plate = document.querySelector('.family-notice[data-kind=error]:popover-open');
+          const bounds = dialog.getBoundingClientRect();
+          const boxes = [dialog, ...['#d-set-heading', '.set-what', '.set-time', '.family-sheet-foot', '.set-load']
+            .map(selector => dialog.querySelector(selector))].map(element => {
+            const { x, y, width, height } = element.getBoundingClientRect();
+            return [x, y-bounds.y, width, height];
           });
-        }));
+          const phone = innerWidth <= phoneWidth;
+          return {status:dialog.querySelector('.set-load [role=status]').getAttribute('data-label'),
+            canStart:!start.hidden && !start.disabled, canRetry:Boolean(plate), phone,
+            above:!plate || (phone ? start.getBoundingClientRect() : bounds).bottom<=plate.getBoundingClientRect().top,
+            boxes, top:bounds.top};
+        }, PHONE_WIDTH);
+        const mark = load.endsWith('loading') ? (area === 'all' ? 'setup.loadingAll' : 'setup.loading') : null;
+        assert.deepEqual([state.status, state.canStart, state.canRetry], [mark, !load, load.endsWith('failed')], area + load);
+        assert.equal(state.above,true);
+        snapshots.push(state);
       }
-      for (const snapshot of snapshots.slice(1)) snapshot.flat().forEach((dimension, index) =>
-        close(dimension, snapshots[0].flat()[index], area + ' setup geometry coordinate ' + index));
+      const [ready,loading,failed] = snapshots;
+      close(loading.top,ready.top,area + ' Setup stays in place while loading');
+      if (failed.phone) close(failed.top,ready.top,area + ' Setup stays under the bar with Retry');
+      else assert.ok(failed.top<ready.top,area + ' Setup makes room for the error notice');
+      for (const snapshot of [loading,failed]) {
+        const boxes = snapshot.phone && snapshot.canRetry ? snapshot.boxes.slice(0, 2) : snapshot.boxes;
+        boxes.flat().forEach((dimension,index) =>
+          close(dimension,ready.boxes.flat()[index],area + ' Setup geometry coordinate ' + index));
+      }
     }
   }],
   ['BM.03 D03 the question action follows the card end and reaches its right edge', async ({ open, page, press }) => {
@@ -109,6 +150,7 @@ export const balloonReviewCases = [
         assert.ok(reasons.includes(LONG_WRONG_REASON), 'wrong140 shows the long selected reason before measuring');
       }
       if (state.startsWith('longstem')) {
+        await dismissLossBeforeConfirm({page,press});
         await press('.is-current .confirm-two', { scroll: true });
         await page.until(() => Boolean(document.querySelector('.is-current.is-wrong .choice-say')),
           'confirming the long pair did not reach a wrong verdict');
@@ -153,7 +195,7 @@ export const balloonReviewCases = [
       }
     }
   }],
-  ['BM.03 D05 the paired services keep their own evidence with one Ask AI last', async ({ open, page }) => {
+  ['BM.03 D05 the paired services keep their own evidence with one Search the web last', async ({ open, page }) => {
     await open('?state=paired-services');
     const evidence = await page.read(() => {
       const links = [...document.querySelectorAll('.is-current .choice[data-state=right] ~ .choice-explanation .source-link')];
@@ -161,7 +203,7 @@ export const balloonReviewCases = [
     });
     assert.deepEqual(evidence, [
       ['right', 'Amazon OpenSearch Service'], ['right', 'AWS page'],
-      ['right', 'Amazon Redshift'], ['right', 'AWS page'], ['right', 'Ask AI'],
+      ['right', 'Amazon Redshift'], ['right', 'AWS page'], ['right', 'Search the web'],
     ]);
   }],
   ['BN.04 two right components each cite their shared AWS page', async ({ open, page }) => {
@@ -312,9 +354,9 @@ export const balloonReviewCases = [
     for (const state of ['home&notice=1', 'longstem&area=analytics&notice=1', 'longstem&area=analytics&notice=1&picked=1']) {
       await open('?state=' + state);
       const inset = await page.read(() => {
-        const notice = document.querySelector('.notice');
+        const notice = document.querySelector('.family-notice:popover-open');
         return notice.getBoundingClientRect().right - parseFloat(getComputedStyle(notice).paddingRight)
-          - notice.querySelector('.btn').getBoundingClientRect().right;
+          - notice.querySelector('.notice-action:not([hidden])').getBoundingClientRect().right;
       });
       close(inset, 0, state + ' notice action inset');
     }
@@ -329,16 +371,16 @@ export const balloonReviewCases = [
     }
     const shortLinks = await page.read(() => [...document.querySelectorAll('.is-current .choice[data-state=right] ~ .choice-explanation .source-link')].flatMap(link => {
       const label = link.textContent.trim();
-      return label === 'AWS page' || label === 'Ask AI' ? [[label, link.getBoundingClientRect().height]] : [];
+      return label === 'AWS page' || label === 'Search the web' ? [[label, link.getBoundingClientRect().height]] : [];
     }));
-    assert.deepEqual(shortLinks, ['AWS page', 'AWS page', 'Ask AI'].map(name => [name, COMPACT_SOURCE_HEIGHT]));
+    assert.deepEqual(shortLinks, ['AWS page', 'AWS page', 'Search the web'].map(name => [name, COMPACT_SOURCE_HEIGHT]));
     await open('?state=evidence');
     const chips = await page.read(() => [...document.querySelectorAll('.is-current .source-links-compact a')].map(link => {
       const range = document.createRange();
       range.selectNodeContents(link.querySelector('span'));
       return [link.innerText.trim(), range.getClientRects().length, link.getBoundingClientRect().height];
     }));
-    assert.deepEqual(chips, ['Cloud Soup', 'AWS page', 'Ask AI'].map(name => [name, 1, COMPACT_SOURCE_HEIGHT]));
+    assert.deepEqual(chips, ['Cloud Soup', 'AWS page', 'Search the web'].map(name => [name, 1, COMPACT_SOURCE_HEIGHT]));
     await open('?state=home&dialog=about');
     const name = 'Atkinson Hyperlegible font';
     const { selected, lines } = await selectLinkText(page, '#d-about a:not(.source-link)', name);
@@ -346,11 +388,12 @@ export const balloonReviewCases = [
     assert.ok(lines.length >= 1 && lines.length <= 2, name + ' remains readable as an inline link');
     await expectSelectionPaint(rowHasColour, lines, name);
   }],
-  ['BM.03 D18 the Quiet retry owns Space and restores ready Setup', async ({ open, page }) => {
+  ['BM.03 D18 Space on the Quiet Retry restores ready Setup', async ({ open, page }) => {
     await open('?state=setup&area=cost&load=failed');
-    const faces = await page.read(() => ['back', 'retry-load'].map(action =>
-      getComputedStyle(document.querySelector('#d-set [data-do="' + action + '"] > span')).backgroundColor));
+    const faces = await page.read(() => ['#d-set [data-do=back] > span', '[data-notice-retry] > span'].map(selector =>
+      getComputedStyle(document.querySelector(selector)).backgroundColor));
     assert.deepEqual(faces, [QUIET_GROUND, QUIET_GROUND]);
+    await page.read(() => document.querySelector('[data-notice-retry]').focus());
     await page.key(' ');
     await page.until(() => {
       const setup = document.querySelector('#d-set');

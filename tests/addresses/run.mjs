@@ -108,7 +108,7 @@ async function visitAddresses({ tab, page, plan, onObservation }) {
     const styles = walk(join(root, 'src/apps', product, 'dist'), name => name.endsWith('.css')).map(read);
     gestures.set(product, borderGestures(styles));
   }
-  return visitRegisteredViews({ tab, page, addresses: plan.addresses, records, shadowColors: shadows.colors,
+  return visitRegisteredViews({ tab, page, addresses: plan.addresses, records, root, shadowColors: shadows.colors,
     gestures, report, listAll, onObservation });
 }
 

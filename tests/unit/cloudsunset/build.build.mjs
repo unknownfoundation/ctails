@@ -59,10 +59,14 @@ describe('Cloud Sunset register on the page', () => {
     });
   }
 
-  it('states a period\'s count once, on its tile: without repeating it on its plate over the list', () => {
+  it('counts a period\'s rows on its plate as every group plate does', () => {
     const plates = nodes.filter((n) => n.name === 'h3' && /^ends-/.test(n.attributes.id ?? ''));
     assert.equal(plates.length, 5);
-    for (const plate of plates) assert.doesNotMatch(textOf(plate), /\d+ /, plate.attributes.id);
+    for (const plate of plates) {
+      const count = [...walk(plate)].find((n) => n.attributes?.class === 'sub-n plate-n');
+      assert.equal(count?.attributes['data-count'], 'rows', plate.attributes.id);
+      assert.match(textOf(count), /^\d+$/, plate.attributes.id);
+    }
   });
 
   it('tells each step of the urgency scale by words beside its colour, and gives the steps to rows, Next to go, tiles and plates alike', () => {

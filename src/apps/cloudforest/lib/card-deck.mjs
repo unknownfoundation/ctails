@@ -33,7 +33,8 @@ export function dealRankedDeck(table,play,{questions}) {
   table.ledger=admitQuestions(questions.map(({id,area,band,rests_on})=>({id,area,band,rests_on})));
   const seats=table.seats.map(({id})=>id);
   const opening=dealOpeningHands({stock:shuffleCards(places.map(place=>place.id),play.random),seats,
-    starter:table.starter,handSize:shared.handSize});
+    starter:table.starter,handSize:shared.handSize,
+    ...(game.restrictOpeningHand && {allows:id=>table.cardPlaces[id].kind!==JOKER_KIND_ID})});
   table.zones={deck:opening.stock,pile:[]};
   for(const seat of seats) table.zones['hand:'+seat]=opening.hands[seat];
   for(const {placeId:id,seat} of opening.receipts){

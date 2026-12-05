@@ -2,7 +2,7 @@
 .soup-svc .col-main { gap: var(--gap-lead-section); }
 .soup-svc .col-main > .panel + :is(.panel, .facts) { margin-block-start: calc(var(--gap-panel) - var(--gap-lead-section)); }
 /* The space on both sides of the subsection's closing link counts towards the reading gap. */
-.soup-svc .col-main > .panel:not([data-kind="choose"]):has(> .sec:last-child > .ask-ai-mark) + :is(.panel, .facts) {
+.soup-svc .col-main > .panel:not([data-kind="choose"]):has(> .sec:last-child > .web-search-mark) + :is(.panel, .facts) {
   margin-block-start: 0;
 }
 .on-card:has(.marks) { scroll-padding-top: calc(var(--marks-h, var(--target)) + var(--s-1)); }
@@ -40,10 +40,9 @@ a.step, a.step:hover { color: var(--ink); text-decoration: none; }
 .svc-head .plate .dw { white-space: nowrap; }
 .svc-head > .pic { padding: 0; }
 /* dark on every card, so it reads on a title plate of any colour */
-.soup-tabs { isolation: isolate; color: var(--paper);
+.soup-tabs { position: relative; padding: var(--s-1) var(--s-3); border-radius: var(--r-pill);
+  background: var(--ink); color: var(--paper);
   font: var(--w-heavy) var(--t-3)/var(--lh-wrap) var(--face-display); overflow-wrap: anywhere; }
-.soup-tabs::before { content: ""; position: absolute; z-index: -1;
-  inset: 0 calc(-1 * var(--s-2)); border-radius: var(--r-pill); background: var(--ink); }
 @container (max-width: 55.999em) {
   .card-mascot:not(:has(.checked-on)) { display: none; }
 }

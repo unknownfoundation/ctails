@@ -49,15 +49,15 @@ describe('The question clock and Setup', () => {
   });
   it('The page publishes the three question durations and no way to add time to a question', async () => {
     const { RULES } = await import('../../../src/apps/cloudballoon/build/rules.mjs');
-    assert.deepEqual(RULES.time, { choices: [60,120,180], chosen: 60 });
+    assert.deepEqual(RULES.time, { choices: [60,120,180], chosen: 120 });
     assert.ok(Object.isFrozen(RULES.time.choices));
   });
-  it('25. A fresh setup has one minute chosen, and a chosen time of the visit still wins', async () => {
+  it('25. A fresh setup has two minutes chosen, and a chosen time of the visit still wins', async () => {
     const { lengthPreference } = await subject();
     const { RULES } = await import('../../../src/apps/cloudballoon/build/rules.mjs');
-    assert.equal(RULES.time.chosen, 60);
+    assert.equal(RULES.time.chosen, 120);
     const fresh = lengthPreference(RULES);
-    assert.equal(fresh.open(8).durationMs, 60000);
+    assert.equal(fresh.open(8).durationMs, 120000);
     fresh.selectTime(180);
     assert.equal(fresh.open(8).durationMs, 180000);
     assert.equal(lengthPreference({ ...offeredRules, time: { ...offeredRules.time, chosen: 120 } }).open(8).durationMs, 120000);
@@ -66,8 +66,9 @@ describe('The question clock and Setup', () => {
     const { lengthPreference } = await subject();
     const { RULES } = await import('../../../src/apps/cloudballoon/build/rules.mjs');
     const visit = lengthPreference(RULES);
+    const opened = visit.open(8);
     assert.throws(() => visit.selectTime(30), /time/i);
-    assert.equal(visit.open(8).durationMs, 60000);
+    assert.deepEqual(visit.open(8), opened);
   });
   it('A setup that names no time offers the time a new visit starts with', async () => {
     const { setup } = await subject();

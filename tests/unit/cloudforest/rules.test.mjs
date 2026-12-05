@@ -23,15 +23,15 @@ describe('effective rules', () => {
       writeFileSync(path,JSON.stringify(changed));
       return effectiveRules(exported,{rulesFolder});
     }
-    const changed=book({...rule,pointsByPrintedBand:{...rule.pointsByPrintedBand,low:110},initialScore:20,scoreFloor:10});
+    const changed=book({...rule,pointsByPrintedBand:{...rule.pointsByPrintedBand,low:110},initialScore:20});
     assert.equal(flashPoints({band:'low'},changed.games.flash),110);
-    // a band's points are printed on its cards' row of the rules page; the floor is in the sheet
+    // a band's points are printed on its cards' row of the rules page; a miss adds none, as the sheet says
     assert.match(gameCards('flash',changed),/110 points/);
-    assert.match(shortSheet('flash',changed),/down to 10/);
+    assert.match(shortSheet('flash',changed),/wrong or late adds none/);
     for (const [key,value] of [
       ['pointsByPrintedBand',{...rule.pointsByPrintedBand,ace:299}],
       ['pointsByPrintedBand',{...rule.pointsByPrintedBand,low:0}],
-      ['scoreFloor',-1],['initialScore',-1],['hardPlacesPerBoard',0],['hardPlacesPerBoard',21],
+      ['initialScore',-1],['hardPlacesPerBoard',0],['hardPlacesPerBoard',21],
       ['boardSizeBySeats',{...rule.boardSizeBySeats,forSeats3:29}]
     ]) assert.throws(()=>book({...rule,[key]:value}),new RegExp('flash\\.json: invalid '+key));
   });
@@ -49,7 +49,7 @@ describe('effective rules', () => {
   });
   it('keeps the configured ways and rejects missing or duplicate games',()=>{
     const {games}=effectiveRules(exported);
-    assert.deepEqual(games.flash.ways,['aloud']);
+    assert.deepEqual(games.flash.ways,['pick','aloud']);
     assert.deepEqual(games['last-card'].ways,['pick','aloud']);
     const extra=structuredClone(exported);
     extra.games.pop();

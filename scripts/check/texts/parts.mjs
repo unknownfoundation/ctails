@@ -48,7 +48,7 @@ function questionMarkup(content, name, context) {
     const view = questionView({ ...options, question, order, staticReading: true });
     const missed = question.choices.filter(choice => !choice.is_right).map(choice => ({ id: question.id, pickedIds: [choice.id] }));
     const report = reportView({ ...options, questions: [question], result: { missed, timed: [] } });
-    const verdict = questionView({ ...options, question, order, verdictPicks: [] });
+    const verdict = questionView({ ...options, question, order, verdict: { outcome: 'late', pickedIds: [] } });
     const judgedChoices = '<div class="question has-verdict"><ul class="choices">' + verdict.choices + '</ul></div>';
     return { at: question.id, html: [view.stem, view.pickCount, view.choices, judgedChoices, report.missed].join('\n') };
   });

@@ -31,6 +31,7 @@
 
   function settleList(index) {
     const addressed = entryContext.hidden ? null : entryContext.closest(ROW);
+    const previousGroup = addressed?.closest(SUB_GROUP);
     const active = document.activeElement;
     const keepFocus = addressed && active && addressed.contains(active);
     const { entriesByGroup, versionsByGroup } = registerOnDay({
@@ -52,9 +53,12 @@
     settleVersions(index, versionsByGroup);
     if (q.value) filter(q.value, false);
     else recount();
-    if (addressed) writeEntryContext(addressed.closest(SECTION));
-    if (keepFocus && active !== document.activeElement && !addressed.closest("[hidden]")) {
-      revealEntryParents(addressed);
-      active.focus({ preventScroll: true });
+    if (addressed) {
+      writeEntryContext(addressed.closest(SECTION));
+      const restoreFocus = keepFocus && active !== document.activeElement;
+      if ((addressed.closest(SUB_GROUP) !== previousGroup || restoreFocus) && !addressed.closest("[hidden]")) {
+        revealEntryParents(addressed);
+        if (restoreFocus) active.focus({ preventScroll: true });
+      }
     }
   }

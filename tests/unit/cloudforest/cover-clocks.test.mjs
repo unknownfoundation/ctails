@@ -4,8 +4,8 @@ import { strict as assert } from 'node:assert';
 import { it } from 'node:test';
 import { startTable, act } from './last-card-table-fixture.mjs';
 
-it('OX.22 Pause and End game stop both clocks until play resumes', () => {
-  for (const [open, close] of [['pause','resume'], ['leave','close-leave']]) {
+it('OX.22 Pause stops both clocks until play resumes', () => {
+  for (const [open, close] of [['pause','resume']]) {
     const { engine, table } = startTable();
     const question = act(engine, table, 'play').table;
     const covered = act(engine, question, open, {}, 1000).table;

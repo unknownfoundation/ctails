@@ -1,6 +1,9 @@
 {
   "type": "object",
   "properties": {
+    "restrictOpeningHand": {
+      "type": "boolean"
+    },
     "seats": {
       "type": "array",
       "prefixItems": [

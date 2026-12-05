@@ -43,14 +43,14 @@ describe('table time',()=>{
     assert.equal(events.at(-1).type,'timeUp');
     assert.deepEqual(settleTime(t,181001),[]);
   });
-  it('13 hide, an overlapping Leave sheet, wake and reload hold both clocks until explicit resume',()=>{
+  it('13 hide, an overlapping sleep, wake and reload hold both clocks until explicit resume',()=>{
     const t=clock();
     settleTime(t,18000);
     changeCover(t,'hide',18000);
-    changeCover(t,'leave',18001);
+    changeCover(t,'sleep',18001);
     changeCover(t,'visible',3618000);
     assert.equal(changeCover(t,'resume',3618000),false);
-    changeCover(t,'close-leave',3618000);
+    changeCover(t,'wake',3618000);
     assert.deepEqual(settleTime(t,3618000),[]);
     assert.equal(t.answerLeftMs,163000);
     assert.equal(changeCover(t,'resume',3618000),true);
@@ -85,7 +85,7 @@ describe('table time',()=>{
     assert.equal(t.answerLeftMs,59999);
     assert.throws(()=>settleTime(t,121003),/instant/);
     assert.throws(()=>settleTime(t,NaN),/instant/);
-    t.visible=false;t.covers=['away','leave','sleep'];
+    t.visible=false;t.covers=['away','pause','sleep'];
     restoreTime(t);
     assert.deepEqual(t.covers,['pause']);
     assert.equal(t.visible,true);
@@ -102,32 +102,15 @@ describe('table time',()=>{
     assert.equal(t.activeMs,180001);
     assert.equal(changeCover(t,'resume',181001),false);
     changeCover(t,'pause',181001);
-    changeCover(t,'leave',181001);
+    changeCover(t,'sleep',181001);
     assert.equal(changeCover(t,'resume',181001),false);
   });
-});
-
-it('FR.11 F024 closes the Leave sheet and resumes if it was the only cover', () => {
-  for (const cover of ['leave']) {
-    const time = initialTime(10);
-    changeCover(time, cover, 20);
-    assert.equal(changeCover(time, 'close-' + cover, 30), true);
-    assert.deepEqual(time.covers, []);
-    assert.equal(time.runningSince, 30);
-
-    changeCover(time, 'pause', 40);
-    changeCover(time, cover, 50);
-    changeCover(time, 'close-' + cover, 60);
-    assert.deepEqual(time.covers, ['pause']);
-    assert.equal(time.runningSince, null);
-  }
 });
 
 for (const game of [collect, lastCardGame, ladder, flash]) {
   it('FN.15 '+game.id+' reopens behind Pause when saved with the Leave sheet open', async () => {
     const position = startBoardGame(game, {count: 10});
-    position.act('leave');
-    const {table} = await position.restore();
+    const {table} = await position.restore({...position.table,v:18,covers:['leave'],runningSince:null});
 
     assert.deepEqual(table?.covers, ['pause']);
     assert.ok(position.engine.legalActions(table).some(action => action.type === 'resume'));

@@ -28,7 +28,7 @@ function bundleFixture(t) {
   const app = 'src/apps/cloudforest/';
   const manifest = JSON.parse(readFileSync(new URL(app + 'build.json', repository)));
   const builder = 'scripts/build/js.mjs';
-  for (const path of [builder, 'scripts/build/review-addresses.mjs', 'scripts/build/registered-queries.mjs', app + 'build.json', app + 'pages.json', app + 'consts/keyboard.json', 'src/family/consts/keyboard.json', ...manifest.scripts.parts]) {
+  for (const path of [builder, 'scripts/build/review-addresses.mjs', 'scripts/build/registered-queries.mjs', 'scripts/build/code-walk.mjs', app + 'build.json', app + 'pages.json', app + 'consts/keyboard.json', 'src/family/consts/keyboard.json', ...manifest.scripts.parts]) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     copyFileSync(new URL(path, repository), join(root, path));
   }

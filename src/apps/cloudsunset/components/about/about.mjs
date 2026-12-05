@@ -8,7 +8,7 @@ import { CHECKED, CHECKED_FIELD, SITE } from '../../build/content.mjs';
 import { time } from '../../build/dates.mjs';
 import { E } from '../../build/escape.mjs';
 import { namedSource, outLink } from '../../build/links.mjs';
-import { ABOUT, lab, raw, word } from '../../build/locales.mjs';
+import { used, ABOUT, lab, raw, word } from '../../build/locales.mjs';
 
 const PRODUCT = CONFIG.product;
 const awsLink = (address, label) => namedSource({ address, label, name: raw(label) });
@@ -53,7 +53,7 @@ function credits() {
 }
 
 export function renderAbout() {
-  const body = renderAboutBody({
+  const body = renderAboutBody({ used,
     about: ABOUT, product: PRODUCT, label: lab, description: whatItIs(), facts: whereFrom(),
     credits: credits(), maker: maker(ABOUT.foot.makerAddress, lab, outLink),
   });

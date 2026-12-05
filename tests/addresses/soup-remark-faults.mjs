@@ -16,7 +16,7 @@ export function plantSoupRemarkFault(id) {
     'SP.05': () => { find('.source-address').textContent = 'docs.aws.amazon.com/…/welcome.html'; },
     'SP.06': () => { find('.checked-on').textContent = 'Checked against AWS’s pages'; },
     'SP.07': () => style('[data-product="cloudsoup"] .ft-in { padding: var(--s-4) }'),
-    'SP.08': () => find('[data-ask-ai]').closest('.sec').querySelector('.sec-head').append(find('[data-ask-ai]')),
+    'SP.08': () => find('[data-web-search]').closest('.sec').querySelector('.sec-head').append(find('[data-web-search]')),
     'SP.09': () => style('#side .list { padding-inline-end: 0 }'),
     'SP.10': () => style('.ft-maker .out { margin-inline-start: var(--s-1) }'),
     'SP.11': () => style('#empty { max-width: 50% }'),

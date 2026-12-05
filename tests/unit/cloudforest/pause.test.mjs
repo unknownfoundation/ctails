@@ -24,13 +24,13 @@ function question(playing) {
   d.getElementById = id => nodes[id];
   const noop = () => {};
   runInNewContext(scripts, {
-    onKey: noop, observeKeyboardInput:noop, PAUSE_ART:'.pause-art', playing, d, table, motionBusy:false,window: element(), narrow: element(), main: { dataset: { screen: 'play' } },
+    onKey: noop, observeKeyboardInput:noop, LEAVE_DIALOG:'#leave',PAUSE_ART:'.pause-art', playing, d, table, motionBusy:false,window: element(), narrow: element(), main: { dataset: { screen: 'play' } },
     GAME_LAST_CARD:'last-card',lastCardGame: {}, collect: {}, ladder: {}, flash: {},
     $: () => null, $$: () => [],
     COVER_PAUSED: 'paused', HAND_TOGGLE:'.hand-toggle', STATE_QUESTION: 'question', PAUSE_CONTROLS: '#pause',
-    RULES_NEXT:'.r-next', RESUME_CONTROL:'[data-go="resume"]', CRITTER: '.critter', DECK_STACK: '.deck', LEAVE_LINK: 'a', REPLAY_CONTROL: '[data-go="replay"]', END_GAME: 'over', reviewSetup: false,
+    RULES_OPEN:'rules-open', PAUSE_RULES:'[data-paused-tool="rules"]', RESUME_CONTROL:'[data-go="resume"]', CRITTER: '.critter', DECK_STACK: '.deck', END_GAME: 'over', PAUSE_END:'[data-paused-tool=end]', reviewSetup: false,
     bindReadingSheet:noop, soundOn: false, pausedIs: noop, release: noop, giveBack: noop, rememberTableFocus: noop,
-    showPartError(error) { throw error; },
+    showGameProblem(error) { throw error; },
   });
   return { d, table, rules };
 }
@@ -48,7 +48,7 @@ describe('Forest pause controls', () => {
     const covers = [];
     const { d, table, sent } = liveTable(covers);
     const button = { matches: selector => selector === '#pause', closest: () => null };
-    const click = { target: { closest: selector => selector.startsWith('.c-dialog') ? null : button }, stopImmediatePropagation() {}, preventDefault() {} };
+    const click = { target: { closest: selector => selector.startsWith('.c-dialog') || selector === '#family-notices' ? null : button }, stopImmediatePropagation() {}, preventDefault() {} };
     d.dispatch('click', click);
     assert.deepEqual(sent, ['pause']);
     covers.push('pause');
@@ -76,7 +76,7 @@ describe('Forest pause controls', () => {
     const pause={closest:()=>pause};
     const d={activeElement:first};
     const run=runInNewContext(readFileSync(new URL('focus.js',features),'utf8')+'\n({recordPointerPause,rememberTableFocus,restoreTableFocus})',{
-      d,questionWindow:null,table:{dataset:{}},HAND_LI:selector,QUESTION_CONTROLS:'button,a[href]',
+      d,questionWindow:null,table:{dataset:{}},HAND_LI:selector,END_GAME:'over',QUESTION_CONTROLS:'button,a[href]',
       $$:()=>[second,replacement],narrow:{matches:false},pauseB:pause
     });
     run.recordPointerPause({target:pause});

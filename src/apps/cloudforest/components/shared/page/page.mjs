@@ -7,12 +7,12 @@ import { T } from '../../../build/locales.mjs';
 import { endReviews } from '../../../build/end-reviews.mjs';
 import { readReviewCases } from '../../../build/content.mjs';
 import { REVIEW_CASES_FILE } from '../../../../../../scripts/build/review-addresses.mjs';
-import { CONFIG, DECK } from '../../../build/config.mjs';
+import { CONFIG } from '../../../build/config.mjs';
 import { drawing, scriptDrawings } from '../../../build/drawings.mjs';
 import { documentHead, tableHead, rulesHead } from '../document-head/document-head.mjs';
 import { bar } from '../bar/bar.mjs';
 import figures from '../figures/figures.mjs';
-import notice from '../notice/notice.mjs';
+import { renderNoticeHost } from '../../../../../family/components/notice/notice.mjs';
 import { shell, tablePart, questionPart } from '../../table/table/table.mjs';
 import gameChoice from '../../setup/game-choice/game-choice.mjs';
 import tableSetup from '../../setup/table-setup/table-setup.mjs';
@@ -26,7 +26,7 @@ import { answerIndex } from '../../../build/answer-index.mjs';
 import rulesTop from '../../deck/top/top.mjs';
 import gameCards from '../../deck/cards/cards.mjs';
 
-import { forest } from '../../../build/page-data.mjs';
+import { forest, ruleBook } from '../../../build/page-data.mjs';
 
 const CLOSE = '</body>\n</html>\n';
 const DECK_BODY = 'page-deck';
@@ -36,13 +36,23 @@ const DECK_BODY = 'page-deck';
 const sprite = drawing('sprite');
 const creatures = /<symbol id="gi-[^"]+"[\s\S]*?<\/symbol>/g;
 // a rules page draws its cards and the rules' pictures exactly as the table and its rules window do, from the table's own sprite:
-// the creatures, the suit and effect signs, the rules' marks, the verdicts, the games' marks and the leaving mark
-const rulesSprite = sprite.replace(/<symbol id="(?!gi-|s-|mk-|effect-|rule-|v-|gm-)[^"]+"[\s\S]*?<\/symbol>\n?/g,'');
-const index = (buildStamp) => [tableHead(), bar('', 'common.skip'), sprite.replace(creatures,'') + '\n', notice(), shell(), gameChoice(), tableSetup(), '</main>',
-  about(), foot(false, buildStamp), scriptWords(), gameData(), CLOSE].join('');
+// the creatures, the suit and effect signs, the rules' marks, the verdicts, the games' marks and the Back arrow
+const rulesSprite = sprite.replace(/<symbol id="(?!gi-|s-|mk-|effect-|rule-|v-|gm-|i-back")[^"]+"[\s\S]*?<\/symbol>\n?/g,'');
+const index = (buildStamp) => [tableHead(), bar('', 'common.skip'), sprite.replace(creatures,'') + '\n', shell(), gameChoice(), tableSetup(), '</main>',
+  about(), foot(false, buildStamp), scriptWords(), gameData(), renderNoticeHost(T), CLOSE].join('');
+function rulesReading(game) {
+  const rule=ruleBook.games[game];
+  const standard='<div class="r-body"'+(rule.listKits ? ' data-collect-default' : '')+'>'+shortSheet(game)+'</div>';
+  if (!rule.listKits) return standard;
+  const variants=rule.listKits.filter(({services})=>services!==rule.defaultListEntries);
+  return variants.map(({services})=>
+    `<span class="collect-list-choice" id="services-${services}" aria-hidden="true"></span><div class="r-body">${shortSheet(game,ruleBook,services)}</div>`
+  ).join('')+standard;
+}
+
 // a game's rules page: its rules first, then the cards that game deals
 const rulesPage = (game, buildStamp) => [rulesHead(game), bar(DECK_BODY, 'site.skipRules'), rulesSprite + '\n', rulesTop(game),
-  '  <section class="rules rules-page" aria-labelledby="rules-text-h"><h2 id="rules-text-h" class="vh" data-label="tool.rules">' + T('tool.rules') + '</h2><div class="r-body">' + shortSheet(game) + '</div></section>\n',
+  '  <section class="rules rules-page" aria-labelledby="rules-text-h"><h2 id="rules-text-h" class="vh" data-label="tool.rules">' + T('tool.rules') + '</h2>' + rulesReading(game) + '</section>\n',
   gameCards(game), '</main>\n', foot(true, buildStamp), CLOSE].join('');
 
 function reviewCases(buildStamp) {

@@ -6,24 +6,34 @@
   function areaChip(id) { return areaChips.filter(function (c) { return c.dataset.area === id; })[0]; }
   function inPlay() { return areaChips.filter(function (c) { return c.getAttribute('aria-pressed') === 'true'; }); }
   const reviewSetup = ['setup','end'].includes(address.get(PARAM.screen)) ||
-    [PARAM.state,PARAM.face,PARAM.step,PARAM.areas,PARAM.height,PARAM.notice].some(key=>address.has(key));
+    [PARAM.state,PARAM.face,PARAM.step,PARAM.areas,PARAM.height,PARAM.services,PARAM.notice].some(key=>address.has(key));
   const storageSource = {origin:window,...(reviewSetup ? {store:{}} : {})};
-  const storageNotice = noticeId => () => { if (!reviewSetup) d.getElementById(noticeId).hidden = false; };
-  function showLostGame(savedGameId) {
-    const dialog=d.getElementById('lost-game');
-    const game=savedGameId ?? GAME_LAST_CARD;
-    dialog.addEventListener('close',async()=>{
-      try{
-        await Promise.all([loadDecks(setupAreas()),styleTable(),loadAnswerIndex()]);
-        setGame(game);
-        openSet(2,gameCard(game));
-        await startGame(startTable);
-      }catch(error){showPartError(error);}
-    },{once:true});
-    dialog.showModal();
+  let lostGame = null;
+  let gameStorageUnavailable = false;
+  function showGameStorageNotice() {
+    gameStorageUnavailable = true;
+    familyNotices.withdraw(showAnswerStorageNotice);
+    showForestNotice('notice.store', showGameStorageNotice);
   }
-  const checkpoints = savedGame({...storageSource,fingerprint:DATA.fingerprint,lost:showLostGame,notice:storageNotice(STORE_NOTICE)});
-  const preferences = settings({...storageSource,notice:storageNotice('notice-settings'),
+  function showAnswerStorageNotice() {
+    if (!reviewSetup && !gameStorageUnavailable) showForestNotice('notice.history', showAnswerStorageNotice);
+  }
+  async function replaceLostGame(game) {
+    const areas = setupAreas();
+    const replace = async () => {
+      await Promise.all([loadDecks(areas), styleTable(), loadAnswerIndex()]);
+      setGame(game);
+      openSet(2, gameCard(game));
+      await startGame();
+    };
+    showForestNotice('notice.lost', replaceLostGame);
+    try { await replace(); }
+    catch (error) { showPartError(error, replaceLostGame, replace); }
+  }
+  const checkpoints = savedGame({...storageSource,fingerprint:DATA.fingerprint,
+    lost: game => { lostGame = game ?? GAME_LAST_CARD; },
+    notice: () => { if (!reviewSetup) showGameStorageNotice(); }});
+  const preferences = settings({...storageSource,
     maximumCharacters:DATA.shared.seatNames?.maximumCharacters,
     maximumSeats:Math.max(...Object.values(DATA.offers).flatMap(rule=>rule.seats))});
   var populatedAreas = areaChips.filter(c => c.dataset.area !== AREA_ALL).map(c => c.dataset.area);
@@ -34,8 +44,11 @@
     return new Response(stream).json();
   }
   function loadAnswerIndex() {
-    return answerIndexLoad ??= part('answer-index').then(readPackedJson).then(areas => {
-      history = answers({areas,...storageSource,notice:storageNotice('notice-history')});
+    return answerIndexLoad ??= part('answer-index').then(async packed => {
+      try { return await readPackedJson(packed); }
+      catch (cause) { throw new ForestPartError('The answer index could not be decoded', { cause }); }
+    }).then(areas => {
+      history = answers({areas,...storageSource,notice:showAnswerStorageNotice});
     }).catch(error => {
       answerIndexLoad = null;
       throw error;
@@ -70,7 +83,10 @@
     caption.closest('.caption-setting').hidden=typeof rule.captionShown!=='boolean';
     caption.checked=draft.captionShown ?? rule.captionShown ?? false;
     $(CAPTION_OFF,setEl).checked=!caption.checked;
-    lengthChoice = draft.height ? {unit:rule.unit,value:draft.height} : null;
+    let requested=draft.height ?? (rule.listKits && !replay && address.has(PARAM.services)
+      ? Number(address.get(PARAM.services)) : draft.services);
+    if (rule.listKits && !rule.listKits.some(kit=>kit.services===requested)) requested=rule.defaultListEntries;
+    lengthChoice = requested ? {unit:rule.unit,value:requested} : null;
     $$(NAME_IN,setEl).forEach(function (field,i) {
       field.value = draft.names[i] || '';
       if (!reviewSetup && !replay) suggestName(field);
@@ -100,8 +116,9 @@
     field.hidden = !menu.length;
     if (field.hidden) { lengthChoice = null; return; }
     var unit = rule.unit;
-    if (lengthChoice?.unit !== unit || !offer.counts.includes(lengthChoice.value)) {
-      const value = defaultOfferCount(rule,offer);
+    const selectable = rule.listKits ? menu : offer.counts;
+    if (lengthChoice?.unit !== unit || !selectable.includes(lengthChoice.value)) {
+      const value = rule.listKits ? rule.defaultListEntries : defaultOfferCount(rule,offer);
       lengthChoice = value === undefined ? null : {unit,value};
     }
     var legend = $('legend',field);
@@ -109,8 +126,12 @@
     legend.dataset.label = 'setup.' + unit;
     const choices = $('.length-choices',field);
     drawNumberChoices(choices,'length',menu,unit);
-    $$('input',choices).forEach(i => { i.checked = Number(i.value) === lengthChoice?.value; });
+    $$('input',choices).forEach(input => {
+      input.checked = Number(input.value) === lengthChoice?.value;
+      input.disabled = !selectable.includes(Number(input.value));
+    });
   }
+  const offerReasonWord=code=>word('offer.'+code.replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase()));
   // redrawn only when its numbers change, so a pick survives a repaint
   function drawNumberChoices(choices, name, values, unit = '') {
     const signature = unit + '-' + values.join('-');
@@ -139,30 +160,41 @@
       holdStart();
       const selection = ids.join(',');
       const stillSelected = () => !setEl.hidden && g === setEl.dataset.game && selection === selectedAreas().join(',');
-      loadDecks(ids).then(() => {
+      const loadSelection = async () => {
         if (!stillSelected()) return;
-        clearPartError(loadDecks);
-        areasLine();
-      }, error => {
-        if (stillSelected()) showPartError(error, loadDecks, areasLine);
+        await loadDecks(ids);
+        if (stillSelected()) areasLine();
+      };
+      loadSelection().catch(error => {
+        if (stillSelected()) showPartError(error, loadDecks, loadSelection);
       });
       return;
     }
+    familyNotices.withdraw(loadDecks);
     const cards = ids.flatMap(id => decks.get(id));
-    currentOffer = selectedOffer({rule,cards,areas:ids,seats:Number(chosen(PARAM_SEATS)),answerSeconds:setupSeconds(),
-      histories:history.histories(ids)});
+    const seats=Number(chosen(PARAM_SEATS));
+    currentOffer = selectedOffer({rule,cards,areas:ids,seats,answerSeconds:setupSeconds(),
+      services:rule.listKits ? lengthChoice?.value : undefined,histories:history.histories(ids)});
     drawLengths(rule,currentOffer);
     start.disabled = !isOfferReady(rule,currentOffer);
     if (!setEl.hidden && setEl.dataset.page==='2') {
       const occupied=setupPosition(g,chosen(PARAM_SEATS)).seats;
       const portraitWarning=validSetupPortraits(occupied) ? '' : word('setup.portraitTaken');
       start.disabled ||= !!portraitWarning;
-      paintSetupPrompt(start.disabled?'setup.blocked':'setup.ready',portraitWarning || (''));
+      const offerReason=currentOffer.reasons[0];
+      const reasonWords=!portraitWarning && offerReason ? offerReasonWord(offerReason.code) : '';
+      // with the reason beside Start, the owl keeps inviting to start; it speaks of a block only when no reason is shown
+      paintSetupPrompt(start.disabled && !reasonWords?'setup.blocked':'setup.ready',portraitWarning);
+      const reasonLine=$('.start-reason',setEl);
+      reasonLine.textContent=reasonWords;
+      reasonLine.hidden=!reasonWords;
     }
     if (start.disabled) start.setAttribute('aria-disabled','true');
     else start.removeAttribute('aria-disabled');
   }
   function pressArea(id) {
+    familyNotices.withdraw(loadDecks);
+    familyNotices.withdraw(startGame);
     var all = areaChip(AREA_ALL), c = areaChip(id);
     if (!all || !c) return;
     if (c === all) areaChips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === all)); });
@@ -187,5 +219,5 @@
     });
     areaChips.forEach(function (c) { c.addEventListener('click', function () { pressArea(c.dataset.area); play('choose'); }); });
     // the seats and the game change what a round and a game need
-    $$('input[name="' + PARAM_SEATS + '"]', setEl).forEach(function (r) { r.addEventListener('change', () => { lengthChoice = null; areasLine(); }); });
+    $$('input[name="' + PARAM_SEATS + '"]', setEl).forEach(function (r) { r.addEventListener('change', () => { if (!DATA.offers[setEl.dataset.game].listKits) lengthChoice = null; areasLine(); }); });
   }

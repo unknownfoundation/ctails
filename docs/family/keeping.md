@@ -46,7 +46,7 @@ Cloud Balloon opens the quiz list on reload. Its only product store holds right 
 
 Cloud Forest saves its game position after accepted moves, cover changes and active-play checkpoints. Reload validates its format, rules, data and position, discards older formats and unpointed snapshots, and restores the same phase behind pause. A plain visit without a compatible position opens **Choose a game**.
 
-Finishing or ending a game clears the position. **Play again** opens setup with the finished table's seats and choices, and **Start** creates the next position. Going to **Choose a game** restores the setup defaults and keeps the names typed in each slot. An older settings record opens with empty names and default setup.
+Finishing a game, choosing **End game** from its pause or confirming **Leave** from the table clears the position. **Restart game** starts a fresh table with the same choices. Returning from a game’s rules resumes both clocks. If the browser refuses to clear the save, Forest opens **Choose a game** for that visit and shows its storage notice. **Play again** opens setup with the finished table's seats and choices, and **Start** creates the next position. Going to **Choose a game** restores the setup defaults and keeps the names typed in each slot. An older settings record opens with empty names and default setup.
 
 ## Shared Origin
 

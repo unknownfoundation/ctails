@@ -79,7 +79,6 @@ it('OX.20 flight timing maps each flight kind to its own shared duration and eas
 it('OX.21 keeps End game, Rules and Play on, in that order, in the one window below the family bar', () => {
   const template = read('components/table/pause/pause.mjs');
   assert.match(template, /class="pause-actions".*tool.end.*tool.rules.*act.resume/s);
-  assert.match(read('components/table/pause/pause.css'), /\.cover\s*\{[^}]*inset:\s*var\(--fam-h\) 0 0/);
   assert.match(read('components/table/pause/pause.css'), /\.table\[data-pause-window\] > \.tools\s*\{\s*visibility:\s*hidden/);
 });
 

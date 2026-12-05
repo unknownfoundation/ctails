@@ -2,6 +2,7 @@
   "styles": {
     "out": "cloudforest/cloudforest.css",
     "layer": "cloud",
+    "collapseWhitespace": true,
     "files": [
       "src/family/tokens/scale.tokens.json",
       "src/family/components/bar/wordmarks.css",
@@ -33,6 +34,7 @@
       "src/family/components/timer/timer.css",
       "src/family/components/timer/timer.motion.css",
       "src/family/components/links/links.css",
+      "src/family/components/about/credits.css",
       "src/family/components/notice/notice.css",
       "src/family/components/notice/notice.motion.css",
       "src/family/components/motion/motion.css",
@@ -91,12 +93,14 @@
     "parts": [
       "src/apps/cloudforest/features/core.js",
       "src/family/features/keyboard.js",
+      "src/family/features/scrollbar-room.js",
+      "src/family/features/present-notices.mjs",
+      "src/family/features/mount-notices.js",
+      "src/family/features/window-bar.js",
       "src/apps/cloudforest/consts/captions.mjs",
       "src/family/features/loader.js",
       "src/family/features/reading-sheet.mjs",
       "scripts/build/escape.mjs",
-      "src/family/components/source-links/follow-up-search-config.mjs",
-      "src/family/components/source-links/follow-up-search.mjs",
       "src/family/components/source-links/source-links.mjs",
       "src/apps/cloudforest/lib/source-topic.mjs",
       "src/apps/cloudforest/features/parts.js",

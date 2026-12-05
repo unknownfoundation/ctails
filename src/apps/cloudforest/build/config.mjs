@@ -25,9 +25,9 @@ const classFindings = validate(read('screen-classes.schema.json'), screenClasses
 if (classFindings.length) throw new Error(classFindings.join('\n'));
 const SCREEN_CLASSES = Object.fromEntries(screenClasses.map(screen=>[screen.name,screen]));
 const {phone}=SCREEN_CLASSES;
-const {narrowBelow,compactBelow}=phone.dialogs;
+const {narrowBelow}=phone.dialogs;
 const bounds=screenClasses.map(screen=>screen.below??Infinity);
-if (narrowBelow>=compactBelow || compactBelow>phone.below ||
+if (narrowBelow>phone.below ||
     bounds.some((bound,index)=>index>0 && bound<=bounds[index-1])) {
   throw new Error('config/screen-classes.json: dialog and screen bounds must increase');
 }

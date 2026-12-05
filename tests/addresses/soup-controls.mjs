@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const STORAGE = 'storage/index.html';
 const AURORA = 'databases/amazon-aurora/index.html';
 const LONG_TITLE = 'storage/aws-elastic-disaster-recovery/index.html';
-const ASK_AI = '.panel .ask-ai-mark';
+const WEB_SEARCH = '.panel .web-search-mark';
 const SOURCE = '.source-list-link';
 const FIELD = '#search .field';
 const INK = 'rgb(16, 19, 28)';
@@ -79,7 +79,7 @@ export function soupControlCases({ tab, page, visit, viewport }) {
       }, (await tab.frame()).toString('base64'), samples.points);
       assert.deepEqual(pixels, samples.points.map(() => INK_PIXEL), 'ink closes the top and bottom of each text line');
     } },
-    { name: 'FN.04 SM.03 D06 Ask AI keeps its 44 px button face in every kind', async run() {
+    { name: 'FN.04 SM.03 D06 Search the web keeps its 44 px button face in every kind', async run() {
       await visit(AURORA);
       const sizes = await page.read(selector => [...document.querySelectorAll(selector)].map(link => {
         const { width, height } = link.getBoundingClientRect();
@@ -88,12 +88,12 @@ export function soupControlCases({ tab, page, visit, viewport }) {
         const inset = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) +
           parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
         return { kind: link.closest('.panel').dataset.kind, extra: width - contents - inset - parseFloat(style.columnGap), height };
-      }), ASK_AI);
+      }), WEB_SEARCH);
       assert.deepEqual(sizes.map(mark => [Math.round(mark.extra), mark.height]), sizes.map(() => [0, BUTTON_HEIGHT]));
       assert.deepEqual([...new Set(sizes.map(mark => mark.kind))], ['rules', 'parts', 'choose', 'cost']);
     } },
     { name: 'SM.03 D09 the footer About button has the Soup ink rim and block', async run() {
-      for (const address of [STORAGE, AURORA, 'terms/index.html']) {
+      for (const address of [STORAGE, AURORA]) {
         await visit(address);
         const paint = await page.read(() => {
           const button = document.querySelector('.ft-about');
@@ -116,7 +116,7 @@ export function soupControlCases({ tab, page, visit, viewport }) {
       }, FIELD);
       assert.deepEqual(field, { height: BUTTON_HEIGHT, shadow: INK + ' 0px 4px 0px 0px', rim: '3px' });
     } },
-    { name: 'SM.03 D13 a fine pointer lifts Ask AI over 120 ms and touch has no hover lift', async run() {
+    { name: 'SM.03 D13 a fine pointer lifts Search the web over 120 ms and touch has no hover lift', async run() {
       await visit(AURORA);
       await tab.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
       const point = await page.read(selector => {
@@ -124,10 +124,10 @@ export function soupControlCases({ tab, page, visit, viewport }) {
         mark.scrollIntoView({ block: 'center', behavior: 'instant' });
         const { left, top, width, height } = mark.getBoundingClientRect();
         return { x: left + width / 2, y: top + height / 2 };
-      }, ASK_AI);
+      }, WEB_SEARCH);
       if (viewport === 'phone') {
         assert.equal(await page.read(() => matchMedia('(hover: hover) and (pointer: fine)').matches), false);
-        assert.equal(await page.read(selector => getComputedStyle(document.querySelector(selector)).transform, ASK_AI), 'none');
+        assert.equal(await page.read(selector => getComputedStyle(document.querySelector(selector)).transform, WEB_SEARCH), 'none');
         return;
       }
       await tab.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
@@ -144,12 +144,12 @@ export function soupControlCases({ tab, page, visit, viewport }) {
           await new Promise(resolve => requestAnimationFrame(resolve));
         }
         return { hovered: mark.matches(':hover'), duration, end: transform(), intermediate: samples.some(y => y < 0 && y > endpoint) };
-      }, ASK_AI, MARK_LIFT);
+      }, WEB_SEARCH, MARK_LIFT);
       assert.deepEqual(motion, { hovered: true, duration: MARK_TRANSITION, end: MARK_LIFT, intermediate: true });
     } },
-    { name: 'SM.05 D07 Ask AI reaches the edges of a 44 px target', async run() {
+    { name: 'SM.05 D07 Search the web reaches the edges of a 44 px target', async run() {
       await visit(AURORA);
-      assert.deepEqual(await page.read(markReach, ASK_AI, MARK_REACH), { height: BUTTON_HEIGHT, edges: [true, true] }, ASK_AI);
+      assert.deepEqual(await page.read(markReach, WEB_SEARCH, MARK_REACH), { height: BUTTON_HEIGHT, edges: [true, true] }, WEB_SEARCH);
       if (viewport !== 'phone') return;
       const point = await page.read((selector, reach) => {
         const mark = document.querySelector(selector);
@@ -159,43 +159,19 @@ export function soupControlCases({ tab, page, visit, viewport }) {
         }, { once: true });
         const { left, top, width, height } = mark.getBoundingClientRect();
         return { x: left + width / 2, y: top + height / 2 - reach };
-      }, ASK_AI, MARK_REACH);
+      }, WEB_SEARCH, MARK_REACH);
       await tab.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
       await tab.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      await page.until(selector => document.querySelector(selector).dataset.tapped === 'true', 'The edge tap did not activate ' + ASK_AI, ASK_AI);
+      await page.until(selector => document.querySelector(selector).dataset.tapped === 'true', 'The edge tap did not activate ' + WEB_SEARCH, WEB_SEARCH);
     } },
-    { name: 'F6 D07 the Terms mark reaches both clear edges and yields to the term button', async run() {
-      await visit('terms/index.html#term-longest-prefix-match');
-      const neighbour = await page.read((reach, inset) => {
-        const term = document.querySelector('#term-longest-prefix-match');
-        const button = term.querySelector('.row-btn');
-        const mark = term.querySelector('.row-name .section-source');
-        button.scrollIntoView({ block: 'center', behavior: 'instant' });
-        const buttonBox = button.getBoundingClientRect();
-        const { left, top, width, height } = mark.getBoundingClientRect();
-        const x = left + width / 2;
-        const y = top + height / 2;
-        const hit = (x, y) => {
-          const node = document.elementFromPoint(x, y);
-          if (mark.contains(node)) return 'mark';
-          if (button.contains(node)) return 'button';
-          return null;
-        };
-        const buttonX = x >= buttonBox.left && x < buttonBox.right ? x : buttonBox.left + buttonBox.width / 2;
-        return { height, hits: [-reach, 0, reach].map(offset => hit(x, y + offset)),
-          buttonEdge: hit(buttonX, buttonBox.bottom - inset) };
-      }, MARK_REACH, TERM_BUTTON_SAMPLE);
-      assert.deepEqual(neighbour, { height: MARK_HEIGHT,
-        hits: [viewport === 'phone' ? 'button' : 'mark', 'mark', 'mark'], buttonEdge: 'button' });
-    } },
-    { name: 'SM.05 D12 Ask AI links have the 3 px black keyboard ring', async run() {
+    { name: 'SM.05 D12 Search the web links have the 3 px black keyboard ring', async run() {
       await visit(AURORA);
       await tab.key('Tab');
       const rings = await page.read(selector => [...document.querySelectorAll(selector)].map(mark => {
         mark.focus();
         const style = getComputedStyle(mark);
         return [mark.matches(':focus-visible'), style.outlineColor, style.outlineStyle, parseFloat(style.outlineWidth), parseFloat(style.outlineOffset)];
-      }), ASK_AI);
+      }), WEB_SEARCH);
       assert.ok(rings.length > 0);
       assert.deepEqual(rings, rings.map(() => [true, BLACK, 'solid', FOCUS_WIDTH, FOCUS_OFFSET]));
     } },

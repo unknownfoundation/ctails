@@ -2,12 +2,14 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { Script } from 'node:vm';
-import { reachedState, readSystemState, registeredAddresses } from '../../addresses/registered.mjs';
+import { forestStateLabels, reachedState, readSystemState, registeredAddresses } from '../../addresses/registered.mjs';
 
 const PRODUCT = 'cloudsoup';
+const FOREST_LABELS = forestStateLabels(fileURLToPath(new URL('../../../',import.meta.url)));
 const STORAGE = 'cloudsoup/storage/index.html';
 const SEARCH = STORAGE + '?q=s3';
 const DRAWER = STORAGE + '?drawer=open';
@@ -148,7 +150,7 @@ function balloonVerdictAt({ state = 'paired-evidence', verdict = 'right', answer
     })[selector],
     querySelectorAll: selector => {
       if (selector === '.choices > li > .choice-explanation > .choice-say') return Array(plate ? 4 : 0).fill({});
-      if (selector.endsWith('.source-link:not([data-ask-ai])')) return destinations.map(href => ({
+      if (selector.endsWith('.source-link:not([data-web-search])')) return destinations.map(href => ({
         getAttribute: key => key === 'href' ? href : null,
         hasAttribute: name => ({ 'data-stands-on': sourceMarker, 'data-field-aria': ariaMarker })[name] ?? false,
       }));
@@ -163,13 +165,14 @@ function balloonVerdictAt({ state = 'paired-evidence', verdict = 'right', answer
 
 function forestAt(address, { screen = 'play', elements = {}, list, opening = false, scripted = true } = {}) {
   return inDocument(reachedState, {
-    elements: { main: { dataset: { screen } }, '#part-error': { hidden: true }, ...elements },
+    elements: { main: { dataset: { screen } },
+      '#game-data': {textContent:JSON.stringify({shared:{owlVariants:{'ended.decks-spent':['The last deck ran out.']}}})}, ...elements },
     list,
     documentElement: {
       classList: { contains: name => name === 'js' ? scripted : name === 'unrelated' },
       hasAttribute: name => name === 'data-opening-table' && opening,
     },
-  }, { product: 'cloudforest', address, phone: true });
+  }, { product: 'cloudforest', address, phone: true, forestLabels: FOREST_LABELS });
 }
 
 function reachedForestEnd({ game = 'last-card', places = ['1', '2', '2'], score = '0', right = '2', address = FOREST_END } = {}) {
@@ -181,7 +184,7 @@ function reachedForestEnd({ game = 'last-card', places = ['1', '2', '2'], score 
     screen: 'end',
     elements: {
       '#end': { dataset: { game } },
-      '#end-again': painted,
+      '#end-again': painted, '#end-other': painted,
     },
     list: { '#end .end-seat': rows },
   });
@@ -390,9 +393,9 @@ describe('Registered addresses', () => {
     it('N129 the home and notice are both painted for a notice review', () => {
       const address = 'cloudballoon/index.html?state=home&notice=1';
       const world = { state: 'home' };
-      const elements = { '#home button[data-area]': painted, '.notice': painted };
+      const elements = { '#home button[data-area]': painted, '.family-notice:popover-open': painted };
       assert.equal(balloonAt(address, { world, elements }), true);
-      assert.equal(balloonAt(address, { world, elements: { ...elements, '.notice': null } }), false);
+      assert.equal(balloonAt(address, { world, elements: { ...elements, '.family-notice:popover-open': null } }), false);
       assert.equal(balloonAt(address, { world, elements: { ...elements, '#home button[data-area]': null } }), false);
       assert.equal(balloonAt(address, { elements }), false);
     });
@@ -485,29 +488,30 @@ describe('Registered addresses', () => {
       assert.equal(reachedForestEnd({ score: 'wrong' }), false);
       assert.equal(reachedForestEnd({ right: 'wrong' }), false);
       assert.equal(reachedForestEnd({ places: ['1', '2'], address: 'cloudforest/index.html?screen=end&seats=2' }), true);
-      assert.equal(reachedForestEnd({ places: ['1'], address: 'cloudforest/index.html?screen=end&seats=1' }), true);
+      assert.equal(reachedForestEnd({ places: ['1'], address: 'cloudforest/index.html?screen=end&seats=1' }), false);
       assert.equal(reachedForestEnd({ places: ['1', '2'], address: 'cloudforest/index.html?screen=end' }), false);
       assert.equal(reachedForestEnd({ places: ['1', '2', '3', '4'], address: 'cloudforest/index.html?screen=end' }), true);
     });
 
-    it('N130 the Collect ending shows the winner and the shared third place by list entries', () => {
-      const address = 'cloudforest/index.html?screen=end&game=collect';
-      const collect = ({ score, right, scoreText, rightText, endGame = 'collect', identifiesSeats = true } = {}) =>
+    it('N130 the Collect deck ending shows two shared first places with exact list entries', () => {
+      const address = 'cloudforest/index.html?screen=end&game=collect&seats=4&end=decks&outcome=shared-first-2';
+      const collect = ({ score, right, scoreText, rightText, endGame = 'collect', identifiesSeats = true, reason = 'The last deck ran out.' } = {}) =>
         forestAt(address, {
           screen: 'end',
-          elements: { '#end': { dataset: { game: endGame } }, '#table': { dataset: { engine: 'collect' } }, '#end-again': painted },
-          list: { '#end .end-seat': [['4','1','5','5'],['3','2','4','5'],['1','3','2','4'],['2','3','2','4']]
+          elements: { '#end': { dataset: { game: endGame } }, '#table': { dataset: { engine: 'collect' } }, '#end .end-owl': {textContent:reason}, '#end-again': painted, '#end-other': painted },
+          list: { '#end .end-seat': [['1','1','3','3'],['3','1','3','3'],['2','3','2','2'],['4','4','1','1']]
             .map(([seat,place,entries,answers])=>({
               dataset:{seat:identifiesSeats ? seat : undefined,place,score:score ?? entries,right:right ?? answers},
               querySelector:selector=>({
                 '.end-seat-name':{textContent:'Player '+seat},
-                '.end-seat-score':{...painted,textContent:(scoreText ?? entries)+' entries'},
+                '.end-seat-score':{...painted,textContent:(scoreText ?? entries)+(entries==='1'?' entry filled':' entries filled')},
                 '.end-seat-right':{...painted,textContent:(rightText ?? answers)+' right'},
               })[selector] ?? null,
             })) },
         });
       assert.equal(collect(), true);
       assert.equal(collect({ score: '99' }), false);
+      assert.equal(collect({ reason: 'The list is complete.' }), false);
       assert.equal(collect({ right: '99' }), false);
       assert.equal(collect({ scoreText: '99' }), false);
       assert.equal(collect({ rightText: '99' }), false);
@@ -553,7 +557,7 @@ describe('Registered addresses', () => {
       assert.equal(setup({ scripted: false }), false);
       assert.equal(setup({ opening: true }), false);
       assert.equal(setup({ elements: { ...elements, '#about': null } }), false);
-      assert.equal(setup({ elements: { ...elements, '#part-error': { hidden: false } } }), false);
+      assert.equal(setup({ elements: { ...elements, '.family-notice[data-kind=error]:popover-open': painted } }), false);
     });
 
     it('N130 the plain and blocked-storage addresses show their own setup controls', () => {
@@ -561,10 +565,13 @@ describe('Registered addresses', () => {
       const setup = (query, controls) => forestAt('cloudforest/index.html' + query, { screen: 'setup', elements: controls });
       assert.equal(setup('', elements), true);
       assert.equal(setup('?notice=1', elements), false);
-      assert.equal(setup('?notice=1', { ...elements, '#notice': painted }), true);
+      assert.equal(setup('?notice=unavailable', elements), false);
+      assert.equal(setup('?notice=unavailable', { ...elements, '.family-notice:popover-open [data-label="notice.store"]': painted }), true);
       assert.equal(setup('?notice=tabs', elements), false);
-      assert.equal(setup('?notice=tabs', { ...elements, '#notice-tabs': painted }), true);
-      assert.equal(setup('?notice=1', { '#notice': painted }), false);
+      assert.equal(setup('?notice=tabs', { ...elements, '.family-notice:popover-open [data-label="notice.tabs"]': painted }), true);
+      assert.equal(forestAt('cloudforest/index.html?notice=1',{screen:'play',elements: {
+        '#table':{dataset:{engine:'last-card'}}, '.family-notice:popover-open [data-label="notice.lost"]':painted,
+      }}), true);
       assert.equal(setup('?screen=setup&state=choose', elements), true);
     });
 
@@ -576,12 +583,18 @@ describe('Registered addresses', () => {
       assert.equal(check('2','1'),false);
     });
 
-    it('N130 a table rules review and a question both need their own painted panel', () => {
-      const rules = extra => forestAt('cloudforest/index.html?screen=rules', { elements: {
-        '#rules': painted, '#table': { dataset: { engine: 'last-card', gstate: 'played', cover: 'rules' } }, ...extra,
+    it('N130 a rules address needs its own game and visible rules', () => {
+      const rules = extra => forestAt('cloudforest/rules-ladder.html', { elements: {
+        main: { dataset: { engine: 'ladder' } }, 'main h1': { ...painted, textContent: 'Ladder' },
+        'main .rules-page': painted, ...extra,
       } });
       assert.equal(rules({}), true);
-      assert.equal(rules({ '#rules': null }), false);
+      assert.equal(rules({ main: { dataset: { engine: 'collect' } } }), false);
+      assert.equal(rules({ 'main h1': { ...painted, textContent: '' } }), false);
+      assert.equal(rules({ 'main .rules-page': null }), false);
+    });
+
+    it('N130 a question needs a painted prompt and controls', () => {
       const prompt = '#question-window #question-heading';
       const controls = '#question-window :is(.question-actions button, .choices button, .letters li)';
       const question = extra => forestAt('cloudforest/index.html?game=collect&state=question', { elements: {

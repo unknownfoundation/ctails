@@ -13,7 +13,7 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
   const close = () => rmSync(scratch, { recursive: true, force: true });
   try {
     const originalDist = join(root, 'src/apps', site, 'dist');
-    for (const input of ['src/apps', 'src/family', 'scripts', 'LICENSE', 'LICENSE-CONTENT']) {
+    for (const input of ['src/apps', 'src/family', 'scripts', 'package.json', 'LICENSE', 'LICENSE-CONTENT']) {
       cpSync(join(root, input), join(scratch, input), { recursive: true, dereference: true, filter: path => path !== originalDist });
     }
     const family = join(scratch, 'src/family/locales');

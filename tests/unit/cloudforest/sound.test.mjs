@@ -79,7 +79,7 @@ function score({ muted, dealt = [] }) {
     showPartError:error=>{throw error;},
     localStorage: { getItem: () => muted ? 'off' : null }, location: { search: '' },
     getComputedStyle: () => ({ getPropertyValue: token => settings.lengths?.[token] ?? '10ms' }), Math: Object.create(Math),
-    shown: () => true, ms: () => 100,
+    shown: () => true, ms: () => 100, RULES_DEPARTURE: 'forestRulesTable',
   };
   context.Math.random = () => 0.75;
   runInNewContext(soundScript({ title: 'Fixture score', from: 'Forest', settings, api: 'ForestSound' }) +

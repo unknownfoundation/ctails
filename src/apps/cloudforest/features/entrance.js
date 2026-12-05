@@ -16,12 +16,21 @@
     });
     groups.forEach(function (g) { seen.observe(g); });
   }
-  var bigLogo = setup && $('.mh-large .mh-logo', setup);
-  function twinkle() {
-    if (!bigLogo || bigLogo.classList.contains('m-twinkle')) return;
-    bigLogo.classList.add('m-twinkle');
-    var star = $('.mh-twinkle', bigLogo);
-    star.addEventListener('animationend', function () { bigLogo.classList.remove('m-twinkle'); }, { once: true });
+  // a logo outside a link replays its star on a press (one inside a link leaves the page)
+  if (setup) $$('.mh-logo:not(a .mh-logo)').forEach(logo => logo.addEventListener('click', () => twinkle(logo)));
+  // with no logo named, the page's opening replays the catalogue's large one
+  function twinkle(logo = setup && $('.mh-large .mh-logo', setup)) {
+    if (!logo) return;
+    // as on the family's other logos, a press while the star still plays starts nothing
+    if (logo.classList.contains('m-twinkle')) return;
+    const star=$('.mh-twinkle',logo);
+    logo.classList.add('m-twinkle');
+    const animation=star.getAnimations()[0];
+    if (!animation) logo.classList.remove('m-twinkle');
+    else {
+      const idle=() => logo.classList.remove('m-twinkle');
+      animation.finished.then(idle,idle);
+    }
   }
   // beat two, "Start the game": the clearing is dark, the lantern lights (its sound, `lantern`, in sound.js), its light
   // widens over the stump, under the cards and the seats, as the dark lifts and the creatures' eyes open; then

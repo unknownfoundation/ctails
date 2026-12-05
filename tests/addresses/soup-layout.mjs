@@ -179,19 +179,16 @@ export function settingBoxes() {
 
 // How the foot of a card stands: the gap between two sections, the gaps from the last section to the day of the check,
 // and the gap from the last of the card to the foot (the bar of Previous and Next, where the page draws it, is part of
-// the card); and where the terms are linked: the links to the terms page in the footer and in the card's body. The
-// function runs in the page.
+// the card). The function runs in the page.
 export function footGaps() {
   const box = element => element?.getBoundingClientRect();
   const panels = [...document.querySelectorAll('.col-main > .panel')];
   const section = box(panels[1].querySelector('.kind-head')).top - box(panels[0]).bottom;
   const sources = document.querySelector('.col-main > .source-list');
-  const toTerms = selector => [...document.querySelectorAll(selector)].filter(link => new URL(link.href).pathname.endsWith('/cloudsoup/terms/index.html')).length;
   const bar = box(document.querySelector('.soup-bar'));
   const last = bar && bar.height > 0 ? bar : box(sources);
   return {
     section, sourcesLast: sources === sources?.parentElement.lastElementChild, toFoot: box(document.querySelector('.ft')).top - last.bottom,
-    termsInFoot: toTerms('.ft a[href]'), termsInCard: toTerms('article.soup-svc a[href]'),
   };
 }
 
@@ -334,14 +331,12 @@ export function soupLayoutCases({ page, visit, viewport, cards }) {
     assert.notEqual(count, null, selector + ' is not on ' + address);
     return count;
   };
-  const footCase = { name: 'A card ends in its list of sources and the one link to the terms is in the footer', async run() {
+  const footCase = { name: 'A card ends in its list of sources', async run() {
     for (const address of FOOT_CARDS) {
       await visit(address);
-      const { section, sourcesLast, toFoot, termsInFoot, termsInCard } = await page.read(footGaps);
+      const { section, sourcesLast, toFoot } = await page.read(footGaps);
       assert.ok(sourcesLast, address);
-      assert.equal(termsInFoot, 1, address + ': the footer does not hold one link to the terms');
-      assert.equal(termsInCard, 0, address + ': the card holds a link to the terms');
-      assert.ok(section > 0, address + ': no gap between two sections was measured');
+                  assert.ok(section > 0, address + ': no gap between two sections was measured');
       assert.ok(toFoot >= MIN_FOOT_GAP, address + ': the card and its footer stand only ' + toFoot + ' apart');
     }
   } };

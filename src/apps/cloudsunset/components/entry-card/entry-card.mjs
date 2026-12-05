@@ -1,8 +1,9 @@
 // The card an entry's row opens to: what it is (its area, its scope, its line, its days), what AWS says of it (its note,
 // its page, what supports it, its guide, the announcement it is sourced from) and its way to its card in Cloud Soup.
-import { CATEGORY_SET, CATEGORY_WORDS, DATE_FIELDS, DAY_FIELD, FIELD_ANNOUNCEMENT, FIELD_ANNOUNCEMENT_READ_ON, FIELD_GUIDE, FIELD_LISTED_ON, FIELD_PAGE, FIELD_PAGE_ROLE, FIELD_RELATED_ANNOUNCEMENT, FIELD_SUPPORT_PAGE, STATE_WORDS, KIND_ENTRY, KIND_RENAME, KIND_VERSION, PAGE_ROLE_LABELS, STANDS_ON_ANNOUNCEMENT } from '../../consts/entries.mjs';
-import { renderAskAi, sourcePageAddress } from '../../../../family/components/source-links/source-links.mjs';
-import { keyDate, time } from '../../build/dates.mjs';
+import { CATEGORY_SET, CATEGORY_WORDS, DATE_FIELDS, DAY_ANNOUNCED, DAY_FIELD, FIELD_ANNOUNCEMENT, FIELD_ANNOUNCEMENT_READ_ON, FIELD_GUIDE, FIELD_LISTED_ON, FIELD_PAGE, FIELD_PAGE_ROLE, FIELD_REPLACEMENT, FIELD_REPLACEMENT_STATUS, FIELD_RELATED_ANNOUNCEMENT, FIELD_SUPPORT_PAGE, STATE_WORDS, KIND_ENTRY, KIND_RENAME, KIND_VERSION, PAGE_ROLE_LABELS, REPLACEMENT_NONE, STANDS_ON_ANNOUNCEMENT, STATE_RENAMED } from '../../consts/entries.mjs';
+import { renderWebSearch } from '../../../../family/components/source-links/web-search-link.mjs';
+import { sourcePageAddress } from '../../../../family/components/source-links/source-links.mjs';
+import { dateKey, dmy, keyDate, time } from '../../build/dates.mjs';
 import { E } from '../../build/escape.mjs';
 import { namedSource } from '../../build/links.mjs';
 import { lab, raw } from '../../build/locales.mjs';
@@ -59,9 +60,17 @@ function renderLinks(item, state) {
       sources: { date: { day: { field: `${item.ref}.${FIELD_ANNOUNCEMENT_READ_ON}` } } } }) : '';
     chips.push(`<li>${chip}${readDay}</li>`);
   }
-  const askAi = renderAskAi({ place: 'retirement', subject: { service: name, state: raw(STATE_WORDS[state]) },
-    word: raw, escape: E, nameRef: ref });
-  if (askAi) chips.push(`<li>${askAi}</li>`);
+  const [day, dayKind] = keyDate(item);
+  const rename = item.kind === KIND_RENAME;
+  const replacement = rename ? STATE_RENAMED : record[FIELD_REPLACEMENT_STATUS];
+  const status = raw(STATE_WORDS[state]);
+  const shownState = day && dayKind !== DAY_ANNOUNCED ? raw(dateKey(dayKind, state)) + ' ' + dmy(day) : status;
+  const nextName = rename ? record.new_name : record[FIELD_REPLACEMENT];
+  const destination = nextName ? raw('row.arrow') + ' ' + nextName :
+    replacement === REPLACEMENT_NONE ? raw('row.noReplacement') : '';
+  const webSearch = renderWebSearch({ subject: { type: 'entry', kind: item.kind, moment: state, replacement,
+    service: name, state: shownState, destination }, word: raw, escape: E, nameRef: ref });
+  if (webSearch) chips.push(`<li>${webSearch}</li>`);
   return chips.length ? '<ul class="source-links">' + chips.join('') + '</ul>' : '';
 }
 

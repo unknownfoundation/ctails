@@ -23,12 +23,19 @@ export function cardPlace(place,deck) {
   return {...physical,kind,type,printedBand,...(suit!==undefined && {suit})};
 }
 
-export function dealOpeningHands({stock,seats,starter,handSize}) {
+// A skipped face remains in place for the next seat or the first draw.
+export function takeOpeningCard(stock, allows) {
+  const index=allows ? stock.findIndex(allows) : 0;
+  if (index<0 || index>=stock.length) throw new Error('Opening hand lacks eligible cards');
+  return stock.splice(index,1)[0];
+}
+
+export function dealOpeningHands({stock,seats,starter,handSize,allows}) {
   const first=seats.indexOf(starter);
   if (first<0 || stock.length<handSize*seats.length) throw new Error('Opening hands lack a starter or stock');
   const order=[...seats.slice(first),...seats.slice(0,first)];
   const deck=[...stock];
-  const receipts=handReceipts(order,handSize,()=>deck.shift()).map(({id,seat})=>({placeId:id,seat}));
+  const receipts=handReceipts(order,handSize,()=>takeOpeningCard(deck,allows)).map(({id,seat})=>({placeId:id,seat}));
   const hands=Object.fromEntries(seats.map(seat=>[seat,[]]));
   for (const {placeId,seat} of receipts) hands[seat].push(placeId);
   return {hands,receipts,stock:deck};

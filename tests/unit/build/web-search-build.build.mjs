@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { it } from 'node:test';
-import { ASK_AI_CONFIG_PATH } from '../../../scripts/check/follow-up-links/inspect.mjs';
+import { WEB_SEARCH_CONFIG_PATH } from '../../../scripts/check/web-search-links/inspect.mjs';
 import { builtFiles } from '../../lib/build-reference.mjs';
 import { archive, buildArchive, PRODUCTS, runSite } from './archive.mjs';
 
@@ -18,7 +18,7 @@ function buildProducts(root) {
   for (const site of PRODUCTS) buildArchive(root, site);
 }
 
-it('A14 A22 builds the same bytes twice and removes Ask AI from every product when switched off', t => {
+it('A14 A22 builds the same bytes twice and removes Search the web from every product when switched off', t => {
   const root = archive(t);
   buildProducts(root);
   const first = snapshot(root);
@@ -30,14 +30,14 @@ it('A14 A22 builds the same bytes twice and removes Ask AI from every product wh
   for (const [path, bytes] of second) assert.ok(bytes.equals(first.get(path)), path + ' emitted different bytes');
   t.diagnostic(second.size + ' public build files compared byte for byte');
 
-  const config = join(root, ASK_AI_CONFIG_PATH);
+  const config = join(root, WEB_SEARCH_CONFIG_PATH);
   const before = readFileSync(config, 'utf8');
-  const off = before.replace('ASK_AI_ENABLED = true', 'ASK_AI_ENABLED = false');
+  const off = before.replace('WEB_SEARCH_ENABLED = true', 'WEB_SEARCH_ENABLED = false');
   assert.notEqual(off, before, 'the family switch starts on');
   writeFileSync(config, off);
   buildProducts(root);
   for (const site of PRODUCTS) {
-    for (const check of ['follow-up-links', 'source-links/source-links']) {
+    for (const check of ['web-search-links', 'source-links/source-links']) {
       const run = runSite(root, 'scripts/check/' + check + '.mjs', site);
       assert.equal(run.status, 0, run.stdout + run.stderr);
     }

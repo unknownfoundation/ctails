@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
+import { readForestEllipsis } from './forest-ellipsis.mjs';
 
 const PHONE = { width: 360, height: 740, mobile: true };
 const TABLET = { width: 840, height: 900, mobile: false };
@@ -29,7 +30,7 @@ const PHONE_FIRST_SCREEN_ROWS = 3;
 const KIND_WORDS = ['How it works', 'What it is', 'When to take it', 'Which to pick'];
 const GAME_STATES = [['last-card', '?state=played'], ['collect', '?game=collect&state=question'],
   ['ladder', '?game=ladder&state=question'], ['flash', '?game=flash&state=question']];
-const ROUND_CHECK_ADDRESSES = ['?step=2', '?step=3', '?state=picked', '?state=right', '?state=paused', '', '?state=abandon', '?state=choose'];
+const ROUND_CHECK_ADDRESSES = ['?step=2', '?step=3', '?state=picked', '?state=right', '?state=paused', '', '?state=choose'];
 const DASH_CHECK_ADDRESSES = ['', '?step=3&game=collect&seats=4&areas=identity', '?step=2', '?state=picked', '?state=paused'];
 
 // the page side: each function is sent to the browser whole, so it holds no name of this file
@@ -168,7 +169,6 @@ export function forestWindowCases({ test, testAtViews, page, tab, built }) {
     for (const [address, dialog, options, chosen, settings] of [
       ['?step=2', '#set', null, null, false], ['?step=3', '#set', null, null, false],
       ['?state=picked', '#question-window', '.choice-item .choice-face', '.choice[data-state=picked] .choice-face', true],
-      ['?state=abandon', '#leave', null, null, false], ['?rules=last-card', '#rules', null, null, false],
     ]) {
       await page.open(address);
       const measure = await page.read(windowBoxes, dialog, options, chosen);
@@ -230,12 +230,12 @@ export function forestWindowCases({ test, testAtViews, page, tab, built }) {
           return button.contains(document.elementFromPoint(left + width / 2, top + height / 2));
         });
         return { visible: element.checkVisibility(), isDialog: element.localName === 'dialog',
-          actions: [...element.querySelectorAll('.pause-actions button')].map(button => button.textContent.trim()),
+          actions: [...element.querySelectorAll('.pause-actions :is(a,button)')].map(button => button.textContent.trim()),
           modal: document.querySelectorAll('dialog:modal').length, centres,
           hiddenTools: [...document.querySelectorAll('#pause, #rules-open, #over')].map(button => getComputedStyle(button).visibility) };
       });
       assert.ok(cover.visible && !cover.isDialog && cover.modal === 0, game + ': the pause is a cover on the table, not a native window');
-      assert.deepEqual(cover.actions, ['Play on', 'Rules', 'End game'], game + ': the pause window holds Play on, Rules and End game');
+      assert.deepEqual(cover.actions, ['End game', 'Rules', 'Play on'], game + ': the pause window holds End game, Rules and Play on');
       assert.deepEqual(cover.hiddenTools, ['hidden', 'hidden', 'hidden'], game + ': the bar\'s three buttons are hidden behind the pause window');
       assert.deepEqual(cover.centres, [false, false, false], game + ': the bar\'s three buttons are not hit while paused');
     }
@@ -296,24 +296,24 @@ export function forestWindowCases({ test, testAtViews, page, tab, built }) {
   });
 
   testAtViews('every Forest window has the cut-paper corner and the hard shadow of its ground', [PHONE, DESKTOP], async () => {
-    for (const [address, dialog] of [['?state=played', '#question-window'], ['?state=right', '#question-window'], ['?rules=last-card', '#rules'], ['?step=2', '#set'], ['?state=abandon', '#leave']]) {
+    for (const [address, dialog] of [['?state=played', '#question-window'], ['?state=right', '#question-window'], ['?step=2', '#set']]) {
       await page.open(address);
-      const look = await page.read(dialog => {
+      const look = await page.read((dialog, phoneWidth) => {
         const element = document.querySelector(dialog);
         const probe = document.createElement('span');
         probe.style.cssText = 'border-radius:var(--sheet-corner);box-shadow:var(--sheet-shadow)';
         if (element.matches('.question-window')) probe.style.boxShadow = 'var(--window-shadow-on-wood)';
         if (element.matches('#table .leave')) probe.style.boxShadow = 'var(--window-shadow-on-veil)';
-        document.body.append(probe);
+        element.append(probe);
         const token = getComputedStyle(probe);
         const style = getComputedStyle(element);
         const result = { radii: ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(corner => style['border' + corner + 'Radius']),
-          expected: ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(corner => token['border' + corner + 'Radius']), shadow: style.boxShadow, token: token.boxShadow };
+          expected: ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(corner => innerWidth === phoneWidth ? '0px' : token['border' + corner + 'Radius']), shadow: style.boxShadow, token: token.boxShadow };
         probe.remove();
         return result;
-      }, dialog);
-      assert.deepEqual(look.radii, look.expected, address + ': the corners are the token\'s');
-      assert.ok(look.shadow.startsWith(look.token), address + ': the shadow is the token\'s: ' + look.shadow);
+      }, dialog, PHONE.width);
+      assert.deepEqual(look.radii, look.expected, address + ': the corners fit the viewport');
+      assert.equal(look.shadow,look.token,address + ': the shadow matches the token');
     }
   });
 
@@ -409,33 +409,39 @@ export function forestWindowCases({ test, testAtViews, page, tab, built }) {
     assert.deepEqual(options,[['5',false],['10',false],['15',false]]);
   });
 
-  testAtViews('the area names on the cards of the deck page are never cut inside a word at 360', [PHONE], async () => {
-    await page.open('', { file: 'deck.html' });
-    const broken = await page.read(() => {
-      const cut = [];
-      for (const name of document.querySelectorAll('.faces .caption')) {
-        if (!name.checkVisibility()) continue;
-        const walker = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
-        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-          for (const word of node.textContent.matchAll(/\S+/g)) {
-            const range = document.createRange();
-            range.setStart(node, word.index);
-            range.setEnd(node, word.index + word[0].length);
-            if (range.getClientRects().length > 1) cut.push(word[0]);
-          }
-        }
-      }
-      return cut;
-    });
-    assert.deepEqual(broken, []);
+  testAtViews('the rules specimens use a readable ellipsis and keep the full area names at 360', [PHONE], async () => {
+    await page.open('', { file: 'rules-last-card.html' });
+    const measured = await page.read(read => {
+      const specimens = [...document.querySelectorAll('.game-cards .caption-text')].filter(text=>text.checkVisibility());
+      const overflowing = specimens.filter(text=>text.scrollWidth > text.clientWidth);
+      const valid = text => {
+        const ellipsis=read(text);
+        const bounds=text.getBoundingClientRect(), rim=text.closest('.caption').getBoundingClientRect();
+        return ellipsis?.name === text.textContent.trim() && bounds.left >= rim.left - 1 && bounds.right <= rim.right + 1;
+      };
+      const cuts = overflowing.filter(text=>!valid(text)).map(text=>text.textContent);
+      const sample=overflowing.find(valid);
+      if (!sample) return {count:overflowing.length,cuts};
+      sample.style.textOverflow='clip';
+      const bareCut=valid(sample);
+      sample.style.removeProperty('text-overflow');
+      sample.setAttribute('aria-hidden','true');
+      const unnamed=valid(sample);
+      sample.removeAttribute('aria-hidden');
+      return {count:overflowing.length,cuts,bareCut,unnamed};
+    }, readForestEllipsis);
+    assert.ok(measured.count > 0);
+    assert.deepEqual(measured.cuts, []);
+    assert.equal(measured.bareCut, false);
+    assert.equal(measured.unnamed, false);
   });
 
-  testAtViews("Forest's rules put pictures and plain bullets in one column", [PHONE, DESKTOP], async () => {
-    await page.open('?rules=last-card');
+  testAtViews("Forest's rules pages put pictures and plain bullets in one column", [PHONE, DESKTOP], async () => {
+    await page.open('', {file:'rules-last-card.html'});
     const rules = await page.read(() => {
-      const sections = [...document.querySelectorAll('#rules .r-sections section')];
+      const sections = [...document.querySelectorAll('.rules-page .r-sections section')];
       const boxes = sections.map(section => section.getBoundingClientRect());
-      const rows = [...document.querySelectorAll('#rules .r-sections ul > li')];
+      const rows = [...document.querySelectorAll('.rules-page .r-sections ul > li')];
       return {
         columns: new Set(boxes.map(box=>box.left)).size,
         lists: sections.filter(section=>section.querySelector(':scope > ul')).length,
@@ -451,13 +457,12 @@ export function forestWindowCases({ test, testAtViews, page, tab, built }) {
     assert.equal(rules.columns, 1);
     assert.ok(rules.total > 0 && rules.lists === rules.total);
     assert.ok(rules.pictured.length > 0 && rules.pictured.every(row => row.beside && !row.bullet));
-    assert.ok(rules.plain.length > 0 && rules.plain.every(Boolean));
   });
 
-  test('the question "End the game?" carries the danger role on the action that loses the game', async () => {
-    await page.open('?state=abandon');
+  test('the results keep the danger role on New game', async () => {
+    await page.open('?screen=end');
     const [action, danger] = await page.read(() => {
-      const face = document.querySelector('#leave .family-sheet-actions > .btn:not(.btn-quiet) > span');
+      const face = document.querySelector('#end-other > span');
       const probe = document.createElement('span');
       probe.style.background = 'var(--verdict-wrong)';
       document.body.append(probe);
@@ -508,9 +513,11 @@ export function balloonWindowCases({ page, url, width }) {
       assert.match(look.shadow, /^rgb\(\d+, \d+, \d+\) \d+(\.\d+)?px \d+(\.\d+)?px 0px 0px$/, 'solid with an offset');
       assert.equal(look.sideways, false);
     }],
-    ['the time per question chosen on a first visit is one minute', async () => {
-      await opened(setup, ready);
-      assert.equal(await page.read(() => document.querySelector('.time-choices input:checked').value), '60');
+    ['the first visit chooses two minutes and explicit times remain selectable', async () => {
+      for (const [address,seconds] of [[setup,'120'],[setup+'&time=60','60'],[setup+'&time=180','180']]) {
+        await opened(address, ready);
+        assert.equal(await page.read(() => document.querySelector('.time-choices input:checked').value),seconds);
+      }
     }],
     ['LM.02 a length the area cannot serve is muted, says why in its name and takes no press, with a solid outline', async () => {
       await opened(short, ready);

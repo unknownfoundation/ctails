@@ -76,14 +76,14 @@ describe('browser source producers', () => {
       }
     });
   }
-  it('A7 ships no Ask AI anchor in the unanswered Cloud Balloon page markup', () => {
+  it('A7 ships no Search the web anchor in the unanswered Cloud Balloon page markup', () => {
     const site = 'cloudballoon';
     const { pages } = readDist(site);
     assert.ok(pages.length);
     for (const page of pages) {
-      const followUps = [...walk(page.tree)].filter(node => node.name === 'a' &&
-        (Object.hasOwn(node.attributes, 'data-ask-ai') || textOf(node).trim() === 'Ask AI'));
-      assert.deepEqual(followUps, [], page.path);
+      const webSearches = [...walk(page.tree)].filter(node => node.name === 'a' &&
+        (Object.hasOwn(node.attributes, 'data-web-search') || textOf(node).trim() === 'Search the web'));
+      assert.deepEqual(webSearches, [], page.path);
     }
   });
 
@@ -94,25 +94,25 @@ describe('browser source producers', () => {
     assert.ok(question);
     const order = question.choices.map(choice => choice.id);
     const right = question.choices.filter(choice => choice.is_right);
-    const draw = verdictAnswerLinks({ question, order, pickedIds: right.map(choice => choice.id), services,
+    const draw = verdictAnswerLinks({ question, order, verdict: { outcome: 'right', pickedIds: right.map(choice => choice.id) }, services,
       word: familyWord, render: renderSourceLinks, escape: escapeHtml });
     const rows = order.map(id => {
       const index = question.choices.findIndex(choice => choice.id === id);
       return anchorsIn(parse(draw.get(index) ?? ''));
     });
-    const followUps = rows.flat().filter(anchor => Object.hasOwn(anchor.attributes, 'data-ask-ai'));
+    const webSearches = rows.flat().filter(anchor => Object.hasOwn(anchor.attributes, 'data-web-search'));
     const lastRight = order.findLastIndex(id => right.some(choice => choice.id === id));
-    assert.deepEqual(followUps, [rows[lastRight].at(-1)]);
-    const questionText = new URL(followUps[0].attributes.href).searchParams.get('q');
-    assert.match(questionText, /The correct answer is "Amazon OpenSearch Service and Amazon Redshift"/);
+    assert.deepEqual(webSearches, [rows[lastRight].at(-1)]);
+    const questionText = new URL(webSearches[0].attributes.href).searchParams.get('q');
+    assert.match(questionText, /Answer: Amazon OpenSearch Service and Amazon Redshift/);
   });
 
-  it('A20 refuses a game verdict whose only outside link is Ask AI', async () => {
+  it('A20 refuses a game verdict whose only outside link is Search the web', async () => {
     const { renderBrowserSources } = await import('../../../scripts/check/source-links/producers.mjs');
     const site = 'cloudforest';
     const { pages, assets } = readDist(site);
-    const original = 'return answerSourceRow(c,{word,knowsWord,escape,render:renderSourceLinks,askAi,large:true});';
-    const planted = 'return askAi ? renderSourceLinks({askAi,word,escape}) : ' + original.slice('return '.length);
+    const original = 'return answerSourceRow(c,{word,knowsWord,escape,render:renderSourceLinks,webSearch,large:true});';
+    const planted = 'return webSearch ? renderSourceLinks({webSearch,word,escape}) : ' + original.slice('return '.length);
     const altered = assets.map(asset => {
       if (!asset.file.endsWith('/board-views.js')) return asset;
       assert.equal(asset.text.split(original).length, 2);
@@ -127,9 +127,9 @@ describe('browser source producers', () => {
     const outputs = renderBrowserSources({ site: 'cloudforest', ...readDist('cloudforest'), context: realContext('cloudforest') });
     assert.equal(outputs.length, 2);
     for (const { anchors, output } of outputs) {
-      const search = anchors.filter(anchor => Object.hasOwn(anchor.attributes, 'data-ask-ai'));
-      assert.deepEqual(search.map(anchor => anchor.attributes['data-ask-ai']), output.file.endsWith('/board-views.js') ? ['right', 'wrong'] : []);
-      const sources = anchors.filter(anchor => !Object.hasOwn(anchor.attributes, 'data-ask-ai'));
+      const search = anchors.filter(anchor => Object.hasOwn(anchor.attributes, 'data-web-search'));
+      assert.deepEqual(search.map(anchor => anchor.attributes['data-web-search']), output.file.endsWith('/board-views.js') ? ['answer', 'answer'] : []);
+      const sources = anchors.filter(anchor => !Object.hasOwn(anchor.attributes, 'data-web-search'));
       assert.deepEqual(sources.map(anchor => anchor.attributes.href), [...page.soup, ...page.sources.map(sourcePageAddress)], output.path);
     }
   });
@@ -159,14 +159,14 @@ describe('browser source producers', () => {
   for (const [name, original, planted, refusal] of [
     ['a wrong choice that stands on another page loses its link', 'awsPage: repeated && offered.has(awsPage?.address) ? undefined : awsPage',
       'awsPage: repeated ? undefined : awsPage', /cannot be reached from the verdict/],
-    ['the right answer loses its card link', 'cards: repeated && offered.has(card.address) ? [] : [card]', 'cards: []', /must carry both links/],
+    ['the right answer loses its card link', 'cards: !card || repeated && offered.has(card.address) ? [] : [card]', 'cards: []', /must carry its evidence links/],
     ['a wrong choice that repeats the right answer\'s page links to a page the thread never recorded',
       'awsPage: repeated && offered.has(awsPage?.address) ? undefined : awsPage',
       'awsPage: repeated && offered.has(awsPage?.address) ? { ...awsPage, address: \'https://docs.aws.amazon.com/fabricated.html\' } : awsPage',
       /fabricated\.html leads to a page the thread does not record/],
     ['a wrong choice that repeats the right answer\'s card links to a card its fact does not stand on',
-      'cards: repeated && offered.has(card.address) ? [] : [card]',
-      'cards: repeated && offered.has(card.address) ? [{ ...card, address: \'../cloudsoup/storage/fabricated/\' }] : [card]',
+      'cards: !card || repeated && offered.has(card.address) ? [] : [card]',
+      'cards: !card ? [] : repeated && offered.has(card.address) ? [{ ...card, address: \'../cloudsoup/storage/fabricated/\' }] : [card]',
       /fabricated\/ leads to a card its fact does not stand on/],
   ]) {
     it('refuses Balloon’s static or missed answer evidence where ' + name, async () => {
@@ -180,7 +180,7 @@ describe('browser source producers', () => {
     });
   }
 
-  const liveVerdictRow = 'return [[index, render({ cards: [card], awsPage,';
+  const liveVerdictRow = 'return [[index, render({ cards: card ? [card] : [], awsPage,';
   for (const [name, page] of [
     ['a missing correct answer citation', 'question.choices[index].is_right ? undefined : awsPage'],
     ['a missing wrong answer citation', 'question.choices[index].is_right ? awsPage : undefined'],
@@ -202,7 +202,7 @@ describe('browser source producers', () => {
     const site = 'cloudballoon';
     const { pages, assets } = readDist(site);
     const bundle = assets.find(asset => asset.file.endsWith('/balloon.js'));
-    const changed = bundle.text.replace('return render({ cards: repeated',
+    const changed = bundle.text.replace('return render({ cards: !card || repeated',
       `return '<a href="' + sourcePageAddress(awsPage.address) + '">Source</a>' + render({ cards: repeated`);
     assert.notEqual(changed, bundle.text);
     const altered = assets.map(asset => asset === bundle ? { ...asset, text: changed } : asset);

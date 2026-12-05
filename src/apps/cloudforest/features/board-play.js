@@ -16,7 +16,7 @@
       const script=d.createElement('script');
       script.src='board-views.js';
       script.onload=() => { script.remove(); resolve(); };
-      script.onerror=() => { script.remove(); boardViewsLoad=null; reject(new Error('Board views did not load')); };
+      script.onerror=() => { script.remove(); boardViewsLoad=null; reject(new ForestPartError('Board views did not load')); };
       d.head.append(script);
     });
     return boardViewsLoad;

@@ -20,13 +20,13 @@
   --source-link-leading: var(--lh-inline-link);
   /* the schedules are tiles of one width: each link fills its cell, not only its words */
   --source-link-inline-size: auto;
-  --source-link-balance: "";
 }
 .sec-lists li { display: grid; max-inline-size: 100%; }
 .sec-lists .source-link { white-space: nowrap; }
 @media (min-width: 64rem) {
-  .sec.sec-versions { grid-template-columns: minmax(var(--rail-w), max-content) minmax(0, 1fr); }
-  .sec-versions :is(.sec-head > h2, .sec-meaning, .sec-lists > p) { max-inline-size: var(--rail-w); }
+  /* the versions keep the rail of every other section, so their list starts where the others' do; the schedules stack
+     in it one to a row */
+  .sec-versions .sec-lists ul { grid-template-columns: minmax(0, 1fr); }
   .sec-lists li { min-block-size: calc(var(--target) + var(--s-1)); }
 }
 /* a group's head is the bar's bucket again: a rounded plate, the count large, the words beside it; in the bucket's
@@ -37,7 +37,8 @@
 }
 .plate-n { font-size: var(--t-figure); font-weight: var(--w-medium); line-height: 1; display: inline-block; }
 .plate-words { font-weight: var(--text-w); }
-.plate-strong, .gplate.is-quiet .plate-words { font-weight: var(--label-w); }
+/* a group's lead words are strong and its date plain on every plate; a section's quiet heading is strong whole */
+.plate-strong, h2.gplate.is-quiet .plate-words { font-weight: var(--label-w); }
 .sec-gone .gplate.is-quiet, .gplate.is-night { background: var(--plate-night); }
 .sub[data-soon] > .gplate { background: var(--soon); color: var(--ink-dark); }
 /* a hidden "Ended by" line pushes nothing: the first year starts where every group's first block starts */
@@ -45,22 +46,27 @@
 /* every sub-group's plate is as wide as its content, the same inset at its left and at its right; the count starts
    at the left inset whatever its figures and its box is two figures wide, so the words start on one line down the
    list */
-.sub .gplate { display: flex; box-sizing: border-box; inline-size: fit-content; }
+.sub .gplate { display: flex; justify-content: center; box-sizing: border-box; inline-size: fit-content;
+  min-inline-size: var(--group-plate-min); }
+@media (max-width: 39.99rem) { .sub .gplate { --group-plate-min: var(--group-plate-min-phone); } }
 .sub summary.gplate { display: grid; grid-template-columns: var(--group-knob) minmax(0, 1fr) var(--group-knob); text-align: center; }
 .sub summary.gplate::before { content: ""; }
 .sub summary .year-label { justify-content: center; }
 .sub-n { display: inline-block; min-inline-size: var(--sub-n-w); text-align: start; }
-/* a year of what is gone: one line that opens to its rows */
+/* a year of what is gone: one line that opens to its rows; the left inset of every plate, and at the right the plus
+   (not its round knob) stands the same inset from the edge */
 .year > summary {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: var(--target);
-  /* the left inset of every plate; at the right the plus (not its round knob) stands the same inset from the edge */
   padding: var(--s-2) calc(var(--s-4) - (var(--group-knob) - var(--bar-plus)) / 2) var(--s-2) var(--s-4);
   cursor: pointer; list-style: none;
   background: var(--row-gone); border-radius: var(--r-2);
 }
 .year > summary::-webkit-details-marker { display: none; }
 /* a plate that opens stands on an edge, as a button does; the plates that only name a group lie flat */
-.year > summary, .gone-by > summary { box-shadow: 0 var(--btn-off) 0 var(--violet); }
+/* and answers as a button does: it lifts under the pointer and sinks onto its edge when pressed */
+.year > summary, .gone-by > summary { box-shadow: 0 var(--btn-off) 0 var(--violet); transition: transform var(--d-1) var(--e-out); }
+.year > summary:hover, .gone-by > summary:hover { transform: translateY(var(--family-hover-lift)); }
+.year > summary:active, .gone-by > summary:active { transform: translateY(var(--btn-off)); box-shadow: 0 0 0 var(--violet); }
 .year-label { display: inline-flex; align-items: center; gap: var(--s-3); }
 .year[open] > summary { margin-bottom: var(--heading-gap); }
 .group-knob {

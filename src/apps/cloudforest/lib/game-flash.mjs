@@ -1,4 +1,5 @@
 // A board keeps its physical slots until the last verdict on it is acknowledged.
+import {exactPicks} from './draw-cards.mjs';
 import {VERDICT_RIGHT} from '../consts/states.mjs';
 import {GAME} from './offer.mjs';
 import {clockwiseSeat} from './hands.mjs';
@@ -11,8 +12,9 @@ export function flashPoints(card,rule) {
   return rule.pointsByPrintedBand[card.band];
 }
 
-function flashScoreAfter(before,outcome,points,rule) {
-  return outcome===VERDICT_RIGHT ? before+points : Math.max(rule.scoreFloor,before-points);
+// points only go up: a right answer adds the card's points, a wrong or late one adds none
+function flashScoreAfter(before,outcome,points) {
+  return outcome===VERDICT_RIGHT ? before+points : before;
 }
 
 function flashScore(table,seat,results=table.results) {
@@ -65,7 +67,7 @@ function closeFlashTurn(table,play) {
   play.emit('turnOpened',{seat:table.turnSeat});
 }
 
-function validateFlash(table,{card,opening}) {
+function validateFlash(table,{card,opening,replayChoices}) {
   const {seats,question,results,rules,completedTurns,zones,asked,starter,turnSeat,flash,stock,pool}=table;
   const rule=rules.game;
   const size=flashBoardSize(rule,seats.length);
@@ -88,7 +90,7 @@ function validateFlash(table,{card,opening}) {
   if (!question && table.phase!=='choose') return false;
 
   const opened=opening();
-  if (!opened || opened.starter!==starter || opened.draws!==table.draws ||
+  if (!opened || opened.starter!==starter ||
       JSON.stringify(opened.pool)!==JSON.stringify(pool)) return false;
   const layouts=[opened.flash.questions];
   let order=opened.flash.ordered;
@@ -104,6 +106,7 @@ function validateFlash(table,{card,opening}) {
   const used=new Set();
   const usedSlots=new Set();
   const openings=question && !question.judged ? [...results,question] : results;
+  const options=table.way==='pick' ? replayChoices(opened) : ()=>[];
   for (const [index,row] of openings.entries()) {
     const boardIndex=Math.floor(index/size);
     const slot=Number(row.slotId?.split('-').at(-1));
@@ -115,13 +118,22 @@ function validateFlash(table,{card,opening}) {
     used.add(row.id);
     usedSlots.add(row.slotId);
     if (used.size===pool.length) used.clear();
+    const choices=options(row.id);
+    if (question?.slotId===row.slotId && JSON.stringify(question.choices)!==JSON.stringify(choices)) return false;
+    if (row.picks.some(pick=>!choices.includes(pick))) return false;
     if (index===results.length) continue;
+    if (table.way!=='pick' || row.outcome==='late') {
+      if (row.picks.length) return false;
+    } else {
+      const {right}=card(row.id);
+      if (row.picks.length!==right.length || exactPicks(row.picks,right)!==(row.outcome===VERDICT_RIGHT)) return false;
+    }
     const before=scores.get(row.seat);
-    const after=flashScoreAfter(before,row.outcome,flashPoints(card(row.id),rule),rule);
+    const after=flashScoreAfter(before,row.outcome,flashPoints(card(row.id),rule));
     if (row.seat!==clockwiseSeat(table,starter,index) || row.delta!==after-before) return false;
     scores.set(row.seat,after);
   }
-  return true;
+  return opened.draws===table.draws;
 }
 
 export const flash=Object.freeze({
@@ -165,7 +177,7 @@ export const flash=Object.freeze({
         const [row]=action.rows;
         const rule=table.rules.game;
         const before=flashScore(table,row.seat,table.results.slice(0,-1));
-        row.delta=flashScoreAfter(before,row.outcome,flashPoints(play.card(row.id),rule),rule)-before;
+        row.delta=flashScoreAfter(before,row.outcome,flashPoints(play.card(row.id),rule))-before;
         table.phase='judged';
         return;
       }

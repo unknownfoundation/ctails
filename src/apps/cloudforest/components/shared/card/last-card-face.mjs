@@ -3,7 +3,7 @@ import { areaCardCaption } from './area-card-caption.mjs';
 const JOKER_FACE='joker';
 const RANK_ART = {jack:'fox-head',queen:'boar',king:'wolf-howl',ace:'oak'};
 
-export function lastCardSign(kind,{again=false,count,word,escape,mark=()=>''}) {
+function lastCardSign(kind,{again=false,count,word,escape,mark=()=>''}) {
   const shape = {jack:'skip',ace:again?'again':'reverse',[JOKER_FACE]:JOKER_FACE}[kind];
   if (shape) return '<svg class="effect-sign" data-effect="'+escape(kind)+'" aria-hidden="true"><use href="#effect-'+shape+'"></use></svg>';
   const key = 'card.mark.'+kind;

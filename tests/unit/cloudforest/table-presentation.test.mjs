@@ -14,12 +14,11 @@ import {focusAfterTableAction} from '../../../src/apps/cloudforest/features/tabl
 import {boardView} from '../../../src/apps/cloudforest/components/table/games/board-view.mjs';
 import {lastCardBoard} from '../../../src/apps/cloudforest/components/table/question/last-card-view.mjs';
 import {siteWord} from '../../../src/apps/cloudforest/build/locales.mjs';
-import {cardSuit,suitWord,cardChoiceLabel} from '../../../src/apps/cloudforest/lib/deck.mjs';
+import {suitWord,} from '../../../src/apps/cloudforest/lib/deck.mjs';
 import {questionCardEffect} from '../../../src/apps/cloudforest/lib/last-card-effect.mjs';
 import {lastCardGame} from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
 import {game,lastCardTable} from './sheet-table.mjs';
 
-import {dealFlights} from './deal-flights.mjs';
 import {reachedState} from '../../addresses/registered.mjs';
 
 const app = new URL('../../../src/apps/cloudforest/',import.meta.url);
@@ -85,11 +84,12 @@ describe('The playing table at the page boundary',() => {
     const cover = read('features/pause.js') + binding.slice(binding.indexOf('  function updatePlayWake'),binding.indexOf('  function playTableEvent'));
     const paint = runInNewContext(cover+'\npaintPlayCover',{
       observeKeyboardInput(){},
-      onKey() {}, playing:{table:{covers:[]}}, table:{dataset:{}}, pausedIs:()=>{}, holdTable:()=>{}, rulesEl:{open:false},leaveEl:{open:false},GAME:{ladder:'ladder'},
-      reviewing:false, reviewSetup:false, lostTable:false, d:{hidden:false},
+      PAUSE_END:'[data-paused-tool=end]', $:()=>({}), onKey() {}, playing:{table:{covers:[]},actions:()=>[]}, table:{dataset:{}}, pausedIs:()=>{}, holdTable:()=>{}, rulesEl:{open:false},GAME:{ladder:'ladder'},
+      reviewing:false, reviewSetup:false, lostTable:false, d:{hidden:false},window:{history:{state:null},addEventListener(){}},
+      COVER_PAUSED:'paused', backCover:null, RULES_DEPARTURE:'forestRulesTable',
       heldWake:null, requestingWake:false, DATA:{shared:{keepScreenAwake:true}},
       navigator:{wakeLock:{request:kind=>{ requests.push(kind); return Promise.reject(refusal); }}},
-      console:{warn:error=>warnings.push(error)}
+      showGameProblem:error=>warnings.push(error)
     });
     const position={game:'last-card',covers:[]};
     await Promise.all([paint(position),paint(position)]);
@@ -105,9 +105,9 @@ describe('The playing table at the page boundary',() => {
     const table = {dataset:{},setAttribute() {}};
     const context = {dataset:{},textContent:'',hidden:true};
     const source = read('features/pause.js');
-    const paint = runInNewContext(source+'\npaintPlayCover',{onKey() {}, observeKeyboardInput(){}, table,pausedIs:()=>{},coverGame:(_,cover)=>{table.dataset.cover=cover;},
-      window:{setTimeout(){}}, owlPeekDelay:()=>20000, ms:()=>0,
-      COVER_PAUSED:'paused',COVER_SLEPT:'slept',COVER_ABANDON:'abandon',rulesEl:{open:false},leaveEl:{open:false},GAME:{ladder:'ladder'},holdTable:()=>{},d:{getElementById:()=>({})},$:selector=>selector==='.pause-reason' ? context : ({textContent:"",hidden:true,append(){},classList:{remove(){}}}),focusQuiet() {},updatePlayWake:()=>{},word:key=>key,backCover:null});
+    const paint = runInNewContext(source+'\nbindPauseCover(); paintPlayCover',{onKey() {}, observeKeyboardInput(){}, table,playing:{actions:()=>[]},pausedIs:()=>{},coverGame:(_,cover)=>{table.dataset.cover=cover;},
+      PLAY_COVER:'#cover',PAUSE_END:'[data-paused-tool=end]', lostTable:false, window:{setTimeout(){},history:{state:null},addEventListener(){}}, owlPeekDelay:()=>20000, ms:()=>0,
+      COVER_PAUSED:'paused',COVER_SLEPT:'slept',RULES_DEPARTURE:'forestRulesTable',rulesEl:{open:false},GAME:{ladder:'ladder'},holdTable:()=>{},d:{getElementById:()=>({addEventListener(){}})},$:selector=>selector==='.pause-reason' ? context : ({setAttribute(){},addEventListener(){},textContent:"",hidden:true,append(){},classList:{remove(){}}}),focusQuiet() {},updatePlayWake:()=>{},word:key=>key,backCover:null});
     await paint({game:'last-card',covers:['pause']},'visible');
     assert.equal(table.dataset.cover,'back');
     assert.equal(context.hidden,false);
@@ -209,7 +209,7 @@ describe('The playing table at the page boundary',() => {
     const prompt = {...visible,textContent:'Name the service.'};
     const row = {dataset:{place:'1',score:'0',right:'0'},querySelector:selector=>({textContent:selector==='.end-seat-name'?'Ibis':'0'})};
     const screen = {dataset:{screen:'play'}};
-    const question = new Map([['main',screen],['#part-error',{hidden:true}],['#table',{dataset:{engine:'collect',gstate:'question'}}]]);
+    const question = new Map([['main',screen],['#table',{dataset:{engine:'collect',gstate:'question'}}]]);
     const document={documentElement:{classList:{contains:()=>true},hasAttribute:()=>false},
       querySelector:selector=>question.get(selector),querySelectorAll:()=>[]};
     const reached=runInNewContext('('+reachedState.toString()+')',{document,URL,CSS:{escape:value=>value}});
@@ -220,9 +220,11 @@ describe('The playing table at the page boundary',() => {
     screen.dataset.screen='end';
     question.set('#end',{dataset:{seats:'2'}});
     question.set('#end-again',visible);
-    assert.equal(reached('cloudforest','cloudforest/index.html?game=collect&screen=end'),false);
-    document.querySelectorAll=()=>[row];
-    assert.equal(reached('cloudforest','cloudforest/index.html?game=collect&screen=end'),true);
+    question.set('#end-other',visible);
+    const address='cloudforest/index.html?game=collect&screen=end&seats=2';
+    assert.equal(reached('cloudforest',address),false);
+    document.querySelectorAll=()=>[row,{...row,dataset:{...row.dataset,place:'2'}}];
+    assert.equal(reached('cloudforest',address),true);
   });
 
   it('Play on returns focus to the choice that held it after the question controls remount', () => {

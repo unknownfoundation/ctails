@@ -1,11 +1,19 @@
 // Offers follow the configured setup and selected deck.
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
-import {catalogueOffer,selectedOffer} from '../../../src/apps/cloudforest/lib/offer.mjs';
+import {catalogueOffer,defaultOfferCount,isOfferReady,selectedOffer} from '../../../src/apps/cloudforest/lib/offer.mjs';
 import {independentCount} from '../../../src/apps/cloudforest/lib/evidence-supply.mjs';
 import {effectiveRules} from '../../../src/apps/cloudforest/build/rules.mjs';
 import {readForest} from '../../../src/apps/cloudforest/build/content.mjs';
-import {card} from './fixtures.mjs';
+import {card,makeSeats} from './fixtures.mjs';
+import {forest} from '../../../src/apps/cloudforest/build/page-data.mjs';
+import {areaCards} from '../../../src/apps/cloudforest/components/shared/game-data/game-data.mjs';
+import {collect} from '../../../src/apps/cloudforest/lib/game-collect.mjs';
+import {flash} from '../../../src/apps/cloudforest/lib/game-flash.mjs';
+import {ladder} from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
+import {lastCardGame} from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
+import {tableEngine} from '../../../src/apps/cloudforest/lib/table.mjs';
+import {seeded} from '../../../src/family/lib/random.mjs';
 
 const deck=readForest();
 const {shared,games}=effectiveRules(deck.rules);
@@ -17,9 +25,85 @@ describe('offer',()=>{
   it('uses the configured setup choices for every current game',()=>{
     for (const rule of Object.values(games)) for (const seats of rule.seats) {
       const result=selectedOffer({rule,cards:deck.cards,seats,answerSeconds:shared.timer.chosen});
-      assert.equal(result.counts.length,rule.id==='ladder'?3:0,rule.id+' / '+seats);
+      assert.equal(result.counts.length,['ladder','collect'].includes(rule.id)?3:0,rule.id+' / '+seats);
       assert.deepEqual(result.reasons,[]);
     }
+  });
+
+  it('offers the full Collect menu while keeping the implicit engine deal size',()=>{
+    for (const [supply,counts,chosen] of [[3,[],undefined],[4,[3],3],[5,[3,4],4],[6,[3,4,5],4]]) {
+      const cards=Array.from({length:supply},(_,index)=>card(String(index),{service:'service-'+index,hasServiceIcon:true}));
+      const rule=games.collect;
+      const result=selectedOffer({rule,cards,seats:4,areas:['one']});
+      assert.deepEqual(result.menu,[3,4,5]);
+      assert.deepEqual(result.counts,counts);
+      assert.equal(defaultOfferCount(rule,result),chosen);
+      assert.equal(result.reasons.some(reason=>reason.code==='collect-list-undersupplied'),supply===3);
+    }
+  });
+
+  it('gives the one Start reason for the chosen Collect size, preserving the other refusals',()=>{
+    const rule=games.collect;
+    for (const supply of [3,4,5,6]) {
+      const cards=Array.from({length:supply},(_,index)=>card(String(index),{service:'service-'+index,hasServiceIcon:true}));
+      for (const services of [3,4,5]) {
+        const select=(extra={})=>selectedOffer({rule,cards,seats:4,areas:['one'],services,...extra});
+        const code=supply===3 ? 'collect-list-undersupplied' : services>=supply ? 'collect-list-too-long' : null;
+        assert.deepEqual(select().reasons,code ? [{code}] : [],supply+'/'+services);
+        assert.equal(isOfferReady(rule,select()),!code);
+        assert.deepEqual(select({areas:[]}).reasons,[{code:'empty-selection'}]);
+        assert.deepEqual(select({seats:1}).reasons,[{code:'unsupported-seats'}]);
+        assert.deepEqual(select({areas:['other']}).reasons,[{code:'empty-question-pool'}]);
+        assert.deepEqual(select({rule:{...rule,enabled:false}}).reasons,[{code:'owner-disabled'}]);
+      }
+    }
+  });
+
+  it('agrees with Start across every Collect setup and each other refused setup',()=>{
+    const deckAreas=forest.parts.map(({id})=>id);
+    const decks=new Map(forest.parts.map(({id,cards})=>[id,areaCards(cards).map(card=>({...card,area:id}))]));
+    const combinations=[[],...deckAreas.map(id=>[id]),
+      ...deckAreas.flatMap((first,index)=>deckAreas.slice(index+1).map(second=>[first,second])),deckAreas];
+    const previouslySupplemented=new Map([
+      ['containers',5],['generative-ai',3],['business-applications',4],
+      ['generative-ai,cost',4],['cost,business-applications',5]
+    ]);
+    const results={dealt:0,refused:0};
+    for (const game of [collect,lastCardGame,ladder,flash]) {
+      const rule=games[game.id];
+      for (const areas of game===collect ? combinations : [[]]) {
+        const cards=areas.flatMap(id=>decks.get(id));
+        const engine=tableEngine({cards,areaOrder:deckAreas,game,rule,shared,seeded,fingerprint:'registry'});
+        for (const seats of rule.seats) {
+          for (const decks of rule.deckChoices ?? [undefined]) {
+            for (const height of rule.heights ?? [undefined]) {
+              for (const services of rule.listKits?.map(kit=>kit.services) ?? [undefined]) {
+                const id=[game.id,seats,decks,height ?? services,areas.join(',')].join('/');
+                const draft={game:game.id,seats:makeSeats(seats),decks,height,services,areas,
+                  way:rule.ways[0],answerSeconds:shared.timer.chosen};
+                const {table,events}=engine.start(draft,{seed:0,tableId:id,now:0});
+                const offer=selectedOffer({rule,cards,areas,seats,services});
+                const ready=isOfferReady(rule,offer);
+                assert.equal(Boolean(table),ready,id);
+                if (game===collect && previouslySupplemented.get(areas.join(','))===services) {
+                  assert.equal(table,null,id+' cannot deal without extra spares');
+                }
+                if (ready) {
+                  assert.equal(events.at(-1)?.type,'turnOpened',id);
+                  results.dealt++;
+                } else {
+                  assert.deepEqual(events,[],id);
+                  assert.equal(offer.reasons[0]?.code,!areas.length ? 'empty-selection' :
+                    offer.counts.length ? 'collect-list-too-long' : 'collect-list-undersupplied',id);
+                  results.refused++;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    assert.deepEqual(results,{dealt:3591,refused:184});
   });
 
   it('counts complete disjoint evidence when a shared line rules cards out together',()=>{

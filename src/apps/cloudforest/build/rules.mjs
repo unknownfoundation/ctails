@@ -81,16 +81,19 @@ function checkedGame(id, folder, sharedConfig) {
     if (boards.some((size,index)=>!positive(size) || size%Number(game.seats[index]))) invalid('boardSizeBySeats');
     if (game.seats.some(seats=>!positive(game.boardCountBySeats['forSeats'+seats]))) invalid('boardCountBySeats');
     if (!positive(game.hardPlacesPerBoard) || game.hardPlacesPerBoard>Math.min(...boards)) invalid('hardPlacesPerBoard');
-    if (game.scoreFloor<0) invalid('scoreFloor');
-    if (game.initialScore<game.scoreFloor) invalid('initialScore');
+    if (game.initialScore<0) invalid('initialScore');
     const scores=BANDS.map(band=>game.pointsByPrintedBand[band]);
     if (!scores.every((score,index)=>positive(score) && (index===0 || score>=scores[index-1]))) invalid('pointsByPrintedBand');
   }
   if (id===GAME.collect) {
-    if (!positive(handSize) || handSize<game.fixedListEntries) invalid('handSize');
+    const counts=game.listKits.map(({services})=>services);
+    if (!increasing(counts) || !counts.includes(game.defaultListEntries)) invalid('defaultListEntries');
+    if (!positive(handSize) || counts.some(count=>!positive(count) || count>handSize)) invalid('handSize');
+    for (const {services,simple,middle,hard} of game.listKits) {
+      if (![simple,middle,hard].every(positive) || simple+middle+hard!==services) invalid('listKits for '+services+' services');
+    }
     if (!positive(game.entryCopies)) invalid('entryCopies');
     if (!Number.isInteger(game.spareCardsPerSeat) || game.spareCardsPerSeat<0) invalid('spareCardsPerSeat');
-    if (Object.values(game.targetKitByType).reduce((sum,count)=>sum+count,0)!==game.fixedListEntries) invalid('targetKitByType');
     if (game.jokerCount>DECK.jokerPictureIds.length) invalid('jokerCount');
   }
   if (game.deckChoices!==undefined) {
@@ -116,7 +119,7 @@ function checkedGame(id, folder, sharedConfig) {
         game.heights.some(height=>!Number.isSafeInteger(game.base+height))) invalid('base');
   }
   const seats = game.seats.map(Number);
-  return {...game,seats,...(game.heights && {unit:'rungs'}),
+  return {...game,seats,...(game.heights && {unit:'rungs'}), ...(game.listKits && {unit:'services'}),
     ...((id===GAME_LAST_CARD || id===GAME.ladder || handSize!==undefined) && {handSize:handSize ?? sharedConfig.handSize})};
 }
 

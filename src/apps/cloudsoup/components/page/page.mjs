@@ -1,7 +1,8 @@
 // A page whole: its head (title, description, the icon, the stylesheets and scripts it loads), the skip link (the first
 // stop), the family's bar, the phone's head, then the search, the side column and the main column (the one
 // view of the page, Previous and Next, the foot) and the dialogs. A view is an area's page (its overview,
-// its brief cards, or its empty shelf), a card's page, or the page of terms.
+// its brief cards, or its empty shelf), or a card's page.
+import { renderNoticeHost } from '../../../../family/components/notice/notice.mjs';
 import { E, field } from '../../build/html.mjs';
 import { L, T, used } from '../../build/locales.mjs';
 import { groupOf, SITE } from '../../build/content.mjs';
@@ -86,7 +87,8 @@ ${view.kind === VIEW_CARD ? stepsBar(view) : ''}
 ${foot(at, buildStamp)}
 </div>
 </div>
-${aboutSheet}
+${aboutSheet()}
+${renderNoticeHost(T)}
 </body>
 </html>
 `;

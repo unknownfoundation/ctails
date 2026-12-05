@@ -19,7 +19,6 @@ const registry = JSON.parse(readFileSync(new URL('../../../src/apps/cloudsoup/pa
 
 const areaPath = (area) => `cloudsoup/${area}/index.html`;
 const cardPath = (area, card) => `cloudsoup/${area}/${card}/index.html`;
-const TERMS = 'cloudsoup/terms/index.html';
 const HOME = 'cloudsoup/index.html';
 const BUSINESS = AREAS.find(area => area.id === 'business-applications');
 
@@ -41,6 +40,19 @@ function missingOf(area, readPage = built) {
 }
 
 describe('the built pages against their adapter', () => {
+  it('ships no Terms page or local link to that address',()=>{
+    const terms='cloudsoup/terms/index.html';
+    assert.equal(existsSync(new URL(terms,new URL('../../../src/apps/cloudsoup/dist/',import.meta.url))),false);
+    assert.equal(Object.hasOwn(registry.pages,terms),false);
+    for (const path of Object.keys(registry.pages)) {
+      for (const node of walk(parse(built(path)))) {
+        if (node.name!=='a') continue;
+        const link=new URL(node.attributes.href,'https://site.test/'+path);
+        assert.notEqual(link.pathname,'/'+terms,path);
+      }
+    }
+  });
+
   it('SM.04 keeps every comparison value and row description free of links', () => {
     let tableCount = 0;
     const links = [];
@@ -60,8 +72,8 @@ describe('the built pages against their adapter', () => {
     assert.deepEqual(links, []);
   });
 
-  it('builds a page for the site\'s address, each area, each service card, and the terms', () => {
-    const paths = [HOME, TERMS, ...AREAS.flatMap((area) => [areaPath(area.id), ...area.services.map(card => cardPath(area.id, card.id))])];
+  it('builds a page for the site\'s address, each area, each service card', () => {
+    const paths = [HOME, ...AREAS.flatMap((area) => [areaPath(area.id), ...area.services.map(card => cardPath(area.id, card.id))])];
     assert.deepEqual([...paths].sort(), Object.keys(registry.pages).sort());
     assert.deepEqual(paths.filter((path) => !existsSync(`${DIST}${path}`)), []);
   });
@@ -108,16 +120,8 @@ describe('the built pages against their adapter', () => {
   });
 
 
-  it('shows every term of every area on the page of terms, or names it in NOT_SHOWN', () => {
-    const html = built(TERMS);
-    const handed = AREAS.flatMap((area) => [...texts(area.terms, `$.${area.id}.terms`)]);
-    assert.equal(AREAS.flatMap((area) => area.terms).length, 54);
-    assert.equal(BUSINESS.terms.length, 2);
-    assert.deepEqual(handed.filter((t) => !html.includes(FIELD(t.ref)) && !excuse(t)).map((t) => t.ref), []);
-  });
-
   it('shows the site\'s name and line on every kind of page', () => {
-    for (const path of [HOME, TERMS, areaPath('developer-tools'), cardPath('storage', 'amazon-s3')]) {
+    for (const path of [HOME, areaPath('developer-tools'), cardPath('storage', 'amazon-s3')]) {
       const html = built(path);
       assert.ok(html.includes(FIELD(SITE.name.ref)) && html.includes(FIELD(SITE.tagline.ref)), path);
     }
@@ -268,43 +272,10 @@ describe('the ways to a page', () => {
     const card = built(cardPath('storage', 'amazon-s3'));
     assert.deepEqual(h1(card), ['<h1 id="amazon-s3--name" tabindex="-1" aria-describedby="amazon-s3--short-name">']);
     assert.ok(card.includes('id="amazon-s3--short-name" class="vh">Amazon S3</span>'));
-    for (const path of [HOME, TERMS, areaPath('storage'), areaPath('developer-tools')]) assert.equal(h1(built(path)).length, 1, path);
+    for (const path of [HOME, areaPath('storage'), areaPath('developer-tools')]) assert.equal(h1(built(path)).length, 1, path);
   });
 });
 
-describe('the terms link', () => {
-  const cardPages = () => AREAS.flatMap(area => area.services.map(card => cardPath(area.id, card.id)));
-  const reachesTerms = (path, link) => new URL(link.attributes.href, `https://site.test/${path}`).pathname === `/${TERMS}`;
-  const footerOf = html => [...walk(parse(html))].find(node => node.name === 'footer' && node.attributes.class?.split(' ').includes('ft'));
-
-  it('stands in the footer of every page, once, as the family\'s word, and opens the terms in the same tab', () => {
-    const all = [HOME, TERMS, ...AREAS.map(area => areaPath(area.id)), ...cardPages()];
-    assert.equal(all.length, Object.keys(registry.pages).length);
-    for (const path of all) {
-      const own = [...walk(footerOf(built(path)))].filter(node => node.name === 'a' && node.attributes.class === 'ft-link');
-      assert.equal(own.length, 1, path);
-      assert.ok(reachesTerms(path, own[0]), path);
-      assert.equal(own[0].attributes.target, undefined, path);
-      assert.equal(textOf(own[0]).trim(), 'Terms', path);
-      assert.equal(own[0].children[0].attributes['data-label'], 'credits.terms', path);
-    }
-  });
-
-  it('is nowhere in the body of a card', () => {
-    for (const path of cardPages()) {
-      const html = built(path);
-      const [article] = [...walk(parse(html))].filter(node => node.name === 'article');
-      assert.ok(article, path);
-      assert.deepEqual([...walk(article)].filter(node => node.name === 'a' && reachesTerms(path, node)).map(link => link.attributes.href), [], path);
-      assert.equal(html.includes('card-terms'), false, path);
-    }
-  });
-
-  it('is set between the maker and About this page', () => {
-    const items = [...walk(footerOf(built(cardPath('storage', 'amazon-s3'))))].filter(node => node.name === 'li').map(node => node.attributes.class);
-    assert.deepEqual(items.slice(-3), ['ft-maker-li', 'ft-link-li', 'ft-about-li']);
-  });
-});
 
 describe('a card\'s page', () => {
   it('shows the situation of a part\'s row (AWS Backup\'s use-4)', () => {
@@ -373,9 +344,9 @@ describe('Previous and Next', () => {
     assert.equal(steps(cardPath('storage', storage.services.at(-1).id))[1], `../../databases/${databases.services[0].id}/index.html`);
   });
 
-  it('gives the first view no Previous and the terms no Next', () => {
+  it('gives the first view no Previous and the last service no Next', () => {
     assert.equal(steps(areaPath(AREAS[0].id))[0], null);
-    assert.equal(steps(TERMS)[1], null);
+    assert.equal(steps(AREAS.flatMap(area => area.services.map(card => cardPath(area.id,card.id))).at(-1))[1], null);
   });
 
   it('names a card in another area by its short name and its area', () => {

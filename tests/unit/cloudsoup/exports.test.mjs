@@ -45,10 +45,9 @@ describe('the exports of lib/', () => {
     assert.deepEqual(unused, []);
   });
 
-  it('write Cloud Sunset\'s page and the part a term\'s id opens with once, for every file that uses them', () => {
+  it('write Cloud Sunset\'s page once, for every file that uses them', () => {
     const files = [...CODE_FOLDERS.flatMap(folder => walk(join(APP, folder))), join(APP, 'build.mjs')];
     const count = (pattern) => files.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(pattern)].map(() => file));
     assert.equal(count(/cloudsunset\/\$\{PAGE_FILE\}|['`]cloudsunset\/index\.html['`]/g).length, 1);
-    assert.equal(count(/'term-'|`term-\$/g).length, 1);
   });
 });

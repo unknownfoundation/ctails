@@ -5,8 +5,8 @@ const MINUTE_SECONDS = 60;
 const HOUR_SECONDS = MINUTE_SECONDS*MINUTE_SECONDS;
 export const CHECKPOINT_MS = 5000;
 
-const OPEN_COVERS = { pause:'pause', hide:'away', sleep:'sleep', leave:'leave' };
-const CLOSE_COVERS = { visible:'away', wake:'sleep', 'close-leave':'leave' };
+const OPEN_COVERS = { pause:'pause', hide:'away', sleep:'sleep' };
+const CLOSE_COVERS = { visible:'away', wake:'sleep' };
 
 export function tableClock(milliseconds) {
   const seconds=Math.floor(milliseconds/SECOND_MS);
@@ -66,10 +66,8 @@ export function changeCover(table,type,now) {
     const reason = CLOSE_COVERS[type];
     if (!table.covers.includes(reason)) return false;
     table.covers=table.covers.filter(r=>r!==reason);
-    const interruption = type === 'visible' || type === 'wake';
-    if (interruption && !table.covers.includes('pause')) table.covers.push('pause');
+    if (!table.covers.includes('pause')) table.covers.push('pause');
     if (type==='visible') table.visible=true;
-    if (!table.covers.length && table.visible) table.runningSince=now;
   } else if (type==='resume') {
     if (!table.visible || table.covers.length!==1 || table.covers[0]!=='pause') return false;
     table.covers=[];

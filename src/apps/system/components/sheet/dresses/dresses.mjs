@@ -4,7 +4,7 @@ import { T } from '../../../build/locales.mjs';
 import { LOGOS } from '../../../build/paths.mjs';
 
 // the bar's cut of a product's logo, as the dress's name shows it
-const LOGO_CUT = '-bar.svg';
+const LOGO_CUT = '.svg';
 
 const fig = (caption, body, cls = '') => `<figure class="st ${cls}"><figcaption>${caption}</figcaption>${body}</figure>`;
 // a row of states that does not wrap, each with its caption under it: [[caption, html], …]

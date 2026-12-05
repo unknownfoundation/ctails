@@ -24,6 +24,7 @@ const FOREST_RULE_EFFECTS = [
   [['length'], 'Sets the round menu in Collect. Setup chooses the shortest length the stock and seats can serve.'],
   [['independentStock','randomStarter'], 'Reserve independent cards and draw the opening seat by lot when the game calls for those rules.'],
   [['answersPerSeatPerRound'], 'Sets each seat’s answer quota in a Collect round.'],
+  [['restrictOpeningHand'], 'Passes over jokers and any card that fills the receiving seat’s list during the opening deal.'],
   [['handSize'], 'Sets the number of cards in each opening hand.'],
   [['wrongDrawCount','jackSkipCount','queenExtraCount','kingDrawCount','aceReplaySeatCount'], 'Set the penalty and the effects of a right special card in Last card.'],
   [['captionShown'], 'Sets the initial visibility of area captions in Last card, Ladder and Flash cards.'],
@@ -32,7 +33,7 @@ const FOREST_RULE_EFFECTS = [
   [['boardSizeBySeats'], 'Sets the number of cards laid once for each Flash seat count.'],
   [['hardPlacesPerBoard'], 'Reserves at least this many independent hard questions on each Flash board.'],
   [['pointsByPrintedBand'], 'Sets the points printed on each band of Flash cards.'],
-  [['initialScore','scoreFloor'], 'Set the starting score and the lowest score after a miss or expiry in Flash.'],
+  [['initialScore'], 'Set the starting score in Flash; a miss or expiry adds no points.'],
   [['setSize','setCredit'], 'Set how many earned cards of a service make a set and what it scores.'],
   [['extraOpeningServices','clockwiseTargetOffset','rightAnswerCredit'], 'Set how many extra services Collect needs, which seat it targets and what a right answer scores.'],
   [['jokerCount'], 'Sets how many jokers Last card and Collect add to the deck.']

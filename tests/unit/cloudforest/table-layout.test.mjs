@@ -17,7 +17,7 @@ const BOXES = [TALL,LOW,LAPTOP];
 const SEAT_COUNTS = [2,3,4];
 // the most cards a hand holds in each game (its rules: Last card's has no ceiling, the table is built for nine; Ladder and Talk deal three, Collect six)
 const GAMES_WITH_HANDS = [['last-card',9],['ladder',3],['collect',7]];
-const SHEET_GAP_AT_THE_LARGE_STEP = 32;
+
 const LARGE_STEP = 136;
 const ROUNDING = 1;
 // a seat's small steady offset moves it by at most this many degrees round the stump from its even place
@@ -63,7 +63,50 @@ describe('The seats round the stump',() => {
   });
 });
 
+describe('The tilt of a hand',() => {
+  const ids = ['oak','fir','birch','elm','ash','maple'];
+  const published = [
+    [0.548,0.822,0],[-0.52,-0.78,0],[0.344,0.516,0],
+    [-0.042,-0.063,0],[0.924,1.386,0],[0.416,0.624,0],
+  ];
+  const layout = (turn, marks) => layoutTable(config,{game:'last-card',box:TALL,seatCount:4,turn,
+    counts:[6,6,6,6],hands:[ids,ids,ids,ids],marks});
+  const poseValues = ({rotate,dx,dy}) => [rotate,dx,dy].map(value=>Number(value.toFixed(9)));
+
+  it('keeps the published poses in loose acting and waiting hands, with the anchored card straight',() => {
+    const loose = ids.map(()=>[{x:4,y:4,width:18,height:28}]);
+    for (const turn of [1,3]) {
+      const {seats} = layout(turn,[loose,loose,loose,loose]);
+      assert.deepEqual(seats[1].row.poses.map(poseValues),[[0,0,0],...published.slice(1)]);
+      assert.deepEqual(seats[3].row.poses.map(poseValues),[...published.slice(0,-1),[0,0,0]]);
+    }
+  });
+
+  it('eases only the card that leans over its neighbour’s mark',() => {
+    const loose = ids.map(()=>[{x:4,y:4,width:18,height:28}]);
+    // The first mark ends just inside the step; the second card leans left over it.
+    const tight = [[{x:9,y:9,width:27,height:24}],...loose.slice(1)];
+    const {seats} = layout(2,[tight,loose,loose,loose]);
+    const [anchor,covering,...rest] = seats[0].row.poses.map(poseValues);
+    assert.deepEqual(anchor,[0,0,0]);
+    assert.ok(covering[0]>published[1][0] && covering[0]<0,JSON.stringify(covering));
+    assert.deepEqual(rest,published.slice(2));
+  });
+});
+
 describe('The middle of the table',() => {
+  it('reserves the raised lantern and keeps it clear of the top and side hands',() => {
+    const {centre,seats,problems} = turnLayout('last-card',4,LOW,{turn:2,count:6});
+    const {box,lantern} = centre;
+    assert.ok(box.y<=lantern.y,'the lantern rises out of its reserved box');
+    assert.ok(box.y+box.height>=lantern.y+lantern.height);
+    for (const {row} of seats) {
+      const gap = Math.hypot(Math.max(0,box.x-row.x-row.width,row.x-box.x-box.width),
+        Math.max(0,box.y-row.y-row.height,row.y-box.y-box.height));
+      assert.ok(gap>=config.airToMiddle-1e-9,JSON.stringify({row,box,gap}));
+    }
+    assert.deepEqual(problems,[]);
+  });
   it('holds one place whichever seat is in turn and however many cards the hands hold',() => {
     for (const [game,most] of GAMES_WITH_HANDS) for (const box of BOXES) {
       const first = turnLayout(game,4,box).centre;
@@ -72,19 +115,19 @@ describe('The middle of the table',() => {
       }
     }
   });
-  it('holds the deck and the pile at the waiting face size, the gaps between deck, pile and lantern equal, 32 wide at the large step',() => {
+  it('holds the deck and the pile at the waiting face size, the gaps between deck, pile and lantern equal, as wide as the configured clearance at the large step',() => {
     const {centre,cardWidth} = turnLayout('last-card',4,TALL);
     assert.equal(cardWidth,LARGE_STEP);
     assert.equal(centre.deck.width,136*.82);
     assert.equal(centre.pile.width,136*.82);
     const first = centre.pile.x-(centre.deck.x+centre.deck.width), second = centre.lantern.x-(centre.pile.x+centre.pile.width);
-    assert.equal(first,SHEET_GAP_AT_THE_LARGE_STEP);
-    assert.equal(second,SHEET_GAP_AT_THE_LARGE_STEP);
+    assert.equal(first,Math.round(cardWidth*config.centre.spreadGapShare));
+    assert.equal(second,Math.round(cardWidth*config.centre.spreadGapShare));
   });
   it('holds the full centre gaps when the smaller faces leave the side hand enough room',() => {
     const {centre,cardWidth} = turnLayout('last-card',3,TALL);
     assert.equal(cardWidth,LARGE_STEP);
-    assert.equal(centre.pile.x-(centre.deck.x+centre.deck.width),SHEET_GAP_AT_THE_LARGE_STEP);
+    assert.equal(centre.pile.x-(centre.deck.x+centre.deck.width),Math.round(cardWidth*config.centre.spreadGapShare));
   });
 });
 
@@ -207,14 +250,14 @@ describe('The hands',() => {
 });
 
 describe('The pool of light under the open hand',() => {
-  it('OX.17 keeps the same proportions and centre as the acting hand',() => {
+  it('OX.17 lays the acting hand\'s pool in the table\'s one pool shape, centred on the hand and covering it',() => {
     let pools = 0;
     for (const {game,seatCount,box,turn,count,label} of handCases([TALL,LOW],most=>[1,most])) {
       const layout = turnLayout(game,seatCount,box,{turn,count});
       const light = layout.turnLight, seat = layout.seats[turn];
       const share=1+config.turnLight.padShare;
-      assert.ok(Math.abs(light.width-seat.row.width*share)<0.001,label);
-      assert.ok(Math.abs(light.height-seat.row.height*share)<0.001,label);
+      assert.ok(Math.abs(light.width-Math.max(seat.row.width*share,seat.row.height*share/config.turnLight.poolHeightShare))<0.001,label);
+      assert.ok(Math.abs(light.height-light.width*config.turnLight.poolHeightShare)<0.001,label);
       assert.ok(Math.abs(light.x-(seat.row.x+seat.row.width/2))<0.001,label);
       assert.ok(Math.abs(light.y-(seat.row.y+seat.row.height/2))<0.001,label);
       pools++;
@@ -235,7 +278,7 @@ describe('The Ladder table',() => {
       const scene=layoutTable(config,{game:'ladder',seatCount,box,turn:0,counts:Array(seatCount).fill(3)});
       assert.equal(scene.board,null);
       assert.equal(scene.centre.pile.width,scene.waitingWidth);
-      assert.equal(scene.creatures.owl.y,80);
+      assert.equal(scene.creatures.owl.y,config.creatures.owl.top);
       assert.equal(scene.creatures.owl.x+scene.creatures.owl.width,box.width-64);
     }
   });

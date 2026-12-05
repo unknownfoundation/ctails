@@ -23,24 +23,24 @@
 }
 [data-product="cloudsoup"] button:is(:disabled, [aria-disabled="true"])::before { opacity: 0; }
 
-:is(.section-source, .ask-ai-mark) {
+:is(.section-source, .web-search-mark) {
   border: var(--line-3) solid var(--ink); border-radius: var(--r-1); background: var(--paper);
   box-shadow: 0 var(--mark-depth) var(--ink); text-decoration: none;
   transition: transform var(--d-1) var(--e-out);
 }
-:is(.section-source, .ask-ai-mark):focus-visible { outline: var(--focus-w) solid var(--button-ring); outline-offset: var(--focus-off);
+:is(.section-source, .web-search-mark):focus-visible { outline: var(--focus-w) solid var(--button-ring); outline-offset: var(--focus-off);
   box-shadow: 0 0 0 var(--focus-off) var(--paper); }
-.ask-ai-mark { display: inline-flex; align-items: center; justify-self: start; justify-content: center; gap: var(--s-2); min-block-size: var(--target);
+.web-search-mark { display: inline-flex; align-items: center; justify-self: start; justify-content: center; gap: var(--s-2); min-block-size: var(--target);
   padding-inline: var(--s-2); color: var(--ink); font: var(--w-strong) var(--t-1)/var(--lh-text) var(--face); }
-.ask-ai-mark:focus-visible { box-shadow: 0 var(--mark-depth) var(--ink), 0 0 0 var(--focus-off) var(--paper); }
+.web-search-mark:focus-visible { box-shadow: 0 var(--mark-depth) var(--ink), 0 0 0 var(--focus-off) var(--paper); }
 .section-source { inline-size: var(--icon-m); block-size: var(--icon-m); color: var(--ink); }
 .section-source svg { inline-size: var(--mark-glyph); block-size: var(--mark-glyph); stroke-width: var(--line-2); }
-:is(.section-source, .ask-ai-mark):active { transform: translateY(var(--press-travel)); box-shadow: 0 calc(var(--mark-depth) - var(--press-travel)) var(--ink); }
+:is(.section-source, .web-search-mark):active { transform: translateY(var(--press-travel)); box-shadow: 0 calc(var(--mark-depth) - var(--press-travel)) var(--ink); }
 @media (hover: hover) and (pointer: fine) {
-  [data-product="cloudsoup"] :where(main, .drawer, .soup-bar, .soup-search, .family-sheet, #foot) :is(.btn, .pr):hover:not(:disabled) > :is(span, .pr-face), .ask-ai-mark:hover {
+  [data-product="cloudsoup"] :where(main, .drawer, .soup-bar, .soup-search, .family-sheet, #foot) :is(.btn, .pr):hover:not(:disabled) > :is(span, .pr-face), .web-search-mark:hover {
     text-decoration: underline; text-decoration-thickness: var(--ul); text-underline-offset: var(--ul-off);
   }
-  :is(.section-source, .ask-ai-mark):hover:not(:active) {
+  :is(.section-source, .web-search-mark):hover:not(:active) {
     transform: translateY(calc(-1 * var(--press-travel))); box-shadow: 0 calc(var(--mark-depth) + var(--press-travel)) var(--ink);
   }
 }

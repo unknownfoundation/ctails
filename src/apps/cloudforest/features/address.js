@@ -1,25 +1,38 @@
   // Load the addressed screen before applying its seats, state, focus and motion.
-  var TABS_NOTICE = 'notice-tabs';
+  const ENDED_VISIT = 'forestEndedTable';
   function isKnownGame(game) { return DATA.games.includes(game); }
-  function dropUnknownGames() {
-    const invalid = [PARAM.game].filter(key => address.has(key) && !isKnownGame(address.get(key)));
-    if (!invalid.length) return;
-    for (const key of invalid) address.delete(key);
+  function canonicalizeReviewAddress() {
+    const invalidGame = address.has(PARAM.game) && !isKnownGame(address.get(PARAM.game));
+    const legacyPause = address.get(PARAM.state) === 'abandon';
+    if (!invalidGame && !legacyPause) return;
+    if (invalidGame) address.delete(PARAM.game);
+    if (legacyPause) address.set(PARAM.state, COVER_PAUSED);
     const query = address.toString();
-    window.history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + location.hash);
+    window.history.replaceState(window.history.state, '', location.pathname + (query ? '?' + query : '') + location.hash);
   }
+  function showTabsNotice() { showForestNotice('notice.tabs', showTabsNotice); }
   function showReviewNotice() {
-    const requested=address.get(PARAM.notice);
-    if(requested==='1') showLostGame();
-    if(requested==='unavailable') d.getElementById(STORE_NOTICE).hidden=false;
-    if(requested==='tabs') d.getElementById(TABS_NOTICE).hidden=false;
+    const requested = address.get(PARAM.notice);
+    if (requested === 'unavailable') showGameStorageNotice();
+    if (requested === 'tabs') showTabsNotice();
   }
   async function openAddress() {
-    dropUnknownGames();
+    canonicalizeReviewAddress();
     var screen = address.get(PARAM.screen), asked = address.get(PARAM.state);
     const requestedDialog = address.get(PARAM.dialog);
     if (requestedDialog === 'about' || window.location?.hash === '#about') {
       openAbout();
+      return;
+    }
+    const storeRefusedEnd = window.history.state?.[ENDED_VISIT];
+    if (typeof storeRefusedEnd === 'boolean') {
+      window.history.replaceState(null,'');
+      main.dataset.screen = 'setup';
+      if (storeRefusedEnd) showGameStorageNotice();
+      grow();
+      later(twinkle, ms('--logo-start'));
+      d.documentElement?.removeAttribute('data-opening-table');
+      focusQuiet(d.getElementById('setup-h'));
       return;
     }
     // the plain address, with nothing of the board asked, opens the setup
@@ -28,10 +41,11 @@
     if (address.has(PARAM.step)) screen = 'setup';
     var gameAsked = address.get(PARAM.game);
     const gameId = isKnownGame(gameAsked) ? gameAsked : GAME_LAST_CARD;
+    if (address.get(PARAM.notice) === '1') return replaceLostGame(gameId);
     const playView = screen !== 'end' && screen !== 'setup' && !plain;
     if (await routeTable({screen,playView,gameId})) return;
     var setupDialog = (screen === 'setup' || plain) && (['2','3'].includes(address.get(PARAM.step)) || asked === 'small');
-    if (playView || screen === 'end') { grow(); twinkle(); return; }
+    if (playView || screen === 'end') { grow(); later(twinkle, ms('--logo-start')); return; }
     if (setupDialog) await Promise.all([loadDecks(setupAreas()), styleTable(), loadAnswerIndex()]);
     var seatsAsked = address.get(PARAM_SEATS);
     if (['1', '2', '3', '4'].indexOf(seatsAsked) >= 0) { table.dataset.seats = seatsAsked; main.dataset.seats = seatsAsked; if (end) end.dataset.seats = seatsAsked; }
@@ -63,9 +77,9 @@
       }
       // the firs grow on arriving at "Choose a game", with no layer open over it
       if (!pageAsked) grow();
-      twinkle();   // once when the page opens
+      later(twinkle, ms('--logo-start'));   // once when the page opens, as every site's logo
     }
   }
-  openAddress().catch(showPartError).finally(() => {
+  openAddress().catch(error => showPartError(error, openAddress, openAddress)).finally(() => {
     d.documentElement?.removeAttribute('data-opening-table');
   });

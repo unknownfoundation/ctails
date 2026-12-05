@@ -13,7 +13,8 @@
         "heading": "turn",
         "lines": [
           {"word": "rules.last-card.fit", "picture": "cone-four"},
-          {"word": "rules.last-card.draw", "picture": "draw"}
+          {"word": "rules.last-card.draw", "picture": "draw"},
+          {"word": "rules.table.rules"}
         ]
       },
       {
@@ -21,7 +22,8 @@
         "lines": [
           {"word": "rules.last-card.win", "picture": "empty"},
           {"word": "rules.last-card.decks", "picture": "draw"},
-          {"word": "rules.last-card.rank"}
+          {"word": "rules.last-card.rank"},
+          {"word": "rules.table.end"}
         ]
       }
     ]
@@ -40,7 +42,8 @@
         "heading": "turn",
         "lines": [
           {"word": "rules.ladder.choose", "picture": "leaf-seven"},
-          {"word": "rules.ladder.draw", "picture": "draw"}
+          {"word": "rules.ladder.draw", "picture": "draw"},
+          {"word": "rules.table.rules"}
         ]
       },
       {
@@ -48,7 +51,8 @@
         "lines": [
           {"word": "rules.ladder.top", "picture": "rung-bar"},
           {"word": "rules.ladder.decks", "picture": "draw"},
-          {"word": "rules.ladder.rank"}
+          {"word": "rules.ladder.rank"},
+          {"word": "rules.table.end"}
         ]
       }
     ]
@@ -65,14 +69,16 @@
       {
         "heading": "turn",
         "lines": [
-          {"word": "rules.flash.chooseCard", "picture": "flash-card"}
+          {"word": "rules.flash.chooseCard", "picture": "flash-card"},
+          {"word": "rules.table.rules"}
         ]
       },
       {
         "heading": "end",
         "lines": [
           {"word": "rules.flash.end"},
-          {"word": "rules.flash.rank"}
+          {"word": "rules.flash.rank"},
+          {"word": "rules.table.end"}
         ]
       }
     ]
@@ -90,7 +96,8 @@
       {
         "heading": "turn",
         "lines": [
-          {"word": "rules.collect.turn.play", "picture": "acorn-seven"}
+          {"word": "rules.collect.turn.play", "picture": "acorn-seven"},
+          {"word": "rules.table.rules"}
         ]
       },
       {
@@ -98,7 +105,8 @@
         "lines": [
           {"word": "rules.collect.end.win", "picture": "list"},
           {"word": "rules.collect.end.decks", "picture": "draw"},
-          {"word": "rules.collect.end.rank"}
+          {"word": "rules.collect.end.rank"},
+          {"word": "rules.table.end"}
         ]
       }
     ]

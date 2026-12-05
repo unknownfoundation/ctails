@@ -6,7 +6,7 @@ const declarations = {
   '.fam-sound': ['.fam-btn', 'block-size'],
   '.source-link': ['.source-link', 'min-block-size'],
   '.section-source': ['.section-source', 'min-block-size'],
-  '.ask-ai-mark': ['.ask-ai-mark', 'min-block-size'],
+  '.web-search-mark': ['.web-search-mark', 'min-block-size'],
   '.find input': ['.find .field input', 'min-block-size'],
   '#q': ['.find input', 'min-height'],
   '.chip': ['.chip > span', 'min-block-size'],

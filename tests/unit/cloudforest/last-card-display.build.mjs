@@ -4,7 +4,6 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import {tableSceneFor} from './scene-fixture.mjs';
-import { lastCardGame } from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
 import { LAST_CARD_JOKER, questionCardEffect } from '../../../src/apps/cloudforest/lib/last-card-effect.mjs';
 import { lastCardBoard } from '../../../src/apps/cloudforest/components/table/question/last-card-view.mjs';
 import { hand, lastCardTable } from './sheet-table.mjs';

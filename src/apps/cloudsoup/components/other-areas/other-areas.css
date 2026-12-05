@@ -4,8 +4,6 @@
 .js .row:not(.is-open) .row-card, html:not(.js) .brief-row .row-line, .brief-row.is-open .row-line { display: none; }
 .area-view .rows { margin-top: var(--s-5); max-width: var(--page-w); }
 .row-head { gap: var(--s-1) var(--s-3); min-block-size: var(--choice-h); padding: var(--s-2) var(--s-3); cursor: pointer; border-radius: var(--r-2); }
-.row-head .mark { margin: 0 var(--s-1); width: var(--sign-head); height: var(--sign-head); }
-.row-head .mark[data-kind="what"]::after { transform: translate(var(--sign-off), var(--sign-off)); }
 .row-btn { min-inline-size: var(--target); max-inline-size: 100%; }
 [data-product="cloudsoup"] .row-btn:has(.plus) { --press-padding: 0; }
 .area-view .row-name { font-family: var(--face-display); font-weight: var(--w-head); }
@@ -23,16 +21,10 @@
 .row-link { color: inherit; text-decoration: none; }
 .row-link:hover { text-decoration: underline; text-decoration-thickness: var(--ul); text-underline-offset: var(--ul-off); }
 .row-btn > .pr-face > .plus { display: block; margin-inline: auto; }
-/* A source chip can extend into the row above it. The term button keeps priority inside its own bounds. */
-.term .row-btn { z-index: 1; max-inline-size: 100%; overflow-wrap: anywhere; }
-/* Terms and search group their rows by area. */
+/* Search groups its rows by area. */
 .res-area { display: grid; gap: var(--heading-gap); }
 .res-head { display: flex; align-items: center; gap: var(--control-gap); margin: 0; padding: 0 var(--control-gap); font: var(--type-subheading); }
 .res-head .ra-n { margin: 0; font: inherit; flex: 1 1 auto; min-width: 0; }
-.terms-area .res-area { margin-top: var(--s-6); max-width: var(--page-w); }
-.terms-area .res-area > .rows { margin-top: 0; }
 /* an area the data names with no card: its plate, and under it the search's own empty shelf and snail with one
    sentence; nothing else */
 .empty-area .empty { margin-top: var(--s-6); max-width: var(--measure); }
-
-.row-btn:not([hidden]) + .row-fallback, html:not(.js) .term .row-head > .plus { display: none; }

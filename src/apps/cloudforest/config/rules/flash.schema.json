@@ -23,6 +23,7 @@
       "type": "array",
       "enum": [
         [
+          "pick",
           "aloud"
         ]
       ]
@@ -131,9 +132,6 @@
     "initialScore": {
       "type": "integer"
     },
-    "scoreFloor": {
-      "type": "integer"
-    },
     "hardPlacesPerBoard": {
       "type": "integer"
     },
@@ -171,7 +169,7 @@
     "captionShown",
     "pointsByPrintedBand",
     "initialScore",
-    "scoreFloor",
+    
     "hardPlacesPerBoard",
     "boardCountBySeats"
   ],

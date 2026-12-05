@@ -2,7 +2,6 @@
   // the hooks more than one part of the script queries: the script is one bundle, and its core holds what the parts share
   const LENGTH_CHOICES = '.len-choices:not(.time-choices)';
   const TIME_CHOICES = '.time-choices';
-  const NOTICE = '.notice';
   const SIGNAL_LOG = '.signal-log';
   const STEM = '.stem';
   const TIMER = '.timer';

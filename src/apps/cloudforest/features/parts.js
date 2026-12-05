@@ -2,31 +2,31 @@
   var loader = window.FamilyParts.start({ base: 'parts/' });
   var decks = new Map();
   var tableStyles;
-  var partError = d.getElementById('part-error');
-  let partErrorOwner;
+  class ForestPartError extends Error {}
+
   async function part(name) {
-    var result = await loader.retry(name);
-    if (result.state !== 'ready') throw new Error(result.reason);
+    const result = await loader.retry(name);
+    if (result.state !== 'ready') throw new ForestPartError(result.reason);
     return result.content;
   }
-  const warningHome=partError.parentElement;
-  function showPartError(error, owner, retry=()=>location.reload()) {
-    const host=d.querySelector('dialog[open]') ?? warningHome;
-    if(partError.parentElement!==host) host.append(partError);
-    partError.querySelector('button').onclick=()=>{
-      clearPartError(owner);
-      Promise.resolve().then(retry).catch(next=>showPartError(next,owner,retry));
-    };
-    partErrorOwner = owner;
-    partError.hidden = false;
+
+  function showForestNotice(key, owner, retry) {
+    familyNotices.show({ owner, words: word(key), label: key, retry });
+  }
+
+  function showPartError(error, owner, retry) {
+    if (!(error instanceof ForestPartError)) return showGameProblem(error);
     console.error(error);
+    showForestNotice('notice.part', owner, retry);
   }
-  function clearPartError(owner) {
-    if (owner !== undefined && partErrorOwner !== owner) return;
-    partErrorOwner = undefined;
-    partError.hidden = true;
-    if(partError.parentElement!==warningHome) warningHome.append(partError);
+
+  function reloadGame() { location.reload(); }
+
+  function showGameProblem(error) {
+    console.error(error);
+    showForestNotice('notice.problem', reloadGame, reloadGame);
   }
+
   function styleTable() {
     if (!tableStyles) tableStyles = new Promise(function (resolve, reject) {
       var sheet = d.createElement('link');
@@ -36,7 +36,7 @@
       sheet.onerror = function () {
         sheet.remove();
         tableStyles = null;
-        reject(new Error('table.css did not load'));
+        reject(new ForestPartError('table.css did not load'));
       };
       d.getElementById('table-style-end').before(sheet);
     });
@@ -76,7 +76,7 @@
     lantern = $('.heap .lantern', table);
     pauseB = d.getElementById('pause');
     lampB = d.getElementById('lamp');
-    bindPlaySheets();
+    bindPauseCover();
     say = d.getElementById('say');
     $$(DATA_LABEL, table).forEach(readWord);
     bindCreatures();

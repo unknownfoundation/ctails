@@ -34,7 +34,9 @@ function page() {
   firstQuiz.dataset.area = 'A';
   const storage = storeOf();
   const window = { addEventListener() {}, localStorage: storage };
+  const notices = [];
   const context = createContext({
+    familyNotices: { show: message => notices.push(message.label), withdraw() {} },
     $, $$: selector => selector === '.qz' ? [firstQuiz] :
       selector === '#d-set, #d-leave, #d-away' ? selector.split(', ').map(element) : [],
     qs: [element('card')], end: element('end'),
@@ -43,9 +45,9 @@ function page() {
     clearInterval: () => { interval = null; }, ms: () => 1000, MS_PER_SECOND: 1000, moving: () => true,
     put: (el, key) => { el.textContent = key; }, say: key => key, RULES: rules,
     bindReadingSheet, giveBack: el => el.focus(), onFamilyMainAction() {},
-    NOTICE: '.notice', SIGNAL_LOG: '.signal-log', STEM: '.stem', TIMER: '.timer', A_HREF: 'a[href]',
+    SIGNAL_LOG: '.signal-log', STEM: '.stem', TIMER: '.timer', A_HREF: 'a[href]',
     params: new URLSearchParams(), PARAM: { notice: 'notice' }, set: element('#d-set'),
-    D_SET: '#d-set', world: { dataset: { state: 'question' } },
+    openSet() {}, startVisit() {}, D_SET: '#d-set', world: { dataset: { state: 'question' } },
   });
   function $(selector) { return element(selector); }
   const run = code => runInContext(code, context);
@@ -53,7 +55,7 @@ function page() {
   const featureSources = features.map(feature => readFileSync(new URL('../../../src/apps/cloudballoon/features/' + feature + '.js', import.meta.url), 'utf8'));
   run([wrappedSelectionSource, ...featureSources].join('\n'));
   run("initializeQuizVisit({ areas: { A: ['one', 'two'] }, rows: ['A'] }); sitting = session.state; liveCard = qs[0]; runClock()");
-  return { run, announcements, document, element, focus: () => focused,
+  return { run, announcements, notices, document, element, focus: () => focused,
     corruptAnswer() { storage.setItem('cloudballoon.answered.A', '{'); run('refreshHistory()'); },
     refuseStorage() {
       storage.getItem = () => { throw new DOMException('Refused', 'SecurityError'); };
@@ -123,25 +125,22 @@ describe('A question behind a dialog', () => {
       assert.equal(p.announcements.length, 1);
     });
   }
-  it('waits for the notice, the dialog and the hidden tab before resuming', () => {
+  it('an answer notice leaves the ordinary dialog and hidden-tab pauses in charge', () => {
     const p = page();
     p.advance(20000);
     p.run('openAbout()');
     p.corruptAnswer();
-    p.run('closeDialog()');
-    assert.deepEqual(p.announcements, []);
+    assert.deepEqual(p.notices, ['notice.lost']);
+    assert.equal(p.ticking(), false);
     p.document.hidden = true;
     p.document.visibilitychange();
-    p.element('.notice .btn').click();
-    assert.equal(p.focus(), '.stem');
+    p.run('closeDialog()');
     assert.equal(p.ticking(), false);
     p.advance(90000);
     p.document.hidden = false;
     p.document.visibilitychange();
     assert.equal(p.left(), 10000);
     assert.equal(p.ticking(), false);
-    assert.deepEqual(p.announcements, []);
-    p.advance(60000);
     p.element('[data-do="resume"]').click();
     assert.equal(p.left(), 10000);
     assert.deepEqual(p.announcements, ['timer.tenSecondsLeft']);
@@ -192,37 +191,17 @@ describe('A question behind a dialog', () => {
     p.tick();
     assert.equal(p.left(), 29000);
   });
-  it('a notice alone pauses a question and returns focus to it on Got it', () => {
-    const p = page();
-    p.advance(1000);
-    p.corruptAnswer();
-    p.advance(60000);
-    p.tick();
-    assert.equal(p.left(), 29000);
-    p.element('.notice .btn').click();
-    assert.equal(p.focus(), '.stem');
-    assert.equal(p.left(), 29000);
-    p.advance(1000);
-    p.tick();
-    assert.equal(p.left(), 28000);
-  });
-  it('a quiet storage line leaves the question clock running and the question focused', () => {
-    const p = page();
-    p.element('.stem').focus();
-    p.refuseStorage();
-    assert.equal(p.element('.storage-unavailable').hidden, false);
-    assert.equal(p.element('.notice').hidden, true);
-    assert.equal(p.focus(), '.stem');
-    assert.equal(p.ticking(), true);
-    p.advance(1000);
-    p.tick();
-    assert.equal(p.left(), 29000);
-  });
-  it('Got it on the home page focuses the first quiz', () => {
-    const p = page();
-    p.run('sitting = null');
-    p.corruptAnswer();
-    p.element('.notice .btn').click();
-    assert.equal(p.focus(), 'first quiz');
-  });
+  for (const [label, report] of [['notice.lost','corruptAnswer'], ['notice.unavailable','refuseStorage']]) {
+    it(label+' leaves the question clock running and the question focused', () => {
+      const p = page();
+      p.element('.stem').focus();
+      p[report]();
+      assert.deepEqual(p.notices,[label]);
+      assert.equal(p.focus(),'.stem');
+      assert.equal(p.ticking(),true);
+      p.advance(1000);
+      p.tick();
+      assert.equal(p.left(),29000);
+    });
+  }
 });

@@ -329,6 +329,16 @@
           "$value": "var(--s-5)"
         },
         {
+          "name": "--group-plate-min",
+          "$value": "16.25rem",
+          "$description": "the least width of a group's plate: a folding year's plate, count, words and plus, so no plate is narrower and every plus stands on one line"
+        },
+        {
+          "name": "--group-plate-min-phone",
+          "$value": "15.25rem",
+          "$description": "the same least width at a phone's smaller count"
+        },
+        {
           "name": "--bar-plus",
           "$value": "var(--s-3)"
         },

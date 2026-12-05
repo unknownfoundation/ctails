@@ -7,11 +7,12 @@
 // folders resolve even on a clean checkout. The check matches guide fragments to headings or generated design system
 // IDs. The conventions and glossary use code spans for examples.
 // Public documentation describes the present and cannot name task IDs or supplement files.
+// The full scan allows the Pages publishing workflow as the site's sole release configuration.
 // The root README and site guides name scripts that the package provides. A run that reads no documents ends red.
 //
 //   node scripts/check/docs.mjs [<site>] [--root=<folder>]
 import { basename, join, posix } from 'node:path';
-import { existsSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync } from 'node:fs';
 import { ROOT, ALL_APPS, APPS, only, rel, read, walk, localPath, report } from './lib.mjs';
 import { PUBLIC_PRODUCTS } from '../build/places.mjs';
 import { REPORT_FOLDERS } from '../test/report-run.mjs';
@@ -275,8 +276,19 @@ for (const a of APPS) {
   }
   for (const d of walk(D, name => name.endsWith('.md'))) heldTo(d);
 }
+function hasOnlyPagesWorkflow(githubFolder) {
+  const [workflows, ...otherEntries] = readdirSync(githubFolder, { withFileTypes: true });
+  if (otherEntries.length || workflows?.name !== 'workflows' || !workflows.isDirectory()) return false;
+  const [pages, ...otherWorkflows] = readdirSync(join(githubFolder, workflows.name), { withFileTypes: true });
+  return otherWorkflows.length === 0 && pages?.name === 'pages.yml' && pages.isFile();
+}
+
 if (!only) {
-  if (existsSync(join(ROOT, '.github'))) findings.push('.github: remove the release configuration directory');
+  const githubFolder = join(ROOT, '.github');
+  const releaseConfiguration = lstatSync(githubFolder, { throwIfNoEntry: false });
+  if (releaseConfiguration && !(releaseConfiguration.isDirectory() && hasOnlyPagesWorkflow(githubFolder))) {
+    findings.push('.github: keep only workflows/pages.yml or remove the directory');
+  }
   const appReadmes = new Set(APPS.map(app => `src/apps/${app}/README.md`));
   for (const path of files) {
     if (/\/README\.md$/i.test(path) && !appReadmes.has(path)) findings.push(`${path}: use the site documentation`);

@@ -30,7 +30,7 @@ function attemptsByQuestion(attempts) {
 }
 
 // Each pass spends every question once before any question can return.
-export function nextQuestions(ledger) {
+function nextQuestions(ledger) {
   const asked=attemptsByQuestion(ledger.attempts);
   const questions=Object.values(ledger.questions);
   const count=question=>asked.get(question.id)?.length ?? 0;

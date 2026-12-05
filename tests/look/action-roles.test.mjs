@@ -11,7 +11,7 @@ import { DESKTOP, PORT, builtAddress } from './built-address.mjs';
 const PAGES = {
   cloudballoon: ['index.html', 'index.html?state=setup', 'index.html?state=right', 'index.html?state=end', 'index.html?state=summit',
     'index.html?state=question&dialog=leave', 'index.html?dialog=about'],
-  cloudforest: ['index.html?step=3', 'index.html?state=abandon', 'index.html?screen=end', 'index.html?dialog=about'],
+  cloudforest: ['index.html?step=3', 'index.html?screen=end', 'index.html?dialog=about'],
   cloudsoup: ['index.html?dialog=about'],
   cloudsunset: ['index.html?dialog=about'],
 };
@@ -20,9 +20,8 @@ const PAGES = {
 const NOT_A_ROLE = '.len-choice, .cell-press, .tool, .wood, .find-clear, .dial-back, .r-play, .step';
 const ROLES = ['main', 'danger', 'quiet'];
 const MAIN_ACTIONS_OF_BALLOON = 4;
-// the third button of "End the game?" leaves the game and says so; the end screen's committing action starts a new one
+// The end screen uses the Leave role for New game.
 const FOREST_DANGER_ACTIONS = {
-  'index.html?state=abandon': ['Leave', 'rgb(138, 122, 85)'],
   'index.html?screen=end': ['New game', 'rgb(201, 154, 53)'],
 };
 

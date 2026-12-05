@@ -51,12 +51,15 @@
 }
 /* The next card can lean into the exposed strip. The last card has its whole width. */
 :is(.table, .sheet)[data-engine="collect"] .card .caption[data-caption="service"] {
-  position: absolute; inset: auto auto var(--card-index-inset) var(--card-index-inset);
+  position: absolute; inset: auto auto var(--card-index-inset) var(--collect-icon-inset, var(--card-index-inset));
   margin: 0; padding: 0; min-block-size: 0; background: none;
 }
-:is(.table, .sheet)[data-engine="collect"] .card .caption .ib { inline-size: var(--collect-icon-size); aspect-ratio: 1;
-  border-radius: var(--collect-icon-radius); background: var(--paper); }
-:is(.table, .sheet)[data-engine="collect"] .card .caption .ib :is(img, svg) { inline-size: 100%; block-size: auto; }
+/* The cream frame is drawn over the icon, so the icon's edges stay behind it at any size, tilt or rounding. */
+:is(.table, .sheet)[data-engine="collect"] .card .caption .ib { position: relative; inline-size: var(--collect-icon-size); aspect-ratio: 1;
+  padding: 0; overflow: hidden; border-radius: var(--collect-icon-radius); background: var(--paper); }
+:is(.table, .sheet)[data-engine="collect"] .card .caption .ib::after { content: ""; position: absolute; inset: 0;
+  border: calc(var(--s-1) / 2) solid var(--paper); border-radius: inherit; pointer-events: none; }
+:is(.table, .sheet)[data-engine="collect"] .card .caption .ib :is(img, svg) { inline-size: 100%; block-size: 100%; }
 .ib { display: inline-grid; flex: none; place-items: center; padding: calc(var(--s-1) / 2); border-radius: var(--r-mark); background: var(--icon-back); }
 .ib img { display: block; inline-size: var(--game-icon); block-size: var(--game-icon); }
 /* Keep the seal under the rank so the service caption has the full width of the foot. */

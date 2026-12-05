@@ -1,8 +1,5 @@
 // Exercise the page builder against a temporary copy of the Forest locale.
 import assert from 'node:assert/strict';
-import { defaultOfferCount, isOfferReady, selectedOffer } from '../../../src/apps/cloudforest/lib/offer.mjs';
-import { card } from './fixtures.mjs';
-import { makeDeck } from './board-game-position.mjs';
 import {cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -148,16 +145,16 @@ describe('Forest renders the locale in page templates and during play', () => {
         boardNames:()=>({one:'Rowan',two:'Willow'}),
         findActor:()=>({dataset:{p:actor}}), tableScene:{owl:{key:'choose',index:0,fields:{seat:actor,focusedCard:'ace'}},plates:{[actor]:{keys:[0]}}},
         readScheduledGames:()=>({ladderWeight:()=>3}),
-        DATA:{shared:{owlVariants:{choose:['{detail}']}}}
+        DATA:{shared:{owlVariants:{choose:['{name} Choose a card. {detail}']}}}
       });
       runInNewContext(feature('owl-prompt'),state);
       const t={game:'ladder',covers:[],ladder:{},takenThisTurn:count,rules:{game:{}},
         cardPlaces:{ace:{}},owl:{state:{key:'choose',index:0,fields:{seat:actor}}}};
       const focused={closest:()=>({closest:()=>({dataset:{card:'ace'}})})};
       state.paintTableOwl(t,[{type:'play',id:'ace'}],'focus',focused);
-      assert.match(prompt.textContent,/Pick a card, climb/);
+      assert.match(prompt.textContent,new RegExp('^'+name+' Choose a card'));
       assert.match(prompt.textContent,/This card moves you 3 rungs\. Rung 0\./);
-      assert.match(prompt.textContent,new RegExp(name+' drew '+count+' cards? to find a play'));
+      assert.match(prompt.textContent,new RegExp('You drew '+count+' cards? to find a play'));
     });
   }
 

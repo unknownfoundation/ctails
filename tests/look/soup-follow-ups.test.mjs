@@ -18,9 +18,11 @@ const CLEAR = 'rgba(0, 0, 0, 0)';
 const TILE_COLOURS = ['rgb(42, 110, 0)', 'rgb(255, 212, 0)', 'rgb(31, 109, 194)', 'rgb(196, 55, 26)'];
 const TOLERANCE = 1;
 const MARK_HEIGHT = 44;
+const EARLIER_CHIP_PADDING = 8;
 // Aurora’s title plate and icon keep their measured positions. The group pill follows the later overlap decision.
-const PHONE_TITLE_GEOMETRY = [123.1875, 12, 72, 67.234375, 377.78125];
-const DESKTOP_TITLE_GEOMETRY = [104, 24, 84, 477.265625, 222.15625];
+// the owners narrowed the icon's white edge from 8 to 6 px a side: the well loses 4 px (and the desktop plate with it)
+const PHONE_TITLE_GEOMETRY = [123.1875, 12, 68];
+const DESKTOP_TITLE_GEOMETRY = [100, 24, 80];
 const DRAWER_SETTLE = 240;
 const HISTORY_ROOT = new URL(process.env.SOUP_HISTORY_ROOT ?? '../../dist/', import.meta.url);
 const HISTORY_CARD = 'cloudsoup/storage/amazon-s3/index.html';
@@ -124,8 +126,8 @@ describe('Cloud Soup follow-ups', () => {
     if (frames) await load(CONTAINERS);
   });
 
-  followUp('FN.04', 'Ask AI ends each eligible section in its original button form', AURORA, '[data-ask-ai]', async () => {
-    const buttons = await read(() => [...document.querySelectorAll('[data-ask-ai]')].map(link => {
+  followUp('FN.04', 'Search the web ends each eligible section in its original button form', AURORA, '[data-web-search]', async () => {
+    const buttons = await read(() => [...document.querySelectorAll('[data-web-search]')].map(link => {
       const style = getComputedStyle(link);
       const section = link.closest('.sec');
       const final = section.lastElementChild;
@@ -135,29 +137,46 @@ describe('Cloud Soup follow-ups', () => {
         atEnd: link === final || final.contains(link), glyphs: link.querySelectorAll('svg').length,
       };
     }));
-    const button = { label: 'Ask AI', face: PAPER, border: `3px solid ${INK}`,
+    const button = { label: 'Search the web', face: PAPER, border: `3px solid ${INK}`,
       depth: `${INK} 0px 3px 0px 0px`, height: MARK_HEIGHT, radius: '8px', atEnd: true, glyphs: 1 };
-    assert.deepEqual(buttons, buttons.map(() => button), 'Ask AI must keep its paper face, ink border, ink depth and word');
+    assert.deepEqual(buttons, buttons.map(() => button), 'Search the web must keep its paper face, ink border, ink depth and word');
     assert.ok(buttons.length > 1);
     assert.deepEqual(await read(() => [...document.querySelectorAll('.panel .sec')].filter(section =>
-      !section.querySelector(':scope > [data-ask-ai]')).map(section => section.id)), []);
-    assert.ok(await read(() => [...document.querySelectorAll('[data-ask-ai]')].every(link =>
-      link.matches('a[target="_blank"][rel="noopener"]') && new URL(link.href).protocol === 'https:')));
+      !section.querySelector(':scope > [data-web-search]')).map(section => section.id)), []);
+    assert.ok(await read(() => [...document.querySelectorAll('[data-web-search]')].every(link =>
+      link.matches('a[target="_blank"][rel="noopener noreferrer"]') && new URL(link.href).protocol === 'https:' &&
+      [...new URL(link.href).searchParams.keys()].join() === 'q')));
   });
 
-  followUp('FN.03', 'the title plate and group heading preserve their measured geometry', AURORA, '.svc-head .plate', async view => {
-    const geometry = await read(() => {
-      const box = selector => document.querySelector(selector).getBoundingClientRect();
-      const plate = box('.svc-head .plate');
-      const group = box('.soup-tabs');
-      return [plate.height, box('.svc-head .well').left - plate.left,
-        box('.svc-head h1').left - plate.left, group.left, group.top];
-    });
+  function readTitle() {
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    const plate = box('.svc-head .plate');
+    const group = box('.soup-tabs');
+    const {paddingInlineStart, paddingInlineEnd} = getComputedStyle(document.querySelector('.soup-tabs'));
+    return {
+      geometry: [plate.height, box('.svc-head .well').left - plate.left, box('.svc-head h1').left - plate.left],
+      overlap: group.top < plate.bottom && group.bottom > plate.bottom &&
+        group.left < plate.right && group.right > plate.right && group.right <= innerWidth,
+      padding: [parseFloat(paddingInlineStart), parseFloat(paddingInlineEnd)],
+    };
+  }
+
+  followUp('FN.03', 'the title plate and icon preserve their measured geometry', AURORA, '.svc-head .plate', async view => {
+    const { geometry } = await read(readTitle);
     const expected = view === PHONE ? PHONE_TITLE_GEOMETRY : DESKTOP_TITLE_GEOMETRY;
     assert.ok(geometry.every((value, index) => Math.abs(value - expected[index]) <= TOLERANCE),
       'Title geometry ' + JSON.stringify({geometry, expected}));
     assert.equal(await read(() => document.querySelectorAll('.svc-head .masthead a, .kind-head a').length), 0);
   });
+
+  followUp('E8', 'the Object chip crosses the S3 title plate and has space on both sides', 'storage/amazon-s3/index.html',
+    '.svc-head .masthead', async () => {
+      const { overlap, padding } = await read(readTitle);
+      assert.ok(overlap, 'the chip crosses the title plate’s lower corner');
+      const [start, end] = padding;
+      assert.ok(start > EARLIER_CHIP_PADDING && start === end, 'the chip has wider, balanced side padding: ' + JSON.stringify(padding));
+      assert.equal(await read(() => document.querySelector('.soup-tabs').textContent.trim()), 'Object');
+    });
 
   followUp('SF.04', 'the card keeps its source links in the numbered list below the headings', AURORA, '.svc-head .plate', async (view, load) => {
     const sources = await read(pricing => {

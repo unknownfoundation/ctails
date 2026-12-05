@@ -19,4 +19,4 @@ function drawingsIn(dir) {
   return { drawing, file };
 }
 
-export { drawingsIn, SVG };
+export { drawingsIn };

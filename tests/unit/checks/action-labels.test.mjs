@@ -31,7 +31,7 @@ describe('FR.01b and FR.22 button label alignment', () => {
     });
   }
 
-  for (const selector of ['button', '.btn', '.pr', '.pr-face', '.choice', '.choice-text', '.chip', '.source-link', '.cell-press', '.ask-ai-mark']) {
+  for (const selector of ['button', '.btn', '.pr', '.pr-face', '.choice', '.choice-text', '.chip', '.source-link', '.cell-press', '.web-search-mark']) {
     it(`refuses start-aligned text on ${selector}`, () => {
       const result = runCheck('action-labels', makeTree({
         [FAMILY]: `${selector} { text-align: start; }`,

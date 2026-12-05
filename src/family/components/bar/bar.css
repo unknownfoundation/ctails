@@ -10,8 +10,11 @@
      --fam-here  the current product's plate     --fam-here-ink  the words on it
      --fam-disc  the disc under the current logo     --fam-focus  the ring     --fam-hover  the plate under a pointer */
 
+/* The bar and the window use the same height, including the rule below the bar. */
+:root { --bar-height: calc(var(--s-7) + var(--s-1)); --bar-end: calc(var(--bar-height) + var(--family-hair)); }
+@media (max-width: 40rem) { :root { --bar-height: var(--s-8); } }
+
 .fam {
-  --fam-h: calc(var(--s-7) + var(--s-1));          /* 52: the bar; its plates stand --s-1 clear of both edges */
   --fam-disc-s: calc(var(--s-6) + var(--s-1));     /* 36: the disc under the current logo */
   --fam-logo: var(--s-5);                          /* 24: a logo in the bar */
   --fam-logo-in: calc(var(--s-5) - var(--s-1));    /* 20: a logo on its disc (the widest, Sunset's, fits the circle) */
@@ -21,9 +24,15 @@
   border-block-end: var(--family-hair) solid var(--fam-line, currentColor);
   font-family: "Atkinson Hyperlegible", system-ui, sans-serif; font-size: var(--t-1); line-height: 1;
 }
-.fam ul { display: flex; align-items: stretch; gap: var(--s-1); box-sizing: border-box; block-size: var(--fam-h);
+.fam ul { display: flex; align-items: stretch; gap: var(--s-1); box-sizing: border-box; block-size: var(--bar-height);
   margin: 0; padding: 0 var(--s-3); list-style: none; inline-size: 100%; }
 .fam li { display: flex; }
+
+body:has(:modal, [data-window-open], dialog[open]:not(.family-sheet-reading)) {
+  /* Keep the opener at the same document position while pinning the bar in the viewport. */
+  &::before { content: ""; display: block; flex: none; block-size: var(--bar-end); }
+  & .fam { position: fixed; inset: 0 0 auto; }
+}
 
 /* a product: pressed over the bar's whole height; what shows is a plate inside it */
 .fam-item { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--s-2);

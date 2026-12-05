@@ -110,8 +110,31 @@
     for (const cloud of $$('.moss > g', stump)) {
       const {y, height} = cloud.getBBox();
       const centre = y + height / 2;
-      cloud.setAttribute('transform', 'translate(0 ' + centre * (1 - scale) + ') scale(1 ' + scale + ')');
+      const lift = 'translate(0 ' + centre * (1 - scale) + ') scale(1 ' + scale + ')';
+      cloud.setAttribute('transform', lift);
+      cloud.style.removeProperty('visibility');
+      if (!cloud.querySelector(REAR_CLOUD)) continue;
+      const across = clearCloudShift(cloud.getBoundingClientRect());
+      if (across === null) cloud.style.visibility = 'hidden';
+      else if (across) cloud.setAttribute('transform', 'translate(' + across / horizontal + ' 0) ' + lift);
     }
+  }
+  // the rear cloud sits midway between the title and the top plate, or is left out (null) where there is no room
+  function clearCloudShift(cloud) {
+    const air = DATA.layout.air, meets = box => box.top < cloud.bottom && box.bottom > cloud.top, words = [];
+    const walk = d.createTreeWalker($(TABLE_TITLE, table), NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      if (!walk.currentNode.textContent.trim() || !walk.currentNode.parentElement.checkVisibility()) continue;
+      const range = d.createRange();
+      range.selectNodeContents(walk.currentNode);
+      words.push(range.getBoundingClientRect());
+    }
+    const plate = $('.seat[data-place="top"]:not([hidden]) ' + PLATE, table)?.getBoundingClientRect();
+    const start = Math.max(-Infinity, ...words.filter(meets).map(box => box.right + air));
+    const end = plate && meets(plate) ? plate.left - air : Infinity;
+    if (cloud.left >= start && cloud.right <= end) return 0;
+    if (!Number.isFinite(start + end) || end - start < cloud.width) return null;
+    return (start + end - cloud.left - cloud.right) / 2;
   }
   function clearTableLayout() {
     for (const el of [table, ...seats, $(TABLE_CENTRE, table), $(TABLE_OWL_GROUP,table), ...$$(CRITTER, table)]) {
@@ -129,8 +152,9 @@
     el.dataset.place = seat.at;
     setBox(el, PLATE_BOX, seat.plate);
     if (!seat.row) return;
-    const { x, y, width, cardWidth, step, isScrolling } = seat.row;
-    setLengths(el, { 'row-x': x, 'row-y': y, 'row-w': width, 'row-step': step, 'hand-card-width': cardWidth });
+    const { x, y, width, cardWidth, step, exposedWidth, isScrolling } = seat.row;
+    setLengths(el, { 'row-x': x, 'row-y': y, 'row-w': width, 'row-step': step,
+      'hand-card-width': cardWidth, 'hand-exposed-width': exposedWidth });
     const hand = $(HAND, el);
     hand.toggleAttribute('data-hand-scroll', isScrolling);
     // a row that scrolls is a region a keyboard reaches; one that does not is only its cards
@@ -177,10 +201,7 @@
     if (objects) {
       setBox(centre, 'deck', objects.deck);
       setBox(centre, 'lantern', objects.lantern);
-      if (objects.pile) {
-        setBox(centre, 'pile', objects.pile);
-      }
-      setBox(centre, 'centre', objects.box);
+      setBox(centre, 'pile', objects.pile);
       setLengths(centre, { 'label-h': DATA.layout.centre.labelHeight });
     }
     if (layout.board) {
@@ -225,7 +246,7 @@
     }
     if (handsOnPhone!==narrow.matches) positionHands(t,narrow.matches);
     const active = t.seats.map(row => row.id);
-    const {findSeatsKey,layoutTable}=window.ForestBoards.layout;
+    const {findSeatsKey,layoutTable,seatMeasurements}=window.ForestBoards.layout;
     const isStacked = narrow.matches || !DATA.layout.seatPlaces[findSeatsKey(active.length)];
     if (isStacked) {
       tableLayout = null;
@@ -239,7 +260,7 @@
       table.style.setProperty('--flash-gap',inPixels(isStacked ? phoneGap : gap));
     }
     if (isStacked) {
-      table.style.setProperty('--table-title-bottom',inPixels($('.title',table).getBoundingClientRect().bottom+window.scrollY));
+      table.style.setProperty('--table-title-bottom',inPixels($(TABLE_TITLE,table).getBoundingClientRect().bottom+window.scrollY));
       const gameLayout=DATA.layout.games[t.game];
       const width=gameLayout?.board?.phoneCardWidth ?? gameLayout?.phoneCardWidth ?? DATA.layout.hand.phoneWidth;
       table.style.setProperty('--table-hand-width', inPixels(width));
@@ -249,17 +270,24 @@
     }
     const hands=active.map(id=>$$(HAND_LI,playSeat(id)).filter(li=>!li.matches(RETIRED_HAND_CARDS)));
     lightSeatOrder = active;
-    tableLayout = layoutTable(DATA.layout,{game:t.game,seatCount:active.length,box:{width:box.width,height:box.height},
-      turn:active.indexOf(mover().dataset.p),counts:hands.map(hand=>hand.length),hands:hands.map(hand=>hand.map(li=>li.dataset.card)),screenClass:root.dataset.screenClass,
-      boardPlaces:t.game===GAME.flash?t.zones.laid.length:undefined});
+    const options={game:t.game,seatCount:active.length,box:{width:box.width,height:box.height},
+      // the opening deal lays every hand at the waiting size; the hand in turn grows when the lights come up after it
+      turn:table.hasAttribute(OPENING_DEAL) ? -1 : active.indexOf(mover().dataset.p),counts:hands.map(hand=>hand.length),hands:hands.map(hand=>hand.map(li=>li.dataset.card)),screenClass:root.dataset.screenClass,
+      boardPlaces:t.game===GAME.flash?t.zones.laid.length:undefined};
+    tableLayout=layoutTable(DATA.layout,options);
+    table.style.setProperty('--table-hand-width', inPixels(tableLayout.cardWidth));
+    const placeSeats=()=>active.forEach((id,index)=>applySeatPlace(playSeat(id),tableLayout.seats[index]));
+    placeSeats();
+    if (t.game!==GAME.flash && options.screenClass!==DATA.layout.screenBounds.tablet.name) {
+      tableLayout=layoutTable(DATA.layout,{...options,...seatMeasurements(active.map(playSeat),hands)});
+      placeSeats();
+    }
     if ((reviewing || reviewSetup) && tableLayout.problems.length) console.warn('Table layout',tableLayout.problems);
     hands.forEach((hand,index)=>hand.forEach((li,i)=>{
       const pose=tableLayout.seats[index].row.poses[i];
       li.style.setProperty('--hand-turn',pose.rotate+'deg');
       setLengths(li,{'hand-shift':pose.dx,'hand-drop':pose.dy});
     }));
-    table.style.setProperty('--table-hand-width', inPixels(tableLayout.cardWidth));
-    active.forEach((id, index) => applySeatPlace(playSeat(id), tableLayout.seats[index]));
     applyCentre(tableLayout);
     applyCreatures(tableLayout);
     light();

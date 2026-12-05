@@ -42,6 +42,7 @@ const PLANTS = [
 
 function fixture(build = BUILD, extra = {}) {
   return makeTree({
+    'package.json': { version: '1.0.0' },
     'LICENSE': 'Code licence',
     'LICENSE-CONTENT': 'Content licence',
     [POLICY + '/sites.json']: ['sample'],

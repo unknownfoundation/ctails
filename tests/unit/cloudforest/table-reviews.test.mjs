@@ -19,6 +19,23 @@ describe('Table reviews on the generated deck', () => {
     return Object.fromEntries(Object.entries(positions[address]).map(([key,index]) => [key,fields[key][index]]));
   }
 
+  it('the short solo end addresses build a one-seat Ladder and Flash podium', () => {
+    const rows = JSON.parse(readFileSync(registry,'utf8')).states;
+    const {'review-flash':flashPart} = boardReviews(rows.filter(({state}) =>
+      state === '?screen=end&game=flash&seats=1'));
+    const flashKey = 'game=flash&screen=end&seats=1';
+    assert.ok(Object.hasOwn(flashPart.positions,flashKey),flashKey);
+    const flashReport = flashPart.fields.report[flashPart.positions[flashKey].report];
+    const ladderReport = position('ladder','game=ladder&screen=end&seats=1').report;
+    for (const report of [ladderReport,flashReport]) {
+      assert.deepEqual(report.places.map(({seat,place}) => [seat,place]),[['1',1]]);
+      assert.ok(report.places[0].keys[0]>0);
+      assert.ok(report.places[0].rightAnswers>0);
+    }
+    assert.equal(ladderReport.reason,'top');
+    assert.equal(flashReport.reason,'board-empty');
+  });
+
   it('B.01 the Ladder turn recipe and its driver live with the build',()=>{
     const build=new URL('../../../src/apps/cloudforest/build/',import.meta.url);
     assert.equal(existsSync(new URL('ladder-review.mjs',build)),true);

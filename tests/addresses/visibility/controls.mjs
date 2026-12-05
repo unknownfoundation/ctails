@@ -9,6 +9,7 @@ export function createControlReader(layout) {
       .map(role => '[role="' + role + '"]'),
   ].join(', ');
   const dialogs = layout.windows;
+  const surface = dialogs + ', [popover]:popover-open';
   const heading = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
   const isControl = element => element.matches(controls) && (element.localName !== 'label' || Boolean(element.control));
   const activeModal = () => [...document.querySelectorAll('dialog:modal')].at(-1);
@@ -182,7 +183,7 @@ export function createControlReader(layout) {
   function measureWindows() {
     return [...document.querySelectorAll(dialogs)].filter(window => layout.isPainted(window) &&
       !window.closest('[inert]') && (!modal || modal.contains(window))).map(window => {
-      const belongs = element => element.closest(dialogs) === window && layout.isPainted(element);
+      const belongs = element => element.closest(surface) === window && layout.isPainted(element);
       const names = window.getAttribute('aria-labelledby')?.trim().split(/\s+/) ?? [];
       const labels = names.map(id => document.getElementById(id)).filter(element => element && belongs(element));
       const title = labels.length ? labels : [[...window.querySelectorAll(heading)].find(belongs)].filter(Boolean);

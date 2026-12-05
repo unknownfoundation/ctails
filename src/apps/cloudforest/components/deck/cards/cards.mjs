@@ -39,9 +39,9 @@ const areaOf = index => EXAMPLE_AREAS[index % EXAMPLE_AREAS.length];
 const ROWS = { [GAME.lastCard]: lastCardRows, [GAME.ladder]: ladderRows, [GAME.collect]: collectRows, [GAME.flash]: flashRows };
 const wordLine = key => `<span data-label="${key}">${T(key)}</span>`;
 
-function row(label, faces, line) {
+function row(label, faces, line, { decorative = false } = {}) {
   return `<li class="card-row"><span class="row-label">${label}</span><span class="row-line">${line}</span>` +
-    `<ul class="row-faces" aria-hidden="true">${faces.map(face => '<li>' + face + '</li>').join('')}</ul></li>`;
+    `<ul class="row-faces"${decorative ? ' aria-hidden="true"' : ''}>${faces.map(face => '<li>' + face + '</li>').join('')}</ul></li>`;
 }
 
 function numbersLabel() {
@@ -80,11 +80,12 @@ function ladderRows(book) {
 function collectRows(book) {
   const face = collectCardFace;
   const joker = artId => collectJokerFace(artId, book);
+  const pictureRow = (label, faces, line) => row(label, faces, line, { decorative: true });
   return [
-    row(rankLabel(DECK_NUMBER_KIND), DECK.playSuits.map(suit => face(suit, NUMBER_EXAMPLE_RANK, DECK_NUMBER_KIND)), wordLine(LINES.simple)),
-    ...COURT_KINDS.map(kind => row(rankLabel(kind), DECK.playSuits.map(suit => face(suit, DECK.rankKinds[kind][0], kind)), wordLine(LINES.middle))),
-    row(rankLabel('ace'), DECK.playSuits.map(suit => face(suit, DECK.rankKinds.ace[0], 'ace')), wordLine(LINES.hard)),
-    row(rankLabel(JOKER), jokerFaces(joker), gameRuleLine(GAME.collect, COLLECT_JOKER_LINE, book)),
+    pictureRow(rankLabel(DECK_NUMBER_KIND), DECK.playSuits.map(suit => face(suit, NUMBER_EXAMPLE_RANK, DECK_NUMBER_KIND)), wordLine(LINES.simple)),
+    ...COURT_KINDS.map(kind => pictureRow(rankLabel(kind), DECK.playSuits.map(suit => face(suit, DECK.rankKinds[kind][0], kind)), wordLine(LINES.middle))),
+    pictureRow(rankLabel('ace'), DECK.playSuits.map(suit => face(suit, DECK.rankKinds.ace[0], 'ace')), wordLine(LINES.hard)),
+    pictureRow(rankLabel(JOKER), jokerFaces(joker), gameRuleLine(GAME.collect, COLLECT_JOKER_LINE, book)),
   ];
 }
 

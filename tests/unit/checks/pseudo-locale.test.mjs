@@ -39,6 +39,7 @@ function pseudoFixture({ site, html, files = {}, parts = {}, declared = Object.k
   };
   const build = { parts: { out: 'parts', files: declared.map(name => ({ name, source: app + '/' + name + '.js' })) } };
   return makeTree({
+    'package.json': { version: '1.0.0' },
     'LICENSE': 'Code licence',
     'LICENSE-CONTENT': 'Content licence',
     'src/family/locales/notice.json': { title: 'Notice' },
@@ -496,4 +497,12 @@ describe('pseudo-locale address path', () => {
     assert.match(result.findings.join('\n'), /for the abbreviated address of its href/);
     assert.match(result.findings.join('\n'), /text "AWS page"/);
   });
+});
+
+it('compares a Forest web search route with the family value before scanning copy', () => {
+  const route = 'search.webSearch.answer._rules.aloud.single.wrong';
+  const context = { word: key => key === route ? 'aloudMissed' : undefined };
+  assert.deepEqual(forestPart('table', { words: { [route]: { one: 'aloudMissed' } } }, context).findings, []);
+  assert.match(forestPart('table', { words: { [route]: { one: '⟦aloudRight⟧' } } }, context).findings[0],
+    /differs from the Forest source/);
 });

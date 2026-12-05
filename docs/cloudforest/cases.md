@@ -6,7 +6,7 @@ Use this guide to find the pages included in the frame comparison and the contro
 
 ## Frames
 
-The frame comparison opens all 151 [registered states](states.md) at its default widths and captures the first viewports.
+The frame comparison opens all 156 [registered states](states.md) at its default widths and captures the first viewports.
 
 ## Presses
 

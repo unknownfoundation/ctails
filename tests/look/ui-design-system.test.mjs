@@ -177,7 +177,6 @@ const productSystems = {
       'question-open': '.question-window[open] .ask',
       'answer-open': '.question-window[open] .question-verdict',
       'pause-open': '#cover .cover-owl',
-      'leave-open': '#leave:modal',
     },
   },
   cloudsunset: {

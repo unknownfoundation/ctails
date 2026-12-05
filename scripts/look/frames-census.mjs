@@ -10,7 +10,7 @@ import { inflateSync } from 'node:zlib';
 
 // A frame whose most common colour covers at least this share of its pixels shows nothing: a loaded page has text, so
 // even a sparse one stays well under it, while a blank load, an error fill or a failed paint is a single colour.
-export const FLAT_SHARE = 0.995;
+const FLAT_SHARE = 0.995;
 const PNG_SIGNATURE = Buffer.from('89504e470d0a1a0a', 'hex');
 const VIEW_TABLE_SOURCE = new URL('../../tests/lib/browser.mjs', import.meta.url);
 const CHANNELS = new Map([[0, 1], [2, 3], [3, 1], [4, 2], [6, 4]]);
@@ -40,7 +40,7 @@ function paeth(left, above, aboveLeft) {
 }
 
 // Width, height and the share of the most common pixel colour; throws on a file it cannot judge.
-export function measureFrame(bytes) {
+function measureFrame(bytes) {
   if (!bytes.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) throw new Error('not a PNG');
   let width = 0, height = 0, depth = 0, type = 0, interlace = 0;
   const parts = [];

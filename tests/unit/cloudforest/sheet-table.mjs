@@ -19,11 +19,11 @@ export const lastCardCards=cards.map((record,index)=>({...record,band:['middle',
 export const rule = id => ({...rules(id), id, enabled:true});
 export const shared = ruleBook.shared;
 export const hand = (table, seat) => table.zones['hand:' + seat];
-export function game(id, seats, length, records = id==='last-card' ? lastCardCards : id==='ladder' ? ladderCards : cards, seed = 17, {answerSeconds=120,decks,histories={}}={}) {
+export function game(id, seats, length, records = id==='last-card' ? lastCardCards : id==='ladder' ? ladderCards : cards, seed = 17, {answerSeconds=120,decks,histories={},services}={}) {
   const settings = rule(id);
   const engine = tableEngine({cards:records,areaOrder:['one'],game:games[id],rule:settings,
     shared,seeded,fingerprint:'sheet'});
-  const draft = {game:id,decks,seats:makeSeats(seats),way:'aloud',...(id==='ladder' && {height:length}),answerSeconds};
+  const draft = {game:id,decks,seats:makeSeats(seats),way:'aloud',...(id==='ladder' && {height:length}),services,answerSeconds};
   let {table,events} = engine.start(draft,{seed,tableId:'sheet',now:0,histories});
   assert.ok(table, id + ' must admit the sheet length');
   const actions = type => engine.legalActions(table).filter(action => action.type === type);

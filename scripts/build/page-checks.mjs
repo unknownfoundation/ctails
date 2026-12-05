@@ -41,6 +41,6 @@ export function checkPage(html, { used, warn, name = '', leftBehind = [] }) {
   const labels = new Set([...html.matchAll(LABEL)].map((m) => m[1]));
   for (const key of labels) if (!used.has(key)) warn(`${at}a data-label that names no word ${key}`);
   for (const left of leftBehind) if (html.includes(left)) warn(`${at}left behind: ${left}`);
-  for (const [a] of html.matchAll(LINK_OUT)) if (!a.includes('target="_blank"') || !a.includes('rel="noopener"')) warn(`${at}a link out without a new tab: ${a.slice(0, SHOWN)}`);
+  for (const [a] of html.matchAll(LINK_OUT)) if (!a.includes('target="_blank"') || !/\brel="(?:[^"]*\s)?noopener(?:\s[^"]*)?"/.test(a)) warn(`${at}a link out without a new tab: ${a.slice(0, SHOWN)}`);
   return labels;
 }

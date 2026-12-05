@@ -1,6 +1,8 @@
 // The page whole: its head (title, description, the icon, the stylesheets, the words the script reads, the scripts),
 // the skip link (the first stop), the family's bar, the sprite, the hero, the list's five groups, the foot and About this page.
-import { GROUP_VERSIONS, STATE_AHEAD, STATE_GONE, STATE_RENAMED, STATE_UNDATED, STATE_WORDS } from '../../consts/entries.mjs';
+import { renderNoticeHost } from '../../../../family/components/notice/notice.mjs';
+import { GROUP_VERSIONS, STATE_AHEAD, STATE_GONE, STATE_RENAMED, STATE_UNDATED } from '../../consts/entries.mjs';
+import { webSearchDatedEntryWords } from '../../../../../scripts/build/web-search-words.mjs';
 import { CONFIG } from '../../build/config.mjs';
 import { ANCHORS, ENTRIES, RENAMES, VERSIONS } from '../../build/content.mjs';
 import { MONTHS, SPAN, WINDOW_START, compare, frac } from '../../build/dates.mjs';
@@ -8,7 +10,7 @@ import { drawing } from '../../build/drawings.mjs';
 import { familyIcons, iconFor } from '../../build/icons.mjs';
 import { lab, raw, used, word } from '../../build/locales.mjs';
 import { FAMILY, PAGE } from '../../build/paths.mjs';
-import { ASK_AI_ENABLED } from '../../../../family/components/source-links/follow-up-search-config.mjs';
+import { WEB_SEARCH_ENABLED } from '../../../../family/components/source-links/web-search-config.mjs';
 import { bar } from '../../../../../scripts/build/bar.mjs';
 import { renderHero } from '../hero/hero.mjs';
 import { renderSearch } from '../search/search.mjs';
@@ -64,11 +66,8 @@ function scriptWords(checkedOn, standing) {
     anchors: { ...ANCHORS },
   };
   for (const [name, key, form] of SCRIPT_WORDS) words[name] = raw(key, form);
-  if (ASK_AI_ENABLED) {
-    words.askAi = {
-      'search.followUp.retirement': raw('search.followUp.retirement'), 'search.followUp.tail': raw('search.followUp.tail'),
-      ahead: raw(STATE_WORDS[STATE_AHEAD]), ended: raw(STATE_WORDS[STATE_GONE]),
-    };
+  if (WEB_SEARCH_ENABLED) {
+    words.webSearch = Object.fromEntries(webSearchDatedEntryWords().map(key => [key, raw(key)]));
   }
   return scriptJson(words);
 }
@@ -137,6 +136,7 @@ ${groupHead(GROUP_VERSIONS, 'group.versions', 'meaning.versions', drawing('group
 
 ${renderFoot(buildStamp)}
 ${renderAbout()}
+${renderNoticeHost(key => word(key))}
 </body>
 </html>
 `;

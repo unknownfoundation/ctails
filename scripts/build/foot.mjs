@@ -11,6 +11,8 @@ import { FAMILY_SRC } from './places.mjs';
 import { warn } from './problems.mjs';
 
 const SHORT_COMMIT_LENGTH = 7;
+// the site's version, as package.json names it; a specimen with no version drops the item
+const VERSION_ITEM = /\s*<li class="ft-version" data-label="about\.foot\.version"><\/li>/;
 const BUILD_SLOT = /\s*<ul class="ft-in ft-build">\s*<li>\s*<\/li>\s*<\/ul>/;
 const TEMPLATE = join(FAMILY_SRC, 'components', 'foot', 'foot.html');
 const COMMENT = /<!--[\s\S]*?-->\s*/g;
@@ -45,7 +47,7 @@ const sceneOf = (svg) => `<div class="ft-scene" aria-hidden="true">${svg}</div>`
 // `aboutAttrs` for the family's button, and `links` the product's own links, `[{ href, word }]`: the address as the page
 // writes it and the word as the product's locale writes it, each its own item between the maker's and About; a link inside
 // the product opens in the same tab, and one that leaves it in a new tab, with the maker's leaving mark
-function foot({ page, ABOUT, used, scene, newTab, cls = '', attrs = '', mark, about, aboutClass = '', aboutAttrs = '', buildDate, buildCommit, template = readFileSync(TEMPLATE, 'utf8'), links = [] }) {
+function foot({ page, ABOUT, used, scene, newTab, cls = '', attrs = '', mark, about, aboutClass = '', aboutAttrs = '', buildVersion, buildDate, buildCommit, template = readFileSync(TEMPLATE, 'utf8'), links = [] }) {
   for (const link of links) {
     if (typeof link?.href !== 'string' || !link.href || typeof link.word !== 'string' || !link.word) throw new Error('foot: a link needs an href and a word');
   }
@@ -71,7 +73,8 @@ function foot({ page, ABOUT, used, scene, newTab, cls = '', attrs = '', mark, ab
   used.add('about.foot.button');
   const button = `<button class="pr ft-about${aboutClass}" type="button"${aboutAttrs}><span class="pr-face" data-label="about.foot.button">${E(ABOUT.foot.button)}</span></button>`;
   return found[0]
-    .replace(BUILD_SLOT, slot => buildLine ? slot.replace(/<li>\s*<\/li>/, () => '<li>' + E(buildLine) + '</li>') : '')
+    .replace(BUILD_SLOT, slot => buildLine
+      ? slot.replace(/<li>\s*<\/li>/, () => '<li>' + E(buildLine) + '</li>') : '')
     .replace(OPENING, `<footer class="ft${cls}"${attrs}>`)
     .replace(SCENE, () => scene)
     .replace(LINE, (m, tag, n) => { used.add(`about.foot.lines.${n}`); return tag + E(ABOUT.foot.lines[Number(n)]); })
@@ -79,7 +82,10 @@ function foot({ page, ABOUT, used, scene, newTab, cls = '', attrs = '', mark, ab
     .replace(SAYS, (m, open) => `${open} ${newTab}`)
     .replace(MARK, (m) => mark ?? m)
     .replace(LINK_ITEM, () => items)
-    .replace(BUTTON, () => about ?? button);
+    .replace(BUTTON, () => about ?? button)
+    .replace(VERSION_ITEM, item => buildVersion === undefined ? '' : (used.add('about.foot.version'),
+      item.replace('></li>', ` data-label-fill="${E(JSON.stringify({ version: { setting: 'package.json#version' } }))}">${
+        E(ABOUT.foot.version.replace('{version}', () => buildVersion))}</li>`)));
 }
 
 export { foot, sceneOf };

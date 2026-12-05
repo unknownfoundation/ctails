@@ -273,17 +273,3 @@ The fragment opens a group heading by its id.
 | Address Suffix | Shows | Plays |
 |---|---|---|
 | `(plain)` | Business applications groups with links to the service cards | once the masthead's plates have come into register, the abbreviations in its masthead rise out of the bowl and sink back |
-
-## The Terms
-
-The terms of every area that holds any, one group an area in the index's order, a row a term that opens to its definition and why it matters.
-
-`cloudsoup/terms/index.html`
-
-The fragment opens a term's row, by `term-<its id>`, open.
-
-| Address Suffix | Shows | Plays |
-|---|---|---|
-| `(plain)` | terms grouped by area, with one row per term |  |
-| `#term-cidr-block` | the terms with CIDR block open: its expansion, definition and why it matters |  |
-| `#term-nfs` | the terms with NFS open |  |

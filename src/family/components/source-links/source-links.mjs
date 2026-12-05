@@ -1,6 +1,4 @@
-// The family renders source links and follow-up links for templates and browser bundles.
-import { ASK_AI_ENABLED } from './follow-up-search-config.mjs';
-import { askAiAddress, askAiName } from './follow-up-search.mjs';
+// Source rows place the family web search after the citations when the view supplies one.
 
 export const SOURCE_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h6v6m0-6-8 8m7 0v6H5V6h6"/></svg>';
 
@@ -141,17 +139,7 @@ export function renderSourceAddress({ address, rest, full = false, word, escape,
   return sourceLink({ source: { address, name, full }, word, escape, hrefRef, className: 'source-list-link' });
 }
 
-export function renderAskAi({ place, subject, word, escape, mark = false, nameRef, nameSubject = subject }) {
-  if (!ASK_AI_ENABLED) return '';
-  const address = askAiAddress(place, subject, word);
-  if (!address) return '';
-  const label = askAiName(place, nameSubject, word);
-  const visible = readSourceWord(word, 'search.followUp.label');
-  const nameField = nameRef ? ` data-field-aria="${escape(nameRef)}"` : '';
-  return `<a class="${mark ? 'ask-ai-mark' : 'source-link'}" data-ask-ai="${escape(place)}" href="${escape(address)}" target="_blank" rel="noopener" aria-label="${escape(label)}"${nameField}><span data-label="search.followUp.label">${escape(visible)}</span>${SOURCE_MARK}</a>`;
-}
-
-export function renderSourceLinks({ cards = [], namedCards = cards.length > 1, awsPage, announcement, migrationGuide, askAi,
+export function renderSourceLinks({ cards = [], namedCards = cards.length > 1, awsPage, announcement, migrationGuide, webSearch,
   compact = false, large = false, word, escape }) {
   const distinct = new Set();
   const sources = [...cards.map(card => [card, namedCards ? null : CARD_LABEL]),
@@ -165,10 +153,7 @@ export function renderSourceLinks({ cards = [], namedCards = cards.length > 1, a
     links.push(sourceLink({ source, key, word, escape, nameRef: source.nameRef, className: 'source-link' }));
   }
   const sourcesDrawn = links.length;
-  if (askAi) {
-    const link = renderAskAi({ ...askAi, word, escape });
-    if (link) links.push(link);
-  }
+  if (webSearch) links.push(webSearch);
   const variant = large ? ' source-links-large' : compact && links.length > sourcesDrawn ? ' source-links-compact' : '';
   return links.length ? '<div class="source-links' + variant + '">' + links.join('') + '</div>' : '';
 }

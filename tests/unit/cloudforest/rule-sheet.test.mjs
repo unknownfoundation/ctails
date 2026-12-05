@@ -14,7 +14,7 @@ describe('Forest rule sheets',()=>{
       ['last-card', 'A joker fits any suit.'],
       ['ladder', 'Choose 5, 10 or 15 rungs.'],
       ['collect', 'A card with a service fills its place, and a joker fills any place.'],
-      ['flash', 'answer it aloud: right adds its points'],
+      ['flash', 'answer it: right adds its points'],
     ];
     for (const [game, sentence] of readings) {
       const reading = shortSheet(game);
@@ -64,15 +64,15 @@ describe('Forest rule sheets',()=>{
   it('F06 links Flash point values and the quota to the lines that explain them',()=>{
     assert.equal(numericRuleLine('flash','pointsByPrintedBand.low'),'flash.chooseCard');
     assert.equal(numericRuleLine('flash','hardPlacesPerBoard'),'flash.board');
-    assert.equal(numericRuleLine('flash','scoreFloor'),'flash.chooseCard');
+    assert.equal(numericRuleLine('flash','initialScore'),'flash.chooseCard');
     assert.equal(numericRuleLine('flash','unlisted'),null);
   });
 
   it('CS.07 and F02 teach Flash boards, fallback, timer and score',()=>{
     const html=shortSheet('flash');
     const text=html.replace(/<[^>]+>/g,'').replace(/\s+/g,' ');
-    assert.match(text,/Pick\s+a lit card and answer it aloud/);
-    assert.match(text,/right adds its points, wrong or late takes them away, down to 0\./);
+    assert.match(text,/Pick\s+a lit card and answer it/);
+    assert.match(text,/right adds its points, wrong or late adds none\./);
     assert.match(text,/A board holds 20 cards, 30 with 3 seats\. With 4 seats, play 2 boards\./);
     // how the window is pressed is the table's to show, not the rules'
     assert.doesNotMatch(text,/press Say|time runs out|turns face down/);
@@ -84,11 +84,11 @@ describe('Forest rule sheets',()=>{
 
   it('takes list size, cards shed and drawn, and rungs climbed from the game rules',()=>{
     const book = structuredClone(effectiveRules(forest.rules));
-    book.games.collect.fixedListEntries = 4;
+    book.games.collect.defaultListEntries = 3;
     book.games['last-card'].queenExtraCount = 3;
     book.games['last-card'].wrongDrawCount = 4;
     book.games.ladder.numberWeight = 2;
-    assert.match(shortSheet('collect',book),/Fill the 4 places on your list/);
+    assert.match(shortSheet('collect',book),/Fill the 3 places on your list/);
     // a special card's line stands beside its row of cards on the rules page
     assert.match(gameCards('last-card',book),/choose 3 cards to drop/);
     // the miss's draw is the table's to ask for; the rules leave it out
@@ -120,8 +120,8 @@ describe('Forest rule sheets',()=>{
 
   it('Collect teaches its deal, its turn and its end in a line each',()=>{
     const text=shortSheet('collect').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
-    assert.match(text,/Each seat gets 6 cards and a list of 5 services\./);
-    assert.match(text,/right swaps it for the deck's top card, wrong or late keeps it\./);
+    assert.match(text,/Each seat gets 6 cards and a list of 4 services\./);
+    assert.match(text,/right swaps it for the deck's top card\. Wrong or late keeps your card and burns the deck's top card\./);
     assert.match(text,/Fill your list to finish\./);
   });
 

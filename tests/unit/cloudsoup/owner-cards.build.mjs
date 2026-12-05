@@ -49,8 +49,8 @@ it('OW.03 each retired S3 feature names the feature once and links to Sunset', (
   }
 });
 
-it('OW.04 every Soup Ask AI button has its outward mark', () => {
-  const links=[...walk(parse(built(cardPage('storage',s3.id))))].filter(node=>node.attributes?.['data-ask-ai']);
+it('OW.04 every Soup Search the web button has its outward mark', () => {
+  const links=[...walk(parse(built(cardPage('storage',s3.id))))].filter(node=>node.attributes?.['data-web-search']);
   assert.ok(links.length);
   assert.ok(links.every(link=>[...walk(link)].some(node=>node.name==='path' && node.attributes.d.startsWith('M13 5h6'))));
 });

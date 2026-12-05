@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createContext, runInContext, runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
-import { ASK_AI_ENABLED } from '../../../src/family/components/source-links/follow-up-search-config.mjs';
+import { WEB_SEARCH_ENABLED } from '../../../src/family/components/source-links/web-search-config.mjs';
 import { sourcePageAddress } from '../../../src/family/components/source-links/source-links.mjs';
 import { escapeHtml } from '../../build/escape.mjs';
 import { readPart } from '../../build/parts.mjs';
@@ -18,7 +18,8 @@ const sourceDeclarations = name => {
     .replace(/^import [^\n]*\n/gm, '').replace(/^export /gm, '').trim();
 };
 const SOURCE_DECLARATIONS = sourceDeclarations('source-links');
-const ASK_AI_DECLARATIONS = ['follow-up-search-config', 'follow-up-search'].map(name =>
+const WEB_SEARCH_LINK = sourceDeclarations('web-search-link').replace(SOURCE_COMMENTS, '').trim();
+const WEB_SEARCH_DECLARATIONS = ['web-search-config', 'web-search', 'web-search-link'].map(name =>
   sourceDeclarations(name).replace(SOURCE_COMMENTS, '').trim());
 const SHARED_SOURCE = SOURCE_DECLARATIONS.replace(SOURCE_COMMENTS, '').trim();
 const BALLOON_SOURCE = SOURCE_DECLARATIONS.replace(/^\/\/[^\n]*\n/, '');
@@ -55,13 +56,14 @@ function familySourceBundle(text) {
   if (!text.includes('const SOURCE_MARK =')) return '';
   const withoutComments = text.replace(SOURCE_COMMENTS, '');
   if (!withoutComments.includes(SHARED_SOURCE)) throw new Error('browser bundle differs from the family source renderer');
-  if (!ASK_AI_DECLARATIONS.every(declarations => withoutComments.includes(declarations))) throw new Error('browser bundle differs from the family follow-up search generator');
-  return [...ASK_AI_DECLARATIONS, SHARED_SOURCE].join('\n');
+  if (!withoutComments.includes('function renderWebSearch(')) return SHARED_SOURCE;
+  if (!WEB_SEARCH_DECLARATIONS.every(declarations => withoutComments.includes(declarations))) throw new Error('browser bundle differs from the family web search generator');
+  return [...WEB_SEARCH_DECLARATIONS, SHARED_SOURCE].join('\n');
 }
 
 export function withoutFamilySource(text) {
   const blank = source => source.replace(/[^\n]/g, ' ');
-  return text.replace(SOURCE_DECLARATIONS, blank).replace(BALLOON_SOURCE, blank).replace(SHARED_SOURCE, blank);
+  return text.replace(SOURCE_DECLARATIONS, blank).replace(BALLOON_SOURCE, blank).replace(SHARED_SOURCE, blank).replace(WEB_SEARCH_LINK, blank);
 }
 
 function watchFamilySource(text) {
@@ -98,15 +100,15 @@ function markupOutput({ output, page, html, line, calls }) {
 }
 
 function requireEvidence(anchors) {
-  if (!anchors.some(anchor => OUTSIDE_ADDRESS.test(anchor.attributes.href) && !Object.hasOwn(anchor.attributes, 'data-ask-ai'))) throw new Error('answer producer emitted no outside evidence');
+  if (!anchors.some(anchor => OUTSIDE_ADDRESS.test(anchor.attributes.href) && !Object.hasOwn(anchor.attributes, 'data-web-search'))) throw new Error('answer producer emitted no outside evidence');
 }
 
-function checkAskAiVerdict(links, id, place) {
-  const marked = links.filter(link => Object.hasOwn(link.attributes, 'data-ask-ai'));
-  const expected = ASK_AI_ENABLED && place;
+function checkWebSearchVerdict(links, id, place) {
+  const marked = links.filter(link => Object.hasOwn(link.attributes, 'data-web-search'));
+  const expected = WEB_SEARCH_ENABLED && place;
   if (marked.length !== Number(Boolean(expected)) ||
-      (expected && (marked[0] !== links.at(-1) || marked[0].attributes['data-ask-ai'] !== place))) {
-    throw new Error(id + ': Ask AI must appear exactly once, as the last link of the verdict’s final answer row');
+      (expected && (marked[0] !== links.at(-1) || marked[0].attributes['data-web-search'] !== 'answer'))) {
+    throw new Error(id + ': Search the web must appear exactly once, as the last link of the verdict’s final answer row');
   }
 }
 
@@ -137,9 +139,10 @@ function balloonSources({ assets, pages, page }) {
     `const verdicts = questions.flatMap(question => {
       const order = question.choices.map(choice => choice.id).reverse();
       const right = question.choices.filter(choice => choice.is_right);
-      const wrong = question.choices.find(choice => !choice.is_right);
-      return [right.map(choice => choice.id), [wrong.id], []].map(pickedIds => {
-        const draw = verdictAnswerLinks({question, order, pickedIds, services, word: say, render: renderSourceLinks, escape});
+      const wrong = question.choices.filter(choice => !choice.is_right).slice(0, right.length).map(choice => choice.id);
+      return [{ outcome: 'right', pickedIds: right.map(choice => choice.id) },
+        { outcome: 'wrong', pickedIds: wrong }, { outcome: 'late', pickedIds: [] }].map(verdict => {
+        const draw = verdictAnswerLinks({question, order, verdict, services, word: say, render: renderSourceLinks, escape});
         const rows = order.map(id => {
           const index = question.choices.findIndex(choice => choice.id === id);
           const choice = question.choices[index];
@@ -154,7 +157,7 @@ function balloonSources({ assets, pages, page }) {
           }
           return { html: draw.get(index) ?? '', expected };
         });
-        return { id: question.id, wrong: pickedIds.includes(wrong.id), last: order.findLastIndex(id =>
+        return { id: question.id, last: order.findLastIndex(id =>
           right.some(choice => choice.id === id && choice.statement?.pointer)), rows };
       });
     });
@@ -188,10 +191,10 @@ function balloonSources({ assets, pages, page }) {
         if (fault) throw new Error(question.id + ': ' + fault + ' (fact ' + pointer + ')');
       }
       // A choice that repeats the right answer's links may carry fewer, and each is reached from the verdict as a whole.
-      const wanted = [cardAddress, sourcePageAddress(sources.awsPage.address)];
+      const wanted = [cardAddress, sourcePageAddress(sources.awsPage.address)].filter(Boolean);
       const leading = links.filter(isMarkedEvidence).map(link => link.attributes.href);
       if (choice.is_right && explanation === 'statement' && new Set(leading).size !== wanted.length) {
-        throw new Error(question.id + ': the right answer ' + choice.id + ' must carry both links');
+        throw new Error(question.id + ': the right answer ' + choice.id + ' must carry its evidence links');
       }
       reached.set(question.id, { wanted: [...(reached.get(question.id)?.wanted ?? []), ...wanted.map(address => [pointer, address])],
         links: new Set([...(reached.get(question.id)?.links ?? []), ...leading]) });
@@ -202,11 +205,11 @@ function balloonSources({ assets, pages, page }) {
       const lost = wanted.filter(([, address]) => !links.has(address));
       if (lost.length) throw new Error(id + ': ' + lost[0][1] + ' cannot be reached from the verdict (fact ' + lost[0][0] + ')');
     }
-    for (const { id, wrong, last, rows } of results.verdicts) {
+    for (const { id, last, rows } of results.verdicts) {
       for (const [index, { html, expected }] of rows.entries()) {
         const links = anchorsIn(parse(html));
-        checkAskAiVerdict(links, id, index === last ? (wrong ? 'wrong' : 'right') : null);
-        const evidence = links.filter(link => !Object.hasOwn(link.attributes, 'data-ask-ai'));
+        checkWebSearchVerdict(links, id, index === last);
+        const evidence = links.filter(link => !Object.hasOwn(link.attributes, 'data-web-search'));
         if (evidence.length !== expected.length || evidence.some((link, at) =>
           !isMarkedEvidence(link) || link.attributes.href !== expected[at])) {
           throw new Error(id + ': live verdict sources must reach the cited card and AWS page in each choice row');
@@ -271,30 +274,31 @@ function forestSources(input) {
   const painted = typeof paintedLinks === 'string' ? markupOutput({ output, page, html: paintedLinks, line, calls }) :
     { output, page, anchors: producerAnchors(anchorsIn(paintedLinks), calls, line) };
   calls.length = 0;
+  familySourceBundle(views.text);
   runInContext(watchFamilySource(views.text), sandbox, { timeout: TIMEOUT });
   const view = `window.ForestBoards.view({ table, actions: [], cards: new Map([[card.id, card]]),
     names: {}, word, knowsWord, escape: window.ForestBoards.escape, render: ({ question }) => question().body })`;
   const viewLine = readDeclaration(views.text, 'sources').line;
-  const followUps = [];
+  const webSearches = [];
   let evidence;
   for (const [revealed, judged, picks, place] of [
     [false, false, [], null], [true, false, [], null], [true, true, card.right, 'right'],
     [true, true, [card.wrong[0]], 'wrong'],
   ]) {
     calls.length = 0;
-    Object.assign(table.question, { revealed, judged, picks, choices: [...card.right, ...card.wrong] });
+    Object.assign(table.question, { mode: judged ? 'pick' : 'aloud', revealed, judged, picks, choices: [...card.right, ...card.wrong] });
     table.results = judged ? [{ outcome: place }] : [];
     const html = runInContext(view, sandbox, { timeout: TIMEOUT });
     const markup = markupOutput({ output: views, page, html, line: viewLine, calls });
-    checkAskAiVerdict(markup.anchors, card.id, place);
+    checkWebSearchVerdict(markup.anchors, card.id, place);
     if (revealed) {
       requireEvidence(markup.anchors);
       evidence ??= markup;
     }
-    followUps.push(...markup.anchors.filter(anchor => Object.hasOwn(anchor.attributes, 'data-ask-ai')));
+    webSearches.push(...markup.anchors.filter(anchor => Object.hasOwn(anchor.attributes, 'data-web-search')));
   }
   requireEvidence(painted.anchors);
-  return [painted, { ...evidence, anchors: [...evidence.anchors, ...followUps] }];
+  return [painted, { ...evidence, anchors: [...evidence.anchors, ...webSearches] }];
 }
 
 export function renderBrowserSources(input) {

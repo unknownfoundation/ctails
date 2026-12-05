@@ -1,6 +1,6 @@
 # Flash Cards
 
-Finish with the most points. Pick a face-up card and answer its question aloud.
+Finish with the most points. Pick a face-up card and answer its question.
 
 ## Set The Table
 
@@ -12,7 +12,7 @@ Finish with the most points. Pick a face-up card and answer its question aloud.
 ## Take A Turn
 
 1. Pick a face-up card. The card shows its points before you pick it.
-2. Say your answer and press Show answer. Mark your own answer.
+2. With Choose, pick and confirm the answer. With Say, answer aloud, press Show answer and mark your own answer.
 3. Right adds the printed points to your score.
 4. A miss or an expired answer subtracts the printed points, down to the score floor.
 5. The card turns face down in its original place.
@@ -28,7 +28,9 @@ Start at the score floor and get a low card right. If you then miss a court card
 
 ## Answer Clock And Keeping
 
-Choose the [answer timer](../config.md#answer-clock) in setup. It starts when you pick a card, and Show answer stops it. If time runs out, the game reveals the answer and records a miss. Pause stops both clocks. Press Space or click outside the owl to keep playing. Reopening puts you behind Pause with the same board, scores and question.
+Choose the [answer timer](../config.md#answer-clock) in setup. It starts when you pick a card, and confirming or pressing Show answer stops it. If time runs out, the game reveals the answer and records a miss. Pause stops both clocks. Press Space or click outside the owl to keep playing. Reopening puts you behind Pause with the same board, scores and question.
+
+Opening Rules holds both clocks. Back returns directly to play. End game on the table asks whether to keep playing, restart or leave; End game in Pause returns to game choice at once.
 
 ## Settings
 
@@ -46,8 +48,7 @@ These values come from the product’s rules configuration.
 | `hardPlacesPerBoard` | 1 |
 | `initialScore` | 0 |
 | `pointsByPrintedBand` | low 100, middle 200, court 300, ace 300 |
-| `scoreFloor` | 0 |
 | `seats` | 1, 2, 3, 4 |
-| `ways` | aloud |
+| `ways` | pick, aloud |
 
 The [configuration reference](../config.md) describes the settings.

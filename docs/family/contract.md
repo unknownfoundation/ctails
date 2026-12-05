@@ -24,7 +24,7 @@ A text button uses the family button face with at least 8 CSS pixels of block pa
 
 The numbered list at the foot of a Soup card gives its AWS evidence and a separate row gives the pricing destination when available. The card title and Cost heading carry no source marks. Visible link text gives the reader a name for the destination. AWS links lead to the page itself, so two references to sections of the same page share one destination within a fact’s source links. A retirement entry keeps its documentation, announcement, migration and lifecycle-list evidence where the record supplies them. [Source Links](ui-design-system.html#source-links)
 
-The follow-up search gives the reader a follow-up question assembled from the text on the page. It sits beside Soup's Rules, Parts, Choosing and Cost sub-headings, at the end of the final correct answer's link row in Balloon, at the end of a judged answer's link row in Forest, and last among each Sunset entry's links. Evidence rules count only citations. The search opens in a new tab when the reader follows the link. [Follow-Up Search](ui-design-system.html#follow-up-search)
+The web search opens an ordinary search for a question assembled from the text on the page. It sits beside Soup's Rules, Parts, Choosing and Cost sub-headings, at the end of the final correct answer's link row in Balloon, at the end of a judged answer's link row in Forest, and last among each Sunset entry's links. Evidence rules count only citations. The search opens in a new tab when the reader follows the link. [Web Search](ui-design-system.html#web-search)
 
 ## Page Rules
 

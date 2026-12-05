@@ -5,8 +5,17 @@
   var SND = window.ForestSound || { play: function () {}, set: function () {}, isOn: function () { return true; }, wake: function () { return null; }, ready: function () { return false; }, running: function () { return false; } };
   var soundOn = SND.isOn();
   function audio() { return SND.wake(); }
+  // Back from the rules is silent until the next press
+  var isPressedSinceShown = false, quietRulesReturn = false;
+  if (window.addEventListener) {
+    window.addEventListener('pagehide', function () { isPressedSinceShown = false; });
+    ['pointerdown', 'keydown'].forEach(function (type) {
+      window.addEventListener(type, function () { isPressedSinceShown = true; quietRulesReturn = false; }, true);
+    });
+  }
+  function isQuietReturn() { return !isPressedSinceShown && (quietRulesReturn || Object.hasOwn(window.history?.state ?? {}, RULES_DEPARTURE)); }
   // `after` (ms) lets a sound be laid along a motion, as the deal's flicks are along its cards
-  function play(name, after) { if (soundOn) SND.play(name, after); }
+  function play(name, after) { if (soundOn && !isQuietReturn()) SND.play(name, after); }
   var soundB = $('.fam-sound');
   if (soundB) soundB.addEventListener('click', function () {
     soundOn = !soundOn;

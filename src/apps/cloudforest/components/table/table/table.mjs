@@ -9,7 +9,7 @@ import seats from '../seat/seat.mjs';
 import pile, { suitChoice } from '../pile/pile.mjs';
 import announcer from '../../shared/announcer/announcer.mjs';
 import questions from '../question/question.mjs';
-import pause from '../pause/pause.mjs';
+import pause, { endGameIcon } from '../pause/pause.mjs';
 import creatures, { tableOwl } from '../creatures/creatures.mjs';
 
 const g = CONFIG.firstGame;
@@ -50,7 +50,7 @@ const head = () => `  ${drawing('stump')}
   <div class="tools">
     <button class="btn tool wood" type="button" id="pause"><span>${use('i-pause', 'ic-pause')}${use('i-play', 'ic-play')}<span class="tool-word w-pause" data-label="tool.pause">${T('tool.pause')}</span><span class="tool-word w-play" data-label="act.resume">${T('act.resume')}</span></span></button>
     <a class="btn tool wood" id="rules-open" href="${rulesFile(g)}"><span>${use('i-rules')}<span class="tool-word" data-label="tool.rules">${T('tool.rules')}</span></span></a>
-    <button class="btn tool wood" type="button" id="over" aria-haspopup="dialog"><span>${use('i-next')}<span class="tool-word" data-label="tool.end">${T('tool.end')}</span></span></button>
+    <button class="btn tool wood" type="button" id="over" aria-haspopup="dialog"><span>${endGameIcon()}<span class="tool-word" data-label="tool.end">${T('tool.end')}</span></span></button>
   </div>
 
 `;

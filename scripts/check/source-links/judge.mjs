@@ -63,7 +63,7 @@ export function findLinkFaults({ site, page, path, file, kind, anchor }) {
     classes.split(/\s+/).includes('fam-item') && anchor.parent?.name === 'li' &&
     anchor.parent.parent?.name === 'ul' && nav?.name === 'nav' && nav.attributes.class?.split(/\s+/).includes('fam');
   const isAws = url && isAwsHost(url.hostname);
-  const sourceClass = !Object.hasOwn(anchor.attributes, 'data-ask-ai') && classes.split(/\s+/).some(name => name === 'source-link' || name === 'section-source');
+  const sourceClass = !Object.hasOwn(anchor.attributes, 'data-web-search') && classes.split(/\s+/).some(name => name === 'source-link' || name === 'section-source');
   const text = normalized(textOf(anchor));
   const safe = SAFE_REL.test(rel ?? '');
   const opensTab = target?.toLowerCase() === '_blank';

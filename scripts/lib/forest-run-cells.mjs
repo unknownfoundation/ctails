@@ -45,8 +45,8 @@ function runSettings() {
     Object.entries(mixedAccuracyBySeats).every(([key,rates])=>key==='forSeats'+rates.length &&
       distinct(rates) && rates.every(rate=>Object.hasOwn(accuracy,rate))) &&
     answerTimeFractions.every(n=>n>0 && n<1) && distinct(answerTimeFractions) && answerTimeFractions.includes(defaultAnswerTimeFraction) &&
-    Object.keys(handSizeTrials).length===2 && ['collect','lastCard'].every(game=>
-      handSizeTrials[game].length && handSizeTrials[game].every(positive) && distinct(handSizeTrials[game])) &&
+    Object.keys(handSizeTrials).length===1 && handSizeTrials.lastCard.length &&
+    handSizeTrials.lastCard.every(positive) && distinct(handSizeTrials.lastCard) &&
     Object.values(ladderLengthBandMinutes).every(positive) &&
     ladderLengthBandMinutes.medianMinimum<=ladderLengthBandMinutes.medianMaximum &&
     ladderLengthBandMinutes.medianMaximum<=ladderLengthBandMinutes.p90Maximum &&
@@ -80,9 +80,10 @@ function profilesFor(seats,{accuracy,mixedAccuracyBySeats}) {
 function gameChoices({book,settings},game) {
   const rule = book.games[game];
   if (!rule || !rule.enabled) throw new ForestRunInputError('Unknown or disabled game '+game);
-  const baseline = rule.heights?.[Math.floor(rule.heights.length/2)] ?? rule.handSize ?? 'default';
+  const baseline = rule.heights?.[Math.floor(rule.heights.length/2)] ?? rule.defaultListEntries ?? rule.handSize ?? 'default';
   const trialKey=game==='last-card' ? 'lastCard' : game;
-  const values = rule.heights ?? [...new Set([baseline,...(settings.handSizeTrials[trialKey] ?? [])])];
+  const values = rule.heights ?? (rule.listKits ? rule.listKits.map(({services})=>services) :
+    [...new Set([baseline,...(settings.handSizeTrials[trialKey] ?? [])])]);
   return {rule,baseline,values,strategies:STRATEGIES};
 }
 
@@ -108,7 +109,7 @@ function cell(inputs,flags) {
   return {id,game,seats,setting,areas,way,timer,accuracy,rates:profiles[accuracy],fraction,timeout,strategy,stress};
 }
 
-export function runCellMatrix(inputs, filters={}) {
+function runCellMatrix(inputs, filters={}) {
   const {book,areaOrder,settings} = inputs;
   const cells=new Map();
   const add=flags=>{
@@ -185,16 +186,17 @@ export function planForestRuns(inputs,flags) {
 export function prepareRunCell({deck,book,areaOrder},cell) {
   const base=book.games[cell.game];
   const handSize = Number(cell.setting);
-  const rule = cell.game==='collect' ? {...base,handSize} :
-    cell.game==='last-card' ? {...base,handSize} : base;
+  const rule = cell.game==='last-card' ? {...base,handSize} : base;
   const shared = cell.game==='last-card' ? {...book.shared,handSize} : book.shared;
   const offer = selectedOffer({rule,cards:deck.cards,seats:cell.seats,areas:cell.areas});
+  if (rule.listKits && !offer.counts.includes(Number(cell.setting))) return {refused:'collect-list-undersupplied'};
   if (offer.reasons.length || !offer.pool.length) {
     return {refused:offer.reasons.map(({code})=>code).join(', ') || 'empty question pool'};
   }
   const game=ENGINES[cell.game];
   const draft={game:cell.game,areas:cell.areas,seats:seatsForTable(cell.seats,shared.portraits),
-    way:cell.way,answerSeconds:cell.timer,...(rule.heights && {height:Number(cell.setting)})};
+    way:cell.way,answerSeconds:cell.timer,...(rule.heights && {height:Number(cell.setting)}),
+    ...(rule.listKits && {services:Number(cell.setting)})};
   const cards = new Map(offer.pool.map(card=>[card.id,card]));
   const engine=tableEngine({game,rule,shared,cards:offer.pool,areaOrder,seeded,fingerprint:deck.fingerprint});
   return {engine,draft,cards,rule,endReasons:game.endReasons};

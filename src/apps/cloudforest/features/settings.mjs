@@ -35,7 +35,7 @@ export function settings({store,origin,notice,maximumCharacters,maximumSeats}) {
           (value.table.decks===undefined || Number.isSafeInteger(value.table.decks)) &&
           (value.table.game===GAME.ladder ? Number.isSafeInteger(value.table.height) && typeof value.table.captionShown==='boolean' :
             (value.table.game===GAME_LAST_CARD || value.table.game===GAME.flash) ? typeof value.table.captionShown==='boolean' :
-              value.table.game===GAME.collect && !Object.hasOwn(value.table,'length') && !Object.hasOwn(value.table,'captionShown')) ? value.table : null;
+              value.table.game===GAME.collect && (value.table.services===undefined || Number.isSafeInteger(value.table.services)) && !Object.hasOwn(value.table,'length') && !Object.hasOwn(value.table,'captionShown')) ? value.table : null;
         tableId=table && typeof value.tableId==='string' ? value.tableId : null;
         memory={names,table};
       } catch { unavailable(); }
@@ -53,10 +53,11 @@ export function settings({store,origin,notice,maximumCharacters,maximumSeats}) {
     }
   }
 
-  function commit({game,seats,names=[],areas=[],way,answerSeconds,height,captionShown,decks},id=null) {
+  function commit({game,seats,names=[],areas=[],way,answerSeconds,height,captionShown,decks,services},id=null) {
     const typed=namesBySlot(names);
     write({names:typed,table:{game,seats:structuredClone(seats),areas:[...areas],way,answerSeconds,
       ...(decks!==undefined && {decks}),
+      ...(game===GAME.collect && services!==undefined && {services}),
       ...(game===GAME.ladder ? {height,captionShown} : (game===GAME_LAST_CARD || game===GAME.flash) ? {captionShown} : {})}},id);
   }
 
@@ -81,6 +82,7 @@ export function settings({store,origin,notice,maximumCharacters,maximumSeats}) {
     const value=defaultOfferCount(rule,offer);
     return newTable({game,areas:[...areas],way:rule.ways[0],answerSeconds:shared.timer.chosen,
       ...(rule.deckChoices && {decks:rule.deckRebuildLimit}),
+      ...(rule.listKits && {services:rule.defaultListEntries}),
       ...(game===GAME.ladder ? {height:value ?? null,captionShown:rule.captionShown} :
         (game===GAME_LAST_CARD || game===GAME.flash) ? {captionShown:rule.captionShown} : {})});
   }

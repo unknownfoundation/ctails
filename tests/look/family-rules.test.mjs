@@ -6,15 +6,15 @@ import { addressPage } from '../addresses/page.mjs';
 import { reachedState } from '../addresses/registered.mjs';
 import { pixelsAt } from '../lib/pixels.mjs';
 import { PORT, VIEWS, builtAddress } from './built-address.mjs';
-import { assertActionPositions, readActionPositions } from '../lib/action-positions.mjs';
 
-const FOREST_QUESTION = ['cloudforest', 'index.html?state=played', '.question-window'];
-const FOREST_RULES = ['cloudforest', 'index.html?rules=collect', '.rules'];
+const SCHEDULE_COUNT = 4;
+const FOREST_QUESTION = ['cloudforest', 'index.html?state=picked', '.question-window'];
 const SOUP_SHADOW = [42, 132, 222];
 const BALLOON_SHADOW = [31, 53, 102];
 const FOREST_SHADOW = [138, 90, 51];
 const SUNSET_SHADOW = [242, 122, 93];
 const WOOD_SHADOW = [63, 35, 18];
+const DESKTOP_WOOD_SHADOW = [13, 7, 4];
 const ABOUT_WINDOWS = [
   [['cloudsoup', 'storage/index.html?dialog=about', '#about'], SOUP_SHADOW],
   [['cloudballoon', 'index.html?state=home&dialog=about', '#d-about'], BALLOON_SHADOW],
@@ -24,8 +24,6 @@ const ABOUT_WINDOWS = [
 const SHADOW_WINDOWS = [...ABOUT_WINDOWS, [FOREST_QUESTION, WOOD_SHADOW]];
 const WINDOWS = [
   ['cloudforest', 'index.html?screen=end', '#end', ['New game', 'Play again']],
-  [...FOREST_RULES, ['Close']],
-  ['cloudforest', 'index.html?state=abandon', '.leave', ['Keep playing', 'Restart game', 'Leave']],
   ['cloudballoon', 'index.html?state=question&dialog=leave', '#d-leave', ['Keep answering', 'Leave quiz']],
   ['cloudballoon', 'index.html?state=question&dialog=away', '#d-away', ['Resume quiz']],
 ];
@@ -143,7 +141,7 @@ function labelOffsets(selector, labelSelector) {
       }
     }
     // OX.02 centres the words and the outward mark as one group.
-    if (control.matches('.source-link, .ask-ai-mark')) {
+    if (control.matches('.source-link, .web-search-mark')) {
       const mark = control.querySelector('svg').getBoundingClientRect();
       const bounds = [...lines.values(), mark];
       const left = Math.min(...bounds.map(line => line.left));
@@ -181,11 +179,6 @@ describe('Family rules on built pages', () => {
         assert.ok(boxes, address);
         const { actions, row } = boxes;
         assert.deepEqual(actions.map(action => action.label), labels, address);
-        if (selector === '.leave') {
-          assertActionPositions(await tab.js(`(${readActionPositions})(${JSON.stringify(selector)})`), address, labels);
-          assert.ok(actions.every(action => action.lines === 1), address);
-          continue;
-        }
         assertRow(boxes);
         const gap = ACTION_GAP;
         for (const action of actions) {
@@ -227,18 +220,21 @@ describe('Family rules on built pages', () => {
       }
     });
 
-    it(`FR.03a Forest opens setup directly and gives the rules reading its own Close at ${view.width}`, async () => {
-      // The first beta mend (302b1e88) removes the rules step from setup.
+    it(`FR.03a Forest opens setup directly and gives the rules their own page at ${view.width}`, async () => {
       await open('cloudforest', 'index.html', view);
       assert.ok(await tab.press("document.querySelector('.g-open[data-game=last-card]')"));
       await page.until(() => document.querySelector('#set:modal')?.dataset.page === '1', 'The first setup step did not open');
-      assert.equal(await page.read(() => document.querySelector('#rules').open), false);
-      await open('cloudforest', 'index.html?rules=last-card', view);
-      const reading = await tab.js(`(${actionBoxes})('#rules')`);
-      assertRow(reading, false);
-      assert.ok(reading.isFooter);
-      assert.deepEqual(reading.actions.map(action => action.label), ['Close']);
-      assert.equal(await page.read(() => document.querySelector('#rules .r-body .r-deck').getAttribute('href')), 'deck.html');
+      assert.equal(await page.read(() => Boolean(document.querySelector('#rules:modal'))), false);
+      await open('cloudforest', 'rules-last-card.html', view);
+      const reading = await page.read(() => ({
+        heading: document.querySelector('main h1').textContent.trim(),
+        rules: document.querySelector('main .rules-page').checkVisibility(),
+        cards: document.querySelector('main .sheet-cards')?.checkVisibility() ??
+          Boolean(document.querySelector('main .card')),
+        modal: Boolean(document.querySelector('dialog:modal')),
+        deckLink: Boolean(document.querySelector('main a[href="deck.html"]')),
+      }));
+      assert.deepEqual(reading, { heading:'Last card',rules:true,cards:true,modal:false,deckLink:false });
     });
 
     it(`FR.04 Forest offers New game and Play again on one row at ${view.width}`, async () => {
@@ -261,7 +257,7 @@ describe('Family rules on built pages', () => {
           assert.deepEqual(boxes.slots, ['h2', 'div', 'footer'], site);
         }
         measurements.push({ site, address, actions: boxes.actions.map(action => action.label),
-          expected: selector === FOREST_QUESTION[2] ? 'Confirm' : 'Close',
+          expected: selector === FOREST_QUESTION[2] ? 'Choose' : 'Close',
           right: boxes.actions.at(-1)?.right, innerRight: boxes.innerRight,
           width: boxes.actions.at(-1)?.width, natural: boxes.actions.at(-1)?.natural });
       }
@@ -273,25 +269,33 @@ describe('Family rules on built pages', () => {
 
     it(`FR.05 each solid window shadow uses its approved colour and stands apart from the ground at ${view.width}`, async test => {
       const measurements = [];
-      for (const [[site, address, selector], approved] of SHADOW_WINDOWS) {
+      for (const [[site, address, selector], shade] of SHADOW_WINDOWS) {
+        const approved = selector === FOREST_QUESTION[2] && view.width === VIEWS[1].width ? DESKTOP_WOOD_SHADOW : shade;
         await open(site, address, view);
         await tab.settle();
-        const { shadow, points } = await tab.js(`(() => {
+        const { shadow, points, fillsPhone } = await tab.js(`(() => {
           const sheet = document.querySelector(${JSON.stringify(selector)});
           const { left, right, top, bottom } = sheet.getBoundingClientRect();
           const points = ${JSON.stringify(SAMPLE_SHARES)}.flatMap(share => [
             [Math.ceil(right + ${SAMPLE_OFFSET}), Math.round(top + (bottom - top) * share)],
             [Math.round(left + (right - left) * share), Math.ceil(bottom + ${SAMPLE_OFFSET})],
           ]).filter(([x, y]) => x >= 0 && x < innerWidth && y >= 0 && y < innerHeight);
-          return { shadow: getComputedStyle(sheet).boxShadow, points };
+          return { shadow: getComputedStyle(sheet).boxShadow, points, fillsPhone: right === innerWidth && bottom === innerHeight };
         })()`);
+        const approvedShadow = `rgb(${approved.join(', ')}) 12px 12px 0px 0px`;
+        assert.equal(shadow, approvedShadow, site);
+        if (view === VIEWS[0]) {
+          assert.equal(fillsPhone, true, site);
+          assert.deepEqual(points, [], site);
+          continue;
+        }
         assert.ok(points.length >= MIN_SHADOW_SAMPLES, site);
         const withShadow = pixelsAt(await tab.frame(), points);
         await tab.js(`document.querySelector(${JSON.stringify(selector)}).style.boxShadow = 'none'`);
         await tab.js('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
         const ground = pixelsAt(await tab.frame(), points);
         const ratios = withShadow.map((color, index) => contrast(color, ground[index]));
-        measurements.push({ site, address, shadow, approvedShadow: `rgb(${approved.join(', ')}) 12px 12px 0px 0px`,
+        measurements.push({ site, address, shadow, approvedShadow,
           samples: withShadow.length, ground, minContrast: Math.min(...ratios),
           approvedPixels: withShadow.every(color => color.every((channel, index) => channel === approved[index])) });
       }
@@ -301,16 +305,16 @@ describe('Family rules on built pages', () => {
       'window shadow must use the approved colour and 12 px solid offset and exceed 1.15:1 over the ground');
     });
 
-    it(`FR.12 and FR.13 Soup uses white inked Ask AI buttons at ${view.width}`, async () => {
+    it(`FR.12 and FR.13 Soup uses white inked Search the web buttons at ${view.width}`, async () => {
       await open('cloudsoup', 'databases/amazon-aurora/index.html', view);
       const look = await tab.js(`(() => {
-        return { marks: document.querySelectorAll('.soup-svc .section-source').length, ai: [...document.querySelectorAll('[data-ask-ai]')].map(link => {
+        return { marks: document.querySelectorAll('.soup-svc .section-source').length, webSearch: [...document.querySelectorAll('[data-web-search]')].map(link => {
           const { color, backgroundColor } = getComputedStyle(link);
           return [color, backgroundColor];
         }) };
       })()`);
-      assert.ok(look.ai.length);
-      assert.ok(look.ai.every(([ink, face]) => ink === 'rgb(16, 19, 28)' && face === 'rgb(255, 255, 255)'), JSON.stringify(look.ai));
+      assert.ok(look.webSearch.length);
+      assert.ok(look.webSearch.every(([ink, face]) => ink === 'rgb(16, 19, 28)' && face === 'rgb(255, 255, 255)'), JSON.stringify(look.webSearch));
       assert.equal(look.marks, 0);
     });
 
@@ -336,11 +340,9 @@ describe('Family rules on built pages', () => {
       }
     });
 
-    it(`FR.15 the card says Facts and the Terms page has area groups at ${view.width}`, async () => {
+    it(`FR.15 the card says Facts at ${view.width}`, async () => {
       await open('cloudsoup', 'analytics/amazon-kinesis-data-streams/index.html', view);
       assert.equal(await tab.js('document.querySelector(".facts h3").textContent.trim()'), 'Facts');
-      await open('cloudsoup', 'terms/index.html', view);
-      assert.equal(await tab.js('[...document.querySelectorAll("main :is(h2,h3)")].filter(heading => ["Facts","Numbers"].includes(heading.textContent.trim())).length'), 0);
     });
 
     it(`FR.17 Soup retains its four mark colours at ${view.width}`, async () => {
@@ -352,7 +354,7 @@ describe('Family rules on built pages', () => {
 
     it(`FR.01b and FR.22 button words are centred within 1 px at ${view.width}`, async () => {
       const examples = [
-        ['cloudsoup', 'databases/amazon-aurora/index.html', 'a.step, [data-ask-ai]', ':scope > span'],
+        ['cloudsoup', 'databases/amazon-aurora/index.html', 'a.step, [data-web-search]', ':scope > span'],
         ['cloudballoon', 'index.html?state=question', '.choice', '.choice-text'],
         ['cloudballoon', 'index.html?state=setup', '#d-set .btn', ':scope > span'],
         ['cloudforest', 'index.html?screen=end', '#end .btn', ':scope > span'],
@@ -412,13 +414,35 @@ describe('Family rules on built pages', () => {
       assert.deepEqual(paint, { isolated: 'isolate', inside: true, cue: true, opacity: 1 });
     });
 
-    it(`FR.19 Soup Terms and About share one row at ${view.width}`, async () => {
+    it(`FR.19 Soup keeps its footer order and opens About at ${view.width}`, async () => {
       await open('cloudsoup', 'storage/index.html', view);
-      const tops = await tab.js(`['.ft-link-li', '.ft-about-li'].map(selector => {
-        const { top, bottom } = document.querySelector(selector).getBoundingClientRect();
-        return (top + bottom) / 2;
+      const actions=await tab.js(`[...document.querySelectorAll('.ft :is(a[href],button)')]
+        .map(action=>[...action.querySelectorAll(':scope > span:not(.vh)')].map(word=>word.textContent.trim()).join(''))`);
+      assert.deepEqual(actions,['Made by the Unknown Foundation','About this page']);
+      await tab.js("document.querySelector('.ft .ft-maker').focus()");
+      await tab.key('Tab');
+      assert.ok(await tab.js("document.activeElement.matches('.ft button')"));
+      assert.ok(await tab.press("document.querySelector('.ft button')"));
+      assert.ok(await tab.js("Boolean(document.querySelector('#about[open] .family-about-body'))"));
+    });
+
+    it(`J7 the four Sunset schedules centre their words and outward marks at ${view.width}`, async () => {
+      await open('cloudsunset', 'index.html', view);
+      const schedules=await tab.js(`[...document.querySelectorAll('.sec-lists a.source-link')].map(link=>{
+        const words=document.createRange();
+        words.selectNodeContents(link.querySelector(':scope > span'));
+        const label=words.getBoundingClientRect();
+        const mark=link.querySelector('svg')?.getBoundingClientRect();
+        const box=link.getBoundingClientRect();
+        return {name:link.textContent.trim(),href:link.href,target:link.target,
+          offset:mark ? Math.abs((Math.min(label.left,mark.left)+Math.max(label.right,mark.right)-box.left-box.right)/2) : null};
       })`);
-      assert.ok(Math.abs(tops[0] - tops[1]) <= TOLERANCE, JSON.stringify(tops));
+      assert.equal(schedules.length,SCHEDULE_COUNT);
+      for (const {name,href,target,offset} of schedules) {
+        assert.match(href,/^https:/,name);
+        assert.equal(target,'_blank',name);
+        assert.ok(offset!==null && offset<=TOLERANCE,name+' offset '+offset);
+      }
     });
 
     it(`N114 · FR.23 Space types in a field and advances Balloon's answered question outside it at ${view.width}`, async () => {

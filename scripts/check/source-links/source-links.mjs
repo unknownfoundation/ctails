@@ -17,7 +17,7 @@ import { inlineScriptAnchors, scriptAnchors } from './script.mjs';
 const CHECK = 'source-links';
 const EXCEPTIONS = 'scripts/check/source-links';
 const DOCUMENT_ORIGIN = 'https://family.invalid';
-const ACCEPTED_DIGEST = '7c730b9e175a5fef308e3103403046ee829b3f373b99a0cf663091d281bcfa63';
+const ACCEPTED_DIGEST = 'b1c2f8b2ae541a28a395c3c381f0eccbb1475360e2bb14fa20683794816cb545';
 
 function documentName(site, file) {
   return file.slice(`src/apps/${site}/dist/`.length);

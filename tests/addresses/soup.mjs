@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { sleep, viewsOf } from '../lib/browser.mjs';
+import { viewsOf } from '../lib/browser.mjs';
 import { cardAddresses, cardGridMeasurements, comparisonMeasurements, GRID_CARDS, soupLayoutCases, TABLE_WIDTHS } from './soup-layout.mjs';
 
 import { soupSheetCases } from './soup-sheet.mjs';
@@ -13,7 +13,6 @@ const STORAGE = 'storage/index.html';
 const S3 = 'storage/amazon-s3/index.html';
 const EBS = 'storage/amazon-ebs/index.html';
 const EFS = 'storage/amazon-efs/index.html';
-const TERMS = 'terms/index.html';
 const SERVICE_SEARCH = 'elastic disaster recovery';
 const SERVICE_RESULT = 'storage/aws-elastic-disaster-recovery/index.html';
 const EMPTY_SEARCH = 'zzzz';
@@ -40,9 +39,6 @@ const WRAPPED_TERM = 'Longest matching prefix for routes with the same destinati
 const MAX_SECTION_TABS = 40;
 // where a returning page may differ from where it was left: a box edge is measured in fractions of a pixel
 const SCROLL_TOLERANCE = 2;
-// how long, and how often, the tab's history is asked whether a navigation has reached its page
-const HISTORY_WAIT = 5000;
-const HISTORY_POLL = 50;
 const PHONE_SWIPE = { y: 260, start: 280, end: 60 };
 
 async function send(tab, method, params) {
@@ -103,7 +99,7 @@ async function setWidth(tab, width, height, mobile) {
   await send(tab, 'Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
 }
 
-export function soupCases({ tab, page, built, viewport }) {
+export function soupCases({ tab, page, built, assembled, viewport }) {
   const url = address => new URL(address, pathToFileURL(resolve(built) + '/')).href;
   const ready = () => page.until(() => document.documentElement.classList.contains('inks-ready'), 'The card did not finish opening');
   const visit = async address => {
@@ -131,21 +127,13 @@ export function soupCases({ tab, page, built, viewport }) {
     assert.ok(currentIndex > 0, 'The tab holds no earlier page to go back to');
     await send(tab, 'Page.navigateToHistoryEntry', { entryId: entries[currentIndex - 1].id });
   };
-  // the product's own build holds no sibling, so the tab's history is what names the page it went to
-  const historyReaches = async ending => {
-    for (let waited = 0; waited < HISTORY_WAIT; waited += HISTORY_POLL) {
-      const { currentIndex, entries } = await tab.send('Page.getNavigationHistory', {});
-      if (entries?.[currentIndex]?.url.endsWith(ending)) return true;
-      await sleep(HISTORY_POLL);
-    }
-    return false;
-  };
   const standsAt = (expected, description) => page.until((position, tolerance) =>
     document.readyState === 'complete' && Math.abs(scrollY - position) <= tolerance, description, expected, SCROLL_TOLERANCE);
   const checkSearchDestinations = async () => {
     for (const [query, status, destinations] of [
       [SERVICE_SEARCH, '1 found for “elastic disaster recovery”', [SERVICE_RESULT]],
       [EMPTY_SEARCH, 'Nothing here yet. No service matches “zzzz”.', []],
+      ['longest prefix match', 'Nothing here yet. No service matches “longest prefix match”.', []],
     ]) {
       const address = url(STORAGE + '?q=' + encodeURIComponent(query));
       await page.open(address);
@@ -279,61 +267,29 @@ export function soupCases({ tab, page, built, viewport }) {
       await standsAt(placed, 'The card did not return to where the reader left it');
     } },
     { name: 'Back from a sibling product reached through the bar returns to the place the reader left', async run() {
-      await visit(S3);
+      // Open the assembled siblings so the actual same-tab link has a working destination.
+      await page.open(new URL(S3,pathToFileURL(assembled+'/')).href);
+      await ready();
       const placed = await placeAtLink();
-      const sibling = await page.read(() => document.querySelector('.fam-item[href*="cloudballoon"]').href);
-      await send(tab, 'Page.navigate', { url: sibling });
-      assert.ok(await historyReaches('/cloudballoon/index.html'), 'The tab did not go to the sibling product');
+      const sibling = await page.read(() => {
+        const link=document.querySelector('.fam-item[href*="cloudballoon"]');
+        if (link.target && link.target!=='_self') throw new Error('The family link must keep this tab');
+        setTimeout(() => link.click(),0);
+        return new URL(link.href).pathname;
+      });
+      await page.until(path=>location.pathname===path && document.querySelector('#home')?.checkVisibility(),
+        'The family link did not open the sibling product',sibling);
       await pressBack();
       await page.until(() => location.pathname.endsWith('/amazon-s3/index.html') && document.readyState === 'complete', 'Back did not return to the card');
       await standsAt(placed, 'The card did not return to where the reader left it');
-    } },
-    { name: 'R5 The bottom edge of a term button toggles its own row', async run() {
-      const expandedTerms = () => [...document.querySelectorAll('.terms .row-btn[aria-expanded=true]')]
-        .map(button => button.closest('[id^=term-]').id);
-      for (const address of [TERMS, TERMS + '#term-nfs', TERMS + '#term-cidr-block']) {
-        await visit(address);
-        const selector = address.includes('#') ? address.split('/index.html')[1] + ' .row-btn' : '.terms .row-btn';
-        if (address.includes('#')) {
-          const id = new URL(url(address)).hash.slice(1);
-          await page.until((read, wanted) => read().join() === wanted, 'N117 only ' + id + ' should open', expandedTerms, id);
-        }
-        if (address === TERMS) await page.read(sel => document.querySelector(sel).scrollIntoView({ block: 'center' }), selector);
-        const expanded = await page.read(sel => document.querySelector(sel).getAttribute('aria-expanded'), selector);
-        await pressBottom({ tab, page, selector });
-        await page.until((sel, before) => document.querySelector(sel)?.getAttribute('aria-expanded') !== before,
-          'The term did not toggle from a press at its lower edge', selector, expanded);
-        if (address.includes('#')) assert.deepEqual(await page.read(expandedTerms), [], 'N117 closing the linked term leaves every term closed');
-      }
-      if (viewport === 'phone') {
-        const wrapped = '#term-longest-prefix-match';
-        await visit(TERMS + wrapped);
-        const selector = wrapped + ' .row-btn';
-        const wrappedLabel = await page.read((sel, plantedName) => {
-          const button = document.querySelector(sel);
-          const label = button.querySelector('.pr-face [data-field]');
-          const range = document.createRange();
-          range.selectNodeContents(label);
-          const lines = () => new Set([...range.getClientRects()].filter(rect => rect.width).map(rect => rect.top)).size;
-          // Keep the real button and its handler, even when the current term fits at this width.
-          if (lines() < 2) label.textContent = plantedName;
-          button.scrollIntoView({ block: 'center' });
-          return { lines: lines(), expanded: button.getAttribute('aria-expanded') };
-        }, selector, WRAPPED_TERM);
-        assert.ok(wrappedLabel.lines >= 2, 'No wrapped term name was exercised');
-        assert.equal(wrappedLabel.expanded, 'true');
-        await pressBottom({ tab, page, selector });
-        await page.until(sel => document.querySelector(sel).getAttribute('aria-expanded') === 'false',
-          'The wrapped term did not close', selector);
-      }
     } },
     { name: 'RR.05 Sticky tabs leave landings and focus clear and reading order follows the Next link', async run() {
       await visit(S3 + '#amazon-s3--parts');
       await page.until(reachablePoint, 'The Parts heading is covered after the initial jump',
         '#amazon-s3--parts > .kind-head h2');
       for (const [address, id, link] of [
-        // The first beta mend (302b1e88) removes in-text jumps. Measure the retained Ask AI control.
-        [S3, '#amazon-s3--limits', '[data-ask-ai]'],
+        // The first beta mend (302b1e88) removes in-text jumps. Measure the retained Search the web control.
+        [S3, '#amazon-s3--limits', '[data-web-search]'],
       ]) {
         await visit(address + id);
         await page.until(reachablePoint, 'The heading is covered after the initial jump', id + ' > .sec-head h3');
@@ -364,8 +320,8 @@ export function soupCases({ tab, page, built, viewport }) {
       const measured = await page.read(() => {
         const row = document.querySelector('.marks');
         const card = row.closest('.soup-svc');
-        // The first beta mend (302b1e88) keeps the Ask AI control and removes in-text jumps.
-        const link = card.querySelector('#amazon-s3--limits [data-ask-ai]');
+        // The first beta mend (302b1e88) keeps the Search the web control and removes in-text jumps.
+        const link = card.querySelector('#amazon-s3--limits [data-web-search]');
         const height = row.getBoundingClientRect().height;
         scrollTo({ top: scrollY + link.getBoundingClientRect().top - height / 2, behavior: 'instant' });
         const bounds = row.getBoundingClientRect();
@@ -397,19 +353,17 @@ export function soupCases({ tab, page, built, viewport }) {
       await pressBottom({ tab, page, selector: '#about [data-do="close"]' });
       await page.until(() => !document.querySelector('#about').open && document.activeElement.classList.contains('about-open'),
         'About did not close and return focus to its opener');
-      await page.open(url(TERMS + '#ab-facts'));
+      await page.open(url('index.html#ab-facts'));
       await page.until(() => Boolean(document.querySelector('#about:modal #ab-facts')), 'The bookmarked About heading did not open');
     } },
-    { name: 'With scripts off the main, a claim, a term and About are painted', async run() {
+    { name: 'With scripts off the main, a claim and About are painted', async run() {
       await send(tab, 'Emulation.setScriptExecutionDisabled', { value: true });
       try {
         await page.open(url(S3));
         assert.ok(await page.read(() => !document.documentElement.classList.contains('js')));
         assert.ok(await page.read(paintedReading, 'main', true), 'The scripts-off main is hidden');
         assert.ok(await page.read(paintedReading, '.defs .claim', true), 'The scripts-off claim is hidden');
-        await page.open(url(TERMS + '#term-nfs'));
-        assert.ok(await page.read(paintedReading, '#term-nfs .row-card .ours', true), 'The scripts-off term is hidden');
-        await page.open(url(TERMS + '#ab-facts'));
+        await page.open(url('index.html#ab-facts'));
         assert.ok(await page.read(paintedReading, '#about[open]:not(:modal) #ab-facts'), 'The scripts-off About bookmark did not land');
         assert.ok(await page.read(paintedReading, '#about[open]:not(:modal) [data-part=facts] p', true), 'The scripts-off About text is hidden');
       } finally {

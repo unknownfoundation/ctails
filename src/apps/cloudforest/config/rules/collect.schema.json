@@ -1,6 +1,9 @@
 {
   "type": "object",
   "properties": {
+    "restrictOpeningHand": {
+      "type": "boolean"
+    },
     "seats": {
       "type": "array",
       "prefixItems": [
@@ -48,28 +51,23 @@
     "handSize": {
       "type": "integer"
     },
-    "fixedListEntries": {
+    "defaultListEntries": {
       "type": "integer"
     },
-    "targetKitByType": {
-      "type": "object",
-      "properties": {
-        "simple": {
-          "type": "integer"
+    "listKits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "services": { "type": "integer" },
+          "simple": { "type": "integer" },
+          "middle": { "type": "integer" },
+          "hard": { "type": "integer" }
         },
-        "middle": {
-          "type": "integer"
-        },
-        "hard": {
-          "type": "integer"
-        }
+        "required": ["services", "simple", "middle", "hard"],
+        "additionalProperties": false
       },
-      "required": [
-        "simple",
-        "middle",
-        "hard"
-      ],
-      "additionalProperties": false
+      "minItems": 1
     },
     "entryCopies": {
       "type": "integer"
@@ -144,8 +142,8 @@
     "seats",
     "ways",
     "handSize",
-    "fixedListEntries",
-    "targetKitByType",
+    "listKits",
+    "defaultListEntries",
     "entryCopies",
     "spareCardsPerSeat",
     "jokerCount",

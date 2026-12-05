@@ -2,6 +2,10 @@
 import {screenClassOf} from './screen-class.mjs';
 import {laidTiltShare} from './laid-tilt.mjs';
 
+// A desktop's wider reach for the top and foot hands is taken only where it gives every hand more room at the same card
+// size; the choice is made once a screen, on its fullest table, so every game and every count of seats on it agree.
+const plainHandConfigs=new WeakMap();
+const handReaches=new WeakMap();
 const MIDDLE='middle';
 const RIGHT='right';
 const HALF_TURN=180;
@@ -42,18 +46,65 @@ export function deckArrowBox(config,deck) {
   return rect(deck.x+(deck.width-size)/2,deck.y-config.air-height,size,height);
 }
 
-function placeMiddle(config,scene,top,foot) {
+function placeMiddle(config,scene,top,foot,hasTopHand) {
   const {cardWidth,waitingWidth,bark}=scene;
-  const {labelHeight,gapShare,lanternShare,lanternAspect,timeHeight,deckArrow}=config.centre;
+  const {labelHeight,gapShare,lanternShare,lanternAspect,deckArrow}=config.centre;
   const height=waitingWidth*config.cardHeightShare+labelHeight;
   const gap=Math.round(cardWidth*gapShare);
-  const lanternWidth=cardWidth*lanternShare,lanternHeight=lanternWidth*lanternAspect+timeHeight;
+  const lanternWidth=cardWidth*lanternShare,lanternHeight=lanternWidth*lanternAspect;
   const width=2*(waitingWidth+gap)+lanternWidth,line=Math.max(height+config.air+deckArrow.size+deckArrow.travel,lanternHeight);
   const bandMiddle=(top.outerLine+foot.outerLine)/2;
-  const y=Math.max(bandMiddle-line/2,top.outerLine+scene.cardHeight+config.centre.topClearance);
+  const lanternTop=lanternTopFromDeck(config,height,lanternWidth,lanternHeight);
+  const topHandBottom=top.outerLine+waitingWidth*config.turnCardShare*config.cardHeightShare+scene.tilt.down;
+  const y=Math.max(bandMiddle-line/2,top.outerLine+scene.cardHeight+config.centre.topClearance,
+    hasTopHand ? topHandBottom+config.airToMiddle+height-lanternTop-line : 0);
   const box=rect(bark.x-width/2,y,width,line);
   const deck=rect(box.x,bottom(box)-height,waitingWidth,height);
-  return {box,gap,deck,arrow:deckArrowBox(config,deck),pile:{...deck,x:right(deck)+gap},lantern:rect(right(box)-lanternWidth,bottom(box)-lanternHeight,lanternWidth,lanternHeight)};
+  return middleObjects(config,box,gap,deck,lanternWidth,lanternHeight);
+}
+
+// The lantern's light lies opposite the deck, its centre on the deck's middle line, at the centre's right end; the lantern
+// stands with its foot on that centre, so it rises above the line.
+function lanternTopFromDeck(config,deckHeight,width,height) {
+  return (deckHeight-height)/2-width*config.centre.lanternFootShare;
+}
+
+function middleObjects(config,box,gap,deck,width,height) {
+  const lantern=rect(right(box)-width,deck.y+lanternTopFromDeck(config,deck.height,width,height),width,height);
+  const top=Math.min(box.y,lantern.y);
+  return {box:rect(box.x,top,box.width,Math.max(bottom(box),bottom(lantern))-top),gap,deck,
+    arrow:deckArrowBox(config,deck),pile:{...deck,x:right(deck)+gap},lantern};
+}
+
+// Size the hands against their reserved middle first. The drawn centre can use
+// the space between those lanes without taking room from any hand.
+function spreadMiddle(config,scene,plateHeights) {
+  const {centre,seats,tilt,bark,cardWidth,waitingWidth}=scene;
+  const top=seats.find(seat=>seat.at==='top');
+  if (!centre || !top || scene.screenClass===config.screenBounds.tablet.name) return centre;
+  const foot=seats.find(seat=>seat.at==='foot');
+  const left=seats.find(seat=>seat.at==='left');
+  const rightSeat=seats.find(seat=>seat.at===RIGHT);
+  const reach=Math.min(left ? bark.x-left.lane[1] : bark.x,
+    rightSeat ? rightSeat.lane[0]-bark.x : scene.box.width-bark.x)-tilt.across-config.airToMiddle;
+  const {deck:oldDeck,lantern:oldLantern}=centre;
+  const availableGap=reach-(oldDeck.width*2+oldLantern.width)/2;
+  const gap=Math.min(Math.round(cardWidth*config.centre.spreadGapShare),
+    Math.max(centre.gap,availableGap));
+  const width=2*(oldDeck.width+gap)+oldLantern.width;
+  const lanternHeight=oldLantern.height;
+  const height=Math.max(oldDeck.height,lanternHeight);
+  const plateMiddle=seat=>seat.plate.y+(plateHeights[seat.index] ?? seat.plate.height)/2;
+  const midpoint=(plateMiddle(top)+plateMiddle(foot))/2;
+  const handHeight=waitingWidth*config.turnCardShare*config.cardHeightShare+tilt.down;
+  const highestDeck=top.outerLine+handHeight+config.airToMiddle;
+  const lowestBottom=foot.outerLine-handHeight-config.airToMiddle;
+  const y=Math.min(lowestBottom-height,Math.max(highestDeck,midpoint-height/2));
+  if (y<highestDeck) return centre;
+  const box=rect(bark.x-width/2,y,width,height);
+  const deck=rect(box.x,box.y+(height-oldDeck.height)/2,oldDeck.width,oldDeck.height);
+  const spread=middleObjects(config,box,gap,deck,oldLantern.width,lanternHeight);
+  return spread.box.y>=highestDeck ? spread : centre;
 }
 
 function plateBlock(seat) { return {...seat.plate,height:seat.plate.height+seat.bar}; }
@@ -74,7 +125,9 @@ function placeAxis(config,scene,place,bar,minimumBottom=0) {
   const x=place.rotate?shiftedPoint(scene,place).x:ring.x;
   const rim=crossSection(ring.radiusY,x-ring.x,ring.radiusX);
   const game=config.games[config.referenceGame];
-  const reach=game.axisHandWidth*share/2;
+  // a desktop gives the top and foot hands a wider reach, so more cards lie before a hand scrolls
+  const widen=scene.screenClass===config.desktopHands.screenClass ? config.desktopHands.reachShare : 1;
+  const reach=game.axisHandWidth*widen*share/2;
   const {across,down}=scene.tilt;
   const depth=crossSection(ring.radiusY,reach+across,ring.radiusX)-down;
   // On a wide, flat stump the chord near the rim narrows: the top hand comes inward until a dealt hand in turn fits on the bark
@@ -244,7 +297,8 @@ function fixedTable(config,frame,input,cardWidth,{isLaneShared=true}={}) {
   const scene={...frame,cardWidth,waitingWidth:cardWidth*reference.waitingShare,cardHeight:cardWidth*config.cardHeightShare};
   const sin=Math.sin(radians(config.cardTilt.turn));
   scene.tilt={across:scene.cardHeight*sin/2+config.cardTilt.shiftAcross,down:cardWidth*sin/2+config.cardTilt.shift};
-  const barRoom=Object.values(config.plateBar).reduce((a,b)=>a+b,0);
+  const {offset,icon,markGap,mark}=config.plateBar;
+  const barRoom=offset+icon+markGap+mark;
   const bar=rule.plateBar?barRoom:0;
   const key=findSeatsKey(input.seatCount);
   const places=config.seatPlaces[key].map(at=>({at,angle:config.places[at].angle,...config.seatShifts[key]?.[at]}));
@@ -257,7 +311,7 @@ function fixedTable(config,frame,input,cardWidth,{isLaneShared=true}={}) {
     ?sideTops.get('left')+scene.cardHeight+scene.tilt.down+config.air+frame.plate.height+barRoom:0;
   const foot=placeAxis(config,scene,places.find(place=>place.at==='foot'),bar,minimumBottom);
   const axes=topPlace?[top,foot]:[foot];
-  scene.centre=placeMiddle(config,scene,top,foot);
+  scene.centre=placeMiddle(config,scene,top,foot,Boolean(topPlace));
   const seats=places.map((place,index)=>{
     const seat=axes.find(axis=>axis.at===place.at)??placeSide(config,scene,place,axes,bar,sideTops.get(place.at));
     const angle=(Math.atan2((seat.anchor.x-scene.ring.x)/scene.ring.radiusX,(scene.ring.y-seat.anchor.y)/scene.ring.radiusY)*HALF_TURN/Math.PI+2*HALF_TURN)%(2*HALF_TURN);
@@ -265,7 +319,7 @@ function fixedTable(config,frame,input,cardWidth,{isLaneShared=true}={}) {
   });
   if (!isLaneShared) return {...scene,board:null,seats};
   const lane=sharedLaneWidth(config,frame,input,cardWidth);
-  return {...scene,board:null,seats:seats.map(seat=>({...seat,lane:sharedLane(seat,lane)}))};
+  return {...scene,board:null,seats:seats.map(seat=>seatBesideLane(seat,lane,scene.plate.gapBeside))};
 }
 
 // Every hand lies in a lane of one width on a screen, the narrowest any seat has at the fullest table of either plate shape,
@@ -286,7 +340,8 @@ function sharedLaneWidth(config,frame,input,cardWidth) {
   return byScreen.get(key);
 }
 
-// A side hand keeps its outer edge, an axis hand its centre; the plates stay where they stand.
+// A side hand keeps its outer edge, an axis hand its centre; a side plate stays where it stands, and a top or foot plate
+// follows its narrowed hand, so every plate stands the same gap from its own hand.
 function sharedLane(seat,width) {
   const [start,end]=seat.lane;
   if (end-start<=width) return seat.lane;
@@ -295,45 +350,90 @@ function sharedLane(seat,width) {
   return [seat.anchor.x-width/2,seat.anchor.x+width/2];
 }
 
-// A card's corner tab grows with the card, so the least step that leaves it whole is a share of the card's width.
+function seatBesideLane(seat,width,gapBeside) {
+  const lane=sharedLane(seat,width);
+  if (seat.side) return {...seat,lane};
+  return {...seat,lane,plate:{...seat.plate,x:lane[0]-gapBeside-seat.plate.width}};
+}
+
+// The nominal strip grows with the face. The row can need more space for its measured marks.
 export function leastHandStep(config,cardWidth) {
   return cardWidth*config.leastStepShare;
 }
 
-// Every hand lies alike: its card size at the resting step; past the lane's width the step closes down to the least that
-// still shows each corner whole, and past that the hand scrolls. The hand in turn is the same row a share larger, held at
-// the same outer edge or centre, so the turn never moves a hand; where the larger cards would have to scroll, it keeps
-// the common size.
-function layRow(config,scene,seat,count,isTurn) {
-  const larger=isTurn && fitRow(config,scene,seat,count,scene.waitingWidth*config.turnCardShare);
-  return larger && !larger.isScrolling ? larger : fitRow(config,scene,seat,count,scene.waitingWidth);
+// Every hand lies alike and its cards never change size as it grows: the hand in turn a share larger, every other hand
+// at the common size, held at the same outer edge or centre, so the turn never moves a hand. Past the lane's width the
+// step closes down to the least that still shows each corner whole, and past that the hand scrolls at that step.
+function layRow(config,scene,seat,count,isTurn,markStep=0) {
+  return fitRow(config,seat,count,scene.waitingWidth*(isTurn ? config.turnCardShare : 1),markStep);
 }
 
-// A hand lies at the resting step, closes towards the least step past its lane, then lays its cards a little smaller (down to
-// leastCardShare of their size, the least step keeping every corner tab whole), and only then scrolls.
-function fitRow(config,scene,seat,count,cardWidth) {
+// A hand lies at the resting step, closes towards the least step past its lane, and then scrolls at the least step, so a
+// card drawn into a full hand neither resizes nor spreads the others.
+function fitRow(config,seat,count,cardWidth,markStep) {
   const [start,end]=seat.lane,available=Math.max(0,end-start);
   const gaps=Math.max(0,count-1);
-  const fitted=gaps ? available/(1+gaps*config.leastStepShare) : cardWidth;
-  const isShrunk=fitted<cardWidth && fitted>=cardWidth*config.leastCardShare;
-  if (isShrunk) cardWidth=fitted;
   const height=cardWidth*config.cardHeightShare;
-  const leastStep=leastHandStep(config,cardWidth);
+  // Collect sizes its waiting icons from the nominal strip, so fitting the measured icons cannot resize them.
+  const exposedWidth=leastHandStep(config,cardWidth);
+  const leastStep=Math.max(exposedWidth,markStep);
   const restingStep=Math.max(cardWidth*config.waitingStepShare,leastStep);
   const fittingStep=gaps?(available-cardWidth)/gaps:0;
-  // a hand shrunk to fit its lane at the least step meets it exactly; a rounding error must not tip it into a scroll
-  const isScrolling=gaps>0 && fittingStep<leastStep-(isShrunk ? Number.EPSILON*available*count : 0);
-  const step=!gaps?0:isScrolling?restingStep:Math.min(fittingStep,restingStep);
+  const isScrolling=gaps>0 && fittingStep<leastStep;
+  const step=!gaps?0:isScrolling?leastStep:Math.min(fittingStep,restingStep);
   const width=isScrolling?available:count?cardWidth+gaps*step:0;
   const x=seat.side==='left'?start:seat.side===RIGHT?end-width:seat.anchor.x-width/2;
   const y=seat.at==='foot'?seat.outerLine-height:seat.outerLine;
-  return {x,y,width,height,cardWidth,step,isScrolling};
+  return {x,y,width,height,cardWidth,step,exposedWidth,isScrolling};
 }
 
 // A side hand grows inward. Its edge card stays straight while the other cards keep their own turn.
 function handCardPose(tilt,{id,outer}) {
   const share=outer?0:laidTiltShare(id);
   return {rotate:tilt.turn*share,dx:share*tilt.shiftAcross,dy:share*tilt.shift};
+}
+
+// Compare the painted mark with the next card's leading edge at the mark's height.
+// The service icon also keeps clear of the full horizontal reach of the next face.
+function markIntrusion(row,mark,held,covering) {
+  const angle=radians(held.rotate),cos=Math.cos(angle),sin=Math.sin(angle);
+  const nextAngle=radians(covering.rotate),slope=Math.tan(nextAngle);
+  const halfWidth=row.cardWidth/2,halfHeight=row.height/2;
+  const left=row.step+covering.dx+halfWidth*(1-1/Math.cos(nextAngle));
+  let intrusion=-Infinity;
+  for (const x of [mark.x-halfWidth,right(mark)-halfWidth]) {
+    for (const y of [mark.y-halfHeight,bottom(mark)-halfHeight]) {
+      const markX=halfWidth+held.dx+x*cos-y*sin;
+      const markY=held.dy+x*sin+y*cos;
+      const edge=mark.isCaption ? row.step+covering.dx+halfWidth*(1-Math.cos(nextAngle))-halfHeight*Math.abs(Math.sin(nextAngle))
+        : left-(markY-covering.dy)*slope;
+      intrusion=Math.max(intrusion,markX-edge);
+    }
+  }
+  return intrusion;
+}
+
+function easeCoveringCards(row,poses,marks) {
+  let extraStep=0;
+  for (let index=1;index<poses.length;index++) {
+    const covering=poses[index],held=poses[index-1],tabs=marks[index-1];
+    const intrusion=pose=>Math.max(...tabs.map(mark=>markIntrusion(row,mark,held,pose)));
+    if (intrusion(covering)<=0) continue;
+    const poseAt=share=>({rotate:covering.rotate*share,dx:covering.dx*share,dy:covering.dy*share});
+    const flat=intrusion(poseAt(0));
+    if (flat>0) {
+      extraStep=Math.max(extraStep,Math.min(flat,intrusion(covering)));
+      continue;
+    }
+    let clear=0,covered=1;
+    while (covered-clear>Math.sqrt(Number.EPSILON)) {
+      const share=(clear+covered)/2;
+      if (intrusion(poseAt(share))<=0) clear=share;
+      else covered=share;
+    }
+    poses[index]=poseAt(clear);
+  }
+  return extraStep;
 }
 
 function paintedHand(row,poses) {
@@ -427,11 +527,12 @@ function turnSizeProblems(config,scene,turn) {
     seat.row.isScrolling ? ['small hand in turn '+seat.at] : [];
 }
 
-function withHands(config,table,{turn,counts,hands},reserveTilt=false) {
+function withHands(config,table,{turn,counts,hands,marks},reserveTilt=false) {
   const seats=table.seats.map(seat=>{
     const isTurn=turn===seat.index,count=counts[seat.index]??0;
     if (!seat.lane) return {...seat,isTurn};
-    const row=layRow(config,table,seat,count,isTurn);
+    const tabs=marks?.[seat.index];
+    let row=layRow(config,table,seat,count,isTurn,tabs && Math.max(0,...tabs.slice(0,-1).flat().map(right)));
     if (reserveTilt && count>1 && !row.isScrolling) {
       const {across,down}=table.tilt;
       const endReach=Math.max(0,across-row.step);
@@ -440,7 +541,17 @@ function withHands(config,table,{turn,counts,hands},reserveTilt=false) {
     }
     if (hands) {
       const outer=seat.side===RIGHT?count-1:0;
-      row.poses=hands[seat.index].map((id,index)=>handCardPose(config.cardTilt,{id,outer:index===outer}));
+      const published=hands[seat.index].map((id,index)=>handCardPose(config.cardTilt,{id,outer:index===outer}));
+      row.poses=published;
+      if (tabs) {
+        row.poses=published.slice();
+        const extra=easeCoveringCards(row,row.poses,tabs);
+        if (extra>0) {
+          row=layRow(config,table,seat,count,isTurn,row.step+extra);
+          row.poses=published;
+          easeCoveringCards(row,row.poses,tabs);
+        }
+      }
       if (count && !row.isScrolling) row.painted=paintedHand(row,row.poses);
     }
     return {...seat,count,isTurn,row};
@@ -517,7 +628,9 @@ function standardCardWidth(config,frame,input,first) {
   const key=[input.box.width,input.box.height,frame.viewClass,frame.screenClass].join();
   if (!byScreen.has(key)) {
     const counts=Object.values(config.seatPlaces).map(places=>places.length);
-    byScreen.set(key,Math.min(...counts.map(seatCount=>seatedTable(config,frame,{...input,seatCount,counts:[],hands:undefined},first).cardWidth)));
+    // the card size is the plain reach's: a desktop's wider reach for the hands gives them room, never larger cards
+    const sizing=plainHandConfig(config);
+    byScreen.set(key,Math.min(...counts.map(seatCount=>seatedTable(sizing,frame,{...input,seatCount,counts:[],hands:undefined},first).cardWidth)));
   }
   return byScreen.get(key);
 }
@@ -570,19 +683,52 @@ export function tableLights(config,scene,{actor,seats:actionSeats,deck}) {
   return pools;
 }
 
-// The deck's light is the table's one flat pool, the lantern's shape, as tall as its card and a little more, so it marks
-// the deck and no neighbour.
+// The deck needs room around the whole stack as well as the top card.
 export function deckSpotlight(config,deck) {
+  const {deckPadShare,deckWidenShare,poolHeightShare}=config.turnLight;
   const cardHeight=deck.width*config.cardHeightShare;
-  const height=cardHeight*(1+config.turnLight.deckPadShare);
-  return {x:deck.x+deck.width/2,y:deck.y+cardHeight/2,width:height/config.turnLight.poolHeightShare*config.turnLight.deckWidenShare,height};
+  const width=cardHeight*(1+deckPadShare)*deckWidenShare/poolHeightShare;
+  return {x:deck.x+deck.width/2,y:deck.y+cardHeight/2,width,height:width*poolHeightShare};
 }
 
-export function handSpotlight({padShare},row) {
-  return {x:row.x+row.width/2,y:row.y+row.height/2,width:row.width*(1+padShare),height:row.height*(1+padShare)};
+// A hand's light is the table's one pool shape, the lantern's: as wide as the padded hand, or wider where the padded hand is
+// taller than that shape, and always poolHeightShare of its width high, so it covers the hand and keeps the shape.
+export function handSpotlight({padShare,poolHeightShare},row) {
+  const width=Math.max(row.width*(1+padShare),row.height*(1+padShare)/poolHeightShare);
+  return {x:row.x+row.width/2,y:row.y+row.height/2,width,height:width*poolHeightShare};
 }
 
-export function layoutTable(config,input) {
+function plainHandConfig(config) {
+  if (!plainHandConfigs.has(config)) {
+    plainHandConfigs.set(config,Object.freeze({...config,desktopHands:Object.freeze({...config.desktopHands,reachShare:1})}));
+  }
+  return plainHandConfigs.get(config);
+}
+
+function narrowestLane(table) {
+  return Math.min(...table.seats.filter(seat=>seat.lane).map(seat=>seat.lane[1]-seat.lane[0]));
+}
+
+function handConfigFor(config,input) {
+  if (config.desktopHands.reachShare===1) return config;
+  let byScreen=handReaches.get(config);
+  if (!byScreen) handReaches.set(config,byScreen=new Map());
+  const key=[input.box.width,input.box.height,input.screenClass].join();
+  if (!byScreen.has(key)) {
+    const fullest=Math.max(...Object.values(config.seatPlaces).map(places=>places.length));
+    const full={...input,game:config.referenceGame,seatCount:fullest,counts:[],hands:undefined,boardPlaces:undefined};
+    const plain=plainHandConfig(config);
+    const wide=chooseTable(config,full),narrow=chooseTable(plain,full);
+    // the cards keep their size: only the room for them grows
+    const isWider=wide.cardWidth===narrow.cardWidth && wide.problems.length<=narrow.problems.length
+      && narrowestLane(wide)>narrowestLane(narrow);
+    byScreen.set(key,isWider?config:plain);
+  }
+  return byScreen.get(key);
+}
+
+export function layoutTable(layoutConfig,input) {
+  const config=handConfigFor(layoutConfig,input);
   const {game,box,seatCount,boardPlaces,screenClass}=input;
   const key=[game,box.width,box.height,seatCount,boardPlaces,screenClass].join();
   let current=currentTables.get(config);
@@ -591,6 +737,11 @@ export function layoutTable(config,input) {
     currentTables.set(config,current);
   }
   const scene=withHands(config,current.table,input);
+  const centre=spreadMiddle(config,scene,input.plateHeights ?? []);
+  const moved={...scene,centre};
+  if (centre!==scene.centre && !findLayoutProblems(config,moved).some(problem=>problem.startsWith(MIDDLE) || problem.startsWith('arrow'))) {
+    scene.centre=centre;
+  }
   // The light follows the seat in turn even with an empty hand: it lies where that hand's first card would lie, so it never
   // stays behind on the seat that played last.
   const turn=scene.seats.find(s=>s.isTurn && s.lane);

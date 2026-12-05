@@ -15,7 +15,6 @@
       "picktwo",
       "paused",
       "resumed",
-      "abandon",
       "away",
       "back",
       "slept",
@@ -216,21 +215,6 @@
       "last-card",
       "states",
       "resumed"
-    ]
-  },
-  {
-    "fields": [
-      "face",
-      "veil",
-      "played",
-      "picks",
-      "cover"
-    ],
-    "file": "review/game-states",
-    "path": [
-      "last-card",
-      "states",
-      "abandon"
     ]
   },
   {

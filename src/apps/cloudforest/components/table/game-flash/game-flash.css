@@ -10,6 +10,8 @@
 .flash-board > li { flex: 0 0 var(--cw); min-inline-size: 0; }
 @scope (:root[data-screen-class="phone"]) {
   .table[data-game="flash"] .table-owl { margin-block-start: var(--s-2); }
+  /* Passive cards keep the width reserved by the buttons they replace. */
+  .flash-board { inline-size: 100%; }
   .flash-board > li { flex-basis: min(var(--cw), calc((100% - var(--board-gaps)) / var(--flash-columns))); }
 }
 /* a stacked table keeps the board clear of the plates under it, as the wide table keeps it clear of its end plates */

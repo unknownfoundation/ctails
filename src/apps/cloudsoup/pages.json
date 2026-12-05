@@ -180,8 +180,7 @@
     "cloudsoup/business-applications/aws-end-user-messaging-sms/index.html": { "name": "The card of AWS End User Messaging SMS", "is": "The card, on a page of its own.", "hash": "a heading within the card" },
     "cloudsoup/business-applications/amazon-simple-email-service/index.html": { "name": "The card of Amazon Simple Email Service", "is": "The card, on a page of its own.", "hash": "a heading within the card" },
     "cloudsoup/business-applications/amazon-workspaces/index.html": { "name": "The card of Amazon WorkSpaces", "is": "The card, on a page of its own.", "hash": "a heading within the card" },
-    "cloudsoup/business-applications/amazon-workspaces-applications/index.html": { "name": "The card of Amazon WorkSpaces Applications", "is": "The card, on a page of its own.", "hash": "a heading within the card" },
-    "cloudsoup/terms/index.html": { "name": "The terms", "is": "The terms of every area that holds any, one group an area in the index's order, a row a term that opens to its definition and why it matters.", "hash": "a term's row, by term-<its id>, open" }
+    "cloudsoup/business-applications/amazon-workspaces-applications/index.html": { "name": "The card of Amazon WorkSpaces Applications", "is": "The card, on a page of its own.", "hash": "a heading within the card" }
   },
   "states": [
     { "page": "cloudsoup/storage/amazon-s3/index.html", "state": "#amazon-s3--choosing", "shows": "Choosing with the S3 type comparisons" },
@@ -379,9 +378,6 @@
     { "page": "cloudsoup/business-applications/aws-end-user-messaging-sms/index.html", "state": "", "shows": "the card of AWS End User Messaging SMS" },
     { "page": "cloudsoup/business-applications/amazon-simple-email-service/index.html", "state": "", "shows": "the card of Amazon Simple Email Service" },
     { "page": "cloudsoup/business-applications/amazon-workspaces/index.html", "state": "", "shows": "The card of Amazon WorkSpaces" },
-    { "page": "cloudsoup/business-applications/amazon-workspaces-applications/index.html", "state": "", "shows": "The card of Amazon WorkSpaces Applications" },
-    { "page": "cloudsoup/terms/index.html", "state": "", "design": "cloudsoup/storage/index.html#global-infrastructure", "shows": "terms grouped by area, with one row per term" },
-    { "page": "cloudsoup/terms/index.html", "state": "#term-nfs", "design": "cloudsoup/storage/index.html#term-nfs", "shows": "the terms with NFS open" },
-    { "page": "cloudsoup/terms/index.html", "state": "#term-cidr-block", "shows": "the terms with CIDR block open: its expansion, definition and why it matters" }
+    { "page": "cloudsoup/business-applications/amazon-workspaces-applications/index.html", "state": "", "shows": "The card of Amazon WorkSpaces Applications" }
   ]
 }

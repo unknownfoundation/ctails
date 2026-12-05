@@ -76,7 +76,8 @@ export function renderStyles(site, root = ROOT) {
     for (const m of bare.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g)) if (!/^(data|https?):/i.test(m[2])) { faults.push(`css: ${file} holds a relative url(${m[2]})`); }
     if (/@import\b/.test(bare)) { faults.push(`css: ${file} holds an @import`); }
     // Where removing a comment could join CSS tokens, keep their boundary.
-    const shipped = omitSourceComments ? css.replace(STRING_OR_COMMENT, (token, offset) => {
+    const shipped = (omitSourceComments || (site === 'cloudsunset' &&
+      ['src/family/components/bar/bar.css', 'src/family/components/sheet/shapes.css'].includes(file))) ? css.replace(STRING_OR_COMMENT, (token, offset) => {
       if (!token.startsWith('/*') || token.startsWith('/*!')) return token;
       return /\s/.test(css[offset - 1] ?? ' ') || /\s/.test(css[offset + token.length] ?? ' ') ? '' : '/**/';
     }) : css;

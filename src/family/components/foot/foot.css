@@ -24,10 +24,10 @@
 .ft-scene { position: relative; display: flex; justify-content: center; align-items: flex-end; box-sizing: content-box;
   block-size: var(--s-7); padding-block-start: var(--ft-scene-room, 0); background: var(--ft-scene-bg); }
 .ft-scene svg { display: block; block-size: 100%; inline-size: auto; }
-/* The foot is a strip, not a panel: its words stand a small step from its edges, the same above the first line as under
-   the button, in every arrangement, and a line a small step from the next. */
 .ft-in { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); margin: 0; padding: var(--s-3) var(--s-4);
   list-style: none; text-align: center; }
+/* Leave the same room below the button and its shadow across all four products. */
+.ft .ft-in:has(> .ft-about-li) { padding-block-end: var(--s-4); }
 .ft-in > li { margin: 0; }
 /* the maker's link, and a product's own links beside it, flow as text, so on a narrow phone their words wrap and stay
    centred; a line is a full target tall */
@@ -49,6 +49,11 @@
   .ft-in { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: var(--s-5); row-gap: var(--s-1);
     padding-inline: var(--s-5); }
   .ft-about-li { margin-block-start: 0; }
+}
+/* the site's version stands at the foot's right end, out of the centred row, level with the button, on every foot wider
+   than a phone (a narrow foot box too, as Balloon's card); on a phone it closes the stack */
+@media (min-width: 48rem) {
+  .ft-version { position: absolute; inset-inline-end: var(--s-5); bottom: var(--s-4); line-height: var(--target); }
 }
 /* where the row does not fit in one line (48rem to 72rem) it breaks at one fixed place: the two plain lines first,
    then the maker's link with the button beside it; never the button alone on a line */

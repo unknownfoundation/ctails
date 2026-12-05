@@ -1042,12 +1042,6 @@ The browser’s common keys apply here.
 
 `cloudsoup/business-applications/amazon-workspaces-applications/index.html`
 
-## The Terms
-
-The browser’s common keys apply here.
-
-`cloudsoup/terms/index.html`
-
 ## Every Page
 
 The family keys work wherever their action is available.

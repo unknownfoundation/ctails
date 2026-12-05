@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { effectiveRules } from '../../../src/apps/cloudforest/build/rules.mjs';
 import gameChoice from '../../../src/apps/cloudforest/components/setup/game-choice/game-choice.mjs';
 
-const root = new URL('../../../../../', import.meta.url);
-const site = 'src/site/';
-const forest = site + 'src/apps/cloudforest/';
+const root = new URL('../../../', import.meta.url);
+const forest = 'src/apps/cloudforest/';
 const read = path => readFileSync(new URL(path, root), 'utf8');
 const json = path => JSON.parse(read(path));
 const files = path => readdirSync(new URL(path, root), { recursive: true });
@@ -49,13 +49,11 @@ describe('Forest game catalogue and identities', () => {
   });
 
   it('6.06 removes dedicated tests and fixture branches for deleted games', () => {
-    assert.deepEqual(files(site + 'tests/unit/cloudforest').filter(name => /(?:^|\/)game-(all|talk)\./.test(name)), []);
+    assert.deepEqual(files('tests/unit/cloudforest').filter(name => /(?:^|\/)game-(all|talk)\./.test(name)), []);
   });
 
-  it('6.07 records four offers and the current census kinds', () => {
-    assert.deepEqual([...read('data/cloudforest/game-offers.toml').matchAll(/^\[([\w-]+)\]$/gm)].map(row => row[1]).filter(id => id !== 'deck'), exportIds);
-    const kinds = [...read('data/census.toml').matchAll(/^kind = "(\w+_offer)"$/gm)].map(row => row[1]);
-    assert.deepEqual(kinds.sort(), ['collect_offer', 'flash_cards_offer', 'ladder_offer', 'last_card_offer']);
+  it('6.07 records four offers in the rules book', () => {
+    assert.equal(json(forest + 'data/rules/book.json').games.length, exportIds.length);
   });
 
   it('6.08 registers the same games in the current rule book and schema', () => {
@@ -80,7 +78,7 @@ describe('Forest game catalogue and identities', () => {
   });
 
   it('6.12 and 6.22 no longer use the old save key to open a game', () => {
-    const keys = json(site + 'src/family/storage-keys.json').keys.map(row => row.key);
+    const keys = json('src/family/storage-keys.json').keys.map(row => row.key);
     for (const obsolete of ['cloudforest.game','cloudforest.game.v15.<game>',
       'cloudforest.game.v15.last-card','cloudforest.game.v15.ladder','cloudforest.settings.v6']) {
       assert.ok(!keys.includes(obsolete),obsolete);
@@ -88,7 +86,7 @@ describe('Forest game catalogue and identities', () => {
   });
 
   it('6.13 registers the versioned save key and current pointer', () => {
-    const keys = json(site + 'src/family/storage-keys.json').keys;
+    const keys = json('src/family/storage-keys.json').keys;
     for (const [key,format] of [
       ['cloudforest.game.v18.last-card',18],['cloudforest.game.v18.ladder',18],
       ['cloudforest.game.v18.collect',18],['cloudforest.game.v18.flash',18],['cloudforest.settings.v7',7],
@@ -96,10 +94,9 @@ describe('Forest game catalogue and identities', () => {
     assert.ok(keys.some(row => row.key === 'cloudforest.game.current'));
   });
 
-  it('6.14 and 6.20 agree on the producer and converted game identities', () => {
-    const offers = [...read('data/cloudforest/game-offers.toml').matchAll(/^\[([\w-]+)\]$/gm)].map(row => row[1]).filter(id => id !== 'deck');
-    assert.deepEqual(offers, exportIds);
-    assert.deepEqual(json(forest + 'data/rules/book.json').games.map(row => row.game), offers);
+  it('6.14 and 6.20 resolve the recorded offers to the site game identities', () => {
+    const book = json(forest + 'data/rules/book.json');
+    assert.deepEqual(Object.keys(effectiveRules(book).games), ids);
   });
 
   it('6.15 and 6.21 remove all retired game filenames from the Forest application', () => {

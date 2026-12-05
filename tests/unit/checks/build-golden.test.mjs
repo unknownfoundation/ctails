@@ -98,7 +98,7 @@ describe('build golden', () => {
       }
     `);
     writeFileSync(join(site, 'index.html'), '<title>Accepted</title>');
-    writeFileSync(join(repository, '.gitignore'), 'dist/\n.tmp/\n');
+    writeFileSync(join(repository, '.gitignore'), 'dist/\nreports/\n');
     const run = (command, args, cwd = repository) => {
       const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
       assert.equal(result.status, 0, result.stderr || result.error?.message);

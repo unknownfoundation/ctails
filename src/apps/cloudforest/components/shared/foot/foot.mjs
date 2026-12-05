@@ -12,8 +12,7 @@ function foot(asLink, buildStamp) {
   const about = asLink
     ? `<a class="pr ft-about" href="${ABOUT_PAGE}">${face}</a>`
     : `<button class="pr ft-about" type="button" data-opens="about" aria-haspopup="dialog">${face}</button>`;
-  return familyFoot({ ...buildStamp, page:'cloudforest/index.html', ABOUT, used, scene: sceneOf(drawing('foot-scene')), newTab: T('common.newTab'), about,
-    links: [{href:'../cloudsoup/terms/index.html',word:wordSpan('credits.terms')}] })
+  return familyFoot({ ...buildStamp, page:'cloudforest/index.html', ABOUT, used, scene: sceneOf(drawing('foot-scene')), newTab: T('common.newTab'), about })
     .replaceAll('&#8288;', () => wordSpan('link.wordJoiner')) + '\n';
 }
 

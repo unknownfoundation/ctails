@@ -72,6 +72,32 @@ describe('Family motion check', () => {
     assert.equal(checkFlights(flight + '\n' + flight).code, 1);
   });
 
+  it('E3 permits the Forest lantern guard and still rejects other uses of the system preference', () => {
+    const preference = ['prefers', 'reduced', 'motion'].join('-');
+    const guard = `@media (${preference}: no-preference) {
+      .lantern { --firefly-motion: drift; }
+    }`;
+    const lantern = 'src/apps/cloudforest/components/table/pile/pile.css';
+    const guide = 'docs/cloudforest/ui-design-system.html';
+    const checkLantern = files => runCheck('motion-tokens', makeTree({
+      'src/family/tokens/scale.tokens.json': scale,
+      [sheet]: '.picture { animation: drift var(--d-2) var(--e-out) }',
+      ...files,
+    }));
+    assert.equal(checkLantern({ [lantern]: guard, [guide]: JSON.stringify(guard) }).code, 0);
+    for (const files of [
+      { [lantern]: guard + '\n' + guard },
+      { [lantern]: guard.replace('.lantern', '.title') },
+      { [lantern]: guard.replace('}\n', '} .table { animation: none; }\n') },
+      { [soup]: guard },
+      { [guide]: JSON.stringify(guard + '\n' + guard) },
+    ]) {
+      const result = checkLantern(files);
+      assert.equal(result.code, 1, result.lines.join('\n'));
+      assert.match(result.lines.join('\n'), /FR\.06.*system motion preference/);
+    }
+  });
+
   it('FR.07 refuses a raw duration or easing in a shorthand or longhand', () => {
     for (const declaration of ['animation: rise 200ms var(--e-out)', 'transition: opacity var(--d-1) linear',
       'animation-duration: .3s', 'transition-timing-function: cubic-bezier(0, 0, 1, 1)']) {

@@ -17,7 +17,7 @@ export function archive(t) {
   const base = mkdtempSync(join(tmpdir(), 'site-archive-'));
   t.after(() => rmSync(base, { recursive: true, force: true }));
   const root = join(base, 'site');
-  for (const name of ['src/apps', 'src/family', 'scripts', 'LICENSE', 'LICENSE-CONTENT']) {
+  for (const name of ['src/apps', 'src/family', 'scripts', 'package.json', 'LICENSE', 'LICENSE-CONTENT']) {
     cpSync(join(ROOT, name), join(root, name), { recursive: true, verbatimSymlinks: true, filter: path => basename(path) !== 'dist' });
   }
   return root;

@@ -200,15 +200,15 @@ The face moves, and the block stays. The classes `.is-hover`, `.is-down` and `.i
 
 ### Link Buttons {#source-links}
 
-A source link, and "Ask AI" beside it, is a chip of its own: smaller than a button and with no block, so no option, chosen option or action shares its look. The style lives in `components/source-links/source-links.css`, and the family renderer writes every link.
+A source link, and "Search the web" beside it, is a chip of its own: smaller than a button and with no block, so no option, chosen option or action shares its look. The style lives in `components/source-links/source-links.css`, and the family renderer writes every link.
 
 | Part | Class | Box | Ground and words | Mark |
 |---|---|---|---|---|
 | Source link | `.source-link` | at least 32 high (`--s-6`); padding 0 8; radius 8 (`--r-1`) | `--l-bg`; a 1 px inset outline of `--l-edge`; words `--l-ink` in `--type-label` | the leaving mark, 16 (`--sign`), 8 after the words |
-| "Ask AI" | `.source-link`, marked `data-ask-ai` | as a source link | as a source link | as a source link |
+| "Search the web" | `.source-link`, marked `data-web-search` | as a source link | as a source link | as a source link |
 | Heading mark | `.section-source` | at least 24 by 24 (`--s-5`) | no words; the mark in `--l-link` | the leaving mark, 16 |
 
-| State | Source link and "Ask AI" | Heading mark |
+| State | Source link and "Search the web" | Heading mark |
 |---|---|---|
 | Hover | the outline grows to 2 (`--underline`) | a 1 px outline of `--l-edge` |
 | Pressed | the outline grows to 3 (`--line`) | a 3 px outline |
@@ -218,9 +218,9 @@ A source link, and "Ask AI" beside it, is a chip of its own: smaller than a butt
 - Every link opens a new tab with `rel="noopener"`, and its accessible name gives its destination and the new tab.
 - A link to an AWS page carries no `#` fragment, so two sections of one page share one link in a row.
 - A row of links wraps between whole links, 8 px apart (`--list-gap`). The label and outward mark sit together with equal padding on both sides. Under 24rem a compact answer uses a smaller mark and narrower padding.
-- Cloud Soup dresses "Ask AI" and its heading marks as its own Mark: [Cloud Soup Controls](../cloudsoup/ui-design-system.html#controls).
+- Cloud Soup dresses "Search the web" and its heading marks as its own Mark: [Cloud Soup Controls](../cloudsoup/ui-design-system.html#controls).
 
-@specimen src/family/components/source-links/source-links.mjs rest,hover,pressed,focus,ask-rest,ask-hover,ask-pressed,ask-focus,mark-rest,mark-hover,mark-pressed,mark-focus,compact cloudballoon | Family source links and marks
+@specimen src/family/components/source-links/source-links.mjs rest,hover,pressed,focus,web-search-rest,web-search-hover,web-search-pressed,web-search-focus,mark-rest,mark-hover,mark-pressed,mark-focus,compact cloudballoon | Family source links and marks
 
 #### What a Row of Links Holds
 
@@ -228,8 +228,8 @@ The renderer orders a row by the kind of each source and drops a second link to 
 
 | Place | The row, in order |
 |---|---|
-| A quiz or game answer | the card or cards the answer stands on, then the AWS page of the deciding detail, then "Ask AI" |
-| A Cloud Sunset entry | the card, the documentation page, the announcement, the migration guide, then "Ask AI" |
+| A quiz or game answer | the card or cards the answer stands on, then the AWS page of the deciding detail, then "Search the web" |
+| A Cloud Sunset entry | the card, the documentation page, the announcement, the migration guide, then "Search the web" |
 | A Cloud Soup card's foot | the numbered pages, each its host, "…/" and the last path segment |
 
 - One card reads "Cloud Soup"; two cards each read their own service name.
@@ -240,7 +240,7 @@ The renderer orders a row by the kind of each source and drops a second link to 
 ```js
 const sourceWordKeys = answerSourceWords();
 const announcement = { address: announcementAddress, name: announcementName, standsOn: 'announcement' };
-const chips = renderSourceLinks({ cards, awsPage, announcement, migrationGuide, askAi, word, escape });
+const chips = renderSourceLinks({ cards, awsPage, announcement, migrationGuide, webSearch, word, escape });
 const headingMarks = renderSectionSources({ pages, word, escape });
 const credit = renderNamedSourceLink({ source, word, escape });
 ```
@@ -251,9 +251,9 @@ A browser answer includes the renderer before its caller in the script bundle, a
 node src/site/scripts/check/source-links/source-links.mjs
 ```
 
-#### The Follow-Up Question {#follow-up-search}
+#### Web Search {#web-search}
 
-"Ask AI" opens a search, in a new tab, for one plain question built from what the page shows. Its place decides the question's template, and the words live in `locales/search.json`.
+"Search the web" opens an ordinary web search in a new tab for one plain question built from what the page shows. Its place decides the question's template, and the words live in `locales/search.json`.
 
 | Place | Where it stands | What fills the question |
 |---|---|---|
@@ -261,10 +261,10 @@ node src/site/scripts/check/source-links/source-links.mjs
 | `wrong`, `right` | after a judged answer in Cloud Balloon and Cloud Forest | the situation, the ask, the right answer and the pick |
 | `retirement` | last among a Cloud Sunset entry's links | the service and its displayed state |
 
-- An address longer than the limit in `components/source-links/follow-up-search-config.mjs` loses the item names first, then whole sentences from the end of the situation.
+- An address longer than the limit in `components/source-links/web-search-config.mjs` loses the item names first, then whole sentences from the end of the situation.
 - Cloud Sunset writes the address again when the date dial crosses the entry's deadline.
 
-Edit the [follow-up search configuration](../../src/family/components/source-links/follow-up-search-config.mjs) to turn the link off, then rebuild all four products.
+Edit the [web search configuration](../../src/family/components/source-links/web-search-config.mjs) to turn the link off, then rebuild all four products.
 
 ### Choices, Chips, Jumps and Rows
 
@@ -346,15 +346,15 @@ const credit = renderNamedSourceLink({ source, word, escape });
 
 
 
-### Product Follow-Up Links
+### Product Web Search Links
 
-The source-links component can add a follow-up search link after the citations. Pass a place and the plain text shown there. Soup passes the service name, sub-heading and any item names. Balloon and Forest pass the situation, ask, correct answer and recorded pick where it applies. A spoken or unrecorded answer uses the question for a correct pick. Sunset passes the entry name and displayed state and refreshes the address when the date dial crosses the entry's deadline.
+The source-links component can add a web search link after the citations. Pass a place and the plain text shown there. Soup passes the service name, sub-heading and any item names. Balloon and Forest pass the situation, ask, correct answer and recorded pick where it applies. A spoken or unrecorded answer uses the question for a correct pick. Sunset passes the entry name and displayed state and refreshes the address when the date dial crosses the entry's deadline.
 
 The family generator fills the [locale templates](../../src/family/locales/search.json) and encodes the resulting question. When the address exceeds the configured limit, it first removes the items bracket and then removes whole sentences from the end of the situation.
 
-Edit the [follow-up search configuration](../../src/family/components/source-links/follow-up-search-config.mjs) to turn the link off, then rebuild all four products.
+Edit the [web search configuration](../../src/family/components/source-links/web-search-config.mjs) to turn the link off, then rebuild all four products.
 
-Soup uses a white Mark button with the product’s ink at the end of each sub-section of a kind. Every source link and Ask AI link shows the outward mark and announces the new tab in its accessible name. A 32 px source chip has a 44 px activation area where there is room around its face.
+Soup uses a white Mark button with the product’s ink at the end of each sub-section of a kind. Every source link and web search link shows the outward mark and announces the new tab in its accessible name. A 32 px source chip has a 44 px activation area where there is room around its face.
 
 ### Keyboard Focus
 
@@ -622,7 +622,7 @@ Each row is one line of the acceptance list, by its number; the rules G1 to G18 
 @rule 6. Wrapped paint has room at 1.25 leading. A wrapping running link uses 1.9. | tests/addresses/run.mjs :: G18 | scripts/check/wrapped-paint.mjs :: Wrapped paint
 @rule 7. An AWS icon keeps its frame and artwork. | tests/look/family-rules.test.mjs :: FR.19 icon frames | scripts/check/service-icons.mjs :: Icon coverage
 @rule 8. Each leaving link opens a safe new tab. AWS links lead to the page address. | scripts/check/link-fragments.mjs :: AWS page fragments | scripts/check/links.mjs :: Links | tests/addresses/run.mjs :: G6
-@rule 9. "Ask AI" uses the family follow-up generator and stands where the product assigns it. | scripts/check/follow-up-links.mjs :: Follow-up links
+@rule 9. "Search the web" uses the family web search generator and stands where the product assigns it. | scripts/check/web-search-links.mjs :: Web search links
 @rule 10. Soup puts Terms beside About in the foot. | tests/look/family-rules.test.mjs :: FR.19 Terms and About
 @rule 11. Space presses the main action of the active window, quiz or game. | scripts/check/keyboard.mjs :: Key bindings | tests/look/family-rules.test.mjs :: FR.23
 @rule 12. Review the registered address against its approved frame. | tests/frames/run.mjs :: Frame comparison
@@ -632,7 +632,7 @@ The contrast floors of [Contrast](#contrast), 4.5:1 for words and 3:1 for a glyp
 
 | Test | Reads |
 |---|---|
-| `tests/addresses/soup-sheet.mjs` | Cloud Soup's tiles, plates, sub-headings and "Ask AI" at 4.5:1; a kind's glyph at 3:1 |
+| `tests/addresses/soup-sheet.mjs` | Cloud Soup's tiles, plates, sub-headings and "Search the web" at 4.5:1; a kind's glyph at 3:1 |
 | `tests/addresses/sunset.mjs` | Cloud Sunset's dates, a passed period's month and an empty filter at 4.5:1 |
 | `tests/addresses/windows.mjs` | the source link in Cloud Forest's question window at 4.5:1 |
 | `tests/look/family-components.test.mjs` | a source link's words on Cloud Forest and Cloud Sunset at 4.5:1 |
@@ -654,7 +654,7 @@ node src/site/scripts/check/wrapped-paint.mjs
 node src/site/scripts/check/laws.mjs
 node src/site/scripts/check/link-fragments.mjs
 node src/site/scripts/check/links.mjs
-node src/site/scripts/check/follow-up-links.mjs
+node src/site/scripts/check/web-search-links.mjs
 node src/site/scripts/check/keyboard.mjs
 node src/site/scripts/check/texts.mjs
 node src/site/scripts/check/all.mjs

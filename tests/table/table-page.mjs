@@ -28,6 +28,16 @@ export function tableWithSeats(query, seats) {
   return query + '&seats=' + seats;
 }
 
+// The rules are a page of their own per game: a "Rules" link leads to it, and the page is loaded when its address is the current one.
+export async function pressRulesLink(page,selector,game) {
+  assert.ok(await page.press(`document.querySelector(${JSON.stringify(selector)})`),selector+' is pressed');
+  const arrived = `location.pathname.endsWith('/rules-${game}.html') && document.readyState === 'complete'`;
+  for (let i = 0;i < OPENING_TRIES && !await page.js(arrived);i++) await sleep(OPENING_STEP);
+  assert.ok(await page.js(arrived),selector+' leads to the rules page of '+game);
+  await page.js('document.fonts.ready.then(() => true)');
+  assert.deepEqual(page.errors(),[],selector);
+}
+
 export const defaultHeight = width => width === PHONE_WIDTH ? PHONE_HEIGHT : DESKTOP_HEIGHT;
 
 export async function openTable(page,query,width,height = defaultHeight(width)) {

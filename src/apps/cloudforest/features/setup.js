@@ -92,6 +92,7 @@
     n = list.indexOf(String(n)) >= 0 ? String(n) : '1';
     var was = setEl.dataset.page || '1', at = list.indexOf(n), from = list.indexOf(was);
     closePortraitChoices();
+    if (n !== was) familyNotices.withdraw(startGame);
     setEl.dataset.page = n;
     $(SET_NEXT,setEl).hidden = n==='2';
     d.getElementById(START).hidden = n!=='2';
@@ -120,6 +121,8 @@
   function closeSet(quiet) {
     if (!setEl || setEl.hidden) return;
     closePortraitChoices();
+    familyNotices.withdraw(loadDecks);
+    familyNotices.withdraw(startGame);
     setEl.close();
     setEl.hidden = true;
     if (!quiet) play('sheet');
@@ -131,27 +134,35 @@
     img.dataset.animal = animal;
     img.src = '../family/animals/' + animal + '.svg';
   }
+  let selection = 0;
+  let gameSelection = null;
   if (setup) {
-    // Load the chosen game's parts before setting up the table.
-    var selection = 0;
-    setup.addEventListener('click', async function (e) {
-      var op = e.target.closest('.g-open');
-      if (op) {
-        var request = ++selection;
-        if (soundOn) audio();
-        try {
-          await Promise.all([loadDecks(setupAreas()), styleTable(), loadAnswerIndex()]);
-          if (request === selection) {
-            setGame(op.dataset.game);
-            openSet(1,op);
-          }
-        } catch (error) { if (request === selection) showPartError(error,op,()=>op.click()); }
-      }
+    setup.addEventListener('click', event => {
+      const opener = event.target.closest('.g-open');
+      if (!opener) return;
+      const request = ++selection;
+      const game = opener.dataset.game;
+      const areas = setupAreas();
+      familyNotices.withdraw(gameSelection);
+      familyNotices.withdraw(openAddress);
+      if (soundOn) audio();
+      const openGame = async () => {
+        if (request !== selection) return;
+        await Promise.all([loadDecks(areas), styleTable(), loadAnswerIndex()]);
+        if (request !== selection) return;
+        setGame(game);
+        openSet(1, opener);
+      };
+      gameSelection = openGame;
+      openGame().catch(error => {
+        if (request === selection) showPartError(error, openGame, openGame);
+      });
     });
   }
   if (setEl) {
     $$(DRAW_ANIMAL_IMG,setEl).forEach(image=>{ image.dataset.defaultAnimal=image.dataset.animal; });
     setEl.addEventListener('change',event=>{
+      familyNotices.withdraw(startGame);
       if (event.target.matches(NAME_IN)) preferences.remember($$(NAME_IN,setEl).map(field=>field.value));
     });
     $$('input[name="' + PARAM_SEATS + '"], input[name="timer"], input[name="answers"]', setEl).forEach(function (r) {

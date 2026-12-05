@@ -20,13 +20,13 @@ const byId = new Map([...walk(parse(read('dist/cloudsunset/index.html')))]
 describe('Cloud Sunset source adoption', () => {
   it('SM.01 D12 publishes each retirement state in the ready-to-open prompt', () => {
     for (const [id, state] of [
-      ['infrastructure-composer', 'End date set'],
-      ['chime-sdk-sip-media-application', 'No new customers'],
+      ['infrastructure-composer', 'Ends'],
+      ['chime-sdk-sip-media-application', 'Closed to new customers'],
       ['pinpoint', 'Ended'],
       ['quicksight-rename', 'Renamed'],
     ]) {
-      const link = [...walk(byId.get(id + '-card'))].find(node => node.attributes?.['data-ask-ai'] === 'retirement');
-      assert.ok(new URL(link.attributes.href).searchParams.get('q').includes('(' + state.toLowerCase() + ')'));
+      const link = [...walk(byId.get(id + '-card'))].find(node => node.attributes?.['data-web-search'] === 'entry');
+      assert.ok(new URL(link.attributes.href).searchParams.get('q').includes('(' + state));
     }
   });
 
@@ -43,9 +43,9 @@ describe('Cloud Sunset source adoption', () => {
         counts[kind]++;
       }
       const anchors = [...walk(byId.get(item.id + '-card'))].filter(node => node.name === 'a');
-      const followUps = anchors.filter(node => Object.hasOwn(node.attributes, 'data-ask-ai'));
-      assert.deepEqual(followUps, [anchors.at(-1)], item.id + ' has one final follow-up link');
-      const builtLinks = anchors.filter(node => !Object.hasOwn(node.attributes, 'data-ask-ai'));
+      const webSearches = anchors.filter(node => Object.hasOwn(node.attributes, 'data-web-search'));
+      assert.deepEqual(webSearches, [anchors.at(-1)], item.id + ' has one final web search link');
+      const builtLinks = anchors.filter(node => !Object.hasOwn(node.attributes, 'data-web-search'));
       assert.deepEqual(builtLinks.map(node => [node.attributes.href, textOf(node)]), expected, item.id);
       assert.equal(builtLinks.find(node => node.attributes['data-stands-on'] === 'announcement')?.attributes.href,
         record.stands_on === 'announcement' ? sourcePageAddress(record.announcement) : undefined, item.id);

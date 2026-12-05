@@ -34,13 +34,9 @@
     "icons/s3.svg": { "is": "AWS's icon of Amazon S3, unaltered", "usedBy": ["cloudballoon", "cloudforest", "cloudsunset", "system"], "licence": "AWS's terms for its icons" },
     "icons/snowball-edge.svg": { "is": "AWS's icon of AWS Snowball Edge, unaltered", "usedBy": ["cloudsunset"], "licence": "AWS's terms for its icons" },
     "icons/storage-gateway.svg": { "is": "AWS's icon of AWS Storage Gateway, unaltered", "usedBy": ["cloudsunset"], "licence": "AWS's terms for its icons" },
-    "logos/cloud-balloon-bar.svg": { "is": "Cloud Balloon's logo, the smaller cut the bar shows", "usedBy": ["cloudsoup", "cloudballoon", "cloudforest", "cloudsunset", "system"] },
     "logos/cloud-balloon.svg": { "is": "Cloud Balloon's logo", "usedBy": ["cloudballoon", "system"] },
-    "logos/cloud-forest-bar.svg": { "is": "Cloud Forest's logo, the smaller cut the bar shows", "usedBy": ["cloudsoup", "cloudballoon", "cloudforest", "cloudsunset", "system"] },
     "logos/cloud-forest.svg": { "is": "Cloud Forest's logo", "usedBy": ["cloudforest", "system"] },
-    "logos/cloud-soup-bar.svg": { "is": "Cloud Soup's logo, the smaller cut the bar shows", "usedBy": ["cloudsoup", "cloudballoon", "cloudforest", "cloudsunset", "system"] },
     "logos/cloud-soup.svg": { "is": "Cloud Soup's logo", "usedBy": ["cloudsoup", "system"] },
-    "logos/cloud-sunset-bar.svg": { "is": "Cloud Sunset's logo, the smaller cut the bar shows", "usedBy": ["cloudsoup", "cloudballoon", "cloudforest", "cloudsunset", "system"] },
     "logos/cloud-sunset.svg": { "is": "Cloud Sunset's logo", "usedBy": ["cloudsunset", "system"] }
   }
 }

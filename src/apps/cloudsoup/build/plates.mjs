@@ -6,7 +6,6 @@ const PLATES = GROUP_CYCLE.length;
 const ORDER = AREAS.map((area) => area.id);
 
 const plateCycle = (i) => (i % PLATES) + 1;
-const TERMS_CYCLE = plateCycle(ORDER.length);
 const groupCycle = new Map(AREAS.flatMap((area) => area.groups.map((group, i) => [group.id, GROUP_CYCLE[i % PLATES]])));
 
 function areaCycle(id) {
@@ -15,4 +14,4 @@ function areaCycle(id) {
   return plateCycle(at);
 }
 
-export { TERMS_CYCLE, areaCycle, groupCycle, plateCycle };
+export { areaCycle, groupCycle };

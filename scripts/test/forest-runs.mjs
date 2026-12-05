@@ -1,5 +1,5 @@
 // Play seeded Cloud Forest games and print one tab-separated table with JSON-valued cells.
-// node scripts/test/forest-runs.mjs [--game=<id> --seats=<count> --setting=<height-or-hand-size>] [--games=<count>] [--seed=<seed>] [--areas=<id+id>] [--way=<mode>] [--timer=<seconds>] [--accuracy=<profile>] [--fraction=<fraction>] [--timeout=<profile>] [--strategy=<strategy>] [--stress=<profile>]
+// node scripts/test/forest-runs.mjs [--game=<id> --seats=<count> --setting=<height-list-count-or-hand-size>] [--games=<count>] [--seed=<seed>] [--areas=<id+id>] [--way=<mode>] [--timer=<seconds>] [--accuracy=<profile>] [--fraction=<fraction>] [--timeout=<profile>] [--strategy=<strategy>] [--stress=<profile>]
 // node scripts/test/forest-runs.mjs --matrix [--game=<id> --seats=<count>] [--games=<count>] [--seed=<seed>]
 // node scripts/test/forest-runs.mjs --cell=<id> --seed=<seed> --game-index=<index> [--games=<count>]
 import '../build/node-version.mjs';

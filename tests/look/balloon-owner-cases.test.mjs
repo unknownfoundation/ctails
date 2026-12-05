@@ -85,8 +85,8 @@ function readVerdict() {
         id: button.dataset.choice.split('-').at(-1),
         reason: reason?.textContent,
         followsReason: reason ? sources.every(link => Boolean(reason.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING)) : false,
-        citations: sources.filter(link => !link.hasAttribute('data-ask-ai')).map(link => link.getAttribute('href')),
-        askAi: sources.filter(link => link.hasAttribute('data-ask-ai')).length,
+        citations: sources.filter(link => !link.hasAttribute('data-web-search')).map(link => link.getAttribute('href')),
+        webSearch: sources.filter(link => link.hasAttribute('data-web-search')).length,
       };
     }),
     common: Boolean(card.querySelector('.verdict-explanation')),
@@ -164,11 +164,16 @@ describe('Cloud Balloon owner cases', () => {
       assert.equal(result.rowWidth, result.ruleWidth);
     });
 
-    for (const dialog of ['leave', 'away']) it('RF.05 the ' + dialog + ' window fits its content at ' + view.width, async () => {
+    for (const dialog of ['leave', 'away']) it('RF.05 the ' + dialog + ' window fits the available width at ' + view.width, async () => {
       const { actual, short, naturalShort, cap } = await readView('state=question&dialog=' + dialog, view, THEMES[0], readConfirmationWidths);
-      assert.ok(Math.abs(short - naturalShort) <= SHEET_EDGE_TOLERANCE, JSON.stringify({ actual, short, naturalShort, cap }));
-      assert.ok(actual <= cap + SHEET_EDGE_TOLERANCE);
-      assert.ok(short < cap);
+      if (view === VIEWS[0]) {
+        assert.equal(actual, view.width);
+        assert.equal(short, view.width);
+      } else {
+        assert.ok(Math.abs(short - naturalShort) <= SHEET_EDGE_TOLERANCE, JSON.stringify({ actual, short, naturalShort, cap }));
+        assert.ok(actual <= cap + SHEET_EDGE_TOLERANCE);
+        assert.ok(short < cap);
+      }
     });
   }
 
@@ -212,7 +217,7 @@ describe('Cloud Balloon owner cases', () => {
         assert.equal(choices.length, CHOICES_PER_QUESTION, query);
         assert.deepEqual(choices.map(({ citations }) => citations),
           choices.map(({ id }) => [S3_CARD, S3_PAGES + CHOICES[id][1]]), query + ' own citations');
-        assert.deepEqual(choices.map(({ askAi }) => askAi), choices.map(({ id }) => Number(id === 'notifications')), query);
+        assert.deepEqual(choices.map(({ webSearch }) => webSearch), choices.map(({ id }) => Number(id === 'notifications')), query);
         assert.ok(choices.every(choice => choice.followsReason), query);
         assert.equal(common, false, query + ' has no common explanation');
       }

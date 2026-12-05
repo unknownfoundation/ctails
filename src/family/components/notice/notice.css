@@ -1,13 +1,86 @@
-/* ---------- the shared screens ---------- */
-.credits { display: grid; margin: 0; padding: 0; list-style: none; }
-.credit { display: grid; gap: var(--s-1); padding: var(--s-3); border-radius: var(--r-2); background: var(--l-well); }
-.credit > * { margin: 0; }
-.credit h5 { font-size: var(--t-2); }
-.credit dl { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--s-3); margin: 0; }
-.credit dt { color: var(--l-soft); } .credit dd { margin: 0; overflow-wrap: anywhere; }
-.gap-mark { font-weight: var(--text-w); font-style: normal; }
-.credit dd a { overflow-wrap: normal; word-break: normal; }
-.notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--control-gap); margin: 0 var(--s-4) var(--s-4); padding: var(--s-3) var(--panel-padding);
-  border-radius: var(--r-2); background: var(--warn); color: var(--warn-ink); }
-.notice p { flex: 1 1 var(--notice-min); margin: 0; }
-.notice .btn { margin-inline-start: auto; --l-edge: var(--warn-ink); --l-well: var(--warn); --l-ink: var(--warn-ink); --l-focus: var(--warn-ink); }
+#family-notices { display: contents; }
+.family-notice {
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "words words" "action action";
+  align-items: center;
+  gap: var(--notice-gap);
+  padding: var(--notice-padding);
+  border: 0;
+  border-radius: var(--notice-corner);
+  background: var(--sheet);
+  color: var(--card-ink);
+  box-shadow: inset 0 0 0 var(--notice-edge-info) var(--card-edge),
+    var(--notice-offset) var(--notice-offset) 0 var(--shadow);
+  font: var(--type-body);
+  text-align: start;
+}
+.family-notice:popover-open, .notice-specimen { display: grid; }
+.family-notice[popover] {
+  position: fixed;
+  z-index: var(--layer-notice);
+  inset: auto var(--notice-inset-phone) var(--notice-inset-phone);
+  margin: 0;
+  inline-size: auto;
+  max-block-size: calc(100dvh - var(--bar-end) - var(--notice-inset));
+  align-content: start; overflow: auto;
+}
+.family-notice[data-kind="error"] {
+  grid-template-areas: "words close" "action action";
+  box-shadow: inset 0 0 0 var(--notice-edge-error) var(--verdict-wrong),
+    var(--notice-offset) var(--notice-offset) 0 var(--shadow);
+}
+@media (min-width: 40rem) {
+  .family-notice[popover] { inset: auto var(--notice-inset) var(--notice-inset) auto; inline-size: var(--notice-width); }
+  .family-notice { grid-template-areas: "words action"; }
+  .family-notice[data-kind="error"] {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "words action close";
+  }
+}
+.family-notice .notice-words {
+  grid-area: words;
+  align-self: start;
+  margin: 0;
+  max-inline-size: none;
+  overflow-wrap: anywhere;
+}
+.notice-action.btn {
+  grid-area: action;
+  justify-self: end;
+  font: var(--type-label);
+  --l-well: var(--sheet-well);
+  --l-ink: var(--card-ink);
+  --l-soft: var(--card-soft);
+  --l-edge: var(--card-edge);
+  --l-focus: var(--card-focus);
+  --button-shadow-x: 0px;
+}
+.notice-close-slot {
+  grid-area: close;
+  align-self: start;
+  margin: var(--notice-close-pull) var(--notice-close-pull) 0 0;
+}
+.notice-close {
+  display: grid;
+  place-items: center;
+  inline-size: var(--notice-close);
+  block-size: var(--notice-close);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-round);
+  color: var(--card-ink);
+  background: transparent;
+  cursor: pointer;
+}
+.notice-close svg { inline-size: var(--notice-close-mark); block-size: var(--notice-close-mark); }
+.notice-close path { fill: none; stroke: currentColor; stroke-width: var(--notice-cross-line); stroke-linecap: round; }
+.notice-close:focus-visible { outline: var(--line) solid var(--card-focus); outline-offset: var(--ring-gap); }
+.family-notice [hidden] { display: none; }
+@media (hover: hover) { .notice-close:hover { background: var(--sheet-well); } }
+@media (forced-colors: active) {
+  .family-notice { outline: var(--notice-edge-info) solid CanvasText; outline-offset: calc(-1 * var(--notice-edge-info)); }
+  .family-notice[data-kind="error"] { outline-width: var(--notice-edge-error); }
+}
+html:has(.family-notice:popover-open) { scroll-padding-block-end: var(--notice-room); }
+body:has(.family-notice:popover-open)::after { content: ""; display: block; block-size: var(--notice-room); }

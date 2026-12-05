@@ -21,6 +21,11 @@
           "$description": "Custom sheets above the document veil"
         },
         {
+          "name": "--layer-notice",
+          "$value": "70",
+          "$description": "The notice stands above the current layer."
+        },
+        {
           "name": "--reading-sheet-width",
           "$value": "calc(var(--s-8) * 10)",
           "$description": "Width cap of the About reading shell"

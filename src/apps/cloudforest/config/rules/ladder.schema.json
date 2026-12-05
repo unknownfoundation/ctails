@@ -1,6 +1,9 @@
 {
   "type": "object",
   "properties": {
+    "restrictOpeningHand": {
+      "type": "boolean"
+    },
     "caption": {
       "type": "string",
       "enum": [

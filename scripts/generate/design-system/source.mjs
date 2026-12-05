@@ -105,4 +105,4 @@ function rule(root, file, argument) {
   return row([inline(statement), links.join(', ')], ' class="design-rule"');
 }
 
-export { code, inline, parseSource, prose, row, rule, table };
+export { code, parseSource, prose, row, rule, table };

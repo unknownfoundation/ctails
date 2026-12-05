@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { gunzipSync, inflateSync } from 'node:zlib';
 import { makeReportRun } from '../../scripts/test/report-run.mjs';
 import { ROOT } from '../lib/roots.mjs';
-import { balloonReviewCases } from './balloon-review.mjs';
+import { balloonReviewCases, reachConfirmWithNotice } from './balloon-review.mjs';
 import { expectedSourceTargets, readSourceTargets, SOURCE_EDGE_SAMPLE } from './source-targets.mjs';
 
 // the phone view's width, where the scene and the page take their narrow forms
@@ -28,11 +28,11 @@ const BYTE = 256;
 
 const BALLOON_ACTIONS = Object.freeze([
   ...balloonReviewCases,
-  ['F6 D16 the evidence verdict gives Ask AI and both source chips 44 px targets', async ({ open, page }) => {
+  ['F6 D16 the evidence verdict gives Search the web and both source chips 44 px targets', async ({ open, page }) => {
     await open('?state=evidence');
-    const verdict = '.is-current [data-explanation] .source-links:has(> [data-ask-ai]) > .source-link';
+    const verdict = '.is-current [data-explanation] .source-links:has(> [data-web-search]) > .source-link';
     assert.deepEqual(await page.read(readSourceTargets, verdict, SOURCE_EDGE_SAMPLE),
-      expectedSourceTargets(['Cloud Soup', 'AWS page', 'Ask AI']));
+      expectedSourceTargets(['Cloud Soup', 'AWS page', 'Search the web']));
   }],
   ['RR.03 Start new keeps the quiz settings and main menu topics open setup', async ({ open, press, page, url }) => {
     const previous = ['amazon-s3-access-point-policy', 'amazon-s3-automatic-storage-tier', 'amazon-s3-bucket-event-destination',
@@ -158,6 +158,7 @@ const BALLOON_ACTIONS = Object.freeze([
       return [title, async ({ open, press, page, tab }) => {
         if (reselect) await reselectPick({ open, press, page });
         await open(address);
+        if (address.includes('notice=1')) await reachConfirmWithNotice(page);
         const pair = !address.includes('single');
         if (drag) await dragChoiceThenClick({ page, tab });
         else await press(pair ? '.question.is-current .confirm-two' : '.question.is-current .choice', { scroll: !pair });
@@ -271,23 +272,31 @@ const BALLOON_ACTIONS = Object.freeze([
       window.dispatchEvent(new StorageEvent('storage'));
     });
     const status = await page.read(() => {
-      const line = document.querySelector('.storage-unavailable');
-      return { shown: line.checkVisibility(), height: line.getBoundingClientRect().height,
-        ground: getComputedStyle(line).backgroundColor, words: line.textContent, modal: document.querySelector('dialog.notice').open };
+      const plate = document.querySelector('.family-notice:popover-open');
+      return { shown: plate.checkVisibility(), height: plate.getBoundingClientRect().height,
+        words: plate.querySelector('.notice-words').textContent, modal: Boolean(document.querySelector('dialog:modal')) };
     });
     assert.equal(status.shown, true);
     assert.ok(status.height > 0);
-    assert.notEqual(status.ground, 'rgba(0, 0, 0, 0)', 'The moving aerostat stays behind the words');
-    assert.equal(status.words, 'This browser can’t keep your Cloud Balloon answers, so each visit starts over.');
+    assert.equal(status.words, 'This browser won’t keep the questions you answered right, so each visit starts over.');
     assert.equal(status.modal, false);
     await press('.qz[data-area=storage]', { scroll: true });
     await page.until(() => document.querySelector('#d-set').open, 'Storage setup opens while saving is unavailable');
   }],
-  ['Got it restores focus', async ({ open, press, page }) => {
-    await open('?state=home&notice=1');
-    await press('.notice button');
-    await page.until(() => document.querySelector('.notice').hidden && document.activeElement.matches('.qz'),
-      'the notice action must dismiss the notice and restore focus');
+  ['Got it returns focus to the quiz row that had it', async ({ open, press, page }) => {
+    await open('?state=home');
+    await page.read(() => {
+      document.querySelector('.qz').focus();
+      const read = Storage.prototype.getItem;
+      Storage.prototype.getItem = function(key) {
+        if (key.startsWith('cloudballoon.answered.')) throw new DOMException('Refused', 'SecurityError');
+        return read.call(this, key);
+      };
+      window.dispatchEvent(new StorageEvent('storage'));
+    });
+    await press('[data-notice-acknowledge]');
+    await page.until(() => !document.querySelector('.family-notice:popover-open') && document.activeElement.matches('.qz'),
+      'the notice action must dismiss the notice and return focus');
   }],
   ['Capture verdict and review source regions', async ({ open, page, tab, width }) => {
     const folder = makeReportRun(ROOT, 'frames', {
@@ -310,7 +319,7 @@ const BALLOON_ACTIONS = Object.freeze([
           row.scrollIntoView({ block: 'center' });
           await new Promise(resolve => requestAnimationFrame(resolve));
           const chips = [...row.querySelectorAll('.source-link')];
-          const sources = chips.filter(chip => !chip.hasAttribute('data-ask-ai'));
+          const sources = chips.filter(chip => !chip.hasAttribute('data-web-search'));
           return sources.length <= 2 && chips.every(measure);
         }, selector, index, wholeBalloonControl);
         if (!visible) throw new Error(state + ' source region ' + (index + 1) + ' is cut');
@@ -385,8 +394,7 @@ export function balloonAddressFindings(address, whole) {
     const heading = document.getElementById(modal.getAttribute('aria-labelledby'));
     require(whole(heading), 'the native window has its whole heading in sight');
     const actions = [...modal.querySelectorAll('.family-sheet-actions button, header button')].filter(button => !button.hidden);
-    // a load that failed puts the recovery action where Start stood
-    const order = { 'd-set': params.get('load') === 'failed' ? ['back', 'retry-load'] : ['back', 'start'], 'd-clear': ['keep', 'clear'],
+    const order = { 'd-set': ['back', 'start'], 'd-clear': ['keep', 'clear'],
       'd-leave': ['stay', 'leave'], 'd-away': ['resume'], 'd-about': ['close'] };
     const inOrder = order[modal.id]?.join('/') === actions.map(action => action.dataset.do).join('/');
     require(inOrder, 'window actions follow the family order');
@@ -425,21 +433,21 @@ export function balloonAddressFindings(address, whole) {
       require(radios.length > 0 && new Set(radios.map(radio => radio.offsetHeight)).size === 1,
         'the setup choices have the same height');
       if (params.get('load') === 'failed') {
-        const retry = find('[data-do="retry-load"]');
-        retry?.scrollIntoView({ block: 'nearest' });
-        require(pressable(retry) && pressable(actions[1]), 'Try again is reachable without moving Start out of sight');
-        form.scrollTop = 0;
+        const retry = find('.family-notice:popover-open [data-notice-retry]');
+        require(pressable(retry) && actions[1].disabled && whole(actions[1]), 'Retry is reachable while Start waits');
       }
     }
   }
-  const notice = find('.notice');
+  const notice = find('.family-notice:popover-open');
   if (params.get('notice') === '1') require(visible(notice), 'the requested notice is visible');
   if (visible(notice)) {
-    const dismiss = notice.querySelector('button');
-    if (!modal) require(pressable(dismiss), 'the notice action is whole and uncovered initially');
-    require(/\bbtn-quiet\b/.test(dismiss.className), 'the notice action is the quiet action of the family, as in Cloud Forest');
-    require(getComputedStyle(notice).backgroundColor !== getComputedStyle(dismiss, '::before').backgroundColor,
-      'the notice action stands out of the warning ground by its edge');
+    const dismiss = notice.querySelector('.notice-action:not([hidden])');
+    require(pressable(dismiss) && !notice.contains(document.activeElement),
+      'the notice offers an uncovered action without taking focus');
+    if (modal) {
+      const aboveNotice = width <= PHONE_WIDTH ? modal.querySelector('.family-sheet-actions') : modal;
+      require(above(aboveNotice,notice), 'the native window actions stay above the notice');
+    }
   }
   const sky = find('.sky');
   require(Boolean(sky), 'the page has its sky');
@@ -624,7 +632,7 @@ export function balloonAddressFindings(address, whole) {
     'the verdict keeps a distinct region for each choice’s facts or sources');
   }
   for (const region of sourceRegions.filter(visible)) {
-    const links = [...region.querySelectorAll('.source-link:not([data-ask-ai])')];
+    const links = [...region.querySelectorAll('.source-link:not([data-web-search])')];
     // under a right answer both chips stand; under another choice only those that differ from the right answer's
     const choice = region.closest('li')?.querySelector(':scope > .choice[data-state="right"], :scope > .choice[data-state="answer"]');
     const answerSources = [...card?.querySelectorAll('li:has(> .choice:is([data-state="right"], [data-state="answer"])) .source-link[data-field-aria]') ?? []]
@@ -641,28 +649,28 @@ export function balloonAddressFindings(address, whole) {
       require(pressable(link), 'a named source chip can be brought into view and pressed');
     }
   }
-  const askAiLinks = all('a[data-ask-ai]');
+  const webSearchLinks = all('a[data-web-search]');
   const hasVerdict = card?.classList.contains('has-verdict');
-  require(askAiLinks.length === Number(Boolean(hasVerdict)), 'Ask AI appears once after the quiz verdict');
-  if (hasVerdict && askAiLinks.length === 1) {
-    const [askAi] = askAiLinks;
+  require(webSearchLinks.length === Number(Boolean(hasVerdict)), 'Search the web appears once after the quiz verdict');
+  if (hasVerdict && webSearchLinks.length === 1) {
+    const [webSearch] = webSearchLinks;
     const answers = [...card.querySelectorAll('.choice:is([data-state="right"], [data-state="answer"])')];
-    const row = askAi.parentElement;
-    require(askAi === row.lastElementChild && answers.at(-1)?.parentElement.contains(row),
-      'Ask AI is last in the last right answer’s source row');
-    require(askAi.target === '_blank' && askAi.relList.contains('noopener') && askAi.hasAttribute('aria-label'),
-      'Ask AI is a named link to a new tab');
+    const row = webSearch.parentElement;
+    require(webSearch === row.lastElementChild && answers.at(-1)?.parentElement.contains(row),
+      'Search the web is last in the last right answer’s source row');
+    require(webSearch.target === '_blank' && webSearch.relList.contains('noopener') && webSearch.hasAttribute('aria-label'),
+      'Search the web is a named link to a new tab');
     if (width === PHONE_WIDTH && answers.length === 1) {
       const links = [...row.querySelectorAll('a')];
       const boxes = links.map(link => link.getBoundingClientRect());
       // OX.02 centres each label with its outward mark.
       require(links.length === VERDICT_LINK_COUNT && boxes.every(box => close(box.top, boxes[0].top) && box.width > 0) &&
         links.every(link => link.querySelector('svg').getBoundingClientRect().width > 0),
-        'Cloud Soup, AWS page and Ask AI stand on one line with their outward marks at 360px');
+        'Cloud Soup, AWS page and Search the web stand on one line with their outward marks at 360px');
     }
     if (!modal) {
-      askAi.scrollIntoView({ block: 'center' });
-      require(pressable(askAi), 'Ask AI can be brought into view and pressed');
+      webSearch.scrollIntoView({ block: 'center' });
+      require(pressable(webSearch), 'Search the web can be brought into view and pressed');
     }
   }
   window.scrollTo(0, 0);
@@ -746,7 +754,7 @@ async function reselectPick({ open, press, page }) {
 async function checkRedeployedAnswers({ open, press, page }) {
   const key = 'cloudballoon.answered.storage', id = 'amazon-s3-bucket-policy-scope';
   const next = 'amazon-s3-distant-upload';
-  const modal = () => page.read(() => document.querySelector('dialog.notice').open);
+  const modal = () => page.read(() => Boolean(document.querySelector('.family-notice:popover-open')));
   const written = () => page.read(key => JSON.parse(localStorage.getItem(key)), key);
   for (const old of [{ v: 2, fingerprint: 'previous' }, { v: 1 }]) {
     await open('?state=home', { [key]: { ...old, ids: ['removed-first', id, 'removed-last'] } });
@@ -773,11 +781,11 @@ async function checkRedeployedAnswers({ open, press, page }) {
   assert.equal(await modal(), false);
   for (const raw of ['{', { v: UNKNOWN_ANSWER_FORMAT, ids: [id] }]) {
     await open('?state=home', { [key]: raw });
-    await page.until(() => document.querySelector('dialog.notice').open, 'Lost progress dialog');
-    assert.equal(await page.read(() => document.querySelector('dialog.notice h2').textContent), 'Your saved quiz progress was lost.');
-    assert.equal(await page.read(() => document.querySelectorAll('dialog.notice button').length), 1);
-    await press('dialog.notice button');
-    assert.equal(await modal(), false);
+    await page.until(() => Boolean(document.querySelector('.family-notice:popover-open')), 'Lost progress dialog');
+    assert.equal(await page.read(() => document.querySelector('.family-notice:popover-open .notice-words').textContent), 'Your saved right answers couldn’t be restored, so questions you answered may come up again.');
+    assert.equal(await page.read(() => document.querySelectorAll('.family-notice:popover-open button:not([hidden])').length), 1);
+    await press('[data-notice-acknowledge]');
+    await page.until(() => !document.querySelector('.family-notice:popover-open'), 'Got it dismisses the notice');
     assert.equal(await written(), null);
   }
 }

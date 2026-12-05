@@ -112,15 +112,6 @@
         ],
         "cover": "resumed"
       },
-      "abandon": {
-        "face": "q",
-        "veil": "on",
-        "played": "when8",
-        "picks": [
-          0
-        ],
-        "cover": "abandon"
-      },
       "away": {
         "face": "q",
         "veil": "on",

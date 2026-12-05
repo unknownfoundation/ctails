@@ -54,7 +54,9 @@ Pause, Rules and End game stand together at the top of the table. Their words fi
 
 The answering portrait sits above the centred question window. The window’s offset shadow rests on the lit table. The question stays above the answer and explanation. The band above the ask holds the card’s suit shape, rank and, where shown, the kind of recall it asks for. The clock above the question changes as time runs low. A long answer scrolls inside the window, keeping Confirm, the judging buttons or the next action in sight. Ladder and Flash cards place Missed before Right.
 
-The pause cover sets an unlit lantern beside the sleeping owl. During play the Cloud Forest link opens End the game with Keep playing and Leave. The End game tool also offers Restart. See [Family Windows](../family/ui-design-system.html#windows) for the action row and the shared window types.
+The pause cover sets an unlit lantern beside the sleeping owl. During play the table’s End game tool, the Cloud Forest link and browser Back open the same confirmation with Keep playing, Restart game and Leave. Leave opens game choice unless Back opened the confirmation; then it goes to the preceding page.
+
+The pause’s End game button opens Choose a game. See [Family Windows](../family/ui-design-system.html#windows) for the action row and the shared window types.
 
 On the three-seat desktop podium, shared second gets two badges, one on either side of the winner. Other ties share a badge. On a phone the winner’s figure stands above the compact standings.
 

@@ -65,9 +65,9 @@ describe('Table action boundaries',()=>{
     assert.equal(position.actions('show').length,1);
     position.act('show');
     assert.deepEqual(position.actions('mark').map(({outcome})=>outcome),['right','wrong']);
-    position.act('leave');
-    position.act('abandon',{destination:'choose'});
-    assert.deepEqual(position.events,[{type:'abandoned',destination:'choose'}]);
+    position.act('pause');
+    position.act('abandon');
+    assert.deepEqual(position.events,[{type:'abandoned'}]);
     assert.deepEqual(position.engine.legalActions(position.table),[]);
     assert.doesNotThrow(()=>assert.deepEqual(position.engine.legalActions(null),[]));
   });
@@ -138,20 +138,62 @@ describe('Table action boundaries',()=>{
     assert.equal(position.table.results.at(-1).outcome,'late');
   });
 
-  it('resumes at the instant the only cover closes and leaves another Pause in place',()=>{
+  for (const [label,moves,allowed] of [
+    ['live',[],false],
+    ['paused',['pause'],true],
+    ['away',['hide'],true],
+    ['asleep',['sleep'],true],
+    ['paused and away',['pause','hide'],true],
+    ['paused and asleep',['pause','sleep'],true],
+  ]) it('offers End game in every pause and never in live play, from ' + label, () => {
     const position=flashPosition();
-    position.act('choose');
-    position.act('leave',{},10);
-    position.act('close-leave',{},50);
-    assert.deepEqual(position.events,[{type:'resumed',reasons:[]}]);
-    assert.deepEqual(position.table.covers,[]);
-    assert.equal(position.table.runningSince,60);
+    for (const type of moves) position.act(type);
+    const previous=position.table;
+    const action={type:'abandon',tableId:previous.tableId,revision:previous.revision,now:0};
+    assert.deepEqual(position.actions('abandon'),allowed?[{type:'abandon'}]:[]);
+    if (!allowed) {
+      assert.deepEqual(position.engine.step(previous,action),{table:previous,events:[]});
+      return;
+    }
+    assert.deepEqual(position.engine.step(previous,{...action,revision:action.revision-1}),{table:previous,events:[]});
+    const {table,events}=position.engine.step(previous,action);
+    assert.deepEqual(events,[{type:'abandoned'}]);
+    assert.equal(table.report,null);
+    assert.equal(table.revision,previous.revision+1);
+    assert.deepEqual(position.engine.legalActions(table),[]);
+    assert.deepEqual(position.engine.step(table,{...action,revision:table.revision}),{table,events:[]});
+  });
+
+  for (const [elapsed,remaining] of [[119_999,1],[120_000,0]]) {
+    it('settles the held question before ending, with '+remaining+' ms left',()=>{
+      const position=flashPosition();
+      position.act('choose');
+      position.act('pick',{choice:'answer'});
+      position.act('pause',{},elapsed);
+      assert.equal(position.table.answerLeftMs,remaining || null);
+      assert.deepEqual(position.table.results.map(({outcome})=>outcome),remaining ? [] : ['late']);
+      assert.deepEqual(position.table.question.picks,remaining ? ['answer'] : []);
+      position.act('abandon',{},40_000);
+      assert.deepEqual(position.events,[{type:'abandoned'}]);
+      assert.equal(position.table.activeMs,elapsed);
+    });
+  }
+
+  it('refuses retired actions and legacy checkpoints at the engine boundary', () => {
+    const position=flashPosition();
+    for (const [covers,action] of [
+      [[],{type:'leave'}],
+      [['leave'],{type:'close-leave'}],
+      [['leave'],{type:'abandon',destination:'choose'}],
+      [['pause'],{type:'abandon',destination:'replay'}],
+    ]) {
+      const previous={...position.table,covers,runningSince:covers.length ? null : 0};
+      const move={...action,tableId:previous.tableId,revision:previous.revision,now:0};
+      assert.deepEqual(position.engine.step(previous,move),{table:previous,events:[]});
+    }
     position.act('pause');
-    position.act('leave');
-    position.act('close-leave');
-    assert.deepEqual(position.events,[{type:'resumeRequired',reasons:['pause']}]);
-    assert.deepEqual(position.table.covers,['pause']);
-    assert.equal(position.table.runningSince,null);
+    assert.equal(position.engine.validate(position.table),true);
+    assert.equal(position.engine.validate({...position.table,covers:['leave']}),false);
   });
 
   it('admits an open from its game only with a valid owner, slot, mode and assigned seats',()=>{
@@ -236,8 +278,9 @@ const seats = makeSeats(2);
 
 function opening(game, seed) {
   const rule = games[game.id];
-  const engine = tableEngine({game, rule, shared, cards, areaOrder:['one'], seeded, fingerprint:'made'});
-  const draft = {game:game.id, seats, height:rule.heights?.[0], way:rule.ways[seed % rule.ways.length],
+  const questions=game===collect ? cards.map((card,index)=>({...card,service:'service-'+index%5})) : cards;
+  const engine = tableEngine({game, rule, shared, cards:questions, areaOrder:['one'], seeded, fingerprint:'made'});
+  const draft = {game:game.id, seats, height:rule.heights?.[0], ...(game===collect && {services:3}), way:rule.ways[seed % rule.ways.length],
     answerSeconds:shared.timer.chosen};
   const inputs = {seed, tableId:game.id + '-' + seed, now:0};
   const {table} = engine.start(draft, inputs);

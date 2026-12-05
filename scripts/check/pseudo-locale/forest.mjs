@@ -2,6 +2,7 @@
 // values in arrays (one entry per distinct value).
 import { pseudoLocale } from './locale.mjs';
 
+const WEB_SEARCH_ROUTE = 'search.webSearch.answer._rules.';
 const REVIEW = /^review-(?:last-card|ladder|collect|flash)$/;
 const CARD_METADATA = /^(?:id|area|service|topic|family|kind|suit|rank|band|ace_reason|creature|height|art|print|(?:rests_on|right|wrong)\[\]|page\.(?:soup|sources)\[\])$/;
 const PAGE_TEXT = /^page\.(?:prompt\.(?:ask|clue)|answer|wrong\[\]|explanation|quote|service|shortService|soupNames\[\])$/;
@@ -30,7 +31,7 @@ const CHECKPOINT = [
   /^ledger\[\]\.questions\.[^.]+(?:\.[^.]+)*\.(?:id|area|band|service|rests_on\[\])$/,
   /^ledger\[\]\.attempts\[\]\.(?:questionId|placeId|seat|choices\[\]|outcome)$/,
   /^rules\[\]\.shared\.deck\.(?:suits\[\]|playSuits\[\]|jokerPictureIds\[\]|ranks\[\]\.(?:rank|print)|creatures\[\]\.(?:creature|art)|(?:rankKinds|numberPrintBands)\.\w+\[\]|difficultyByKind\.\w+)$/,
-  /^collect\[\]\.(?:sourceSeat|aims\.[^.]+\[\]|finishers\[\]|(?:pending|exchange)\.(?:id|seat|source|placeId|owner|oldTop|payment|replacement))$/,
+  /^collect\[\]\.aims\.[^.]+\[\]$/,
   /^flash\[\]\.(?:(?:ordered|questions)\[\]|slots\.flash-\d+-\d+)$/,
 ];
 
@@ -42,6 +43,7 @@ const DRAWING_SLOTS = new Map([
 ]);
 
 export function forestField(name, path) {
+  if (name === 'table' && path.startsWith('words.' + WEB_SEARCH_ROUTE)) return 'data';
   const shape = path.replace(/\[\d+\]/g, '[]');
   if (name.startsWith('deck-') && shape.startsWith('[].')) {
     const field = shape.slice('[].'.length);
@@ -70,7 +72,7 @@ export function forestSource(name, path, key, child, context) {
   if (name === 'table' && path === 'words') {
     const word = context.word?.(key);
     if (word !== undefined) {
-      const marked = pseudoLocale(word, '', true, 'cloudforest');
+      const marked = key.startsWith(WEB_SEARCH_ROUTE) ? word : pseudoLocale(word, '', true, 'cloudforest');
       return typeof marked === 'string' ? { one: marked } : marked;
     }
   }

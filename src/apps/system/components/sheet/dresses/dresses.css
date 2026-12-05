@@ -30,3 +30,7 @@
 .st { display: grid; align-content: start; gap: var(--s-2); margin: 0; min-inline-size: 0; }
 .st > figcaption, .cap { color: var(--l-soft); font-weight: 700; }
 .st-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+
+.notice-specimens { display: grid; gap: var(--control-gap); }
+
+.notice-specimens .notice-specimen { inline-size: min(var(--notice-width), 100%); }

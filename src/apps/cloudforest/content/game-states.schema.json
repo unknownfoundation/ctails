@@ -402,37 +402,6 @@
               ],
               "additionalProperties": false
             },
-            "abandon": {
-              "type": "object",
-              "properties": {
-                "face": {
-                  "type": "string"
-                },
-                "veil": {
-                  "type": "string"
-                },
-                "played": {
-                  "type": "string"
-                },
-                "picks": {
-                  "type": "array",
-                  "items": {
-                    "type": "integer"
-                  }
-                },
-                "cover": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "face",
-                "veil",
-                "played",
-                "picks",
-                "cover"
-              ],
-              "additionalProperties": false
-            },
             "away": {
               "type": "object",
               "properties": {
@@ -582,7 +551,6 @@
             "picktwo",
             "paused",
             "resumed",
-            "abandon",
             "away",
             "back",
             "slept",

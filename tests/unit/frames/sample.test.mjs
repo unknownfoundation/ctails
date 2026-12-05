@@ -29,7 +29,7 @@ function fixture() {
     { id: 'short', form: 'brief', services: [], groups: [], terms: [{ name: { text: 'Longer term' } }] },
     { id: 'bare', form: 'empty', services: [], groups: [], terms: [] },
   ];
-  const paths = ['', 'terms', ...areas.map(area => area.id), ...cards.map(card => 'main/' + card.id)];
+  const paths = ['', ...areas.map(area => area.id), ...cards.map(card => 'main/' + card.id)];
   const registry = { pages: Object.fromEntries(paths.map(path => [page(path), {}])), states: [] };
   return { areas, registry, cards };
 }
@@ -50,7 +50,6 @@ describe('Cloud Soup frame sample', () => {
     const sample = pickSample(areas, registry);
     const expected = {
       '': ['Home'], main: ['full area'], short: ['brief area'], bare: ['empty area'],
-      terms: ['Terms', 'Longest term (Longer term, 11 characters)'],
       'main/brief': ['Brief card'], 'main/price': ['Full card'],
       'main/tables': ['Card with comparison tables', 'Widest table (7 data columns)', 'Longest Parts panel (2 sections)'],
       'main/deep': ['Card with a third-level section'],
@@ -81,14 +80,12 @@ describe('Cloud Soup frame sample', () => {
     assert.ok(!Object.hasOwn(selected, page('main/length')));
   });
 
-  it('follows the widest group table to its first service and the longest term to its entry on Terms', () => {
+  it('follows the widest group table to its first service', () => {
     const { areas, registry } = fixture();
     areas[0].groups.push({ table: { rows: [{ type: 'brief' }], columns: Array(8).fill({}) } });
-    areas[0].terms[0].name.text = 'A new longest term';
     const selected = reasonsOf(pickSample(areas, registry));
     assert.ok(selected[page('main/brief')].includes('Widest table (8 data columns)'));
-    assert.ok(selected[page('terms')].includes('Longest term (A new longest term, 18 characters)'));
-  });
+      });
 
   it('takes one registered search and one anchor per section form as more cards acquire states', () => {
     const { areas, cards, registry } = fixture();

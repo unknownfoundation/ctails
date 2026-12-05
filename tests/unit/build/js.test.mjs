@@ -47,14 +47,14 @@ const roots = [];
 after(() => { for (const root of roots) rmSync(root, { recursive: true, force: true }); });
 
 // a made-up repository holding the build script and the files given: path from the root → text
-function makeRoot(files, parts) {
+function makeRoot(files, parts, settings = {}) {
   const root = mkdtempSync(join(tmpdir(), 'js-test-'));
   roots.push(root);
   mkdirSync(join(root, 'scripts', 'build'), { recursive: true });
-  for (const file of ['js.mjs', 'review-addresses.mjs', 'registered-queries.mjs']) {
+  for (const file of ['js.mjs', 'code-walk.mjs', 'review-addresses.mjs', 'registered-queries.mjs']) {
     copyFileSync(join(REPOSITORY, 'scripts', 'build', file), join(root, 'scripts', 'build', file));
   }
-  const all = { ...files, 'src/apps/demo/build.json': JSON.stringify({ scripts: { out: BUNDLE, head: ['demo'], parts } }) };
+  const all = { ...files, 'src/apps/demo/build.json': JSON.stringify({ scripts: { out: BUNDLE, head: ['demo'], parts, ...settings } }) };
   for (const [path, text] of Object.entries(all)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -143,6 +143,24 @@ describe('js', () => {
     assert.equal(omitted.status, FAILED);
     assert.match(omitted.stderr, /imports \.\.\/lib\/double\.mjs, which the list does not name/);
     assert.equal(omitted.written, false);
+  });
+
+  it('can omit comment lines without changing visible text or dropping directives', () => {
+    const part = [
+      '// Source commentary',
+      'out.result = `first',
+      '// This line is visible',
+      '${`nested',
+      '// This line is also visible',
+      '`}`;',
+      '  // Another source comment',
+      '  // @preserve',
+    ].join('\n') + '\n';
+    const built = build(makeRoot({ [CORE]: part }, [CORE], { stripLineComments: true }));
+    assert.equal(built.status, 0, built.stderr);
+    assert.doesNotMatch(built.text, /Source commentary|Another source comment/);
+    assert.match(built.text, /@preserve/);
+    assert.equal(runBundle(built.text).result, 'first\n// This line is visible\nnested\n// This line is also visible\n');
   });
 
   it('a part with no import and no export is joined as it stands', () => {

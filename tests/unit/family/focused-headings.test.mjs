@@ -29,7 +29,7 @@ it('a stretched link button keeps its words on its axis and a fitted one keeps i
   const css=readFileSync(new URL('../../../src/family/components/source-links/source-links.css',import.meta.url),'utf8');
   assert.match(css,/\.source-link:has\(> svg\)::before \{ content: var\(--source-link-balance, none\); flex: 1 1 0; max-inline-size: var\(--sign\); \}/);
   const sunset=readFileSync(new URL('cloudsunset/components/entry-groups/entry-groups.css',apps),'utf8');
-  assert.match(sunset,/--source-link-balance: "";/);
+  assert.doesNotMatch(sunset,/--source-link-balance:/);
   assert.match(css,/\.source-link:has\(> svg\) \{ column-gap: var\(--source-mark-gap, var\(--s-2\)\); \}/);
   assert.doesNotMatch(css,/\.source-link > svg \{ position: absolute/);
   assert.match(css,/inline-size: var\(--source-link-inline-size, fit-content\)/);

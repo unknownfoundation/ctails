@@ -21,18 +21,16 @@
     if ($(LIFTED_CARDS,table)) { lowerLiftedCards(); return true; }
     return toggleTablePause();
   });
-  // Escape with nothing open over the table pauses it, and from the pause plays on; a window over it closes first
+  // Escape can resume the pause while keeping a required suit choice in place.
   function toggleTablePause() {
     const covers = playing?.table?.covers;
     if (!covers || playing.table.endReason || table.hidden) return false;
-    const cover = topPlayCover(covers);
-    if (cover === null) {
+    if (!covers.length) {
       if (playing.table.phase === 'suit') return false;
       rememberTableFocus(pauseB);
       sendPlay('pause');
       return true;
     }
-    if (cover !== 'pause') return false;
     resumePlaying();
     return true;
   }

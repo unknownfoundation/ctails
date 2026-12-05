@@ -1,11 +1,12 @@
 // Collect painted faces and layout measurements that HTML and style declarations cannot establish.
 export function createAppearanceReader(layout, controls, shadowToken) {
-  const SOURCE = 'a.source-link[href]:not([data-ask-ai]), a.section-source[href], a[data-address-path][href]';
+  const SOURCE = 'a.source-link[href]:not([data-web-search]), a.section-source[href], a[data-address-path][href]';
   const SCHEDULE_RAIL = '.sec-lists > ul';
   const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
   const ROW_HEADING = 'th[scope="row"], [role="rowheader"]';
   const BLOCK = 'main, article, section, aside, details, dialog, li, tr, dd, [role="dialog"], [role="alertdialog"], [data-explanation], [data-notice]';
   const SHEET = 'dialog.family-sheet[open], .family-sheet:not(dialog):is([role="dialog"], [role="alertdialog"])';
+  const SURFACE = SHEET + ', [popover]:popover-open';
   const FOOTER = '.family-sheet-actions, footer, [role="contentinfo"]';
   const ACTION = 'button, a[href], input:is([type="submit"], [type="button"]), [role="button"]';
   const CONTENT_BOX = 'img, svg, video, canvas, hr, input, select, textarea, button, a[href], label, summary, [role="button"], .question-content';
@@ -160,7 +161,7 @@ export function createAppearanceReader(layout, controls, shadowToken) {
   }
 
   function contentBottom(sheet, rows) {
-    const outsideActions = element => element.closest(SHEET) === sheet && !rows.some(row => row.contains(element)) &&
+    const outsideActions = element => element.closest(SURFACE) === sheet && !rows.some(row => row.contains(element)) &&
       shown(element) && !layout.isDecorative(element);
     const boxes = [];
     const record = (element, box, leading = 0) => {
@@ -212,17 +213,17 @@ export function createAppearanceReader(layout, controls, shadowToken) {
   }
 
   function readSheetAtScroll(sheet) {
-    const rows = [...sheet.querySelectorAll(FOOTER)].filter(row => shown(row) && row.closest(SHEET) === sheet &&
+    const rows = [...sheet.querySelectorAll(FOOTER)].filter(row => shown(row) && row.closest(SURFACE) === sheet &&
       !row.parentElement.closest(FOOTER));
-    const options = [...sheet.querySelectorAll(OPTION)].filter(option => option.closest(SHEET) === sheet &&
+    const options = [...sheet.querySelectorAll(OPTION)].filter(option => option.closest(SURFACE) === sheet &&
       !option.closest(FOOTER)).map(optionFace).filter(shown);
     const kind = sheet.matches('.family-sheet-reading') ? 'reading' : 'action';
     const headerActions = [...sheet.querySelectorAll(':scope > header :is(' + ACTION + ')')]
-      .filter(element => element.closest(SHEET) === sheet && shown(element))
+      .filter(element => element.closest(SURFACE) === sheet && shown(element))
       .map(element => ({ selector: selector(element), quiet: element.matches('.btn-quiet'),
         isClose: element.matches('button[data-do="close"]') }));
     const actions = [...sheet.querySelectorAll(ACTION)]
-      .filter(element => element.closest(SHEET) === sheet && shown(element) &&
+      .filter(element => element.closest(SURFACE) === sheet && shown(element) &&
         (rows.some(row => row.contains(element)) || element.matches(STANDALONE_ACTION) &&
           !element.closest('header, fieldset, .choice-face') && !options.some(option => element.contains(option))))
       .map(element => ({ selector: selector(element), box: rectangle(element),
@@ -251,7 +252,7 @@ export function createAppearanceReader(layout, controls, shadowToken) {
     const quiet = ordered.find(action => action.quiet && action !== main);
     const placedAt = (action, edge, position) => Math.abs(action.box[edge] - position) <= EDGE_TOLERANCE;
     const sheetStyle = style(sheet);
-    const shadowAtGround = sheet.matches('.question-window') ? '--wood-shadow' : sheet.matches('#table .leave') ? '--wood-window-shadow' : null;
+    const shadowAtGround = sheet.matches('.question-window') ? '--wood-shadow' : null;
     color.color = shadowAtGround ? sheetStyle.getPropertyValue(shadowAtGround).trim() : shadowToken ?? '';
     return { selector: selector(sheet), box, paddingBox, shadow: sheetStyle.boxShadow, shadowColor: color.color, actions, kind, headerActions,
       optionBackgrounds: [...new Set(options.map(background))],

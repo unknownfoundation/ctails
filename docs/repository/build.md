@@ -58,7 +58,7 @@ npm run serve -- --port=0
 To assemble existing app builds into a scratch folder, use an empty folder or a previous assembly. A previous assembly must carry its build inventory, and the destination must sit outside the product builds. Assembly refuses any destination that contains unrelated files.
 
 ```sh
-npm run build:assemble -- --out="$TMPDIR/ctales-dist"
+npm run build:assemble -- --out=../ctales-dist
 ```
 
 The product build invokes one renderer before applying styles, scripts and resources. The renderers write the product's HTML and its build-owned parts.
@@ -83,7 +83,7 @@ A regular build opens public addresses and accepts a date query on Cloud Sunset.
 
 ## The Build Golden
 
-Once the owner accepts a commit, save the index of the assembled distribution and all five product distributions. The save command builds the accepted sources and stores each distribution’s identity, member paths and SHA-256 digests in the build-golden folder under .tmp. The strict comparison names added, removed or changed files and fails if the golden is absent or the built files differ.
+Once the owner accepts a commit, save the index of the assembled distribution and all five product distributions. The save command builds the accepted sources and stores each distribution’s identity, member paths and SHA-256 digests in the build-golden folder of the local reports folder, which git ignores. The strict comparison names added, removed or changed files and fails if the golden is absent or the built files differ.
 
 ```text
 npm run build:golden -- save

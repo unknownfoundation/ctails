@@ -1,4 +1,4 @@
-// Keep CSS and inline shorthands on the family motion scale and refuse system preference reads.
+// Keep CSS and inline shorthands on the family motion scale and limit system preference reads to the named controls.
 // CSS timing and literal .style.animation and .style.transition assignments use aliases declared
 // in family or product stylesheets and token JSON. Example CSS is checked against the family scale.
 // Example aliases cannot supply live timing. Other JavaScript style APIs and computed assignments
@@ -11,6 +11,14 @@ const FAMILY_SCOPE = Symbol('family');
 const EXAMPLE_SCOPE = Symbol('example');
 const SCALE = 'src/family/tokens/scale.tokens.json';
 const PREFERENCE = new RegExp(['prefers', 'reduced', 'motion'].join('-') + '|reduced[ -]?motion', 'i');
+// The lantern needs a motion opt-out while its fireflies loop. Both guides embed the same stylesheet.
+const LANTERN_PREFERENCE_SOURCES = new Set([
+  'src/apps/cloudforest/components/table/pile/pile.css',
+  'docs/cloudforest/ui-design-system.html',
+  'docs/family/ui-design-system.html',
+]);
+const LANTERN_PREFERENCE =
+  '@media (prefers-reduced-motion: no-preference) { .lantern { --firefly-motion: drift; } }';
 const SOURCE = /\.(?:css|js|mjs|svg|html|json|md)$/;
 const DECLARATION = /(?:^|(?<=[;{]))\s*(--[\w-]+|(?:-webkit-)?(?:animation|transition)(?:-[\w-]+)?)\s*:\s*([^;{}]+)/gm;
 const INLINE_ASSIGNMENT = /\.style\.(animation|transition)\s*=(?!=)\s*([^;\r\n]+)/g;
@@ -88,9 +96,16 @@ for (const file of sources) {
   const scope = path.startsWith('src/family/') ? FAMILY_SCOPE : product ?? EXAMPLE_SCOPE;
 
   // OX.19 and OX.20 share one opt-out for the Forest card flights.
-  const preferenceSource = path === 'src/apps/cloudforest/features/table-motion.mjs' ?
+  let preferenceSource = path === 'src/apps/cloudforest/features/table-motion.mjs' ?
     source.replace("return window.matchMedia('(prefers-reduced-motion: reduce)').matches;", '') :
     path==='tests/table/table-motion.test.mjs' ? source.replace("{name:'prefers-reduced-motion',value:'reduce'}",'') : source;
+  if (LANTERN_PREFERENCE_SOURCES.has(path)) {
+    preferenceSource = preferenceSource.replaceAll('\\n', ' ').replace(/\s+/g, ' ').replace(LANTERN_PREFERENCE, '');
+  }
+  if (path === 'tests/look/night-remarks.test.mjs') {
+    // The browser test selects the preference to observe both sides of the lantern rule.
+    preferenceSource = preferenceSource.replace("{ name: 'prefers-reduced-motion', value }", '');
+  }
   if (path !== 'scripts/check/motion-tokens.mjs' && PREFERENCE.test(preferenceSource)) {
     findings.push(`FR.06 ${path}: reads or describes a system motion preference`);
   }

@@ -13,11 +13,11 @@ import { pathToFileURL } from 'node:url';
 import { foldersOverlap } from './places.mjs';
 import { REVIEW_CASES_FILE } from './review-addresses.mjs';
 
-export const HASH_LENGTH = 8;
+const HASH_LENGTH = 8;
 // the build's own exit code for a site that has not been built, as its other commands use it
 const EXIT_NOT_BUILT = 3;
 // one value for the whole published site: a page that opens from a browser's cache with an older value reloads once
-export const BUILD_FILE = 'version.json';
+const BUILD_FILE = 'version.json';
 const BUILD_META = 'ctales-build';
 const RELOADED_KEY = 'ctales-reloaded';
 const HASHED = new Set(['.css', '.js']);

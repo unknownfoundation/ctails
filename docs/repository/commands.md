@@ -20,6 +20,20 @@ npm run serve -- [--port=<port>]
 
 <!-- End Build Commands -->
 
+## Release Version
+
+The site build prints the version from `package.json` in the footer. Pass the previous published revision to the release check. It exits with status 1 when that revision has the same version.
+
+```sh
+node scripts/release/version-raised.mjs <previous-commit>
+```
+
+To raise the version, let the commits since the last raise choose it: a breaking change (`feat!:` or a `BREAKING CHANGE:` footer) raises the major number, a `feat:` the minor one, any other commit the patch one. The command writes the new version into `package.json` and prints the commits that decided it; `--dry-run` only prints.
+
+```sh
+npm run version:next -- [--since=<revision>] [--dry-run]
+```
+
 ## Tests and Checks
 
 The site check gate writes to `reports/checks/`, the test gate to `reports/tests/` and built-product acceptance to `reports/acceptance/`. [Testing](testing.md) explains how to select work, prepare built inputs and interpret the result.
@@ -45,7 +59,6 @@ npm run check -- docpaths [--from=<commit> --to=<commit>] [--root=<folder>]
 npm run check -- docs [<site>] [--root=<folder>]
 npm run check -- domains [<site>] [--root=<folder>]
 npm run check -- family-cycle [<site>] [--root=<folder>]
-npm run check -- follow-up-links [<site>] [--root=<folder>]
 npm run check -- hooks [<site>] [--root=<folder>]
 npm run check -- interface-words [<site>] [--root=<folder>]
 npm run check -- keyboard [<site>] [--root=<folder>]
@@ -63,6 +76,7 @@ npm run check -- metadata [<site>] [--root=<folder>]
 npm run check -- motion-tokens [<site>] [--root=<folder>]
 npm run check -- names [<site>] [--root=<folder>]
 npm run check -- notices [<site>] [--dry] [--root=<folder>]
+npm run check -- owl-lines [cloudforest] [--root=<folder>]
 npm run check -- pages [<site>] [--root=<folder>]
 npm run check -- params [<site>] [--root=<folder>]
 npm run check -- product-records [<product>] [--root=<folder>]
@@ -79,6 +93,9 @@ npm run check -- supplements [<site>] [--root=<folder>]
 npm run check -- text-button-padding [<site>] [--root=<folder>]
 npm run check -- texts [<site>] [--dry] [--root=<folder>]
 npm run check -- ui-design-system [<site>] [--root=<folder>]
+npm run check -- unimported-exports [<site>] [--root=<folder>]
+npm run check -- web-search-links [<site>] [--root=<folder>]
+npm run check -- web-search-rules [<site>] [--root=<folder>]
 npm run check -- weight [<site>] [--root=<folder>]
 npm run check -- window-shadow-token [<site>] [--root=<folder>]
 npm run check -- wrapped-paint [<site>] [--root=<folder>]
@@ -122,7 +139,7 @@ npm run inventory:system-style -- [--only=<site>] [--totals] [--colours]
 npm run inventory:weight -- <built.html> [--dist=<site dist folder>]
 npm run journal:add -- <journal> --site=<site> --screen=<page and state> --what=<text> --kind=<added|removed|changed> [--was=<text>] [--is=<text>] --why=<reason for the change> [--removal=<number of an item of the list of allowed removals>] [--before=<tag|commit|folder>] [--root=<folder>] [--port=9800]
 npm run journal:page -- <journal> <out folder> [--allowed=<list of allowed removals>]
-npm run runs:forest -- [--game=<id> --seats=<count> --setting=<height-or-hand-size>] [--games=<count>] [--seed=<seed>] [--areas=<id+id>] [--way=<mode>] [--timer=<seconds>] [--accuracy=<profile>] [--fraction=<fraction>] [--timeout=<profile>] [--strategy=<strategy>] [--stress=<profile>]
+npm run runs:forest -- [--game=<id> --seats=<count> --setting=<height-list-count-or-hand-size>] [--games=<count>] [--seed=<seed>] [--areas=<id+id>] [--way=<mode>] [--timer=<seconds>] [--accuracy=<profile>] [--fraction=<fraction>] [--timeout=<profile>] [--strategy=<strategy>] [--stress=<profile>]
 npm run runs:forest -- --matrix [--game=<id> --seats=<count>] [--games=<count>] [--seed=<seed>]
 npm run runs:forest -- --cell=<id> --seed=<seed> --game-index=<index> [--games=<count>]
 npm run test:changed-pages -- <site|all> --against=<folder|revision> [--root=<folder>] [--list=<file>]

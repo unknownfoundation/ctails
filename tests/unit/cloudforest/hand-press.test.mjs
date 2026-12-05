@@ -35,7 +35,7 @@ function flashPressScene(isNarrow=true,withheld=null) {
     onFamilyLayer: handler => keys.set('Escape', handler), onFamilyMainAction: noop, questionWindow: null,narrow:{matches:isNarrow},CRITTER:'.critter',PICK:'.pick',
     HAND_LI:'.hand > li',FLASH_PLACES:'.flash-board > li',HAND_LI_PICKED:'.hand > li.picked',
     LIFTED_CARDS:'.hand > li.picked, .flash-board > li.picked',
-    PAUSE_ART:'.pause-art',PAUSE_CONTROLS:'#pause',RULES_OPEN:'rules-open',PAUSE_RULES:'[data-paused-tool=rules]',PAUSE_LEAVE:'[data-paused-tool=leave]',DRAW_CARD:'draw-card',HAND_TOGGLE:'.hand-toggle',LEAVE_LINK:'.leave a', REPLAY_CONTROL: '[data-go="replay"]', END_GAME: 'over',CHOICE_ITEM:'.choice-item',
+    LEAVE_DIALOG:'#leave',PAUSE_ART:'.pause-art',PAUSE_CONTROLS:'#pause',RULES_OPEN:'rules-open',PAUSE_RULES:'[data-paused-tool=rules]',PAUSE_END:'[data-paused-tool=end]',DRAW_CARD:'draw-card',HAND_TOGGLE:'.hand-toggle',END_GAME: 'over',CHOICE_ITEM:'.choice-item',
     focusQuiet:noop,tell:noop,play:noop,word:key=>key,CARD:'.card',CARD_RANK:'.rk',CARD_CAPTION:'.caption',
     $:()=>({classList:{contains:()=>false},dataset:{},textContent:'Card'}),
     $$:selector=>selector.includes('.flash-board') ? rows.filter(row=>lifted.has(row.dataset.card)) : [],

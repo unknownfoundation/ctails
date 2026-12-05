@@ -1,6 +1,6 @@
 // The shared project name, natural button sizing and grouped links in each product’s About.
 import assert from 'node:assert/strict';
-import {writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {after,before,describe,it} from 'node:test';
@@ -8,6 +8,7 @@ import {openPage} from '../../scripts/look/page.mjs';
 import {viewsOf} from '../lib/browser.mjs';
 
 const VIEWS=viewsOf('360,1440');
+const {version}=JSON.parse(readFileSync(new URL('../../package.json',import.meta.url),'utf8'));
 const BAR_VIEWS=[['320',320,740],['640',640,740],['641',641,740],...viewsOf('768,1024')];
 const PHONE_BAR_LIMIT=640;
 const EDGE_TOLERANCE=1;
@@ -40,6 +41,19 @@ describe('The family bar and About',()=>{
       document.querySelector('dialog[open] .family-about-body > p')?.textContent.trim()]),
     ['CTales','CTales','Once upon a cloud...']);
   });
+  remark('I5','shows the package version in the foot as v and its number, and not in About',async()=>{
+    const reading=await read(()=>{
+      const body=document.querySelector('dialog[open] .family-about-body');
+      const line=document.querySelector('.ft .ft-version');
+      return {about:/\d+\.\d+\.\d+/.test(body.textContent),text:line.textContent.trim(),label:line.dataset.label,
+        visible:line.checkVisibility()};
+    });
+    assert.deepEqual(reading,{about:false,text:'v'+version,label:'about.foot.version',visible:true});
+    const close="document.querySelector('dialog[open] .family-sheet-actions > button')";
+    assert.ok(await page.press(close));
+    assert.equal(await page.js("Boolean(document.querySelector('dialog[open]'))"),false);
+  });
+
   remark('FM.F02','sizes the dialog action to its content',async()=>{
     assert.equal(await read(()=>{
       const button=document.querySelector('dialog[open] .family-sheet-actions > button');

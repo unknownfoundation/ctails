@@ -38,10 +38,10 @@ function withoutPushedGroupGap(gaps, containerEnd, tolerance) {
   return isPushed ? gaps.filter(entry => entry !== widest) : gaps;
 }
 
-// Words that run on from line to line have no row of their own, a caption is one unit with its control, and a rotated
-// card's rectangle is the box that holds it, not the card.
+// Words that run on from line to line have no row of their own, a caption is one unit with its control, a rotated
+// card's rectangle is the box that holds it, not the card, and an item set out of the flow is no part of the row.
 function isLaidOutAsPart(child) {
-  return !child.inline && !child.caption && !child.transformed;
+  return !child.inline && !child.caption && !child.transformed && !child.outOfFlow;
 }
 
 function findListSpacing({ selector, children: members, bounds }, tolerance) {

@@ -7,6 +7,7 @@ import {after,before,describe,it} from 'node:test';
 import {sleep} from '../lib/browser.mjs';
 import {openPage} from '../../scripts/look/page.mjs';
 import {forest} from '../../src/apps/cloudforest/build/page-data.mjs';
+import {layoutTable} from '../../src/apps/cloudforest/features/table-layout.mjs';
 import {openTable} from './table-page.mjs';
 import {pressNext,startGame} from './live-table.mjs';
 
@@ -16,6 +17,8 @@ const DESKTOP = 1440;
 const PLACES = 20;
 const ROUNDING = 1;
 const TARGET_AT_LEAST = 24;
+// the ten columns at 76 px the large board used to lay
+const FORMER_WIDE_CARD = 76;
 const FLASH_POINTS = {low:100,middle:200,court:300,ace:300};
 
 // run in the page: each place of the board as laid out (its box without the tilt), what it holds, and where the page can scroll
@@ -140,7 +143,7 @@ describe('Flash\'s board of cards',()=>{
     });
 
     it('5.17 names the actor, signed change and Continue after a right answer and a miss at '+width,async()=>{
-      await startGame(page,{game:'flash',seats:1,width});
+      await startGame(page,{game:'flash',seats:1,width,answers:'aloud'});
       await page.settle();
       const readVerdict=()=>page.js(`(() => {
         const owl=document.querySelector('.table-owl .owl-prompt');
@@ -168,20 +171,27 @@ describe('Flash\'s board of cards',()=>{
       };
       assert.equal(await pick(300,'right'),300);
       assert.ok(await pressNext(page));
-      assert.equal(await pick(100,'wrong'),-100);
+      assert.equal(await pick(100,'wrong'),0);
     });
   }
 
-  it('F.A2 lays thirty full-width caption bands at 76 px in ten columns clear of all three plates',async()=>{
+  it('F.A2 lays thirty full-width caption bands in the column count of wideColumnChoices that gives the largest card, clear of all three plates',async()=>{
     await openTable(page,BOARD+'&seats=3',DESKTOP);
     const {places,plates,board}=await page.js(`(${readBoard})()`);
+    const config=await page.js("JSON.parse(document.querySelector('#game-data').textContent).layout");
+    const {wideColumnChoices}=config.games.flash.board.large;
+    const box=await page.js("(()=>{const {width,height}=document.querySelector('#table').getBoundingClientRect();return {width,height};})()");
+    const modelled=layoutTable(config,{game:'flash',seatCount:3,box,turn:0,counts:[0,0,0],boardPlaces:30}).board;
+    const columns=places.filter(place=>place.y===places[0].y).length;
     assert.equal(places.length,30);
-    assert.equal(places.filter(place=>place.y===places[0].y).length,10);
-    assert.ok(places.every(place=>place.width===76 && place.captionWidth===76));
+    assert.ok(wideColumnChoices.includes(columns),columns+' columns is not among '+wideColumnChoices);
+    assert.equal(columns,modelled.columns,'the column count the layout chose for the largest card');
+    assert.ok(places.every(place=>place.width===places[0].width && place.captionWidth===place.width),'one card size, caption bands full width');
+    assert.ok(Math.abs(places[0].width-Math.round((board.width-(columns-1)*modelled.gap)/columns))<=ROUNDING,'the cards fill the board');
+    assert.ok(places[0].width>FORMER_WIDE_CARD,'a card larger than the former ten columns at '+FORMER_WIDE_CARD+' px');
     assert.equal(plates.length,3);
     for(const plate of plates) assert.ok(Math.hypot(Math.max(0,board.left-plate.right,plate.left-board.right),
       Math.max(0,board.top-plate.bottom,plate.top-board.bottom))>=16-ROUNDING);
-
   });
 
   for (const [width,height] of [[1440,900],[1440,780],[1024,768]]) for (const seats of [1,2,3,4]) {
@@ -218,8 +228,32 @@ describe('Flash\'s board of cards',()=>{
     it('keeps every place in its box when a card is asked, turning the asked card, at '+width,async()=>{
       await openTable(page,BOARD,width);
       const before = (await page.js(`(${readBoard})()`)).places;
+      await page.js(`(() => {
+        window.boardFrames=[];
+        window.boardFrame=requestAnimationFrame(function tick(){
+          window.boardFrames.push({open:document.querySelector('#question-window').open,
+            face:document.querySelector('#table').dataset.questionFace,
+            slots:[...document.querySelectorAll('.flash-board > li')].map(place=>({
+              id:place.dataset.card,x:place.offsetLeft,y:place.offsetTop,width:place.offsetWidth,height:place.offsetHeight
+            }))});
+          window.boardFrame=requestAnimationFrame(tick);
+        });
+      })()`);
       for (let press=0; press<4; press++) assert.ok(await pressNext(page));
+      const frames=await page.js('cancelAnimationFrame(window.boardFrame); window.boardFrames');
+      assert.ok(frames.length>5 && frames.some(frame=>frame.open && frame.face==='question') &&
+        frames.some(frame=>frame.open && frame.face==='answer') && !frames.at(-1).open,'watched the question and answer through closing');
       const after = (await page.js(`(${readBoard})()`)).places;
+      for(const [index,frame] of frames.entries()){
+        assert.equal(frame.slots.length,PLACES);
+        for(const [slotIndex,slot] of frame.slots.entries()){
+          const was=before[slotIndex];
+          assert.equal(slot.id,was.id);
+          for(const side of ['x','y','width','height']) assert.ok(Math.abs(slot[side]-was[side])<=ROUNDING,
+            'frame '+index+' (question '+frame.open+') '+slot.id+' '+side+' moved: '+was[side]+' → '+slot[side]);
+        }
+      }
+      console.log(width+' px: '+frames.length+' frames, '+(frames.length*PLACES)+' slot boxes compared');
       assert.equal(after.length,PLACES);
       for (const [index,place] of after.entries()) {
         const was = before[index];

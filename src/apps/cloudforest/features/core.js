@@ -5,18 +5,17 @@
   var CRITTER = '.critter';
   var HEAP = '.heap';
   var TURN_LIGHT = '.turn-light';
-  var LEAVE_DIALOG = '.leave';
   var PLACE_MEDAL = '.pl';
   var PLACE_WORD = '.place';
   var CARD_RANK = '.rk';
-  const SUIT_SIGN_USE = '.sign use';
-  var VISUALLY_HIDDEN = '.vh';
   var DECK_STACK = '.deck';
   const DECKS_LEFT = '.title .decks-left';
   const FRONT_STACK = '.deck .stack';
   const DRAW_CARD = 'draw-card';
   const TABLE_CENTRE = '.centre';
   const PLAY_COVER = '#cover';
+  const LEAVE_DIALOG = '#leave';
+  const SUIT_WINDOW = '.name-suit';
   const PAUSE_ART = '.pause-art';
   const SHORT_OWL_LINE = '.owl-line';
   const TABLE_OWL_GROUP = '.table-owl';
@@ -33,14 +32,12 @@
   var C_FIG = '.c-fig';
   var SEAT_ANIMAL_NAME = '.who .vh';
   var PAUSE_CONTROLS = '#pause,#lamp,[data-go="resume"]';
-  var LEAVE_LINK = '.leave a';
-  const REPLAY_CONTROL = '[data-go="replay"]';
   const END_GAME = 'over';
   const PAUSE_RULES = '[data-paused-tool="rules"]';
-  const PAUSE_LEAVE = '[data-paused-tool="leave"]';
-  var SUBTITLE = '.sub';
-  var TIMER_SETTING = '.t-set';
+  const PAUSE_END = '[data-paused-tool="end"]';
   var CARD = '.card';
+  // marks a table left for its rules page
+  var RULES_DEPARTURE = 'forestRulesTable';
   const CARD_SEAL = '.sp';
   const CARD_CAPTION = '.caption';
   const FLASH_PLACES = '.flash-board > li';
@@ -52,7 +49,6 @@
   const LIVE_TABLE_PARTS = TABLE_TOOLS + ',dialog,.cover,.name-suit,.dealing-card';
   const QUESTION_CONTROLS = 'button,a[href]';
   var CHOICE_ITEM = '.choice-item';
-  var PILE_TIME = '.heap .time';
   var CLOCK_FIGURE = '.t-fig .s0';
   var DRAW_ANIMAL_IMG = '.draw-animal img';
   const PORTRAIT_OPTION = '.portrait-option';
@@ -67,16 +63,20 @@
   var PORTRAIT_IMG = '.portrait img';
   var SEAT = '.seat';
   var SEAT_IS_TURN = '.seat.is-turn';
+  // cards stay dim and waiting-sized until the lights come up
+  var OPENING_DEAL = 'data-opening-deal';
+  var REAR_CLOUD = '.m-back';
+  var TABLE_TITLE = '.title';
   var SUITS_BUTTON = '.suits button';
   var DATA_LABEL = '[data-label]';
   var PAGE_HEADING = 'h1';
   var RULES_OPEN = 'rules-open';
   var PLAYER_ROWS = '.players li';
-  var STORE_NOTICE = 'notice';
   var START = 'start';
   var SOUND_KNOCK = 'knock';   // a sound's name, as config/sounds.json holds it (the others are said once, where played)
   const STATE_QUESTION = 'question';
   const PILE='.pile';
+  const PILE_STACK='.pile-stack';
   const TABLE_TIMER='.timer';
   const CAPTION_SWITCH = 'input[name="captions"][value="on"]';
   const CAPTION_OFF = 'input[name="captions"][value="off"]';
@@ -86,7 +86,6 @@
   var STATE_WRONG = 'wrong';
   var STATE_LATE = 'late';
   var COVER_PAUSED = 'paused';
-  var COVER_ABANDON = 'abandon';
   var COVER_SLEPT = 'slept';
   var PARAM_SEATS = PARAM.seats;   // the address's word for the seats, which the setup's field is named by too
   var ANSWERS_ALOUD = 'aloud';

@@ -251,9 +251,72 @@
           "$value": "var(--family-verdict-mark)"
         },
         {
-          "name": "--notice-min",
-          "$value": "calc(var(--s-8) * 3.5)",
-          "$description": "224 px: the notice's sentence before its button wraps under it"
+          "name": "--notice-width",
+          "$value": "24rem"
+        },
+        {
+          "name": "--notice-inset",
+          "$value": "var(--s-5)"
+        },
+        {
+          "name": "--notice-inset-phone",
+          "$value": "var(--s-2)"
+        },
+        {
+          "name": "--notice-padding",
+          "$value": "var(--panel-padding)"
+        },
+        {
+          "name": "--notice-gap",
+          "$value": "var(--control-gap)"
+        },
+        {
+          "name": "--notice-corner",
+          "$value": "var(--r-2)"
+        },
+        {
+          "name": "--notice-offset",
+          "$value": "var(--s-2)"
+        },
+        {
+          "name": "--notice-edge-info",
+          "$value": "var(--family-hair)"
+        },
+        {
+          "name": "--notice-edge-error",
+          "$value": "var(--line)"
+        },
+        {
+          "name": "--notice-close",
+          "$value": "var(--target)"
+        },
+        {
+          "name": "--notice-close-mark",
+          "$value": "var(--s-4)"
+        },
+        {
+          "name": "--notice-close-pull",
+          "$value": "calc((var(--t-1) * var(--lh-text) - var(--notice-close)) / 2)"
+        },
+        {
+          "name": "--notice-cross-line",
+          "$value": "2.5"
+        },
+        {
+          "name": "--notice-rise",
+          "$value": "var(--s-5)"
+        },
+        {
+          "name": "--notice-enter",
+          "$value": "var(--d-3)"
+        },
+        {
+          "name": "--notice-leave",
+          "$value": "var(--d-2)"
+        },
+        {
+          "name": "--notice-room",
+          "$value": "0px"
         }
       ]
     },

@@ -8,7 +8,7 @@ import {openTable} from './table-page.mjs';
 const reviews={
   'last-card':{'must-take':'draw','king-take':'draw','no-deck':'play',shuffle:'draw','last-deck':'draw','round-finishing':'play'},
   ladder:{choose:'play','no-deck':'play',shuffle:'draw','last-deck':'draw','round-finishing':'draw'},
-  collect:{ready:'take','must-take':'refill',shuffle:'take','last-deck':'take','round-finishing':'take'}
+  collect:{ready:'play','must-take':'draw',shuffle:'play','last-deck':'play','round-finishing':'play'}
 };
 
 async function waitForPaint(page,expression){
@@ -37,9 +37,8 @@ describe('The deck games through the page scene',()=>{
           document.querySelector(selector).checkVisibility())`);
         assert.deepEqual(visibleCounts,[false,false]);
       }
-      if(action==='draw' || action==='refill'){
-        const receiver=action==='refill'?'.seat[data-source-hand]':'.seat.is-turn';
-        const seat=await page.js('document.querySelector('+JSON.stringify(receiver)+').dataset.p');
+      if(action==='draw'){
+        const seat=await page.js("document.querySelector('.seat.is-turn').dataset.p");
         const hand='.seat[data-p="'+seat+'"] .hand li[data-card]';
         const cards='Array.from(document.querySelectorAll('+JSON.stringify(hand)+'))';
         const before=await page.js(cards+'.map(row=>row.dataset.card)');
@@ -52,8 +51,7 @@ describe('The deck games through the page scene',()=>{
           return rows.length===${before.length+1} && added.length===1 && added[0].checkVisibility() &&
             added[0].getBoundingClientRect().width>0;})()`);
       }else{
-        const control=action==='take'?"document.querySelector('.collect-top:enabled') ?? document.querySelector('.seat[data-source-hand] .hand .pick:enabled')":
-          "document.querySelector('.seat.is-turn .hand .pick:enabled')";
+        const control="document.querySelector('.seat.is-turn .hand .pick:enabled')";
         assert.ok(await page.press(control));
         await waitForPaint(page,`(()=>{const heading=document.querySelector('#question-heading');
           return heading?.checkVisibility() && heading.textContent.trim().length>0 && heading.getBoundingClientRect().height>0;})()`);

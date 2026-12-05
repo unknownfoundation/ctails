@@ -21,13 +21,15 @@ The [site settings](../../src/apps/cloudforest/config/site.json) supply the shar
 | `namesWithFigures` | Allows digits in the listed names when the build checks locale text. |
 | `soupArea` | Sets the area used by Cloud Soup links on the sample cards. |
 
-Ladder offers three heights for any selected area. Flash cards uses its seat count to choose the board size and the number of boards. Collect deals one set of hands and lists.
+Ladder offers three heights for any selected area. Flash cards uses its seat count to choose the board size and the number of boards. Collect deals one set of hands and lists. The opening-hand restriction uses the game’s rule setting. It keeps jokers and a seat’s listed services in the deck during that seat’s deal.
+
+The owl’s lines live in `locales/owl.json`. An address opens with the seat’s portrait followed directly by capitalised words. The owl-line check catches a comma immediately after the portrait.
 
 ### Answer Clock
 
 The build’s game-rules validation requires an increasing, nonempty list of answer times from 60 through 180 seconds in 60-second steps: one, two or three minutes. New tables begin with the configured default, which must appear in the menu. Checkpoints retain the timer for the table that was saved. Warning thresholds descend and each is shorter than the longest duration.
 
-The table shows its warning as the time left crosses a configured threshold. A warning sounds only when it is shorter than the time chosen, so a one-minute answer has no one-minute warning. A game starts the clock at the action described in its rules. Pause, an open rules or leave cover, and a hidden tab hold the clock. The time of an answer is chosen during setup. The game clock and each seat’s turn time settle at the same instant and exclude time spent under a cover or away from a saved game.
+The table shows its warning as the time left crosses a configured threshold. A warning sounds only when it is shorter than the time chosen, so a one-minute answer has no one-minute warning. A game starts the clock at the action described in its rules. Pause holds both clocks. Opening Rules also holds them; Back resumes both from their held readings. A hidden tab or a sleeping screen also holds the clock. The time of an answer is chosen during setup. The game clock and each seat’s turn time settle at the same instant and exclude time spent under a cover or away from a saved game.
 
 ## Review Settings
 
@@ -52,7 +54,7 @@ The [deck settings](../../src/apps/cloudforest/config/deck.json) order the suits
 
 The [table layout](../../src/apps/cloudforest/config/table-layout.json) supplies the model for the wide table. The layout module `features/table-layout.mjs` returns positions in pixels. The page writes them as custom properties. Each setting is described in the file. The schema beside it validates the model.
 
-The screen manager reads the ordered phone, tablet, small-desktop and desktop bounds before the first paint. The phone row also sets the widths at which the suit keys need less space and the Leave actions need smaller labels. The build checks their order. [Screen classes](../../src/apps/cloudforest/config/screen-classes.json)
+The screen manager reads the ordered phone, tablet, small-desktop and desktop bounds before the first paint. The phone row also sets the width below which the suit keys use less space. The build checks their order. [Screen classes](../../src/apps/cloudforest/config/screen-classes.json)
 
 | Key | Effect |
 |---|---|
@@ -78,6 +80,7 @@ The [game settings](../../src/apps/cloudforest/config/rules/) have a schema besi
 | `ways` | Allows the game’s answer modes. |
 | `caption` | Chooses the area or service caption used on the game’s cards. |
 | `answerBandsByType` | Matches each difficulty type to exported bands. Ladder assigns each exported band to exactly one type. |
+| `restrictOpeningHand` | Passes over jokers and any card that fills the receiving seat’s list during the opening deal. |
 | `handSize` | Sets the number of cards in each opening hand. |
 | `wrongDrawCount`, `jackSkipCount`, `queenExtraCount`, `kingDrawCount`, `aceReplaySeatCount` | Set the penalty and the effects of a right special card in Last card. |
 | `captionShown` | Sets the initial visibility of area captions in Last card, Ladder and Flash cards. |
@@ -86,7 +89,7 @@ The [game settings](../../src/apps/cloudforest/config/rules/) have a schema besi
 | `boardSizeBySeats` | Sets the number of cards laid once for each Flash seat count. |
 | `hardPlacesPerBoard` | Reserves at least this many independent hard questions on each Flash board. |
 | `pointsByPrintedBand` | Sets the points printed on each band of Flash cards. |
-| `initialScore`, `scoreFloor` | Set the starting score and the lowest score after a miss or expiry in Flash. |
+| `initialScore` | Set the starting score in Flash; a miss or expiry adds no points. |
 | `jokerCount` | Sets how many jokers Last card and Collect add to the deck. |
 
 The compact rule sheets fill their slots with validated settings. [Rules locale](../../src/apps/cloudforest/locales/rules.json)

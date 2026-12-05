@@ -45,9 +45,9 @@ const COUNT_PECKS = `window.__pecks = []; window.__repeats = [];
 
 const REGISTER = readSunsetRecords();
 const SOURCE_TARGET_ENTRIES = {
-  'fsx-file-gateway': ['AWS lifecycle list', 'Further reading', 'Ask AI'],
-  'data-pipeline': ['AWS announcement', 'Ask AI'],
-  'snowball-edge': ['AWS page', 'Migration guide', 'Further reading', 'Ask AI'],
+  'fsx-file-gateway': ['AWS lifecycle list', 'Further reading', 'Search the web'],
+  'data-pipeline': ['AWS announcement', 'Search the web'],
+  'snowball-edge': ['AWS page', 'Migration guide', 'Further reading', 'Search the web'],
 };
 
 export async function checkSunsetSourceTargets(page, id) {
@@ -117,7 +117,7 @@ function readEntryState(id) {
     date: row.querySelector('.row-when time')?.dateTime ?? null,
     dateText: row.querySelector('.row-when time')?.textContent.trim() ?? null,
     expanded: [...document.querySelectorAll('main .row:has(.row-knob[aria-expanded=true])')].map(entry => entry.id),
-    links: [...row.querySelectorAll('.card .source-links .source-link:not([data-ask-ai])')].map(link =>
+    links: [...row.querySelectorAll('.card .source-links .source-link:not([data-web-search])')].map(link =>
       ({ address: link.getAttribute('href'), target: link.target })),
     guide: row.querySelector('.card .source-link [data-label="source.migrationGuide"]')?.closest('a').getAttribute('href') ?? null,
   };
@@ -195,7 +195,7 @@ function readVersionYear(id) {
   const row = document.getElementById(id);
   const group = row?.closest('section.sub');
   const date = row?.querySelector('.row-when time');
-  const heading = group?.querySelector('h3 time');
+  const heading = group?.querySelector('summary time');
   const count = group?.querySelector('[data-count=rows]');
   return {
     day: date?.dateTime,
@@ -233,6 +233,12 @@ async function checkVersionYear({ page, tab, records, versions }) {
     headingYear: null, headingText: null, count: versions.filter(({ record }) => record.ends > rewound).length },
   'N123 the rewound row keeps its date and joins the upcoming versions');
   assert.equal((await page.read(readVersionYear, LATER_VERSION)).group, 'versions-ahead');
+  await tab.key('ArrowRight');
+  const endedAgain = await page.until((read, id) => {
+    const row = read(id);
+    return row.groupYear && row;
+  }, 'N123 advancing the day did not return the version to its end year', readVersionYear, EARLIER_VERSION);
+  assert.deepEqual(endedAgain, past, 'N123 the addressed version stays readable after crossing its deadline again');
 }
 
 function readRegisterAddress(address, { mobile: phone, width }, deadlines, upcoming, readNext, painted, inView) {
@@ -323,9 +329,9 @@ function readRegisterAddress(address, { mobile: phone, width }, deadlines, upcom
     check(view(knob, { action: true }), 'direct entry did not land with its knob available');
     if (phone) check(knob.getBoundingClientRect().height >= TOUCH_TARGET, 'the entry knob lost its phone touch target');
     if (entry === 'snowball-edge') {
-      const citations = [...row.querySelectorAll('.card a:not([data-ask-ai])')];
-      const askAi = row.querySelector('.card a[data-ask-ai]');
-      check(askAi?.innerText.trim() === 'Ask AI' && !askAi.parentElement.nextElementSibling && painted(askAi), 'Snowball Edge is missing the Ask AI link after its sources');
+      const citations = [...row.querySelectorAll('.card a:not([data-web-search])')];
+      const webSearch = row.querySelector('.card a[data-web-search]');
+      check(webSearch?.innerText.trim() === 'Search the web' && !webSearch.parentElement.nextElementSibling && painted(webSearch), 'Snowball Edge is missing the Search the web link after its sources');
       const names = citations.map(node => painted(node) ? node.innerText.trim() : '');
       check(citations.every(node => node.matches('.source-links .source-link')) &&
         names.join('|') === 'AWS page|Migration guide|Further reading', 'Snowball Edge is missing a named source chip');
@@ -470,11 +476,18 @@ function readRegisterAddress(address, { mobile: phone, width }, deadlines, upcom
     check(document.activeElement === heading, 'About did not focus its title');
     const headingPaint = getComputedStyle(heading);
     check(parseFloat(headingPaint.outlineWidth) === 0 && headingPaint.boxShadow === 'none', 'About shows a focus ring on the title');
-    check(dialog.getBoundingClientRect().bottom <= bottom + 1, 'the date strip covers About');
+    const bounds = dialog.getBoundingClientRect();
+    const barBottom = document.querySelector('.fam').getBoundingClientRect().bottom;
+    check(bounds.top >= barBottom && bounds.bottom <= innerHeight, 'About is below the family bar and inside the viewport');
+    if (phone) check(bounds.top === barBottom && bounds.bottom === innerHeight, 'About fills the phone below the bar');
+    const inAbout = element => inView(element, { bottom: innerHeight, width }, painted);
     const close = dialog.querySelector('[data-do=close]');
-    const last = dialog.querySelector('section:last-child a');
-    last.scrollIntoView({ block: 'center' });
-    check(view(close) && view(last), 'About cannot scroll to its last link while Close stays available');
+    const body = dialog.querySelector('.family-about-body');
+    const last = [...body.querySelectorAll('section a[href]')].at(-1);
+    check(!/\d+\.\d+\.\d+/.test(body.textContent) && /^v\d+\.\d+\.\d+$/.test(document.querySelector('.ft .ft-version')?.textContent),
+      'the version stands in the foot, not in About');
+    if (last) last.scrollIntoView({ block: 'center' });
+    check(last && inAbout(close) && inAbout(last), 'About cannot scroll to its last link while Close stays available');
   }
   check(root.scrollWidth <= innerWidth && scrollport.scrollWidth <= scrollport.clientWidth, 'register scrolls sideways');
   return failures;
@@ -483,7 +496,7 @@ function readRegisterAddress(address, { mobile: phone, width }, deadlines, upcom
 async function checkSourceActivation({ page, tab, entry, destinations }) {
   for (const [index, { address }] of destinations.entries()) {
     const control = 'document.getElementById(' + JSON.stringify(entry) + ')' +
-      '.querySelectorAll(".card .source-link:not([data-ask-ai])")[' + index + ']';
+      '.querySelectorAll(".card .source-link:not([data-web-search])")[' + index + ']';
     const original = await tab.js(control + '?.getAttribute("href")');
     assert.equal(original, address, 'N122 source control ' + (index + 1) + ' retains its destination');
     const targets = async () => {
@@ -541,7 +554,7 @@ export async function checkSunsetRemovals(page) {
   // Use the live date controller to cross one entry's deadline without activating its link.
   const links = await page.read(async () => {
     const dial = document.querySelector('#when');
-    const card = document.querySelector('#lambda-nodejs22-x [data-ask-ai="retirement"]');
+    const card = document.querySelector('#lambda-nodejs22-x [data-web-search="entry"]');
     const before = card.getAttribute('href');
     const target = card.getAttribute('target');
     const original = dial.value;
@@ -555,8 +568,8 @@ export async function checkSunsetRemovals(page) {
     await new Promise(resolve => requestAnimationFrame(resolve));
     return { before, after, target, dark };
   });
-  assert.ok(new URL(links.before).searchParams.get('q'), 'RR.02 Ask AI has a question before activation');
-  assert.notEqual(links.after, links.before, 'RR.02 Ask AI updates when the day crosses a deadline');
+  assert.ok(new URL(links.before).searchParams.get('q'), 'RR.02 Search the web has a question before activation');
+  assert.notEqual(links.after, links.before, 'RR.02 Search the web updates when the day crosses a deadline');
   assert.equal(links.target, '_blank');
   assert.equal(links.dark, true, 'RR.06 the sky darkens at the end of the dial');
 
@@ -762,7 +775,7 @@ export async function checkSunsetWithoutScripts({ page, tab, url, view }) {
       const opening = inView(next[0], viewport, painted, { action: true }) &&
         inView(next[0]?.parentElement.querySelector('.next-when time'), viewport, painted) &&
         (phone || ['.sky-stage', '.ruler'].every(selector => inView(document.querySelector(selector), viewport, painted)));
-      const years = document.querySelectorAll('#shut-down details.year > summary');
+      const years = document.querySelectorAll('#register details.year > summary');
       for (const summary of years) {
         summary.scrollIntoView({ block: 'center', behavior: 'instant' });
         if (inView(summary, viewport, painted, { action: true })) summary.click();

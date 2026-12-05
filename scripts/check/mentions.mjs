@@ -11,6 +11,8 @@ import { BUG_REPORT, CALENDAR_DATE, OPEN_TASK, PROJECT_HISTORY } from './mention
 
 const MACHINE_PATH = /(?:^|[\s(`'":=])\/(?:Applications|Users|private|home|tmp|var|opt\/homebrew|usr\/local)\//;
 const ABSOLUTE = /(?:^|[\s(`'":=<])(?:file:\/\/\/|\/(?!\/)(?:[\w.-]+\/|[\w.-]+\.[\w-]+\b)|[a-z]:[\\/][^\s]|\\\\[^\s\\]+[\\/]|~[\w.-]*[\\/]|\$(?:HOME|\{HOME\})[\\/]|%USERPROFILE%[\\/])/i;
+// a checkout's own working folder: what lives there is one developer's, so neither a doc nor code points into it
+const WORKING_FOLDER = /(?:^|[\s(`'":=\/])\.tmp\b/;
 const AI = /\b(AI|assistants?|agents?|LLMs?|Claude|Codex|Gemini|GPT|Copilot)\b/i;
 // a code span that is one id joined by hyphens, an address's `#` or `?` before it allowed; or the address of a built
 // page of a site (`cloudsoup/generative-ai/index.html`, with its `#` or `?`), a folder of ids joined by hyphens
@@ -30,20 +32,16 @@ const AWS_NAMES = (existsSync(SOUP_AREAS) ? walk(SOUP_AREAS, (n) => n.endsWith('
     return [area.name.text, ...cards.flatMap(card => [card.name.text, card.shortName?.text])];
   })
   .filter((n) => typeof n === 'string' && (AI.test(n) || PROJECTS.test(n))).sort((a, b) => b.length - a.length);
-// the label of the family's follow-up link is a word of the interface a doc must be able to quote; it is read from the
-// family's locale file, so the allowed spelling is the one the pages show and nothing else
-const SEARCH_WORDS = join(ROOT, 'src/family/locales/search.json');
-const FOLLOW_UP_LABEL = existsSync(SEARCH_WORDS) ? JSON.parse(read(SEARCH_WORDS)).followUp?.label : undefined;
-const INTERFACE_LABELS = typeof FOLLOW_UP_LABEL === 'string' && AI.test(FOLLOW_UP_LABEL) ? [FOLLOW_UP_LABEL] : [];
 const findings = [];
 let filesRead = 0;
 
 function scanLine(file, line, text) {
-  const words = [...AWS_NAMES, ...INTERFACE_LABELS].reduce((s, name) => s.split(name).join(''), text.replace(/User-Agent/g, ''));
+  const words = AWS_NAMES.reduce((s, name) => s.split(name).join(''), text.replace(/User-Agent/g, ''));
   const prose = words.replace(CODE_ID, '').replace(STATE_QUERY, '');
   const location = `${rel(file)}:${line}`;
   for (const [pattern, reason, source] of [
     [ABSOLUTE, 'an absolute path or home path', text],
+    [WORKING_FOLDER, 'a working folder', text],
     [CALENDAR_DATE, 'a calendar date', text.replace(STATE_QUERY, '').replace(/https?:\/\/[^\s`<>]+/g, '')],
     [OPEN_TASK, 'an open task marker', words],
     [BUG_REPORT, 'a bug report', words],
@@ -77,6 +75,7 @@ function scanSource(file) {
   for (const [i, text] of source.split('\n').entries()) {
     const raw = proseLines.get(i + 1) ?? '';
     if (MACHINE_PATH.test(text) && !ABSOLUTE.test(raw)) findings.push(`${rel(file)}:${i + 1}: an absolute path: ${text.trim().slice(0, 90)}`);
+    if (WORKING_FOLDER.test(text) && !WORKING_FOLDER.test(raw)) findings.push(`${rel(file)}:${i + 1}: a working folder: ${text.trim().slice(0, 90)}`);
     if (raw) scanLine(file, i + 1, raw);
   }
 }

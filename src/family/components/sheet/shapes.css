@@ -5,9 +5,16 @@
   inline-size: min(var(--family-sheet-width), calc(100% - 2 * var(--panel-padding))); min-inline-size: 0; font: var(--type-body); }
 .family-sheet-reading[open]:not(:modal) { position: static; margin: var(--section-gap) auto; }
 .family-sheet-reading[open]:not(:modal) > .family-sheet-actions { display: none; }
-.family-sheet:modal { position: fixed; z-index: var(--layer-sheet); inset: 0; margin: auto; block-size: fit-content;
-  max-block-size: calc(100% - 2 * var(--panel-padding)); overflow: auto; overscroll-behavior: contain; }
-.family-sheet::backdrop { background: var(--sheet-veil); }
+/* Locking a page that scrolls keeps its scrollbar's room (features/scrollbar-room.js marks it); a page that fits has none. */
+:root[data-page-scrolls] { scrollbar-gutter: stable; }
+/* A native dialog and its backdrop paint outside the document's stacking order.
+   End both below the bar. A short dialog still centres on its old desktop line. */
+:root:has(:modal, [data-window-open], dialog[open]:not(.family-sheet-reading)) { overflow: hidden; }
+.family-sheet:modal { position: fixed; z-index: var(--layer-sheet); inset: calc((100% - var(--notice-room)) / 2) 0 auto;
+  margin: 0 auto; block-size: fit-content; translate: 0 max(-50%, calc(var(--bar-end) - (100dvh - var(--notice-room)) / 2));
+  max-block-size: min(var(--sheet-limit, 100%), calc(100dvh - var(--notice-room) - var(--bar-end) - var(--panel-padding)));
+  overflow: auto; overscroll-behavior: contain; }
+.family-sheet::backdrop { inset-block-start: var(--bar-end); background: var(--sheet-veil); }
 .family-sheet-reading { --family-sheet-width: var(--reading-sheet-width); --family-sheet-inset: var(--reading-sheet-inset); }
 .family-sheet-confirmation { inline-size: max-content; max-inline-size: min(var(--compact-sheet-width), calc(100% - 2 * var(--panel-padding))); }
 .family-sheet :is(h2, h3, h4, p) { margin: 0; overflow-wrap: anywhere; }
@@ -44,6 +51,18 @@
 .family-sheet-reading:modal { grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
 .family-sheet-reading > .family-sheet-body { max-inline-size: var(--measure); min-inline-size: 0; }
 .family-sheet-reading:modal > .family-sheet-body { overflow: auto; overscroll-behavior: contain; }
+@media (max-width: 40rem) {
+  /* A retry inside a window remains reachable alongside that window's own actions. */
+  :is(dialog.family-sheet:modal, dialog.family-sheet[open]:not(.family-sheet-reading), [data-window-open]) {
+    inset: var(--bar-end) 0 0; margin: 0; inline-size: 100%; max-inline-size: none;
+    block-size: auto; max-block-size: none; border-radius: 0; translate: none;
+    overscroll-behavior: contain;
+  }
+  .family-sheet-confirmation:modal { align-content: start; }
+  .family-sheet:modal:has(:popover-open) {
+    padding-block-end: calc(var(--family-sheet-inset, var(--panel-padding)) + var(--notice-room));
+  }
+}
 .family-about-body { display: grid; gap: var(--section-gap); }
 .family-about-body > section { display: grid; gap: var(--heading-gap); }
 

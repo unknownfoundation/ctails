@@ -17,14 +17,14 @@ Choose an area, play a quiz and read its report. Review addresses open individua
 | `dialog` | away opens “Paused” after a hidden tab, leave opens “Leave the quiz?” over a question, and about opens “About this page”. |
 | `length` | The preferred length in Set the quiz. A retired length uses the closest configured choice, within the selected pool’s capacity. |
 | `load` | loading or failed, the waiting and retry forms of Set the quiz |
-| `notice` | 1 opens the lost-progress dialog for corrupt or unknown-format answers. unavailable shows the quiet line for a browser that refuses a read or write. |
+| `notice` | 1 shows the lost-answers notice. unavailable shows the storage notice. Both leave the quiz available. |
 | `picked` | 1 leaves one choice selected in a two-answer question review. Otherwise both picks are selected. |
 | `q` | Position in the review quiz, limited to its length. The usual position is question 3. The long-statement review uses question 4, and the two-pick review uses question 6. |
 | `signal` | 60, 30 or 10 seconds left on the question clock. Choose a longer time than the threshold to see its signal and announcement. |
 | `sound` | off: the bar's sound switch off |
 | `state` | The screen or example to open, as listed below. The plain address opens the home with its entrance. |
 | `steps` | Review length from 2 to 30, limited to the available questions. In an area’s setup, a value below the first offered size previews a smaller pool. |
-| `time` | 60, 120 or 180 seconds per question. The default is 60. |
+| `time` | 60, 120 or 180 seconds per question. The default is 120. |
 
 | Address Suffix | Shows | Plays |
 |---|---|---|
@@ -34,19 +34,19 @@ Choose an area, play a quiz and read its report. Review addresses open individua
 | `?state=facts` | A question whose choices are types of one service, before the answer: each choice is its name alone |  |
 | `?state=home` | the home: the large masthead and the list of quizzes | the masthead's aerostat rises on entrance and on a press. Pressing the sun opens its rays. Pressing the score aerostat lights its burner and lifts it above its score. |
 | `?state=home&dialog=about` | the dialog About this page over the dimmed home |  |
-| `?state=home&notice=1` | The lost-progress dialog over the home after a corrupt or unknown-format save. “Got it” dismisses it. |  |
-| `?state=home&notice=unavailable` | The home with a quiet line explaining that this browser cannot keep answers. A reader can still open a quiz. |  |
+| `?state=home&notice=1` | The information notice on the home after an unreadable saved answer history. “Got it” dismisses it. |  |
+| `?state=home&notice=unavailable` | The home with an information notice about unavailable answer storage. A reader can still open a quiz. |  |
 | `?state=home&sound=off` | the home with the bar's sound switch off |  |
 | `?state=late` | Question 3 with “Time is up.” and the right answer marked. “Next question” opens question 4. |  |
 | `?state=longest-pair` | The longest answer choice in a two-answer question with Confirm ready |  |
 | `?state=longest-single` | The longest answer choice in a single-answer question |  |
 | `?state=longest-single-stem` | The longest single-answer stem with its choices |  |
 | `?state=longstem&area=analytics` | A long question about transforming and delivering events and accessing topics, with its service choices |  |
-| `?state=longstem&area=analytics&notice=1` | The lost-progress dialog over the longest two-answer stem, with Confirm ready |  |
-| `?state=longstem&area=analytics&notice=1&picked=1` | The lost-progress dialog over the longest two-answer stem, with “Pick 1 more to confirm” |  |
+| `?state=longstem&area=analytics&notice=1` | The lost-answers notice beside the longest two-answer stem, with Confirm ready |  |
+| `?state=longstem&area=analytics&notice=1&picked=1` | The lost-answers notice beside the longest two-answer stem, with “Pick 1 more to confirm” |  |
 | `?state=noscript` | The static home, sample questions with their answers open, the report and About this page in reading order. The Sound switch and dialog Close button are hidden. |  |
 | `?state=paired-evidence` | Two correct answers with their own Cloud Soup and AWS page chips |  |
-| `?state=paired-services` | Two correct services with named evidence chips and a follow-up search after the second |  |
+| `?state=paired-services` | Two correct services with named evidence chips and a web search after the second |  |
 | `?state=picktwo` | the pick of two with two choices picked, selection marks and Confirm ready |  |
 | `?state=picktwo&picked=1` | the pick of two with one choice picked and “Pick 1 more to confirm” |  |
 | `?state=question` | question 3 of 8, the second missed before it: the small masthead, where the quiz stands, the fresh question clock, the stem and its choices |  |
@@ -63,7 +63,7 @@ Choose an area, play a quiz and read its report. Review addresses open individua
 | `?state=right&q=6` | A Storage verdict with a Cloud Soup card link and a direct AWS page link. |  |
 | `?state=sentence` | A sentence choice wraps in full |  |
 | `?state=sentencepair` | A sentence pick of two |  |
-| `?state=setup` | “Set the quiz” over the home with the Storage name and icons, all three question-count choices and 1 min per question selected under “Time to answer” |  |
+| `?state=setup` | “Set the quiz” over the home with the Storage name and icons, all three question-count choices and 2 min per question selected under “Time to answer” |  |
 | `?state=setup&area=all&length=60` | All areas with 60 questions selected |  |
 | `?state=setup&area=all&load=loading` | Sequential loading progress for All areas |  |
 | `?state=setup&area=analytics` | Analytics setup with lengths calculated from the full Analytics pool |  |
@@ -74,7 +74,7 @@ Choose an area, play a quiz and read its report. Review addresses open individua
 | `?state=setup&area=identity` | Identity with 20 selected and 40 and 60 disabled |  |
 | `?state=setup&area=identity&steps=12` | Setup with a 12-question review pool and no length choices |  |
 | `?state=setup&area=storage` | Storage setup: the area's name and icons, the lengths and the time per question |  |
-| `?state=setup&load=failed` | “The questions did not load.” with “Try again” available and Start disabled |  |
+| `?state=setup&load=failed` | The error notice offers Retry while Start stays visible and disabled |  |
 | `?state=setup&load=loading` | “Loading the questions…” with Start disabled |  |
 | `?state=setup&time=120` | Time set to two minutes per question |  |
 | `?state=sources` | Cloud Soup and AWS page chips for the sentence answer |  |

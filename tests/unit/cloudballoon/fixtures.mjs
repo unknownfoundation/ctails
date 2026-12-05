@@ -9,7 +9,7 @@ export const rules = {
     { signal: '60', at: 60, figure: 1 },
   ],
 };
-// the rules as the page offers its times: one, two and three minutes, one minute chosen
+// The offered minute choices with the first choice as a fixture default.
 export const offeredRules = { ...rules, time: { choices: [60, 120, 180], chosen: 60 } };
 // The family timer is a lexical part of the browser bundle. Inject that same function at the clock seam.
 const timePart = new URL('../../../src/family/features/time.js', import.meta.url);

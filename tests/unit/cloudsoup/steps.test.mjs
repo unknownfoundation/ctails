@@ -11,12 +11,12 @@ const AREAS = [
   area('databases', ['amazon-rds']),
 ];
 const VIEWS = orderViews(AREAS);
-const name = (view) => (view === null ? null : view.kind === 'terms' ? 'terms' : view.kind === 'area' ? view.area.id : view.card.id);
+const name = (view) => (view === null ? null : view.kind === 'area' ? view.area.id : view.card.id);
 const steps = (key) => { const { previous, next } = stepsOf(VIEWS, key); return [name(previous), name(next)]; };
 
 describe('orderViews', () => {
-  it('lays each area\'s overview, then its cards, in the areas\' order, and the terms last', () => {
-    assert.deepEqual(VIEWS.map(name), ['containers', 'amazon-ecs', 'amazon-ecr', 'storage', 'amazon-ebs', 'amazon-s3', 'aws-elastic-disaster-recovery', 'developer-tools', 'databases', 'amazon-rds', 'terms']);
+  it('lays each area\'s overview, then its cards, in the areas\' order', () => {
+    assert.deepEqual(VIEWS.map(name), ['containers', 'amazon-ecs', 'amazon-ecr', 'storage', 'amazon-ebs', 'amazon-s3', 'aws-elastic-disaster-recovery', 'developer-tools', 'databases', 'amazon-rds']);
   });
 
   it('names each view\'s area, and a card\'s area beside it', () => {

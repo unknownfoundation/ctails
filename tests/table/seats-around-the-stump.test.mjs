@@ -39,14 +39,19 @@ function measureTable() {
     return bounds;
   };
   const shown = selector => [...document.querySelectorAll(selector)].filter(element => element.checkVisibility({visibilityProperty:true}));
-  return {box:{width:table.width,height:table.height},
+  return {box:{width:table.width,height:table.height},screenClass:document.documentElement.dataset.screenClass,
     boardPlaces:document.querySelectorAll('.flash-board > li').length,seats:shown('.seat').map(seat => {
       const hand = seat.querySelector('.hand');
+      const slots=[...hand.querySelectorAll(':scope > li:not(.gone,.drawn)')];
+      const marks=slots.map(slot=>[...slot.querySelectorAll('.corner,[data-caption="service"]')].filter(mark=>mark.offsetWidth)
+        .map(mark=>({x:mark.offsetLeft,y:mark.offsetTop,width:mark.offsetWidth+1,height:mark.offsetHeight,
+          isCaption:mark.dataset.caption==='service'})));
       return {id:seat.dataset.p,place:seat.dataset.place,turn:seat.classList.contains('is-turn'),plate:rect(seat.querySelector('.plate')),
-        hand:hand.checkVisibility() ? rect(hand) : null,count:hand.querySelectorAll(':scope > li:not(.gone,.drawn)').length,
+        hand:hand.checkVisibility() ? rect(hand) : null,count:slots.length,marks,ids:slots.map(slot=>slot.dataset.card),
         cards:hand.checkVisibility() ? [...hand.querySelectorAll('li:not(.gone,.drawn) .card')].map(flatCard) : []};
     }),
-    middle:Object.fromEntries(['.heap .deck','.heap .pile','.heap .timer','.heap .pile .rule'].map(selector => [selector,document.querySelector(selector) && rect(document.querySelector(selector))])),
+    centre:{deck:rect(document.querySelector('.heap .stack')),pile:rect(document.querySelector('.heap .pile-stack')),
+      lantern:rect(document.querySelector('.heap .lantern')),pool:rect(document.querySelector('.heap .glow'))},
     creatures:Object.fromEntries(shown('.critter').map(item => [item.className.match(/c-(\w+)/)[1],rect(item)]))};
 }
 const near = (a,b,label,tolerance = ROUNDING) => assert.ok(Math.abs(a-b) <= tolerance,label+': '+a+' against '+b);
@@ -65,21 +70,38 @@ describe('The seats round the stump',()=>{
       const turn = table.seats.findIndex(seat => seat.turn);
       const config=await page.js("JSON.parse(document.querySelector('#game-data').textContent).layout");
       assert.deepEqual(config,tableConfig,'the embedded layout matches the source config');
-      const layout = layoutTable(tableConfig,{game,seatCount,box:table.box,turn,counts:table.seats.map(seat => seat.count),boardPlaces:table.boardPlaces || undefined});
+      const layout = layoutTable(tableConfig,{game,seatCount,box:table.box,screenClass:table.screenClass,
+        turn,counts:table.seats.map(seat => seat.count),boardPlaces:table.boardPlaces || undefined,
+        hands:table.seats.map(seat=>seat.ids),marks:table.seats.map(seat=>seat.marks),
+        plateHeights:table.seats.map(seat=>seat.plate.height)});
       table.seats.forEach((seat,index) => {
         const label = game+' seat '+seat.id+' ('+seat.place+')';
         assert.equal(seat.place,layout.seats[index].at,label+': the place');
         const placed=layout.seats[index].plate;
         const atBottom=sidePlate(seat.place);
-        for (const side of ['x','width']) near(seat.plate[side],placed[side],label+' plate '+side);
+        if (table.screenClass==='small-desktop' && seat.place!=='right') {
+          near(seat.plate.x+seat.plate.width,placed.x+placed.width,label+' plate edge beside the hand');
+          assert.ok(seat.plate.width>=placed.width-ROUNDING,label+' fits at least the model width');
+        } else {
+          near(seat.plate.x,placed.x,label+' plate start');
+          near(seat.plate.width,placed.width,label+' plate width');
+        }
         near(plateLine(seat.plate,atBottom),plateLine(placed,atBottom),label+' plate baseline');
       });
       if (layout.centre) {
-        near(table.middle['.heap .deck'].x,layout.centre.deck.x,'the deck x');
-        near(table.middle['.heap .deck'].y,layout.centre.deck.y,'the deck y');
-        near(table.middle['.heap .timer'].x,layout.centre.lantern.x,'the lantern x');
-        near(table.middle['.heap .timer'].y,layout.centre.lantern.y,'the lantern y');
-        if (layout.centre.pile) near(table.middle['.heap .pile'].x,layout.centre.pile.x,'the pile x');
+        const {deck,pile,lantern,gap}=layout.centre;
+        const cardHeight=deck.height-tableConfig.centre.labelHeight;
+        for (const [name,model] of Object.entries({deck,pile,lantern})) {
+          const painted=table.centre[name];
+          near(painted.x,model.x,name+' x');
+          near(painted.y,model.y,name+' y');
+          near(painted.width,model.width,name+' width');
+          near(painted.height,name==='lantern' ? lantern.height : cardHeight,name+' height');
+        }
+        const pool=table.centre.pool;
+        near(pool.y+pool.height/2,deck.y+deck.height/2,'lantern pool and deck at the same level');
+        near(table.centre.pile.x-table.centre.deck.x-table.centre.deck.width,gap,'deck to pile air');
+        near(table.centre.lantern.x-table.centre.pile.x-table.centre.pile.width,gap,'pile to lantern air');
       }
       const creatures = layout.creatures;
       if (game==='ladder') {
@@ -124,6 +146,10 @@ describe('The seats mirrored about the table\'s axis',()=>{
   after(async()=>{await page?.close();});
   for (const [game,address] of GAMES.filter(([name]) => GAMES_WITH_HANDS.includes(name))) for (const seatCount of [3,4]) for (const {width,height} of MIRRORED_WINDOWS) {
     it(game+' with '+seatCount+' seats at about '+width+': the side hand holds its plate edge and occupied twins mirror each other through each turn',async()=>{
+      // the top seat stands where four seats put it at every count of seats
+      await openTable(page,tableWithSeats(address,4),width,height);
+      const fourSeats = await page.js(`(${measureTable})()`);
+      const fourTop = fourSeats.seats.find(seat=>seat.place==='top').hand;
       await openTable(page,tableWithSeats(address,seatCount),width,height);
       for (const seatNumber of SEAT_NUMBERS[seatCount]) {
         await setSeatInTurn(page,seatNumber);
@@ -134,7 +160,10 @@ describe('The seats mirrored about the table\'s axis',()=>{
         if (seatCount===3) {
           assert.deepEqual(table.seats.map(s=>s.place),['foot','left','top']);
           near(left.hand.x,left.plate.x,label+' left hand and plate share the outer edge');
-          for (const seat of table.seats.filter(s=>s.place!=='left')) near(seat.hand.x+seat.hand.width/2,table.box.width/2,label+' axis hand');
+          const foot = table.seats.find(seat=>seat.place==='foot');
+          near(foot.hand.x+foot.hand.width/2,table.box.width/2,label+' the foot hand on the axis');
+          const top = table.seats.find(seat=>seat.place==='top');
+          near(top.hand.x+top.hand.width/2,fourTop.x+fourTop.width/2,label+' the top hand where four seats put it');
           continue;
         }
         near(left.plate.x,table.box.width-right.plate.x-right.plate.width,label+': the plates');

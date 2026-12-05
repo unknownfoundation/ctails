@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 
 const AREA = 'databases/index.html';
 const CARD = 'databases/amazon-aurora/index.html';
-const TERMS = 'terms/index.html#term-longest-prefix-match';
 const LONG_SOURCE_CARDS = ['storage/amazon-s3/index.html', 'networking/aws-direct-connect/index.html', 'compute/amazon-ec2-auto-scaling/index.html'];
 const AREA_TITLES = ['networking', 'management', 'application-integration', 'business-applications', 'compute'];
 const LOAD_BALANCING = 'networking/elastic-load-balancing/index.html';
@@ -19,8 +18,8 @@ const PAPER = 'rgb(255, 255, 255)';
 const MIN_CONTRAST = 4.5;
 const PHONE_WIDTH = 360;
 const FOOT_GAPS = [4, 4, 4];
-// a panel that closes with its Ask AI button leaves one step less: the button's own space makes up the reading gap
-const HEADING_GAPS = { panelToPanel: 48, afterAskAi: 32, kindToSub: 24, subToItem: 12 };
+// a panel that closes with its Search the web button leaves one step less: the button's own space makes up the reading gap
+const HEADING_GAPS = { panelToPanel: 48, afterWebSearch: 32, kindToSub: 24, subToItem: 12 };
 const TYPE = { body: 16, item: 18, subheading: 22 };
 const SOURCE_TOLERANCE = 1;
 const CONTROL_SIZE = { well: 24, menuIcon: 20, menuWell: 26, menuRadius: 6, button: 44, leading: 24, outline: 3 };
@@ -85,7 +84,7 @@ export function measureSoupSheet(tolerance) {
   const title = find('.svc-head .plate');
   const group = find('.soup-tabs');
   const headingMarks = all('.soup-svc .section-source').length;
-  const ask = all('[data-ask-ai]').map(link => ({
+  const webSearches = all('[data-web-search]').map(link => ({
     contrast: contrast(paint(link)), last: link === link.closest('.sec').lastElementChild,
   }));
   const rows = all('.source-list-link').map((link, index) => {
@@ -131,7 +130,7 @@ export function measureSoupSheet(tolerance) {
   const betweenPanels = all('.col-main > .panel + :is(.panel, .facts)').map(panel => {
     const previous = panel.previousElementSibling;
     return { gap: gap(previous, panel),
-      endsInAskAi: previous.dataset.kind !== 'choose' && Boolean(previous.querySelector(':scope > .sec:last-child > .ask-ai-mark')) };
+      endsInWebSearch: previous.dataset.kind !== 'choose' && Boolean(previous.querySelector(':scope > .sec:last-child > .web-search-mark')) };
   });
   const subGaps = all('.panel .sec-head').flatMap(head => head.nextElementSibling ? [gap(head, head.nextElementSibling)] : []);
   const table = all('table.cmp').map(table => ({ stacked: style(table.tHead).position === 'absolute',
@@ -141,10 +140,10 @@ export function measureSoupSheet(tolerance) {
   const foot = find('.ft-in');
   const scene = find('.ft-scene');
   const page = document.documentElement;
-  return { width: innerWidth, scrollWidth: page.scrollWidth, sideRows, tiles, kinds, tabs, headingMarks, ask, rows,
+  return { width: innerWidth, scrollWidth: page.scrollWidth, sideRows, tiles, kinds, tabs, headingMarks, webSearches, rows,
     title: title && { paint: paint(title), contrast: contrast(paint(title)) },
-    group: group && { paint: paint(group), pill: style(group, '::before').backgroundColor,
-      contrast: contrast([style(group, '::before').backgroundColor, style(group).color]) },
+    group: group && { paint: paint(group), radius: px(group,'borderTopLeftRadius'),
+      height: box(group).height, contrast: contrast(paint(group)) },
     panelGaps, betweenPanels, subGaps, table,
     facts: facts && { edge: px(facts, 'borderTopWidth'), tracks: style(find('.figs')).gridTemplateColumns.split(' ').length,
       size: ['.facts h3', '.facts .pair-nm', '.fig-val'].map(selector => px(find(selector), 'fontSize')) },
@@ -167,8 +166,8 @@ export function soupSheetCases({ visit, page }) {
     } },
     { name: 'AR.02 P2 the group subheading stands in an ink pill with words that read on it', async run() {
       const { group } = await measure();
-      assert.deepEqual(group.paint, ['rgba(0, 0, 0, 0)', PAPER]);
-      assert.equal(group.pill, INK);
+      assert.deepEqual(group.paint, [INK, PAPER]);
+      assert.ok(group.radius >= group.height / 2,'the ink ground has pill ends');
       assert.ok(group.contrast >= MIN_CONTRAST);
     } },
     { name: 'P3 P4 P5 the kinds use the same plates and unoutlined glyph wells, with light subheadings', async run() {
@@ -207,11 +206,11 @@ export function soupSheetCases({ visit, page }) {
       });
       assert.ok(!overflows);
     } },
-    { name: 'SM.02 D02 R11 card headings are plain and Ask AI ends its section', async run() {
-      const { headingMarks, ask } = await measure();
+    { name: 'SM.02 D02 R11 card headings are plain and Search the web ends its section', async run() {
+      const { headingMarks, webSearches } = await measure();
       assert.equal(headingMarks, 0);
-      assert.ok(ask.length > 0);
-      assert.ok(ask.every(mark => mark.last && mark.contrast >= MIN_CONTRAST));
+      assert.ok(webSearches.length > 0);
+      assert.ok(webSearches.every(mark => mark.last && mark.contrast >= MIN_CONTRAST));
     } },
     { name: 'F4 SM.03 D04 FR.20 and FR.21 full source addresses wrap inside their numbered rows', async run() {
       for (const address of [CARD, ...LONG_SOURCE_CARDS]) {
@@ -311,7 +310,7 @@ export function soupSheetCases({ visit, page }) {
           return { shadow: face.boxShadow, block: style(selector, '::before').backgroundColor,
             leading: parseFloat(face.lineHeight), height: parseFloat(face.minBlockSize) };
         };
-        const mark = style('.ask-ai-mark');
+        const mark = style('.web-search-mark');
         const field = style('.find .field');
         return { service: press('.ft-about'), mark: [mark?.borderTopWidth, mark?.boxShadow],
           field: [style('.find .field', '::before').borderTopWidth, field.boxShadow] };
@@ -324,23 +323,6 @@ export function soupSheetCases({ visit, page }) {
       assert.equal(controls.field[0], '3px');
       assert.ok(controls.mark[1].includes(INK) && controls.field[1].includes(INK));
     } },
-    { name: 'B2 a wrapping term Button keeps distinct text lines inside one face', async run() {
-      await visit(TERMS);
-      const measured = await page.read(() => {
-        const button = document.querySelector('#term-longest-prefix-match .row-btn');
-        const face = button.querySelector('.pr-face') ?? button;
-        button.style.inlineSize = '10ch';
-        const label = face.querySelector('[data-field]');
-        const range = document.createRange();
-        range.selectNodeContents(label);
-        const lines = [...range.getClientRects()].filter(rect => rect.height && rect.width);
-        return { lines: lines.length, gaps: lines.slice(1).map((line, index) => line.top - lines[index].bottom),
-          faces: face.getClientRects().length, leading: parseFloat(getComputedStyle(face).lineHeight) };
-      });
-      assert.ok(measured.lines >= 2 && measured.gaps.every(gap => gap > 0));
-      assert.equal(measured.faces, 1);
-      assert.ok(measured.leading >= CONTROL_SIZE.leading);
-    } },
     { name: 'T1 and T2 the table shares padding and alignment and Facts uses section typography', async run() {
       const { table, facts, width } = await measure();
       assert.ok(table.length > 0);
@@ -351,8 +333,8 @@ export function soupSheetCases({ visit, page }) {
     { name: 'SM.03 D11 G1 and G2 panels leave 48 px, kind headings 24 px and subheadings 12 px', async run() {
       const { panelGaps, betweenPanels, subGaps, foot } = await measure();
       assert.ok(betweenPanels.length > 0);
-      const wrongGaps = betweenPanels.filter(({ gap, endsInAskAi }) =>
-        Math.abs(gap - (endsInAskAi ? HEADING_GAPS.afterAskAi : HEADING_GAPS.panelToPanel)) > SUBPIXEL);
+      const wrongGaps = betweenPanels.filter(({ gap, endsInWebSearch }) =>
+        Math.abs(gap - (endsInWebSearch ? HEADING_GAPS.afterWebSearch : HEADING_GAPS.panelToPanel)) > SUBPIXEL);
       assert.deepEqual(wrongGaps, []);
       assert.ok(panelGaps.length > 0 && panelGaps.every(gap => Math.abs(gap - HEADING_GAPS.kindToSub) <= 1));
       assert.ok(subGaps.length > 0 && subGaps.every(gap => Math.abs(gap - HEADING_GAPS.subToItem) <= 1));

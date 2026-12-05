@@ -17,7 +17,7 @@ describe('The accepted owl presentation', () => {
 
   it('T.17 draws a different line when woken again even if the next random value repeats', () => {
     assert.equal(typeof owl.nextOwlLine,'function');
-    const lines = ['Stop it','What do you want?','I was asleep, you know'];
+    const lines = ['Stop it','What do you want?','I was asleep'];
     const first = owl.nextOwlLine(lines,-1,()=>0);
     const second = owl.nextOwlLine(lines,first,()=>0);
     assert.equal(lines[first],'Stop it');
@@ -27,8 +27,8 @@ describe('The accepted owl presentation', () => {
 
   it('T.20 keeps approved prompts and both sets of wake lines in the locale', () => {
     const { table, pause, verdict }=read('locales/owl.json');
-    for (const lines of Object.values(verdict)) for (const line of lines) assert.equal(line.match(/[.!?]/g)?.length,1,line);
-    assert.deepEqual(table?.choose,['Prove it, follow {mark}','No bluffing, follow {mark}']);
+    for (const lines of Object.values(verdict)) for (const line of lines) assert.match(line,/^\{answerer\}\{flashScore\} [A-Z].*Continue.*\.$/);
+    assert.deepEqual(table?.choose,['Prove it. Follow {mark}','No bluffing. Follow {mark}']);
     assert.equal(pause?.peek.length,6);
     assert.equal(pause?.wake.length,5);
   });
@@ -55,7 +55,7 @@ describe('The visible owl line',()=>{
     const paint=runInNewContext(readFileSync(new URL('features/owl-prompt.js',product),'utf8')+'\npaintShortOwl',{
       table:{},$:selector=>selector==='line'?line:signs.get(selector),SHORT_OWL_LINE:'line',
       CSS:{escape:value=>value.replaceAll(quote,escapedQuote)},suitWord:suit=>suit,word:key=>key,GAME_LAST_CARD:'last-card',GAME:{ladder:'ladder'},
-      holdTurnLight:false,topPlayCover:()=>null,OWL_SEED_OFFSET:0,seeded:()=>()=>0,
+      holdTurnLight:false,OWL_SEED_OFFSET:0,seeded:()=>()=>0,
       playElement:(tag,style,text='')=>({tag,text,append(...parts){this.parts=parts;}}),DATA:{shared:{owlVariants:{[key]:prompt}},
         owlBoardLines:Object.fromEntries(Object.entries(words.table).map(([name,value])=>['table.'+name,value]))},
     });
@@ -79,20 +79,17 @@ describe('The visible owl line',()=>{
     assert.match(parts.map(part=>part.text).join(''),/continue/i);
     assert.deepEqual((await draw({key:'cover.away',game:'ladder'})).map(part=>part.tag),['span']);
   });
-  it('the template splitter keeps a comma or stop in one piece with the preceding portrait, as a name keeps it',async()=>{
-    for (const [key,index,mark] of [['take.penalty',0,','],['round.finishing',0,'.']]) {
-      const parts=await draw({key,index});
-      const seat=parts.find(part=>part.parts?.some(child=>child.tag==='img'));
-      assert.ok(seat,key);
-      assert.equal(seat.parts.at(-1),mark,key);
-      const after=parts[parts.indexOf(seat)+1];
-      assert.notEqual(after?.text?.[0],mark,key);
+  it('the owing seat and the last seat addressed start with a portrait and capitalised words',async()=>{
+    for (const key of ['take.penalty','round.finishing']) {
+      const [seat,words]=await draw({key});
+      assert.equal(seat.tag,'img',key);
+      assert.match(words.text,/^ [A-Z]/,key);
     }
   });
   it('the king draw prompt shows the owing seat and the two-card instruction',async()=>{
     const parts=await draw({key:'take.king',actor:'two',owed:2});
     assert.equal(parts[0].src,'../family/animals/hare.svg');
-    assert.equal(parts[1].text,'Take two, then play');
+    assert.equal(parts[1].text,'Take two and then play');
   });
   it('S1.13 the opening invites any card without asking for a suit',async()=>{
     const parts=await draw({key:'choose'});

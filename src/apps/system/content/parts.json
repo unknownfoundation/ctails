@@ -7,7 +7,7 @@
   { "id": "tabs", "part": "Row of jumps", "has": { "cloudsoup": false, "cloudballoon": false, "cloudforest": false, "cloudsunset": true } },
   { "id": "row", "part": "Row that opens to a card or an entry", "has": { "cloudsoup": true, "cloudballoon": false, "cloudforest": false, "cloudsunset": true } },
   { "id": "search", "part": "Search field with its empty state", "has": { "cloudsoup": true, "cloudballoon": false, "cloudforest": false, "cloudsunset": true } },
-  { "id": "notice", "part": "The store’s notice", "has": { "cloudsoup": false, "cloudballoon": true, "cloudforest": true, "cloudsunset": false } },
+  { "id": "notice", "part": "Notices", "has": { "cloudsoup": true, "cloudballoon": true, "cloudforest": true, "cloudsunset": true } },
   { "id": "choice", "part": "Choice of an answer (three, four, pick two)", "has": { "cloudsoup": false, "cloudballoon": "yes; Confirm only for pick two*", "cloudforest": "yes, with Confirm", "cloudsunset": false } },
   { "id": "verdict", "part": "Verdict and the way back", "has": { "cloudsoup": false, "cloudballoon": true, "cloudforest": true, "cloudsunset": false } },
   { "id": "cardlink", "part": "Link to a card in Cloud Soup", "has": { "cloudsoup": false, "cloudballoon": true, "cloudforest": true, "cloudsunset": true } },

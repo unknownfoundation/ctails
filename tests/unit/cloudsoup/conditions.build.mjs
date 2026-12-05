@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { AREAS } from '../../../src/apps/cloudsoup/build/content.mjs';
 import { cardPage } from '../../../src/apps/cloudsoup/build/paths.mjs';
-import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
+import { textOf, walk } from '../../../scripts/check/html.mjs';
 import { built, cardArticle } from './page-records.mjs';
 
 function* conditionsIn(value) {

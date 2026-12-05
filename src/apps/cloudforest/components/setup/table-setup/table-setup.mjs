@@ -103,7 +103,7 @@ ${way(ANSWERS_ALOUD)}
             <legend data-label="setup.length">${T('setup.length')}</legend>
             <div class="set-choices row length-choices"></div>
           </fieldset>
-          <fieldset class="grp">
+          <fieldset class="grp answer-timer">
             <legend data-label="setup.timer">${T('setup.timer')}</legend>
             <div class="set-choices row">
 ${answerTimer.choices.map((seconds,index) => timer(seconds,index,answerTimer.chosen)).join('\n')}
@@ -132,6 +132,7 @@ ${areas.map(areaChip).join('\n')}
   <footer class="set-foot family-sheet-actions family-sheet-foot family-sheet-actions-setup">
     <button class="btn btn-quiet set-back" type="button"><span data-label="common.back">${T('common.back')}</span></button>
     <button class="btn set-next" data-family-main type="button"><span data-label="setup.next">${T('setup.next')}</span></button>
+    <p class="start-reason" role="status" hidden></p>
     <button class="btn set-start" data-family-main id="start" type="button" hidden disabled aria-disabled="true"><span data-label="setup.start">${T('setup.start')}</span></button>
   </footer>
 </dialog>

@@ -155,12 +155,12 @@ remark('SP.07', 'footer rows and inside edges use the small spacing step', stora
   assert.deepEqual(spacing, ['4px', '4px', '4px', '4px']);
 }, '#foot');
 
-remark('SP.08', 'Ask AI ends its section as a Mark button', s3, async () => {
-  const links = await read(() => [...document.querySelectorAll('[data-ask-ai]')].map(link => [
-    link.matches('a.ask-ai-mark'), link === link.closest('.sec').lastElementChild,
+remark('SP.08', 'Search the web ends its section as a Mark button', s3, async () => {
+  const links = await read(() => [...document.querySelectorAll('[data-web-search]')].map(link => [
+    link.matches('a.web-search-mark'), link === link.closest('.sec').lastElementChild,
   ]));
   assert.ok(links.length && links.every(link => link.every(Boolean)), JSON.stringify(links));
-}, '[data-ask-ai]');
+}, '[data-web-search]');
 
 remark('SP.09', 'sidebar areas have equal inset on both sides', storage, async width => {
   if (width === PHONE) await tab.act({ press: '#services' }, DRAWER_WAIT);
@@ -211,7 +211,7 @@ remark('SP.12', 'the icon-only search cross shares the field border width and cl
 
 remark('SP.13', 'keyboard focus draws a black ring and a separate paper gap', s3, async () => {
   await tab.key('Tab');
-  const rings = await read(() => [...document.querySelectorAll('.marks a, .soup-bar a, [data-ask-ai]')].map(button => {
+  const rings = await read(() => [...document.querySelectorAll('.marks a, .soup-bar a, [data-web-search]')].map(button => {
     button.focus({ preventScroll: true });
     const style = getComputedStyle(button);
     return [style.outlineColor, style.outlineStyle, style.boxShadow];

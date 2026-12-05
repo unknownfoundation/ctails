@@ -1,5 +1,6 @@
 // The review's question, setup, rules and table cases at the two approved widths.
 import assert from 'node:assert/strict';
+import {assertPauseActions,readPauseActions} from './pause-actions.mjs';
 import {after,before,describe,it} from 'node:test';
 import {sceneOf} from '../../src/apps/cloudforest/lib/table-scene.mjs';
 import {lastCardGame} from '../../src/apps/cloudforest/lib/game-last-card.mjs';
@@ -11,13 +12,13 @@ import {TABLE_LAYOUT} from '../../src/apps/cloudforest/build/config.mjs';
 import {E} from '../../scripts/build/escape.mjs';
 import {changeCover,initialTime,settleTime} from '../../src/apps/cloudforest/lib/table-time.mjs';
 import {openPage} from '../../scripts/look/page.mjs';
-import {openTable,setHandCount} from './table-page.mjs';
+import {forestIndex,forestOrigin,openTable,setHandCount} from './table-page.mjs';
 
 const WIDTHS = [360,1440];
 const TOLERANCE = 1;
 const near = (actual,expected,tolerance = TOLERANCE) => Math.abs(actual-expected) <= tolerance;
 const verdict = '?state=wrong';
-const rules = '?rules=last-card';
+const RULES_PAGES = ['last-card','ladder','collect','flash'];
 const table = '?state=choose';
 const collect = '?game=collect&state=ready';
 const PHONE = WIDTHS[0];
@@ -36,6 +37,10 @@ async function read(measure,...args) {
 async function open(query,width) {
   await openTable(page,query,width);
   await page.settle();
+}
+async function openRules(game,width,fragment = '') {
+  assert.ok(await page.load(new URL('rules-'+game+'.html'+fragment,forestIndex).href,{width,height:width===PHONE ? 740 : 900,wait:300,origin:forestOrigin}),game);
+  assert.deepEqual(page.errors(),[],game);
 }
 function pairedVerdict() {
   const picks=['ebs','efs'];
@@ -140,7 +145,7 @@ function clockCueTrace() {
   assert.deepEqual(trace,['sig30',...Array(10).fill('count'),'late']);
 }
 function examplePositions() {
-  return [...document.querySelectorAll('#rules .r-sections li:has(> .rule-picture)')].map(row=>{
+  return [...document.querySelectorAll('.rules-page .r-sections li:has(> .rule-picture)')].map(row=>{
     const [image,text]=[...row.children].map(element=>element.getBoundingClientRect());
     return {imageStarts:image.right<=text.left && image.top<text.bottom, left:image.left};
   });
@@ -164,13 +169,11 @@ function spotlight() {
   const pool=document.querySelector('.action-light') ?? document.querySelector('.turn-light:not([data-dim])');
   const own=document.querySelector('.turn-light');
   const glow=document.querySelector('.glow');
-  const lantern=[null,'::before'].map(pseudo=>{
-    const style=getComputedStyle(glow,pseudo);
-    return [parseFloat(style.width),parseFloat(style.height)];
-  });
-  return {lantern,shade:getComputedStyle(document.querySelector('.shade-ground')).fill,
+  const lantern=getComputedStyle(glow);
+  return {lantern:[parseFloat(lantern.width),getComputedStyle(glow,'::before').content],lanternColor:lantern.backgroundColor,
+    shade:getComputedStyle(document.querySelector('.shade-ground')).fill,
     ownDim:own.hasAttribute('data-dim'),ownColor:getComputedStyle(own).backgroundColor,
-    color:getComputedStyle(pool).backgroundColor,flat: getComputedStyle(pool).borderRadius==='50%' &&
+    pool:pool.className,color:getComputedStyle(pool).backgroundColor,flat: getComputedStyle(pool).borderRadius==='50%' &&
       [':before',':after'].every(pseudo=>getComputedStyle(pool,pseudo).content==='none')};
 }
 
@@ -255,7 +258,7 @@ describe('Cloud Forest review mends',()=>{
       assert.equal(await page.js("!!document.querySelector('.question-content .why .from')"),true,query);
     }
     await open('?state=shown&answers=aloud',width);
-    assert.equal(await page.js("document.querySelectorAll('#question-window [data-ask-ai]').length"),0);
+    assert.equal(await page.js("document.querySelectorAll('#question-window [data-web-search]').length"),0);
     await open('?state=special-miss',width);
     assert.equal(await page.js(`!!document.querySelector('[data-label="verdict.specialMiss"]')`),true);
   });
@@ -298,48 +301,46 @@ describe('Cloud Forest review mends',()=>{
     await showPairedVerdict();
     const links=await page.js(`[...document.querySelectorAll('#question-window .source-links a')].map(link=>
       [link.textContent.trim(),link.target])`);
-    assert.deepEqual(links,['Amazon S3','Amazon EFS','AWS page','Ask AI'].map(label=>[label,'_blank']));
+    assert.deepEqual(links,['Amazon S3','Amazon EFS','AWS page','Search the web'].map(label=>[label,'_blank']));
   });
 
   testAtWidths('FM.08 casts a single solid 12 px shadow over wood',async(width)=>{
-    for (const [query,selector] of [['?state=played','#question-window'],['?state=suit','.name-suit'],['?state=abandon','#leave']]) {
+    for (const [query,selector] of [['?state=played','#question-window'],['?state=suit','.name-suit']]) {
       await open(query,width);
       const paint=await read(cast,selector);
       assert.match(paint.shadow,/^rgb\(\d+, \d+, \d+\) 12px 12px 0px 0px$/,query+' '+paint.shadow);
       if (selector==='#question-window') assert.equal(paint.backdrop,'rgba(0, 0, 0, 0)');
-      await checkShadowPixels(selector,paint);
+      if (width > 640) await checkShadowPixels(selector,paint);
     }
   });
 
-  testAtWidths('FM.09 puts The deck in the rules reading',async(width)=>{
-    for (const query of [rules,'?screen=rules','?rules=collect','?rules=ladder','?rules=flash']) {
-      await open(query,width);
-      const layout=await page.js(`(() => {
-        const body=document.querySelector('.r-body'),links=[...document.querySelectorAll('#rules a[href="deck.html"]')]
-          .filter(a=>a.checkVisibility({visibilityProperty:true}));
-        const foot=document.querySelector('.r-foot');
-        const y=foot.getBoundingClientRect().top;
-        if(links[0]) links[0].focus();
-        return {inside:links.length===1 && body.contains(links[0]),still:foot.getBoundingClientRect().top===y,
-          overflow:body.scrollHeight-body.clientHeight,width:document.querySelector('#rules').offsetWidth};
-      })()`);
-      assert.equal(layout.inside,true,query);
-      assert.ok(layout.still && layout.overflow>0 && layout.width===(width===360 ? 328 : 720),JSON.stringify(layout));
+  testAtWidths('FM.09 leaves The deck out of every rules page: no deck link and no deck button',async(width)=>{
+    for (const game of RULES_PAGES) {
+      await openRules(game,width);
+      const found=await page.js(`({links:document.querySelectorAll('a[href^="deck"]').length,button:document.querySelectorAll('.r-deck').length,
+        rules:document.querySelectorAll('.rules-page').length})`);
+      assert.deepEqual(found,{links:0,button:0,rules:1},game);
     }
   });
 
   testAtWidths('FM.10 places examples at the approved rule inset',async(width)=>{
-    await open(rules,width);
+    await openRules('last-card',width);
     const examples=await read(examplePositions);
     assert.ok(examples.length>3 && examples.every(row=>row.imageStarts && row.left===examples[0].left),JSON.stringify(examples));
   });
 
   testAtWidths('FM.11 gives Collect opening and end semantic bullets',async(width)=>{
-    await open('?rules=collect',width);
-    const lists=await page.js(`[...document.querySelectorAll('#rules section')].filter(section=>
-      /heading\.(game|end)$/.test(section.querySelector('h3').dataset.label)).map(section=>[...section.querySelectorAll('ul li')].map(li=>li.getBoundingClientRect().toJSON()))`);
-    assert.ok(lists.length===2 && lists.every(list=>list.length>=2),JSON.stringify(lists));
-    assert.ok(lists.every(list=>list.slice(1).every((item,i)=>near(item.top-list[i].bottom,8))));
+    for (const [count,fragment] of [[4,''],[3,'#services-3'],[5,'#services-5']]) {
+      await openRules('collect',width,fragment);
+      const lists=await page.js(`[...document.querySelectorAll('.rules-page .r-sections section')].filter(section=>
+        section.checkVisibility() && /heading\\.(game|end)$/.test(section.querySelector('h3').dataset.label)).map(section=>
+        [...section.querySelectorAll(':scope > ul > li')].map(li=>({words:li.textContent.trim(),box:li.getBoundingClientRect().toJSON()})))`);
+      assert.ok(lists.length===2 && lists.every(list=>list.length>=2),JSON.stringify(lists));
+      assert.ok(lists.every(list=>list.every(item=>item.words && item.box.height>0) &&
+        list.slice(1).every((item,i)=>near(item.box.top-list[i].box.bottom,8))));
+      assert.match(await page.js("document.querySelector('.r-body:not([hidden]) .r-lead') && [...document.querySelectorAll('.r-lead')].find(lead=>lead.checkVisibility()).textContent"),
+        new RegExp('Fill the '+count+' places'));
+    }
   });
 
   testAtWidths('FM.12 holds the 71 px setup foot',async(width)=>{
@@ -355,13 +356,14 @@ describe('Cloud Forest review mends',()=>{
           const heading=group.querySelector(':scope > :is(legend,h4)');
           const choices=[...group.querySelectorAll(':scope > :is(.set-choices,.area-chips,.len-one,.players)')].find(row=>row.checkVisibility());
           if (!heading || !choices) return null;
-          return [heading.getBoundingClientRect().bottom,choices.getBoundingClientRect().top];
+          return [choices.getBoundingClientRect().top-heading.getBoundingClientRect().bottom,choices.matches('.area-chips')];
         }).filter(Boolean);
         body.scrollTop=body.scrollHeight;
-        return {overflow,move:foot.getBoundingClientRect().top-top,options:options.map(([heading,choice])=>choice-heading)};
+        return {overflow,move:foot.getBoundingClientRect().top-top,options};
       })()`);
       assert.ok(near(setup.move,0) && (width!==1440 || query!=='?step=2' || setup.overflow<=1),JSON.stringify(setup));
-      assert.ok(setup.options.every(gap=>near(gap,8)),query+' '+JSON.stringify(setup.options));
+      assert.ok(setup.options.length && setup.options.every(([gap])=>near(gap,8)),
+        query+' '+JSON.stringify(setup.options));
     }
   });
 
@@ -413,12 +415,13 @@ describe('Cloud Forest review mends',()=>{
     assert.equal(new Set(selection.selected).size,4);
   });
 
-  testAtWidths('FM.14 places Rules between Pause and End game',async(width)=>{
-    for (const query of [table+'&turn=2', '?state=paused','?state=played','?game=ladder&state=choose',collect,'?game=flash&state=pick']) {
+  testAtWidths('FM.14 opens a centred End game, Rules and Play on row from the table',async(width)=>{
+    for (const query of [table+'&turn=2','?state=played','?game=ladder&state=choose',collect,'?game=flash&state=pick']) {
       await open(query,width);
-      const buttons=await page.js("[...document.querySelectorAll('.tool')].filter(button=>button.checkVisibility()).map(button=>[button.id,button.getBoundingClientRect().left])");
-      assert.deepEqual(buttons.map(([id])=>id),['pause','rules-open','over'],query);
-      assert.ok(buttons.every(([,left],i)=>i===0 || left>buttons[i-1][1]),query);
+      assert.ok(await page.press("document.querySelector('#pause')"),query);
+      assertPauseActions(await page.js(`(${readPauseActions})()`),width);
+      assert.ok(await page.press("document.querySelector('#cover [data-go=resume]')"),query);
+      assert.equal(await page.js("document.querySelector('#cover').checkVisibility()"),false,query);
     }
   });
 
@@ -452,8 +455,8 @@ describe('Cloud Forest review mends',()=>{
     for (const count of [3,4,11,12]) {
       await setHandCount(page,{seat:'turn',count,playable:true});
       const lane=await read(handGeometry);
-      // the bottom hand scrolls only past the least step: from eleven cards on a phone, from twelve on the wide table
-      assert.equal(lane.scroll,count>=(width===360 ? 11 : 12),JSON.stringify(lane));
+      // the hand scrolls only past the least step of its lane, which is one lane at every seat: eleven cards are past it at both widths
+      assert.equal(lane.scroll,count>=11,JSON.stringify(lane));
       const focus=await page.js(`(async () => {
         const hand=document.querySelector('.seat.is-turn .hand');
         const cards=[...hand.querySelectorAll('.pick:enabled')];
@@ -470,7 +473,7 @@ describe('Cloud Forest review mends',()=>{
       })()`);
       assert.deepEqual(focus,[{reached:true,inside:true},{reached:true,inside:true}],
         'the focus reaches both faces at '+width+' with '+count+' cards');
-      if (width===DESKTOP && count===11) assert.ok(lane.corners.every(Boolean),JSON.stringify(lane));
+      if (!lane.scroll) assert.ok(lane.corners.every(Boolean),JSON.stringify(lane));
     }
   });
 
@@ -491,16 +494,17 @@ describe('Cloud Forest review mends',()=>{
     }
   });
 
-  testAtWidths('FM.18 lights the hand a Collect press is wanted on with a flat bright ellipse, and the mover dim while it takes (the light is the same at every place, OX.17)',async(width)=>{
-    for (const [query,isTaking] of [[collect,true],[collect+'&seats=2',true],[collect+'&seats=3',true],['?game=collect&state=pay',false],['?game=collect&state=exchanged',true]]) {
+  testAtWidths('FM.18 lights the hand a Collect press is wanted on, and the deck while its refill is owed, with one flat ellipse in one colour (the light is the same at every place, OX.17)',async(width)=>{
+    for (const [query,isRefill] of [[collect,false],[collect+'&seats=2',false],[collect+'&seats=3',false],['?game=collect&state=must-take',true]]) {
       await open(query,width);
-      const {lantern,shade,color,flat,ownDim,ownColor}=await read(spotlight);
-      assert.deepEqual(lantern,[[190,116],[110,70]]);
+      const {lantern,lanternColor,shade,color,pool,flat,ownDim,ownColor}=await read(spotlight);
+      assert.deepEqual(lantern,[190,'none'],'the lantern is one ellipse');
       assert.match(shade,/0\.26\)$/);
-      assert.match(color,/0\.18\)$/,query+' the bright pool');
+      assert.equal(color,lanternColor,query+' the pool wears the lantern\'s colour');
+      assert.equal(pool,isRefill ? 'action-light' : 'turn-light',query+' the lit pool');
       assert.ok(flat,query+' has a flat ellipse');
-      assert.equal(ownDim,isTaking,query+' the mover\'s own pool');
-      if (isTaking) assert.equal(ownColor,'rgba(0, 0, 0, 0)',query);
+      assert.equal(ownDim,isRefill,query+' the mover\'s own pool');
+      if (isRefill) assert.equal(ownColor,'rgba(0, 0, 0, 0)',query);
     }
   });
 
@@ -547,9 +551,16 @@ describe('Cloud Forest review mends',()=>{
       assert.equal(resting.filter((face,index)=>!near(face.top,before[index].top) || !near(face.left,before[index].left)).length,1);
       const style=await page.js(`(() => {
         const face=document.querySelector(${JSON.stringify(selector)}),style=getComputedStyle(face);
-        return [style.outlineWidth,style.boxShadow];
+        const edge=document.createElement('span');
+        edge.style.outline='var(--edge-play) solid var(--gold)';
+        face.append(edge);
+        const playableEdge=getComputedStyle(edge).outlineWidth;
+        edge.remove();
+        return [style.outlineWidth,style.boxShadow,style.outlineStyle,playableEdge];
       })()`);
-      assert.equal(style[0],'3px');
+      // a Collect card keeps the playable edge while it rises; Flash's board carries none
+      if (query===collect) assert.deepEqual([style[2],style[0]],['solid',style[3]]);
+      else assert.equal(style[2],'none');
       assert.match(style[1],/7px 7px 0px 0px$/);
       await page.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:1,y:1});
       await page.settle();

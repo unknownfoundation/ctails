@@ -52,9 +52,6 @@
         "waitingStepShare": {
           "type": "string"
         },
-        "leastCardShare": {
-          "type": "string"
-        },
         "seatShifts": {
           "type": "string"
         },
@@ -65,6 +62,9 @@
           "type": "string"
         },
         "proofBoxes": {
+          "type": "string"
+        },
+        "desktopHands": {
           "type": "string"
         },
         "leastStepShare": {
@@ -112,12 +112,14 @@
         "creatures",
         "games",
         "waitingStepShare",
-        "leastCardShare",
         "seatShifts",
         "referenceGame",
         "leastBox",
         "proofBoxes",
-        "leastStepShare",
+        "desktopHands",
+        "desktopHands",
+    "leastStepShare",
+
         "turnCardShare",
         "ring",
         "air",
@@ -185,13 +187,26 @@
       ],
       "additionalProperties": false
     },
+    "desktopHands": {
+      "type": "object",
+      "properties": {
+        "screenClass": {
+          "type": "string"
+        },
+        "reachShare": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "screenClass",
+        "reachShare"
+      ],
+      "additionalProperties": false
+    },
     "leastStepShare": {
       "type": "number"
     },
     "waitingStepShare": {
-      "type": "number"
-    },
-    "leastCardShare": {
       "type": "number"
     },
     "turnCardShare": {
@@ -361,14 +376,20 @@
         "gapShare": {
           "type": "number"
         },
+        "spreadGapShare": {
+          "type": "number"
+        },
+        "stackedGap": {
+          "type": "integer"
+        },
         "lanternShare": {
           "type": "number"
         },
         "lanternAspect": {
           "type": "number"
         },
-        "timeHeight": {
-          "type": "integer"
+        "lanternFootShare": {
+          "type": "number"
         },
         "deckArrow": {
           "type": "object",
@@ -393,9 +414,11 @@
         "topClearance",
         "labelHeight",
         "gapShare",
+        "stackedGap",
+        "spreadGapShare",
         "lanternShare",
         "lanternAspect",
-        "timeHeight",
+        "lanternFootShare",
         "deckArrow"
       ],
       "additionalProperties": false
@@ -798,9 +821,6 @@
             "axisHandWidth": {
               "type": "integer"
             },
-            "laneCornerStep": {
-              "type": "number"
-            },
             "waitingShare": {
               "type": "number"
             }
@@ -808,7 +828,6 @@
           "required": [
             "cardWidth",
             "axisHandWidth",
-            "laneCornerStep",
             "waitingShare"
           ],
           "additionalProperties": false
@@ -1142,6 +1161,9 @@
         "offset": {
           "type": "integer"
         },
+        "rungOffset": {
+          "type": "integer"
+        },
         "icon": {
           "type": "integer"
         },
@@ -1154,6 +1176,7 @@
       },
       "required": [
         "offset",
+        "rungOffset",
         "icon",
         "markGap",
         "mark"
@@ -1171,8 +1194,8 @@
     "cardHeightShare",
     "hand",
     "leastStepShare",
+
     "waitingStepShare",
-    "leastCardShare",
     "turnCardShare",
     "referenceGame",
     "leastBox",

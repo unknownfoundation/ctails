@@ -50,7 +50,7 @@
     if(!soundOn) return;
     if(!delay) return play(cue);
     const clock=trackMotion(element,[],{duration:delay});
-    return clock.finished.then(()=>play(cue),error=>{if(error.name!=='AbortError') showPartError(error);});
+    return clock.finished.then(()=>play(cue),error=>{if(error.name!=='AbortError') showGameProblem(error);});
   }
   function paintDeckArrow(shown){
     const arrow=$('.deck-arrow',table);
@@ -60,7 +60,7 @@
 
   async function shufflePile({at,cards,position=playing.table}={}){
     const deck=$(FRONT_STACK,table);
-    const pile=$('.pile-stack',table);
+    const pile=$(PILE_STACK,table);
     const stage=playElement('span','shuffle-stage');
     deck.after(stage);
     const stack=stage;
@@ -83,6 +83,7 @@
     for(let i=0;i<count;i++){
       const layer=playElement('span','cb shuffle-card');
       layer.setAttribute('aria-hidden','true');
+      layer.dataset.card=gathered[i];
       const card=position.cardPlaces[gathered[i]];
       const face=playElement('span','shuffle-face');
       if(position.collect) face.innerHTML=window.ForestBoards.collectFace(card,{service:collectServices.get(card.service),word,suitWord,escape:escapeHtml});
@@ -152,11 +153,14 @@
       finally { face.classList.remove('in-flight'); }
       return;
     }
-    // Ladder has no pile place yet. Its played card lands over the board before the question opens.
-    face=playElement('span','dealing-card board-landing');
+    // A rebuild can empty the pile before the last move into it is painted.
+    const pile=$(PILE_STACK,table);
+    face=playElement('span','pile-flight');
     face.dataset.card=move.card;
-    paintPhysicalCard(face,t.cardPlaces[move.card],t);
-    table.append(face);
+    if (t.collect) face.innerHTML=window.ForestBoards.collectFace(t.cardPlaces[move.card],
+      {service:collectServices.get(t.cardPlaces[move.card].service),word,suitWord,escape:escapeHtml});
+    else paintPhysicalCard(face,t.cardPlaces[move.card],t);
+    pile.append(face);
     try {await cardFlight(face,pileFlightFrames(delta(origin,face)),move.kind);}
     finally {face.remove();}
   }
@@ -165,7 +169,7 @@
     const position=playing.table;
     tableScene=readScene(position,[{type:'rebuilt',ids:position.zones.deck}]);
     paintTableOwl(position,playing.actions(),null,d.activeElement);
-    startTableMotion(()=>shufflePile({at}),showPartError,()=>{
+    startTableMotion(()=>shufflePile({at}),showGameProblem,()=>{
       tableScene=readScene(playing.table,[]);
       paintTableOwl(playing.table,playing.actions(),null,d.activeElement);
       paintDeckArrow(tableScene.deckArrow);
@@ -212,7 +216,8 @@
     const flight=moveToSlots(moves.map(move=>move.card),kind,null,receiveHandCard);
     table.removeAttribute('data-before-deal');
     await flight;
-    table.removeAttribute('data-opening-deal');
+    table.removeAttribute(OPENING_DEAL);
+    layOutTable();
   }
 
   // Flight lives over the table so a scrolling hand can clip cards at rest and still show the full deal.
@@ -250,6 +255,9 @@
       table.append(flight);
       const width = inSlot ? box.width : handWidth || source.width;
       flight.style.setProperty('--cw',width+'px');
+      // the flying copy stands outside its hand: it carries where it lands, so a card bound for the hand in turn draws
+      // a Collect icon at that hand's size from the first frame and never grows as it lands (seat.css)
+      if (face.closest?.(SEAT_IS_TURN)) flight.dataset.toTurn = '';
       flight.style.inlineSize = width+'px';
       const height = inSlot ? box.height : clone.getBoundingClientRect().height;
       flight.style.blockSize = height+'px';

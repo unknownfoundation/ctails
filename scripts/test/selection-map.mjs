@@ -2,7 +2,7 @@
 import { PUBLIC_PRODUCTS } from '../build/places.mjs';
 
 const SITE = '[^/]+';
-const CONTENT_CHECKS = ['follow-up-links', 'domains', 'link-fragments', 'links', 'notices', 'robots', 'texts', 'closed-words', 'weight', 'laws'];
+const CONTENT_CHECKS = ['web-search-links', 'domains', 'link-fragments', 'links', 'notices', 'robots', 'texts', 'closed-words', 'weight', 'laws'];
 const SOURCE_CHECKS = ['domains', 'layout', 'magic', 'leftovers', 'locales'];
 const VISUAL = ['frames', 'geometry', 'presses'];
 const RUNTIME = ['frames', 'motion', 'presses'];

@@ -1,18 +1,18 @@
 // Use real Soup records and renders to exhibit the product’s own controls and layouts.
 import { posix } from 'node:path';
 import { byId, areaById } from '../../../src/apps/cloudsoup/build/content.mjs';
-import { cardPage, TERMS_PAGE } from '../../../src/apps/cloudsoup/build/paths.mjs';
+import { cardPage } from '../../../src/apps/cloudsoup/build/paths.mjs';
 import { word } from '../../../src/apps/cloudsoup/build/locales.mjs';
 import { drawing } from '../../../src/apps/cloudsoup/build/drawings.mjs';
 import { VIEW_CARD } from '../../../src/apps/cloudsoup/consts/views.mjs';
 import { page, phoneHead, stepsBar } from '../../../src/apps/cloudsoup/components/page/page.mjs';
 import { service } from '../../../src/apps/cloudsoup/components/service-card/service-card.mjs';
 import { overview } from '../../../src/apps/cloudsoup/components/overview/overview.mjs';
-import { termsView } from '../../../src/apps/cloudsoup/components/other-areas/other-areas.mjs';
+import { briefArea } from '../../../src/apps/cloudsoup/components/other-areas/other-areas.mjs';
 import { searchBlock } from '../../../src/apps/cloudsoup/components/search/search.mjs';
 import { sidebar } from '../../../src/apps/cloudsoup/components/side-column/side-column.mjs';
 import { cardMasthead } from '../../../src/apps/cloudsoup/components/masthead/masthead.mjs';
-import { renderAskAi } from '../../../src/family/components/source-links/source-links.mjs';
+import { renderWebSearch } from '../../../src/family/components/source-links/web-search-link.mjs';
 import { escapeHtml as escape } from '../../build/escape.mjs';
 import { ACTION_FLOOR, buttons, interaction, states, target } from './family-specimens.mjs';
 
@@ -70,9 +70,9 @@ const soupSpecimens = {
   },
   'src/family/components/source-links/source-links.mjs': {
     ...states(interaction, () => ({
-      ...soupFrame, markup: scope(renderAskAi({ ...familyMark, mark: true, place: 'parts',
-        subject: { service: card.name.text, subHeading: word('panel.parts') } })), stateSelector: '.ask-ai-mark',
-      control: target('.ask-ai-mark', '--target', ACTION_FLOOR),
+      ...soupFrame, markup: scope(renderWebSearch({ ...familyMark, mark: true,
+        subject: { type: 'section', kind: 'comps', service: card.name.text, subHeading: word('panel.parts') } })), stateSelector: '.web-search-mark',
+      control: target('.web-search-mark', '--target', ACTION_FLOOR),
     })),
   },
   'src/apps/cloudsoup/components/overview/overview.mjs': {
@@ -85,9 +85,9 @@ const soupSpecimens = {
     }),
   },
   'src/apps/cloudsoup/components/other-areas/other-areas.mjs': states([...buttons, 'open'], state => ({
-    ...soupFrame, markup: scope(termsView([{ ...area, terms: area.terms.slice(0, 1) }])),
+    ...soupFrame, markup: scope(briefArea({ ...area, services: [card] }, at)),
     stateSelector: '.row-btn', reveal: '.row-btn', open: state === 'open' ? '.row' : null,
-    expanded: state === 'open', width: 'both', rootClass: 'js', base: TERMS_PAGE,
+    expanded: state === 'open', width: 'both', rootClass: 'js',
     control: target('.row-btn', '--target', ACTION_FLOOR),
   })),
 };

@@ -3,7 +3,7 @@
 // the seat takes the deck's top in its place; a wrong or late one leaves the card in the hand, to be asked again with
 // another question. A seat finishes when its hand fills its list of services; a joker fills any one missing entry.
 import {GAME} from './offer.mjs';
-import {prepareCollect,collectIcons,collectQuestionFits} from './collect-supply.mjs';
+import {prepareCollect,collectIcons,collectQuestionFits,collectDeckCounts} from './collect-supply.mjs';
 import {clockwiseSeat,handZone} from './hands.mjs';
 import {questionCandidates} from './question-ledger.mjs';
 import {rankSeats} from './table-rank.mjs';
@@ -63,9 +63,6 @@ function dealCollect(table,play,admission) {
   };
   const {aims,hands,stock,places,ledger}=opening;
   const physical=Object.fromEntries(places.map(place=>[place.id,place]));
-  if (seats.some(({id})=>collectProgress(aims[id],hands[id].map(place=>physical[place])).every(Boolean))) {
-    throw new Error('Collect opening has a completed list');
-  }
   const owned=[...Object.values(hands).flat(),...stock];
   if (owned.length!==places.length || new Set(owned).size!==places.length ||
       owned.some(id=>!Object.hasOwn(physical,id)) ||
@@ -95,18 +92,18 @@ export function collectStandings(table) {
 function validateCollect(table,{askable,offer}) {
   const {collect:state,question,phase,rules,zones,seats,turnSeat}=table;
   const seatIds=seats.map(({id})=>id);
-  const {fixedListEntries,handSize,jokerCount,entryCopies,spareCardsPerSeat}=rules.game;
+  const {fixedListEntries,handSize}=rules.game;
   const icons=new Set(collectIcons(offer.pool));
   const physical=Object.keys(table.cardPlaces);
   const placed=Object.values(zones).flat();
-  const cardCount=seats.length*(fixedListEntries*entryCopies+spareCardsPerSeat)+jokerCount;
   const shortHand=seat=>phase===OWING && seat===turnSeat ? 1 : 0;
   if (!state || Object.keys(state).length!==COLLECT_STATE_KEYS.length || !Object.hasOwn(state,'aims') ||
-      physical.length!==cardCount || placed.length!==physical.length || new Set(placed).size!==placed.length ||
+      !state.aims || placed.length!==physical.length || new Set(placed).size!==placed.length ||
       seatIds.some(seat=>!Array.isArray(state.aims[seat]) || state.aims[seat].length!==fixedListEntries ||
         state.aims[seat].some(service=>!icons.has(service)) ||
         zones[handZone(seat)]?.length!==handSize-shortHand(seat) ||
-        matchedEntries(table,seat).every(Boolean) && !table.finishingRound?.reached.includes(seat))) return false;
+        rules.game.restrictOpeningHand!==false && matchedEntries(table,seat).every(Boolean) && !table.finishingRound?.reached.includes(seat))) return false;
+  if (!collectDeckCounts(rules.game,seatIds.map(seat=>state.aims[seat])).includes(physical.length)) return false;
   if (phase===CHOOSE) return question===null && playActions(table,{askable}).length>0;
   if (phase===OWING) return question===null && table.owed[turnSeat].some(debt=>debt.reason===REFILL);
   return Boolean(question) && zones[handZone(turnSeat)].includes(question.placeId);

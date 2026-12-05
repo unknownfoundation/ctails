@@ -16,7 +16,6 @@
     const {left,right,top,bottom} = sheet.getBoundingClientRect();
     return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
   }
-  $$('[data-close="notice"]').forEach(function (b) { b.addEventListener('click', function () { b.closest('.notice').hidden = true; }); });
   d.addEventListener('visibilitychange', function () {
     if (playing?.table && !playing.table.endReason) visibilityMove();
   });

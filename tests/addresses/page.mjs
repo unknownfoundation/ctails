@@ -25,7 +25,7 @@ export function addressPage(tab) {
       throw new Error(exception?.description ?? text);
     }
     if (!response.result) {
-      if (navigating && /Cannot find (?:default )?context|Execution context was destroyed/.test(response.message)) return false;
+      if (navigating && /Cannot find (?:default )?context|Execution context was destroyed|Inspected target navigated or closed/.test(response.message)) return false;
       throw new Error(response.message ?? 'The browser returned no evaluation result');
     }
     return response.result.value;
@@ -56,13 +56,17 @@ export function addressPage(tab) {
     return waitFor(() => read(operation, ...args), description);
   }
 
-  async function expectConsoleError(message) {
+  function untilNavigation(expression, description) {
+    return waitFor(() => evaluate(expression, { navigating: true }), description);
+  }
+
+  async function expectConsoleError(message, name = 'Error') {
     const errors = await waitFor(() => {
       const reported = tab.errors();
       return reported.length ? reported : null;
     }, 'The expected console error did not occur: ' + message, { checkErrors: false });
     assert.equal(errors.length, 1, errors.join('\n'));
-    assert.ok(errors[0].startsWith('console.error: Error: ' + message), errors[0]);
+    assert.ok(errors[0].startsWith('console.error: ' + name + ': ' + message), errors[0]);
     tab.clearErrors();
   }
 
@@ -136,7 +140,7 @@ export function addressPage(tab) {
     assert.equal(reply.message,undefined);
   }
 
-  return { open, reload, read, until, clean, expectConsoleError, setViewport, pointer, setScripts, key:key => tab.key(key),
+  return { open, reload, read, until, untilNavigation, clean, expectConsoleError, setViewport, pointer, setScripts, key:key => tab.key(key),
     get address() { return address; },
     // Play cases can restore the phone in finally before their failed observation is reported.
     get observedViewport() { return observedViewport ?? viewport; },

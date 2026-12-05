@@ -1,7 +1,6 @@
 // The presses command selects exact addresses and checks the controls found on freshly opened pages.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { makeTree, removeTrees } from '../checks/tree.mjs';

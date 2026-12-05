@@ -8,21 +8,22 @@
     "cardHeightShare": "A card's height as a share of its width (5 by 7). Read by features/table-layout.mjs.",
     "hand": "features/seats.js uses this face width for a stacked hand unless its game specifies a width.",
     "plate": "features/table-layout.mjs uses the plate height, the axis and side widths, and the gap beside an axis hand to reserve each seat's space.",
-    "turnLight": "features/seats.js paints the spotlight from the hand bounds enlarged by features/table-layout.mjs. deckPadShare widens the deck's pool past its card's height by this share. deckWidenShare draws the deck's pool this many times wider than the shared shape, so it reaches past the deck's own stack. poolHeightShare is every pool's height as a share of its width, the lantern's and the cards' alike, so all the light lies on the table as one flat shape.",
+    "turnLight": "features/seats.js paints the spotlight from the hand bounds enlarged by features/table-layout.mjs. deckPadShare widens the deck's pool past its card's height by this share. deckWidenShare scales the pool so it reaches past the deck's own stack. poolHeightShare is every pool's height as a share of its width, the lantern's and the cards' alike, so all the light lies on the table as one flat shape.",
     "head": "The boxes of the game's title (from the left) and of the tools (from the right), in px, which no plate or board may cover. Read by features/table-layout.mjs.",
-    "centre": "The middle reserves the deck, pile and lantern through every turn. deckArrow sets the width and vertical travel of the take arrow; it stands one air gap above the deck.",
+    "centre": "The middle reserves the deck, pile and lantern through every turn. spreadGapShare sets the preferred air when it fits inside the space the hands leave. The lantern's light lies level with the deck, opposite it; the lantern stands with its foot on the light's centre, lanternFootShare of its width below its own middle (the foot at y=87 of the 60 × 92 drawing), read by features/table-layout.mjs and, through the page's head, by components/table/pile/pile.css. deckArrow sets the width and vertical travel of the take arrow; it stands one air gap above the deck.",
     "places": "Seat directions measured clockwise from the top of the common ring.",
     "seatPlaces": "The places of the seats, first seat first, for each count of seats; three seats sit as four do, with no right seat. Read by features/table-layout.mjs.",
     "creatures": "Where the owl, the hedgehog and the mushroom stand, in px from the table's edges, and their size. Read by features/table-layout.mjs.",
-    "games": "features/table-layout.mjs uses the reference hand and Flash board dimensions; a large Flash board on a desktop lays in whichever of its wideColumnChoices gives the largest card; Flash's endPlateAir is the clear space, in physical pixels, between its board and the top and foot plates, the board standing midway between them; laneCornerStep is the step per card, in design pixels, it leaves for the longest hand beside the top plate when it chooses that plate's width. features/seats.js reads the phone overrides.",
+    "games": "features/table-layout.mjs uses the reference hand and Flash board dimensions; a large Flash board on a desktop lays in whichever of its wideColumnChoices gives the largest card; Flash's endPlateAir is the clear space, in physical pixels, between its board and the top and foot plates, the board standing midway between them; features/seats.js reads the phone overrides.",
     "waitingStepShare": "features/table-layout.mjs lays every hand at this share of its card width while the lane has room.",
     "turnCardShare": "features/table-layout.mjs lays the hand in turn at this share of every other hand's card size, at the same outer edge or centre.",
-    "leastCardShare": "features/table-layout.mjs lays a hand that does not fit its lane at the least step with cards this share smaller at most, before it scrolls.",
     "seatShifts": "Slight offsets for four seats; the top seat takes its offset at every count of seats, so its hand keeps one lane and every count of seats one card size. The foot and side seats of smaller tables stay on the cardinal axes.",
     "referenceGame": "The seated games share this game's face sizes, exposed corners and free hand spacing in features/table-layout.mjs.",
     "leastBox": "The smallest desktop table the layout supports, in px (a 1366x768 laptop's table is about 1366x604). Read by the layout's model test.",
     "proofBoxes": "The table boxes the layout's model test walks every rule on, in px: tall and low at 1440, the owners' screen, 1024 tall and least. Read by tests/unit/cloudforest/table-layout-rules.test.mjs.",
-    "leastStepShare": "features/table-layout.mjs closes a full hand no further than this share of its card width: the corner tab reaches 0.29 of the card and Collect's service icon 0.298, so a tab stays whole and an icon loses under half a pixel.",
+
+    "desktopHands": "On a desktop screen (screenClass) features/table-layout.mjs gives the top and foot hands reachShare of axisHandWidth, so every hand, which shares the narrowest seat's lane, holds more cards before it scrolls; a smaller desktop keeps axisHandWidth, where a wider reach would narrow the side hands.",
+    "leastStepShare": "features/table-layout.mjs closes a full hand no further than this share of its card width, keeping the whole corner tab visible even after tilt. The same strip bounds the icons of Collect's waiting hands in components/table/seat/seat.css.",
     "ring": "The 32,256-table composition test keeps clearance at a 15 px top rise and full side travel. The model reserves lanes for the longest acting and waiting hands. dealtHand is the longest hand any game deals (every game deals six): the card size is chosen so that a hand of it, in turn at any seat, lies at the turn's larger size, so the seat in turn has the same larger cards in every game.",
     "air": "Clear space in physical pixels between separate objects on the stump.",
     "airToMiddle": "The 32,256-table table-composition matrix clears 25 px between a painted hand and the middle. This keeps the acting card at 107.33 px on the 1288 × 607 table and 136 px on the 1440 × 847 table. At 26 px the shorter table drops to a 100.18 px card.",
@@ -54,8 +55,12 @@
     "phoneWidth": 104
   },
   "leastStepShare": 0.295,
+  "desktopHands": {
+    "screenClass": "desktop",
+    "reachShare": 1.3
+  },
+
   "waitingStepShare": 0.33,
-  "leastCardShare": 0.8,
   "turnCardShare": 1.1,
   "referenceGame": "last-card",
   "leastBox": {
@@ -115,9 +120,11 @@
     "topClearance": 3,
     "labelHeight": 0,
     "gapShare": 0.2353,
+    "spreadGapShare": 0.4,
+    "stackedGap": 28,
     "lanternShare": 0.75,
     "lanternAspect": 1.5333,
-    "timeHeight": 53,
+    "lanternFootShare": 0.6833,
     "deckArrow": {
       "size": 24,
       "travel": 4
@@ -223,7 +230,6 @@
         "low": 120
       },
       "axisHandWidth": 460,
-      "laneCornerStep": 12.8,
       "waitingShare": 0.82
     },
     "collect": {
@@ -307,6 +313,7 @@
   ],
   "plateBar": {
     "offset": 4,
+    "rungOffset": 2,
     "icon": 30,
     "markGap": 7,
     "mark": 3

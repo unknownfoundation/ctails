@@ -206,8 +206,8 @@
         },
         {
           "name": "--icon-l",
-          "$value": "var(--s-7)",
-          "$description": "48: the well on a service plate"
+          "$value": "calc(var(--icon-m) + var(--s-3))",
+          "$description": "44: the well around a 32 px icon on a service plate and in an area's list, a 6 px edge"
         },
         {
           "name": "--sign-r",

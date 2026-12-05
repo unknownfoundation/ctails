@@ -17,9 +17,9 @@
 .title-row { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
 .title-row .plate { flex: 1 1 min-content; max-inline-size: 100%; }
 .title-row::after { content: ""; flex: 0 0 var(--icon-m); }
-/* The group plate rides up onto the title plate's lower edge, under its right end. */
-.soup-tabs { justify-self: end; position: relative; margin-block-start: calc(-1 * var(--overlap));
-  margin-inline-end: var(--s-2); max-inline-size: calc(100% - var(--s-2)); min-inline-size: 0; }
+/* The title row reserves space beyond the plate for the part of the chip that overhangs its corner. */
+.soup-tabs { justify-self: end; margin-block-start: calc(-1 * var(--overlap));
+  margin-inline-end: calc(var(--icon-m) + var(--s-3) - var(--s-4)); max-inline-size: calc(100% - var(--icon-m)); min-inline-size: 0; }
 @container card (width < 40rem) {
   .svc-head .masthead { width: 100%; }
   .svc-head .title-row > .plate { padding-inline: var(--s-3); flex-wrap: wrap; }

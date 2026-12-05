@@ -103,11 +103,6 @@
           "$value": "var(--sheet-shadow-offset) var(--wood-window-shadow)"
         },
         {
-          "name": "--glow-foot",
-          "$value": 1.433,
-          "$description": "Distance from the lantern’s top to the pool’s centre in lantern widths, read by pile.css."
-        },
-        {
           "name": "--last-card-light-share",
           "$value": 0.599,
           "$description": "Height as a share of the Last card spotlight’s width, read by seats.js at every viewport."
@@ -198,7 +193,7 @@
         {
           "name": "--owl-bubble-edge",
           "$value": "var(--gold)",
-          "$description": "The edge round the owl's bubble at the table, the gold of the turn; on the pause cover the bubble has none, and the woken owl draws it in the miss colour."
+          "$description": "The edge round every bubble of the owl, at the table and on the pause, the gold of the turn."
         },
         {
           "name": "--pause-peek-first",
@@ -848,7 +843,7 @@
         {
           "name": "--frow-h",
           "$value": "calc(var(--s-8) + var(--s-7))",
-          "$description": "the row of dim firs along the foot's line (112)"
+          "$description": "the row of dim firs below the catalogue cards"
         },
         {
           "name": "--stump-top",
@@ -1150,7 +1145,7 @@
         {
           "name": "--dur-fly-b",
           "$value": "var(--d-7)",
-          "$description": "the drift of the fireflies, slow and small, once out and back (nothing moves without end)"
+          "$description": "the slower drift of the fireflies while the lantern is lit"
         },
         {
           "name": "--hold-short",

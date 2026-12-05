@@ -12,7 +12,7 @@ export const distributionRoots = Object.freeze({
   site: 'dist',
   ...Object.fromEntries(ALL_PRODUCTS.map(product => [product, 'src/apps/' + product + '/dist'])),
 });
-const goldenPath = '.tmp/build-golden/golden.json';
+const goldenPath = 'reports/build-golden/golden.json';
 const comparePath = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 const memberKey = ({ distribution, path }) => distribution + '/' + path;
 

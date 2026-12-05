@@ -167,11 +167,19 @@
     },cheerAt);
   }
 
-  async function showPlayReport(tablePosition, animateEnd = true) {
+  async function showPlayReport(tablePosition, animateEnd = true, retrying = false) {
     const names = Object.fromEntries(tablePosition.seats.map(row => [row.id,playName(row.id)]));
     const result = readEnding(tablePosition,names);
     if (!result) return;
-    if (!end) await loadEnd();
+    if (!end) {
+      try { await loadEnd(); }
+      catch (error) {
+        if (retrying) throw error;
+        const retry = () => showPlayReport(tablePosition, animateEnd, true);
+        showPartError(error, showPlayReport, retry);
+        return;
+      }
+    }
     const {groups,unit,winners,heading,misses,awardColumns,activeMs,completedTurns} = result;
     $('.end-time',end).textContent=word('end.activeTime',{time:tableClock(activeMs)});
     const turns=$('.end-turns',end);
@@ -195,8 +203,8 @@
     }));
     $('.end-misses',end).hidden = misses.length === 0;
     $('.missed',end).replaceChildren(...misses.map(paintEndMiss));
-    d.getElementById(END_AGAIN).onclick = event => { event.preventDefault(); replayPosition().catch(showPartError); };
-    d.getElementById(END_OTHER).onclick = event => { event.preventDefault(); returnToGameChoice().catch(showPartError); };
+    d.getElementById(END_AGAIN).onclick = event => { event.preventDefault(); replayPosition().catch(error => showPartError(error, replayPosition, replayPosition)); };
+    d.getElementById(END_OTHER).onclick = event => { event.preventDefault(); returnToGameChoice().catch(showGameProblem); };
     end.hidden = false;
     end.dataset.engine = tablePosition.game;
     end.dataset.game = tablePosition.game;

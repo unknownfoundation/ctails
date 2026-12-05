@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import {after,before,describe,it} from 'node:test';
 import {openPage} from '../../scripts/look/page.mjs';
-import {openTable} from './table-page.mjs';
+import {openTable,pressRulesLink} from './table-page.mjs';
 
 const WIDTHS=[360,840,1440];
+// The deck is a button only while a refill is owed; before that it is shown as no action at all.
+const NO_DECK_ACTION=null;
 const STATES=['choose','picked','special-miss','suit','must-take','king-take'];
 
 function readMarker() {
@@ -33,7 +35,7 @@ describe('The pile follow marker',()=>{
 
 function readDeckCue() {
   const button=[...document.querySelectorAll('.stack button')].find(el=>el.checkVisibility());
-  return [document.querySelector('.deck-arrow').checkVisibility({visibilityProperty:true}),getComputedStyle(button).outlineStyle];
+  return [document.querySelector('.deck-arrow').checkVisibility({visibilityProperty:true}),button ? getComputedStyle(button).outlineStyle : null];
 }
 
 describe('The deck and pile in play',()=>{
@@ -47,22 +49,22 @@ describe('The deck and pile in play',()=>{
     ]) it('draw cue for '+state+' at '+width,async()=>{
       await openTable(page,state,width,height);
       const cue=await page.js('('+readDeckCue+')()');
-      assert.deepEqual(cue,[owed,owed?'solid':'none']);
+      assert.deepEqual(cue,[owed,owed?'solid':NO_DECK_ACTION]);
     });
 
     it('Last card rules show the suit mark inside the illustrated card at '+width,async()=>{
       await openTable(page,'?state=choose',width,height);
-      await page.js("document.querySelector('#rules-open').click()");
+      await pressRulesLink(page,'#rules-open','last-card');
       await page.settle();
       const example=await page.js(`(()=>{
         const row=document.querySelector('[data-label="rules.last-card.follow"]').closest('li');
         row.scrollIntoView({block:'center'});
-        const mark=row.querySelector('.card .follow-mark'),card=row.querySelector('.card');
-        const box=mark?.getBoundingClientRect(),face=card.getBoundingClientRect();
-        return [row.innerText,Boolean(mark?.checkVisibility({visibilityProperty:true}) && box.width>0 &&
-          box.left>face.left+face.width/2 && box.right<=face.right && box.top>=face.top && box.bottom<=face.bottom)];
+        const mark=row.querySelector('.card .corner .sign'),card=row.querySelector('.card');
+        const box=mark.getBoundingClientRect(),face=card.getBoundingClientRect();
+        return [row.innerText,Boolean(mark.checkVisibility({visibilityProperty:true}) && box.width>0 &&
+          box.left>=face.left && box.right<=face.left+face.width/2 && box.top>=face.top && box.bottom<=face.top+face.height/2)];
       })()`);
-      assert.match(example[0],/mark in its corner shows the suit to follow/);
+      assert.match(example[0],/suit marked in its corner/);
       assert.equal(example[1],true);
     });
   }

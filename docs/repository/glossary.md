@@ -33,7 +33,6 @@ The [Design System](../family/ui-design-system.html#components) shows where each
 
 | Term | Meaning |
 |---|---|
-| `-bar` (a logo) | The smaller cut of a site's logo that the bar shows. |
 | `clock-figure` | A time as a timer shows it, minutes and two figures of seconds (`2:05`). |
 | `fam` | The bar's classes and custom properties (`.fam-item`, `--fam-bg`). |
 | `focus-ring` | The ring for the keyboard alone, and the focus a script hands back without it. |
@@ -141,7 +140,7 @@ A table is the current game and its seats. Forest groups components by setup, ta
 | `table-setup` | "Set the table". |
 | `table/creatures` | The owl, the hedgehog and the others round the stump. |
 | `table/game-*` | Game panels for the table. |
-| `table/pause` | The cover over the table while a game is paused (the lantern out, "Paused"), and the window "End the game?". |
+| `table/pause` | The cover over the table while a game is paused. It shows the lantern beside the owl and offers End game, Rules and Play on. It also holds the table’s End game confirmation. |
 | `table/pile` | The deck, the pile, its rule and the lantern in the stump's middle. |
 | `table/question` | A question, one template filled from the content. |
 | `table/seat` | A seat, one template filled from the content. |

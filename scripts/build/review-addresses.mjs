@@ -4,7 +4,7 @@ const ENABLED = '1';
 export const REVIEW_CASES_FILE = 'review-cases.html';
 export const REVIEW_ADDRESSES = reviewAddressesEnabled(process.env);
 
-export function reviewAddressesEnabled(environment) {
+function reviewAddressesEnabled(environment) {
   return environment[REVIEW_MODE] === ENABLED;
 }
 

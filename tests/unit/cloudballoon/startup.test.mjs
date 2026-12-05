@@ -45,7 +45,7 @@ let bundle;
 
 before(() => {
   const manifest = JSON.parse(read(APP + '/build.json'));
-  const paths = [BUNDLER, 'scripts/build/review-addresses.mjs', 'scripts/build/registered-queries.mjs', APP + '/build.json', APP + '/pages.json', APP + '/consts/keyboard.json', 'src/family/consts/keyboard.json', ...manifest.scripts.parts];
+  const paths = [BUNDLER, 'scripts/build/review-addresses.mjs', 'scripts/build/registered-queries.mjs', 'scripts/build/code-walk.mjs', APP + '/build.json', APP + '/pages.json', APP + '/consts/keyboard.json', 'src/family/consts/keyboard.json', ...manifest.scripts.parts];
   const root = makeTree(Object.fromEntries(paths.map(path => [path, read(path)])));
   const build = spawnSync(process.execPath, [join(root, BUNDLER), 'cloudballoon'], {
     encoding: 'utf8', env: { ...process.env, SITE_REVIEW_ADDRESSES: '1' },
@@ -70,18 +70,18 @@ function madePage(search, { catalogue = JSON.stringify(envelope), delay = false,
 
 it('a delayed decode failure opens Setup with Retry before a requested dialog', async () => {
   const page = madePage('?dialog=about', { delay: true });
-  const retry = page.select('[data-do="retry-load"]');
+  const retry = () => page.retryNotice();
   assert.equal(page.set.open, false);
   page.failDecode();
   await page.ready;
   assert.deepEqual(page.logged, ['planted decode failure']);
   assert.equal(page.set.open, true);
   assert.equal(page.select('#d-about').open, false);
-  assert.equal(page.select('.set-load [role="status"]').textContent, 'The quiz catalogue did not load.');
+  assert.equal(page.notice().words, 'The questions didn’t load.');
   assert.equal(page.start.disabled, true);
-  assert.equal(retry.hidden, false);
+  assert.equal(typeof page.notice()?.retry, 'function');
   assert.deepEqual(page.requests, []);
-  await retry.click();
+  await retry();
   assert.equal(page.set.open, false);
   assert.equal(page.select('#d-about').open, true);
 });
@@ -92,31 +92,23 @@ it('registers one storage listener for the visit, including when catalogue start
   page.failDecode();
   await page.ready;
   assert.equal(page.notifyStorage(), 1);
-  await page.select('[data-do="retry-load"]').click();
+  await page.retryNotice();
   assert.equal(page.notifyStorage(), 1);
 });
 
-it('a storage refusal shows the quiet line and leaves setup reachable without dismissing a dialog', async () => {
+it('a storage refusal reports unavailable answers and leaves setup reachable', async () => {
   const page = madePage('');
   page.storage.getItem = () => { throw new DOMException('Refused', 'SecurityError'); };
   await page.ready;
-  const line = page.select('.storage-unavailable');
-  assert.equal(line?.hidden, false);
-  assert.equal(page.select('.storage-unavailable button').textContent,'Got it');
-  assert.equal(page.select('.storage-unavailable p').textContent, 'This browser can’t keep your Cloud Balloon answers, so each visit starts over.');
-  assert.equal(page.select('.notice').open, false);
+  assert.equal(page.notice().words,'This browser won’t keep the questions you answered right, so each visit starts over.');
   await openArea(page, 'compute');
   assert.equal(page.set.open, true);
 });
 
-it('a corrupt save shows only the lost-progress dialog', async () => {
+it('a corrupt save reports lost answers and clears the saved record', async () => {
   const page = madePage('', { savedAnswers: { [answerKey]: '{' } });
   await page.ready;
-  assert.equal(page.select('.notice').open, true);
-  assert.equal(page.select('.notice h2').textContent, 'Your saved quiz progress was lost.');
-  assert.equal(page.select('.storage-unavailable')?.hidden, true);
-  await page.select('.notice .btn').click();
-  assert.equal(page.select('.notice').open, false);
+  assert.equal(page.notice().words, 'Your saved right answers couldn’t be restored, so questions you answered may come up again.');
   assert.equal(page.storage.getItem(answerKey), null);
 });
 
@@ -141,7 +133,7 @@ it('Retry resumes the requested review and opens its area and question', async (
   page.failDecode();
   await page.ready;
   assert.equal(page.start.disabled, true);
-  await page.select('[data-do="retry-load"]').click();
+  await page.retryNotice();
   assert.equal(page.select('.world').dataset.state, 'question');
   assert.equal(page.select('.question.is-current').dataset.question, reviewQuestion);
   assert.deepEqual(page.requests, ['parts.js', 'storage.js']);
@@ -150,21 +142,22 @@ it('Retry resumes the requested review and opens its area and question', async (
 it('BM.02 D02 and D18 Retry returns Setup to ready and clears its announced status', async () => {
   const page = madePage('?state=setup&area=cost', { delay: true });
   const status = page.select('.set-load [role="status"]');
-  const retry = page.select('[data-do="retry-load"]');
+  const retry = () => page.retryNotice();
   page.failDecode();
   await page.ready;
-  assert.equal(status.textContent, 'The quiz catalogue did not load.');
-  assert.equal(status.getAttribute('data-label'), 'setup.failedCatalogue');
+  assert.equal(page.notice().words, 'The questions didn’t load.');
+  assert.equal(status.textContent, '');
+  assert.equal(status.getAttribute('data-label'), null);
   assert.equal(page.start.disabled, true);
-  assert.equal(page.start.hidden, true);
-  assert.equal(retry.hidden, false);
+  assert.equal(page.start.hidden, false);
+  assert.equal(typeof page.notice()?.retry, 'function');
 
-  await retry.click();
+  await retry();
   assert.equal(page.set.open, true);
   assert.equal(page.select('.set-name').textContent, 'Cost');
   assert.equal(page.start.disabled, false);
   assert.equal(page.start.hidden, false);
-  assert.equal(retry.hidden, true);
+  assert.equal(page.notice(), null);
   assert.equal(status.textContent, '');
   assert.equal(status.getAttribute('data-label'), null);
   assert.equal(status.getAttribute('data-label-fill'), null);
@@ -402,8 +395,8 @@ for (const [name, catalogue] of [
     await page.ready;
     assert.equal(page.set.open, true);
     assert.equal(page.start.disabled, true);
-    assert.equal(page.select('[data-do="retry-load"]').hidden, false);
-    assert.equal(page.select('.set-load [role="status"]').textContent, 'The quiz catalogue did not load.');
+    assert.equal(typeof page.notice()?.retry, 'function');
+    assert.equal(page.notice().words, 'The questions didn’t load.');
     assert.deepEqual(page.requests, []);
   });
 }

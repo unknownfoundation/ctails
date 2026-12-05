@@ -149,6 +149,7 @@ function makeBrowser({ html, clock, search, hash = '', arrange = () => ({}) }) {
     getComputedStyle: () => ({ animationName: 'none' }),
     requestAnimationFrame: (frame) => { frames.push(frame); },
     setTimeout: () => 0, clearTimeout: () => {}, addEventListener: () => {},
+    MutationObserver: class { observe() {} },
   };
   sandbox.window = sandbox;
   vm.runInNewContext(built(BUILT_SCRIPT), sandbox, { filename: BUILT_SCRIPT });
@@ -189,6 +190,7 @@ async function openBuiltRegister(state, html = built(BUILT_PAGE)) {
     getComputedStyle: () => ({ animationName: 'none' }),
     requestAnimationFrame: frame => { frames.push(frame); },
     setTimeout: () => 0, clearTimeout() {}, addEventListener(type, listener) { listeners.set(type, listener); },
+    MutationObserver: class { observe() {} },
   };
   sandbox.window = sandbox;
   vm.runInNewContext(built(join(APP, 'dist/cloudsunset', script.getAttribute('src'))), sandbox);
@@ -338,7 +340,7 @@ describe('the built page of Cloud Sunset', () => {
     const links = [...walk(entry)].find(node => node.attributes?.class === 'source-links');
     assert.ok(links);
     const anchors = [...walk(links)].filter(node => node.name === 'a');
-    assert.deepEqual(anchors.map(textOfNode), ['AWS page', 'Migration guide', 'Further reading', 'Ask AI']);
+    assert.deepEqual(anchors.map(textOfNode), ['AWS page', 'Migration guide', 'Further reading', 'Search the web']);
     assert.ok(anchors.every(node => node.attributes.class === 'source-link'));
     const css = built(BUILT_STYLES);
     const gapsOf = selector => [...css.matchAll(new RegExp(`\\.${selector}\\s*\\{[^}]*?\\bgap:\\s*([^;]+);`, 'g'))].map(match => match[1]);
@@ -458,19 +460,20 @@ describe('the built page of Cloud Sunset', () => {
     }
   });
 
-  it('RR.02 SM.01 D12 Ask AI reflects the current date in either direction before a press', async () => {
+  it('RR.02 SM.01 D12 Search the web reflects the current date in either direction before a press', async () => {
     const { document, words, flush } = await openBuiltRegister('');
     const row = document.getElementById('lambda-nodejs22-x');
-    const askAi = row.querySelector('[data-ask-ai]');
+    const webSearch = row.querySelector('[data-web-search]');
     const dial = document.getElementById('when');
     const end = daysFrom(words.start, row.getAttribute('data-end'));
-    assert.ok(new URL(askAi.getAttribute('href')).searchParams.get('q'));
-    for (const [offset, state] of [[-1, 'end date set'], [0, 'ended'], [-1, 'end date set']]) {
+    assert.ok(new URL(webSearch.getAttribute('href')).searchParams.get('q'));
+    for (const [offset, state] of [[-1, 'Ends'], [0, 'Ended'], [-1, 'Ends']]) {
       dial.value = String(end + offset);
       await dial.fire('input');
       flush();
-      const prompt = new URL(askAi.getAttribute('href')).searchParams.get('q');
-      assert.ok(prompt.startsWith('Lambda runtime nodejs22.x (' + state + '):'), prompt);
+      const prompt = new URL(webSearch.getAttribute('href')).searchParams.get('q');
+      assert.ok(prompt.startsWith('Lambda runtime nodejs22.x (' + state + ' '), prompt);
+      assert.match(prompt, offset < 0 ? /What support will this version lose\?/ : /What support did this version lose\?/);
     }
   });
 

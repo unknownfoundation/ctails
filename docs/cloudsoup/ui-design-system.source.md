@@ -61,7 +61,7 @@ The [family type scale](../family/ui-design-system.html#sizes) gives the sizes.
 
 | Step | Where |
 |---|---|
-| `--t-1` | reading lines, tabs, buttons, table cells, source rows, "Ask AI", Facts values |
+| `--t-1` | reading lines, tabs, buttons, table cells, source rows, "Search the web", Facts values |
 | `--t-2` | item names, table row names, Facts labels, menu areas, the service button, service names on a tile |
 | `--t-3` | sub-headings, the Facts heading, the group sub-plate |
 | `--t-4` | kind plates, "When to use", "AWS sources", tile headings, a card's title in a column under 40rem |
@@ -122,8 +122,8 @@ Each control uses a paper face and an ink rim and block.
 
 | Kind | Where | Face | Size |
 |---|---|---|---|
-| Button | "Areas" and the search button on a phone, Previous and Next, Close, Clear, a term's row | paper; rim 3 ink; block 4 ink (`--press-depth`); radius 14; Atkinson 700 16; padding 0 16 | family [action target](../family/ui-design-system.html#accessibility) |
-| Mark | Ask AI and term source marks | paper, 3 px ink border, 8 px radius (`--r-1`), 3 px ink block (`--mark-depth`) | Ask AI 44 px, term marks 32 px |
+| Button | "Areas" and the search button on a phone, Previous and Next, Close, Clear | paper; rim 3 ink; block 4 ink (`--press-depth`); radius 14; Atkinson 700 16; padding 0 16 | family [action target](../family/ui-design-system.html#accessibility) |
+| Mark | Search the web | paper, 3 px ink border, 8 px radius (`--r-1`), 3 px ink block (`--mark-depth`) | 44 px |
 | Search Field | the search | a pill; rim 3 ink; block 4 ink; Atkinson 400 16; a 24 magnifier | 44 px face with a separate 4 px block |
 
 @tokens controls
@@ -131,7 +131,7 @@ Each control uses a paper face and an ink rim and block.
 @specimen src/apps/cloudsoup/components/page/page.mjs rest,hover,pressed,focus,disabled,open,search-button-rest,search-button-hover,search-button-pressed,search-button-focus,search-button-disabled,search-button-open,steps | Phone buttons
 
 
-@specimen src/family/components/source-links/source-links.mjs rest,hover,pressed,focus | Ask AI button
+@specimen src/family/components/source-links/source-links.mjs rest,hover,pressed,focus | Search the web button
 
 @specimen src/apps/cloudsoup/components/search/search.mjs rest,hover,pressed,focus,filled,empty,clear-rest,clear-hover,clear-pressed,clear-focus,close-rest,close-hover,close-pressed,close-focus | Soup search
 
@@ -146,18 +146,18 @@ A Mark's block is 3 deep against a Button's 4, so it shows 1 px less under hover
 | Hover, under a fine pointer only | face up 2 (`--press-travel`), the block shows 6; words underlined 2 at 0.2em | face up 2 over 120 ms, the block shows 5 |
 | Pressed | face down 2, the block shows 2 | face down 2, the block shows 1 |
 | Focus | an ink ring 3 (`--focus-w`) at 2 off (`--focus-off`) | an ink ring 3 at 2 off |
-| Open | "Areas", the search button and a term's row turn yellow while their part is open | — |
+| Open | "Areas", the search button turn yellow while their part is open | — |
 | Disabled | a dashed 3 ink edge, the tint ground, no block, words struck through | — |
 
 The round buttons (search, Close, Clear) keep the pill corner (`--r-pill`). [Family press states](../family/ui-design-system.html#states)
 
-### Sources and Ask AI
+### Sources and Search the web
 
 A card links to AWS in the numbered list at its foot. Its title and section headings are plain.
 
 | Part | Where | Form |
 |---|---|---|
-| "Ask AI" | At the end of each sub-section of a kind | Mark button with the words "Ask AI" and the outward mark |
+| "Search the web" | At the end of each sub-section of a kind | Mark button with the words "Search the web" and the outward mark |
 | Source list | under the last section, headed "AWS sources" | numbered rows 4 px apart, with the full address and a leaving glyph |
 | Pricing | a row of its own in the source list | The Cost tab links directly to the row when pricing is the only cost information. |
 
@@ -284,7 +284,7 @@ node src/site/tests/addresses/run.mjs cloudsoup
 @rule 4. A sub-heading stands on its kind's light partner in ink, never on its kind's plate colour. | tests/addresses/soup-sheet.mjs :: P3 P4 P5
 @rule 5. A menu glyph sits on a white well. The Cost diamond has no outline in the menu. | tests/addresses/soup-sheet.mjs :: P3 P4 P5
 @rule 6. Card headings have no source marks. Pricing has one numbered row at the foot. | tests/addresses/soup-sheet.mjs :: R11
-@rule 7. "Ask AI" stands at the end of its section as a Mark button. | tests/addresses/soup-sheet.mjs :: R11
+@rule 7. "Search the web" stands at the end of its section as a Mark button. | tests/addresses/soup-sheet.mjs :: R11
 @rule 8. A numbered source row shows the full address and leaves the family list gap between the number and link. | tests/addresses/soup-sheet.mjs :: FR.20 and FR.21
 @rule 9. Every table starts its cells at one edge with padding 12 by 16 and holds no link. | tests/addresses/soup-sheet.mjs :: T1 and T2
 @rule 10. Facts has no rule above it and sets 22, 18 and 16. | tests/addresses/soup-sheet.mjs :: T1 and T2
@@ -320,5 +320,5 @@ The family fixes the shape and the behaviour of the shared parts, and Soup sets 
 | Drawings and the roles of the palette | [Product Palettes](../family/manner.md#product-palettes) |
 | Page frame: the bar, the masthead, the foot and About | [Common Page Frame](../family/contract.md#common-page-frame) |
 | Scale of space, type, radius and motion; the type roles | [Styles and Tokens](../family/ui-design-system.html#styles-and-tokens) |
-| Source links and the "Ask AI" address | [Source Links](../family/ui-design-system.html#source-links) |
+| Source links and the "Search the web" address | [Source Links](../family/ui-design-system.html#source-links) |
 | States and their addresses | [States](states.md) |

@@ -173,9 +173,10 @@ const forestSpecimens = {
   'src/apps/cloudforest/components/table/question/question.mjs': states(['question-open', 'answer-open'], questionSpecimen),
   'src/apps/cloudforest/components/table/pause/pause.mjs': states(['pause-open', 'leave-open'], state => ({
     markup: tableMarkup(board.board + board.cover, state === 'pause-open' ? 'pause' : 'abandon'),
-    patches: [...tablePatches, { selector: '.cover-owl', text: owlWord('cover.pause', { name: seatNames['1'] }) }],
+    patches: [...tablePatches, { selector: '.cover-owl', text: owlWord('cover.pause', { name: seatNames['1'] }) },
+      { selector: '#leave-owl', text: owlWord('cover.leave', {}) }],
     full: true, width: 'both', height: FRAME_HEIGHT, modal: state === 'leave-open' ? '#leave' : null,
-    measure: target('#cover button, #leave[open] .btn', '--target', ACTION_FLOOR),
+    measure: target(state === 'leave-open' ? '#leave[open] .btn' : '#cover button, #cover a', '--target', ACTION_FLOOR),
   })),
 };
 

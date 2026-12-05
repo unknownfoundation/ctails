@@ -1,5 +1,5 @@
 // Pick Cloud Soup's frame pages from the same validated areas and cards as its build.
-import { HOME_PAGE, TERMS_PAGE, areaPage, cardPage } from '../../src/apps/cloudsoup/build/paths.mjs';
+import { HOME_PAGE, areaPage, cardPage } from '../../src/apps/cloudsoup/build/paths.mjs';
 import { AREA_FULL, AREA_BRIEF, AREA_EMPTY, LEVEL_FOLDED } from '../../src/apps/cloudsoup/consts/content.mjs';
 import { makeDomId } from '../../src/family/lib/addresses.mjs';
 import { servicePanels } from '../../src/apps/cloudsoup/components/panel/panel.mjs';
@@ -44,7 +44,6 @@ export function pickSample(areas, registry) {
     const area = areas.find(area => area.form === form);
     if (area || form === AREA_FULL) add(area && areaPage(area.id), `${form} area`);
   }
-  add(TERMS_PAGE, 'Terms');
   const cards = areas.flatMap(area => area.services.map(card => ({
     page: cardPage(area.id, card.id), card, group: area.groups.find(group => group.id === card.group), sections: Object.values(card.panels).flat(),
   })));
@@ -83,8 +82,6 @@ export function pickSample(areas, registry) {
   add(parts.winner.page, `Most parts on a card (${parts.size}, including options)`);
   const groups = largest(cards, ({ card }) => card.panels.parts.length, 'Parts panel');
   add(groups.winner.page, `Longest Parts panel (${groups.size} sections)`);
-  const term = largest(areas.flatMap(area => area.terms), term => term.name.text.length, 'term');
-  add(TERMS_PAGE, `Longest term (${term.winner.name.text}, ${term.size} characters)`);
 
   // One registered landing per section form keeps these special views in the run even
   // when an ordinary card wins the data picks. More anchors of one form add no pages.

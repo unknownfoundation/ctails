@@ -14,10 +14,11 @@ describe('The rung under a Ladder plate',()=>{
       const bars=await page.js(`[...document.querySelectorAll('.seat:not([hidden])')].map(seat=>{
         const bar=seat.querySelector('progress'),portrait=seat.querySelector('.portrait').getBoundingClientRect();
         const plate=seat.querySelector('.plate').getBoundingClientRect(),r=bar.getBoundingClientRect();
+        const centre=(r.left+r.right)/2,plateCentre=(plate.left+plate.right)/2;
         return {value:bar.value,max:bar.max,shown:bar.checkVisibility() && r.width>0 && r.height>0,
-          aligned:r.left>=plate.left && r.right<=plate.right,portrait:portrait.width>=24};
+          aligned:Math.abs(centre-plateCentre)<=1,shortened:Math.abs(r.width-plate.width*0.8)<=1,portrait:portrait.width>=24};
       })`);
-      assert.deepEqual(bars,Array(4).fill({value:0,max:target,shown:true,aligned:true,portrait:true}));
+      assert.deepEqual(bars,Array(4).fill({value:0,max:target,shown:true,aligned:true,shortened:true,portrait:true}));
       assert.equal(await page.js("document.documentElement.scrollWidth>innerWidth"),false);
     });
   }

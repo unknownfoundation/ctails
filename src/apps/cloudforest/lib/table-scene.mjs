@@ -10,7 +10,7 @@ import {tableOwlKey} from './owl.mjs';
 const PILE_LAYERS=8;
 const PROMPT_HASH_MULTIPLIER=31;
 
-export function scenePrompt(table,key,variants,fields={}) {
+function scenePrompt(table,key,variants,fields={}) {
   let hash=table.seed;
   for(const letter of key) hash=Math.imul(hash^letter.charCodeAt(0),PROMPT_HASH_MULTIPLIER);
   const index=((hash>>>0)+table.completedTurns)%variants[key].length;
@@ -98,7 +98,7 @@ export function sceneOf(table,events,{actions,rule,variants,captionsShown=true,f
   const followMark=top && followSuit && table.cardPlaces[top].suit!==followSuit ? followSuit : null;
   const stumps=table.report?.places.map(({seat,place})=>({seat,place,animated:place===table.rules.shared.firstPlace})) ?? [];
   const moves=sceneMoves(table,events);
-  const cover=['leave','sleep','away','pause'].find(reason=>table.covers.includes(reason));
+  const cover=['sleep','away','pause'].find(reason=>table.covers.includes(reason));
   const key=events.some(e=>e.type==='rebuilt')?'rebuilt':table.phase==='owing' && debt?'take.'+debt.reason:
     table.finishingRound && !table.question?'round.finishing':tableOwlKey(table,actions);
   const signals=seatSignals(table,actions);

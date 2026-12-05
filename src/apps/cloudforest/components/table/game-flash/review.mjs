@@ -2,6 +2,7 @@
 import { VERDICT_RIGHT, VERDICT_WRONG } from '../../../consts/states.mjs';
 import {endOutcomes} from '../../../build/end-reviews.mjs';
 import {scoreBands} from '../../../build/scripted-end.mjs';
+import {ANSWERS_ALOUD} from '../../../consts/seats.mjs';
 import {flash,flashPoints,flashQuestionForSlot} from '../../../lib/game-flash.mjs';
 import {COVER_STATES,reviewPosition} from '../../../build/review-position.mjs';
 import {forest} from '../../../build/page-data.mjs';
@@ -10,7 +11,10 @@ const BOARD_SEED=2037;
 
 export function flashReview(params,{pages=forest.pages}={}) {
   const state=params.get('state') ?? 'pick';
-  const position=reviewPosition(flash,params,{seed:BOARD_SEED});
+  const reviewParams=new URLSearchParams(params);
+  // Existing review addresses depict the spoken question, independently of setup's default.
+  if (!reviewParams.has('answers')) reviewParams.set('answers',ANSWERS_ALOUD);
+  const position=reviewPosition(flash,reviewParams,{seed:BOARD_SEED});
   const {move,answer}=position;
   if (params.get('screen')==='end') {
     if(params.has('end') || params.has('outcome')) return flashEnding(position,params);

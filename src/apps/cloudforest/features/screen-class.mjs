@@ -8,9 +8,8 @@ export function screenClassOf(width,classes) {
   return match.name;
 }
 
-export function phoneDialogOf(width,{narrowBelow,compactBelow}) {
+export function phoneDialogOf(width,{narrowBelow}) {
   if (width < narrowBelow) return 'narrow';
-  if (width < compactBelow) return 'compact';
   return null;
 }
 

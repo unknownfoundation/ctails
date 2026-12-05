@@ -1,8 +1,11 @@
 {
-  "heading": "The notice of a blocked or full store",
-  "lead": "One sentence, shown once a visit under the page’s head, when the browser keeps nothing: the product works, what it keeps is not kept. Only the two products that keep something have it: Cloud Balloon and Cloud Forest.",
-  "kept": {
-    "cloudballoon": "This browser can’t save your answers for {name}.",
-    "cloudforest": "This browser can’t save your {name} progress."
+  "heading": "Notices",
+  "lead": "An error offers Retry. Information stays until you choose Got it.",
+  "error": "Error notice specimen",
+  "info": "Information notice specimen",
+  "fixture": {
+    "soup": "[needs copy: Cloud Soup has no information case today]",
+    "sunsetError": "[needs copy: Cloud Sunset has no error case today]",
+    "sunsetInfo": "[needs copy: Cloud Sunset has no information case today]"
   }
 }

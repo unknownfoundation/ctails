@@ -27,12 +27,13 @@ it('OW.09 card throw uses a short, soft sound without an upward sweep',()=>{
 it('OW.10 elapsed game time shows each second in HH:MM:SS',()=>{
   const readings=[];
   const context={DATA:{shared:{timer:{signals:[],lastTicks:[]}}},table:{},
-    $:()=>({}),MS_PER_S:1000,CLOCK_MINUTE:60,tableClock:()=>''};
+    $:()=>({}),MS_PER_S:1000,CLOCK_MINUTE:60};
   runInNewContext(read('features/clock.js')+
     '\npaintElapsed=(_element,reading,duration)=>capture(reading,duration);'+
     '\npaintTableClock({activeMs:751000}); paintTableClock({activeMs:752000});',
   {...context,capture:(reading,duration)=>{if (/H/.test(duration)) readings.push(reading);}});
-  assert.deepEqual(readings,['00:12:31','00:12:32']);
+  // the heading and the pause show the one reading of the game's time
+  assert.deepEqual(readings,['00:12:31','00:12:31','00:12:32','00:12:32']);
 });
 
 it('OW.11 the revealed answer keeps the highlight and the footer gap',()=>{
@@ -83,17 +84,8 @@ it('OW.16 the three hand games use the same laid tilt under overlap',()=>{
   assert.ok(Math.abs(poses[0][1].rotate)>0 && Math.abs(poses[0][1].rotate)<=2);
 });
 
-it('OW.17 End the game names the existing leave action Leave',()=>{
-  const locale=JSON.parse(read('locales/leave.json'));
-  const common=JSON.parse(read('../../family/locales/common.json'));
-  assert.equal(common.leave,'Leave');
-  assert.match(read('components/table/pause/pause.mjs'),/wordSpan\('common\.leave'\)/);
-  assert.equal(locale.keep,'Keep playing');
-  assert.equal(locale.restart,'Restart game');
-});
-
 it('OW.18 the game button opens the first setting directly and keeps a separate Rules link',()=>{
-  assert.match(read('features/setup.js'),/setGame\(op\.dataset\.game\);\s*openSet\(1,op\)/);
+  assert.match(read('features/setup.js'),/setGame\(game\);\s*openSet\(1, opener\)/);
   // the rules are a page of their own, reached by a link on the game's card
   assert.match(read('components/setup/game-choice/game-choice.mjs'),/class="g-rules"/);
   assert.doesNotMatch(read('components/shared/rules/rules.mjs'),/class="btn r-next"/);
@@ -110,7 +102,7 @@ it('the visible owl reads the scene prompt even when handed retired deck fields'
   const tableScene={plates:{one:{keys:[2]}}};
   const paint=runInNewContext(read('features/owl-prompt.js')+'\npaintTableOwl',{
     tableScene,SHORT_OWL_LINE:'.owl-line',table:{},$:selector=>selector==='.owl-line' ? speech : prompt,
-    topPlayCover:()=>null,boardNames:()=>({one:'One'}),findActor:()=>null,
+    boardNames:()=>({one:'One'}),findActor:()=>null,
     playingGame:{standings:()=>[{seat:'one',keys:[2]}]},
     word:(key,fields)=>key==='owl.detail.lastDeck' ? 'Last deck.' : fields?.detail ?? key,
     GAME_LAST_CARD:'last-card',GAME:{ladder:'ladder'},
@@ -157,20 +149,16 @@ it('Escape with nothing open over the table pauses it and from the pause plays o
   const source=read('features/presses.js');
   const start=source.indexOf('  function toggleTablePause(');
   const body=source.slice(start,source.indexOf('\n  }\n',start)+4);
-  const pauseSource=read('features/pause.js');
-  const coverStart=pauseSource.indexOf('  function topPlayCover(');
-  const topPlayCover=pauseSource.slice(coverStart,pauseSource.indexOf('\n  }\n',coverStart)+4);
   const sent=[];
   const run=(covers,{endReason=null,hidden=false,phase='choose'}={})=>{
     sent.length=0;
-    const toggle=runInNewContext(topPlayCover+body+'\ntoggleTablePause',{
+    const toggle=runInNewContext(body+'\ntoggleTablePause',{
       playing:{table:{covers,endReason,phase}},table:{hidden},pauseB:{},rememberTableFocus(){},
       sendPlay:type=>sent.push(type),resumePlaying:()=>sent.push('resume')});
     return [toggle(),[...sent]];
   };
   assert.deepEqual(run([]),[true,['pause']]);
   assert.deepEqual(run(['pause']),[true,['resume']]);
-  assert.deepEqual(run(['leave','pause']),[false,[]]);
   assert.deepEqual(run([],{phase:'suit'}),[false,[]]);
   assert.deepEqual(run(['pause'],{phase:'suit'}),[true,['resume']]);
   assert.deepEqual(run([],{endReason:'empty-hand'}),[false,[]]);
@@ -189,7 +177,7 @@ it('RM.03 Escape pause and resume return focus to the same card after the hand r
   const restored=[];
   const sandbox={d:document,playing:{table:position},table:{hidden:false},pauseB:{},questionWindow:{hidden:true},
     HAND_LI:'.hand > li',QUESTION_CONTROLS:'button', $$:()=>[card('first-card'),remounted],
-    visiblePlayTarget:element=>Boolean(element),topPlayCover:covers=>covers.at(-1) ?? null,
+    visiblePlayTarget:element=>Boolean(element),
     sendPlay:()=>{position.covers=['pause'];document.activeElement={};},
     resumePlaying:()=>{position.covers=[];},
   };
@@ -205,14 +193,6 @@ it('RM.03 Escape pause and resume return focus to the same card after the hand r
   escape();
   assert.equal(restored[0],remounted);
   assert.deepEqual(position.covers,[]);
-});
-
-it('the answer timer under the lantern wears the timer’s glass green, and no heavier rule paints it bark',()=>{
-  const css=read('components/table/pile/pile.css');
-  assert.match(css,/\.heap \.time \{[^}]*background: var\(--glass\)/);
-  for (const [,selector,body] of css.matchAll(/([^{}]*)\{([^}]*)\}/g)) {
-    if (/\.time\b/.test(selector) && /background:/.test(body)) assert.match(body,/var\(--glass\)/,selector.trim());
-  }
 });
 
 it('the lantern casts only a contact shadow, centred under its base and whole inside its drawing',()=>{
@@ -333,4 +313,14 @@ it('S1.14 free-standing signs inherit their suit fill and white line',()=>{
   assert.match(css,/\.suit-shape \{ fill: var\(--c\); stroke: var\(--paper\); \}/);
   assert.match(read('components/table/pile/pile.mjs'),/data-suit=.*suitShape/);
   assert.match(read('features/end.js'),/rank.dataset.suit = suit;[\s\S]*?class="sign"/);
+});
+
+it('draws the moth and the firefly as the ladybird and the crow are drawn: in lines, with a gem of each of the four suits',()=>{
+  const sprite=read('assets/drawings/sprite.svg');
+  for (const joker of ['moth','firefly','ladybird','crow']) {
+    const symbol=new RegExp('<symbol id="gi-'+joker+'"[^>]*>([\\s\\S]*?)</symbol>').exec(sprite)?.[1] ?? '';
+    assert.ok(symbol,joker+' is drawn');
+    for (const suit of ['what','when','which','how']) assert.match(symbol,new RegExp('var\\(--'+suit+'[,)]'),joker+' carries the '+suit+' gem');
+    assert.match(symbol,/stroke="currentColor"|stroke-linecap/,joker+' is drawn in lines');
+  }
 });

@@ -84,7 +84,7 @@ async function checkCoralJoin({ page, tab }) {
 }
 
 async function checkReadyQuestion(page) {
-  const selector = '#infrastructure-composer [data-ask-ai]';
+  const selector = '#infrastructure-composer [data-web-search]';
   const context = await page.read(selector => {
     const link = document.querySelector(selector);
     const day = document.querySelector('.dial-date');
@@ -110,13 +110,13 @@ async function checkReadyQuestion(page) {
     const { left, top, width, height } = link.getBoundingClientRect();
     const hit = document.elementFromPoint(left + width / 2, top + height / 2);
     return link.checkVisibility() && link.contains(hit);
-  }, 'D12 Ask AI did not become a visible pointer target', selector);
+  }, 'D12 Search the web did not become a visible pointer target', selector);
   await page.pointer(selector);
-  const activation = await page.until(() => window.sunsetQuestionAtPress, 'D12 Ask AI did not receive a click');
-  assert.equal(activation.trusted, true, 'D12 Ask AI received a real pointer click');
+  const activation = await page.until(() => window.sunsetQuestionAtPress, 'D12 Search the web did not receive a click');
+  assert.equal(activation.trusted, true, 'D12 Search the web received a real pointer click');
   const address = activation.url;
   const prompt = address ? new URL(address).searchParams.getAll('q') : [];
-  const expected = 'AWS Infrastructure Composer (ended): what changes for a customer, what does AWS say to move to, and how is the move done? Answer from the AWS documentation with links, in English.';
+  const expected = 'AWS Infrastructure Composer (Ended 7 Dec 2026) → AWS Toolkit for Visual Studio Code. What stopped working?';
   return context.initial !== context.changed && new URL(context.initial).searchParams.get('q') &&
     context.changed === address && context.target === '_blank' && context.day >= '2026-12-07' &&
     prompt.length === 1 && prompt[0] === expected ? null :

@@ -69,14 +69,14 @@ function registeredObservations(visits, familyKeyCases) {
   ]);
 }
 
-function collectCases({ addresses, soup, forest, views, cases, tab, page }) {
+function collectCases({ addresses, soup, forest, views, cases, tab, page, root }) {
   const groups = [];
   const balloon = addresses.find(({ product, address }) =>
     product === 'cloudballoon' && !address.includes('?') && !address.includes('#'));
   if (soup) {
     const origin = { product: 'cloudsoup', address: 'cloudsoup/index.html' };
     for (const view of views) {
-      const actions = cases.soupCases({ tab, page, built: soup.built, viewport: view.mobile ? 'phone' : 'desktop' });
+      const actions = cases.soupCases({ tab, page, built: soup.built, assembled: resolve(root,'dist/cloudsoup'), viewport: view.mobile ? 'phone' : 'desktop' });
       const selected = soup.selectCases(actions.map(test => ({ ...test, page: test.name, state: '' })));
       groups.push({ origin, view, cases: selected });
     }
@@ -142,7 +142,7 @@ export async function planAddresses(scope, { root = ROOT, selection = [], tab = 
       previousBuild: process.env.FOREST_TEST_PREVIOUS_BUILD };
   }
   const views = viewsOf('360,1440').map(([, width, height], index) => ({ width, height, mobile: index === 0 }));
-  const groups = collectCases({ addresses, soup, forest, views, cases, tab, page });
+  const groups = collectCases({ addresses, soup, forest, views, cases, tab, page, root });
   const wordProducts = products.includes('cloudsoup') ? [...products, 'system'] : products;
   const wordPlan = planInterfaceWordVisits(wordProducts, { root, select: stateSelector(selection) });
   const visits = [

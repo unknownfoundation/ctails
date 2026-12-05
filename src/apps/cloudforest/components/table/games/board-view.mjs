@@ -1,8 +1,9 @@
 // A view receives the engine's legal controls and the text/face of each dealt card.
-import {VERDICT_RIGHT,VERDICT_WRONG} from '../../../consts/states.mjs';
+import {VERDICT_WRONG} from '../../../consts/states.mjs';
 import {GAME_FLASH} from '../../../consts/games.mjs';
 import {ANSWERS_ALOUD} from '../../../consts/seats.mjs';
 import {cardSuit,cardChoiceLabel} from '../../../lib/deck.mjs';
+import {renderWebSearch} from '../../../../../family/components/source-links/web-search-link.mjs';
 import {renderSourceLinks} from '../../../../../family/components/source-links/source-links.mjs';
 import {answerSourceRow} from '../../../lib/source-topic.mjs';
 export function boardView({table:t,actions,cards,names,word,knowsWord,escape,render,areaNames={},pointsForFlash,captions,serviceName,detail={}}) {
@@ -22,11 +23,11 @@ export function boardView({table:t,actions,cards,names,word,knowsWord,escape,ren
     const key=q.placeId || t.game===GAME_FLASH ? 'act.continue' : 'act.next';
     return button('next',words(key),'btn','data-label="'+key+'"');
   };
-  function sources(c, askAi) {
-    return answerSourceRow(c,{word,knowsWord,escape,render:renderSourceLinks,askAi,large:true});
+  function sources(c, webSearch) {
+    return answerSourceRow(c,{word,knowsWord,escape,render:renderSourceLinks,webSearch,large:true});
   }
-  function evidence(c, askAi) {
-    return (c.page.explanation ? '<p class="from">'+escape(c.page.explanation)+'</p>' : '')+sources(c, askAi);
+  function evidence(c, webSearch) {
+    return (c.page.explanation ? '<p class="from">'+escape(c.page.explanation)+'</p>' : '')+sources(c, webSearch);
   }
   const choice = cardChoiceLabel;
   const answerText = c => c.right.map(id=>escape(choice(c,id))).join(words('question.mark'));
@@ -54,7 +55,7 @@ export function boardView({table:t,actions,cards,names,word,knowsWord,escape,ren
   }
   // the window names the service above its question, unless the service is the answer; a different job from a card's caption
   const serviceNamedBeforeAnswer = c => !c.stripHidden;
-  function question({effect='',beforeAnswer='',afterPrompt='',instructions='',controls,answer,options,sharedPick,header='',hiddenFace}={}) {
+  function question({effect='',beforeAnswer='',afterPrompt='',instructions='',controls,answer,options,header='',hiddenFace}={}) {
     const c=current, spoken=q.mode===ANSWERS_ALOUD;
     const missLabel=spoken ? 'verdict.missed' : 'verdict.wrong';
     const ask='<h2 class="ask'+(c.page.prompt.clue?'':' is-stem')+'" id="question-heading" tabindex="-1">'+escape(c.page.prompt.ask)+'</h2>';
@@ -69,14 +70,12 @@ export function boardView({table:t,actions,cards,names,word,knowsWord,escape,ren
         const spokenAnswer=word('verdict.said')+' '+q.picks.map(id=>choice(c,id)).join(word('question.mark'));
         body+='<p class="said" title="'+escape(spokenAnswer)+'"><span data-label="verdict.said">'+words('verdict.said')+'</span> <b>'+said+'</b></p>';
       }
-      const picks = spoken ? [] : sharedPick ? [sharedPick] : q.picks;
-      const place = picks.some(id => !c.right.includes(id)) ? VERDICT_WRONG : VERDICT_RIGHT;
-      const situation = [serviceNamedBeforeAnswer(c) ? c.page.service + '.' : '', c.page.prompt.clue].filter(Boolean).join(' ');
-      const askAi = q.judged ? { place, subject: { situation, ask: c.page.prompt.ask,
-        answer: c.right.map(id => choice(c,id)), pick: picks.map(id => choice(c,id)) } } : undefined;
+      const webSearch = renderWebSearch({ subject: { type: 'answer', mode: q.mode, moment: result?.outcome ?? 'unmarked',
+        service: serviceNamedBeforeAnswer(c) ? c.page.service : '', situation: c.page.prompt.clue, ask: c.page.prompt.ask,
+        answer: c.right.map(id => choice(c,id)), pick: spoken || late ? [] : q.picks.map(id => choice(c,id)) }, word, escape });
       body+=beforeAnswer+'<p class="ans answer-line"><span data-label="verdict.answer">'+words('verdict.answer')+'</span> <b>'+(answer ?? answerText(c))+'</b></p>'+
         (result ? '<p class="question-verdict">'+stamp(result.outcome,late?'verdict.noAnswer':result.outcome===VERDICT_WRONG?missLabel:undefined)+'</p>' : '')+effect+
-        '<div class="why">'+evidence(c, askAi)+'</div>';
+        '<div class="why">'+evidence(c, webSearch)+'</div>';
     } else {
       body+=options ?? (spoken ? '<p class="hint" data-label="hint.aloud">'+words('hint.aloud')+'</p>' : picks(c));
     }

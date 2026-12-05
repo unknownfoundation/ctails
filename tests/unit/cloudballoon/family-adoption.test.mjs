@@ -18,7 +18,7 @@ const byClass = (root, name) => nodes(root, node => node.attributes?.class?.spli
 
 it('the safe action is first in each native window with two actions', () => {
   for (const [id, order] of [
-    ['d-leave', ['stay', 'leave']], ['d-set', ['back', 'retry-load', 'start']],
+    ['d-leave', ['stay', 'leave']], ['d-set', ['back', 'start']],
   ]) {
     const dialog = byId(id);
     assert.equal(dialog.name, 'dialog');

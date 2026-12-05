@@ -11,7 +11,7 @@ import {settings} from '../../../src/apps/cloudforest/features/settings.mjs';
 
 const {shared} = ruleBook;
 export const makeDeck = count => Array.from({length:count},(_,index)=>
-  card(String(index).padStart(2,'0'),{band:['low','middle','court','ace'][index % 4],kind:'what',hasClue:false}));
+  card(String(index).padStart(2,'0'),{band:['low','middle','court','ace'][index % 4],kind:'what',hasClue:false,service:'service-'+index%8,hasServiceIcon:true}));
 
 export function offerFor(game,cards,seats,areas) {
   return selectedOffer({rule:{id:game.id,enabled:true,...rules(game.id)},game,cards,seats,areas,answerSeconds:120});
@@ -21,7 +21,8 @@ export function offerFor(game,cards,seats,areas) {
 export function defaultLengthOf(id,offer) {
   const rule={id,enabled:true,...rules(id)};
   const draft=settings({store:storeFixture()}).draft({game:id,rule,areas:['one'],names:['Ada'],offer,shared});
-  return draft.height ? {unit:rule.unit,value:draft.height} : draft.length;
+  const value=draft.height ?? draft.services;
+  return value===undefined ? undefined : {unit:rule.unit,value};
 }
 
 export function startBoardGame(game,{count,seats=2,cards=makeDeck(80),seed=9,way='aloud',seconds=shared.timer.chosen,

@@ -1,11 +1,13 @@
 // The owners' final review measures the rendered subjects and their unchanged neighbours.
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, before, beforeEach, describe, it } from 'node:test';
 import { sleep } from '../lib/browser.mjs';
 import { openPage } from '../../scripts/look/page.mjs';
 import { builtAddress, DESKTOP, VIEWS } from './built-address.mjs';
+import { PAUSE_WORDS } from '../table/pause-actions.mjs';
+import TABLE_LAYOUT from '../../src/apps/cloudforest/config/table-layout.json' with {type:'json'};
 
 const FRAME_DIR = process.env.OWNER_FRAMES;
 const OWNER_BUILD = process.env.OWNER_BUILD;
@@ -14,13 +16,9 @@ const TOLERANCE = 1;
 const NEXT_SLOTS = 3;
 const RETIREMENT_COLUMNS = 4;
 const CHIME_RIGHT_COLUMN = 528;
-const MORNING_BUILD = process.env.OWNER_MORNING_BUILD;
-const HAND_REFERENCE = new URL('./morning-hands.json', import.meta.url);
-const MEASUREMENT_PRECISION = 100;
 const LINK_GAP = 8;
 const COMPACT_LINK_GAP = 1;
 const COMPACT_LINK_MAX_WIDTH = 384;
-const RULE_SCROLL = 500;
 const ANIMATED_DRAWINGS = {cloudsoup:1,cloudballoon:3,cloudforest:5,cloudsunset:9};
 const SUNSET_REGISTER_ENTRIES = 142;
 const WAIT_ATTEMPTS = 60;
@@ -30,10 +28,10 @@ const TABLE = '?state=choose';
 const LADDER = '?game=ladder&state=choose';
 const GAMES = [['last-card', TABLE], ['ladder', LADDER],
   ['collect', '?game=collect&state=ready'], ['flash', '?game=flash&state=pick&seats=4']];
-const CHIME_LINKS = ['AWS page', 'AWS lifecycle list', 'Further reading', 'Ask AI'];
+const CHIME_LINKS = ['AWS page', 'AWS lifecycle list', 'Further reading', 'Search the web'];
 const SUNSET_DAYS = ['', '?at=2027-05'];
 const SOURCE_PAGES = [
-  ['cloudsoup', S3, '#amazon-s3--data-protection [data-ask-ai]'],
+  ['cloudsoup', S3, '#amazon-s3--data-protection [data-web-search]'],
   ['cloudballoon', '?state=right', '.source-links-compact'],
   ['cloudforest', '?state=right', '.source-links-large'],
   ['cloudsunset', '#snowball-edge', null],
@@ -49,27 +47,30 @@ const FAULTS = {
   'OX.07': '.rules .rule-picture .cb::before {box-shadow:0 2px 2px black !important}',
   'OX.08': '#amazon-chime .source-links > li:last-child {flex-basis:100%}' +
     '@media (max-width:24rem) { #amazon-chime .source-links {display:flex;flex-wrap:nowrap} }',
-  'OX.09': '.table[data-engine="ladder"] .seat.is-turn .hand > li:nth-child(2) { transform:translateX(-24px) }',
+  'OX.09': '.table[data-engine="ladder"] .seat.is-turn .hand > li:nth-child(2) { transform:translateX(-100%) }',
 };
 
-function handFaces(precision) {
-  return [...document.querySelectorAll('.seat .hand')].filter(hand => hand.checkVisibility()).map(hand => {
-    const cards = [...hand.querySelectorAll(':scope > li')].filter(card => card.checkVisibility());
-    const faces = cards.map(card => card.getBoundingClientRect());
-    const overlap = faces.slice(1).map((face, index) => Math.round(Math.max(0, faces[index].right - face.left) * precision) / precision);
-    const whole = cards.flatMap((card, index) => {
-      const caption = card.querySelector('.caption-text');
-      if (!caption || !caption.checkVisibility()) return [];
-      const range = document.createRange();
-      range.selectNodeContents(caption);
-      const box = caption.getBoundingClientRect();
-      if (caption.scrollHeight > caption.clientHeight + 1 || caption.scrollWidth > caption.clientWidth + 1) return [];
-      const boundary = faces[index + 1]?.left ?? Infinity;
-      return [...range.getClientRects()].every(rect => rect.right <= Math.min(box.right + 1, boundary + 1)) ?
-        [[index, caption.textContent]] : [];
+function handFaces() {
+  return [...document.querySelectorAll('.seat .hand')].filter(hand=>hand.checkVisibility()).map(hand=>{
+    const cards=[...hand.querySelectorAll(':scope > li:not(.gone,.drawn) .card')].filter(card=>card.checkVisibility());
+    const faceWidth=cards[0]?.offsetWidth;
+    const centres=cards.map(card=>{
+      const bounds=card.getBoundingClientRect();
+      const shift=parseFloat(card.closest('li').style.getPropertyValue('--hand-shift')) || 0;
+      return (bounds.left+bounds.right)/2-shift;
     });
-    const {x, y, width, height} = hand.getBoundingClientRect();
-    return {id: hand.id, overlap, whole, box: [x,y,width,height]};
+    const steps=centres.slice(1).map((centre,index)=>centre-centres[index]);
+    const clipped=cards.flatMap((card,index)=>{
+      const rail=hand.getBoundingClientRect();
+      const next=cards[index+1]?.getBoundingClientRect();
+      return [...card.querySelectorAll('.corner :is(.rk,.sign)')].filter(mark=>{
+        const bounds=mark.getBoundingClientRect();
+        if (!bounds.width || bounds.left<rail.left || bounds.right>rail.right || bounds.top<0 || bounds.bottom>innerHeight) return false;
+        const x=(bounds.left+bounds.right)/2, y=(bounds.top+bounds.bottom)/2;
+        return next && next.left<x && document.elementFromPoint(x,y)?.closest('.card')!==card;
+      }).map(mark=>mark.className.baseVal ?? mark.className);
+    });
+    return { id:hand.id,faceWidth,steps,clipped };
   });
 }
 
@@ -82,17 +83,18 @@ function retirementRows() {
   });
 }
 
-function linkPaint(compactWidth) {
-  return [...document.querySelectorAll('a:is(.source-link,.ask-ai-mark)')].filter(link => link.checkVisibility()).map(link => {
-    const box = link.getBoundingClientRect();
-    const label = link.firstElementChild.getBoundingClientRect();
-    const icon = link.querySelector('svg').getBoundingClientRect();
-    const {paddingLeft, paddingRight, borderLeftWidth, borderRightWidth} = getComputedStyle(link);
-    const start = label.left - box.left - parseFloat(borderLeftWidth);
-    const end = box.right - icon.right - parseFloat(borderRightWidth);
-    return {label: link.textContent.trim(), start, end, padding: [parseFloat(paddingLeft), parseFloat(paddingRight)],
-      icon: icon.width, markGap: icon.left - label.right, hasSlot: getComputedStyle(link, '::before').content !== 'none',
-      stretched: Boolean(link.closest('.sec-lists')), compact: innerWidth <= compactWidth && Boolean(link.closest('.source-links-compact'))};
+function linkPaint() {
+  return [...document.querySelectorAll('a:is(.source-link,.web-search-mark)')].filter(link=>link.checkVisibility()).map(link=>{
+    const box=link.getBoundingClientRect();
+    const label=link.querySelector(':scope > span:not(.vh)').getBoundingClientRect();
+    const icon=link.querySelector('svg')?.getBoundingClientRect();
+    const style=getComputedStyle(link);
+    const start=label.left-box.left-parseFloat(style.borderLeftWidth);
+    const end=box.right-(icon?.right ?? label.right)-parseFloat(style.borderRightWidth);
+    const centreOffset=Math.abs((label.left+(icon?.right ?? label.right)-box.left-box.right)/2);
+    return { label:link.textContent.trim(),start,end,centreOffset,
+      markGap:icon ? icon.left-label.right : null, padding:[parseFloat(style.paddingLeft),parseFloat(style.paddingRight)],
+      stretched:Boolean(link.closest('.sec-lists')),compact:Boolean(link.closest('.source-links-compact')) };
   });
 }
 
@@ -100,7 +102,7 @@ function subsectionGaps() {
   const box = selector => document.querySelector(selector).getBoundingClientRect();
   const head = box('#amazon-s3--choosing > .kind-head');
   const text = box('#amazon-s3--data-protection > .settings');
-  const link = box('#amazon-s3--data-protection > .ask-ai-mark');
+  const link = box('#amazon-s3--data-protection > .web-search-mark');
   const facts = box('#amazon-s3--numbers > .sec-head');
   const choice = box('#amazon-s3--choosing');
   return {subsection: head.top - text.bottom - link.height, choosing: facts.top - choice.bottom};
@@ -116,7 +118,7 @@ function owlPlacement() {
 }
 
 function rulePaint() {
-  const sheet = document.querySelector('#rules:modal');
+  const sheet = document.querySelector('main .rules-page');
   const cardParts = '.rule-picture, .rule-picture :is(.card, .cb, .corner, .field, .art, .sign, .effect-sign, .rule-deck-example, .rule-levels)';
   const pieces = [...sheet.querySelectorAll(cardParts)];
   const painted = [];
@@ -249,18 +251,19 @@ describe('Final owners’ remarks', () => {
     assert.ok(rows.every(row => row.state === 'No new customers' && row.replacement.startsWith('Move to ')));
   });
 
-  ownerCase('OX.02', 'fitted source buttons keep even insets and stretched source buttons centre their words', async (view, id) => {
+  ownerCase('OX.02', 'fitted source buttons keep even insets and stretched source buttons centre the label and mark together', async (view, id) => {
     const samples = [];
     for (const [product, address, selector] of SOURCE_PAGES) {
       await visit(product, address, view, id);
-      const links = await read(linkPaint, COMPACT_LINK_MAX_WIDTH);
+      const links = await read(linkPaint);
       await frame(id, view, product, selector);
-      samples.push({product, count:links.length, stretched:links.filter(link => link.stretched).length,
-        off:links.filter(({start,end,padding,icon,markGap,hasSlot,stretched,compact}) => {
-          if (!icon || Math.abs(markGap - (compact ? COMPACT_LINK_GAP : LINK_GAP)) > TOLERANCE ||
-              Math.abs(padding[0] - padding[1]) > TOLERANCE || hasSlot !== stretched) return true;
-          return stretched ? Math.abs(start - end - icon - markGap) > TOLERANCE :
-            Math.abs(start - padding[0]) > TOLERANCE || Math.abs(end - padding[1]) > TOLERANCE;
+      samples.push({product, count:links.length, stretched:links.filter(link=>link.stretched).length,
+        off:links.filter(({start,end,centreOffset,padding,markGap,stretched,compact})=>{
+          const gap=compact && view.width<=COMPACT_LINK_MAX_WIDTH ? COMPACT_LINK_GAP : LINK_GAP;
+          if (markGap!==null && Math.abs(markGap-gap)>TOLERANCE) return true;
+          if (Math.abs(padding[0]-padding[1])>TOLERANCE) return true;
+          return stretched ? centreOffset>TOLERANCE
+            : Math.abs(start-end)>TOLERANCE || start<padding[0]-TOLERANCE || end<padding[1]-TOLERANCE;
         })});
     }
     assert.ok(samples.every(({count,off}) => count > 0 && off.length === 0), JSON.stringify(samples));
@@ -270,51 +273,39 @@ describe('Final owners’ remarks', () => {
   ownerCase('OX.03', 'space below subsection text fits within the space after Choosing', async (view, id) => {
     await visit('cloudsoup', S3, view, id);
     const gaps = await read(subsectionGaps);
-    await frame(id, view, 'cloudsoup', '#amazon-s3--data-protection > .ask-ai-mark');
+    await frame(id, view, 'cloudsoup', '#amazon-s3--data-protection > .web-search-mark');
     assert.ok(gaps.subsection > 0 && gaps.subsection <= gaps.choosing + TOLERANCE, JSON.stringify(gaps));
   });
 
-  ownerCase('OX.04', 'Cloud Forest opens End the game with Keep playing and Leave', async (view, id) => {
-    await visit('cloudforest', '', view, id);
-    await press('.g-open[data-game="last-card"]');
-    await waitFor('#set:modal[data-page="1"]');
-    await press('#set .set-next');
-    await waitFor('#set:modal[data-page="2"]');
-    await press('#start');
-    await waitFor('#table .seat[aria-current="true"]');
-    if (PLANT) await read(() => window.addEventListener('click', event => {
-      event.preventDefault();
-      event.stopPropagation();
-      document.querySelector('#pause').click();
-    }, {capture:true, once:true}));
+  ownerCase('OX.04', 'Cloud Forest opens End game from the family link and ends directly from Pause', async (view, id) => {
+    await visit('cloudforest', TABLE, view, id);
     await press('.fam-forest');
-    await waitFor('#leave:modal, #table[data-cover="paused"] #cover');
-    const words = await read(() => [...document.querySelectorAll('#leave:modal h2, #leave:modal footer :is(a,button):not([hidden])')]
-      .map(element => element.textContent.trim()));
-    await frame(id, view, 'cloudforest');
-    assert.deepEqual(words, ['End the game?', 'Keep playing', 'Leave']);
-    await press('#leave [data-go="resume"]');
+    await waitFor('#leave[open]');
+    assert.equal(await read(() => document.activeElement.matches('#leave [data-go=resume]')),true);
+    await press('#leave [data-go=resume]');
     await waitFor('#table[data-cover=""]');
     await press('#pause');
     await waitFor('#table[data-cover="paused"] #cover');
-    assert.equal(await read(() => document.querySelector('#cover').checkVisibility()), true);
-    assert.equal(await read(() => document.querySelector('#leave').open), false);
-    await press('#pause');
-    await waitFor('#table[data-cover=""]');
-    await press('.fam-forest');
-    await waitFor('#leave:modal');
-    await press('#leave a');
-    await waitFor('.g-open[data-game="last-card"]');
-    assert.equal(await read(() => document.querySelector('#table')?.checkVisibility() ?? false), false);
+    if (PLANT) await read(() => { document.querySelector('#cover [data-paused-tool=end] .tool-word').textContent = 'Leave'; });
+    const words = await read(() => [...document.querySelectorAll('#cover-h, .pause-actions > *')].map(element => element.textContent.trim()));
+    await frame(id, view, 'cloudforest');
+    assert.deepEqual(words, ['Paused', 'End game', 'Rules', 'Play on']);
+    assert.equal(await read(() => document.activeElement.id),'cover-h');
+    await press('#cover [data-paused-tool=end]');
+    await waitFor('main[data-screen="setup"] #setup-h:focus');
+    assert.equal(await read(() => document.activeElement.id),'setup-h');
   });
 
-  ownerCase('OX.05', 'table tools read Pause, Rules, End game', async (view, id) => {
+  ownerCase('OX.05', 'table tools lead to Pause, Rules and End game in order', async (view, id) => {
     await visit('cloudforest', TABLE, view, id);
-    const order = await read(() => [...document.querySelectorAll('.tools button')]
-      .map(button => [button.id, button.getBoundingClientRect().left]));
+    const order=await read(()=>[...document.querySelectorAll('.tools > .tool')].map(control=>({
+      id:control.id, left:control.getBoundingClientRect().left,
+      rules:control.id==='rules-open' ? control.getAttribute('href') : null
+    })));
     await frame(id, view, 'cloudforest');
-    assert.deepEqual(order.slice().sort((a,b) => a[1]-b[1]).map(([id]) => id), ['pause', 'rules-open', 'over']);
-    assert.deepEqual(order.map(([id]) => id), ['pause', 'rules-open', 'over']);
+    assert.deepEqual(order.map(control=>control.id), ['pause','rules-open','over']);
+    assert.ok(order.every((control,index)=>index===0 || control.left>order[index-1].left));
+    assert.equal(order[1].rules,'rules-last-card.html');
   });
 
   ownerCase('OX.06', 'Ladder speech stands at its owl\u2019s left at both widths', async (view, id) => {
@@ -329,13 +320,17 @@ describe('Final owners’ remarks', () => {
     const readings = [];
     for (const [game, address] of GAMES) {
       for (const from of ['setup', 'play']) {
-        await visit('cloudforest', from === 'setup' ? '?rules=' + game : address, view, id);
-        if (from === 'play') await press('#rules-open');
-        await waitFor('#rules:modal');
+        await visit('cloudforest', from === 'setup' ? '' : address, view, id);
+        await press(from==='play' ? '#rules-open' : 'a[href="rules-'+game+'.html"]');
+        await waitFor('main[data-engine="'+game+'"] .rules-page');
+        if (PLANT) await read(css=>{
+          const style=document.createElement('style');
+          style.textContent=css;
+          document.head.append(style);
+        },FAULTS[id]);
         readings.push({game, from, ...await read(rulePaint)});
-        await frame(id, view, game + '-' + from);
-        await read(top => {document.querySelector('#rules .r-body').scrollTop = top;}, RULE_SCROLL);
-        await frame(id, view, game + '-' + from + '-scrolled');
+        await frame(id, view, game + '-' + from, 'main .rules-page');
+        await frame(id, view, game + '-' + from + '-scrolled', 'main .rule-picture');
       }
     }
     assert.deepEqual(readings.map(row => [row.game, row.from, row.painted]),
@@ -418,13 +413,13 @@ describe('Final owners’ remarks', () => {
       const bounds = curtain.getBoundingClientRect();
       return {coversViewport: bounds.top <= bar.bottom && bounds.bottom >= innerHeight &&
         bounds.left <= 0 && bounds.right >= innerWidth,
-      actions:[...curtain.querySelectorAll('.pause-actions button')].map(button => button.textContent.trim()),
+      actions:[...curtain.querySelectorAll('.pause-actions > .tool')].map(button => button.textContent.trim()),
       duplicate:document.querySelector('.tools').checkVisibility({visibilityProperty:true}),
       clock:curtain.querySelector('time')?.textContent};
     });
     await frame(id, view, 'paused');
     assert.ok(cover.coversViewport && !cover.duplicate, JSON.stringify(cover));
-    assert.deepEqual(cover.actions, ['Play on', 'Rules', 'End game']);
+    assert.deepEqual(cover.actions, PAUSE_WORDS);
     assert.match(cover.clock, /\d+:\d{2}/);
   });
 
@@ -438,36 +433,20 @@ describe('Final owners’ remarks', () => {
     assert.equal(await read(() => document.activeElement.matches('.c-owl')), true);
   });
 
-  ownerCase('OX.09', 'Ladder and Collect hands overlap no more than in the morning', async (view, id) => {
-    const findings = [];
-    const reference = MORNING_BUILD ? {} : JSON.parse(readFileSync(HAND_REFERENCE));
-    for (const [game, address] of GAMES.filter(([game]) => game === 'ladder' || game === 'collect')) {
+  ownerCase('OX.09', 'Ladder and Collect hands keep their minimum step and exposed corners', async (view, id) => {
+    for (const [game,address] of GAMES.filter(([game])=>game==='ladder' || game==='collect')) {
       await visit('cloudforest', address, view, id);
-      const live = await read(handFaces, MEASUREMENT_PRECISION);
+      const hands=await read(handFaces);
       await frame(id, view, game);
-      const key = game + '-' + view.width;
-      const morning = MORNING_BUILD ? await readMorning(address, view, id, game) : reference[key];
-      if (MORNING_BUILD && FRAME_DIR) writeFileSync(join(FRAME_DIR, 'morning-' + key + '.json'), JSON.stringify(morning, null, 2));
-      for (const old of morning) {
-        const hand = live.find(hand => hand.id === old.id);
-        const missing = old.whole.filter(([index, label]) => !hand?.whole.some(([place, text]) => place === index && text === label));
-        if (!hand || hand.overlap.length !== old.overlap.length ||
-            hand.overlap.some((overlap,index) => overlap > old.overlap[index] + TOLERANCE) || missing.length) {
-          findings.push({game, hand:old.id, morning:old.overlap, current:hand?.overlap, missing});
-        }
+      assert.ok(hands.length>0,game);
+      assert.ok(hands.some(hand=>hand.steps.length>0),game);
+      for (const hand of hands) {
+        const {faceWidth,steps,clipped}=hand;
+        assert.ok(faceWidth>0 && steps.every(step=>step+TOLERANCE>=faceWidth*TABLE_LAYOUT.leastStepShare),JSON.stringify(hand));
+        assert.deepEqual(clipped,[],JSON.stringify(hand));
       }
-      if (!morning.length || morning.length !== live.length) findings.push({game, hands:live.length, morning:morning.length});
     }
-    assert.deepEqual(findings, []);
   });
-
-  async function readMorning(address, view, id, game) {
-    await page.load(new URL('index.html' + address, MORNING_BUILD).href, view);
-    await waitFor('#table .tools');
-    const hands = await read(handFaces, MEASUREMENT_PRECISION);
-    await frame(id, view, 'morning-' + game);
-    return hands;
-  }
 
   ownerCase('OX.10', 'Next to go has no ellipsis and keeps its fixed height through the full dial', async (view, id) => {
     await visit('cloudsunset', '', view, id);

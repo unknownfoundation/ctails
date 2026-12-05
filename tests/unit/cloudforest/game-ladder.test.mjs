@@ -3,16 +3,13 @@ import {bindQuestion,ensureDeck} from '../../../src/apps/cloudforest/lib/card-de
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { seeded } from '../../../src/family/lib/random.mjs';
-import { places } from '../../../src/apps/cloudforest/lib/table.mjs';
 import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
 import { gameRuleSource } from '../../../src/apps/cloudforest/lib/rule-fields.mjs';
-import { shortSheet } from '../../../src/apps/cloudforest/components/shared/rules/rules.mjs';
 import gameCards from '../../../src/apps/cloudforest/components/deck/cards/cards.mjs';
 import { card } from './fixtures.mjs';
 import { defaultLengthOf, makeDeck, offerFor, startBoardGame } from './board-game-position.mjs';
 
 
-import {handZone} from '../../../src/apps/cloudforest/lib/hands.mjs';
 
 const HEIGHTS = [5,10,15];
 const OPENING_HAND_SIZE = 6;
@@ -94,6 +91,14 @@ describe('Ladder',()=>{
       assert.equal(position.table.turnSeat,order[0]);
     });
   }
+
+  it('offers End game in every pause, whatever made the game stop',()=>{
+    const position=start({seed:36102,random:seeded});
+    for (const covers of [['pause'],['away'],['sleep'],['pause','away'],['pause','sleep']]) {
+      const table={...structuredClone(position.table),covers,runningSince:null,visible:!covers.includes('away')};
+      assert.ok(position.engine.legalActions(table).some(({type})=>type==='abandon'),covers.join('+'));
+    }
+  });
 
   for (const [field,change,valid] of [
     ['nonnegative draw counter',t=>{t.takenThisTurn++;},true],

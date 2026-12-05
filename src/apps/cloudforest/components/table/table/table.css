@@ -3,7 +3,7 @@
 .table { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(8, auto) 1fr;
   grid-template-areas: "head tools" "prompt prompt" "centre centre" "me me" "o1 o1" "o2 o2" "o3 o3" "creatures creatures" ". .";
   --table-tools-slot: tools; --table-tools-inset: 0; --table-tools-gap: var(--s-2);
-  gap: var(--s-2); align-content: start; min-block-size: calc(100svh - var(--fam-h));
+  gap: var(--s-2); align-content: start; min-block-size: calc(100svh - var(--fam-h) - var(--notice-room));
   padding: 0 var(--gutter); overflow: clip; isolation: isolate; background: var(--night); }
 .centre { grid-area: centre; align-self: center; min-inline-size: 0; }
 .centre:has(> .heap[hidden]):not(:has(> .g:not(:empty))) { display: none; }
@@ -18,6 +18,9 @@
   .table[data-engine="collect"] .g-collect:not(:empty) { position: absolute; z-index: 4; inset-block-end: var(--s-5); inset-inline: 0; pointer-events: none; }
   .table[data-engine="collect"] .g-collect > button { pointer-events: auto; }
 }
+/* The fixed question shares the table's stacking context with its tools. */
+.table[data-question-open] { z-index: var(--layer-sheet); }
+.table:is([data-question-open], :has(.name-suit[data-window-open])) .tools { z-index: calc(var(--layer-sheet) + 1); }
 .stump { position: absolute; z-index: -2; inset-block-start: var(--stump-top); inset-inline-start: var(--stump-x); inline-size: var(--stump-w);
   block-size: calc(100% - var(--stump-top)); overflow: visible; }
 .stump .roots path { fill: var(--root); }
@@ -85,7 +88,6 @@
   gap: var(--table-tools-gap, var(--s-1)); margin-inline-end: var(--table-tools-inset, var(--gutter)); }
 .tool { --button-padding: var(--button-compact-padding); min-inline-size: var(--target); }
 .tool > span { justify-content: center; }
-.table[data-cover]:not([data-cover=""]) #pause { --act: var(--gold); --act-ink: var(--gold-ink); --l-act-edge: var(--gold-d); }
 /* while paused the head's button is "Play on", with the play glyph */
 #pause .ic-play, #pause .w-play, .table[data-cover]:not([data-cover=""]) #pause :is(.ic-pause, .w-pause) { display: none; }
 .table[data-cover]:not([data-cover=""]) #pause :is(.ic-play, .w-play) { display: revert; }
@@ -93,6 +95,8 @@
 
 .grove { filter: drop-shadow(var(--sh) var(--sh) 0 var(--shade-night)); pointer-events: none; }
 @scope (:root[data-screen-class="phone"]) {
+  /* A taller bubble grows towards the deck, clear of the head. */
+  .table .table-speech { inset-block-start: 50%; translate: 0 max(-50%, calc(var(--critter-w) / -2)); }
   .table .title .mh { display: none; }
   .table .title { grid-template-columns: minmax(0, 1fr); }
   .table .title :is(h1, .clock) { grid-column: 1; }
@@ -139,10 +143,8 @@
   inline-size: max-content; max-inline-size: 100%; }
 /* a line that opens on the player's portrait keeps the portrait in a column of its own, so a wrapped line starts beside
    it and never under it */
-.owl-line:has(> :is(.owl-actor, .owl-seat):first-child) { display: flex; align-items: center; gap: var(--s-2); }
+.owl-line:has(> .owl-actor:first-child) { display: flex; align-items: center; gap: var(--s-2); }
 .owl-actor { inline-size: var(--s-6); block-size: var(--s-6); flex: none; }
-/* the seat's portrait and the mark after it, as a name and its comma */
-.owl-seat { display: inline-flex; align-items: flex-end; flex: none; }
 .owl-line :is(img,svg) { vertical-align: middle; }
 .owl-line :is(.suit-sign,.owl-joker) { inline-size: var(--s-5); block-size: var(--s-5); flex: none; }
 .owl-joker { fill: currentColor; }
@@ -153,13 +155,12 @@
   padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .owl-line:empty { display: none; }
 
-/* The decks left stand on their own line under the clock, in the clock's type, beside a small card back; the last deck
-   wears the accent. */
-.title .clock:has(.decks-left:not([hidden])) { display: grid; justify-items: start; gap: var(--s-1); }
+/* decks left or Flash's board count: a line of their own under the clock */
+.title .clock:has(.decks-left:not([hidden]), .c-fig:not([hidden])) { display: grid; justify-items: start; gap: var(--s-1); }
 .decks-left { display: inline-flex; align-items: center; font-size: var(--game-clock-size); }
 .decks-portrait { display: inline-flex; align-items: center; gap: var(--s-2); }
 .decks-portrait .cb { block-size: var(--game-clock-size); inline-size: auto; }
-.decks-left[data-last-deck] .decks-count { color: var(--gold); }
+:is(.decks-left[data-last-deck] .decks-count, .c-fig[data-last-deck]) { color: var(--gold); }
 
 .hand li[data-arriving] .card { opacity: 0; }
 

@@ -13,6 +13,5 @@ Find an asset by its name in the registry. The licence column gives its credit t
 | `drawings/layer.svg` | one layer of clouds across the sky, used from the sprite; its layer is set by the code | `sky` | CC BY-SA 4.0 |
 | `drawings/letter-tile.svg` | the family's grey tile with an area's first letter, for an area without an AWS icon; its letter is set by the code | `home` | CC BY-SA 4.0 |
 | `drawings/masthead-logo.svg` | the large masthead's frame for the family's logo, its aerostat in a group of its own; both are set by the code from the family's file | `masthead` | CC BY-SA 4.0 |
-| `drawings/reset.svg` | the turning arrow on Try again | `dialogs` | CC BY-SA 4.0 |
 | `drawings/sprite.svg` | the drawings defined once and used by reference: the family's cloud, the envelope and its mask, the basket, a sack, the three layers of cloud, and the tick and the cross a choice's mark holds once its verdict is told | `page`, `question` | CC BY-SA 4.0 |
 | `drawings/sun.svg` | the sun: its disc, the small cloud that crosses it on a miss, and its rays, whose path is set by the code | `sun` | CC BY-SA 4.0 |

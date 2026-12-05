@@ -137,7 +137,7 @@ function findTextClipFindings({ textClips }) {
     const cut = measureCut(box, bounds);
     if (cut.x <= PIXEL && cut.y <= PIXEL) return [];
     if (truncation?.caption && normalize(truncation.fullText)) return [];
-    if (cut.y <= PIXEL && truncation?.singleLine &&
+    if ((cut.y <= PIXEL || truncation?.fitsVertically) && truncation?.singleLine &&
       normalize(truncation.fullText) && normalize(truncation.name) === normalize(truncation.fullText)) return [];
     return [finding('G5', selector, { text, clipper, box, bounds, cut })];
   });

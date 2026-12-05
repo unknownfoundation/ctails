@@ -1,5 +1,5 @@
 // Keep the exported evidence addresses and the words that name them with the family renderer.
-import { renderNamedSourceLink, renderSectionSources, sourcePageAddress } from '../../../family/components/source-links/source-links.mjs';
+import { renderNamedSourceLink, sourcePageAddress } from '../../../family/components/source-links/source-links.mjs';
 import { E } from './html.mjs';
 import { word } from './locales.mjs';
 
@@ -40,14 +40,6 @@ export function pagesInOrder(addresses) {
   return [...pages.values()];
 }
 
-export function termSource(addresses, title) {
-  const address = mainAddress(addresses);
-  if (!address) return '';
-  const name = word('citation.single').replace('{topic}', () => title.text);
-  const markup = renderSectionSources({ pages: [{ address, name, nameRef: title.ref }], word, escape: E });
-  return markNameField(markup, title.ref);
-}
-
 export function namedSource(address, label, { name = word(label), hrefRef } = {}) {
   const text = typeof name === 'string' ? name : name.text;
   const ref = typeof name === 'string' ? null : name.ref;
@@ -77,12 +69,4 @@ export function sunsetSource(address, service) {
 // The source component owns the link. The app identifies the field supplying its accessible name.
 function markNameField(markup, ref) {
   return ref && !markup.includes(' data-field-aria="') ? markup.replaceAll('<a class=', `<a data-field-aria="${E(ref)}" class=`) : markup;
-}
-
-export function systemAddresses(system, ids) {
-  return ids.map(id => {
-    const quote = system.quotes.find(candidate => candidate.id === id);
-    if (!quote) throw new Error(`System ${system.id} names unknown evidence ${id}`);
-    return quote.href;
-  });
 }

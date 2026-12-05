@@ -1,10 +1,12 @@
 // node --test tests/table/review-seats.test.mjs
 // The review addresses of every game with a table honour the seats parameter, and Flash's plate carries its unit.
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {after,before,describe,it} from 'node:test';
 import {openPage} from '../../scripts/look/page.mjs';
 import {forestIndex,forestOrigin,openTable} from './table-page.mjs';
 
+const SHARED_WIN_WORDS = JSON.parse(readFileSync(new URL('../../src/apps/cloudforest/locales/end.json',import.meta.url),'utf8'));
 const WIDTH = 1440;
 const SEAT_COUNTS = [2,3];
 const GAMES = [
@@ -48,7 +50,7 @@ describe('The end review table',()=>{
       await openTable(page,link+'&ceremony=1',width,height);
       const result=await page.js(`(()=>{
         const end=document.querySelector('#end');
-        return {screen:document.querySelector('main').dataset.screen,game:end.dataset.game,owl:end.querySelector('.end-owl').textContent,
+        return {screen:document.querySelector('main').dataset.screen,game:end.dataset.game,winner:end.querySelector('.end-winner').textContent.replaceAll('\u00a0',' '),
           seats:[...end.querySelectorAll('.end-seat')].map(seat=>{
             const figure=seat.querySelector('.end-figure'),box=figure.getBoundingClientRect();
             return {id:seat.dataset.seat,place:Number(seat.dataset.place),height:box.height,stumps:figure.querySelectorAll('.w-stump').length,
@@ -66,7 +68,12 @@ describe('The end review table',()=>{
         assert.equal(seat.height,result.seats.find(s=>s.place===seat.place).height,link);
         assert.equal(seat.moves,seat.place===1,link);
       }
-      if(first>1) assert.match(result.owl,/shar|tie|together/i,link);
+      // places shared at the top are announced by the headline: two winners by name, three or four as a share of the win
+      if(first===2) assert.match(result.winner,/^.+ and .+ win$/,link);
+      if(first===3) assert.equal(result.winner,SHARED_WIN_WORDS.threeWinners,link);
+      if(first===4) assert.equal(result.winner,SHARED_WIN_WORDS.fourWinners,link);
+      if(count===1) assert.equal(result.winner,SHARED_WIN_WORDS.solo,link);
+      else if(first===1) assert.match(result.winner,/^.+ wins$/,link);
       if(params.get('game')==='collect' && count===4 && params.get('end')==='decks' && outcome==='shared-first-2'){
         assert.deepEqual(result.seats.filter(s=>s.moves).map(s=>s.id),['1','3']);
       }

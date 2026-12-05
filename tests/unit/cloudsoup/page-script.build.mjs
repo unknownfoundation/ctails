@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 import { Script } from 'node:vm';
 import { parse, walk, lineage } from '../../../scripts/check/html.mjs';
 import { readPart } from '../../../scripts/build/parts.mjs';
+import { withNoticeBinding } from '../tests-lib/notice-binding.mjs';
 import { built, DIST } from './page-records.mjs';
 
 const CARD_PAGE = 'cloudsoup/storage/amazon-s3/index.html';
@@ -92,6 +94,10 @@ function markupWindow(html, state, isNarrow, navigationType) {
       setAttribute: (name, value) => { attributes[name] = String(value); },
       removeAttribute: name => { delete attributes[name]; },
       hasAttribute: name => Object.hasOwn(attributes, name),
+      toggleAttribute: (name, force = !Object.hasOwn(attributes, name)) => {
+        if (force) attributes[name] = ''; else delete attributes[name];
+        return force;
+      },
       showModal() { attributes.open = ''; },
       close() {
         delete attributes.open;
@@ -125,6 +131,7 @@ function markupWindow(html, state, isNarrow, navigationType) {
   document.addEventListener = (type, listener) => documentListeners.set(type, [...(documentListeners.get(type) ?? []), listener]);
   const window = {
     document, location, URLSearchParams,
+    MutationObserver: class { observe() {} },
     Element: class {
       static [Symbol.hasInstance](node) { return node?.type === 'element'; }
     },
@@ -138,6 +145,7 @@ function markupWindow(html, state, isNarrow, navigationType) {
     matchMedia: query => ({ matches: isNarrow, addEventListener() {} }),
     requestAnimationFrame: callback => pending.push(callback()), setTimeout() {},
     addEventListener: (type, callback) => events.set(type, [...(events.get(type) ?? []), callback]),
+    notices: { show() {}, withdraw() {}, controls: () => [] },
     FamilyParts: { start: () => ({ retry: async () => ({ state: 'ready', content: part.content }) }) },
   };
   window.window = window;
@@ -150,7 +158,7 @@ function startPage(page, state, isNarrow, navigationType = 'navigate') {
   for (const tag of document.querySelectorAll('script')) {
     const src = tag.getAttribute('src');
     const file = src ? new URL(src, window.location).pathname.slice(1) : null;
-    const script = file ? scripts.get(file) ?? new Script(readFileSync(DIST + file, 'utf8'), { filename: file })
+    const script = file ? scripts.get(file) ?? new Script(withNoticeBinding(readFileSync(DIST + file, 'utf8')), { filename: file })
       : new Script(tag.textContent, { filename: page });
     if (file) scripts.set(file, script);
     script.runInNewContext(window);
@@ -203,6 +211,7 @@ it('starts the built Soup bundle on the markup for every registered address', as
         const { window, document, events, pending } = startPage(page, state, isNarrow);
         for (const load of events.get('load') ?? []) load();
         await Promise.all(pending);
+        await setImmediate();
         const target = window.location.hash && document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
         const readingOrder = document.getElementById('bar');
         const isCard = document.querySelector('article.soup-svc');
@@ -294,6 +303,7 @@ it('SP.21 a sidebar link requests one smooth scroll to a hidden heading and pres
         }
         for (const load of events.get('load')) load();
         await Promise.all(pending);
+        await setImmediate();
         record('settled');
         observation.diagnostic(JSON.stringify({ kind, width: isNarrow ? 360 : 1440, trace }));
         assert.deepEqual(trace, [

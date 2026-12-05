@@ -2,6 +2,7 @@
 // Forest's prepared deck, rule inputs and written review records.
 import {PUBLIC_PRODUCTS} from '../../../../scripts/build/places.mjs';
 import {REVIEW_CASES_FILE} from '../../../../scripts/build/review-addresses.mjs';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APP } from './paths.mjs';
@@ -101,8 +102,22 @@ function immutable(value) {
   return value;
 }
 
+// A saved game is refused when its fingerprint differs. The export's own fingerprint moves with every site's data, so
+// a save carries one made of the records the game itself reads: an update that leaves them alone keeps every save.
+function gameFingerprint(records) {
+  const hash = createHash('sha256');
+  for (const [name, record] of records) hash.update(name + '\n' + JSON.stringify(record) + '\n');
+  return hash.digest('hex');
+}
+
 // Forest stores the deal order and catalogue order separately. Parts share the dealt cards.
-export function readForest(readRecord=data) {
+export function readForest(readExported=data) {
+  const gameRecords = [];
+  const readRecord = name => {
+    const record = readExported(name);
+    gameRecords.push([name, structuredClone(record)]);
+    return record;
+  };
   const pages = Object.create(null);
   for (const {id, ...page} of readRecord('deck/pages')) {
     for (const field of ['prompt','answer','wrong_choices','quote','rests_on','thread']) immutable(page[field]);
@@ -131,10 +146,11 @@ export function readForest(readRecord=data) {
         [...name].length>maximumCharacters || name.split(/\s+/).length>maximumWords)) {
     throw new Error('setup/names.json: name suggestions exceed configured limits');
   }
-  const {fingerprint} = readRecord('source');
+  const places = readRecord('deck/places'), review = readRecord('deck/review');
+  const asks = immutable(readRecord('setup/asks')), book = readRecord('rules/book');
+  const fingerprint = gameFingerprint(gameRecords);
   return {fingerprint, parts, cards, pages, areaNames:Object.fromEntries(areas.map(({id, name}) => [id, name])),
-    places:readRecord('deck/places'), review:readRecord('deck/review'), names, nameSuggestions, nameLimit:maximumCharacters,
-    asks:immutable(readRecord('setup/asks')), rules:immutable({...readRecord('rules/book'), fingerprint})};
+    places, review, names, nameSuggestions, nameLimit:maximumCharacters, asks, rules:immutable({...book, fingerprint})};
 }
 
 export { CARDS, ANIMALS, TYPING, SEATS, SERVICES, RULE_SECTIONS, seated, service, player, question, tableCard, wholeCard, played, asked };

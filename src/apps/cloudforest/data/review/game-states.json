@@ -16,15 +16,6 @@
   "last-card": {
     "sample": true,
     "states": {
-      "abandon": {
-        "cover": "abandon",
-        "face": "q",
-        "picks": [
-          0
-        ],
-        "played": "when8",
-        "veil": "on"
-      },
       "ace": {
         "face": "none",
         "played": "ace",

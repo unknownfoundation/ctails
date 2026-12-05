@@ -2,7 +2,7 @@
 import { balloonAddressFindings, wholeBalloonControl } from '../balloon.mjs';
 import { viewsOf } from '../../lib/browser.mjs';
 import { setAddressViewport } from '../page.mjs';
-import { reachedState } from '../registered.mjs';
+import { forestStateLabels, reachedState } from '../registered.mjs';
 import { forestBoardObservations } from '../forest-board.mjs';
 import { familyKeyCases } from '../family-keys.mjs';
 import { checkSunsetAddress, checkSunsetWithoutScripts } from '../sunset.mjs';
@@ -42,7 +42,8 @@ function visibilityContext(observations, { fieldNames, readList }, productUrl) {
 
 // Findings are reported as kinds, one line for a fault on a shared element however many addresses show it. The caller
 // asks for every finding with listAll. A failed measurement is reported where it happens, among the kinds' first lines.
-export async function visitRegisteredViews({ tab, page, addresses, records, shadowColors, gestures, report, listAll = false, onObservation }) {
+export async function visitRegisteredViews({ tab, page, addresses, records, root, shadowColors, gestures, report, listAll = false, onObservation }) {
+  const labels = addresses.some(({product})=>product==='cloudforest') ? forestStateLabels(root) : undefined;
   let checked = 0;
   let measured = 0;
   const forestBoardCounts = new Map();
@@ -56,8 +57,8 @@ export async function visitRegisteredViews({ tab, page, addresses, records, shad
       const where = { product, address: address.address, width: view.width, height: view.height };
       try {
         await page.open(url);
-        await page.until(reachedState, 'The page did not reach its registered state', product, address.address, view.mobile);
-        if (!balloonProbe) await tab.settle();
+        await page.until(reachedState, 'The page did not reach its registered state', product, address.address, view.mobile, labels);
+        if (!balloonProbe && !(product==='cloudforest' && new URL(url).searchParams.get('state')==='shuffle')) await tab.settle();
         if (product === 'cloudballoon') {
           for (const finding of await page.read(balloonAddressFindings, url, wholeBalloonControl)) {
             outcomes.push({ failure: label + ' Balloon address check — ' + finding });

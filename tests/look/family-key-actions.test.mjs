@@ -81,13 +81,14 @@ describe('Family key actions', () => {
       });
     }
 
-    it(`FM.01 Space closes standalone Rules and resumes from in-play Rules at ${view.width}`, async () => {
-      for (const [state, control] of [['?rules=last-card', '.r-close'], ['?screen=rules', '.r-play']]) {
+    it(`FM.01 Enter opens the standalone Rules page from the catalogue and table at ${view.width}`, async () => {
+      for (const [state, selector] of [['', 'a[href="rules-last-card.html"]'], ['?state=choose', '#rules-open']]) {
         await open(FOREST, state, view);
-        await trackClick('#rules ' + control);
-        await page.key(' ');
-        assert.ok(await page.read(() => window.familyActionClicked), 'Space did not press ' + control);
-        await page.until(() => !document.querySelector('#rules').open, 'Rules stayed open');
+        await page.read(selector => document.querySelector(selector).focus(), selector);
+        await page.key('Enter');
+        await page.until(() => location.pathname.endsWith('/rules-last-card.html') &&
+          document.querySelector('main .rules-page')?.checkVisibility(), 'The keyboard did not open Last card rules');
+        assert.equal(await page.read(() => Boolean(document.querySelector('dialog:modal'))), false);
       }
     });
 
@@ -160,12 +161,14 @@ describe('Family key actions', () => {
       assert.deepEqual(await page.read(readTableState), suit);
     });
 
-    it(`FM.07 Escape closes Forest's end-game confirmation and returns to pause at ${view.width}`, async () => {
-      await open(FOREST, '?state=abandon', view);
-      assert.equal(await page.read(() => document.querySelector('#leave').open), true);
+    it(`FM.07 Escape from the family's end confirmation resumes the same table at ${view.width}`, async () => {
+      await open(FOREST, '?state=choose', view);
+      const before = await page.read(readTableState);
+      assert.ok(await tab.press("document.querySelector('.fam-forest')"));
+      await page.until(() => document.querySelector('#table').dataset.cover === 'abandon','The link did not open the end confirmation');
       await page.key('Escape');
-      await page.until(() => !document.querySelector('#leave').open && document.querySelector('#table').dataset.cover === 'paused',
-        'Escape did not return to the paused table');
+      await page.until(() => document.querySelector('#table').dataset.cover === '', 'Escape did not resume the table');
+      assert.deepEqual(await page.read(readTableState),{...before,focus:'over'});
     });
   }
 });

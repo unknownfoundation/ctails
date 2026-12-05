@@ -30,10 +30,10 @@ function drawUntilPlayable(position) {
 }
 
 describe('Forest card supply',()=>{
-  it('CS.01 Collect starts with a five-entry list for each seat and offers the mover only the cards of its own hand',()=>{
+  it('CS.01 Collect starts with a four-entry list for each seat and offers the mover only the cards of its own hand',()=>{
     const play=startBoardGame(collect,{seats:4,cards:fiveQuestions,areas:['one'],count:10});
     assert.ok(play.table);
-    assert.deepEqual(Object.values(play.table.collect.aims).map(list=>list.length),[5,5,5,5]);
+    assert.deepEqual(Object.values(play.table.collect.aims).map(list=>list.length),[4,4,4,4]);
     assert.deepEqual(play.actions('play').map(({id})=>id).sort(),[...play.table.zones['hand:'+play.table.turnSeat]].sort());
     assert.deepEqual(play.actions('take'),[]);
   });
@@ -147,7 +147,7 @@ describe('Forest card supply',()=>{
   ]) {
     it('keeps a bounded '+game.id+' save after 1,000 misses with seed 17',async t=>{
       const cards=Array.from({length:29},(_,index)=>
-        card('cost-'+index,{band:['low','middle','court','ace'][index%4],service:'billing',hasServiceIcon:true}));
+        card('cost-'+index,{band:['low','middle','court','ace'][index%4],service:'billing-'+index%4,hasServiceIcon:true}));
       const position=startBoardGame(game,{...settings,seats:4,cards,areas:['one'],seed:17});
       for (let turn=0;turn<1000;turn++) {
         drawUntilPlayable(position);
@@ -228,7 +228,7 @@ describe('Forest card supply',()=>{
     const policy=favourKings?'right kings and other misses':'only misses';
     it('Last card keeps a bounded valid checkpoint through the decks’ end with '+policy,async t=>{
       const cards=Array.from({length:29},(_,index)=>card('cost-'+index,{
-        band:favourKings?'court':['low','middle','court','ace'][index%4],service:'billing',hasServiceIcon:true}));
+        band:favourKings?'court':['low','middle','court','ace'][index%4],service:'billing-'+index%4,hasServiceIcon:true}));
       const play=startBoardGame(lastCardGame,{seats:4,cards,areas:['one'],seed:17,
         ...(favourKings && {random:()=>()=>0.8}),ruleChanges:UNBOUNDED_DECKS});
       const packSize=52+play.table.rules.game.jokerCount;

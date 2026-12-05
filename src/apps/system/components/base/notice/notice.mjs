@@ -1,14 +1,26 @@
-// The notice of a blocked or full store, in the dress of each product that keeps something: one sentence under a small
-// page's head, and the family's button that closes it.
-import { T } from '../../../build/locales.mjs';
+// Sample the two notice kinds across the product palettes.
+import { T, productWord } from '../../../build/locales.mjs';
 import { has } from '../../../build/content.mjs';
 import { dresses } from '../../sheet/dresses/dresses.mjs';
 import { sub } from '../../sheet/sections/sections.mjs';
+import { renderNoticeSpecimen } from '../../../../../family/components/notice/notice.mjs';
 
 const NOTICE = 'notice';
+const specimens = {
+  cloudsoup: [['error', 'search.failed'], ['info', 'notice.fixture.soup']],
+  cloudballoon: [['error', 'notice.questions']],
+  cloudforest: [['info', 'notice.store']],
+  cloudsunset: [['error', 'notice.fixture.sunsetError'], ['info', 'notice.fixture.sunsetInfo']],
+};
 
-const body = (p) => `<div class="mini short-mini"><div class="mini-head"><span class="mini-name">${T(p.name)}</span></div><p class="notice" role="status" data-enter><span>${T(`notice.kept.${p.id}`, { name: T(p.name) })}</span><button class="btn btn-quiet" type="button"><span>${T('notice.ok')}</span></button></p><div class="mini-body"><div class="mini-line"></div></div></div>`;
+function body(product) {
+  return `<div class="notice-specimens">${specimens[product.id].map(([kind, key]) => renderNoticeSpecimen({
+    kind, words: key.startsWith('notice.fixture.') ? T(key) : productWord(product.id, key),
+    word: T, label: T('notice.' + kind),
+  })).join('')}</div>`;
+}
 
-const noticePart = () => sub('b-notice', T('notice.heading'), T('notice.lead'), dresses(has(NOTICE), body, { swipe: 'sheet.swipe.single', label: 'sheet.dresses.two', cls: 'two-up' }));
+const noticePart = () => sub('b-notice', T('notice.heading'), T('notice.lead'), dresses(has(NOTICE), body,
+  { swipe: 'sheet.swipe.three', label: 'sheet.dresses.four', cls: 'two-up' }));
 
 export { noticePart };

@@ -24,11 +24,11 @@ const MAX_PRINTED_PADDING_FAILURES = 10;
 const POLL_LIMIT = 180;
 const POLL_STEP = 60;
 
-export function belowMinimum(row) {
+function belowMinimum(row) {
   return Object.entries(MIN_PADDING).some(([side, minimum]) => !(row.padding[side] >= minimum));
 }
 
-export function dealViolations(deal, seats) {
+function dealViolations(deal, seats) {
   const within = (point, box) => point && box?.width > 0 && box.height > 0 &&
     point.x >= box.x - EPSILON && point.x <= box.x + box.width + EPSILON &&
     point.y >= box.y - EPSILON && point.y <= box.y + box.height + EPSILON;
@@ -107,7 +107,7 @@ async function readRules(tab, view, origin, plant) {
   return rules;
 }
 
-export function ruleViolations(rules) {
+function ruleViolations(rules) {
   const { rows, faces, decks, plates, shadows } = rules;
   const pictures = rows.filter(row => row.pictured);
   return {

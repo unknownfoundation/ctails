@@ -20,7 +20,7 @@ const SHARDS = {
   cloudballoon: { index: 'catalogue.json', folders: { areas: 'area' } },
   cloudsoup: { index: 'index.json', folders: { areas: 'area', cards: 'cards' } },
 };
-export const AREA_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+const AREA_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const ANNOTATIONS = ['$comment'];
 
 function schemaName(product, stem) {

@@ -1,5 +1,5 @@
 // Sections keep their record addresses as the reader moves from use to construction and choice.
-import { renderAskAi } from '../../../../family/components/source-links/source-links.mjs';
+import { renderWebSearch } from '../../../../family/components/source-links/web-search-link.mjs';
 import { E, field, makeDomId } from '../../build/html.mjs';
 import { L, listOf, word } from '../../build/locales.mjs';
 import { CONFIG } from '../../build/config.mjs';
@@ -16,9 +16,8 @@ const headingMarkup = name => name.word ? L(name.word) : field(name);
 const headingText = name => name.word ? word(name.word) : name.text;
 
 function sectionSearch(kind, card, name, items, parentName) {
-  const place = PANEL_ID[kind];
-  const subHeading = parentName ? `${headingText(name)} (${headingText(parentName)})` : headingText(name);
-  return renderAskAi({ place, subject: { service: card.name.text, subHeading, items },
+  return renderWebSearch({ subject: { type: 'section', kind, service: card.name.text, subHeading: headingText(name),
+    parent: parentName && headingText(parentName), items },
     nameRef: parentName?.ref ?? name.ref,
     nameSubject: { subHeading: headingText(parentName ?? name) }, word, escape: E, mark: true });
 }
@@ -95,9 +94,10 @@ function section(record, card, { at, kind, owned = [], isNested = false, parentN
   };
   const content = sectionContent(record, card, { headId: id + '--h', at, afterPart, partHeading: isNested ? 'h6' : 'h4', isNested });
   const items = record.table?.rows.map(row => row.name.text) ?? record.items?.map(item => item.name.text) ??
-    record.lines.flatMap(line => line.target?.name ? [line.target.name.text] : []);
+    record.lines.flatMap(line => line.target?.name ? [line.target.name.text] :
+      line.kind === 'cost-vs' ? [line.claim.text] : []);
   return detailSection({
-    id, aliases, afterBody: kind ? sectionSearch(kind, card, record.name, items, parentName) : '',
+    id, aliases, afterBody: sectionSearch(record.form === FORM_RULES ? record.id : record.form, card, record.name, items, parentName),
     title: headingMarkup(record.name), heading: isUse ? 'h2' : isNested ? 'h5' : 'h3',
     attrs: ` class="sec${isUse ? ' use-section' : ''}" data-form="${record.form}"`,
     body: componentLink(record, card, at) + content,
@@ -140,7 +140,7 @@ function groupComparison(group, card) {
   const id = sectionId(card, anchor);
   const body = comparisonTable(group.table, { name: group.name, headId: id + '--h', rowPrefix: anchor + '/', currentRow: card.id });
   return detailSection({ id, title: field(group.name), body,
-    afterBody: sectionSearch(KIND_CHOOSE, card, group.name, group.table.rows.map(row => row.name.text)), attrs: ' class="sec group-comparison"' });
+    afterBody: sectionSearch('comparison', card, group.name, group.table.rows.map(row => row.name.text)), attrs: ' class="sec group-comparison"' });
 }
 
 function panel(entry, card, at) {

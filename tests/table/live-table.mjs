@@ -26,11 +26,25 @@ const FIND_NEXT_CONTROL = `(() => {
   return { focused:document.activeElement===control, control:control.outerHTML.slice(0,200) };
 })()`;
 
-export async function startGame(page,{game,seats,width,height,length,captions,seed}) {
+export async function waitForReadyTable(page) {
+  const selector = '#main[data-screen="play"] #table:is([data-gstate="ready"],[data-gstate="choose"],[data-engine="flash"][data-gstate="pick"]):not([data-moving],[data-opening-deal])';
+  for (let attempt = 0; attempt < TABLE_TRIES; attempt++) {
+    if (await page.js(`Boolean(document.querySelector(${JSON.stringify(selector)}))`)) return;
+    await sleep(TABLE_STEP);
+  }
+  assert.fail('The opening deal or the previous turn did not finish');
+}
+
+export async function startGame(page,{game,seats,width,height,length,captions,seed,answers}) {
   await openTable(page,'?step=3&game='+game+'&seats='+seats,width,height);
   for (let i = 0;i < START_TRIES && !await page.js("document.querySelector('#set').checkVisibility()");i++) await sleep(START_STEP);
   assert.ok(await page.js("document.querySelector('#set').checkVisibility()"),'the setup of '+game);
   if (seed!==undefined) await page.js(`crypto.getRandomValues = values => values.fill(${seed})`);
+  if (answers!==undefined) {
+    const selector='#set label:has(input[name="answers"][value="'+answers+'"])';
+    assert.ok(await page.press('document.querySelector('+JSON.stringify(selector)+')'),game+' answer mode '+answers);
+    assert.equal(await page.js('document.querySelector("#set input[name=answers]:checked").value'),answers);
+  }
   if (length !== undefined) {
     const selector = '#set label:has(input[name="length"][value="'+length+'"])';
     assert.ok(await page.press('document.querySelector('+JSON.stringify(selector)+')'),game+' length '+length);
@@ -69,6 +83,9 @@ async function settlePress(page,settled) {
 
 // press the next control the table offers; false where the game has ended or offers none
 export async function pressNext(page,{settled = false} = {}) {
+  const busy = "document.querySelector('#table[data-moving], #question-window[open][inert]') !== null";
+  for (let attempt=0;attempt<TABLE_TRIES && await page.js(busy);attempt++) await sleep(TABLE_STEP);
+  assert.equal(await page.js(busy),false,'The next control stayed behind the moving table or question');
   if (await page.js("document.querySelector('#main').dataset.screen === 'end'")) return false;
   const next=await page.js(FIND_NEXT_CONTROL);
   if (!next) return false;

@@ -10,7 +10,7 @@ const COMMAND = /^(?:node |python3? )/;
 const CHECK_GROUPS = {
   'Records and Words': ['areas', 'balloon-catalogue', 'closed-words', 'locales', 'product-records', 'pseudo-locale', 'rules', 'schemas', 'supplements', 'texts'],
   'Browser Contracts': ['hooks', 'keyboard', 'keys', 'pages', 'params'],
-  'Built Resources': ['follow-up-links', 'assets', 'domains', 'laws', 'link-fragments', 'links', 'notices', 'robots', 'weight', 'window-shadow-token', 'wrapped-paint'],
+  'Built Resources': ['web-search-links', 'assets', 'domains', 'laws', 'link-fragments', 'links', 'notices', 'robots', 'weight', 'window-shadow-token', 'wrapped-paint'],
   'Repository': ['docpaths', 'docs', 'layers', 'layout', 'leftovers', 'magic', 'mentions', 'names']
 };
 const COMMANDS = {

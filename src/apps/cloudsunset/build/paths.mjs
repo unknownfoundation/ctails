@@ -14,4 +14,4 @@ const DIST = join(APP, 'dist');
 const PAGE = 'cloudsunset';                                           // the page's folder under dist/
 const FAMILY = '../family/';                                          // the family's files, addressed from the page
 
-export { ASSETS, CONFIG_DIR, DATA, DIST, DRAWINGS, FAMILY, FAMILY_SRC, LOCALES, PAGE };
+export { CONFIG_DIR, DATA, DIST, DRAWINGS, FAMILY, FAMILY_SRC, LOCALES, PAGE };

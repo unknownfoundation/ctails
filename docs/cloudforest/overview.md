@@ -11,14 +11,14 @@ Cloud Forest is a set of card games about AWS services for one to four players s
 | [Last card](rules/last-card.md) | Empty your hand to win. |
 | [Ladder](rules/ladder.md) | Answer the cards in your hand to reach the top. |
 | [Collect](rules/collect.md) | Fill the list of five service entries with cards in your hand. |
-| [Flash cards](rules/flash.md) | Pick a board card, say your answer and mark it. Finish with the most points. |
+| [Flash cards](rules/flash.md) | Pick a board card and answer its question. Finish with the most points. |
 
 ## Set the Table
 
-The selected game determines which seats and answer modes are available. Ladder also offers a choice of heights.
+The selected game determines which seats are available. Every game offers Choose and Say, with Choose selected at first. Ladder also offers a choice of heights.
 
 1. Under “Your table”, choose the seats and name the players.
-2. Under “The game”, select the way of answering if the game offers a choice, then choose the answer timer and areas. In Ladder, choose the height. Press “Start the game” to play.
+2. Under “The game”, select the way of answering, then choose the answer timer and areas. In Ladder, choose the height. Press “Start the game” to play.
 
 ## Draw Cards
 
@@ -30,9 +30,15 @@ The answering seat remains in turn until its window closes. The next seat to act
 
 The [Design System](ui-design-system.html#table) shows the turn cue, card markings and question window. Every game’s rules window links to the deck page, which names each part of a card.
 
-The selected game’s rules say what starts the clock. The shared [answer clock settings](config.md#answer-clock) describe its warning thresholds and covers.
+The selected game’s rules say what starts the clock. Rules holds both clocks until Back returns directly to play. The shared [answer clock settings](config.md#answer-clock) describe its warning thresholds and covers.
 
-“Pause” and the lantern pause the table. “Play on” returns to the held question and restores its focus. Confirm “End game” to return to game choice with the default table settings. “Play again” on a result opens setup with the same seats and choices. Both keep typed names and cards answered right. A compatible table resumes paused on a plain reload. An unreadable checkpoint returns to “Choose a game”. [Browser Storage](../family/keeping.md) explains which settings and answers persist.
+The table’s “Pause” and lantern pause the table. During play, the table’s “End game”, the Cloud Forest link and browser Back open the same confirmation. “Keep playing” or Escape returns to the held table. “Restart game” starts the same game again.
+
+“Leave” opens game choice unless Back opened the confirmation; then it goes to the preceding page. Back after a game ends goes to the preceding page without asking. “Play on” returns to the held question and restores its focus. “End game” on the pause ends the position and returns to “Choose a game” with the default table settings.
+
+“Play again” on a result opens setup with the same seats and choices. Returning to game choice and playing again keep typed names and cards answered right. A compatible table resumes paused on a plain reload. An unreadable checkpoint returns to “Choose a game”.
+
+[Browser Storage](../family/keeping.md) explains which settings and answers persist.
 
 The final standings show each seat’s name, animal, place, score and right answers. Missed answers follow in play order.
 

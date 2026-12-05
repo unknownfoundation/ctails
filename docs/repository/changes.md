@@ -7,8 +7,7 @@ Record a visible change in a JSON journal outside the repository. The journal pa
 The add command checks the screen against the page registry and captures the needed PNGs before writing the entry.
 
 ```sh
-JOURNAL_DIR=$(mktemp -d)
-npm run journal:add -- "$JOURNAL_DIR/changes.json" --site=cloudsoup --screen=cloudsoup/index.html \
+npm run journal:add -- ../ctales-journal/changes.json --site=cloudsoup --screen=cloudsoup/index.html \
   --what="Open the service finder" --kind=added --is="The finder opens below the masthead" \
   --why="Readers can search from the home page"
 ```

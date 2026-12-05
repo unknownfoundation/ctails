@@ -1,35 +1,54 @@
   // ---------- Search: a full view on a phone, a field in the side column on a desktop ----------
-  var searchLoader;
+  let searchLoader, searchRequest;
+  let searchData = null;
+  const searchLoading = $('.search-loading', drop);
+  const words = found.dataset.words;
+
   function loadFamilyScript() {
-    return new Promise(function (resolve) {
-      var tag = d.createElement('script');
+    return new Promise((resolve, reject) => {
+      const tag = d.createElement('script');
       tag.src = drop.dataset.loader;
-      tag.onload = tag.onerror = function () { tag.remove(); resolve(); };
-      d.head.appendChild(tag);
+      tag.onload = () => { tag.remove(); resolve(); };
+      tag.onerror = () => { tag.remove(); reject(new Error('The search loader could not be loaded')); };
+      d.head.append(tag);
     });
   }
-  var searchData = null;
-  var searchBusy = false;
-  var searchLoading = $('.search-loading', drop), searchRetry = $('.search-retry', drop);
-  var words = found.dataset.words;
 
-  async function loadSearch() {
-    if (searchBusy || searchData) return;
-    searchBusy = true;
+  function loadSearch() {
+    if (searchData) return Promise.resolve();
+    return searchRequest ??= readSearch().finally(() => { searchRequest = null; });
+  }
+
+  async function readSearch() {
     drop.dataset.partState = 'loading';
-    searchRetry.hidden = true;
     searchLoading.hidden = false;
     drop.classList.add('loading');
-    if (!window.FamilyParts) await loadFamilyScript();
-    if (window.FamilyParts && !searchLoader) searchLoader = window.FamilyParts.start({ base: drop.dataset.base });
-    var part = searchLoader ? await searchLoader.retry(drop.dataset.part) : { state: 'failed' };
-    searchBusy = false;
-    drop.dataset.partState = part.state;
-    searchLoading.hidden = true;
-    searchRetry.hidden = part.state === 'ready';
-    if (searchRetry.hidden) searchData = part.content;
-    drop.classList.toggle('loading', !searchRetry.hidden);
-    runSearch();
+    try {
+      if (!window.FamilyParts) await loadFamilyScript();
+      searchLoader ??= window.FamilyParts.start({ base: drop.dataset.base });
+      const result = await searchLoader.retry(drop.dataset.part);
+      if (result.state !== 'ready') throw new Error(result.reason);
+      searchData = result.content;
+      drop.dataset.partState = 'ready';
+      drop.classList.remove('loading');
+      runSearch();
+    } catch (error) {
+      drop.dataset.partState = 'failed';
+      throw error;
+    } finally {
+      searchLoading.hidden = true;
+    }
+  }
+
+  function requestSearch() {
+    if (!['idle','loading'].includes(drop.dataset.partState) || searchRequest) return;
+    loadSearch().catch(error => {
+      console.error(error);
+      if (narrow.matches && !searchOpen) { drop.dataset.partState = 'idle'; return; }
+      familyNotices.show({
+        owner: loadSearch, words: drop.dataset.failure, label: 'search.failed', retry: loadSearch,
+      });
+    });
   }
 
   // The build escapes every row and writes its addresses relative to the site's home page.
@@ -94,8 +113,7 @@
     if (!narrow.matches) { find.focus(); return; }
     if (drawerOpen) closeDrawer(false);
     searchOpen = true;
-    // the search view covers the top bar, never the family bar still in view above it
-    root.style.setProperty('--search-top', Math.max(0, topbar.getBoundingClientRect().top) + 'px');
+    search.setAttribute('data-window-open', '');
     search.classList.add('open'); root.classList.add('layer-open');
     holdPhoneLayer(search);
     searchOpenB.setAttribute('aria-expanded', 'true');
@@ -104,15 +122,17 @@
   function closeSearch(returnFocus) {
     if (!searchOpen) return;
     searchOpen = false;
+    search.removeAttribute('data-window-open');
     search.classList.remove('open'); root.classList.remove('layer-open');
     releasePhoneLayer();
     searchOpenB.setAttribute('aria-expanded', 'false');
+    familyNotices.withdraw(loadSearch);
+    if (!searchData) drop.dataset.partState = 'idle';
     clearSearch();
     if (returnFocus) searchOpenB.focus();
   }
-  find.addEventListener('focus', loadSearch);
-  find.addEventListener('input', function () { if (!searchData && searchRetry.hidden) loadSearch(); runSearch(); });
-  searchRetry.addEventListener('click', loadSearch);
+  find.addEventListener('focus', requestSearch);
+  find.addEventListener('input', function () { requestSearch(); runSearch(); });
   clearB.addEventListener('click', function () { clearSearch(); find.focus(); });
   // The results put cards first, so the default action follows that reading order.
   find.form.addEventListener('submit', function (e) {

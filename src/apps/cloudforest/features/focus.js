@@ -25,7 +25,7 @@
     return {control:focused?.closest?.('#table') ? focused : opener};
   }
   function recordPointerPause(event) {
-    const opener = event.target.closest?.('#pause,#lamp');
+    const opener = event.target.closest?.('#pause,#lamp,#'+END_GAME);
     pointerPauseFocus = opener && !table.dataset.cover ? {opener,focus:readTableFocus(opener)} : null;
   }
   function rememberTableFocus(opener,event) {

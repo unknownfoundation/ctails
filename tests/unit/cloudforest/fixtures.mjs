@@ -1,7 +1,7 @@
 // Made records use distinct IDs, evidence and five source-ordered distractors.
 import { snapshotKey } from '../../../src/apps/cloudforest/lib/table-snapshot.mjs';
 
-const COVERS = new Set(['pause', 'rules', 'leave', 'sleep', 'hide']);
+const COVERS = new Set(['pause', 'rules', 'sleep', 'hide']);
 
 export function card(id, fields = {}) {
   return { id, area: 'one', service: 'svc', topic: 'topic', kind: 'what', rank: '2', band: 'low',

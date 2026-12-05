@@ -6,5 +6,5 @@
 /* the window puts its focus on its heading when it opens; a heading is no control, so it draws no ring, as on the other sites */
 #about-heading:focus { outline: 0; box-shadow: none; }
 @media (max-width: 63.99rem) {
-  .has-dial #about:modal { max-block-size: calc(100dvh - 2 * var(--foot-h)); }
+  .has-dial #about:modal { --sheet-limit: calc(100dvh - 2 * var(--foot-h)); }
 }

@@ -719,6 +719,7 @@ describe('texts check', () => {
         'scripts/check/pseudo-locale/allowed.json': [],
         'src/apps/cloudsoup/data/cards/storage.json': [{ name: { ref: service + '.name', text: 'One' }, record }],
         'src/family/locales/fixture.json': { title: 'Fixture' },
+        'package.json': { version: '1.0.0' },
         'LICENSE': 'Code licence',
         'LICENSE-CONTENT': 'Content licence',
         'scripts/build/build.mjs': `import { mkdirSync, writeFileSync } from 'node:fs';

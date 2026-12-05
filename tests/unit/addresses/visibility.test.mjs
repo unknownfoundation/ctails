@@ -496,8 +496,13 @@ describe('Registered state visibility', () => {
     expectFindings({ elements: [line('#first'), line('#second')] }, [['G7', '#second']]);
   });
 
-  it('G8 leaves running links, a caption and rotated cards, and still finds a row of unequal controls', () => {
+  it('G8 leaves running links, a caption, rotated cards and an item out of the flow, and still finds a row of unequal controls', () => {
     const rows = [
+      { selector: '#foot-row', children: [
+        { selector: '#words', box: box(0, 0, 100, 20) },
+        { selector: '#maker', box: box(124, 0, 224, 20) },
+        { selector: '#about', box: box(248, 0, 348, 20) },
+        { selector: '#version', box: box(560, 0, 600, 20), outOfFlow: true }] },
       { selector: '#fan', children: [
         { selector: '#card-one', box: box(0, 0, 100, 150), transformed: true },
         { selector: '#card-two', box: box(30, 0, 130, 150), transformed: true },

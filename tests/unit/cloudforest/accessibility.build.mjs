@@ -33,9 +33,9 @@ describe('Forest accessibility review',()=>{
   it('2 the answer clock warns only under the chosen time, announces a warning once, and offers no control to add time',()=>{
     const SIGNALS=[60,30,10], MS=1000;
     const heard=[],scope={dataset:{}},table={dataset:{}};
-    const time={setAttribute:quiet},region={textContent:'',removeAttribute:quiet,classList:{toggle:quiet}};
-    const runtime={PILE_TIME:'.heap .time',TIMER_SETTING:'.t-set',table,word,DATA:{shared:{timer:{signals:SIGNALS,lastTicks:[10,9,8,7,6,5,4,3,2,1]}}},CLOCK_MINUTE:60,
-      GAME:{all:'all'},MS_PER_S:MS,questionWindow:scope,$:s=>s==='.heap .time'?time:null,$$:s=>s==='.t-word'?[region]:[],
+    const region={textContent:'',removeAttribute:quiet,classList:{toggle:quiet}};
+    const runtime={table,word,DATA:{shared:{timer:{signals:SIGNALS,lastTicks:[10,9,8,7,6,5,4,3,2,1]}}},CLOCK_MINUTE:60,
+      GAME:{all:'all'},MS_PER_S:MS,questionWindow:scope,$$:s=>s==='.t-word'?[region]:[],
       tell:s=>heard.push(s),lantern:null,LOOK:{},signalAt:(seconds,signals)=>signals.find(s=>seconds<=s),answerSecondsOf:ms=>ms/MS,
       clockFigure:s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),CLOCK_FIGURE:'.t-fig .s0'};
     const paint=runInNewContext(feature('clock')+'\npaintQuestionClock',runtime);
@@ -107,23 +107,10 @@ describe('Forest accessibility review',()=>{
     assert.doesNotMatch(cover.slept,/Play on/);
     assert.match(built('parts/table.js'), /data-label=\\"act.resume/);
   });
-  it('12 firefly drift finishes within five seconds',()=>{
-    const css=built('cloudforest.css')+built('screens.css')+built('table.css');
-    function millis(token) {
-      const value=css.match(new RegExp(token+':\\s*([^;}]+)'))[1].trim();
-      if (/^\d+ms$/.test(value)) return parseInt(value);
-      const refs=value.match(/var\((--[\w-]+)\)/);
-      return millis(refs[1])*Number(value.match(/\*\s*(\d+)/)?.[1]??1);
-    }
-    for (const [name,tokens] of [['drift',['--dur-fly-a','--dur-fly-b']]]) {
-      const rule=css.match(new RegExp('animation:\\s*'+name+' ([^;}]+)'))[1];
-      const count=rule.match(/\s(\d+)(?:\s|$)/)?.[1]??1;
-      assert.ok(!rule.includes('infinite') && tokens.every(token=>millis(token)*count<=5000),name);
-    }
-  });
   it('13 the question owns the clock reading and setup has no card counts',()=>{
-    assert.match(feature('core'), /PILE_TIME = '\.heap \.time'/);
-    assert.match(feature('clock'), /\$\(PILE_TIME,table\)\.setAttribute\('aria-hidden'/);
+    const pile = read('components/table/pile/pile.mjs');
+    assert.doesNotMatch(pile,/class="time"|class="t-set"/);
+    assert.match(read('components/table/question/question.mjs'),/role="timer"/);
     const chip=index.match(/<button[^>]+data-area="all"[\s\S]+?<\/button>/)[0];
     assert.doesNotMatch(chip,/ cards</);
   });

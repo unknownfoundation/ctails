@@ -1,11 +1,15 @@
 // Setup offers every configured seat count and height with a selected area.
+import { collectIcons,collectOpeningSupply } from './collect-supply.mjs';
+
 export const GAME_LAST_CARD = 'last-card';
 export const GAME = Object.freeze({lastCard:GAME_LAST_CARD,collect:'collect',ladder:'ladder',flash:'flash'});
+export const COLLECT_NO_LIST='collect-list-undersupplied';
 export const SPOKEN_WAY = 'aloud';
 
 export const isOfferReady = (rule,offer) => Boolean(offer && !offer.reasons.length);
 
 export function defaultOfferCount(rule,offer) {
+  if (rule.listKits) return offer.counts.includes(rule.defaultListEntries) ? rule.defaultListEntries : offer.counts.at(-1);
   return rule.heights ? offer.counts[Math.floor(offer.counts.length/2)] : undefined;
 }
 
@@ -19,15 +23,23 @@ export function catalogueOffer(rule) {
   return {capable:rule.enabled,enabled:rule.enabled,reasons:[]};
 }
 
-export function selectedOffer({rule,cards,seats,areas,histories={}}) {
+export function selectedOffer({rule,cards,seats,areas,services,histories={}}) {
   const populated=[...new Set(cards.map(card=>card.area))];
   const selection=areas ?? populated;
   const pool=cards.filter(card=>selection.includes(card.area));
-  const reasons=[];
-  if (!rule.enabled) reasons.push({code:'owner-disabled'});
-  if (!rule.seats.includes(seats)) reasons.push({code:'unsupported-seats'});
-  if (!selection.length) reasons.push({code:'empty-selection'});
   const restart=pool.length>0 && pool.every(card=>(histories[card.area] ?? []).includes(card.id));
-  const counts=rule.heights ?? [];
-  return {areas:selection,seats,pool,reasons,restart,counts,...(rule.heights && {menu:counts})};
+  const menu=rule.listKits ? rule.listKits.map(({services})=>services) : rule.heights;
+  let counts=menu ?? [];
+  if (rule.listKits) {
+    const icons=collectIcons(pool);
+    counts=counts.filter(entries=>{
+      const supply=collectOpeningSupply({icons,seats,entries,rule});
+      return supply && !supply.needsMoreSpares;
+    });
+  }
+  const reason=!rule.enabled ? 'owner-disabled' : !rule.seats.includes(seats) ? 'unsupported-seats'
+    : !selection.length ? 'empty-selection' : !pool.length ? 'empty-question-pool'
+    : rule.listKits && !counts.length ? COLLECT_NO_LIST
+    : rule.listKits && services!==undefined && !counts.includes(services) ? 'collect-list-too-long' : null;
+  return {areas:selection,seats,pool,reasons:reason ? [{code:reason}] : [],restart,counts,...(menu && {menu})};
 }

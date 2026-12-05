@@ -8,7 +8,7 @@
   },
   "time": {
     "choices": [60, 120, 180],
-    "chosen": 60
+    "chosen": 120
   },
   "signals": [
     { "signal": "10", "at": 10, "figure": 10 },

@@ -3,6 +3,7 @@
 // checks it, and fails on any problem.
 //
 //   node src/apps/cloudsunset/build.mjs [--checked-on=YYYY-MM-DD]      (or: node scripts/build/build.mjs cloudsunset, which also bundles)
+import { requireWebSearchRules } from '../../../scripts/build/web-search-words.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CONFIG } from './build/config.mjs';
@@ -15,6 +16,8 @@ import { entryIcons, page } from './components/page/page.mjs';
 import { checkPage, figuresInWords, wordsShown } from '../../../scripts/build/page-checks.mjs';
 import { buildStamp } from '../../../scripts/build/build-stamp.mjs';
 import { addRobotsMeta, readRobotsAgents } from '../../../scripts/build/robots.mjs';
+
+requireWebSearchRules();
 
 const ROBOTS_AGENTS = readRobotsAgents();
 

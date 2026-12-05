@@ -35,7 +35,7 @@
   var servB = $('#services');
   var search = $('#search'), find = $('#find'), results = $(RESULTS), searchOpenB = $('#search-open'), closeB = $('#search-close');
   var drop = $('#drop'), found = $('#found'), searchStatus = $('#search-status'), empty = $('#empty'), emptyWord = $('#empty-word'), clearB = $('#find-clear'), noCards = $('#no-cards');
-  // An area, a card or the Terms page supplies the current view.
+  // An area or a card supplies the current view.
   var view = $(VIEWS_SEL, main);
   var narrow = window.matchMedia(getComputedStyle(d.documentElement).getPropertyValue('--q-narrow').trim());
   var drawerOpen = false, searchOpen = false;
@@ -62,4 +62,3 @@
     var section = target.classList.contains('section-alias') ? target.parentElement : target;
     focusQuiet($(ROW_HEADS, section) || section);
   }
-  var inField = function (el) { return !!(el && el.closest && el.closest('input, textarea, select, [contenteditable]')); };

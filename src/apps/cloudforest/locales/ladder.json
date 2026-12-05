@@ -1,8 +1,8 @@
 {
-  "choose": "Pick a card, climb. {detail}",
+  "choose": "Pick a card to climb. {detail}",
   "drawReceipt": {
-    "one": "{name} drew {count} card to find a play.",
-    "many": "{name} drew {count} cards to find a play."
+    "one": "You drew {count} card to find a play.",
+    "many": "You drew {count} cards to find a play."
   },
   "stakes": {
     "one": "This card moves you {count} rung. {rung}",

@@ -1,10 +1,12 @@
 // node --test tests/table/light.test.mjs
-// The lantern has a two-step flat pool at its foot. The active hand has one crisp spotlight.
+// The lantern and the hands share one crisp pool shape.
 import assert from 'node:assert/strict';
 import {after,before,describe,it} from 'node:test';
 import {openPage} from '../../scripts/look/page.mjs';
+import {sleep} from '../lib/browser.mjs';
 import {openTable,setHandCount,setSeatInTurn,tableWithSeats,SEAT_NUMBERS} from './table-page.mjs';
-import {pressNext,startGame} from './live-table.mjs';
+import {pressNext,startGame,waitForReadyTable} from './live-table.mjs';
+import {TABLE_LAYOUT} from '../../src/apps/cloudforest/build/config.mjs';
 
 const WINDOWS = [{width:1440,height:900},{width:1440,height:780},{width:1024,height:768},{width:360,height:740}];
 const FLATNESS_TOLERANCE = 0.02;
@@ -22,10 +24,7 @@ const GAMES = [
 const EVERY_STATE = ['?state=choose','?state=played','?state=paused','?game=collect&state=ready','?game=ladder&state=choose','?game=flash&state=pick'];
 const PRESSES_IN_A_ROUND = 40;
 const SEATS_IN_A_ROUND = 4;
-const TEXT_CONTRAST = 4.5;
-const SYMBOL_CONTRAST = 3;
-const HAND_LIGHT_SHARE = 1.5;
-const LANTERN_POOL_SHARE = 116/190;
+const {poolHeightShare} = TABLE_LAYOUT.turnLight;
 // run in the page: whose question's window is open, by the portraits it shows (none where no window is open)
 const WINDOW_OWNERS = `(() => {
   const sheet = document.querySelector('#question-window');
@@ -43,7 +42,7 @@ const WATCH_THE_POOL = duration => `new Promise(done => {
   step();
 })`;
 
-// run in the page: the ratio an ellipse of light lies at (the token, as the drawn stump is stretched), and the height to width of each light shape
+// run in the page: the drawn height and width of each light shape
 function measureLights() {
   const shapes = [['.turn-light',null],['.glow',null]].flatMap(([selector,pseudo]) => [...document.querySelectorAll(selector)].filter(element => element.checkVisibility()).map(element => {
     const style = getComputedStyle(element,pseudo);
@@ -97,26 +96,6 @@ function readTurn() {
   });
 }
 
-// run in the page: the ink of the pile's label and of the clock against the plate each stands on (the bark's own dark tone)
-function measurePlates() {
-  const luminance = ([r,g,b]) => {
-    const channel = value => { const share = value/255; return share <= 0.03928 ? share/12.92 : ((share+0.055)/1.055)**2.4; };
-    return 0.2126*channel(r)+0.7152*channel(g)+0.0722*channel(b);
-  };
-  const rgb = text => text.match(/[\d.]+/g).slice(0,3).map(Number);
-  const sample = document.createElement('i');
-  sample.style.color = 'var(--glass)';
-  document.querySelector('#table').append(sample);
-  const glass = getComputedStyle(sample).color;
-  sample.remove();
-  return ['.heap .time','.pile .follow-mark'].map(selector => {
-    const style = getComputedStyle(document.querySelector(selector));
-    const ink=selector.endsWith('.follow-mark')?getComputedStyle(document.querySelector(selector+' .suit-sign')).fill:style.color;
-    const [light,dark] = [luminance(rgb(ink)),luminance(rgb(style.backgroundColor))].sort((a,b) => b-a);
-    return {selector,isGlassPlate:style.backgroundColor === glass,ratio:(light+0.05)/(dark+0.05)};
-  });
-}
-
 async function waitForSpotlight(page, {follow = false} = {}) {
   const settled=await page.js(`(async () => {
     const pool=document.querySelector('.turn-light');
@@ -138,7 +117,7 @@ describe('The table\'s light',() => {
   before(async()=>{page = await openPage(process.env.FOREST_BROWSER_PORT);});
   after(async()=>{await page?.close();});
   for (const {width,height} of WINDOWS) {
-    it('has only the hand and lantern pools at their own flat ellipse ratios at '+width+'x'+height,async()=>{
+    it('has only the hand and lantern pools at the shared flat ellipse ratio at '+width+'x'+height,async()=>{
       await openTable(page,'?state=choose',width,height);
       const lights = await page.js(`(${measureLights})()`);
       assert.equal(lights.centrePools,NOTHING,'a pool at the middle of the table');
@@ -146,11 +125,9 @@ describe('The table\'s light',() => {
       assert.ok(lights.shapes.some(shape => shape.shape === '.glow'),'the lantern\'s glow');
       for (const shape of lights.shapes) {
         const ratio = shape.height/shape.width;
-        const {row} = await page.js(`(${measurePool})()`);
-        // OX.17 the hand light follows the hand's aspect ratio.
-        const expected = shape.shape === '.glow' ? LANTERN_POOL_SHARE : row.height/row.width;
         assert.ok(shape.elliptical,shape.shape);
-        assert.ok(Math.abs(ratio-expected) <= expected*FLATNESS_TOLERANCE,shape.shape+' is '+ratio.toFixed(3)+' high to wide');
+        assert.ok(Math.abs(ratio-poolHeightShare) <= poolHeightShare*FLATNESS_TOLERANCE,
+          shape.shape+' is '+ratio.toFixed(3)+' high to wide, expected '+poolHeightShare);
       }
     });
   }
@@ -167,35 +144,29 @@ describe('The table\'s light',() => {
     const content = await page.js(`['::before','::after'].map(pseudo => getComputedStyle(document.querySelector('.turn-light'),pseudo).content)`);
     assert.deepEqual(content,['none','none']);
   });
-  it('gives the lantern two flat ellipses, with a brighter inner step inside the outer step',async()=>{
+  it('paints every pool as one flat ellipse in one colour, the deck\'s pool wider than the shared shape by deckWidenShare',async()=>{
+    const look="[...document.querySelectorAll('.turn-light,.action-light,.glow')].filter(pool=>getComputedStyle(pool).backgroundColor!=='rgba(0, 0, 0, 0)').map(pool=>{const box=pool.getBoundingClientRect();return {name:pool.className,colour:getComputedStyle(pool).backgroundColor,radius:getComputedStyle(pool).borderRadius,animation:getComputedStyle(pool).animationName,steps:['::before','::after'].map(pseudo=>getComputedStyle(pool,pseudo).content),ratio:box.height/box.width};})";
     await openTable(page,'?state=choose',1440);
-    const pool=await page.js(`(() => {
-      const glow=document.querySelector('.glow');
-      return [null,'::before'].map(pseudo=>{
-        const style=getComputedStyle(glow,pseudo);
-        return {width:parseFloat(style.width),height:parseFloat(style.height),
-          colour:style.backgroundColor,radius:style.borderRadius,animation:style.animationName};
-      });
-    })()`);
-    assert.deepEqual(pool.map(({width,height})=>[width,height]),[[190,116],[110,70]]);
-    assert.ok(pool.every(step=>step.radius==='50%' && step.animation==='none'));
-    const rgba = colour => {
-      const matched = colour.match(/\((?:srgb )?([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)[,/ ]+([\d.]+)\)$/);
-      assert.ok(matched,'a measured colour with opacity: '+colour);
-      const scale = colour.startsWith('color(srgb ') ? 255 : 1;
-      return {rgb:matched.slice(1,4).map(channel=>Math.round(Number(channel)*scale)),alpha:Number(matched[4])};
-    };
-    const [outer,inner] = pool.map(step=>rgba(step.colour));
-    const hand = rgba(await page.js("getComputedStyle(document.querySelector('.turn-light')).backgroundColor"));
-    assert.deepEqual([outer.alpha,inner.alpha,hand.alpha],[0.22,0.34,0.18]);
-    assert.deepEqual(outer.rgb,hand.rgb,'the lantern and spotlight share the fireflies’ tone');
+    const handPools=await page.js(look);
+    await openTable(page,'?state=must-take',1440);
+    const deckPools=await page.js(look);
+    const pools=[...handPools,...deckPools];
+    assert.deepEqual(pools.map(pool=>pool.name).sort(),['action-light','glow','glow','turn-light']);
+    for (const pool of pools) {
+      assert.equal(pool.radius,'50%',pool.name+' is an ellipse');
+      assert.equal(pool.animation,'none',pool.name+' does not fade');
+      assert.deepEqual(pool.steps,['none','none'],pool.name+' has no second step');
+    }
+    assert.equal(new Set(pools.map(pool=>pool.colour)).size,1,'one colour for every pool: '+JSON.stringify(pools.map(pool=>pool.colour)));
+    for (const pool of pools) assert.ok(Math.abs(pool.ratio-poolHeightShare)<=poolHeightShare*FLATNESS_TOLERANCE,
+      pool.name+' is '+pool.ratio+' high to wide');
   });
   it('keeps the lantern pool and the hand spotlight still in an idle turn',async()=>{
     await openTable(page,'?state=choose',1440);
     const names = `['.glow','.turn-light'].map(selector => getComputedStyle(document.querySelector(selector)).animationName)`;
     assert.deepEqual(await page.js(names),['none','none']);
   });
-  it('does not travel from seat to seat: the pool goes out where the turn has finished and comes on at the next',async()=>{
+  it('does not travel or fade from seat to seat: the old pool goes out as the new one comes on',async()=>{
     await openTable(page,'?state=choose',1440);
 
     const first = await page.js(`(${readTurn})()`);
@@ -209,27 +180,158 @@ describe('The table\'s light',() => {
     assert.ok(Math.hypot(to.x-from.x,to.y-from.y) > 50,'the pool moved to the next seat: '+first.map(row => row.seat));
     const near = (frame,place) => Math.hypot(frame.x-place.x,frame.y-place.y) <= 2;
     assert.ok(frames.length > 10,'frames watched');
-    for (const frame of frames) assert.ok(frame.opacity < 0.05 || near(frame,from) || near(frame,to),'the pool travelled: '+JSON.stringify(frame));
-    assert.ok(frames.some(frame => frame.opacity < 0.05),'the pool went out between the seats');
+    for (const frame of frames) {
+      assert.equal(frame.opacity,1,'the pool faded: '+JSON.stringify(frame));
+      assert.ok(near(frame,from) || near(frame,to),'the pool travelled: '+JSON.stringify(frame));
+    }
+    assert.ok(frames.some(frame => near(frame,from)) && frames.some(frame => near(frame,to)),'the light stood at the old seat, then at the next');
+    assert.ok(near(frames.at(-1),to),'the light ends at the next seat');
   });
-  it('keeps the timer text at 4.5:1 and the follow symbol at 3:1 or more on their plates',async()=>{
-    await openTable(page,'?state=suit',1440);
-    await page.js("document.querySelector('.suits [data-suit=leaf]').click()");
-    await page.settle();
-    const plates=await page.js(`(${measurePlates})()`);
-    assert.equal(plates.length,2);
-    assert.ok(plates[0].isGlassPlate,'the timer uses the lantern glass colour');
-    assert.ok(plates[0].ratio>=TEXT_CONTRAST,JSON.stringify(plates[0]));
-    assert.ok(plates[1].ratio>=SYMBOL_CONTRAST,JSON.stringify(plates[1]));
+  it('lights only the hand a taken card flies to: the deck\'s pool is out while the card is in flight',async()=>{
+    await openTable(page,'?state=must-take',1440);
+    const lit="[...document.querySelectorAll('.turn-light,.action-light')].filter(pool=>getComputedStyle(pool).backgroundColor!=='rgba(0, 0, 0, 0)').map(pool=>pool.className)";
+    assert.deepEqual(await page.js(lit),['action-light'],'before the press only the deck is lit');
+    await page.js("document.querySelector('#draw-card').focus()");
+    await page.key('Enter');
+    for (let wait=0;wait<50 && !await page.js("document.querySelector('.dealing-card')?.getAnimations().length>0");wait++) await sleep(30);
+    assert.equal(await page.js("document.querySelector('.dealing-card')?.getAnimations().length>0"),true,'the card is in flight');
+    assert.deepEqual(await page.js(lit),['turn-light'],'in flight only the receiving hand is lit');
   });
-  it('centres the lantern pool at the lantern foot and keeps it clear of the stock',async()=>{
-    await openTable(page,'?state=choose',1440);
-    const boxes=await page.js(`['.glow','.lamp','.heap .deck'].map(selector=>document.querySelector(selector).getBoundingClientRect().toJSON())`);
-    const [pool,lantern,stock]=boxes;
-    assert.ok(Math.abs(pool.left+pool.width/2-lantern.left-lantern.width/2)<=ROUNDING);
-    assert.ok(pool.top<lantern.bottom && pool.bottom>lantern.bottom);
-    assert.ok(pool.left>stock.right);
+  for (const {width,height} of WINDOWS.filter(view=>[360,1440].includes(view.width))) {
+    it(`keeps the ordinary lantern pool centred on the drawing's foot at ${width} × ${height}`,async()=>{
+      const states = {
+        'last-card':['choose','played','signal10','right','wrong','late','paused','must-take','last-deck'],
+        collect:['ready','question','signal30','right','wrong','late','paused','must-take','last-deck'],
+        ladder:['choose','question','signal30','up','down','late','paused','must-take','last-deck'],
+        flash:['pick','question','late','paused'],
+      };
+      for (const [game,phases] of Object.entries(states)) for (const phase of phases) {
+        const query=(game==='last-card' ? '?' : '?game='+game+'&')+'state='+phase;
+        await openTable(page,query,width,height);
+        const pool=await page.js(`(() => {
+          const glow=document.querySelector('.heap .glow');
+          const lantern=document.querySelector('.heap .lantern');
+          const style=getComputedStyle(glow);
+          const sample=document.createElement('span');
+          sample.style.backgroundColor='var(--turn-light-color)';
+          glow.parentElement.append(sample);
+          const colour=getComputedStyle(sample).backgroundColor;
+          sample.remove();
+          const centre=element=>{
+            const {x,y,width,height}=element.getBoundingClientRect();
+            return [x+width/2,y+height/2];
+          };
+          const matrix=lantern.getScreenCTM();
+          const foot=matrix && new DOMPoint(30,87).matrixTransform(matrix);
+          return {shown:glow.checkVisibility({visibilityProperty:true,opacityProperty:true}),colour:style.backgroundColor,
+            ordinary:colour,opacity:style.opacity,animation:style.animationName,pool:centre(glow),foot:foot && [foot.x,foot.y],
+            oldClock:!!document.querySelector('.heap .time,.heap .t-set,.heap .t-stop')};
+        })()`);
+        assert.equal(pool.oldClock,false,query);
+        assert.equal(pool.shown,game!=='flash',query);
+        if (!pool.shown) continue;
+        assert.equal(pool.colour,pool.ordinary,query);
+        assert.equal(pool.opacity,'1',query);
+        assert.equal(pool.animation,'none',query);
+        assert.ok(Math.hypot(pool.pool[0]-pool.foot[0],pool.pool[1]-pool.foot[1])<=2,query+' '+JSON.stringify(pool));
+      }
+    });
+  }
+
+  it('keeps the warning pulse planted on the lantern’s foot and inside its shade cutout',async()=>{
+    for (const {width,height} of WINDOWS.filter(view=>[360,1440].includes(view.width))) {
+      await openTable(page,'?state=signal10',width,height);
+      const samples=await page.js(`(() => {
+        const lantern=document.querySelector('.heap .lantern');
+        const glow=document.querySelector('.heap .glow').getBoundingClientRect();
+        const table=document.querySelector('#table').getBoundingClientRect();
+        const shade=document.querySelector('.shade-lantern');
+        const pulse=lantern.getAnimations().find(animation=>animation.animationName==='pulse');
+        pulse.pause();
+        const {duration,endTime}=pulse.effect.getComputedTiming();
+        return Array.from({length:Math.round(endTime/duration)+1},(_,index)=>{
+          pulse.currentTime=index*duration;
+          const foot=new DOMPoint(30,87).matrixTransform(lantern.getScreenCTM());
+          return {
+            distance:Math.hypot(foot.x-glow.x-glow.width/2,foot.y-glow.y-glow.height/2),
+            shadeDistance:Math.hypot(foot.x-table.x-shade.cx.baseVal.value,foot.y-table.y-shade.cy.baseVal.value),
+            width:lantern.getBoundingClientRect().width
+          };
+        });
+      })()`);
+      assert.equal(samples.length,7,'all six swings of the warning');
+      assert.ok(samples[1].width > samples[0].width,'the pulse grows');
+      assert.ok(samples.every(sample=>sample.distance<=2 && sample.shadeDistance<=2),width+' '+JSON.stringify(samples));
+    }
   });
+
+  it('keeps elapsed time in the title and pause and runs the countdown in the question',async()=>{
+    await startGame(page,{game:'collect',seats:2,width:360,answers:'aloud'});
+    await waitForReadyTable(page);
+    const card=".seat.is-turn .hand .pick:enabled";
+    assert.ok(await page.js(`(() => {
+      const button=document.querySelector(${JSON.stringify(card)});
+      button.focus();
+      return document.activeElement===button;
+    })()`));
+    await page.key('Enter');
+    const reading=()=>page.js("document.querySelector('#question-window[open] .t-fig .s0')?.textContent");
+    for (let attempt=0;attempt<20 && !await reading();attempt++) await sleep(50);
+    const initial=await reading();
+    assert.match(initial,/^\d+:\d\d$/);
+    const waitForTick=1200;
+    for (let attempt=0;attempt<60 && await reading()===initial;attempt++) await sleep(50);
+    assert.notEqual(await reading(),initial,'the real countdown ticked');
+    await page.key('Escape');
+    for (let attempt=0;attempt<20 && !await page.js("document.querySelector('#table').hasAttribute('data-pause-window')");attempt++) await sleep(50);
+    const elapsed=await page.js(`[...document.querySelectorAll('.title .game-elapsed,.pause-clock .game-elapsed')].map(el=>el.textContent)`);
+    assert.equal(elapsed.length,2);
+    assert.ok(elapsed.every(value=>/\d+:\d\d$/.test(value)));
+    await sleep(waitForTick);
+    assert.deepEqual(await page.js(`[...document.querySelectorAll('.title .game-elapsed,.pause-clock .game-elapsed')].map(el=>el.textContent)`),elapsed);
+  });
+
+  for (const width of [360,840,1440]) it(`keeps equal air in the centre at ${width}px`,async()=>{
+    const tolerance=2;
+    for (const game of GAMES) for (const seats of [2,3,4]) {
+      const query=game.name==='Ladder' && seats===3 ? game.query+'&seats=3' : tableWithSeats(game.query,seats);
+      await openTable(page,query,width);
+      const measured=await page.js(`(() => {
+        const boxes=['.heap .stack','.heap .pile-stack','.heap .lantern'].map(selector=>document.querySelector(selector).getBoundingClientRect());
+        const plates=[...document.querySelectorAll('.seat:not([hidden]) .plate')].map(element=>element.getBoundingClientRect());
+        const [deck,,lantern]=boxes;
+        const ymax=Math.max(...boxes.map(box=>box.bottom));
+        const pool=document.querySelector('.glow').getBoundingClientRect();
+        const middle=plate=>plate.top+plate.height/2;
+        return { first:boxes[1].left-boxes[0].right, second:boxes[2].left-boxes[1].right,
+          poolLevel:pool.top+pool.height/2, deckLevel:middle(deck), lanternTop:lantern.top, deckTop:deck.top,
+          beforeHands:ymax<Math.min(...plates.map(plate=>plate.top)), stockClear:pool.left>deck.right };
+      })()`);
+      assert.ok(Math.abs(measured.first-measured.second)<=tolerance,query+' '+JSON.stringify(measured));
+      const minimum=width<1000 ? TABLE_LAYOUT.centre.stackedGap : Math.round(TABLE_LAYOUT.leastCardWidth*TABLE_LAYOUT.centre.gapShare);
+      assert.ok(measured.first>=minimum-tolerance && measured.stockClear,query+' '+JSON.stringify(measured));
+      if (width===1440) {
+        assert.ok(Math.abs(measured.poolLevel-measured.deckLevel)<=tolerance,query+' '+JSON.stringify(measured));
+        assert.ok(measured.lanternTop<measured.deckTop,query+' '+JSON.stringify(measured));
+      }
+      else assert.ok(measured.beforeHands,query+' '+JSON.stringify(measured));
+      if (game.name==='Ladder') {
+        const bars=await page.js(`[...document.querySelectorAll('.seat:not([hidden]) .rung-bar')].map(bar=>{
+          const plate=bar.closest('.plate'), hand=bar.closest('.seat').querySelector('.hand');
+          const line=bar.getBoundingClientRect(), box=plate.getBoundingClientRect();
+          const cards=hand.getBoundingClientRect();
+          return {width:line.width,plate:box.width,gap:line.top-box.bottom,
+            clears:!hand.checkVisibility() || line.bottom<=cards.top || line.right<=cards.left || line.top>=cards.bottom };
+        })`);
+        assert.equal(bars.length,seats);
+        for (const bar of bars) {
+          assert.ok(Math.abs(bar.width-bar.plate)<=tolerance && bar.clears,JSON.stringify(bar));
+          if (width===1440) assert.ok(Math.abs(bar.gap-TABLE_LAYOUT.plateBar.rungOffset)<=tolerance,JSON.stringify(bar));
+        }
+      }
+    }
+  });
+
   for (const seats of [2,3,4]) it('keeps the lantern pool fixed as the hand spotlight follows the turn among '+seats+' seats',async()=>{
     await openTable(page,tableWithSeats('?state=choose',seats),1440,900);
     const lantern=()=>page.js("document.querySelector('.glow').getBoundingClientRect().toJSON()");
@@ -259,9 +361,9 @@ describe('The pool of light under the hand in turn',() => {
         await waitForSpotlight(page);
         const {pool,row} = await page.js(`(${measurePool})()`);
         const label = 'seat '+seat+' with '+count+' cards';
-        // OX.17 the same proportional padding goes around the hand at every seat.
-        assert.ok(Math.abs(pool.width-row.width*HAND_LIGHT_SHARE)<=ROUNDING,label+' across the row');
-        assert.ok(Math.abs(pool.height-row.height*HAND_LIGHT_SHARE)<=ROUNDING,label+' down the row');
+        assert.ok(Math.abs(pool.height/pool.width-poolHeightShare)<=poolHeightShare*FLATNESS_TOLERANCE,label+' has the shared shape');
+        assert.ok(pool.left<=row.left+ROUNDING && pool.right>=row.left+row.width-ROUNDING,label+' covers the row across');
+        assert.ok(pool.top<=row.top+ROUNDING && pool.bottom>=row.top+row.height-ROUNDING,label+' covers the row down');
         assert.ok(Math.abs(row.left+row.width/2-pool.left-pool.width/2)<=ROUNDING,label+' centred across the row');
         assert.ok(Math.abs(row.top+row.height/2-pool.top-pool.height/2)<=TILT_LEAN,label+' centred down the row');
       }
@@ -270,6 +372,7 @@ describe('The pool of light under the hand in turn',() => {
   for (const {name,game} of [{name:'Last card',game:'last-card'},{name:'Ladder',game:'ladder'},{name:'Collect',game:'collect'}]) {
     it('follows the one seat that must act, through a round of '+name+': outline, open hand and pool agree after every press',async()=>{
       await startGame(page,{game,seats:SEATS_IN_A_ROUND,width:1440,height:900,seed:11});
+      await waitForReadyTable(page);
       await waitForSpotlight(page,{follow:true});
       const seen = new Set();
       let previousLight, heldLight, heldQuestions = 0;

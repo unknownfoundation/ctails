@@ -14,9 +14,8 @@ const CRAWLER_DIRECTIVE = /^(?:all|none|(?:no)?(?:index|follow|archive|snippet)|
 
 export function readRobotsAgents(root = ROOT) {
   const { allowed } = JSON.parse(readFileSync(join(root, CONFIG), 'utf8'));
-  if (!Array.isArray(allowed) || !allowed.length ||
-      allowed.some(agent => typeof agent !== 'string' || !AGENT_NAME.test(agent))) {
-    throw new Error(CONFIG + ' needs a nonempty list of crawler names');
+  if (!Array.isArray(allowed) || allowed.some(agent => typeof agent !== 'string' || !AGENT_NAME.test(agent))) {
+    throw new Error(CONFIG + ' needs a list of crawler names');
   }
   const names = allowed.map(agent => agent.toLowerCase());
   if (names.includes(GENERAL_AGENT) || new Set(names).size !== names.length) {

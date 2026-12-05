@@ -36,7 +36,7 @@ describe('Table motion',()=>{
         cover(reason){return paintPlaying({covers:reason?['pause']:[]},[],reason?'pause':'resume');},sendPlay})`,{
       table,window,d:new EventTarget(),narrow:new EventTarget(),accepted,
       layOutTable(){},soundOn:false,paintPlayCover(){},COVER_ACTIONS:['pause','resume'],
-      ANSWER_PRESSES:new Set(),ABANDON:'abandon',questionWindow:{hidden:true},showPartError:assert.fail,
+      ANSWER_PRESSES:new Set(),ABANDON:'abandon',questionWindow:{hidden:true},showGameProblem:assert.fail,
     });
     const first=manager.move();
     await Promise.resolve();
@@ -62,7 +62,7 @@ describe('Table motion',()=>{
       const move=runInNewContext(read('table-motion.mjs')+`
         moveToSlots=(cards,kind)=>flights.push([Array.from(cards),kind]);
         moveOpeningDeal`,{
-        flights,Array,table:motionElement(),receiveHandCard(){},
+        flights,Array,table:motionElement(),receiveHandCard(){},OPENING_DEAL:'data-opening-deal',layOutTable(){},
         lightUp:()=>{lighting=true;return lantern.promise;},
       });
       const done=move([{kind,card:'first'},{kind,card:'second'}],{started});
@@ -81,7 +81,8 @@ describe('Table motion',()=>{
     const actions=()=>opening.engine.legalActions(position);
     const table=motionElement(),dark=motionElement(),face=motionElement();
     const attributes=new Set(),window=new EventTarget(),d=new EventTarget();
-    const heading={},draw={},questionHeading={};
+    const heading={},draw={},questionHeading={},rulesLink={};
+    d.querySelectorAll=()=>[rulesLink];
     const sheet={dataset:{},hidden:true,show(){this.open=true;}};
     table.setAttribute=name=>attributes.add(name);
     table.removeAttribute=name=>attributes.delete(name);
@@ -116,7 +117,7 @@ describe('Table motion',()=>{
       playTableEvent=noop;
       ({paint:paintPlaying,press:pressBoardControl})`,{
       tableSceneFor,window,d,narrow:new EventTarget(),table,face,sheet,session,noop,setup:null,
-      main:{dataset:{}},end:null,GAME:{collect:'collect',flash:'flash'},GAME_LAST_CARD:'last-card',
+      main:{dataset:{}},end:null,DATA:{offers:{collect:{defaultListEntries:4}}},GAME:{collect:'collect',flash:'flash'},GAME_LAST_CARD:'last-card',
       ANSWERS_ALOUD:'aloud',C_FIG:'.c-fig',PAGE_HEADING:'h1',DRAW_CARD:'draw-card',PICK:'.pick',
       SUITS_BUTTON:'.suits button',QUESTION_HEADING:'question-heading',QUESTION_BODY:'.question-body',
       COVER_ACTIONS:[],ANSWER_PRESSES:new Set(),ABANDON:'abandon',RESUMED:'resumed',soundOn:false,reviewSetup:false,
@@ -125,7 +126,7 @@ describe('Table motion',()=>{
       focusQuiet:element=>{d.activeElement=element;},visiblePlayTarget:()=>true,focusPlay:noop,
       closeSet:noop,showTableCentre:noop,paintPlayCover:noop,paintTableOwl:noop,paintActingSeat:noop,
       layOutTable:noop,paintTableClock:noop,paintDecks:noop,paintQuestionClock:noop,
-      paintDealOwl:noop,light:noop,showPartError:assert.fail,
+      paintDealOwl:noop,light:noop,showGameProblem:assert.fail,OPENING_DEAL:'data-opening-deal',
     });
     const beat=()=>new Promise(resolve=>setImmediate(resolve));
     await view.paint(position,opening.events);
@@ -162,17 +163,18 @@ describe('Table motion',()=>{
   });
   it('the shuffle sounds both riffles and reveals the deck and count on the lay',async()=>{
     const deck=motionElement(),count=motionElement(),pile=motionElement(),sounds=[];
-    const shuffle=runInNewContext(read('table-motion.mjs')+'\nshufflePile',{
+    const shuffle=runInNewContext("const PILE_STACK='.pile-stack';\n"+read('table-motion.mjs')+'\nshufflePile',{
       table:motionElement(),previousView:null,window:{matchMedia:()=>({matches:false})},
       FRONT_STACK:'.stack',DECKS_LEFT:'.count',soundOn:true,SOUND_KNOCK:'knock',play:name=>sounds.push(name),
       $:selector=>({'.stack':deck,'.count':count,'.pile-stack':pile})[selector],
       ms:key=>({'--d-2':200,'--d-3':320,'--d-4':600,'--d-5':900})[key],
-      playElement:()=>Object.assign(motionElement(),{append(){},remove(){}}),paintPhysicalCard(){},tok:()=>'0deg',
+      playElement:()=>Object.assign(motionElement(),{dataset:{},append(){},remove(){}}),paintPhysicalCard(){},tok:()=>'0deg',
     });
     const layers=[];
     let stage;
     deck.after=element=>{stage=element;stage.prepend=layer=>layers.push(layer);};
     const done=shuffle({position:{zones:{deck:['card']},cardPlaces:{card:{}}}});
+    assert.deepEqual(layers.map(layer=>layer.dataset.card),['card']);
     assert.equal(count.animations.length,0);
     {
       const reveal=deck.animations.find(a=>a.frames.some(frame=>frame.visibility==='visible'));

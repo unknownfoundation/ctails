@@ -1,7 +1,6 @@
 // Setup, leave, pause and About sheets.
 import { E } from '../../build/html.mjs';
-import { L, say, ABOUT } from '../../build/locales.mjs';
-import { drawing } from '../../build/drawings.mjs';
+import { used, L, say, ABOUT } from '../../build/locales.mjs';
 import { ABOUT_CREDITS, QUIZ } from '../../build/content.mjs';
 import { maker } from '../../../../family/components/about/maker.mjs';
 import { awsDocumentation, awsLicences, bundledCredits } from '../../../../family/components/about/credits.mjs';
@@ -30,7 +29,7 @@ function credits() {
 }
 
 function aboutSheet() {
-  const body = renderAboutBody({ id: 'd-about', about: ABOUT, product: 'cloudballoon', label: L,
+  const body = renderAboutBody({ used, id: 'd-about', about: ABOUT, product: 'cloudballoon', label: L,
     facts: awsDocumentation(attribution).replace('<p>', '<p class="source-links">'),
     privacy: L('about.parts.privacy.cloudballoon', {}, 'p'), credits: credits(),
     maker: maker(ABOUT.foot.makerAddress, L, outLink) });
@@ -41,15 +40,14 @@ function aboutSheet() {
 function setupActions() {
   return renderRuledSheetActions([
     `<button class="btn btn-quiet" type="button" data-do="back">${L('common.back')}</button>`,
-    `<button class="btn btn-quiet btn-mark" type="button" data-do="retry-load" data-family-main hidden><span>${drawing('reset')}${L('setup.retry')}</span></button>`,
     `<button class="btn" type="button" data-do="start" data-family-main>${L('setup.start')}</button>`,
   ].join(''));
 }
 
-const dialogs = () => `  <dialog class="family-sheet family-sheet-confirmation" id="d-set" aria-labelledby="d-set-heading" data-area="${E(QUIZ.id)}">
+const dialogs = () => `  <dialog class="family-sheet" id="d-set" aria-labelledby="d-set-heading" data-area="${E(QUIZ.id)}">
     ${L('setup.title', {}, 'h2', ' id="d-set-heading" tabindex="-1"')}
     <div class="set-fields">
-      <div class="set-load"><span class="set-load-space" aria-hidden="true">${L('setup.failedCatalogue')}</span><span role="status"></span></div>
+      <div class="set-load"><span class="set-load-space" aria-hidden="true">${L('setup.loading')}</span><span role="status"></span></div>
       <p class="set-what"><span class="qz-icons" aria-hidden="true"></span><b class="set-name" data-field="${E(QUIZ.field)}">${E(QUIZ.name)}</b></p>
       <fieldset class="set-len" hidden>${L('setup.length', {}, 'legend')}<div class="len-choices"></div></fieldset>
       <fieldset class="set-len set-time">${L('timer.toAnswer', {}, 'legend')}<div class="len-choices time-choices"></div></fieldset>

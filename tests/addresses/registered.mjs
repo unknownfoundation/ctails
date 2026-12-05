@@ -1,5 +1,12 @@
 // Judge each registered address by the screen, controls or content it asks the built page to open.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { knownAs, registry } from '../lib/roots.mjs';
+
+export function forestStateLabels(root) {
+  return Object.fromEntries(['score','clock'].map(name =>
+    [name,JSON.parse(readFileSync(join(root,'src/apps/cloudforest/locales',name+'.json'),'utf8'))]));
+}
 
 export function registeredAddresses(product, root) {
   const { pages, states } = registry(product, root);
@@ -44,8 +51,8 @@ export function readSystemState(address, expected) {
 
 export function reachedState(request, ...visit) {
   // Browser callers serialize this function and pass a product, address and viewport.
-  const { product, address, phone } = typeof request === 'string'
-    ? { product: request, address: visit[0], phone: visit[1] } : request;
+  const { product, address, phone, forestLabels } = typeof request === 'string'
+    ? { product: request, address: visit[0], phone: visit[1], forestLabels: visit[2] } : request;
   const MONTH_LENGTH = 'YYYY-MM'.length;
   const DAY_MS = 86_400_000;
   const url = new URL(address, 'https://pages.invalid/');
@@ -68,41 +75,64 @@ export function reachedState(request, ...visit) {
   const fragment = decodeURIComponent(url.hash.slice(1));
   if (query.get('sound') === 'off' && !find('.fam-sound[aria-pressed=false]')) return false;
 
+  const format = (template, fields) => template.replace(/\{(\w+)\}/g, (_, field) => fields[field]);
+
   function reachedForest() {
-    if (!url.pathname.endsWith('/index.html')) return Boolean(find('main h1')?.textContent.trim());
+    if (!url.pathname.endsWith('/index.html')) {
+      const rulesGame = find('main')?.dataset.engine;
+      return Boolean(rulesGame && url.pathname.endsWith('/rules-' + rulesGame + '.html') &&
+        visible('main .rules-page') && visible('main h1') && find('main h1').textContent.trim());
+    }
     if (!document.documentElement.classList.contains('js') ||
-        document.documentElement.hasAttribute('data-opening-table') || !find('#part-error')?.hidden) return false;
+        document.documentElement.hasAttribute('data-opening-table') || visible('.family-notice[data-kind=error]:popover-open')) return false;
     const askedScreen = query.get('screen'), game = query.get('game') ?? 'last-card';
     const step = Number(query.get('step'));
-    const screen = askedScreen === 'end' ? 'end' : askedScreen === 'rules' ? 'play' :
+    const screen = askedScreen === 'end' ? 'end' :
       step || askedScreen === 'setup' || !state ? 'setup' : 'play';
+    if (query.get('notice') === '1') return find('main')?.dataset.screen === 'play' &&
+      find('#table')?.dataset.engine === game && visible('.family-notice:popover-open [data-label="notice.lost"]');
     if (find('main')?.dataset.screen !== screen) return false;
     if (query.has('dialog') && !visible('#' + CSS.escape(query.get('dialog')))) return false;
-    if ((query.has('rules') || askedScreen === 'rules') && !visible('#rules')) return false;
     const seats = query.get('seats');
     if (screen === 'end') {
       const end = find('#end');
       const rows = [...document.querySelectorAll('#end .end-seat')];
       const finalGame = end?.dataset.game ?? find('#table')?.dataset.engine;
       const expectedSeats = seats ?? (game === 'last-card' ? '4' : null);
+      if (seats==='1' && !['ladder','flash'].includes(game)) return false;
       if (finalGame !== game || (expectedSeats && rows.length !== Number(expectedSeats))) return false;
       if (game === 'last-card' && seats === '3' && rows.map(row => row.dataset.place).join() !== '1,2,2') return false;
+      const shortEnd = !query.has('end') && !query.has('outcome');
+      const sharedCollectEnd = game==='collect' && seats==='4' && query.get('end')==='decks' && query.get('outcome')==='shared-first-2';
+      const defaultEnd = shortEnd && !seats;
+      const soloEnd = shortEnd && seats==='1';
       const scoreRows = {
-        collect: ['4:1:5:5', '3:2:4:5', '1:3:2:4', '2:3:2:4'],
+        collect: ['1:1:4:4', '2:2:3:3', '3:3:2:2', '4:4:1:1'],
+        ladder: ['1:1:10:10', '2:2:9:9', '3:3:8:8', '4:4:7:7'],
         flash: ['1:1:2300:10', '2:2:1900:10', '3:2:1900:10', '4:2:1900:10'],
-        ladder: ['3:1:10:6', '2:2:8:5', '4:3:6:5', '1:4:5:5'],
       };
-      const hasStandingSeats = Boolean(end?.dataset.game) || rows.some(row => row.dataset.seat);
-      const expectedScores = hasStandingSeats ? scoreRows[game] : undefined;
+      const soloScores = {ladder:['1:1:10:10'],flash:['1:1:4500:20']};
+      const expectedScores = sharedCollectEnd ? ['1:1:3:3','3:1:3:3','2:3:2:2','4:4:1:1'] :
+        soloEnd ? soloScores[game] : defaultEnd ? scoreRows[game] : null;
       if (expectedScores) {
-        const hasTotal = (element, total) => element?.checkVisibility() &&
-          element.textContent.match(/\d+/g)?.join() === total;
+        const words = forestLabels.score;
+        const variants = readJson('game-data').shared.owlVariants;
+        const units = {collect:'collect',ladder:'rung',flash:'points'};
+        const reasons = {collect:'list-met',ladder:'top',flash:'board-empty'};
+        const hasTotal = (element, total, key, fields = {}) => {
+          const label = words[key];
+          const template = typeof label==='string' ? label : label[total==='1' ? 'one' : 'many'];
+          const expected = format(template,{count:total,...fields});
+          return element?.checkVisibility() && element.textContent.trim()===expected;
+        };
         const totals = rows.map(({ dataset: { seat, place, score, right } }) => [seat, place, score, right].join(':'));
-        if (totals.join() !== expectedScores.join() || !rows.every(row =>
-          hasTotal(row.querySelector('.end-seat-score'), row.dataset.score) &&
-          hasTotal(row.querySelector('.end-seat-right'), row.dataset.right))) return false;
+        const reason = sharedCollectEnd ? 'decks-spent' : reasons[game];
+        if (!variants['ended.'+reason].includes(find('#end .end-owl')?.textContent.trim()) ||
+            totals.join() !== expectedScores.join() ||
+            !rows.every(row => hasTotal(row.querySelector('.end-seat-score'), row.dataset.score,units[game]) &&
+              hasTotal(row.querySelector('.end-seat-right'), row.dataset.right,'answerTotal',{result:words.right}))) return false;
       }
-      return visible('#end-again') && rows.length > 0 && rows.every(row =>
+      return visible('#end-again') && visible('#end-other') && rows.length > 0 && rows.every(row =>
         row.dataset.place && row.querySelector('.end-seat-name')?.textContent.trim() &&
         /^\d+$/.test(row.dataset.score) && /^\d+$/.test(row.dataset.right));
     }
@@ -114,25 +144,58 @@ export function reachedState(request, ...visit) {
           (!seats || setup.dataset.seats === seats);
       }
       return visible('.g-open[data-game=last-card]') &&
-        (query.get('notice') !== '1' || visible('#notice')) &&
-        (query.get('notice') !== 'tabs' || visible('#notice-tabs'));
+        (query.get('notice') !== 'unavailable' || visible('.family-notice:popover-open [data-label="notice.store"]')) &&
+        (query.get('notice') !== 'tabs' || visible('.family-notice:popover-open [data-label="notice.tabs"]'));
     }
     const table = find('#table')?.dataset;
     if (table?.engine !== game || !table.gstate) return false;
     if (seats && table.seats !== seats) return false;
     if (query.has('turn') && find('#table .seat.is-turn')?.dataset.p !== query.get('turn')) return false;
-    if (askedScreen === 'rules') return Boolean(table.cover);
-    if (['paused', 'away', 'back', 'slept', 'abandon'].includes(state)) return table.cover === state;
+    if (['paused', 'away', 'back', 'slept'].includes(state)) return table.cover === state;
+    const draw = visible('#draw-card:enabled');
+    const play = visible('.seat.is-turn .hand .pick:enabled:has([data-playable])');
+    const deck = visible('.deck .stack');
+    const prompt = find('.owl-prompt')?.textContent ?? '';
+    const deckCount = find('.decks-count')?.textContent;
+    const matchesDeckCount = count => {
+      const total = readJson('game-data').offers[game].deckRebuildLimit;
+      return deckCount === format(forestLabels.clock.decksOf,{count,total});
+    };
+    const owlSays = (...keys) => {
+      const variants = readJson('game-data').shared.owlVariants;
+      const name = find('.seat.is-turn .who b')?.textContent;
+      return keys.some(key => variants[key].some(template =>
+        template.replace('{name}', () => name).trim() === prompt.trim()));
+    };
+    if (state==='must-take') {
+      if (!draw || visible('#question-window[open]')) return false;
+      if (game==='ladder') return !find('.seat.is-turn .hand li:not(.gone,.drawn)');
+      return table.gstate==='owing' && (game==='collect' ? owlSays('take.refill') : owlSays('take.penalty'));
+    }
+    if (state==='king-take') return draw && table.gstate==='owing' && owlSays('take.king');
+    if (state==='no-deck') return !deck && !draw && play && table.gstate==='choose';
+    if (state==='last-deck') return deck && visible('.decks-left[data-last-deck]') && matchesDeckCount(1);
+    if (state==='round-finishing') return (play || draw) && owlSays('round.finishing') &&
+      !visible('#question-window[open]');
+    if (state==='shuffle') {
+      const instant=Number(query.get('at') ?? 0);
+      const waiting=[...document.querySelectorAll('.shuffle-stage .shuffle-card')].some(card=>card.getAnimations().some(animation=>
+        animation.playState==='paused' && Math.abs(animation.currentTime-
+          Math.min(instant,animation.effect.getComputedTiming().endTime))<=1));
+      if (waiting) return true;
+      if (query.has('at') || !deck || visible('.shuffle-stage .shuffle-card')) return false;
+      const limit = readJson('game-data').offers[game].deckRebuildLimit;
+      return Array.from({length:limit-1},(_,index)=>index+1).some(matchesDeckCount);
+    }
     const aliases = {
       'last-card': { signal60: 'played', signal30: 'played', signal10: 'played', queen:'right', jack:'right', king:'right', reverse:'right', 'special-miss':'wrong', 'joker-ready':'choose', resumed:'played' },
       talk: { result: 'right', signal60: 'question' },
       ladder: { signal30: 'question' },
-      collect: { deck:'question', 'deck-right':'right', signal30:'question' },
+      collect: { signal30:'question' },
       flash: { signal30:'question', 'board-two':'pick' },
       all: { signal60:'question' },
     };
     if (table.gstate !== (aliases[game]?.[state] ?? state)) return false;
-    if (game==='collect' && ['pay','exchanged'].includes(state)) return visible('.g-collect button');
     if (game==='flash' && seats==='4' && ['pick','board-two'].includes(state)) {
       const figure=find('.c-fig');
       return visible('.flash-board') && visible('.c-fig') && figure.dataset.board===(state==='pick'?'1':'2') && figure.dataset.boardCount==='2';
@@ -154,7 +217,7 @@ export function reachedState(request, ...visit) {
     if (state === 'setup') {
       if (!visible('#d-set')) return false;
       const load = query.get('load');
-      if (load === 'failed') return Boolean(find('#d-set [role=status][data-label="setup.failed"]'));
+      if (load === 'failed') return Boolean(find('.family-notice:popover-open [data-label="notice.questions"]'));
       if (load === 'loading') return Boolean(find('#d-set [role=status]:is([data-label="setup.loading"], [data-label="setup.loadingAll"])'));
       if (query.has('length') && find('#d-set input[name=len]:checked')?.value !== query.get('length')) return false;
       if (query.has('time') && find('#d-set input[name=time]:checked')?.value !== query.get('time')) return false;
@@ -162,7 +225,7 @@ export function reachedState(request, ...visit) {
     }
     if (query.get('dialog') === 'away' && !visible('#d-away')) return false;
     if (query.has('dialog') && query.get('dialog') !== 'away' && !visible('#d-' + CSS.escape(query.get('dialog')))) return false;
-    if (query.get('notice') === '1' && !visible('.notice')) return false;
+    if (query.get('notice') === '1' && !visible('.family-notice:popover-open')) return false;
     if (!state || state === 'home') return world.dataset.state === 'home' && visible('#home button[data-area]');
     const catalogue = readJson('catalogue');
     const countOf = element => element?.textContent.match(/\d+/g)?.map(Number) ?? [];
@@ -242,9 +305,9 @@ export function reachedState(request, ...visit) {
       'amazon-fsx/lustre:designed-for#type-figure': ['+storage/amazon-fsx', 'fsx/latest/LustreGuide/what-is.html'],
     };
     const paths = verdictSources[card.dataset.question];
-    const links = [...card.querySelectorAll('.source-link:not([data-ask-ai])')];
+    const links = [...card.querySelectorAll('.source-link:not([data-web-search])')];
     if (paths) {
-      const correct = [...card.querySelectorAll(':is(.choice[data-state=right], .choice[data-state=answer]) + .choice-explanation .source-link:not([data-ask-ai])')];
+      const correct = [...card.querySelectorAll(':is(.choice[data-state=right], .choice[data-state=answer]) + .choice-explanation .source-link:not([data-web-search])')];
       const destinations = paths.map(path => path.startsWith('+')
         ? '../cloudsoup/' + path.slice(1) + '/index.html' : 'https://docs.aws.amazon.com/' + path);
       if (correct.length !== destinations.length || correct.some((link, index) => link.getAttribute('href') !== destinations[index])) return false;

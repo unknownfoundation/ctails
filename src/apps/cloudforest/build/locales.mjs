@@ -37,7 +37,7 @@ export function ruleQuantity(value, unit) {
   const key = 'rules.quantity.' + unit;
   return {value:T(key,{count:value},value),source:{label:key,fill:{count:value}}};
 }
-export function figureSource(value, signed = false) {
+function figureSource(value, signed = false) {
   const sign = value < 0 ? 'review.sign.loss' : signed && value > 0 ? 'review.sign.gain' : 'review.sign.none';
   used.add(sign);
   used.add('review.figure');

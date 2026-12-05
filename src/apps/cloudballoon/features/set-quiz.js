@@ -2,11 +2,10 @@
   const set = $(D_SET);
   const go = $('[data-do="start"]', set);
   const loadLine = $('.set-load', set);
-  const tryAgain = $('[data-do="retry-load"]', set);
   const loader = window.FamilyParts.start({ base: 'parts/' });
   const decoded = new Map();
   const REVIEW_LOADING_AREAS = 3;
-  let request = 0, retrySet;
+  let request = 0;
   const idsFor = id => id === 'all' ? catalogue.rows.filter(area => area !== 'all') : [id];
   let capacity = 0;
   const poolSizeFor = button => idsFor(button.dataset.area).reduce((size, id) => size + catalogue.areas[id].length, 0);
@@ -34,15 +33,10 @@
   $(TIME_CHOICES, set).addEventListener('change', event => {
     preference.selectTime(Number(event.target.value));
   });
-  function loading(state, { n, m, catalogueFailed = false } = {}) {
+  function loading(state, { n, m } = {}) {
     const status = $('span[role="status"]', loadLine);
-    const statusKey = {
-      loading: m > 1 ? 'setup.loadingAll' : 'setup.loading',
-      failed: catalogueFailed ? 'setup.failedCatalogue' : 'setup.failed',
-    }[state];
-    tryAgain.hidden = state !== 'failed';
+    const statusKey = state === 'loading' ? (m > 1 ? 'setup.loadingAll' : 'setup.loading') : null;
     go.disabled = state !== 'ready';
-    go.hidden = state === 'failed';
     if (statusKey) put(status, statusKey, { n, m });
     else {
       status.textContent = '';
@@ -68,7 +62,7 @@
   async function openSet(button, { retry = false, onReady, preview, poolSize = null } = {}) {
     selectSetRow(button);
     capacity = poolSize ?? poolSizeFor(button);
-    retrySet = () => openSet(button, { retry: true, onReady, poolSize });
+    if (!retry) familyNotices.withdraw(openSet);
     const ticket = ++request;
     const ids = idsFor(row.dataset.area);
     activeParts = [];
@@ -76,8 +70,13 @@
     if (dialog !== set) openDialog('d-set', row);
     const isCurrent = () => dialog === set && ticket === request;
     let done = 0;
-    loading(ids.every(id => decoded.has(id)) ? 'ready' : 'loading', { n: done, m: ids.length });
-    if (preview) { loading(preview, { n: Math.min(REVIEW_LOADING_AREAS, ids.length), m: ids.length }); return; }
+    loading('loading', { n: done, m: ids.length });
+    const repeat = () => openSet(button, { retry: true, onReady, poolSize });
+    if (preview) {
+      loading(preview, { n: Math.min(REVIEW_LOADING_AREAS, ids.length), m: ids.length });
+      if (preview === 'failed') showQuestionLoadFailure(openSet, repeat);
+      return;
+    }
     try {
       const parts = await loadAreas({ ids, current: isCurrent, load: async id => {
         const part = await readArea(id, retry);
@@ -89,7 +88,12 @@
       servicesInPlay = Object.assign({}, ...parts.map(part => part.services));
       loading('ready');
     } catch (error) {
-      if (isCurrent()) { console.error(error); loading('failed'); }
+      if (isCurrent()) {
+        loading('failed');
+        if (retry) throw error;
+        console.error(error);
+        showQuestionLoadFailure(openSet, repeat);
+      }
       return;
     }
     if (onReady) onReady();
@@ -116,7 +120,14 @@
   rows.forEach(button => button.addEventListener('click', event => {
     if (event.detail && String(getSelection()).length && button.contains(getSelection().anchorNode)) return;
     if (catalogue) openSet(button);
-    else if (dialog !== set) openDialog('d-set', button);
+    else if (dialog !== set) {
+      selectSetRow(button);
+      openDialog('d-set', button);
+      loading('failed');
+      showQuestionLoadFailure(startVisit, () => startVisit({ retry: true }));
+    }
   }));
   go.addEventListener('click', () => begin());
-  tryAgain.addEventListener('click', () => retrySet());
+  function showQuestionLoadFailure(owner, retry) {
+    familyNotices.show({ owner, words: say('notice.questions'), label: 'notice.questions', retry });
+  }

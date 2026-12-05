@@ -3,9 +3,6 @@
   "lengthShort": "This area has too few questions for this length.",
   "loading": "Loading the questions…",
   "loadingAll": "Loading the questions: {n} of {m} areas…",
-  "failed": "The questions did not load.",
-  "failedCatalogue": "The quiz catalogue did not load.",
-  "retry": "Try again",
   "start": "Start",
   "minutes": "{n} min",
   "title": "Set the quiz"

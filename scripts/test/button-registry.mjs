@@ -7,7 +7,7 @@ import { flag, ROOT } from '../../tests/lib/roots.mjs';
 import { measureTextButtons } from './button-registry/measure.mjs';
 import { browserCall, openReview, reviewViews, withReviewBrowser, DEFAULT_ORIGIN } from './button-registry/review-views.mjs';
 
-export async function collectButtonRegistry(tab, views, { origin, plant }) {
+async function collectButtonRegistry(tab, views, { origin, plant }) {
   const rows = [], failures = [], observed = [];
   for (const { site, page, state, width, height, wait } of views) {
     const view = { site, page, state, width, height };

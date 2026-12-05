@@ -8,6 +8,8 @@ import { readSystemState, registeredAddresses } from '../addresses/registered.mj
 import { browser, viewsOf } from '../lib/browser.mjs';
 import { knownAs, roots } from '../lib/roots.mjs';
 
+const NOTICE_PALETTES = 4;
+const NOTICE_SPECIMENS_PER_KIND = 3;
 const DESIGN = 'system/index.html';
 const SOUNDS = 'system/sounds.html';
 const PORT = Number(process.env.LOOK_BROWSER_PORT ?? 9728);
@@ -16,7 +18,7 @@ const EXPECTED_STATES = 47;
 const MUTE = '?sound=off';
 const PRESS_SAMPLE = '#cloudsoup .snd-play';
 const BALLOON_SAMPLES = 8;
-const FOREST_SAMPLES = 25;
+const FOREST_SAMPLES = 26;
 const PRODUCTS = Object.freeze({
   cloudsoup: ['Cloud Soup', 1],
   cloudballoon: ['Cloud Balloon', BALLOON_SAMPLES],
@@ -29,7 +31,7 @@ const DESIGN_HEADINGS = Object.freeze({
   'b-button': 'Button families',
   'b-aws': 'A service, a link to AWS’s page, AWS’s quoted line',
   'b-chip': 'State badges',
-  'b-notice': 'The notice of a blocked or full store',
+  'b-notice': 'Notices',
   'b-letter-tile': 'A service without an AWS icon: the grey letter tile',
   'b-sound': 'The two press sounds',
   'b-motion': 'The interface’s motions',
@@ -87,7 +89,7 @@ const DESIGN_SPECIMENS = Object.freeze({
   'b-button': [['.button-family', PRODUCT_STYLES], ['[data-button-kind]', BUTTON_KINDS]],
   'b-aws': [['.dress', PRODUCT_STYLES], ['.svc', SERVICE_ICONS], ['.a-aws', AWS_LINK_EXAMPLES], ['blockquote.quote', QUOTED_EXAMPLES]],
   'b-chip': [['.badge', 2]],
-  'b-notice': [['.dress:has(.notice)', 2]],
+  'b-notice': [['.dress:has(.notice-specimen)', NOTICE_PALETTES], ['.notice-specimen[data-kind=error]', NOTICE_SPECIMENS_PER_KIND], ['.notice-specimen[data-kind=info]', NOTICE_SPECIMENS_PER_KIND]],
   'b-letter-tile': [['.dress:has(.sh-letter-tile)', LETTER_TILE_STYLES]],
   'b-sound': [['.sh-link[href$="sounds.html"]'], ['code', SOUND_LEVELS]],
   'b-motion': [['.stage-pair', INTERFACE_MOTIONS], ['.stage', INTERFACE_MOTIONS * STAGES_PER_MOTION]],
@@ -113,7 +115,7 @@ const DESIGN_SPECIMENS = Object.freeze({
   'cloudforest-p-verdict': [['.stamp', TWO_STAGES], ['.quote']],
   'cloudforest-p-cardlink': [['.a-card', CARD_LINK_STATES]],
   'cloudforest-p-player': [['.player:has(.player-name)']],
-  'cloudforest-p-marks': [['.st', ROW_STATES], ['.fm-seal'], ['.fm-react:has(.is-right):has(.is-wrong)']],
+  'cloudforest-p-marks': [['.fm-port', TWO_STAGES], ['.fm-plate', TWO_STAGES], ['.fm-seal']],
   'cloudforest-p-end': [['.fe-podium .w-fig', PRODUCT_STYLES], ['.fe-rules']],
   'cloudforest-p-world': [['.stage-pair', PRODUCT_STYLES]],
   'cloudsunset-p-tabs': [['.jumps', ROW_STATES]],
@@ -331,7 +333,7 @@ describe('System registered states', () => {
       assert.deepEqual(await page.read(readButtonFamilies, 'main > .product'), expected);
       assert.equal(await page.read(() => document.querySelectorAll('#b-chip .chip').length), 0);
       const selectors = {
-        cloudsoup: ['.areas-button', '.ask-ai-mark', '.step', '.field input'],
+        cloudsoup: ['.areas-button', '.web-search-mark', '.step', '.field input'],
         cloudballoon: ['.btn', '.btn-quiet', '[data-do="leave"]'],
         cloudforest: ['.set-next', '.tool', '.btn-quiet', '.btn-leave'],
         cloudsunset: ['.find-clear', '.dial-back', '.cell-press'],
@@ -423,8 +425,7 @@ describe('System registered states', () => {
           (link.target !== '_blank' || !link.relList.contains('noopener'))).map(link => link.textContent.trim())), []);
         assert.deepEqual(await page.read(() => [...document.querySelectorAll('meta')].filter(meta => /index/.test(meta.content))
           .map(({name, content}) => [name, content])), [
-          ['robots', 'noindex, nofollow, noarchive, nosnippet'], ['OAI-SearchBot', 'index, follow'],
-          ['ChatGPT-User', 'index, follow'], ['Claude-SearchBot', 'index, follow'], ['Claude-User', 'index, follow'],
+          ['robots', 'noindex, nofollow, noarchive, nosnippet'],
         ]);
         await page.key('Tab');
         assert.equal(await page.read(() => getComputedStyle(document.activeElement).outlineStyle), 'solid');

@@ -41,7 +41,7 @@ describe('Cloud Soup family adoption', () => {
     let linksRead = 0;
     for (const area of AREAS) for (const card of area.services) {
       const names = links(cardArticle(built(cardPage(area.id, card.id)), card))
-        .filter(link => ['source-link', 'source-list-link', 'ask-ai-mark'].some(className => hasClass(link, className))).map(link => link.attributes['aria-label']);
+        .filter(link => ['source-link', 'source-list-link', 'web-search-mark'].some(className => hasClass(link, className))).map(link => link.attributes['aria-label']);
       assert.ok(names.every(Boolean), card.id);
       linksRead += names.length;
       assert.deepEqual(names.filter((name, index) => names.indexOf(name) !== index), [], card.id);
@@ -130,7 +130,7 @@ describe('Cloud Soup family adoption', () => {
   it('limits raw addresses to the verbatim font credits and reconciles each actual bar exception', () => {
     const bundledCopyrights = ASSETS.filter(asset => rawAddress.test(asset.credit?.text ?? ''))
       .map(asset => asset.credit.text).sort();
-    const paths = ['cloudsoup/index.html', 'cloudsoup/terms/index.html',
+    const paths = ['cloudsoup/index.html',
       ...AREAS.flatMap(area => ['cloudsoup/' + area.id + '/index.html',
         ...area.services.map(card => cardPage(area.id, card.id))])];
     for (const path of paths) {
@@ -161,7 +161,7 @@ describe('Cloud Soup family adoption', () => {
   });
 
   it('preserves About heading fragments and the copyright recorded for each asset', () => {
-    const nodes = elements(built('cloudsoup/terms/index.html'));
+    const nodes = elements(built('cloudsoup/index.html'));
     const about = byId(nodes, 'about');
     const headings = new Map([
       ['about-h', 'h2'], ['ab-what', 'h3'], ['ab-facts', 'h3'], ['ab-privacy', 'h3'],
@@ -200,17 +200,6 @@ describe('Cloud Soup family adoption', () => {
       const row = byId([...walk(section)], makeDomId(item.id));
       assert.equal(row?.name, 'tr', item.id);
       assert.ok([...walk(row.children.find(node => node.name === 'th'))].some(node => hasClass(node, 'ty-def')), item.id);
-    }
-  });
-
-  it('puts one checked source beside the term control outside its button', () => {
-    const nodes = elements(built('cloudsoup/terms/index.html'));
-    for (const area of AREAS) for (const term of area.terms) {
-      const row = byId(nodes, 'term-' + term.id);
-      const marks = links(row).filter(link => hasClass(link, 'section-source'));
-      assert.equal(marks.length, 1, term.id);
-      assert.ok(term.quotes.some(quote => quote.href.split('#', 1)[0] === marks[0].attributes.href), term.id);
-      assert.ok(marks.every(link => link.parent.parent.name !== 'button'));
     }
   });
 

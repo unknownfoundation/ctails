@@ -21,15 +21,10 @@
             "narrowBelow": {
               "type": "integer",
               "exclusiveMinimum": 0
-            },
-            "compactBelow": {
-              "type": "integer",
-              "exclusiveMinimum": 0
             }
           },
           "required": [
-            "narrowBelow",
-            "compactBelow"
+            "narrowBelow"
           ],
           "additionalProperties": false
         }

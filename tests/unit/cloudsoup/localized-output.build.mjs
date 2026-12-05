@@ -21,7 +21,7 @@ describe('Soup reads visitor wording from the locales', () => {
   const product = join(scratch, app);
   let pages;
   before(() => {
-    for (const path of [app, 'src/family', 'scripts/build', 'scripts/lib', 'scripts/check/html.mjs']) {
+    for (const path of [app, 'src/family', 'package.json', 'scripts/build', 'scripts/lib', 'scripts/check/html.mjs']) {
       cpSync(join(root, path), join(scratch, path), {
         recursive: true, verbatimSymlinks: true, filter: file => basename(file) !== 'dist'
       });
@@ -42,7 +42,6 @@ describe('Soup reads visitor wording from the locales', () => {
     translate(product, 'service', { reason: 'ReasonX {reason}' });
     translate(product, 'overview', { formerly: '{name} FormerX' });
     translate(product, 'panel', { default: 'DefaultX' });
-    translate(product, 'citation', { single: 'SourceX for {topic}' });
     translate(product, 'credits', { faces: '{licence} FacesX' });
     const storage = join(product, 'data/cards/storage.json');
     const cards = JSON.parse(readFileSync(storage, 'utf8'));
@@ -84,6 +83,5 @@ describe('Soup reads visitor wording from the locales', () => {
     assert.ok(has(/DefaultX<\/span>/));
     assert.ok(has(/<\/a> FacesX/));
   });
-  it('localizes accessible names of source marks', () => assert.ok(has(/aria-label="[^"]*SourceX for /)));
   it('fails a missing word by its complete key', () => assert.throws(() => T('site.untranslated'), /site\.untranslated/));
 });

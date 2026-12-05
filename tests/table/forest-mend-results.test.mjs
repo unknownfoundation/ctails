@@ -4,6 +4,7 @@ import {after,before,describe,it} from 'node:test';
 import {openPage} from '../../scripts/look/page.mjs';
 import {tableClock} from '../../src/apps/cloudforest/lib/table-time.mjs';
 import {forestOrigin,forestIndex,openTable,setHandCount,tableWithSeats} from './table-page.mjs';
+import {layoutTable} from '../../src/apps/cloudforest/features/table-layout.mjs';
 import {pressNext,startGame} from './live-table.mjs';
 
 const PHONE = 360;
@@ -11,8 +12,6 @@ const DESKTOP = 1440;
 const WIDTHS = [PHONE,DESKTOP];
 const SEAT_COUNTS = [2,3,4];
 const NEXT_TURN_PRESSES = 12;
-const COLLECT_ICON_SHARE = .28;
-const COLLECT_CARD_LEAN_ROOM = 4;
 const LIVE_DEAL_SEEDS = [1,3];
 const COURT_PICTURES = {jack:'#gi-fox-head',queen:'#gi-boar',king:'#gi-wolf-howl',ace:'#gi-oak'};
 const FLASH = '?game=flash&state=pick';
@@ -74,8 +73,15 @@ function physicalFaces() {
   }));
 }
 
-async function openDeck(file,width) {
-  assert.ok(await page.load(new URL(file,forestIndex).href,{width,height:width===PHONE?740:900,wait:300,origin:forestOrigin}),file);
+async function openRules(game,width) {
+  assert.ok(await page.load(new URL('rules-'+game+'.html',forestIndex).href,{width,height:width===PHONE?740:900,wait:300,origin:forestOrigin}),game);
+}
+// the layout module's answer for the large Flash board the page lays, from the layout the page carries
+async function modelledLargeBoard() {
+  const config=await page.js("JSON.parse(document.querySelector('#game-data').textContent).layout");
+  const box=await page.js("(()=>{const {width,height}=document.querySelector('#table').getBoundingClientRect();return {width,height};})()");
+  const layout=layoutTable(config,{game:'flash',seatCount:3,box,turn:0,counts:[0,0,0],boardPlaces:30});
+  return {columns:layout.board.columns,cardWidth:layout.cardWidth,wideColumnChoices:config.games.flash.board.large.wideColumnChoices};
 }
 
 describe('Cloud Forest review mends for cards and results',()=>{
@@ -134,7 +140,7 @@ describe('Cloud Forest review mends for cards and results',()=>{
     }
   });
 
-  it('FM.22 lays ten desktop columns and four phone columns on 6 px gaps',async()=>{
+  it('FM.22 lays a wide count of columns on the desktop and four phone columns on 6 px gaps',async()=>{
     for (const width of [DESKTOP,PHONE]) for (const seats of [3,2,4]) {
       await open(tableWithSeats(FLASH,seats),width);
       const grid=await read(flashGrid);
@@ -142,8 +148,10 @@ describe('Cloud Forest review mends for cards and results',()=>{
       assert.equal(grid.count,seats===3?30:20);
       assert.ok(grid.points && grid.sideways===0,JSON.stringify(grid));
       if (width===DESKTOP && seats===3) {
-        assert.equal(grid.columns,10);
-        assert.ok(near(grid.cardWidth,76) && near(grid.width,814),JSON.stringify(grid));
+        const modelled=await modelledLargeBoard();
+        assert.ok(modelled.wideColumnChoices.includes(grid.columns),grid.columns+' columns');
+        assert.equal(grid.columns,modelled.columns);
+        assert.ok(near(grid.cardWidth,modelled.cardWidth) && near(grid.width,grid.columns*grid.cardWidth+(grid.columns-1)*6),JSON.stringify(grid));
         assert.ok(grid.plateGaps.length===3 && grid.plateGaps.every(gap=>gap>=16-1),JSON.stringify(grid));
       } else if (width===PHONE) {
         assert.equal(grid.columns,4);
@@ -249,7 +257,7 @@ describe('Cloud Forest review mends for cards and results',()=>{
     assert.equal(tableClock(3661000),'1:01:01');
   });
 
-  it('FM.28 frames Collect card icons in cream with a 6 px radius and 2 px inset',async()=>{
+  it('FM.28 frames Collect card icons in cream with a 6 px radius and a 2 px frame drawn over the icon\'s edges',async()=>{
     for (const width of WIDTHS) {
       await open('?game=collect&state=ready',width);
       if (width===DESKTOP) await setHandCount(page,{seat:'turn',count:12});
@@ -258,20 +266,23 @@ describe('Cloud Forest review mends for cards and results',()=>{
         const style=getComputedStyle(icon);
         const slot=card.closest('.hand > li');
         const covered=Boolean(slot?.matches(':not(:nth-last-child(1 of :not(.gone,.drawn)))'));
-        const step=covered ? parseFloat(getComputedStyle(slot.parentElement).getPropertyValue('--row-step')) : card.offsetWidth;
-        const inset=parseFloat(getComputedStyle(icon.closest('.caption')).insetInlineStart);
-        return {radius:parseFloat(style.borderRadius),surface:style.backgroundColor,
-          padding:parseFloat(style.padding),width:icon.offsetWidth,card:card.offsetWidth,step,inset,covered};
+        const sizer=document.createElement('span');
+        sizer.style.inlineSize='var(--collect-icon-size)';
+        card.append(sizer);
+        const iconSize=sizer.getBoundingClientRect().width;
+        sizer.remove();
+        // the cream frame is drawn over the icon, so the icon's edges always stand behind it whatever the rounding
+        const outline=getComputedStyle(icon,'::after');
+        const box=icon.getBoundingClientRect(),art=icon.querySelector('img,svg').getBoundingClientRect();
+        const under=Math.max(Math.abs(art.left-box.left),Math.abs(art.top-box.top),Math.abs(art.right-box.right),Math.abs(art.bottom-box.bottom));
+        return {radius:parseFloat(style.borderRadius),surface:outline.borderTopColor,padding:parseFloat(outline.borderTopWidth),
+          drawnOver:outline.position==='absolute' && outline.content!=='none',under,width:icon.offsetWidth,iconSize,covered};
       }));
       assert.ok(frames.length>0 && frames.every(frame=>near(frame.radius,6)),JSON.stringify(frames));
       assert.ok(frames.some(frame=>!frame.covered), 'The sample includes an uncovered card');
-      const iconWidth = ({card,step,inset,covered}) => covered && width===DESKTOP ?
-        Math.min(card*COLLECT_ICON_SHARE,step-inset-COLLECT_CARD_LEAN_ROOM) : card*COLLECT_ICON_SHARE;
-      if (width===DESKTOP) assert.ok(frames.some(frame=>iconWidth(frame)<frame.card*COLLECT_ICON_SHARE),
-        'The sample includes a cap from the desktop hand step');
-      assert.ok(frames.every(frame=>frame.surface==='rgb(251, 246, 234)' && frame.padding===2 &&
-        near(frame.width,iconWidth(frame))),JSON.stringify(frames));
-      await open('?game=collect&state=exchanged',width);
+      assert.ok(frames.every(frame=>frame.surface==='rgb(251, 246, 234)' && frame.padding===2 && frame.drawnOver && frame.under<=0.5 &&
+        near(frame.width,frame.iconSize)),JSON.stringify(frames));
+      await open('?game=collect&state=ready',width);
       assert.ok(await read(()=>[...document.querySelectorAll('.collect-aim .ib')].every(icon=>getComputedStyle(icon).backgroundColor==='rgba(0, 0, 0, 0)')));
     }
   });
@@ -315,15 +326,6 @@ describe('Cloud Forest review mends for cards and results',()=>{
     }
   });
 
-  it('FM.31 leaves only the four legend parts on the deck teaching card',async()=>{
-    for (const width of WIDTHS) for (const file of ['deck.html','deck-networking.html']) {
-      await openDeck(file,width);
-      assert.equal(await visible('.anatomy .card [data-label^="kind."]'),0,file);
-      assert.deepEqual(await read(()=>[...document.querySelectorAll('.anatomy [data-part]')].map(part=>part.dataset.part)),
-        ['corner','creature','caption','worth']);
-    }
-  });
-
   it('FM.32 puts the only gold outline on the active plate and draws every portrait alike',async()=>{
     for (const width of WIDTHS) for (const query of ['?game=collect&state=ready','?game=ladder&state=choose',FLASH+'&seats=3','?state=choose']) {
       await open(query,width);
@@ -363,12 +365,12 @@ describe('Cloud Forest review mends for cards and results',()=>{
       await open('?state=reverse',width);
       const sign=await read(()=>document.querySelector('.last-card-face[data-kind="ace"] .effect-corner use')?.getAttribute('href'));
       assert.equal(sign,'#effect-reverse');
-      await open('?rules=last-card',width);
-      const marks=await read(()=>[...document.querySelectorAll('#rules section:has([data-label="rules.heading.special"]) .card [data-effect]')]
-        .map(mark=>[mark.dataset.effect,mark.querySelector('use')?.getAttribute('href') ?? mark.textContent]));
+      await openRules('last-card',width);
+      const marks=await read(()=>[...new Map([...document.querySelectorAll('.game-cards .card [data-effect]')]
+        .map(mark=>[mark.dataset.effect,[mark.dataset.effect,mark.querySelector('use')?.getAttribute('href') ?? mark.textContent]])).values()]);
       assert.deepEqual(marks,[['jack','#effect-skip'],['queen','−1'],['king','+2'],['ace','#effect-reverse']]);
       const joker=await read(()=> {
-        const card=document.querySelector('#rules section:has([data-label="rules.heading.special"]) .card[data-kind="joker"]');
+        const card=document.querySelector('.game-cards .card[data-kind="joker"]');
         return {stars:card.querySelector('.corner').textContent.trim(), effects:card.querySelectorAll('[data-effect], .corner .sign').length,
           art:card.querySelector('.field .art use').getAttribute('href')};
       });
@@ -413,7 +415,7 @@ describe('Cloud Forest review mends for cards and results',()=>{
         return {width:card.offsetWidth,band:band.offsetWidth,content:text.getBoundingClientRect().width,ink:range.getBoundingClientRect().width};
       });
       assert.ok(sizing.ink<=sizing.content+.1 && sizing.band===sizing.width,JSON.stringify(sizing));
-      if (width===DESKTOP) assert.ok(near(sizing.width,76));
+      if (width===DESKTOP) assert.ok(near(sizing.width,(await modelledLargeBoard()).cardWidth));
     }
   });
 });

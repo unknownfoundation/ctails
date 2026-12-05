@@ -27,6 +27,7 @@
 /* one dim for every card that waits, the same everywhere: a hand whose seat is not in turn, every hand while the deal is
    laid, and a card of the hand in turn that cannot be played now. A card is dimmed once, however many of these it meets */
 :is(.table[data-current-seat] .seat:not([aria-current]), .table[data-opening-deal] .seat) .hand .card,
+.table[data-opening-deal] .dealing-card .card,
 .table:is([data-state="choose"], [data-state="remove"]) .seat.is-turn .pick:not(:has([data-playable])) .card,
 .pick:disabled .card { filter: brightness(var(--waiting-brightness)); }
 @media (forced-colors: active) {
@@ -75,6 +76,7 @@
   .hand { container-type: inline-size; margin-inline: calc(var(--gutter) * -1); }
   /* on a phone every plate takes the table's width, so no name meets the edge of a plate that hugs it */
   .plate { justify-self: stretch; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .plate .rung-bar.plate-bar { grid-column: 1 / -1; grid-row: 3; translate: 0 calc(var(--rung-bar-offset) - var(--plate-bar-offset)); margin-inline: calc(-1 * var(--s-2)); }
   .who b { max-inline-size: none; }
   .table:not([data-hand-table]) .who b { font-size: var(--game-label-min); }
   .plate .score .fig { font-size: var(--t-1); }
@@ -112,7 +114,7 @@
     inset-block: auto calc(100% - var(--plate-y) - var(--plate-h)); }
   .table .plate .plate-bar { position: absolute; grid-column: auto; inset-block-start: calc(100% + var(--plate-bar-offset));
     inset-inline-start: 50%; translate: -50% 0; }
-  .table .plate .rung-bar.plate-bar { inset-inline: 0; translate: none; }
+  .table .plate .rung-bar.plate-bar { inset-block-start: calc(100% + var(--rung-bar-offset)); inset-inline: 0; translate: none; }
   .seat .hand { --cw: var(--hand-card-width); --card-height: calc(var(--cw) * var(--card-height-share));
     position: absolute; display: block; inset: calc(var(--row-y) - var(--raise)) auto auto var(--row-x); inline-size: var(--row-w);
     block-size: calc(var(--card-height) + var(--raise) + var(--hand-gap)); margin: 0; padding: 0; overflow: visible; pointer-events: none; scroll-snap-type: none; }
@@ -125,13 +127,35 @@
   .table[data-engine="last-card"] .seat.is-turn .hand > li:has([data-playable]):not(:has([data-quiet-focus])):is(.picked, :hover,:has(.pick:focus-visible)) { z-index: 1; }
   /* a gap cannot be negative, so the cards overlap in a scrolled row by their own margin, at the same step as a row at rest */
   .seat .hand[data-hand-scroll] { display: flex; gap: 0; overflow: auto hidden; pointer-events: auto; }
-  .seat .hand[data-hand-scroll] > li + li { margin-inline-start: calc(var(--row-step) - var(--cw)); }
-  .seat .hand[data-hand-scroll] > li { position: relative; inset: auto; align-self: flex-start; margin-block-start: var(--raise); translate: none; }
-  .table:not([data-engine="collect"]) .seat.is-turn .hand[data-hand-scroll] > li:has([data-playable]):not(:has([data-quiet-focus])):is(.picked, :hover, :has(.pick:focus-visible)) { translate: 0 calc(-1 * var(--raise)); }
+  .seat .hand[data-hand-scroll] > li:not(.gone,.drawn) ~ li:not(.gone,.drawn) { margin-inline-start: calc(var(--row-step) - var(--cw)); }
+  .seat .hand[data-hand-scroll] > li { position: relative; inset: auto; align-self: flex-start; margin-block-start: var(--raise);
+    translate: var(--hand-shift, 0px) var(--hand-drop, 0px); }
+  .table:not([data-engine="collect"]) .seat.is-turn .hand[data-hand-scroll] > li:has([data-playable]):not(:has([data-quiet-focus])):is(.picked, :hover, :has(.pick:focus-visible)) { translate: var(--hand-shift, 0px) calc(-1 * var(--raise)); }
   .table:not([data-engine="ladder"]) .seat .hand > li:not(:last-child, .picked, :has(.pick:focus-visible:not([data-quiet-focus])), :hover:has([data-playable])) .caption:not([data-caption="service"]),
   .table[data-engine="ladder"] .seat .hand:not([data-hand-scroll]) > li:not(:last-child) .caption[data-caption="area"] {
     max-inline-size: max(0px, calc(var(--row-step) - var(--card-rim) - var(--card-caption-clearance)));
   }
+  .table[data-engine="collect"] .seat.is-turn .hand > li:not(.gone, .drawn, :nth-last-child(1 of :not(.gone, .drawn))) .card {
+    --collect-icon-inset: var(--family-hair);
+  }
+  /* A waiting hand's icon fits the strip its neighbour leaves open, even while the cards lean (as published). */
+  .table[data-engine="collect"] .seat:not(.is-turn) .hand > li:not(.gone, .drawn, :nth-last-child(1 of :not(.gone, .drawn))) .card {
+    --collect-icon-size: min(var(--card-collect-icon), calc(var(--hand-exposed-width, 100cqw) - var(--card-index-inset)));
+  }
+}
+
+@scope (:root[data-screen-class="small-desktop"]) {
+  /* The score can wrap between its parts. Keep the longest part within the plate. */
+  .seat[data-place] .plate { inline-size: min-content; min-inline-size: var(--plate-w); grid-template-columns: max-content minmax(min-content, 1fr); }
+  .seat .plate :is(.stand, .pts) { min-inline-size: min-content; }
+  .seat:not([data-place="right"]) .plate { inset-inline-start: calc(var(--plate-x) + var(--plate-w)); translate: -100% 0; }
+  .seat .who b { max-inline-size: min(var(--name-w), calc(var(--plate-w) - var(--game-portrait) - var(--s-5))); }
+}
+
+/* a card dealt to the hand in turn flies with that hand's icon size (features/table-motion.mjs marks it); the opening deal
+   lays every hand at the waiting look, and the hand in turn takes its own when the lights come up */
+.table[data-engine="collect"]:not([data-opening-deal]) :is(.seat.is-turn .hand, .dealing-card[data-to-turn]) .card {
+  --collect-icon-size: calc(var(--seat-service-icon) + var(--s-1));
 }
 
 .table[data-engine="last-card"] .seat:not(.is-turn) .hand-count { display: none; }
@@ -145,6 +169,10 @@
     gap: 0; margin-inline: calc(var(--s-3) - var(--gutter)); padding-inline: 0; scroll-padding-inline: 0;
   }
   .seat .hand > li { position: relative; isolation: isolate; flex-basis: var(--cw); }
+  /* The frame and its inset share the exposed strip when the next card overlaps it. */
+  .table[data-engine="collect"] .seat.is-turn .hand > li:not(.gone, .drawn, :nth-last-child(1 of :not(.gone, .drawn))) .card {
+    --collect-icon-inset: min(var(--card-index-inset), calc(var(--phone-hand-step) - var(--collect-icon-size) - var(--family-hair)));
+  }
   .seat .hand > li:not(.gone, .drawn) ~ li:not(.gone, .drawn) { margin-inline-start: calc(var(--phone-hand-step) - var(--cw)); }
   .seat .hand > li:has(:focus-visible:not([data-quiet-focus])) { z-index: 1; }
   .seat .hand > li:not(:nth-last-child(1 of :not(.gone, .drawn)), :has(:focus-visible)) .caption[data-caption="area"] {
@@ -178,7 +206,7 @@
   .seat:not(.is-turn) .plate .pts { display: grid; align-content: center; }
   .table:is([data-engine="last-card"],[data-engine="flash"]) .plate { min-block-size: calc(3 * var(--t-1) * var(--lh-tight) + var(--s-4) + var(--s-1)); }
   .table[data-hand-table] .seat:not(.is-turn) .plate .hand-toggle { grid-column: 4; }
-  .seat:not(.is-turn) .plate .plate-bar { grid-column: 2 / 4; grid-row: 2; justify-self: start; }
+  .seat:not(.is-turn) .plate .collect-aim.plate-bar { grid-column: 2 / 4; grid-row: 2; justify-self: start; }
 }
 @scope (:root:is([data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
   .table[data-engine="ladder"] .pts { display: grid; }

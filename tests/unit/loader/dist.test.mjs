@@ -23,7 +23,7 @@ const pageOf = (head) => `<!doctype html><html><head>${head}</head><body></body>
 function makeRepository({ sharedFile, withParts = true }) {
   const root = mkdtempSync(join(tmpdir(), 'dist-test-'));
   mkdirSync(join(root, 'scripts', 'build'), { recursive: true });
-  for (const file of ['dist.mjs', 'parts.mjs', 'sound.mjs', 'review-addresses.mjs']) copyFileSync(join(BUILD, file), join(root, 'scripts', 'build', file));
+  for (const file of ['dist.mjs', 'parts.mjs', 'sound.mjs', 'code-walk.mjs', 'review-addresses.mjs']) copyFileSync(join(BUILD, file), join(root, 'scripts', 'build', file));
   const budgetFolder = 'scripts/check/weight';
   mkdirSync(join(root, budgetFolder), { recursive: true });
   copyFileSync(new URL('../../../scripts/check/weight/budgets.json', import.meta.url), join(root, budgetFolder, 'budgets.json'));

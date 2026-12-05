@@ -12,13 +12,6 @@
     ]
   },
   {
-    "page": "cloudsoup/terms/index.html",
-    "reasons": [
-      "Terms",
-      "Longest term (Longest prefix match, 20 characters)"
-    ]
-  },
-  {
     "page": "cloudsoup/compute/aws-amplify/index.html",
     "reasons": [
       "Full card",

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { foot, sceneOf } from '../../../scripts/build/foot.mjs';
 import { parse, walk } from '../../../scripts/check/html.mjs';
 
-const ABOUT = { foot: { build: '{date} · {commit}', button: 'About this page', lines: ['Unofficial', 'No cookies', 'Made by makers'], makerAddress: 'https://maker.example/' } };
+const ABOUT = { foot: { build: '{date} · {commit}', version: 'v{version}', button: 'About this page', lines: ['Unofficial', 'No cookies', 'Made by makers'], makerAddress: 'https://maker.example/' } };
 const TERMS = { href: '../../terms/index.html#tg-storage', word: '<span data-label="credits.terms">Terms</span>' };
 const LICENCE = { href: '../../licence/index.html', word: '<span data-label="credits.licence">Licence</span>' };
 const LINK_ITEM = /\s*<li class="ft-link-li">[\s\S]*?<\/li>/g;
@@ -122,6 +122,12 @@ describe('foot', () => {
   it('uses the build line from the footer locale', () => {
     const markup = footWith({ ABOUT: { foot: { ...ABOUT.foot, build: '{commit} ({date})' } }, buildDate: 'today', buildCommit: '1234567890' });
     assert.match(markup, /<li>1234567 \(today\)<\/li>/);
+  });
+
+  it('closes the row with the site version as v and its number, and leaves no item without a version', () => {
+    const stamp = { buildDate: 'today', buildCommit: '1234567890' };
+    assert.match(footWith({ ...stamp, buildVersion: '1.0.0' }), /<li class="ft-version" data-label="about\.foot\.version"[^>]*>v1\.0\.0<\/li>\s*<\/ul>/);
+    assert.doesNotMatch(footWith(stamp), /ft-version/);
   });
 
   it('prints the publish date and short revision together in the footer',()=>{

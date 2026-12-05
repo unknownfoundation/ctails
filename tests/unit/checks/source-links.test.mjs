@@ -7,7 +7,8 @@ import { familyWord } from '../../../scripts/build/words.mjs';
 import { parse } from '../../../scripts/check/html.mjs';
 import { anchorsIn, findLinkFaults } from '../../../scripts/check/source-links/judge.mjs';
 import { sourceList } from '../../../src/apps/cloudsoup/components/source-list/source-list.mjs';
-import { renderAskAi, renderSectionSources } from '../../../src/family/components/source-links/source-links.mjs';
+import { renderWebSearch } from '../../../src/family/components/source-links/web-search-link.mjs';
+import { renderSectionSources } from '../../../src/family/components/source-links/source-links.mjs';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
 const PAGE = 'src/apps/cloudballoon/dist/cloudballoon/index.html';
@@ -82,13 +83,13 @@ describe('source links check', () => {
     assert.deepEqual(findLinkFaults({ ...input, anchor }).map(fault => fault.rule), ['aws-component']);
   });
 
-  it('treats Ask AI as an outside link and still refuses an AWS anchor carrying its role', () => {
-    const link = renderAskAi({ place: 'rules', subject: { service: 'Amazon EFS', subHeading: 'Access' },
+  it('treats Search the web as an outside link and still refuses an AWS anchor carrying its role', () => {
+    const link = renderWebSearch({ subject: { type: 'section', kind: 'access', service: 'Amazon EFS', subHeading: 'Access' },
       word: familyWord, escape: escapeHtml });
     const input = { site: 'cloudsoup', page: 'cloudsoup/index.html', path: 'index.html', kind: 'page' };
     const faults = html => findLinkFaults({ ...input, anchor: anchorsIn(parse(html))[0] }).map(fault => fault.rule);
     assert.deepEqual(faults(link), []);
-    assert.deepEqual(faults(link.replace(' rel="noopener"', '')), ['unsafe-relation']);
+    assert.deepEqual(faults(link.replace(/ rel="[^"]*"/, '')), ['unsafe-relation']);
     assert.deepEqual(faults(link.replace(/href="[^"]+"/, 'href="' + aws + '"')), ['aws-component']);
   });
 

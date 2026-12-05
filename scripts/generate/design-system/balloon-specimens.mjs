@@ -19,6 +19,7 @@ const verdicts = ['right', 'wrong', 'late'];
 const readings = ['clock', 'clock-warning', 'clock-final', 'clock-expired'];
 const finishes = ['report', 'summit', 'finish-hover', 'finish-pressed', 'finish-focus', 'finish-disabled'];
 const ONE_MINUTE = 60;
+const WARNING_SIGNAL = '30';
 const WINDOW_HEIGHT = 420;
 const CARD_HEIGHT = { 1440: 650, 360: 740 };
 const FINISH_ACTION_HEIGHT = 320;
@@ -33,7 +34,7 @@ const sample = name => {
 function clockPatches(state) {
   const duration = RULES.time.chosen;
   const signals = RULES.signals.filter(signal => signal.at < duration).toSorted((a, b) => b.at - a.at);
-  const signal = state === 'clock-warning' ? signals[0] : state === 'clock-final' ? signals.at(-1) : null;
+  const signal = state === 'clock-warning' ? signals.find(({ signal }) => signal === WARNING_SIGNAL) : state === 'clock-final' ? signals.at(-1) : null;
   const expired = state === 'clock-expired';
   const seconds = expired ? 0 : signal?.at ?? duration;
   return [
@@ -62,9 +63,10 @@ function questionSpecimen(state) {
   const order = record.choices.map(choice => choice.id);
   const judged = verdicts.includes(state);
   const right = record.choices.filter(choice => choice.is_right).map(choice => choice.id);
-  const verdictPicks = !judged ? null : state === 'late' ? [] : state === 'right' ? right : [record.choices.find(choice => !choice.is_right).id];
+  const misses = record.choices.filter(choice => !choice.is_right).slice(0, right.length).map(choice => choice.id);
+  const verdictPicks = !judged ? null : state === 'late' ? [] : state === 'right' ? right : misses;
   const view = questionView({ question: record, order, services: SERVICES, say, escape: E, renderFace: choiceFace,
-    render: renderSourceLinks, verdictPicks });
+    render: renderSourceLinks, verdict: judged ? { outcome: state, pickedIds: verdictPicks } : null });
   const selected = ['picked', 'disabled'].includes(state);
   const capped = state === 'disabled';
   const paired = view.groupRole === 'group';

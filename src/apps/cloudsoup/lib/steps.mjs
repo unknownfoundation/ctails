@@ -1,5 +1,5 @@
 // Previous and Next follow the order of the area index.
-import { VIEW_AREA, VIEW_CARD, VIEW_TERMS } from '../consts/views.mjs';
+import { VIEW_AREA, VIEW_CARD } from '../consts/views.mjs';
 
 // areas: the adapted areas, in the index's order, each with its services in the page's order
 function orderViews(areas) {
@@ -8,14 +8,12 @@ function orderViews(areas) {
     views.push(Object.freeze({ kind: VIEW_AREA, area }));
     for (const card of area.services) views.push(Object.freeze({ kind: VIEW_CARD, area, card }));
   }
-  views.push(Object.freeze({ kind: VIEW_TERMS }));
   return Object.freeze(views);
 }
 
-// whether a view is the one a key names: { kind, id }, the id an area's or a card's, none for the terms
+// whether a view is the one a key names: { kind, id }, the id an area's or a card's
 function isViewOf(view, { kind, id }) {
   if (view.kind !== kind) return false;
-  if (kind === VIEW_TERMS) return true;
   return (kind === VIEW_AREA ? view.area.id : view.card.id) === id;
 }
 

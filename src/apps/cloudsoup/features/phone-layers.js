@@ -1,6 +1,6 @@
   // The phone head and its navigation share one modal boundary while the drawer is open.
   var drawer = $('#drawer');
-  var behind = [$('.skip'), main, bar, familyBar, search, foot, ...topbar.children, side].filter(Boolean);
+  var behind = [$('.skip'), main, bar, search, foot, ...topbar.children, side].filter(Boolean);
   function holdPhoneLayer(layer) {
     behind.forEach(el => { el.inert = el !== layer && (layer !== drawer || (el !== servB && el !== side)); });
   }
@@ -12,6 +12,7 @@
     if (e.key !== 'Tab') return;
     const stops = $$('a[href], button:not([disabled]), input, summary', layer)
       .filter(el => !el.closest(INERT) && el.getClientRects().length > 0);
+    stops.push(...familyNotices.controls());
     const first = stops[0], last = stops[stops.length - 1];
     if (!first) return;
     if (!stops.includes(d.activeElement) || (e.shiftKey && d.activeElement === first) ||
@@ -52,14 +53,13 @@
     if (!narrow.matches || drawerOpen) return;
     if (searchOpen) closeSearch(false);
     drawerOpen = true;
-    // Pin the exit before the drawer takes focus. A deep link can leave the phone head above the viewport.
-    root.style.setProperty('--drawer-head-top', Math.max(0, topbar.getBoundingClientRect().top) + 'px');
     root.style.setProperty('--top-h', topbar.offsetHeight + 'px');
     root.classList.add('drawer-open');
     if (instant) root.classList.add('still');
     side.classList.add('open'); root.classList.add('layer-open');
     drawer.setAttribute('role', 'dialog');
     drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('data-window-open', '');
     drawer.setAttribute('aria-labelledby', 'services');
     holdPhoneLayer(drawer);
     servB.setAttribute('aria-expanded', 'true');
@@ -77,6 +77,7 @@
     side.classList.remove('open');
     drawer.removeAttribute('role');
     drawer.removeAttribute('aria-modal');
+    drawer.removeAttribute('data-window-open');
     drawer.removeAttribute('aria-labelledby');
     root.classList.remove('drawer-open'); root.classList.remove('layer-open');
     releasePhoneLayer();

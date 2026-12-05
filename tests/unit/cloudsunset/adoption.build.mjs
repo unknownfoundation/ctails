@@ -15,7 +15,7 @@ const page = parse(html);
 const css = read('dist/cloudsunset/cloudsunset.css');
 const all = elements(page);
 const byId = id => all.find(node => node.attributes.id === id);
-const links = node => elements(node).filter(child => child.name === 'a' && !Object.hasOwn(child.attributes, 'data-ask-ai'));
+const links = node => elements(node).filter(child => child.name === 'a' && !Object.hasOwn(child.attributes, 'data-web-search'));
 const label = node => node.children.find(child => child.attributes?.['data-label'])?.attributes['data-label'];
 const records = ['entries', 'versions', 'renames'].flatMap(name => JSON.parse(read('data/register/' + name + '.json')));
 // The links an entry may hold, in the one order of every entry: the card, the page its fact stands on, what supports it,
@@ -128,7 +128,7 @@ describe('Cloud Sunset family adoption', () => {
     // an entry of made-up addresses: the given ones filled, every other left empty
     function madeUpEntry({ stands_on = 'page', page_role = 'documentation', announcement_read_on = null, ...held }) {
       const record = { name: 'Amazon Madeup', category: null, scope: 'service', summary: null, stands_on, page_role,
-        key_day: null, key_day_kind: 'ends', announced: null, closed_to_new: null, ends: null,
+        replacement_status: 'not-recorded', replacement: null, key_day: null, key_day_kind: 'ends', announced: null, closed_to_new: null, ends: null,
         page: null, guide: null, listed_on: null, support_page: null, announcement: null, related_announcement: null, announcement_read_on };
       for (const field of Object.keys(held)) if (field !== 'card') record[field] = ADDRESSES[field];
       return { id: 'madeup', ref: 'cloudsunset/register#retirements[id=madeup]', kind: 'entry', card: held.card ? ADDRESSES.card : null, note: null, record };

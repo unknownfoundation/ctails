@@ -1,6 +1,6 @@
 // Where the build reads and writes, and the paths of the site's pages and files under the built root (dist/), which
 // holds every page and every file they load (scripts/build/dist.mjs copies them): the site's address, a page an area,
-// a page a card, the page of terms. A page addresses any of them relative to itself, through the family's one maker of
+// a page a card. A page addresses any of them relative to itself, through the family's one maker of
 // addresses.
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +12,6 @@ const SITE_FOLDER = 'cloudsoup';
 const PAGE_FILE = 'index.html';
 // the site's address, which opens the area config/site.json names
 const HOME_PAGE = `${SITE_FOLDER}/${PAGE_FILE}`;
-const TERMS_PAGE = `${SITE_FOLDER}/terms/${PAGE_FILE}`;
 const SUNSET_PAGE = `cloudsunset/${PAGE_FILE}`;
 // the site's bundles and the family's files, by their paths under the built root
 const STYLESHEET = `${SITE_FOLDER}/cloudsoup.css`;
@@ -36,5 +35,5 @@ function addressFrom(at, path, anchor = null) {
 
 export {
   APP, DIST, FONTS, HOME_PAGE, LOGO, PRESS_SOUND, SCRIPT, STYLESHEET, SUNSET_PAGE,
-  TERMS_PAGE, addressFrom, areaPage, awsIcon, cardPage,
+  addressFrom, areaPage, awsIcon, cardPage,
 };

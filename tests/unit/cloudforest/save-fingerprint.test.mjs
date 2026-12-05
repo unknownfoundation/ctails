@@ -1,0 +1,42 @@
+// A saved game carries the fingerprint of the data it was dealt from, and Forest refuses a save whose fingerprint
+// differs. The rule: an update that changes nothing Forest's game reads keeps every save playable; a change to a
+// record the game reads starts a new game.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { APP } from '../../../src/apps/cloudforest/build/paths.mjs';
+import { readForest } from '../../../src/apps/cloudforest/build/content.mjs';
+
+const readRecord = name => JSON.parse(readFileSync(join(APP, 'data', name + '.json'), 'utf8'));
+
+function fingerprintWith(change = {}) {
+  return readForest(name => {
+    const record = readRecord(name);
+    return Object.hasOwn(change, name) ? change[name](record) : record;
+  }).fingerprint;
+}
+
+describe('the fingerprint a saved Forest game carries', () => {
+  const unchanged = fingerprintWith();
+
+  it('stays the same when only the export of the other sites changed', () => {
+    assert.equal(fingerprintWith({ source: record => ({ ...record, fingerprint: 'f'.repeat(64) }) }), unchanged);
+  });
+
+  it('changes when a card the game deals is worded differently', () => {
+    const changed = fingerprintWith({ 'deck/pages': pages => pages.map((page, index) =>
+      index === 0 ? { ...page, prompt: { ...page.prompt, ask: page.prompt.ask + ' Again.' } } : page) });
+    assert.notEqual(changed, unchanged);
+  });
+
+  it('changes when the game rules in the data change', () => {
+    assert.notEqual(fingerprintWith({ 'rules/book': book => ({ ...book, rank_bands: [...book.rank_bands].reverse() }) }),
+      unchanged);
+  });
+
+  it('is the same on every build of the same data', () => {
+    assert.equal(fingerprintWith(), unchanged);
+    assert.match(unchanged, /^[0-9a-f]{64}$/);
+  });
+});

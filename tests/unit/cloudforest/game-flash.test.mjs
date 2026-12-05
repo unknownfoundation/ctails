@@ -1,10 +1,8 @@
 // Fixed-board play uses the normal engine, offer and saved-game entry points.
 import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
-import {rules} from '../../../src/apps/cloudforest/build/rules.mjs';
 import {flash} from '../../../src/apps/cloudforest/lib/game-flash.mjs';
 import {shortSheet} from '../../../src/apps/cloudforest/components/shared/rules/rules.mjs';
-import {card} from './fixtures.mjs';
 import {makeDeck,offerFor,startBoardGame} from './board-game-position.mjs';
 import {BOARD_SIZE, FOUR_SEATS, START_MS, makeCards, playTurn, startTable, step, makeKeeper, makeTable} from './flash-table-fixture.mjs';
 
@@ -56,6 +54,56 @@ function finish(position) {
 }
 
 describe('Flash cards',()=>{
+  it('F2 Choose scores right, wrong and late answers and restores each question and verdict',async()=>{
+    const position=start({seats:1,way:'pick'});
+    assert.ok(position.table,'Flash is offered with Choose');
+    for (const [id,outcome,delta] of [[ACE,'right',300],[LOW,'wrong',0],[MIDDLE,'late',0]]) {
+      position.act('choose',{id});
+      assert.equal(position.table.question.mode,'pick');
+      assert.ok(position.table.question.choices.includes('answer'));
+      assert.equal(position.actions('show').length,0);
+      position.act('pick',{choice:outcome==='right'?'answer':position.table.question.choices.find(choice=>choice!=='answer')});
+      const open=position.table;
+      assert.equal((await position.restore()).table?.question.id,open.question.id);
+      assert.deepEqual((await position.restore()).table?.question.picks,open.question.picks);
+      const forged=structuredClone(open);
+      forged.question.choices.reverse();
+      assert.equal(position.engine.validate(forged),false);
+      if (outcome==='late') position.act('clock',{},ANSWER_MS);
+      else position.act('confirm');
+      assert.equal(position.table.results.at(-1).outcome,outcome);
+      assert.equal(position.table.results.at(-1).delta,delta);
+      assert.equal(position.engine.validate(position.table),true);
+      assert.equal((await position.restore()).table?.results.at(-1).delta,delta);
+      const damaged=structuredClone(position.table);
+      damaged.results.at(-1).picks=['not-offered'];
+      assert.equal(position.engine.validate(damaged),false);
+      position.act('next');
+      assert.equal(position.engine.validate(position.table),true);
+    }
+    assert.deepEqual(flash.standings(position.table),[{seat:'seat-0',keys:[300,1]}]);
+  });
+
+  it('F4 restores an old aloud checkpoint and keeps playing aloud',async()=>{
+    const old=start({seats:1,ruleChanges:{ways:['aloud']}});
+    next(old,'right',ACE);
+    old.act('choose',{id:LOW});
+    const current=start({seats:1});
+    const restored=await current.restore(old.table);
+    assert.equal(restored.table?.way,'aloud');
+    assert.deepEqual(restored.table?.question,old.table.question);
+    const damaged=structuredClone(old.table);
+    damaged.way='pick';
+    assert.equal(current.engine.validate(damaged),false);
+    let table=restored.table;
+    for (const [type,fields] of [['resume',{}],['show',{}],['mark',{outcome:'wrong'}],['next',{}],['choose',{}]]) {
+      table=step(current.engine,table,type,{fields}).table;
+      assert.equal(current.engine.validate(table),true);
+    }
+    assert.equal(table.question.mode,'aloud');
+    assert.equal(table.results.at(-1).delta,0);
+  });
+
   it('F027 asks the printed kind and preserves the binding and points through a checkpoint',async()=>{
     const cards=makeDeck(20);
     cards[8].kind='when';
@@ -148,25 +196,17 @@ describe('Flash cards',()=>{
     });
   }
 
-  it('5.10 a miss subtracts the full printed value when the seat has enough points',()=>{
-    const position=start({seats:1});
-    next(position,'right',ACE);
-    position.answer('wrong',{id:MIDDLE});
-    assert.equal(position.table.results.at(-1).delta,-MIDDLE_POINTS);
-    assert.equal(flash.standings(position.table)[0].keys[0],LOW_POINTS);
-  });
-
-  it('5.11 a miss at the floor costs nothing and a miss above it stops at the floor',()=>{
+  it('5.10 points only go up: a miss costs nothing, whatever the seat holds',()=>{
     const position=start({seats:1});
     next(position,'wrong',MIDDLE);
     assert.equal(position.table.results.at(-1).delta,0);
-    next(position,'right',LOW);
+    next(position,'right',ACE);
     position.answer('wrong',{id:COURT});
-    assert.equal(position.table.results.at(-1).delta,-LOW_POINTS);
-    assert.equal(flash.standings(position.table)[0].keys[0],0);
+    assert.equal(position.table.results.at(-1).delta,0);
+    assert.equal(flash.standings(position.table)[0].keys[0],HIGH_POINTS);
   });
 
-  it('5.12 expiry subtracts the same amount as a wrong mark, once',()=>{
+  it('5.12 expiry costs nothing, as a wrong mark costs nothing',()=>{
     const late=start({seats:1});
     const wrong=start({seats:1});
     for (const position of [late,wrong]) next(position,'right',ACE);
@@ -178,7 +218,7 @@ describe('Flash cards',()=>{
     assert.ok(late.table.revision>=expiryRevision);
     assert.equal(late.table.results.length,2);
     assert.equal(late.table.results.at(-1).outcome,'late');
-    assert.equal(late.table.results.at(-1).delta,-MIDDLE_POINTS);
+    assert.equal(late.table.results.at(-1).delta,0);
     assert.deepEqual(flash.standings(late.table),flash.standings(wrong.table));
   });
 
@@ -207,26 +247,26 @@ describe('Flash cards',()=>{
     assert.equal(table.endReason,'board-empty');
     assert.equal(table.report.completedTurns,30);
     assert.deepEqual(table.report.places.map(({keys,rightAnswers,missedAnswers,place})=>[keys,rightAnswers,missedAnswers,place]),
-      [[[0,1],1,9,1],[[0,0],0,10,2],[[0,0],0,10,2]]);
+      [[[300,1],1,9,1],[[0,0],0,10,2],[[0,0],0,10,2]]);
   });
 
-  it('5.15 equal scores rank by right answers and equal right counts share a place',()=>{
+  it('5.15 the higher score ranks first, and equal scores rank by right answers',()=>{
     const ranked=start({seats:3});
     next(ranked,'right',LOW);
     next(ranked,'right',MIDDLE);
     next(ranked,'right',COURT);
     next(ranked,'right',SECOND_LOW);
     assert.deepEqual(finish(ranked).report.places.map(({seat,place,keys})=>[seat,place,keys]),
-      [['seat-0',1,[0,2]],['seat-1',2,[0,1]],['seat-2',2,[0,1]]]);
+      [['seat-2',1,[300,1]],['seat-0',2,[200,2]],['seat-1',3,[200,1]]]);
   });
 
-  it('5.19 floors each miss before awarding points for a later right answer',()=>{
+  it('5.19 a miss keeps the score, and a later right answer adds to it',()=>{
     const position=start({seats:1});
     next(position,'right',LOW);
     next(position,'wrong',COURT);
-    assert.equal(flash.standings(position.table)[0].keys[0],0);
+    assert.equal(flash.standings(position.table)[0].keys[0],LOW_POINTS);
     next(position,'right',MIDDLE);
-    assert.equal(flash.standings(position.table)[0].keys[0],200);
+    assert.equal(flash.standings(position.table)[0].keys[0],LOW_POINTS+MIDDLE_POINTS);
   });
 
   it('5.20 spends a missed place once and finishes with the original board size',()=>{
@@ -520,12 +560,12 @@ describe('Flash cards',()=>{
     const entries = new Map();
     const {keeper} = makeKeeper(entries);
     const {table} = await keeper.start(engine, draft, inputs);
-    await keeper.commit(table, () => step(engine, table, 'leave', {now: START_MS + 1_000}));
+    entries.set('cloudforest.game.v18.flash',JSON.stringify({...table,v:18,covers:['leave'],runningSince:null}));
 
     const {table: restored} = await makeKeeper(entries).keeper.restore(engine.validate);
     assert.deepEqual(restored.zones.laid, table.zones.laid);
     assert.ok(engine.legalActions(restored).some(action => action.type === 'resume'),
-      'Play on is unavailable directly after reopening with the Leave sheet open');
+      'Play on is unavailable directly after reopening from a legacy checkpoint');
     const {table: resumed} = step(engine, restored, 'resume', {now: START_MS + 2_000});
     assert.deepEqual(resumed.covers, []);
     assert.equal(resumed.phase, 'choose');

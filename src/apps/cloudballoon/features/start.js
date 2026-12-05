@@ -82,16 +82,21 @@
       if (due) announceSignal({ signalId: due.signal, figure: due.figure });
     }
   }
-  async function startVisit() {
+  async function startVisit({ retry = false } = {}) {
+    if (retry) loading('loading');
     let loaded;
     try {
       loaded = await readCatalogue(rows.map(button => button.dataset.area));
     } catch (error) {
+      if (retry) {
+        if (dialog === set) loading('failed');
+        throw error;
+      }
       console.error(error);
       selectSetRow(row);
-      retrySet = () => { loading('loading'); return startVisit(); };
       if (dialog !== set) openDialog('d-set', row);
-      loading('failed', { catalogueFailed: true });
+      loading('failed');
+      showQuestionLoadFailure(startVisit, () => startVisit({ retry: true }));
       for (const button of rows) button.disabled = false;
       return;
     }

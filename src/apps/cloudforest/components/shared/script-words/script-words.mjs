@@ -1,6 +1,6 @@
 // The words the script writes, as the page carries them for it, never shown: each word whole, its slots left for the
 // script to fill; data-form="many" is the form a count other than one takes.
-import { askAiAnswerWords } from '../../../../../family/components/source-links/follow-up-search.mjs';
+import { webSearchAnswerWords } from '../../../../../../scripts/build/web-search-words.mjs';
 import { answerSourceWords } from '../../../../../family/components/source-links/source-links.mjs';
 import { ANIMALS } from '../../../build/content.mjs';
 import { SUITS, suitWord } from '../../../lib/deck.mjs';
@@ -25,7 +25,7 @@ function templates(keys) {
 export const tableWords = () => templates([...Array.from(ownWords(), ([key]) => key).filter(key =>
     /^(heap|source|effect|flash|ladder|score|collect|end|card)\./.test(key) || /^owl\.(detail|receipt)\./.test(key) || key.startsWith('review.sign.') || key === 'review.figure'),
   ...ANIMALS.map(animal => 'review.animals.' + animal),
-  ...new Set([...answerSourceWords(), ...askAiAnswerWords()]),'deck.slotCount','clock.decksLeft','clock.decksOf','clock.lastDeck','announce.turn','link.section','verdict.missed','verdict.lateRule','verdict.specialMiss','verdict.ask','cover.back','cover.slept']);
+  ...new Set([...answerSourceWords(), ...webSearchAnswerWords()]),'deck.slotCount','clock.decksLeft','clock.decksOf','clock.lastDeck','announce.turn','link.section','verdict.missed','verdict.lateRule','verdict.specialMiss','verdict.ask','cover.back','cover.slept']);
 
 export default () => {
   const words = templates([...Array.from(ownWords(), ([key]) => key).filter(key =>
@@ -33,7 +33,7 @@ export default () => {
     'setup.aloud','common.choose','common.newTab','common.awsPage','verdict.right','verdict.wrong',
     'question.choices','question.pickCount','question.picksFull','question.mark','verdict.answer','verdict.noAnswer','verdict.said','timer.toAnswer',
     ...[...SUITS,...DECK.playSuits,JOKER_SUIT_WORD].map(suitWord),...QUESTION_KINDS.map(kind=>'kind.'+kind),'between.show','review.questionMark','hint.aloud',
-    'setup.rungs',
+    'setup.rungs','setup.services',
     ...CONFIG.games.map(game => 'game.' + game), ...MORE, ...SAID]);
   return `<script type="application/json" id="words">${JSON.stringify(words).replaceAll('<', '\\u003c')}</script>\n`;
 };

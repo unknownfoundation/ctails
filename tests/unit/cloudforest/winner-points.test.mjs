@@ -6,7 +6,7 @@ import {collect} from '../../../src/apps/cloudforest/lib/game-collect.mjs';
 import {rankedReportRows} from '../../../src/apps/cloudforest/lib/table-rank.mjs';
 
 it('two Collect finishers place above the rest, ordered by their final hands',()=>{
-  const {table}=game('collect',3);
+  const {table}=game('collect',3,undefined,undefined,undefined,{services:5});
   const seats=table.seats.map(s=>s.id);
   const standings=[4,5,1];
   for(const [index,seat] of seats.entries()){

@@ -54,6 +54,14 @@ describe('settings',()=>{
     assert.equal(draftFor([5,10,15]).height,10);
     assert.equal(draftFor([]).height,null);
   });
+  it('a fresh Collect setup keeps its configured list size regardless of service supply',()=>{
+    const preferences=settings({store:storeFixture()});
+    const rule={id:'collect',unit:'services',ways:['pick'],defaultListEntries:4,
+      listKits:[{services:3},{services:4},{services:5}]};
+    for (const counts of [[],[3],[3,4],[3,4,5]]) {
+      assert.equal(preferences.draft({...options,game:'collect',rule,offer:{counts}}).services,4);
+    }
+  });
   it('1.15 remembers typed names and chooses the configured answer defaults for a new table',()=>{
     const raw=storeFixture();
     const preferences=settings({store:raw});

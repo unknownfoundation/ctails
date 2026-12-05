@@ -1,6 +1,6 @@
 // EDGE INVENT INJECT NAME COMMENT FLOW SHAPE ERROR ESCAPE MODULE DEAD
 // Record visible text, its clipping boxes, outbound-link attributes and groups of direct children.
-export function readVisibleContent(layout, isControl) {
+export function readVisibleContent(layout, isControl, readForestEllipsis) {
   const namespace = 'http://www.w3.org/1999/xhtml';
   const field = '[data-field], [data-field-fill], [data-count], [data-supplement]';
   const region = 'main, article, section, aside, li, td, dialog, [role="dialog"], [role="alertdialog"]';
@@ -40,7 +40,8 @@ export function readVisibleContent(layout, isControl) {
     if (!style) return null;
     const singleLine = computed.whiteSpace === 'nowrap' || computed.webkitLineClamp === '1' ||
       computed.textWrapMode === 'nowrap';
-    return { singleLine, fullText: element.textContent, name: getAccessibleName(element) };
+    const fullText = element.textContent;
+    return { singleLine, fullText, name: getAccessibleName(element) };
   }
 
   function measureText(owner, node, clips) {
@@ -59,7 +60,8 @@ export function readVisibleContent(layout, isControl) {
           if (fragment.left < limits.left || fragment.right > limits.right ||
               fragment.top < limits.top || fragment.bottom > limits.bottom) {
             clipsOfNode.push({ selector: layout.selector(owner), clipper: layout.selector(element),
-              text, box: fragment, bounds: limits, truncation: readTruncation(element) });
+              text, box: fragment, bounds: limits,
+              truncation: readForestEllipsis(element, layout.style(element)) || readTruncation(element) });
           }
           const shown = layout.intersect(fragment, limits);
           if (!layout.hasArea(shown)) {
@@ -158,6 +160,8 @@ export function readVisibleContent(layout, isControl) {
         inline: layout.style(child).display === 'inline',
         // a tilt or a scale set through the individual properties turns the rectangle into the box that holds the card, as `transform` does
         transformed: ['transform', 'rotate', 'scale'].some(property => layout.style(child)[property] !== 'none'),
+        // an item set out of the flow (as the foot's version at its right end) is no member of the row's gaps
+        outOfFlow: ['absolute', 'fixed'].includes(layout.style(child).position),
         // A label beside a control that shows is its caption; a label for a hidden control is the control's face.
         caption: child.matches('label') && Boolean(child.control) && layout.isPainted(child.control) })) });
     const controls = children.filter(({ child }) => isControl(child) || (child.matches('label') && child.control));
@@ -206,7 +210,13 @@ export function readVisibleContent(layout, isControl) {
     const listRef = parent?.matches(list) ? parent.getAttribute('data-field') : null;
     const recordId=parent?.matches(list) ? element.getAttribute('data-record-id') : null;
     const picture=recordId && element.querySelector('[role="img"][aria-label]');
-    const visualRecord=picture && layout.isPainted(picture) && getAccessibleName(picture) ? recordId : null;
+    const specimen = element.matches('.row-faces > li') && element.querySelector(':scope > .card');
+    const example = specimen && layout.isPainted(specimen) &&
+      JSON.stringify([specimen.dataset.kind,specimen.dataset.suit,specimen.querySelector('.art use')?.getAttribute('href')]);
+    const tableCard = element.matches('.pile-stack > :is(.pile-layer,.top-card)[data-card], .shuffle-stage > .shuffle-card[data-card]') &&
+      element.querySelector(':scope > .card[role="img"], :scope > .shuffle-face > .card[role="img"]');
+    const tableRecord = tableCard && layout.isPainted(tableCard) && getAccessibleName(tableCard) ? element.dataset.card : null;
+    const visualRecord = example || tableRecord || (picture && layout.isPainted(picture) && getAccessibleName(picture) ? recordId : null);
     const seatPortrait = element.hasAttribute('data-seat-record') && element.querySelector('[role="img"][aria-label]');
     const seatRecord = seatPortrait && getAccessibleName(seatPortrait) ? element.getAttribute('data-seat-record') : null;
     const link = painted ? readLink(element) : null;

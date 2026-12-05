@@ -6,7 +6,7 @@ export const LINE_PICTURE = 'picture';
 export const LINE_PURPOSE = 'purpose';
 const LINE_USE = 'use';
 const LINE_INSTEAD = 'instead';
-export const LINE_REQUIRES = 'requires';
+const LINE_REQUIRES = 'requires';
 
 // the section of a card each kind of the service's own rows stands in: the two of Choosing, the six of Rules
 // (config/site.json `rules`) and the three of Cost (config/site.json `cost`); a definition and a picture stand in the

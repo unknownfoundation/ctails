@@ -9,8 +9,10 @@ import {flash} from '../../../src/apps/cloudforest/lib/game-flash.mjs';
 import {ladder} from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
 import {collect} from '../../../src/apps/cloudforest/lib/game-collect.mjs';
 import {lastCardGame} from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
+import {reviewPosition} from '../../../src/apps/cloudforest/build/review-position.mjs';
 import {forest,ruleBook} from '../../../src/apps/cloudforest/build/page-data.mjs';
 import {seeded} from '../../../src/family/lib/random.mjs';
+import scriptWords, {tableWords} from '../../../src/apps/cloudforest/components/shared/script-words/script-words.mjs';
 import {tableEngine} from '../../../src/apps/cloudforest/lib/table.mjs';
 
 const features=new URL('../../../src/apps/cloudforest/features/',import.meta.url);
@@ -33,6 +35,35 @@ describe('The opening deal',()=>{
       assert.ok(expected.length>0);
       assert.deepEqual([...laid].sort(),[...expected].sort());
       assert.equal(new Set(laid).size,expected.length);
+    });
+  }
+
+  for (const game of [lastCardGame,ladder,collect,flash]) {
+    it(game.id+' announces right, wrong, missed aloud and late verdicts',()=>{
+      const markup=scriptWords();
+      const templates={...JSON.parse(markup.slice(markup.indexOf('>')+1,markup.lastIndexOf('</script>'))),...tableWords()};
+      const spoken={textContent:''};
+      const listener = {addEventListener() {},getElementById:()=>({textContent:JSON.stringify(templates)})};
+      const notify=runInNewContext(read('script-words.js')+'\n'+read('play-table.js')+'\nsay=spoken; playTableEvent',{
+        GAME,GAME_LAST_CARD,lastCardGame,collect,d:listener,window:listener,narrow:listener,
+        STATE_WRONG:'wrong',ANSWERS_ALOUD:'aloud',spoken,DATA_LABEL:'[data-label]',$$:()=>[],
+      });
+      const verdicts = { pick:{right:'Right',wrong:'Wrong',late:'Time is up: no answer'},
+        aloud:{right:'Right',wrong:'Missed',late:'Time is up: no answer'} };
+      for (const mode of ruleBook.games[game.id].ways) {
+        for (const [outcome,expected] of Object.entries(verdicts[mode])) {
+          const position=reviewPosition(game,new URLSearchParams({seats:'2',answers:mode}),{seed:17});
+          if (game===flash) position.move('choose');
+          else {
+            if (!position.actions('play').length) position.move('draw');
+            position.move('play');
+          }
+          const event=position.answer(outcome).find(event=>event.type==='verdict');
+          assert.deepEqual(event.seatOutcomes.map(row=>row.outcome),[outcome]);
+          notify(event,position.table);
+          assert.equal(spoken.textContent,expected);
+        }
+      }
     });
   }
 

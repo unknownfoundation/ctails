@@ -4,7 +4,6 @@
 import { FIELD_ENDS, PRODUCT, REGISTER_FILE } from '../../consts/entries.mjs';
 import { SCHEDULES } from '../../build/content.mjs';
 import { monthRange, periodSoonOn, soonOn, yearTime } from '../../build/dates.mjs';
-import { E } from '../../build/escape.mjs';
 import { namedSource } from '../../build/links.mjs';
 import { lab } from '../../build/locales.mjs';
 
@@ -33,33 +32,38 @@ function renderSchedules() {
   return `<div class="sec-lists">${lab('schedules.intro', { tag: 'p' })}<ul>${items}</ul></div>`;
 }
 
-// The quarters ahead, each its plate in the colour of its tile, so a press on a tile lands on its look-alike; the count
-// stands on the tile alone. Every quarter stands in the page: one with nothing in it at the day, out of sight.
+// The quarters ahead, each its plate in the colour of its tile, so a press on a tile lands on its look-alike; the plate
+// counts its rows as every other group's plate does, and the day's script recounts it. Every quarter stands in the page:
+// one with nothing in it at the day, out of sight.
 function renderQuarters(standing, rows, checkedOn) {
   const parts = [];
   for (const g of standing.groups) {
     const items = standing.entriesIn(g.id);
     const strong = lab('group.ends', { attrs: STRONG });
     parts.push(`<section class="sub" id="${g.id}" data-last="${g.last}" data-soon="${periodSoonOn(g, checkedOn)}"${items.length ? '' : EMPTY}>`
-      + `<h3 class="gplate" id="${g.id}-t"><span class="plate-words">${strong} <span class="sub-when">${g.label}</span></span></h3>`
+      + `<h3 class="gplate" id="${g.id}-t"><span class="sub-n plate-n" data-count="rows">${items.length}</span> `
+      + `<span class="plate-words">${strong} <span class="sub-when">${g.label}</span></span></h3>`
       + `${rows(items)}</section>`);
   }
   return parts.join('');
 }
 
-// What is gone is history: each year folds to one line, so the page stays short with its entries closed.
+// Each ended year folds to one line so the register stays short with its entries closed.
+function renderEndedYear(id, year, entries, rows, { versions = false } = {}) {
+  const attributes = versions ? ` data-year="${year}"${entries.length ? '' : EMPTY}` : '';
+  return `<section class="sub${versions ? ' is-past' : ''}" id="${id}"${attributes}>`
+    + `<h3 class="vh" aria-labelledby="${id}-t"></h3><details class="year">`
+    + `<summary class="gplate is-night"><span class="year-label" id="${id}-t"><span class="sub-n plate-n" data-count="rows">${entries.length}</span> `
+    + `<span class="plate-words">${lab('group.ended', { attrs: STRONG })} ${yearTime(year)}</span></span>`
+    + '<span class="group-knob" aria-hidden="true"></span></summary>'
+    + `${rows(entries)}</details></section>`;
+}
+
 function renderYears(standing, rows) {
-  const parts = [];
-  for (const y of standing.years) {
-    const items = standing.entriesIn(`gone-${y}`);
-    const strong = lab('group.ended', { attrs: STRONG });
-    parts.push(`<section class="sub" id="gone-${y}"><h3 class="vh" aria-labelledby="gone-${y}-t"></h3><details class="year">`
-      + `<summary class="gplate is-night"><span class="year-label" id="gone-${y}-t"><span class="sub-n plate-n" data-count="rows">${items.length}</span> `
-      + `<span class="plate-words">${strong} ${yearTime(y)}</span></span>`
-      + '<span class="group-knob" aria-hidden="true"></span></summary>'
-      + `${rows(items)}</details></section>`);
-  }
-  return parts.join('');
+  return standing.years.map((year) => {
+    const id = `gone-${year}`;
+    return renderEndedYear(id, year, standing.entriesIn(id), rows);
+  }).join('');
 }
 
 // No new customers, by the year the change took effect; the entries without that day stand last, in one sub-group
@@ -92,11 +96,9 @@ function renderVersions(standing, rows, checkedOn) {
     + `<span class="plate-words">${strong} <span class="sub-when">${range}</span></span></h3>${rows(ahead)}</section>`;
   out += `<section class="sub" id="versions-none"${ahead.length ? EMPTY : ''}>`
     + `<p class="gplate is-quiet" id="versions-none-t">${lab('next.none', { attrs: ' class="plate-words"' })}</p></section>`;
-  for (const y of standing.versionYears) {
-    const items = standing.versionsIn(`versions-gone-${y}`);
-    out += `<section class="sub is-past" id="versions-gone-${y}" data-year="${y}"${items.length ? '' : EMPTY}>`
-      + `<h3 class="gplate is-night" id="versions-gone-${y}-t"><span class="sub-n plate-n" data-count="rows">${items.length}</span> `
-      + `<span class="plate-words">${lab('group.ended', { attrs: STRONG })} ${yearTime(y)}</span></h3>${rows(items)}</section>`;
+  for (const year of standing.versionYears) {
+    const id = `versions-gone-${year}`;
+    out += renderEndedYear(id, year, standing.versionsIn(id), rows, { versions: true });
   }
   const undated = standing.versionsIn('versions-undated');
   if (undated.length) {

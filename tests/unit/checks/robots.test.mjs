@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
+import { addRobotsMeta, readRobotsAgents, renderRobotsFile } from '../../../scripts/build/robots.mjs';
 
 const CONFIG = 'src/family/config/robots-agents.json';
 const GENERAL = '<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">';
@@ -81,13 +82,22 @@ describe('crawler metadata in built pages', () => {
     ]);
   });
 
+  it('refuses every robot, with no crawler let in by name, in the robots file and on every page', () => {
+    assert.deepEqual(readRobotsAgents(), []);
+    assert.equal(renderRobotsFile(readRobotsAgents()), 'User-agent: *\nDisallow: /\n');
+    assert.equal(addRobotsMeta(HTML(''), readRobotsAgents()), HTML(GENERAL + '\n'));
+    const page = HTML(GENERAL);
+    const result = runCheck('robots', makeTree({ [CONFIG]: { allowed: [] }, [SOUP]: page }));
+    assert.equal(result.code, 0, result.stderr);
+  });
+
   it('names the invalid crawler configuration before claiming to have read its metadata', () => {
     const page = HTML(GENERAL + '\n' + NAMED);
     const check = allowed => runCheck('robots', makeTree({ [CONFIG]: { allowed }, [SOUP]: page }));
-    const result = check([]);
+    const result = check(['not a name']);
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
-      `robots: ${CONFIG} needs a nonempty list of crawler names`,
+      `robots: ${CONFIG} needs a list of crawler names`,
       'robots: 1 built pages read, 0 robots metas read, 1 finding',
     ]);
     const lawful = check(['SampleBot']);

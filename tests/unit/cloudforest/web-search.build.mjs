@@ -6,7 +6,6 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
-import {tableClock} from '../../../src/apps/cloudforest/lib/table-time.mjs';
 
 const build = process.env.FOREST_TEST_BUILD ? join(process.env.FOREST_TEST_BUILD,'cloudforest') :
   fileURLToPath(new URL('../../../src/apps/cloudforest/dist/cloudforest',import.meta.url));
@@ -21,17 +20,19 @@ function declarations(selector) {
   return start===-1 ? '' : sheets.slice(start,sheets.indexOf('}',start));
 }
 
-describe('The Forest follow-up in built files',()=>{
+describe('The Forest web search in built files',()=>{
   it('FW.09 writes hours, minutes and advancing seconds in the heading',()=>{
     const readings = [];
     let textContent = '';
     const title = {get textContent() {return textContent;},set textContent(value) {textContent=value;readings.push(value);}};
     const pause = {textContent:''};
     const paint = runInNewContext(script.slice(script.indexOf('function paintTableClock'),script.indexOf('function paintQuestionClock'))+
-      '\npaintTableClock',{table:{},tableClock,CLOCK_MINUTE:60,MS_PER_S:1000,$:selector=>selector.startsWith('.title')?title:pause});
+      '\npaintTableClock',{table:{},CLOCK_MINUTE:60,MS_PER_S:1000,$:selector=>selector.startsWith('.title')?title:pause});
     for (const activeMs of [1859999,1860000,1919999,3600000,360000000]) paint({activeMs});
     assert.deepEqual(readings,['00:30:59','00:31:00','00:31:59','01:00:00','100:00:00']);
     assert.equal(title.dateTime,'PT100H0M0S');
+    // The pause shows the game's time as the heading does, never a shorter answer-like reading.
+    assert.deepEqual([pause.textContent,pause.dateTime],['100:00:00','PT100H0M0S']);
   });
 
   it('FW.20 sets equal, wider block padding on a Collect seat plate',()=>{
@@ -57,7 +58,6 @@ describe('The Forest follow-up in built files',()=>{
   it('FW.22 gives the table windows a sheet layer above live table paint',()=>{
     const layers = ['.question-window[open]','.name-suit','.cover'].map(selector=>declarations(selector).match(/z-index:\s*([^;]+)/)?.[1]);
     assert.deepEqual(layers,['var(--layer-sheet)','var(--layer-sheet)','var(--layer-sheet)']);
-    assert.match(script,/leaveEl\.showModal\(\)/);
     // the rules are a page of their own, not a window over the table
     assert.doesNotMatch(script,/rulesEl/);
   });

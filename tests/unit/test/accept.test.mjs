@@ -49,11 +49,11 @@ const PRODUCTS = [PRODUCT, BALLOON, FOREST, SUNSET];
 const LADDER_CASE_NAMES = [
   '3.01, 3.02, 3.03, 3.16, 3.17, D.A1 and D.A2 show Ladder’s setup and clamped miss at both widths',
   'LR-04 keeps the refill receipt when the new Ladder hand receives focus',
-  'LR-05 presents the complete Ladder turn from the catalogue and the live table',
+  'LR-05 presents the complete Ladder turn on its rules page, reached from the catalogue and the live table',
 ];
 const FOREST_CASE_COUNT = forestCases({}, { root:fileURLToPath(new URL('../../../',import.meta.url)), built:'.' }).length;
 const BALLOON_CASE_COUNT = 120;
-const SOUP_CASE_COUNT = 104;
+const SOUP_CASE_COUNT = 98;
 const SOUP_CASE_SUMMARY = `built-addresses: ${SOUP_CASE_COUNT} Cloud Soup cases checked`;
 const HOME = 'src/apps/cloudsoup/dist/cloudsoup/index.html';
 const CARD = 'src/apps/cloudsoup/dist/cloudsoup/card.html';
@@ -187,10 +187,10 @@ describe('the command', () => {
     for (const seats of [1,2,3,4]) {
       assert.deepEqual(widths('F10 Flash plays and resumes a durable game for '+seats+' seats'),[[360,740],[1440,900]]);
     }
-    assert.deepEqual(widths('F020 a superseded rules failure leaves the selected rules and warning alone'), [[360,740],[1440,900]]);
+    assert.deepEqual(widths('F020 retrying an area deck clears its warning'), [[360,740],[1440,900]]);
     assert.deepEqual(widths('both ending actions stay reachable with four seats at 1440'), [[1440, 900]]);
-    assert.deepEqual(widths('Question and Pause lie on the table, Rules and Leave are the one modal sheet, through successive presses at 320'), [[320, 740]]);
-    assert.deepEqual(widths("Forest's rules put pictures and plain bullets in one column"),
+    assert.deepEqual(widths('End game holds the question under its confirmation at 320'), [[320, 740]]);
+    assert.deepEqual(widths("Forest's rules pages put pictures and plain bullets in one column"),
       [[360, 740], [1440, 900]]);
     assert.deepEqual(widths('every Forest window keeps its actions inside its padding by the family inset, at 360, 840 and 1440'),
       [[360, 740], [840, 900], [1440, 900]]);

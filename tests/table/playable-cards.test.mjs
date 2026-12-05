@@ -15,7 +15,7 @@ function playableEdges() {
   const buttons=[...document.querySelectorAll('#table button:enabled')].filter(button=>
     button.checkVisibility() && !button.closest('[inert]'));
   const faces=buttons.filter(button=>button.classList.contains('pick')).map(button=>button.querySelector('.card'));
-  const decks=buttons.filter(button=>button.matches('#draw-card,.collect-top'));
+  const decks=buttons.filter(button=>button.matches('#draw-card'));
   const sample=document.createElement('span');
   sample.style.outline='var(--edge-play) solid var(--gold)';
   plate.append(sample);
@@ -28,7 +28,8 @@ function cardAppearance(button) {
   const face=button.querySelector('.card'), row=button.closest('li');
   const faceStyle=getComputedStyle(face);
   const sample=document.createElement('span');
-  sample.style.cssText='outline:var(--risen-card-outline) solid var(--gold);box-shadow:var(--shadow-risen)';
+  // a risen card keeps the playable edge it has at rest: only its shadow rises
+  sample.style.cssText='outline:var(--edge-play) solid var(--gold);box-shadow:var(--shadow-risen)';
   face.append(sample);
   const style=getComputedStyle(sample);
   const edge=node=>[node.outlineColor,node.outlineStyle,node.outlineWidth];
@@ -98,7 +99,7 @@ describe('Playable cards at the table',()=>{
         assert.equal(focused.raised,true);
         assert.notEqual(focused.ring,'none');
       } else {
-        assert.ok(await page.js("document.activeElement.matches('#draw-card:enabled,.collect-top:enabled')"));
+        assert.ok(await page.js("document.activeElement.matches('#draw-card:enabled')"));
       }
     });
     it('S1.07 tabbing to a playable card raises it and shows its ring in '+game,async()=>{
@@ -112,17 +113,17 @@ describe('Playable cards at the table',()=>{
       assert.deepEqual((await page.js(appearances)).filter(card=>card.raised).map(card=>card.id),[id]);
       assert.ok(await page.js("parseFloat(getComputedStyle(document.activeElement).outlineWidth)>0"));
     });
-    it('S1.08 every playable card and the acting plate have the same gold edge in '+game,async()=>{
+    it('S1.08 every playable card and the acting plate have the same gold edge in '+game+(game==='flash' ? ', and the board carries none' : ''),async()=>{
       await openTable(page,query,1440);
       const {gold,plate,cards,decks}=await page.js('('+playableEdges+')()');
       assert.deepEqual(plate,gold);
       assert.ok(cards.length>0,game+' has a playable card');
-      for (const edge of cards) assert.deepEqual(edge,gold);
-      if (game==='collect') {
-        assert.deepEqual(decks.map(edge=>edge[1]),['none'],'the optional deck source has no outline');
-      } else {
-        for (const edge of decks) assert.deepEqual(edge,gold);
+      for (const edge of cards) {
+        if (game==='flash') assert.equal(edge[1],'none',"Flash's board cards carry no playable edge");
+        else assert.deepEqual(edge,gold,game+' playable card edge');
       }
+      // the deck is no action while a card is to be played; it is pressed only for the refill that a right answer owes
+      assert.deepEqual(decks,[],game+' offers no deck action before an answer');
     });
   }
   for (const [state,target] of [['king','deck'],['right','first playable card']]) {
@@ -150,8 +151,8 @@ describe('Playable cards at the table',()=>{
     });
   }
   for (const width of [360,1440]) {
-    it('the first tap raises and outlines the picked hand card at '+width,async()=>{
-      await openTable(page,games['last-card'],width);
+    for (const game of ['last-card','collect']) it('the first tap raises and outlines the picked hand card in '+game+' at '+width,async()=>{
+      await openTable(page,games[game],width);
       await page.send('Emulation.setTouchEmulationEnabled',{enabled:true});
       const firstCard='.seat.is-turn .hand .pick:enabled';
       const id=await tap(page,firstCard);
@@ -166,19 +167,6 @@ describe('Playable cards at the table',()=>{
       assert.equal(await tap(page,firstCard),id);
       for (let wait=0;wait<50 && await page.js(questionHidden);wait++) await sleep(40);
       assert.equal(await page.js(questionHidden),false);
-    });
-    it('Collect keeps only the chosen payment card marked at '+width,async()=>{
-      await openTable(page,'?game=collect&state=pay',width);
-      const other=".seat.is-turn .pick[aria-pressed=false]";
-      const id=await page.js(`document.querySelector('${other}').closest('li').dataset.card`);
-      await page.press(`document.querySelector('${other}')`);
-      await page.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
-      await page.js('document.activeElement.blur()');
-      await page.settle();
-      const cards=await page.js(appearances);
-      assert.deepEqual(cards.filter(card=>card.shadow===card.raisedShadow).map(card=>card.id),[id]);
-      assert.deepEqual(cards.find(card=>card.id===id).edge,cards[0].raisedEdge);
-      assert.equal(await page.js("document.querySelector('.pick[aria-pressed=true]').closest('li').dataset.card"),id);
     });
   }
 });

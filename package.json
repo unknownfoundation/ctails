@@ -1,5 +1,6 @@
 {
   "name": "ctales",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -22,6 +23,7 @@
     "test:pages": "node scripts/build/node-version.mjs && node tests/pages/run.mjs",
     "test:select": "node scripts/build/node-version.mjs && node scripts/test/tests-for-change.mjs",
     "test:tree": "node scripts/build/node-version.mjs && node tests/pages/same-tree.mjs",
+    "version:next": "node scripts/build/node-version.mjs && node scripts/release/next-version.mjs",
     "test:suite": "node scripts/test/suites.mjs",
     "check": "node scripts/run-gates.mjs check",
     "browser:addresses": "node tests/addresses/run.mjs",

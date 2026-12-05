@@ -1,1 +1,1 @@
-<svg class="mh-logo" viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" focusable="false">{{logo}}<g class="mh-twinkle">{{star}}</g></svg>
+<svg class="mh-logo" data-animated-press viewBox="0 0 64 64" width="{{size}}" height="{{size}}" aria-hidden="true" focusable="false">{{logo}}<g class="mh-twinkle">{{star}}</g></svg>

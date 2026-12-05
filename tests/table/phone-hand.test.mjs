@@ -15,7 +15,7 @@ const HAND_WIDTH = 336;
 const GAMES = [
   {name:'Last card',query:'?state=choose',most:9},
   {name:'Ladder',query:'?game=ladder&state=choose',most:3},
-  {name:'Collect',query:'?game=collect&state=ready',keyboardQuery:'?game=collect&state=pay',most:7,cardWidth:96},
+  {name:'Collect',query:'?game=collect&state=ready',most:7,cardWidth:96},
 ];
 // a card of the phone's hand is at least this wide: the corner, the picture and the caption stay read (the widest word of a service's name fits its caption)
 const LEAST_CARD_WIDTH = 100;
@@ -96,7 +96,7 @@ describe('The open hand on a phone',() => {
       assert.equal(hasFlushEdge(await page.js(`(${measureHand})()`)),false,'the last card in sight is flush with the edge at rest');
     });
     it('gives every card of the open hand the keyboard in '+game.name+' and scrolls a focused card into sight',async()=>{
-      await openTable(page,game.keyboardQuery ?? game.query,WIDTH);
+      await openTable(page,game.query,WIDTH);
       const count = Math.min(game.most,6);
       await setHandCount(page,{seat:'turn',count,playable:true});
       const picks = await page.js("document.querySelectorAll('.seat.is-turn .hand .pick').length");

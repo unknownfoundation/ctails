@@ -23,6 +23,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
+import { walkCode, withoutLineComments } from './code-walk.mjs';
 import { readRegisteredQueries } from './registered-queries.mjs';
 import { reviewQuerySource } from './review-addresses.mjs';
 
@@ -52,32 +53,6 @@ let faults = 0;
 function fault(message) {
   faults++;
   console.error(`js: ${message}`);
-}
-
-// the end of the quoted text that opens at `start`, a template included (its `${…}` is read as text)
-function quotedEnd(text, start) {
-  let i = start + 1;
-  while (i < text.length && text[i] !== text[start]) i += text[i] === '\\' ? 2 : 1;
-  return i + 1;
-}
-
-// calls `visit(character, index, depth)` for each character of code from `from` (a comment and a quoted text are
-// skipped), `depth` being how many brackets stand open around it (a closing bracket after it is closed); stops where
-// `visit` returns true and gives that index, else the text's length
-function walkCode(text, from, visit) {
-  let depth = 0;
-  let i = from;
-  while (i < text.length) {
-    const character = text[i];
-    if (character === '"' || character === "'" || character === '`') { i = quotedEnd(text, i); continue; }
-    if (character === '/' && text[i + 1] === '/') { const end = text.indexOf('\n', i); i = end === -1 ? text.length : end; continue; }
-    if (character === '/' && text[i + 1] === '*') { const end = text.indexOf('*/', i + 2); i = end === -1 ? text.length : end + 2; continue; }
-    if ('([{'.includes(character)) { if (visit(character, i, depth)) return i; depth++; }
-    else if (')]}'.includes(character)) { depth--; if (visit(character, i, depth)) return i; }
-    else if (visit(character, i, depth)) return i;
-    i++;
-  }
-  return text.length;
 }
 
 function splitAtTop(text, separator) {
@@ -163,7 +138,8 @@ function isPartDependency(file, specifier, dependency) {
   const fromComponent = file.startsWith(app + 'components/');
   return fromFeature && dependency==='src/family/features/stored-progress.mjs' ||
     (fromFeature || fromComponent) && dependency.startsWith(app + 'lib/') ||
-    fromComponent && dependency.startsWith(app + 'components/');
+    fromComponent && (dependency.startsWith(app + 'components/') ||
+      dependency === 'src/family/components/source-links/web-search-link.mjs');
 }
 
 // what one import line of a part comes to: nothing, when it is the form's own; a fault, otherwise
@@ -242,7 +218,7 @@ list.parts.forEach((file, position) => {
   const source = readFileSync(src, 'utf8');
   checkDeclarations(file, source, owners);
   const text = joinedText(file, position, source);
-  const shipped = site === 'cloudballoon' ? text.replace(/^(?:[ \t]*\/\/(?!\s*[@!])[^\n]*\n)+/, '') : text;
+  const shipped = list.stripLineComments ? withoutLineComments(text) : text;
   body.push({ owner: file, text: shipped.replace(/\n$/, '') });   // a part's own blank last line stays: it parts it from the next
 });
 const head = list.head.map((l) => `// ${l}`.trimEnd()).join('\n');

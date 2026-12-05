@@ -1,16 +1,16 @@
 // The page whole: its head (title, description, the icon, the stylesheets, the words and the rules the script reads,
 // the scripts), the skip link (the first stop), the family's bar as the page's banner, the sprite, then the world: the sky, the entrance's clouds, the
 // screens (the home, the questions, the end) and the dialogs; the foot last.
-import {renderRuledSheetActions} from '../../../../family/components/sheet/sheet.mjs';
+import { renderNoticeHost } from '../../../../family/components/notice/notice.mjs';
 import { packedAreaIds, fingerprint } from '../../build/catalogue.mjs';
-import { L, T, say, scriptWords, used } from '../../build/locales.mjs';
+import { L, T, scriptWords, used } from '../../build/locales.mjs';
 import { RULES } from '../../build/rules.mjs';
 import { QUESTIONS, pool, reviewCases } from '../../build/content.mjs';
 import { REVIEW } from '../../build/config.mjs';
 import { QUIZ_VERDICT_GLYPHS } from '../../../../family/components/choice/verdict-heading.mjs';
 import { drawing } from '../../build/drawings.mjs';
 import { FAMILY, LOGO, PAGE } from '../../build/paths.mjs';
-import { askAiAnswerWords } from '../../../../family/components/source-links/follow-up-search.mjs';
+import { webSearchAnswerWords } from '../../../../../scripts/build/web-search-words.mjs';
 import { answerSourceWords } from '../../../../family/components/source-links/source-links.mjs';
 import { bar } from '../../../../../scripts/build/bar.mjs';
 import { sky } from '../sky/sky.mjs';
@@ -28,9 +28,9 @@ const SCRIPT_WORDS = [
   'question.allAnswered', 'question.right', 'question.counter',
   'question.next', 'question.toEnd', 'question.confirmWaiting', 'common.confirm', 'question.pickCount', 'question.factLine', 'choice.answer', 'timer.thirtySecondsLeft',
   'timer.oneMinuteLeft', 'timer.tenSecondsLeft', 'verdict.right', 'verdict.wrong', 'end.right', 'end.review',
-  'setup.lengthShort', 'setup.minutes', 'site.name', 'site.quizTitle', 'setup.loading', 'setup.loadingAll', 'setup.failed', 'setup.failedCatalogue', 'setup.retry',
+  'setup.lengthShort', 'setup.minutes', 'site.name', 'site.quizTitle', 'setup.loading', 'setup.loadingAll', 'notice.questions', 'notice.unavailable', 'notice.lost',
   'timer.clock', 'pick.withStatement', 'pick.sentenceWithStatement',
-  'end.noAnswer', ...new Set([...answerSourceWords(), ...askAiAnswerWords()]),
+  'end.noAnswer', ...new Set([...answerSourceWords(), ...webSearchAnswerWords('pick')]),
 ];
 
 function page(buildStamp) {
@@ -66,13 +66,6 @@ ${partingClouds()}
 
   <main id="round" tabindex="-1">
     ${L('site.name', {}, 'h1', ' class="vh" id="page-h"')}
-    <div class="storage-unavailable" hidden>${L('notice.unavailable', { product: say('site.name') }, 'p', ' role="status" data-label-fill="{&quot;product&quot;:{&quot;label&quot;:&quot;site.name&quot;}}"')}
-    <button type="button" class="btn btn-quiet">${L('notice.ok')}</button></div>
-    <dialog hidden class="notice family-sheet family-sheet-confirmation" aria-labelledby="lost-heading">
-      ${L('notice.lost',{},'h2',' id="lost-heading" tabindex="-1"')}
-      ${renderRuledSheetActions('<button type="button" class="btn" data-family-main autofocus>'+L('notice.ok')+'</button>')}
-    </dialog>
-
 <div class="vh signal-log" role="log" aria-live="polite"></div>
     <p class="vh restart-say" role="status"></p>
 ${home()}
@@ -87,6 +80,7 @@ ${dialogs()}
 </div>
 
 ${foot(buildStamp)}
+${renderNoticeHost(T)}
 </body>
 </html>
 `;

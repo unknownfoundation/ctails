@@ -9,6 +9,7 @@
   const ROWS = ".rows";
   const ROWS_SHOWN = ".rows > li:not([hidden])";
   const SECTION = ".sec";
+  const SUB_GROUP = ".sub";
   const SEC_DRAWING = ".sec-drawing";
   const SUN_DISC = ".sun-disc";
   const SUB_WHEN = ".sub-when";
