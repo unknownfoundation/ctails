@@ -16,10 +16,10 @@ test('WC.04 check discovers the source scan and test reaches the state scan thro
   const browser = siteGates.test.find(gate => gate.name === 'browser');
   const result = spawnSync(process.execPath, [...browser.args, '--dry-run'], { cwd: SITE, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  const addressRunners = [...result.stdout.matchAll(/^\w+ addresses: node (src\/site\/tests\/addresses\/run\.mjs) /gm)];
+  const addressRunners = [...result.stdout.matchAll(/^\w+ addresses: node (tests\/addresses\/run\.mjs) /gm)];
   assert.equal(addressRunners.length, 4, result.stdout);
   const [runner] = new Set(addressRunners.map(([, path]) => path));
-  const source = readFileSync(new URL(runner.slice('src/site/'.length), SITE), 'utf8');
+  const source = readFileSync(new URL(runner, SITE), 'utf8');
   assert.match(source, /await runInterfaceWords\(/);
   const plannedWords = [...result.stdout.matchAll(/^address observation: (.+)$/gm)]
     .map(([, line]) => JSON.parse(line)).filter(row => row.status === 'planned' && row.kind === 'interface words');
@@ -29,10 +29,10 @@ test('WC.04 check discovers the source scan and test reaches the state scan thro
 
 test('WC.06 the locales guide gives both check commands and their data provenance', () => {
   const guide = readFileSync(new URL('docs/family/locales.md', SITE), 'utf8');
-  assert.match(guide, /npm --prefix src\/site run check -- interface-words/);
-  const command = /node (src\/site\/tests\/addresses\/interface-words\/run\.mjs) all/.exec(guide);
+  assert.match(guide, /npm run check -- interface-words/);
+  const command = /node (tests\/addresses\/interface-words\/run\.mjs) all/.exec(guide);
   assert.ok(command);
-  assert.ok(existsSync(new URL(command[1].slice('src/site/'.length), SITE)));
+  assert.ok(existsSync(new URL(command[1], SITE)));
   assert.match(guide, /generated product records/i);
   assert.match(guide, /data-field/);
 });

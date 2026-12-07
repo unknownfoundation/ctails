@@ -1,14 +1,14 @@
 # Before you report: what a page must pass
 
-Open the built pages under `dist/` in a browser at 360 and at 1440 wide, in each theme the page has. Look at every screen your change touches, top to bottom, on its longest content. A "no" to any line is a defect: mend it and look again. Report each line you checked with the page and the width, then run what `node src/site/scripts/test/tests-for-change.mjs` prints, each with its count line and exit code.
+Open the built pages under `dist/` in a browser at 360 and at 1440 wide, in each theme the page has. Look at every screen your change touches, top to bottom, on its longest content. A "no" to any line is a defect: mend it and look again. Report each line you checked with the page and the width, then run what `node scripts/test/tests-for-change.mjs` prints, each with its count line and exit code.
 
 ## Command Verdicts
 
 Acceptance requires current build files, a test selection for each product and the family, and a complete address run. The address summary must match the registered views and applicable action counts, including Balloon's narrow views.
 
 ```sh
-node src/site/scripts/test/accept.mjs all
-node src/site/scripts/test/accept.mjs all --release
+node scripts/test/accept.mjs all
+node scripts/test/accept.mjs all --release
 ```
 
 Both forms exercise the current build and require the complete address plan. Release acceptance keeps the browser step mandatory.

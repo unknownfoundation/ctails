@@ -1,7 +1,7 @@
-// A bundle's section label stays stable when the family folder moves.
+// The stylesheet builder preserves rule order and reports faults before copying resources.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { it } from 'node:test';
 import { makeTree, removeTrees } from '../checks/tree.mjs';
@@ -56,7 +56,29 @@ it('N033 keeps the configured stylesheet order and writes the same bytes on repe
   assert.deepEqual(build(), css);
 });
 
-it('emits the same CSS bytes from both family stylesheet locations', t => {
+it('joins stylesheet rules in order without source paths or file names', t => {
+  const site = 'cloudsunset';
+  const first = 'src/family/shared-first.css';
+  const second = 'src/apps/cloudsunset/local-last.css';
+  const root = makeTree({
+    [first]: '/* Authored reason */\na { color: red; }',
+    [second]: 'b { color: blue; }',
+    [`src/apps/${site}/build.json`]: { styles: { files: [first, second], layer: site, out: 'style.css' } },
+  });
+  t.after(removeTrees);
+  const script = 'scripts/build/css.mjs';
+  mkdirSync(join(root, 'scripts/build'), { recursive: true });
+  copyFileSync(new URL('../../../' + script, import.meta.url), join(root, script));
+  const result = spawnSync(process.execPath, [join(root, script), site], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /2 sources in one layer.*0 faults/);
+  const css = readFileSync(join(root, `src/apps/${site}/dist/style.css`), 'utf8');
+  assert.deepEqual(css.match(/[ab] \{ color: (?:red|blue); \}/g), ['a { color: red; }', 'b { color: blue; }']);
+  assert.match(css, /\/\* Authored reason \*\//);
+  assert.doesNotMatch(css, /(?:shared-first|local-last)\.css|(?:src|packages|scripts)\/|\bbuild\.json\b/);
+});
+
+it('moving and renaming a listed stylesheet and its motion preserves the delivered bytes', t => {
   const site = 'cloudsoup';
   const app = 'src/apps/' + site;
   const css = 'family/chip/chip.css';
@@ -81,8 +103,13 @@ it('emits the same CSS bytes from both family stylesheet locations', t => {
   }
 
   const reference = bundle('packages/' + css);
-  assert.match(reference.toString(), /\bpackages\/family\/chip\/chip\.motion\.css\b/);
+  assert.deepEqual(reference.toString().match(/p \{ (?:color: red|transition: color 1s); \}/g),
+    ['p { color: red; }', 'p { transition: color 1s; }']);
   mkdirSync(join(root, 'src'), { recursive: true });
   renameSync(join(root, 'packages/family'), join(root, 'src/family'));
-  assert.deepEqual(bundle('src/' + css), reference);
+  renameSync(join(root, 'src/family/chip'), join(root, 'src/family/badge'));
+  renameSync(join(root, 'src/family/badge/chip.css'), join(root, 'src/family/badge/badge.css'));
+  renameSync(join(root, 'src/family/badge/chip.motion.css'), join(root, 'src/family/badge/badge.motion.css'));
+  rmSync(join(root, app, 'dist/style.css'));
+  assert.deepEqual(bundle('src/family/badge/badge.css'), reference);
 });

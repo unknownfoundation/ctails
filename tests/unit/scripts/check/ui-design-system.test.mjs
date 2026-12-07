@@ -11,7 +11,7 @@ const GENERATOR = 'scripts/generate/ui-design-system.mjs';
 const SOUP_GUIDE = 'docs/cloudsoup/ui-design-system.html';
 const FOREST_GUIDE = 'docs/cloudforest/ui-design-system.html';
 const summary = 'ui-design-system: ';
-const stale = path => summary + path + ': regenerate with node src/site/scripts/generate/ui-design-system.mjs';
+const stale = path => summary + path + ': regenerate with node scripts/generate/ui-design-system.mjs';
 
 function guideTree() {
   const productTokens = designSystemSites.filter(site => site !== 'family').map(site => [

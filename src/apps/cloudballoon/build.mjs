@@ -44,7 +44,7 @@ wordsShown(ownWords(), used, warn, [...AREA_NOTICE_WORDS, ...SYSTEM_WORDS]);
 // the sound, one file that plays alone (the design system's sheet of sounds loads it as it is): the family's sound with
 // this site's settings; every sound the page's script plays is one the settings hold
 soundsPlayed(join(APP, 'features'), SOUNDS, warn);
-const sound = soundScript({ title: "Cloud Balloon's sound", from: 'src/family/features/sound.js and config/sounds.json', settings: SOUNDS, api: 'BalloonSound' });
+const sound = soundScript({ title: "Cloud Balloon's sound", settings: SOUNDS, api: 'BalloonSound' });
 
 const manifest = JSON.parse(readFileSync(join(APP, 'build.json')));
 const declared = resolveParts(ROOT, 'cloudballoon', manifest.parts);

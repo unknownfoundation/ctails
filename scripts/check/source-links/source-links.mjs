@@ -1,5 +1,5 @@
 // Hold anchors in built documents, rendered loader records and browser producers to the family contract.
-//   node src/site/scripts/check/source-links/source-links.mjs [site] [--root=<folder>] [--dry]
+//   node scripts/check/source-links/source-links.mjs [site] [--root=<folder>] [--dry]
 import { createHash } from 'node:crypto';
 import { existsSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';

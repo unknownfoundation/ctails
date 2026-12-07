@@ -51,7 +51,7 @@ describe('Design system pages', () => {
       const refused = run(generator, fixture, '--unknown');
       pages.forEach((path, index) => assert.ok(read(path, fixture) === stale[index], `${path} was written`));
       assert.equal(refused.status, 2, refused.stdout || refused.stderr);
-      assert.match(refused.stderr, /usage: node src\/site\/scripts\/generate\/ui-design-system\.mjs/);
+      assert.match(refused.stderr, /usage: node scripts\/generate\/ui-design-system\.mjs/);
       assert.equal(refused.stdout, '');
 
       for (let generation = 0; generation < 2; generation++) {

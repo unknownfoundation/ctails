@@ -1,7 +1,7 @@
 // Scratch builds supply the actual dates and paths their messages could expose.
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { relative, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -12,10 +12,11 @@ import { makeTree, removeTrees } from './tree.mjs';
 const SITE = fileURLToPath(new URL('../../../', import.meta.url));
 
 function copyBuildSources(source, target) {
-  cpSync(source, target, {
-    recursive: true, verbatimSymlinks: true,
-    filter: path => !/^(?:\.(?:git|tmp)|reports|dist|src\/apps\/[^/]+\/dist)(?:\/|$)/.test(relative(source, path)),
-  });
+  const filter = path => !/^(?:\.(?:git|tmp)|reports|dist|src\/apps\/[^/]+\/dist)(?:\/|$)/.test(relative(source, path));
+  for (const name of readdirSync(source)) {
+    const path = join(source, name);
+    if (filter(path)) cpSync(path, join(target, name), { recursive: true, verbatimSymlinks: true, filter });
+  }
 }
 
 describe('build diagnostics', () => {

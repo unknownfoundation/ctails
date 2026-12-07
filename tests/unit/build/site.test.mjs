@@ -144,6 +144,100 @@ describe('the assembled site', () => {
     assert.match(html, /<meta name="SecondBot" content="index, follow">/);
   });
 
+  it('reports the same delivered file bytes for a standalone and a custom assembly below a product', () => {
+    const { root, out } = fixture();
+    cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+    cpSync(new URL('../../../src/family/locales/', import.meta.url), join(root, 'src/family/locales'), { recursive: true });
+    const forest = 'src/apps/cloudforest';
+    const page = 'cloudforest/index.html';
+    const address = 'cloudforest/packed.css';
+    const source = `${forest}/source.css`;
+    const html = '<link rel="stylesheet" href="packed.css">';
+    const body = 'body{color:green}';
+    const header = '/* Built stylesheet; not edited by hand. */\n@layer cloud;\n';
+    const section = `\n@layer cloud {\n${body}\n}\n`;
+    writeFileSync(join(root, 'LICENSE'), 'Code licence');
+    writeFileSync(join(root, 'LICENSE-CONTENT'), 'Content licence');
+    writeFileSync(join(root, source), body);
+    writeFileSync(join(root, forest, 'build.json'), JSON.stringify({ styles: { files: [source], layer: 'cloud', out: address } }));
+    writeFileSync(join(root, forest, 'dist', page), html);
+    for (const command of ['css', 'dist']) {
+      const run = runBuild(root, command, 'cloudforest');
+      assert.equal(run.status, 0, run.stderr + run.stdout);
+    }
+    const inventory = dist => {
+      const result = spawnSync(process.execPath, [join(root, 'scripts/inventory/weight-by-kind.mjs'), join(dist, page), `--dist=${dist}`],
+        { cwd: root, encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+      assert.ok(result.stdout.includes(`2 files including the page, ${Buffer.byteLength(html + header + section)} first-load bytes`));
+      assert.ok(result.stdout.split('\n').includes(`stylesheet\t${Buffer.byteLength(header + section)}\t${address}`));
+      return result.stdout;
+    };
+    const standalone = inventory(join(root, forest, 'dist'));
+    const assembly = join(root, 'src/apps/cloudsoup/assembled-probe');
+    for (const destination of [out, assembly]) {
+      const run = runBuild(root, 'site', `--out=${destination}`);
+      assert.equal(run.status, 0, run.stderr + run.stdout);
+      assert.equal(readFileSync(join(destination, address), 'utf8'), header + section);
+      assert.equal(inventory(destination), standalone);
+    }
+  });
+
+  it('a plain distribution writes the page and its dependencies without a delivery record', () => {
+    const product = 'cloudsoup';
+    const app = `src/apps/${product}`;
+    const page = `${product}/index.html`;
+    const asset = `${product}/owl.svg`;
+    const html = '<img src="owl.svg" alt="Owl">';
+    const owl = '<svg xmlns="http://www.w3.org/2000/svg"/>';
+    const root = makeTree({
+      [`${app}/build.json`]: {},
+      [`${app}/dist/${page}`]: html,
+      [`${app}/owl.svg`]: owl,
+      LICENSE: 'Code licence',
+      'LICENSE-CONTENT': 'Content licence',
+    });
+    copyBuild(root);
+    assert.equal(existsSync(join(root, '.cache/build-records')), false);
+    const run = runBuild(root, 'dist', product);
+    assert.equal(run.status, 0, run.stderr + run.stdout);
+    const dist = join(root, app, 'dist');
+    assert.equal(readFileSync(join(dist, page), 'utf8'), html);
+    assert.equal(readFileSync(join(dist, asset), 'utf8'), owl);
+    assert.deepEqual(readdirSync(dist, { recursive: true, withFileTypes: true })
+      .filter(entry => entry.isFile()).map(entry => relative(dist, join(entry.parentPath, entry.name))).sort(),
+    [page, asset, 'family/LICENSE', 'family/LICENSE-CONTENT'].sort());
+    assert.equal(existsSync(join(root, '.cache/build-records')), false);
+  });
+
+  it('assembly writes only the existing hash inventory without delivery sources', () => {
+    const { root, out } = fixture();
+    assembleSite(root, out);
+    assert.equal(readFileSync(join(out, 'cloudsoup/index.html'), 'utf8'), 'cloudsoup');
+    const inventory = '.ctales-build.json';
+    const files = readdirSync(out, { recursive: true, withFileTypes: true })
+      .filter(entry => entry.isFile()).map(entry => relative(out, join(entry.parentPath, entry.name)))
+      .filter(file => file !== inventory);
+    const expected = Object.fromEntries(files.map(file => [file, createHash('sha256').update(readFileSync(join(out, file))).digest('hex')]));
+    assert.deepEqual(JSON.parse(readFileSync(join(out, inventory), 'utf8')), expected);
+    assert.equal(existsSync(join(root, '.cache/build-records')), false);
+  });
+
+  it('assembly ignores a stale delivery record beside the standalone distributions', () => {
+    const { root, out } = fixture();
+    assembleSite(root, out);
+    assert.equal(readFileSync(join(out, 'cloudsoup/index.html'), 'utf8'), 'cloudsoup');
+    const folder = join(root, '.cache/build-records');
+    mkdirSync(folder, { recursive: true });
+    const stale = join(folder, 'cloudsoup.json');
+    const corrupt = 'not JSON';
+    writeFileSync(stale, corrupt);
+    assert.equal(readFileSync(stale, 'utf8'), corrupt);
+    assembleSite(root, out);
+    assert.equal(readFileSync(join(out, 'cloudsoup/index.html'), 'utf8'), 'cloudsoup');
+    assert.equal(readFileSync(stale, 'utf8'), corrupt);
+  });
+
   it('the common page writer refuses crawler metadata authored by a page', () => {
     const html = '<html><head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex"></head><body></body></html>';
     assert.throws(() => addRobotsMeta(html, ['FirstBot']), /already present outside the family template/);

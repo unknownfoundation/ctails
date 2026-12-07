@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PUBLIC_PRODUCTS } from '../build/places.mjs';
+import { PUBLIC_PRODUCTS, readApps } from '../build/places.mjs';
 
 const SUPPORT = new Set(['all.mjs', 'built.mjs', 'html.mjs', 'lib.mjs', 'refs.mjs']);
 const DIRECTORY = new URL('./', import.meta.url);
@@ -48,12 +48,6 @@ function applies(name, { site, root, products, dry, reviewBuild }) {
   return true;
 }
 
-function appNames(root) {
-  const folder = join(root, 'src/apps');
-  return existsSync(folder) ? readdirSync(folder, { withFileTypes: true })
-    .filter(entry => entry.isDirectory()).map(entry => entry.name).sort() : [];
-}
-
 function run(args) {
   const selector = args.find(arg => arg.startsWith('--check='));
   const selected = selector?.slice('--check='.length);
@@ -81,7 +75,7 @@ function run(args) {
   const root = rootArg ? resolve(rootArg.slice('--root='.length)) : fileURLToPath(new URL('../../', DIRECTORY));
   const sites = args.filter(arg => !arg.startsWith('--'));
   const [site] = sites;
-  const products = appNames(root);
+  const products = readApps(root);
   if (sites.length > 1 || (site && !products.includes(site))) {
     throw new Error(`choose one site from ${products.join(', ')}${site ? ` (received ${sites.join(', ')})` : ''}`);
   }

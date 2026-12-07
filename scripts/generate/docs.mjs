@@ -1,11 +1,12 @@
 // Render site, family and repository references from their registries. Soup also supplies its frame sample.
 //   node scripts/generate/docs.mjs <all|product|family|repository>
-import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync, realpathSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rulesDocs } from './rules.mjs';
 import { keyboardDoc, pageHeading } from './keyboard.mjs';
 import { keepingDoc } from './keeping.mjs';
+import { readApps } from '../build/places.mjs';
 
 // the pages the press sweep visits, as the press runner takes them: the site's sample, or every page of its registry;
 // a sample page the registry does not hold stops the doc as it stops the run
@@ -185,9 +186,7 @@ export async function repositoryDocs(root = ROOT) {
 
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [target, ...extra] = process.argv.slice(2);
-  const apps = readdirSync(join(ROOT, 'src/apps'), { withFileTypes: true })
-    .filter(entry => entry.isDirectory())
-    .map(entry => entry.name).sort();
+  const apps = readApps(ROOT);
   const targets = [...apps, FAMILY, 'repository'];
   if (extra.length || (target !== 'all' && !targets.includes(target))) {
     console.error('usage: node scripts/generate/docs.mjs <all|site|family|repository>');

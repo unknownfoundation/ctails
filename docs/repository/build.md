@@ -73,10 +73,10 @@ node src/apps/system/build.mjs
 
 ## Review Builds
 
-Build the four public products with review addresses enabled before running the address suites. The unit and build suite command sets this variable when preparing its test build.
+Build the four public products with review addresses enabled before running the address suites. The build suite command sets this variable when preparing its own test build, then restores the previous distributions.
 
 ```sh
-SITE_REVIEW_ADDRESSES=1 npm --prefix src/site run build
+SITE_REVIEW_ADDRESSES=1 npm run build
 ```
 
 A regular build opens public addresses and accepts a date query on Cloud Sunset. The publication check flags review queries in the assembled public output and the standalone System build. The umbrella test runs that check after a regular build, then builds with review addresses for the build tests and product acceptance.
@@ -91,13 +91,29 @@ npm run build
 npm run build:golden -- strict
 ```
 
+To compare two committed revisions, build each from its own sources rather than the distributions in the working tree. Give the comparison an absolute scratch folder outside the system's temp folder. Inside a repository, the scratch folder must be ignored by Git and contain no tracked files. The comparison saves each manifest there under the full commit hash and reuses them for repeat comparisons in that folder.
+
+```text
+node scripts/test/build-golden.mjs compare --base=HEAD^ --candidate=HEAD --scratch=<absolute-folder>
+```
+
+The comparison names added, removed or changed delivered files and exits with status 1 if any differ or either revision cannot be read or built; invalid options give status 2. The base must contain all six distributions; a missing or empty candidate distribution contributes no files, so each missing file is named removed. Every delivered byte contributes to the file digest; the comparison makes no substitutions and forgives no differences.
+
+To compare a working tree with a committed revision, give its absolute folder instead of the candidate revision. The same scratch rule applies to the candidate's repository. The comparison builds a copy of the present tracked files and unignored untracked files in scratch, skips deleted files and ignores distributions excluded by Git. It leaves the candidate's files outside scratch, index and HEAD unchanged. Each call builds the working tree afresh; the base revision's saved manifest is still reused. The difference count names the working tree. A folder that is not a Git working tree, a failed candidate build or an inadmissible scratch location gives status 1.
+
+```text
+node scripts/test/build-golden.mjs compare --base=HEAD --candidate-tree=<absolute-folder> --scratch=<absolute-folder>
+```
+
+The script, stylesheet and sound builders write no source paths or source file names into their delivered headers or section boundaries. Moving a listed source with its build list updated leaves the bundle bytes equal, provided the move preserves the builder's other rules and the source content. The comparison reports any change to a delivered address, authored content or other byte.
+
 ## Design System Pages
 
 The five design-system pages are generated: [family](../family/ui-design-system.html), [Cloud Soup](../cloudsoup/ui-design-system.html), [Cloud Balloon](../cloudballoon/ui-design-system.html), [Cloud Forest](../cloudforest/ui-design-system.html) and [Cloud Sunset](../cloudsunset/ui-design-system.html). They edit the source document beside each page for prose, then run the generator from the repository root. The site checks compare every held page with a fresh rendering. The generator inlines `scripts/generate/design-system/frame.js` into each page, where it opens every specimen in a frame of its own width.
 
 ```sh
-node src/site/scripts/generate/ui-design-system.mjs
-node src/site/scripts/check/ui-design-system.mjs
+node scripts/generate/ui-design-system.mjs
+node scripts/check/ui-design-system.mjs
 ```
 
 Each source opens with a title and orders its sections with `## Name {#section-id}`. A section can hold Markdown prose, links, lists and tables, and the following directives.

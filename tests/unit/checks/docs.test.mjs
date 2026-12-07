@@ -10,6 +10,7 @@ import { keepingDoc } from '../../../scripts/generate/keeping.mjs';
 
 const GENERATORS = ['docs', 'rules', 'keyboard', 'keeping'];
 const generators = Object.fromEntries(GENERATORS.map((name) => [`scripts/generate/${name}.mjs`, readFileSync(fileURLToPath(new URL(`../../../scripts/generate/${name}.mjs`, import.meta.url)), 'utf8')]));
+generators['scripts/build/places.mjs'] = readFileSync(new URL('../../../scripts/build/places.mjs', import.meta.url), 'utf8');
 const PAGES = { pages: { 'soup/index.html': { name: 'Home', is: 'the page' } }, states: [{ page: 'soup/index.html', state: '', shows: 'the page' }] };
 const PAGES_WORKFLOW = '.github/workflows/pages.yml';
 const RELEASE_CONFIGURATION_FINDING = 'docs: .github: keep only workflows/pages.yml or remove the directory';

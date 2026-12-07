@@ -7,7 +7,7 @@ The Forest runner plays the live engines with seeded choices and a simulated clo
 Choose a game, seat count and setting. Use the height for Ladder, an opening hand size for Last card or Collect, and the default setting for Flash. The command below uses every configured timer.
 
 ```sh
-node src/site/scripts/test/forest-runs.mjs --game=ladder --seats=3 --setting=10 --games=12
+node scripts/test/forest-runs.mjs --game=ladder --seats=3 --setting=10 --games=12
 ```
 
 Select a single timer with `--timer`. Select areas with their IDs joined by `+`. The full matrix includes each offered answer mode, narrow pools, accuracy profiles, several speeds for Ladder, and hand and strategy trials.

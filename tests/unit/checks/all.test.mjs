@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkFiles } from '../../../scripts/check/all.mjs';
-import { makeTree, removeTrees } from './tree.mjs';
+import { fixtureGit, makeTree, removeTrees } from './tree.mjs';
 
 const runner = readFileSync(new URL('../../../scripts/check/all.mjs', import.meta.url), 'utf8');
 const places = readFileSync(new URL('../../../scripts/build/places.mjs', import.meta.url), 'utf8');
@@ -97,6 +97,28 @@ describe('all checks', () => {
     assert.match(result.stderr, /cloudsop/);
     assert.doesNotMatch(result.stdout, /0 findings/);
   });
+
+  for (const [name, ignored] of [['ignored', true], ['unignored', false]]) {
+    it(`selects a product from the source population (${name} app)`, () => {
+      const root = makeTree({
+        '.gitignore': ignored ? 'src/apps/local/\n' : '',
+        'src/apps/soup/.keep': '',
+        'src/apps/local/pages.json': { pages: { '/': {} }, states: [{ page: '/', state: '', shows: 'Home' }] },
+      });
+      fixtureGit(root, 'init', '--quiet');
+      const run = spawnSync(process.execPath, [new URL('../../../scripts/check/all.mjs', import.meta.url).pathname,
+        'local', '--root=' + root, '--check=pages'], { encoding: 'utf8' });
+      if (ignored) {
+        assert.equal(run.status, 2, run.stdout + run.stderr);
+        assert.match(run.stderr, /choose one site from .*\(received local\)/);
+        assert.equal(run.stdout, '');
+      } else {
+        assert.equal(run.status, 0, run.stdout + run.stderr);
+        assert.match(run.stdout, /pages: 1 states read, 1 pages read, 0 findings in local/);
+        assert.match(run.stdout, /all: 1 checks run, 0 failed/);
+      }
+    });
+  }
 
   it('accepts a clean count and rejects a silent check', () => {
     assert.equal(run({'a.mjs':"console.log('a: 1 page read, 0 findings')"}).status, 0);

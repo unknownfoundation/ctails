@@ -1,10 +1,11 @@
 // Run the normal entry in an independent copy. System reads the other products' locales and built styles and
 // sounds. Preserve those dependencies, but always start the site being judged with an empty output folder.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { read, walk } from '../lib.mjs';
+import { readApps } from '../../build/places.mjs';
 import { reviewBuildEnvironment } from '../../build/review-addresses.mjs';
 import { pseudoLocale } from './locale.mjs';
 
@@ -13,13 +14,14 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
   const close = () => rmSync(scratch, { recursive: true, force: true });
   try {
     const originalDist = join(root, 'src/apps', site, 'dist');
-    for (const input of ['src/apps', 'src/family', 'scripts', 'package.json', 'LICENSE', 'LICENSE-CONTENT']) {
+    const apps = readApps(root);
+    for (const input of [...apps.map(app => join('src/apps', app)), 'src/family', 'scripts', 'package.json', 'LICENSE', 'LICENSE-CONTENT']) {
       cpSync(join(root, input), join(scratch, input), { recursive: true, dereference: true, filter: path => path !== originalDist });
     }
     const family = join(scratch, 'src/family/locales');
     const own = join(scratch, 'src/apps', site, 'locales');
     const locales = site === 'system'
-      ? readdirSync(join(scratch, 'src/apps')).map(app => join(scratch, 'src/apps', app, 'locales'))
+      ? apps.map(app => join(scratch, 'src/apps', app, 'locales'))
       : [own];
     let files = 0;
     for (const dir of [family, ...locales]) {

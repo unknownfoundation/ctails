@@ -1,5 +1,5 @@
 // Render repository-only design references using the public build's styles and registered render modules.
-//   node src/site/scripts/generate/ui-design-system.mjs
+//   node scripts/generate/ui-design-system.mjs
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -146,7 +146,7 @@ ${body}
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.length > 2) {
-    console.error('usage: node src/site/scripts/generate/ui-design-system.mjs');
+    console.error('usage: node scripts/generate/ui-design-system.mjs');
     process.exitCode = 2;
   } else {
     try {

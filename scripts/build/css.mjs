@@ -60,8 +60,7 @@ export function renderStyles(site, root = ROOT) {
   });
   const layer = list.layer;
   const omitSourceComments = site === 'cloudballoon' || site === 'cloudsoup' || site === 'cloudforest';
-  const parts = [`/* Built by scripts/build/css.mjs from src/apps/${site}/build.json; not edited by hand. */\n@layer ${layer};\n`];
-  if (list.collapseWhitespace) parts.push(`@layer ${layer} {\n`);
+  const sections = [`/* Built stylesheet; not edited by hand. */\n@layer ${layer};\n${list.collapseWhitespace ? `@layer ${layer} {\n` : ''}`];
 
   for (const file of sources) {
     const src = join(root, file);
@@ -81,34 +80,25 @@ export function renderStyles(site, root = ROOT) {
       if (!token.startsWith('/*') || token.startsWith('/*!')) return token;
       return /\s/.test(css[offset - 1] ?? ' ') || /\s/.test(css[offset + token.length] ?? ' ') ? '' : '/**/';
     }) : css;
-    // A section's label belongs to the artifact; its source path is a filesystem lookup.
-    const section = file.replace('src/family/', 'packages/family/');
-    const heading = site === 'cloudballoon' ? '' : `/* ---------- ${section} ---------- */\n`;
-    if (list.collapseWhitespace) {
-      parts.push(compactWhitespace(shipped), '\n');
-    } else {
-      parts.push(`\n${heading}@layer ${layer} {\n${shipped.trimEnd()}\n}\n`);
-    }
+    sections.push(list.collapseWhitespace ? `${compactWhitespace(shipped)}\n` :
+      `\n@layer ${layer} {\n${shipped.trimEnd()}\n}\n`);
   }
-  if (list.collapseWhitespace) parts.push('}\n');
-  return { css: parts.join(''), out: list.out, sources, faults };
+  if (list.collapseWhitespace) sections.push('}\n');
+  return { css: sections.join(''), out: list.out, sources, faults };
 }
 
 // Opening sheets share the page budget with the game engines. Keep strings
 // and escapes verbatim, and keep comment boundaries between adjacent tokens.
 function compactSheet(css) {
   const tokens = /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\\[\s\S]|(?:\/\*[\s\S]*?\*\/|[ \t\r\n\f]+)+/g;
-  return css.replace(tokens, token => {
-    if (/^["'\\]/.test(token)) return token;
-    return token.replace(/\/\*[\s\S]*?\*\//g, '') ? ' ' : '/**/';
-  }).trim();
+  return css.replace(tokens, token => /^["'\\]/.test(token) ? token :
+    token.replace(/\/\*[\s\S]*?\*\//g, '') ? ' ' : '/**/').trim();
 }
 
 export function renderScreenStyles(manifest, root = ROOT) {
   return Object.entries(manifest.screenStyles ?? {}).map(([file, sources]) => {
     const css = sources.map(source => readFileSync(join(root, source), 'utf8')).join('\n');
-    const sheet = file === 'table.css' ? css : compactSheet(css);
-    return [file, '@layer ' + manifest.styles.layer + ' {\n' + sheet + '}\n'];
+    return [file, '@layer ' + manifest.styles.layer + ' {\n' + (file === 'table.css' ? css : compactSheet(css)) + '}\n'];
   });
 }
 

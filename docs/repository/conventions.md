@@ -4,7 +4,7 @@ Use these homes and names when adding a page, component, test or document. The [
 
 ## File Layout
 
-Each product lives under `src/site/src/apps/<site>/`. Its code folders sit beside its settings, records and build manifest. Shared source lives under `src/site/src/family/`. Scripts, tests, documentation, the assembled `dist/`, package metadata, the README and the licences live at `src/site/`. The paths in the table are relative to that workspace.
+Each product lives under `src/apps/<site>/`. Its code folders sit beside its settings, records and build manifest. Shared source lives under `src/family/`. Scripts, tests, documentation, the assembled `dist/`, package metadata, the README and the licences live at the repository root. The paths in the table are relative to that root.
 
 | Place | Holds |
 |---|---|

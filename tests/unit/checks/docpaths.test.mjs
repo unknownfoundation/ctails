@@ -33,7 +33,8 @@ function runDocpaths(root, flags = []) {
   const map = 'scripts/check/docpaths.json';
   const check = 'scripts/check/docpaths.mjs';
   mkdirSync(join(runner, 'scripts/check'), { recursive: true });
-  for (const path of [check, 'scripts/check/lib.mjs']) {
+  mkdirSync(join(runner, 'scripts/build'), { recursive: true });
+  for (const path of [check, 'scripts/check/lib.mjs', 'scripts/build/places.mjs']) {
     cpSync(new URL('../../../' + path, import.meta.url), join(runner, path));
   }
   writeFileSync(join(runner, map), JSON.stringify(MAP));

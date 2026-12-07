@@ -248,7 +248,7 @@ const credit = renderNamedSourceLink({ source, word, escape });
 A browser answer includes the renderer before its caller in the script bundle, and carries the shared source words in Cloud Balloon's script words and Cloud Forest's table words. The links check reads the built pages and runs the Balloon and Forest answer producers with the shipped records and words. Its [active exception ledger](../../scripts/check/source-links/allowed.json) holds a count for each built file, output kind and fault, and the [accepted ledger](../../scripts/check/source-links/accepted.json) bounds them.
 
 ```sh
-node src/site/scripts/check/source-links/source-links.mjs
+node scripts/check/source-links/source-links.mjs
 ```
 
 #### Web Search {#web-search}
@@ -643,21 +643,21 @@ The contrast floors of [Contrast](#contrast), 4.5:1 for words and 3:1 for a glyp
 Build the sites first, then run the suite, a check or one look test from the repository root.
 
 ```sh
-node src/site/tests/addresses/run.mjs all
-node src/site/scripts/test/browser.mjs look
-node --test src/site/tests/look/action-roles.test.mjs
-node --test src/site/tests/look/source-link-measure.test.mjs
-node --test src/site/tests/look/foot-height.test.mjs
-node --test src/site/tests/look/family-components.test.mjs
-node src/site/scripts/check/window-shadow-token.mjs
-node src/site/scripts/check/wrapped-paint.mjs
-node src/site/scripts/check/laws.mjs
-node src/site/scripts/check/link-fragments.mjs
-node src/site/scripts/check/links.mjs
-node src/site/scripts/check/web-search-links.mjs
-node src/site/scripts/check/keyboard.mjs
-node src/site/scripts/check/texts.mjs
-node src/site/scripts/check/all.mjs
+node tests/addresses/run.mjs all
+node scripts/test/browser.mjs look
+node --test tests/look/action-roles.test.mjs
+node --test tests/look/source-link-measure.test.mjs
+node --test tests/look/foot-height.test.mjs
+node --test tests/look/family-components.test.mjs
+node scripts/check/window-shadow-token.mjs
+node scripts/check/wrapped-paint.mjs
+node scripts/check/laws.mjs
+node scripts/check/link-fragments.mjs
+node scripts/check/links.mjs
+node scripts/check/web-search-links.mjs
+node scripts/check/keyboard.mjs
+node scripts/check/texts.mjs
+node scripts/check/all.mjs
 ```
 
 A test passes on its own count line and exit code; a check on "0 findings" and exit code 0.

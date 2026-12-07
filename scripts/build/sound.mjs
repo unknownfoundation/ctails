@@ -28,9 +28,9 @@ const CONSTANT = /\b([A-Z][A-Z0-9_]*)\b/g;
 
 function read(f) { return readFileSync(f, 'utf8'); }
 
-// the built file: `title` is whose sound it is, `from` what it is built from
-export function soundScript({ title, from, settings, api, then = '' }) {
-  return [`// ${title}, built from ${from}; nobody edits it by hand.`, '(() => {', "'use strict';",
+// The title identifies the sound without tying the delivered file to its source location.
+export function soundScript({ title, settings, api, then = '' }) {
+  return [`// ${title}, built sound; nobody edits it by hand.`, '(() => {', "'use strict';",
     `const SETTINGS = ${JSON.stringify(settings)};`, `const API = '${api}';`, `const SOUND_QUERY = ${reviewQuerySource(process.env)};`,
     `${withoutLineComments(read(ENGINE) + then)}})();`, ''].join('\n');
 }
@@ -38,7 +38,6 @@ export function soundScript({ title, from, settings, api, then = '' }) {
 export function familyPress() {
   return soundScript({
     title: "The family's press",
-    from: 'src/family/features/sound.js and press-sound.js, and src/family/config/sounds.json',
     settings: JSON.parse(read(PRESS.settings)),
     api: PRESS.api,
     then: read(PRESS.feature),

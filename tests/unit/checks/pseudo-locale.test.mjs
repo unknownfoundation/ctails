@@ -6,7 +6,7 @@ import { after, describe, it } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { scanMarkup as inspectMarkup, validateRows } from '../../../scripts/check/pseudo-locale/scan.mjs';
 import { scanPart } from '../../../scripts/check/pseudo-locale/parts.mjs';
-import { makeTree, removeTrees, runCheck } from './tree.mjs';
+import { fixtureGit, makeTree, removeTrees, runCheck } from './tree.mjs';
 
 function scanMarkup(options) {
   let result;
@@ -60,6 +60,21 @@ function pseudoFixture({ site, html, files = {}, parts = {}, declared = Object.k
 
 describe('pseudo-locale check', () => {
   after(removeTrees);
+
+  for (const [name, ignored, localeCount] of [['ignored', true, 3], ['unignored', false, 4]]) {
+    it(`substitutes System's dependent locales only from the source population (${name} app)`, () => {
+      const root = pseudoFixture({ site: 'system', html: '<h1>⟦Page⟧</h1>', files: {
+        '.gitignore': ignored ? 'src/apps/local/\n' : '',
+        'src/apps/soup/locales/sample.json': { title: 'Soup' },
+        'src/apps/local/locales/sample.json': { title: 'Local' },
+        'src/family/tokens/palettes.tokens.json': { items: [] },
+      } });
+      fixtureGit(root, 'init', '--quiet');
+      const result = runCheck('pseudo-locale', root, ['system']);
+      assert.equal(result.code, 0, result.lines.join('\n') || result.stderr);
+      assert.match(result.last, new RegExp(`1 sites held, ${localeCount} locale files read, 1 pages read, 0 loader parts read, 1 texts read, 0 exceptions read, 0 findings in system$`));
+    });
+  }
 
   it('N159 rejects swapped packed choice IDs when their authored labels are identical', () => {
     const site = 'src/apps/cloudballoon';

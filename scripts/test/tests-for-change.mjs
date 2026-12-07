@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'n
 import { basename, isAbsolute, join, relative, posix, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkFiles } from '../check/all.mjs';
-import { PUBLIC_PRODUCTS } from '../build/places.mjs';
+import { PUBLIC_PRODUCTS, readApps } from '../build/places.mjs';
 import { ROOT } from '../../tests/lib/roots.mjs';
 import { REPORT_FOLDERS } from './report-run.mjs';
 import { BUNDLE_TEST_PRODUCTS, checkCommand, FAMILY_KEYBOARD, FAMILY_STORAGE_KEYS, SELECTION_RULES, shellWord } from './selection-map.mjs';
@@ -47,7 +47,7 @@ function gitPaths(root, revision) {
 }
 
 function readManifests(root) {
-  return new Map(readdirSync(join(root, 'src/apps')).flatMap(site => {
+  return new Map(readApps(root).flatMap(site => {
     const file = join(root, 'src/apps', site, 'build.json');
     return existsSync(file) ? [[site, JSON.parse(readFileSync(file, 'utf8'))]] : [];
   }));

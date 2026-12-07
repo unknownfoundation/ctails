@@ -8,7 +8,7 @@
 //      folder row that names no supplement is a finding.
 import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeTree, runCheck, removeTrees } from './tree.mjs';
+import { fixtureGit, makeTree, runCheck, removeTrees } from './tree.mjs';
 
 const REGISTRY = { licence: 'CC BY-SA 4.0', files: { 'mark.svg': { is: 'a mark', usedBy: ['bar'] } } };
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg"/>';
@@ -124,5 +124,25 @@ describe('assets check', () => {
   it('does not count a bare icon name in a site whose code makes no file of an "icon" field', () => {
     const result = runCheck('assets', iconsTree({ 'src/apps/tea/config/site.json': { icon: 'gone' } }));
     assert.deepEqual(unnamed(result), ['assets: src/family/assets/assets.json: icons/gone.svg is named by no source']);
+  });
+
+  for (const [name, ignore, tracked, findings] of [
+    ['ignored', true, false, ['assets: src/family/assets/assets.json: mark.svg is named by no source']],
+    ['unignored', false, false, []],
+    ['tracked', true, true, []],
+  ]) it(`counts a family asset manifest consumer only in the source population (${name} app)`, () => {
+    const manifest = 'src/apps/local/build.json';
+    const root = makeTree({
+      '.gitignore': ignore ? 'src/apps/local/\n' : '',
+      [registry]: { licence: 'x', files: { 'mark.svg': { is: 'a mark' } } },
+      'src/family/assets/mark.svg': SVG,
+      [manifest]: { dist: { files: ['family/mark.svg'] } },
+    });
+    fixtureGit(root, 'init', '--quiet');
+    if (tracked) fixtureGit(root, 'add', '--force', '--', manifest);
+    const result = runCheck('assets', root);
+    assert.deepEqual(result.lines, [...findings,
+      `assets: 1 registry rows read, 1 asset files read, ${findings.length} ${findings.length === 1 ? 'finding' : 'findings'}`]);
+    assert.equal(result.code, findings.length, result.stderr);
   });
 });

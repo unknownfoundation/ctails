@@ -1,13 +1,40 @@
 // Product guides describe registered review states and actions.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { describe, it } from 'node:test';
+import { cpSync, existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
+import { after, describe, it } from 'node:test';
 import { registryDocs } from '../../../scripts/generate/docs.mjs';
+import { fixtureGit, makeTree, removeTrees } from '../checks/tree.mjs';
 
 const products = ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset'];
 const root = new URL('../../../', import.meta.url);
 
 describe('generated product guides', () => {
+  after(removeTrees);
+
+  for (const [name, ignored] of [['ignored', true], ['unignored', false]]) {
+    it(`generates guides for a product in the source population (${name} app)`, () => {
+      const fixture = makeTree({
+        '.gitignore': ignored ? 'src/apps/local/\n' : '',
+        'src/apps/local/assets/assets.json': { licence: 'MIT', files: { 'mark.svg': { is: 'A mark' } } },
+      });
+      cpSync(new URL('scripts/', root), join(fixture, 'scripts'), { recursive: true });
+      fixtureGit(fixture, 'init', '--quiet');
+      const guide = join(fixture, 'docs/local/assets.md');
+      assert.equal(existsSync(guide), false);
+      const run = spawnSync(process.execPath, [join(fixture, 'scripts/generate/docs.mjs'), 'local'], { encoding: 'utf8' });
+      if (ignored) {
+        assert.equal(run.status, 2, run.stdout + run.stderr);
+        assert.match(run.stderr, /^usage: .*docs.mjs/m);
+        assert.equal(existsSync(guide), false);
+      } else {
+        assert.equal(run.status, 0, run.stdout + run.stderr);
+        assert.match(run.stdout, /^docs: docs\/local\/assets.md written$/m);
+        assert.match(readFileSync(guide, 'utf8'), /\| `mark\.svg` \| A mark \|/);
+      }
+    });
+  }
   it('VF.02 quotes the current Cloud Balloon setup, pause and leave controls', async () => {
     const guides = new Map(await registryDocs('cloudballoon'));
     const states = guides.get('docs/cloudballoon/states.md');

@@ -50,11 +50,11 @@ The locale check finds absent keys and conflicting definitions. The text check c
 Run these commands from the checkout root after building the site. The System sound sheet uses the built sound resources of the public sites.
 
 ```sh
-npm --prefix src/site run check -- interface-words
-node src/site/tests/addresses/interface-words/run.mjs all
-npm --prefix src/site run check -- locales cloudsoup
-npm --prefix src/site run check -- texts cloudsoup
-npm --prefix src/site run check -- pseudo-locale cloudsoup
+npm run check -- interface-words
+node tests/addresses/interface-words/run.mjs all
+npm run check -- locales cloudsoup
+npm run check -- texts cloudsoup
+npm run check -- pseudo-locale cloudsoup
 ```
 
 ## About and the Foot

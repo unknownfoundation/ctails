@@ -1,5 +1,5 @@
 // Open the pseudo-locale build at every registered address and read the rendered interface words.
-//   node src/site/tests/addresses/interface-words/run.mjs [<product>|all] [--port=N] [--only=path.html] [--shard=i/n] [--root=folder] [--plant]
+//   node tests/addresses/interface-words/run.mjs [<product>|all] [--port=N] [--only=path.html] [--shard=i/n] [--root=folder] [--plant]
 import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';

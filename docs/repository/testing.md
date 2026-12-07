@@ -1,6 +1,6 @@
 # Testing
 
-Select the work for the change, then read each runner's counts and exit code. Run npm commands from the site folder. Run commands that start with `node src/site/` from the repository root. [Commands](commands.md)
+Select the work for the change, then read each runner's counts and exit code. Run commands from the repository root. [Commands](commands.md)
 
 ## Find Reports
 
@@ -76,7 +76,7 @@ Update the page registry before checking a changed state or address. A move that
 
 ## Unit Tests
 
-The unit suite covers product behaviour, checks and tools. The build suite exercises isolated builds, product output and the records behind the output. The unit suite runs from a checkout with Node.js alone, and the build suite builds the applications before reading their output. `npm test` runs both suites, the Git tests and browser acceptance. The focused `npm run browser:suite -- all` command runs Look, Forest table and the built addresses. Both browser entry points require Chrome or Chromium. `npm run test:git` requires Git.
+The unit suite covers product behaviour, checks and tools. The build suite exercises isolated builds, product output and the records behind the output. The unit suite runs from a checkout with Node.js alone, and the build suite builds the applications before reading their output. It restores the distributions when it prepares its own build. `npm test` runs both suites, the Git tests and browser acceptance. The focused `npm run browser:suite -- all` command runs Look, Forest table and the built addresses. Both browser entry points require Chrome or Chromium. `npm run test:git` requires Git.
 
 ```sh
 npm run test:suite -- unit
@@ -113,7 +113,7 @@ Read Node's test, pass, fail, cancelled and skipped totals. The browser table su
 Acceptance runs each selected product’s unit and build tests, the family tests, the product checks and the built-address suite. It also runs Look once for every invocation and runs the table suite when Cloud Forest is selected. Look reads all public products and the System sheets, so prepare a full review build even for single-product browser acceptance. Chrome or Chromium must be available. [Review Builds](build.md#review-builds)
 
 ```sh
-node src/site/scripts/test/accept.mjs <product|all>
+node scripts/test/accept.mjs <product|all>
 ```
 
 Each step needs exit zero and its own passing summary. Look and Table check for missing and extra files against the expected inventory before they run. Acceptance checks the reported test total against that inventory and requires zero failures, cancellations, skips and todos. [Browser test inventory](../../scripts/test/browser-inventory.json)
@@ -260,9 +260,9 @@ The address runner opens each registered address at 360 × 740 and 1440 × 900 C
 Build the sites, then run every product or name one product.
 
 ```sh
-node src/site/scripts/test/suites.mjs all
-node src/site/tests/addresses/run.mjs all
-node src/site/tests/addresses/run.mjs cloudsoup
+node scripts/test/suites.mjs all
+node tests/addresses/run.mjs all
+node tests/addresses/run.mjs cloudsoup
 ```
 
 | Rule | Evidence |
@@ -298,7 +298,7 @@ Exit `0` means the selected work passed. A finding or a failed state exits `1`. 
 The Forest play cases accept an alternate current product folder containing its built index. The address plan requires zero skips.
 
 ```sh
-FOREST_TEST_BUILD="$CURRENT" node src/site/tests/addresses/run.mjs cloudforest
+FOREST_TEST_BUILD="$CURRENT" node tests/addresses/run.mjs cloudforest
 ```
 
 Use the same product and different debugging ports for manual shards. The shard wrapper also accepts the address suite and the whole product set.
@@ -424,13 +424,13 @@ Use byte and tree comparisons for files. Use capture and markup tools to inspect
 
 | Tool | Use |
 |---|---|
-| Byte inventory | Attribute a page's first-load bytes by file, HTML kind and section, including stylesheet imports. |
+| Byte inventory | Measure a page's first-load bytes by delivered file and kind. |
 | CSS inventory | Find candidate rules whose classes are absent from markup and script words. Classes assembled at runtime can appear unused to this scan. A candidate alone leaves the exit at `0`. |
 | Live markup | Write the live DOM and a viewport PNG after scripts and fonts load. A job name ending in `-360` or `-768` selects that width. |
 | Mutation | Change a module in scratch and rerun its test file. Each survivor points to its module and line. The count lists mutations, killed and survived. Exit `0` means none survive, `1` means a survivor and `2` means no evidence. |
 | Viewport capture | Write settled PNGs for named jobs to a folder under `reports/frames/`. Select widths, viewport limit, a scrolling box or a browser port. Pair mode combines two PNGs under their labels. |
 | Forest table layout | `scripts/look/capture-table-layout.mjs` writes a plain frame and a guided frame for each requested state and size. The stump ellipse and inset come from the table layout configuration. |
-| Frame census | Read every PNG of a folder of captured frames with `node src/site/scripts/look/frames-census.mjs <folder>`. It needs no browser and writes nothing. A finding is a frame of one colour or nearly so, two frames with identical bytes under different names, or a width the capture tool does not take. The last line reads `frames-census: N frames read, M findings`; exit `1` means a finding and `2` means an input error. |
+| Frame census | Read every PNG of a folder of captured frames with `node scripts/look/frames-census.mjs <folder>`. It needs no browser and writes nothing. A finding is a frame of one colour or nearly so, two frames with identical bytes under different names, or a width the capture tool does not take. The last line reads `frames-census: N frames read, M findings`; exit `1` means a finding and `2` means an input error. |
 
 With the review build served locally, pass its base URL (ending in a slash), one or more table queries from Forest’s page registry and one or more viewport sizes. Include the game and seat count exactly as registered. Both frames include the width and height in their filenames.
 

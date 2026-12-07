@@ -1,7 +1,7 @@
 // The same-frames gate: every state of every page renders the same picture from two roots, byte for byte. It is the
 // law of any change that must not move the picture. No dependencies.
 //
-// usage: node same.mjs <port> <rootA> <rootB> <pages.json> [--only=<list>] [--shard=i/n] [--views=360,1440]
+// usage: node tests/frames/same.mjs <port> <rootA> <rootB> <pages.json> [--only=<list>] [--shard=i/n] [--views=360,1440]
 //          [--frames=2] [--out=<dir>] [--wait=900]
 //   <rootA>, <rootB>  two folders that hold the same pages at the same paths (the design and a site's dist/, or two
 //                     copies of a site; or one twice, to prove that a page is the same picture on every load: a state
@@ -35,7 +35,7 @@ const SCROLL_SETTLE = 150;   // ms after a scroll before its frame
 const args = process.argv.slice(2);
 const flag = (name, d) => flagOf(args, name, d);
 const [port, rootA, rootB, statesPath] = args.filter((a) => !a.startsWith('--'));
-if (!port || !rootA || !rootB || !statesPath) { console.error('usage: same.mjs <port> <rootA> <rootB> <pages.json> [--only=<list>] [--shard=i/n] [--views=360,1440] [--frames=2] [--out=dir] [--wait=900]'); process.exit(2); }
+if (!port || !rootA || !rootB || !statesPath) { console.error('usage: node tests/frames/same.mjs <port> <rootA> <rootB> <pages.json> [--only=<list>] [--shard=i/n] [--views=360,1440] [--frames=2] [--out=dir] [--wait=900]'); process.exit(2); }
 let views;
 try { views = viewsOf(flag('views', '360,768,1024,1280,1440')); } catch (e) { console.error(e.message); process.exit(2); }
 const FRAMES = Number(flag('frames', 2)), WAIT = Number(flag('wait', 900)), outDir = flag('out', '');

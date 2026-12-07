@@ -35,7 +35,7 @@ describe('the Chromium launcher', () => {
 
   it('allows the runner to exit when a Chromium descendant still holds its diagnostic pipe', t => {
     const folder = mkdtempSync(join(tmpdir(), 'browser-diagnostic-pipe-'));
-    const executable = join(folder, 'chrome');
+    const executable = join(folder, 'chrome.cjs');
     const descendant = join(folder, 'descendant.pid');
     const port = 9739;
     const endpoint = 'ws://127.0.0.1:' + port + '/devtools/browser/fixture';
@@ -70,7 +70,7 @@ describe('the Chromium launcher', () => {
 
   it('C07 N056 refuses a foreign tab and releases each failed launch before port reuse', async t => {
     const folder = mkdtempSync(join(tmpdir(), 'browser-startup-'));
-    const executable = join(folder, 'chrome');
+    const executable = join(folder, 'chrome.cjs');
     const launches = join(folder, 'launches.jsonl');
     const port = 9739;
     const readLaunches = () => existsSync(launches) ? readFileSync(launches, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : [];

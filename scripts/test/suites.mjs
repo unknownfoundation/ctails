@@ -2,9 +2,11 @@
 import '../build/node-version.mjs';
 import { reviewBuildEnvironment, reviewQuerySource } from '../build/review-addresses.mjs';
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ALL_PRODUCTS } from '../build/places.mjs';
 
 const SITE_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const UNIT_FOLDER = 'tests/unit';
@@ -65,6 +67,27 @@ function run(command, args, env = process.env) {
   return result.status ?? 1;
 }
 
+function withReviewBuilds(test) {
+  const paths = [join(SITE_ROOT, 'dist'), ...ALL_PRODUCTS.map(product => join(SITE_ROOT, 'src/apps', product, 'dist'))];
+  const scratch = mkdtempSync(join(tmpdir(), 'ctales-suite-'));
+  const saved = [];
+  try {
+    for (const [index, path] of paths.entries()) {
+      const previous = lstatSync(path, { throwIfNoEntry: false }) ? join(scratch, String(index)) : null;
+      if (previous) renameSync(path, previous);
+      saved.push({ path, previous });
+    }
+    return test();
+  } finally {
+    // Preserve the caller's publication even when the build or its tests fail.
+    for (const { path, previous } of saved.reverse()) {
+      rmSync(path, { recursive: true, force: true });
+      if (previous) renameSync(previous, path);
+    }
+    rmSync(scratch, { recursive: true });
+  }
+}
+
 async function main([suite, ...flags]) {
   if (!['all', 'unit', 'build'].includes(suite) || flags.length) {
     console.error('usage: node scripts/test/suites.mjs unit|build|all');
@@ -102,13 +125,16 @@ async function main([suite, ...flags]) {
       return 1;
     }
   }
-  const build = suite === 'unit' || prepared ? 0 : run('npm', ['run', 'build'], env);
-  const files = build ? selected.filter(file => file.endsWith(TEST_SUFFIX)) : selected;
-  if (suite !== 'unit' && build === 0) {
-    files.push(...discoverIntegrationTests(SITE_ROOT));
-  }
-  const tests = files.length ? run(process.execPath, ['--test', '--test-reporter=tap', ...files.sort()], env) : 0;
-  return build || tests;
+  const exercise = () => {
+    const build = suite === 'unit' || prepared ? 0 : run('npm', ['run', 'build'], env);
+    const files = build ? selected.filter(file => file.endsWith(TEST_SUFFIX)) : selected;
+    if (suite !== 'unit' && build === 0) {
+      files.push(...discoverIntegrationTests(SITE_ROOT));
+    }
+    const tests = files.length ? run(process.execPath, ['--test', '--test-reporter=tap', ...files.sort()], env) : 0;
+    return build || tests;
+  };
+  return suite === 'unit' || prepared ? exercise() : withReviewBuilds(exercise);
 }
 
 if (process.argv[1] && existsSync(process.argv[1]) && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {

@@ -1,23 +1,24 @@
 // What the checks share: the repository's root (or --root=<folder>, for a planted copy), the apps, walking a folder,
 // a file's path from the root, and reporting a check's findings with what it read, its count line and its exit code.
 import { lstatSync, readdirSync, realpathSync, statSync, existsSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readApps, readSourcePopulation } from '../build/places.mjs';
 
 const APP_CODE_FOLDERS = ['build', 'components', 'consts', 'features', 'lib'];
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', '__pycache__', '.cache', 'coverage']);
 const GENERATED_OUTPUT = /^(?:(?:src\/apps\/[^/]+\/)?dist|reports|publish)$/;
+let sourcePopulation;
 
 const argRoot = process.argv.find((a) => a.startsWith('--root='));
 export const ROOT = argRoot ? resolve(argRoot.slice(7)) : resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const only = process.argv.slice(2).find((a) => !a.startsWith('--'));
-// every app of the repository, and the ones a run checks: all, or the one it names
-export const ALL_APPS = existsSync(join(ROOT, 'src/apps')) ? readdirSync(join(ROOT, 'src/apps'), { withFileTypes: true })
-  .filter(entry => entry.isDirectory()).map(entry => entry.name).sort() : [];
-export const APPS = ALL_APPS.filter((a) => !only || a === only);
 export const rel = (p) => relative(ROOT, p).split(sep).join(posix.sep);
 export const read = (p) => readFileSync(p, 'utf8');
+export const ALL_APPS = readApps(ROOT, populationFor(join(ROOT, 'src/apps')));
+export const APPS = ALL_APPS.filter((a) => !only || a === only);
 
 export function localPath(path) {
   if (!existsSync(path)) return false;
@@ -25,7 +26,7 @@ export function localPath(path) {
   return target !== '..' && !target.startsWith('..' + sep) && !isAbsolute(target);
 }
 
-export function walk(dir, pick = () => true, acc = []) {
+function walkFiles(dir, pick, acc, population) {
   if (!lstatSync(dir, { throwIfNoEntry: false })?.isDirectory()) return acc;
   const entries = readdirSync(dir, { withFileTypes: true });
   const order = new Map(entries.map(entry => [entry.name, entry]));
@@ -33,19 +34,43 @@ export function walk(dir, pick = () => true, acc = []) {
     const entry = order.get(name);
     const p = join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(entry.name) && !GENERATED_OUTPUT.test(rel(p))) walk(p, pick, acc);
-    } else if (entry.isFile() || (entry.isSymbolicLink() && localPath(p) && statSync(p).isFile())) {
+      if (!GENERATED_OUTPUT.test(rel(p)) && (population ? population.directories.has(rel(p)) : !SKIP_DIRS.has(entry.name))) {
+        walkFiles(p, pick, acc, population);
+      }
+    } else if ((!population || population.files.has(rel(p))) &&
+        (entry.isFile() || (entry.isSymbolicLink() && localPath(p) && statSync(p).isFile()))) {
       if (pick(entry.name, p)) acc.push(p);
     }
   }
   return acc;
 }
 
+function populationFor(dir) {
+  const path = rel(dir);
+  // A check can ask for a generated copy of the sources in the system's temp folder, not the repository's sources.
+  const temporary = rel(resolve(tmpdir()));
+  const generatedCopy = temporary && temporary !== '..' && !temporary.startsWith('../') &&
+    (path === temporary || path.startsWith(temporary + '/'));
+  const source = path !== '..' && !path.startsWith('../') && !isAbsolute(path) &&
+    !generatedCopy && !path.split('/').some((_, index, parts) => GENERATED_OUTPUT.test(parts.slice(0, index + 1).join('/')));
+  if (!source) return null;
+  if (sourcePopulation === undefined) sourcePopulation = readSourcePopulation(ROOT);
+  return sourcePopulation;
+}
+
+export function walk(dir, pick = () => true, acc = []) {
+  const population = populationFor(dir);
+  if (population && !population.directories.has(rel(dir) || '.')) return acc;
+  return walkFiles(dir, pick, acc, population);
+}
+
 export function walkAppCode(app, pick) {
   if (!lstatSync(app, { throwIfNoEntry: false })?.isDirectory()) return [];
+  const population = populationFor(app);
   const entryFiles = readdirSync(app, { withFileTypes: true })
     .filter(entry => entry.isFile() && entry.name !== 'build.mjs')
-    .map(entry => join(app, entry.name)).filter(path => pick(basename(path), path));
+    .map(entry => join(app, entry.name))
+    .filter(path => (!population || population.files.has(rel(path))) && pick(basename(path), path));
   return [...entryFiles, ...APP_CODE_FOLDERS.flatMap(folder => walk(join(app, folder), pick))].sort();
 }
 

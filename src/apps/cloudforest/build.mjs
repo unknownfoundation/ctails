@@ -73,7 +73,7 @@ wordsShown(ownWords(), used, warn, NOT_IN_SIGHT);
 // this site's settings; every sound the page's script plays, by its name or by a constant that holds it, is one the
 // settings hold
 soundsPlayed(join(APP, 'features'), SOUNDS, warn);
-const sound = soundScript({ title: "Cloud Forest's sound", from: 'src/family/features/sound.js and config/sounds.json', settings: SOUNDS, api: 'ForestSound' });
+const sound = soundScript({ title: "Cloud Forest's sound", settings: SOUNDS, api: 'ForestSound' });
 
 if (!problems) {
   if (!REVIEW_ADDRESSES) rmSync(join(PAGE_DIR,REVIEW_CASES_FILE),{force:true});

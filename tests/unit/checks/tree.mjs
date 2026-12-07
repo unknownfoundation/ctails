@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
 
 const CHECKS = fileURLToPath(new URL('../../../scripts/check/', import.meta.url));
 const JSON_INDENT = 2;
@@ -34,6 +35,12 @@ export function makeTree(files = {}) {
   mkdirSync(join(root, 'src/apps'), { recursive: true });
   for (const [path, content] of Object.entries(files)) write(root, path, content);
   return root;
+}
+
+// Make the fixture's Git population independent of the surrounding repository.
+export function fixtureGit(root, ...args) {
+  const run = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr || run.error?.message);
 }
 
 // Runs `scripts/check/<check>.mjs` on a tree, with the arguments after `--root`; a check of the built pages first gets

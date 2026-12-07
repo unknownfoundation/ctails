@@ -222,7 +222,7 @@ list.parts.forEach((file, position) => {
   body.push({ owner: file, text: shipped.replace(/\n$/, '') });   // a part's own blank last line stays: it parts it from the next
 });
 const head = list.head.map((l) => `// ${l}`.trimEnd()).join('\n');
-const opening = `${head}\n// Built by scripts/build/js.mjs from src/apps/${site}/build.json; not edited by hand.\n(${list.async ? 'async ' : ''}function () {\n  'use strict';\n`;
+const opening = `${head}\n// Built script; not edited by hand.\n(${list.async ? 'async ' : ''}function () {\n  'use strict';\n`;
 const text = `${opening}${body.map((section) => section.text).join('\n')}\n})();\n`;
 if (!faults) {
   let nextLine = opening.split('\n').length;

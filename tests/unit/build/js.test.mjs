@@ -18,12 +18,13 @@
 // Each test builds its own copy of the build script in a made-up root, so no site of the repository is built.
 import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
+import { familyPress, soundScript } from '../../../scripts/build/sound.mjs';
 
 const REPOSITORY = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const SITE = 'demo';
@@ -80,6 +81,36 @@ function runBundle(text) {
 }
 
 describe('js', () => {
+  it('a built script states its origin without naming any source file', () => {
+    const part = 'out.result = 17;\n';
+    const built = build(makeRoot({ [CORE]: part }, [CORE]));
+    assert.equal(built.status, 0, built.stderr);
+    assert.equal(runBundle(built.text).result, 17);
+    const header = built.text.split('\n').filter(line => line.startsWith('//'));
+    assert.ok(header.some(line => /built/i.test(line) && /(?:not|nobody).*edit.*by hand/i.test(line)), header.join('\n'));
+    assert.doesNotMatch(header.join('\n'), /(?:[\w.-]+\/)+[\w.-]+|\b[\w-]+\.(?:js|mjs|json)\b/);
+  });
+
+  it('moving and renaming a listed script part preserves the delivered bytes', () => {
+    const part = 'out.result = 17;\n';
+    const moved = 'src/apps/demo/components/result/result.js';
+    const root = makeRoot({ [CORE]: part }, [CORE]);
+    const reference = build(root);
+    assert.equal(reference.status, 0, reference.stderr);
+    assert.equal(runBundle(reference.text).result, 17);
+    const bytes = readFileSync(reference.bundlePath);
+    mkdirSync(dirname(join(root, moved)), { recursive: true });
+    renameSync(join(root, CORE), join(root, moved));
+    const manifestPath = join(root, 'src/apps/demo/build.json');
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    manifest.scripts.parts = [moved];
+    writeFileSync(manifestPath, JSON.stringify(manifest));
+    rmSync(reference.bundlePath);
+    const candidate = build(root);
+    assert.equal(candidate.status, 0, candidate.stderr);
+    assert.deepEqual(readFileSync(candidate.bundlePath), bytes);
+  });
+
   it('a part with exported declarations and a sibling import is joined without the keyword and the import, and the bundle runs', () => {
     const built = build(makeRoot({ [`${LIB}/double.mjs`]: DOUBLE, [`${LIB}/quadruple.mjs`]: QUADRUPLE, [CORE]: CORE_USES_QUADRUPLE }, PARTS_OF_FOUR));
     assert.equal(built.status, 0, built.stderr);
@@ -318,4 +349,20 @@ describe('js', () => {
       assert.equal(out.open, expected);
     });
   }
+});
+
+describe('sound script provenance', () => {
+  it('the product sound script preserves its settings without naming source files', () => {
+    const settings = { sounds: {} };
+    const text = soundScript({ title: 'Product sound', from: 'src/family/features/sound.js and config/sounds.json', settings, api: 'ProductSound' });
+    assert.ok(text.includes(`const SETTINGS = ${JSON.stringify(settings)};`));
+    assert.ok(text.includes("const API = 'ProductSound';"));
+    assert.doesNotMatch(text, /src\/family\/features\/sound\.js|config\/sounds\.json|\bsound\.js\b|\bsounds\.json\b/);
+  });
+
+  it('the family press script names no source file', () => {
+    const text = familyPress();
+    assert.ok(text.includes("const API = 'FamilySound';"));
+    assert.doesNotMatch(text, /(?:src\/family\/|config\/sounds\.json|\b(?:press-sound|sound)\.js\b|\bsounds\.json\b)/);
+  });
 });

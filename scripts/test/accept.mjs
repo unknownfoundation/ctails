@@ -23,7 +23,6 @@ import inventory from './browser-inventory.json' with { type: 'json' };
 import { discoverTests, requireBrowserTests, requireTrackedTests } from './suites.mjs';
 
 const SITE = fileURLToPath(new URL('../../', import.meta.url));
-const SITE_FROM_REPOSITORY = 'src/site/';
 const FAMILY_FOLDER = 'family';
 const TEST_SUFFIXES = ['.test.mjs', '.build.mjs'];
 const BUILD_REQUIRED = 3;
@@ -284,7 +283,7 @@ async function main(argv) {
     for (const product of products) {
       const problem = findBuildProblem(SITE, product);
       if (problem) {
-        console.error(`${product}: ${problem}. Run node src/site/scripts/build/build.mjs ${product}`);
+        console.error(`${product}: ${problem}. Run node scripts/build/build.mjs ${product}`);
         return BUILD_REQUIRED;
       }
     }
@@ -310,7 +309,7 @@ async function main(argv) {
   });
   const show = (label, step) => {
     const shown = step.args.map(arg => arg.startsWith(SITE) ? arg.slice(SITE.length) : arg);
-    console.log(`${label} ${step.name}: node ${shown.map(arg => /^(scripts|tests)\//.test(arg) ? SITE_FROM_REPOSITORY + arg : arg).join(' ')}`);
+    console.log(`${label} ${step.name}: node ${shown.join(' ')}`);
   };
   if (dryRun) {
     if (isShared) show('all', planFamilyStep(familyFiles));
@@ -374,7 +373,7 @@ async function main(argv) {
       for (const { line } of results) log(line);
       for (const { product, refused } of results) {
         const comparisonFlags = lanes.length ? [`--port=${productPort(product)}`, ...flags.filter(flag => flag === '--release')] : flags;
-        const comparison = ['node', SITE_FROM_REPOSITORY + 'scripts/test/accept.mjs', product, ...comparisonFlags].join(' ');
+        const comparison = ['node', 'scripts/test/accept.mjs', product, ...comparisonFlags].join(' ');
         for (const step of refused) {
           log(`${product} ${step}: outstanding comparison with ${comparison} on the same build and inputs`);
         }

@@ -59,7 +59,7 @@ const HOME = 'src/apps/cloudsoup/dist/cloudsoup/index.html';
 const CARD = 'src/apps/cloudsoup/dist/cloudsoup/card.html';
 const SOURCE = 'src/apps/cloudsoup/card.mjs';
 const SHARED_SOURCE = 'src/family/components/card.mjs';
-const BUILD_COMMAND = 'node src/site/scripts/build/build.mjs cloudsoup';
+const BUILD_COMMAND = 'node scripts/build/build.mjs cloudsoup';
 const FIXTURE_TEST = "import { it } from 'node:test'; it('runs', () => {});";
 const checkStub = "console.log('all: 1 checks run, 0 failed');";
 const runChild = promisify(execFile);
@@ -233,11 +233,11 @@ describe('the command', () => {
     assert.equal(status, 0);
     const lines = stdout.trim().split('\n').filter(line => !line.startsWith('address observation: '));
     assert.equal(lines.length, 5);
-    assert.match(lines[0], /^cloudsunset unit: node --test --test-reporter=tap src\/site\/tests\/unit\/cloudsunset\//);
-    assert.match(lines[1], /^cloudsunset family: node --test --test-reporter=tap src\/site\/tests\/unit\/family\//);
-    assert.equal(lines[2], 'cloudsunset checks: node src/site/scripts/check/all.mjs cloudsunset --review-build');
-    assert.equal(lines[3], 'cloudsunset addresses: node src/site/tests/addresses/run.mjs cloudsunset --list-all --port=9501');
-    assert.equal(lines[4], 'cloudsunset look: node src/site/scripts/test/browser.mjs look --port=9501');
+    assert.match(lines[0], /^cloudsunset unit: node --test --test-reporter=tap tests\/unit\/cloudsunset\//);
+    assert.match(lines[1], /^cloudsunset family: node --test --test-reporter=tap tests\/unit\/family\//);
+    assert.equal(lines[2], 'cloudsunset checks: node scripts/check/all.mjs cloudsunset --review-build');
+    assert.equal(lines[3], 'cloudsunset addresses: node tests/addresses/run.mjs cloudsunset --list-all --port=9501');
+    assert.equal(lines[4], 'cloudsunset look: node scripts/test/browser.mjs look --port=9501');
   });
   it('plans the family step once for all products', () => {
     const lines = run('all', '--dry-run', '--skip-browser').stdout.trim().split('\n');
@@ -892,7 +892,7 @@ describe('acceptance diagnostics', () => {
     assert.ok(combined.stdout.split('\n').includes(`cloudballoon addresses: ${combinedOnly}`));
     assert.ok(!individual[1].stdout.includes(combinedOnly));
     assert.ok(!moreUses.stdout.includes(combinedOnly));
-    assert.match(combined.stdout, /cloudballoon addresses: outstanding comparison with node src\/site\/scripts\/test\/accept\.mjs cloudballoon on the same build and inputs/);
+    assert.match(combined.stdout, /cloudballoon addresses: outstanding comparison with node scripts\/test\/accept\.mjs cloudballoon on the same build and inputs/);
     assert.match(combined.stdout, /accept: 4 products, 1 accepted, 3 refused/);
     assert.match(moreUses.stdout, /accept: 4 products, 2 accepted, 2 refused/);
   });

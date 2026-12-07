@@ -6,11 +6,12 @@
 //   3. a site whose build.json names no parts is not weighed.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, cpSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
+import { fixtureGit } from '../checks/tree.mjs';
 
 const BUILD = new URL('../../../scripts/build/', import.meta.url).pathname;
 const FIVE_HUNDRED_KILOBYTES = 512000;
@@ -23,7 +24,7 @@ const pageOf = (head) => `<!doctype html><html><head>${head}</head><body></body>
 function makeRepository({ sharedFile, withParts = true }) {
   const root = mkdtempSync(join(tmpdir(), 'dist-test-'));
   mkdirSync(join(root, 'scripts', 'build'), { recursive: true });
-  for (const file of ['dist.mjs', 'parts.mjs', 'sound.mjs', 'code-walk.mjs', 'review-addresses.mjs']) copyFileSync(join(BUILD, file), join(root, 'scripts', 'build', file));
+  for (const file of ['dist.mjs', 'parts.mjs', 'sound.mjs', 'code-walk.mjs', 'review-addresses.mjs', 'places.mjs']) copyFileSync(join(BUILD, file), join(root, 'scripts', 'build', file));
   const budgetFolder = 'scripts/check/weight';
   mkdirSync(join(root, budgetFolder), { recursive: true });
   copyFileSync(new URL('../../../scripts/check/weight/budgets.json', import.meta.url), join(root, budgetFolder, 'budgets.json'));
@@ -50,6 +51,34 @@ function runDist(root, mode) {
 }
 
 describe('the budget of a first load, as the build holds it', () => {
+  for (const [name, ignored] of [['ignored', true], ['unignored', false]]) {
+    it(`copies another site's built resource only from the source population (${name} app)`, t => {
+      const root = makeRepository({ sharedFile: 'big.png', withParts: false });
+      t.after(() => rmSync(root, { recursive: true }));
+      cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+      const other = join(root, 'src/apps/other');
+      const resource = '<svg xmlns="http://www.w3.org/2000/svg"/>';
+      mkdirSync(join(other, 'dist/other'), { recursive: true });
+      writeFileSync(join(other, 'build.json'), '{}');
+      writeFileSync(join(other, 'dist/other/mark.svg'), resource);
+      writeFileSync(join(root, '.gitignore'), ignored ? 'src/apps/other/\n' : 'dist/\n');
+      fixtureGit(root, 'init', '--quiet');
+      const dist = join(root, 'src/apps/a/dist');
+      writeFileSync(join(dist, 'a/one.html'), pageOf('<img src="../other/mark.svg">'));
+      const shipped = join(dist, 'other/mark.svg');
+      assert.equal(existsSync(shipped), false);
+      const result = runDist(root);
+      if (ignored) {
+        assert.equal(result.status, 1, result.stdout + result.stderr);
+        assert.match(result.stderr, /^dist: no source for other\/mark.svg$/m);
+        assert.equal(existsSync(shipped), false);
+      } else {
+        assert.equal(result.status, 0, result.stdout + result.stderr);
+        assert.equal(readFileSync(shipped, 'utf8'), resource);
+      }
+    });
+  }
+
   it('each of two pages that share a stylesheet is weighed with the files the stylesheet names', () => {
     const root = makeRepository({ sharedFile: 'big.png' });
     try {

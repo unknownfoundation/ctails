@@ -275,7 +275,7 @@ The phone frame holds the 1440 frame's parts in the same order. A part changes s
 Each rule is one sentence a frame can break. The address suite checks each rule that names its case, on the Aurora card and the Databases area:
 
 ```sh
-node src/site/tests/addresses/run.mjs cloudsoup
+node tests/addresses/run.mjs cloudsoup
 ```
 
 @rule 1. Area tiles cycle through yellow, green, blue and rose. Card titles use their own group cycle. | tests/addresses/soup-sheet.mjs :: P1 and M3

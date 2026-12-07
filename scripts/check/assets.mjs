@@ -13,8 +13,8 @@
 //
 //   node scripts/check/assets.mjs [<site>] [--root=<folder>]
 import { join, basename, posix, sep, relative } from 'node:path';
-import { existsSync, readdirSync } from 'node:fs';
-import { ROOT, APPS, only, rel, read, walk, report, constants, walkAppCode } from './lib.mjs';
+import { existsSync } from 'node:fs';
+import { ROOT, APPS, ALL_APPS, only, rel, read, walk, report, constants, walkAppCode } from './lib.mjs';
 
 const REGISTRY = 'assets.json';
 const FOLDER_END = '/';
@@ -58,7 +58,7 @@ function check(dir, src, family = false) {
     const build = join(app, 'build.mjs');
     return (existsSync(build) ? [...files, build] : files).map(read).join('\n');
   };
-  const sites = family ? readdirSync(join(ROOT, 'src/apps')).filter((a) => existsSync(join(ROOT, 'src/apps', a, 'build.json'))) : [];
+  const sites = family ? ALL_APPS.filter((a) => existsSync(join(ROOT, 'src/apps', a, 'build.json'))) : [];
   const siteCode = new Map(sites.map(site => {
     const app = join(ROOT, 'src/apps', site);
     return [site, withBuild(app, walkAppCode(app, name => SOURCE.test(name)))];

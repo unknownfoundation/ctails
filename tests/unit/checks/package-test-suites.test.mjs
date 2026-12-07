@@ -1,11 +1,11 @@
 // Probe npm's test entry points with one file from each suite.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { makeTree, removeTrees } from './tree.mjs';
+import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));
 const runnerPath = new URL('../../../scripts/test/suites.mjs', import.meta.url);
@@ -34,6 +34,7 @@ function runTests(args, { unitSource = testSource(unitTitle), chrome = process.e
     'package.json': { ...manifest, scripts: { ...manifest.scripts, build: 'node prepare.mjs' } },
     'prepare.mjs': 'import { writeFileSync } from "node:fs"; writeFileSync("prepared", "");',
     'scripts/test/suites.mjs': runner,
+    'scripts/build/places.mjs': readFileSync(new URL('scripts/build/places.mjs', site), 'utf8'),
     'scripts/build/review-addresses.mjs': readFileSync(new URL('scripts/build/review-addresses.mjs', site), 'utf8'),
     'scripts/test/browser.mjs': browserRunner,
     'scripts/test/browser-inventory.json': {
@@ -131,6 +132,116 @@ for (const [script, expectedTitles] of [
     assert.match(run.stdout, new RegExp('^# tests ' + expectedTitles.length + '$', 'm'));
   });
 }
+
+const products = ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset', 'system'];
+const distributions = ['dist', ...products.map(product => `src/apps/${product}/dist`)];
+const publishedScript = 'const query = new URLSearchParams();';
+const reviewScript = 'const query = new URLSearchParams(location.search);';
+
+function distributionContents(root) {
+  return distributions.map(folder => {
+    const dist = join(root, folder);
+    return [folder, existsSync(dist) ? readdirSync(dist, { recursive: true, withFileTypes: true })
+      .map(entry => {
+        const path = join(entry.parentPath, entry.name);
+        return [path.slice(dist.length + 1), entry.isDirectory() ? null : readFileSync(path, 'utf8')];
+      }).sort(([first], [second]) => first.localeCompare(second)) : null];
+  });
+}
+
+for (const hasPublishedBuild of [true, false]) {
+  it(hasPublishedBuild ? 'the build suite preserves a plain distribution and its publication check' :
+    'the build suite leaves distribution folders absent when no builds existed', () => {
+    const delivered = [...products.map(product => `src/apps/${product}/dist/${product}`),
+      ...products.filter(product => product !== 'system').map(product => `dist/${product}`)];
+    const root = makeTree({
+      'package.json': { ...manifest, scripts: { ...manifest.scripts, build: 'node prepare.mjs' } },
+      'prepare.mjs': `import { mkdirSync, writeFileSync } from 'node:fs';
+        const review = process.env.SITE_REVIEW_ADDRESSES === '1';
+        for (const folder of ${JSON.stringify(delivered)}) {
+          mkdirSync(folder, { recursive: true });
+          writeFileSync(folder + '/index.html', '<script src="home.js"></script>');
+          writeFileSync(folder + '/home.js', review ? ${JSON.stringify(reviewScript)} : ${JSON.stringify(publishedScript)});
+        }`,
+      ...Object.fromEntries(products.map(product => [`src/apps/${product}/pages.json`, { pages: {}, states: [] }])),
+      'tests/unit/probes/review.build.mjs': `import { it } from 'node:test';
+        import assert from 'node:assert/strict';
+        import { readFileSync } from 'node:fs';
+        it('the build test sees the review distribution', () => {
+          for (const folder of ${JSON.stringify(delivered)}) {
+            assert.equal(readFileSync(folder + '/home.js', 'utf8'), ${JSON.stringify(reviewScript)});
+          }
+        });`,
+      ...(hasPublishedBuild ? Object.fromEntries(delivered.flatMap(folder => [
+        [folder + '/index.html', '<script src="home.js"></script>'], [folder + '/home.js', publishedScript],
+      ])) : {}),
+    });
+    cpSync(new URL('scripts/', site), join(root, 'scripts'), { recursive: true });
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT;
+    delete env.SITE_TEST_BUILD_READY;
+    delete env.SITE_REVIEW_ADDRESSES;
+    const check = () => runCheck('review-addresses', root);
+    if (hasPublishedBuild) {
+      const before = check();
+      assert.equal(before.code, 0, before.lines.join('\n'));
+      assert.equal(before.last, 'review-addresses: 5 published pages read, 5 scripts read, 0 findings');
+    }
+    const before = distributionContents(root);
+    assert.equal(before.filter(([, contents]) => contents !== null).length, hasPublishedBuild ? distributions.length : 0);
+    const run = spawnSync('npm', ['run', 'test:suite', '--', 'build'], { cwd: root, encoding: 'utf8', env });
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+    assert.match(run.stdout, /^ok \d+ - the build test sees the review distribution$/m);
+    assert.match(run.stdout, /^# pass 1$/m);
+    const after = distributionContents(root);
+    const checked = hasPublishedBuild ? check() : null;
+    assert.deepEqual({ after, checkExit: checked?.code ?? null }, { after: before, checkExit: hasPublishedBuild ? 0 : null });
+  });
+}
+
+it('a failed build restores every prior distribution and publication file', () => {
+  const delivered = [...products.map(product => `src/apps/${product}/dist/${product}`),
+    ...products.filter(product => product !== 'system').map(product => `dist/${product}`)];
+  const root = makeTree({
+    'package.json': { ...manifest, scripts: { ...manifest.scripts, build: 'node prepare.mjs' } },
+    'prepare.mjs': `import { mkdirSync, writeFileSync } from 'node:fs';
+      const balloon = 'src/apps/cloudballoon/dist/cloudballoon';
+      const forest = 'src/apps/cloudforest/dist/cloudforest';
+      mkdirSync(balloon, { recursive: true });
+      writeFileSync(balloon + '/index.html', '<script src="home.js"></script>');
+      writeFileSync(balloon + '/home.js', ${JSON.stringify(reviewScript)});
+      mkdirSync(forest, { recursive: true });
+      writeFileSync(forest + '/home.js', ${JSON.stringify(reviewScript)});
+      console.error('midway build failed after writing review output');
+      process.exitCode = 1;`,
+    ...Object.fromEntries(products.map(product => [`src/apps/${product}/pages.json`, { pages: {}, states: [] }])),
+    ...Object.fromEntries(delivered.flatMap(folder => [
+      [folder + '/index.html', '<script src="home.js"></script>'], [folder + '/home.js', publishedScript],
+    ])),
+    'dist/robots.txt': 'User-agent: *\nDisallow:\n',
+    'tests/unit/probes/review.build.mjs': testSource(buildTitle),
+  });
+  cpSync(new URL('scripts/', site), join(root, 'scripts'), { recursive: true });
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  delete env.SITE_TEST_BUILD_READY;
+  delete env.SITE_REVIEW_ADDRESSES;
+  const check = () => runCheck('review-addresses', root);
+  const published = check();
+  assert.equal(published.code, 0, published.lines.join('\n'));
+  assert.equal(published.last, 'review-addresses: 5 published pages read, 5 scripts read, 0 findings');
+  const before = distributionContents(root);
+  assert.equal(before.filter(([, contents]) => contents !== null).length, distributions.length);
+
+  const run = spawnSync('npm', ['run', 'test:suite', '--', 'build'], { cwd: root, encoding: 'utf8', env });
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  assert.match(run.stderr, /^midway build failed after writing review output$/m);
+  assert.doesNotMatch(run.stdout, /^# Subtest:/m);
+  assert.deepEqual(distributionContents(root), before);
+  const restored = check();
+  assert.equal(restored.code, 0, restored.lines.join('\n'));
+  assert.equal(restored.last, published.last);
+});
 
 it('RR.01 reuses a prepared review build and refuses prepared publication output', () => {
   const press = 'dist/family/sound/press.js';
@@ -234,7 +345,7 @@ it('N011 names missing, repeated and wrong-product files in the real acceptance 
     assert.equal(result.status, 0, result.stderr + result.stdout);
     const unit = result.stdout.match(/^cloudsoup unit: node --test --test-reporter=tap (.+)$/m);
     assert.ok(unit, result.stdout);
-    return unit[1].split(' ').map(file => file.replace(/^src\/site\//, ''));
+    return unit[1].split(' ');
   };
   assertPaths(planned(source, [page, search]), [page, search]);
   assert.throws(() => assertPaths(planned(source, [search]), [page, search]),

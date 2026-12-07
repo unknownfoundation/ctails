@@ -18,6 +18,7 @@ import { dirname, join, relative, resolve, sep, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PRESS, familyPress } from './sound.mjs';
 import { resolveParts, writeParts } from './parts.mjs';
+import { readApps } from './places.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const site = process.argv[2];
@@ -39,7 +40,7 @@ const FROM = [
   ['family/', FAMILY],
   [`${site}/`, join(ROOT, 'src/apps', site)],
   // another site's file, as that site's build ships it (the design system's sheet of sounds plays each site's own)
-  ...readdirSync(join(ROOT, 'src/apps')).filter((s) => s !== site).map((s) => [`${s}/`, join(ROOT, 'src/apps', s, 'dist', s)]),
+  ...readApps(ROOT).filter((s) => s !== site).map((s) => [`${s}/`, join(ROOT, 'src/apps', s, 'dist', s)]),
 ];
 const FILE = /\.(css|js|mjs|json|svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf|otf)$/i;
 

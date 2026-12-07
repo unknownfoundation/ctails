@@ -49,6 +49,7 @@ npm run test:file -- tests/integration/checks/product-records.test.mjs
 npm run check
 npm run test:select -- [<git-range>] [--root=<folder>] [--json]
 npm run build:golden -- <save|strict|report>
+npm run build:golden -- compare --base=<revision> (--candidate=<revision>|--candidate-tree=<absolute folder>) --scratch=<folder>
 npm run check -- action-labels [<site>] [--root=<folder>]
 npm run check -- answered-card-history [<site>] [--root=<folder>]
 npm run check -- areas [--root=<folder>]
@@ -150,6 +151,8 @@ npm run test:tree -- [site|all] --against=<revision|folder> --list=<output-file>
 ```
 
 <!-- End Review Commands -->
+
+The weight inventory reports first-load bytes for each delivered file, totals by kind and the overall total. It also breaks HTML down by kind and section and shows markup details; stylesheet bytes are reported by delivered file, including imported stylesheets.
 
 ## Generate Reference Files
 
