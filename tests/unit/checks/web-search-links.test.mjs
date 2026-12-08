@@ -49,17 +49,17 @@ describe('built Search the web links', () => {
     });
   }
 
-  it('reads source beside a publish build without counting generated search links as source',()=>{
+  it('reads source beside an assembled build without counting generated search links as source',()=>{
     const result=runCheck('web-search-links',makeTree({
       'src/family/components/source-links/web-search-config.mjs':
         'export const WEB_SEARCH_ENABLED=true; export const WEB_SEARCH_URL_PREFIX='+JSON.stringify(WEB_SEARCH_URL_PREFIX),
       'src/apps/cloudsunset/build.json':{},
       'src/apps/cloudsunset/dist/cloudsunset/index.html':'<p>Register</p>',
-      'publish/cloudsunset/index.html':link,
-      'src/apps/cloudsunset/publish/example.js':JSON.stringify(href),
+      'dist/cloudsunset/index.html':link,
+      'src/apps/cloudsunset/features/dist/example.js':JSON.stringify(href),
     }),['cloudsunset']);
     assert.deepEqual(result.lines.filter(line=>line.includes('belongs in the family config')),[
-      'web-search-links: src/apps/cloudsunset/publish/example.js:1: search host belongs in the family config',
+      'web-search-links: src/apps/cloudsunset/features/dist/example.js:1: search host belongs in the family config',
     ]);
   });
 

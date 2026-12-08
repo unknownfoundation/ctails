@@ -9,7 +9,6 @@ GEMINI.md
 
 # Builds (rebuilt from the sources by the site's build scripts, never edited)
 /dist/
-/publish/
 /src/apps/*/dist/
 
 # Packages (the site takes no dependency; a tool's local install is never project content)

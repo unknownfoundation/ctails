@@ -16,7 +16,7 @@ function repository(t, files, tracked) {
   };
   git('init', '--quiet');
   const contents = {
-    '.gitignore': 'private-notes/\nlocal-notes.md\nforced/\ndist/\npublish/\nreports/\n',
+    '.gitignore': 'private-notes/\nlocal-notes.md\nforced/\ndist/\nreports/\n',
     '.git/info/exclude': 'excluded/\n',
     ...files,
   };
@@ -33,7 +33,7 @@ describe('the source population of repository checks', () => {
     const marker = ['TO', 'DO'].join('') + '\n';
     const paths = [
       'tracked.md', 'untracked.md', 'forced/tracked.md', 'private-notes/guide.md', 'local-notes.md', 'excluded/guide.md',
-      'dist/guide.md', 'publish/guide.md', 'reports/guide.md', 'src/apps/cloudsoup/dist/guide.md',
+      'dist/guide.md', 'reports/guide.md', 'src/apps/cloudsoup/dist/guide.md',
     ];
     const root = repository(t, {
       ...Object.fromEntries(paths.map(path => [path, marker])),
@@ -66,7 +66,6 @@ describe('the source population of repository checks', () => {
       'scripts/generate/keeping.mjs': "export function keepingDoc() { return ['docs/family/keeping.md', '# Keeping\\n']; }\n",
       'local-notes.md': 'A guide.\n',
       'dist/README.md': 'A guide.\n',
-      'publish/README.md': 'A guide.\n',
       'reports/README.md': 'A guide.\n',
     }, ['tracked/README.md', 'forced/README.md', 'docs/guide.md', 'docs/family/keeping.md', 'scripts/generate/keeping.mjs']);
     const docs = runCheck('docs', root);

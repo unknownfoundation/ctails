@@ -13,7 +13,6 @@
     "build:scripts": "node scripts/build/node-version.mjs && node scripts/build/js.mjs",
     "build:styles": "node scripts/build/node-version.mjs && node scripts/build/css.mjs",
     "build:product": "node scripts/build/build.mjs",
-    "build:publish": "node scripts/build/node-version.mjs && node scripts/build/publish.mjs",
     "build:golden": "node scripts/build/node-version.mjs && node scripts/test/build-golden.mjs",
     "test": "node scripts/run-gates.mjs test",
     "test:changed-pages": "node scripts/build/node-version.mjs && node scripts/test/changed-pages.mjs",

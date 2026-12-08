@@ -9,7 +9,7 @@ import { readApps, readSourcePopulation } from '../build/places.mjs';
 const APP_CODE_FOLDERS = ['build', 'components', 'consts', 'features', 'lib'];
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', '__pycache__', '.cache', 'coverage']);
-const GENERATED_OUTPUT = /^(?:(?:src\/apps\/[^/]+\/)?dist|reports|publish)$/;
+const GENERATED_OUTPUT = /^(?:(?:src\/apps\/[^/]+\/)?dist|reports)$/;
 let sourcePopulation;
 
 const argRoot = process.argv.find((a) => a.startsWith('--root='));
