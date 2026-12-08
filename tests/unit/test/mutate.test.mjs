@@ -59,6 +59,24 @@ const count = (mutations, killed, survived, { invalid = 0, timedOut = 0, errors 
   `mutate: ${mutations} mutations, ${killed} killed, ${survived} survived, ${invalid} invalid, ${timedOut} timed out, ${errors} test errors`;
 
 describe('mutate', () => {
+  for (const [name, empty] of [
+    ['only skipped cases', "it('subject', { skip: true }, () => assert.equal(subject.seven(), 7));"],
+    ['no cases', ''],
+  ]) {
+    it(`refuses a baseline with ${name} as invalid evidence`, () => {
+      const result = run({ module: SEVEN, test: TEST_HEAD + empty });
+      assert.equal(result.status, NOTHING_PROVED, result.output);
+      assert.equal(result.survivors.length, 0, result.output);
+    });
+
+    it(`counts a variant with ${name} as invalid rather than survived`, () => {
+      const test = TEST_HEAD + `if (subject.seven() === 7) it('subject', () => assert.equal(subject.seven(), 7)); else { ${empty} }`;
+      const result = run({ module: SEVEN, test });
+      assert.equal(result.last, count(2, 0, 0, { invalid: 2 }), result.output);
+      assert.equal(result.status, NOTHING_PROVED, result.output);
+    });
+  }
+
   it('flips a comparison: a test that pins both sides and the edge kills it', () => {
     const found = run({ module: LESS_THAN, test: testOf('  assert.equal(subject.lessThan(1, 2), true);\n  assert.equal(subject.lessThan(2, 1), false);\n  assert.equal(subject.lessThan(1, 1), false);') });
     assert.equal(found.last, count(2, 2, 0), found.output);

@@ -7,12 +7,22 @@ const AWS = {
   architecture_icons: 'https://aws.example/icons',
 };
 const CREDIT = 'Icons by AWS, under its terms';
-const context = { aws: () => AWS };
+const WORDS = {
+  'about.parts.unofficial.text': 'An unofficial site, not affiliated with AWS.',
+  'credits.awsMarks': "AWS's names and marks are AWS's:",
+  'credits.trademarkGuidelines': 'guidelines',
+  'credits.textLicence': "Our text and AWS's quotes are under",
+  'credits.ownLicence': 'CC BY-SA 4.0',
+  'common.newTab': '(opens a new tab)',
+  'credits.codeLicence': 'The code is under MIT.',
+  'credits.iconsUse': 'Icons: AWS Architecture Icons,',
+};
+const context = { aws: () => AWS, word: key => WORDS[key] };
 
 const NOTICES = {
   unofficial: '<p data-notice="unofficial">An unofficial site, not affiliated with AWS.</p>',
-  marks: `<p data-notice="marks">AWS's names and marks are AWS's: <a href="${AWS.trademark_guidelines}">guidelines</a>.</p>`,
-  textLicence: `<p data-notice="text-licence">Our text and AWS's quotes are under <a href="${AWS.documentation_licence}">CC BY-SA 4.0</a>.</p>`,
+  marks: `<p data-notice="marks">AWS's names and marks are AWS's: <a href="${AWS.trademark_guidelines}">guidelines</a></p>`,
+  textLicence: `<p data-notice="text-licence">Our text and AWS's quotes are under <a href="${AWS.documentation_licence}">CC BY-SA 4.0 (opens a new tab)</a></p>`,
   codeLicence: '<p data-notice="code-licence">The code is under MIT.</p>',
   icons: `<p data-notice="icons">Icons: AWS Architecture Icons, <a href="${AWS.architecture_icons}">source</a>. ${CREDIT}.</p>`,
 };
@@ -33,11 +43,11 @@ export const PLANTS = [
   plant('no notice of the text’s licence', without('textLicence'), ['holds no element marked data-notice="text-licence"']),
   plant('no notice of the code’s licence', without('codeLicence'), ['holds no element marked data-notice="code-licence"']),
   plant('a notice with no text', [...without('codeLicence'), '<p data-notice="code-licence"> </p>'], ['the notice code-licence shows no text']),
-  plant('a notice of the marks without its link', [...without('marks'), '<p data-notice="marks">AWS’s names and marks are AWS’s.</p>'], [`holds no link to ${AWS.trademark_guidelines}`]),
-  plant('a notice of the marks with a copy of the address, off by a letter', [...without('marks'), '<p data-notice="marks"><a href="https://aws.example/trademarks">guidelines</a></p>'], [`holds no link to ${AWS.trademark_guidelines}`]),
-  plant('a notice of the licence without its link', [...without('textLicence'), '<p data-notice="text-licence">CC BY-SA 4.0</p>'], [`holds no link to ${AWS.documentation_licence}`]),
+  plant('a notice of the marks without its link', [...without('marks'), NOTICES.marks.replace(/<a[^>]+>|<\/a>/g, '')], [`holds no link to ${AWS.trademark_guidelines}`]),
+  plant('a notice of the marks with a copy of the address, off by a letter', [...without('marks'), NOTICES.marks.replace(AWS.trademark_guidelines, AWS.trademark_guidelines + 's')], [`holds no link to ${AWS.trademark_guidelines}`]),
+  plant('a notice of the licence without its link', [...without('textLicence'), NOTICES.textLicence.replace(/<a[^>]+>|<\/a>/g, '')], [`holds no link to ${AWS.documentation_licence}`]),
   plant('an icon and no credit', [...EVERY, '<img src="../family/icons/aws/Arch_Amazon-S3_64.svg" alt="">'], ['shows an AWS icon (line 13) and holds no element marked data-notice="icons"']),
   plant('an icon marked and no credit', [...EVERY, '<svg data-aws-icon="a.svg"></svg>'], ['holds no element marked data-notice="icons"']),
-  plant('an icon and a credit without its link', [...EVERY, `<p data-notice="icons">AWS Architecture Icons. ${CREDIT}</p>`, '<img src="a/icons/aws/x.svg" alt="">'], [`holds no link to ${AWS.architecture_icons}`]),
+  plant('an icon and a credit without its link', [...EVERY, NOTICES.icons.replace(/<a[^>]+>|<\/a>/g, ''), '<img src="a/icons/aws/x.svg" alt="">'], [`holds no link to ${AWS.architecture_icons}`]),
   plant('a notice the contract does not know', [...EVERY, '<p data-notice="trust-us">Trust us</p>'], ['names no notice of the contract']),
 ];

@@ -97,7 +97,10 @@ for (const r of roots) {
   for (const f of walk(r)) {
     const p = rel(f);
     name(p, basename(f));
-    name(rel(dirname(f)), basename(dirname(f)));
+    for (let folder = dirname(f); ; folder = dirname(folder)) {
+      if (!judged.has(rel(folder))) name(rel(folder), basename(folder));
+      if (folder === r) break;
+    }
   }
 }
 

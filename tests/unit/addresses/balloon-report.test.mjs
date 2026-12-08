@@ -9,7 +9,7 @@ import { makeTree, removeTrees } from '../checks/tree.mjs';
 it('RP.01 saves the five Balloon source captures under a run named for each viewport width', t => {
   t.after(removeTrees);
   const paths = ['tests/addresses/balloon.mjs', 'tests/addresses/balloon-review.mjs', 'tests/addresses/source-targets.mjs', 'scripts/test/report-run.mjs', 'tests/lib/roots.mjs',
-    'tests/lib/build-reference.mjs'];
+    'tests/lib/build-reference.mjs', 'scripts/build/places.mjs'];
   const site = makeTree(Object.fromEntries(paths.map(path => [path, readFileSync(new URL('../../../' + path, import.meta.url), 'utf8')])));
   const run = spawnSync(process.execPath, ['--input-type=module', '--eval', `
     import { balloonActionCases } from './tests/addresses/balloon.mjs';

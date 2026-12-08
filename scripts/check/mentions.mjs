@@ -1,4 +1,4 @@
-// Documents, source comments and literal diagnostics avoid dates, history, work markers and checkout names.
+// Documents, source comments and literal diagnostics avoid dates, history, work markers and checkout names; only the folder `.tmp` and the tools' fallback `.tmp/scratch` may be named.
 // Diagnostic calls contribute their literal JavaScript text. Values assembled or interpolated at runtime need caller tests.
 // Data values and built distributions are outside the scan, but schema descriptions and authored fixtures are source.
 //   node scripts/check/mentions.mjs [<site>] [--root=<folder>]
@@ -9,10 +9,10 @@ import { ROOT, APPS, only, rel, read, walk, report } from './lib.mjs';
 import { comments, diagnostics } from './mentions/comments.mjs';
 import { BUG_REPORT, CALENDAR_DATE, OPEN_TASK, PROJECT_HISTORY } from './mentions/prose.mjs';
 
-const MACHINE_PATH = /(?:^|[\s(`'":=])\/(?:Applications|Users|private|home|tmp|var|opt\/homebrew|usr\/local)\//;
-const ABSOLUTE = /(?:^|[\s(`'":=<])(?:file:\/\/\/|\/(?!\/)(?:[\w.-]+\/|[\w.-]+\.[\w-]+\b)|[a-z]:[\\/][^\s]|\\\\[^\s\\]+[\\/]|~[\w.-]*[\\/]|\$(?:HOME|\{HOME\})[\\/]|%USERPROFILE%[\\/])/i;
-// a checkout's own working folder: what lives there is one developer's, so neither a doc nor code points into it
-const WORKING_FOLDER = /(?:^|[\s(`'":=\/])\.tmp\b/;
+const MACHINE_PATH = /(?:^|[\s(\[{`'":=<])\/(?:Applications|Users|private|home|tmp|var|opt\/homebrew|usr\/local)\//;
+const ABSOLUTE = /(?:^|[\s(\[{`'":=<])(?:file:\/\/\/|\/(?!\/)(?:[\w.-]+\/|[\w.-]+\.[\w-]+\b)|[a-z]:[\\/][^\s]|\\\\[^\s\\]+[\\/]|~[\w.-]*[\\/]|\$(?:HOME|\{HOME\})[\\/]|%USERPROFILE%[\\/])/i;
+// Other scratch paths belong to one checkout, not to its source.
+const WORKING_FOLDER = /(?<![\w.\\-])\.tmp\b(?!(?:\/scratch)?\/?(?:$|[\s`'")\]}>]|\\[nrt]|[.,;:!?](?=$|\s)))/;
 const AI = /\b(AI|assistants?|agents?|LLMs?|Claude|Codex|Gemini|GPT|Copilot)\b/i;
 // a code span that is one id joined by hyphens, an address's `#` or `?` before it allowed; or the address of a built
 // page of a site (`cloudsoup/generative-ai/index.html`, with its `#` or `?`), a folder of ids joined by hyphens

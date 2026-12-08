@@ -63,8 +63,8 @@ function wordsOf(ownDir) {
 let family;
 // the family's word whole (a string, or { one, many }), or its one form
 const familyTree = (key) => at(family ??= read(join(FAMILY_SRC, 'locales')), key);
-function familyWord(key) {
-  const w = familyTree(key);
+function familyWord(key, root) {
+  const w = root === undefined ? familyTree(key) : at(read(join(root, 'src/family/locales')), key);
   return w === undefined ? undefined : form(w);
 }
 

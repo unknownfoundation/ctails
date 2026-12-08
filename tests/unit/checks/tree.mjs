@@ -1,5 +1,5 @@
-// Scratch trees inherit the registered text separators unless a fixture supplies its own.
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+// Scratch trees supply their own check input registries.
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -10,13 +10,10 @@ const CHECKS = fileURLToPath(new URL('../../../scripts/check/', import.meta.url)
 const JSON_INDENT = 2;
 const trees = [];
 
-// the texts check's allowed separators, as the repository keeps them: a made tree takes the real rows unless a test
-// writes its own, so a page that uses each row is green in both
-const REAL_ALLOWED = JSON.parse(readFileSync(new URL('allowed.json', new URL('texts/', `file://${CHECKS}`)), 'utf8'));
 // what a check of the built pages keeps beside its script, as a made tree holds it unless a test wrote its own: its
-// list of held sites empty, for closed-words its table of words empty, for texts the real allowed separators
+// list of held sites empty, for closed-words its table of words empty, for texts no allowed separators
 const BUILT_CHECK_FILES = {
-  texts: { 'sites.json': [], 'allowed.json': REAL_ALLOWED },
+  texts: { 'sites.json': [], 'allowed.json': [] },
   'closed-words': { 'sites.json': [], 'words.json': {} },
   notices: { 'sites.json': [] },
   laws: { 'sites.json': [] },

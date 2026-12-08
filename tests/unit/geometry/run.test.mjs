@@ -17,6 +17,7 @@ it('measures only the requested widths and keeps the Sunset zoom in a default ru
   for (const name of ['build-reference', 'roots', 'selection']) {
     cpSync(join(ROOT, 'tests/lib', name + '.mjs'), join(root, 'tests/lib', name + '.mjs'));
   }
+  cpSync(join(ROOT, 'scripts/build/places.mjs'), join(root, 'scripts/build/places.mjs'));
   writeFileSync(join(root, 'tests/lib/browser.mjs'), `
     export const viewsOf = widths => widths.split(',').map(width => [width, Number(width), 100]);
     export const browser = () => ({

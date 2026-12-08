@@ -804,27 +804,28 @@ describe('acceptance diagnostics', () => {
     assert.deepEqual(readdirSync(join(root, dirname(logPath))), ['accept.log']);
   });
 
-  it('RP.01 stages both acceptance streams in system scratch while the child runs', () => {
+  it('RP.01 stages both acceptance streams in resolved scratch while the child runs', () => {
+    const scratch = join(makeTree({ 'scratch/.keep': '' }), 'scratch');
     const root = addressFixture(`
       import assert from 'node:assert/strict';
       import { fstatSync, readdirSync, statSync } from 'node:fs';
-      import { tmpdir } from 'node:os';
       import { join } from 'node:path';
-      const [folder, ...others] = readdirSync(tmpdir()).filter(name => name.startsWith('site-accept-'));
-      assert.ok(folder, 'expected acceptance child scratch in the system temporary folder');
+      const scratch = join(process.cwd(), '.tmp/scratch');
+      const [folder, ...others] = readdirSync(scratch).filter(name => name.startsWith('site-accept-'));
+      assert.ok(folder, 'expected acceptance child scratch in the resolved scratch folder');
       assert.deepEqual(others, []);
       for (const [stream, descriptor] of [['stdout', 1], ['stderr', 2]]) {
-        const expected = statSync(join(tmpdir(), folder, stream));
+        const expected = statSync(join(scratch, folder, stream));
         const actual = fstatSync(descriptor);
         assert.deepEqual([actual.dev, actual.ino], [expected.dev, expected.ino], stream);
       }
-      console.log('child: both streams staged in system scratch');
+      console.log('child: both streams staged in resolved scratch');
       console.log(${JSON.stringify(addressSummary({ selected: 1, checked: 2 }))});
-    `, [SUNSET], { 'scratch/.keep': '' });
-    const scratch = join(root, 'scratch');
+    `, [SUNSET]);
     const result = runAcceptance(root, SUNSET, { environment: { TMPDIR: scratch, TMP: scratch, TEMP: scratch } });
     assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.match(result.stdout, /^child: both streams staged in system scratch$/m);
+    assert.match(result.stdout, /^child: both streams staged in resolved scratch$/m);
+    assert.deepEqual(readdirSync(join(root, '.tmp/scratch')), []);
     assert.deepEqual(readdirSync(scratch), ['.keep']);
   });
 

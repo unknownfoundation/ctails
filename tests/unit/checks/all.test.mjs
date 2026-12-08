@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkFiles } from '../../../scripts/check/all.mjs';
-import { fixtureGit, makeTree, removeTrees } from './tree.mjs';
+import { fixtureGit, makeTree, removeTrees, runCheck } from './tree.mjs';
 
 const runner = readFileSync(new URL('../../../scripts/check/all.mjs', import.meta.url), 'utf8');
 const places = readFileSync(new URL('../../../scripts/build/places.mjs', import.meta.url), 'utf8');
@@ -134,7 +134,7 @@ describe('all checks', () => {
   });
 
   it('N019 passes each scoped option to its check', () => {
-    for (const [name, flag] of [['laws', '--dry'], ['links', '--assembled=dist'], ['supplements', '--tasks=tasks.json']]) {
+    for (const [name, flag] of [['laws', '--dry'], ['links', '--assembled=dist'], ['docpaths', '--from=HEAD']]) {
       const result = run({
         [name + '.mjs']: `if (!process.argv.includes(${JSON.stringify(flag)})) throw new Error('missing scoped option');
           console.log('${name}: 1 page read, 0 findings');`,
@@ -143,4 +143,60 @@ describe('all checks', () => {
       assert.match(result.stdout, /all: 1 checks run, 0 failed\n$/);
     }
   });
+
+  it('partitions grouped options among their owning checks', () => {
+    const leaf = (name, options) => `
+      const [site, root, ...options] = process.argv.slice(2);
+      if (site !== 'soup' || !root.startsWith('--root=') ||
+          JSON.stringify(options) !== ${JSON.stringify(JSON.stringify(options))}) {
+        throw new Error('${name}: unexpected arguments ' + JSON.stringify(process.argv.slice(2)));
+      }
+      console.log('${name}: 1 page read, 0 findings');
+    `;
+    const result = run({
+      'links.mjs': leaf('links', ['--assembled=dist']),
+      'laws.mjs': leaf('laws', ['--dry']),
+      'docpaths.mjs': leaf('docpaths', ['--from=HEAD', '--to=HEAD']),
+      'ordinary.mjs': leaf('ordinary', []),
+    }, 'soup', ['--assembled=dist', '--dry', '--from=HEAD', '--to=HEAD']);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    for (const name of ['links', 'laws', 'docpaths', 'ordinary']) {
+      assert.match(result.stdout, new RegExp(name + '[.]mjs\\t0\\t' + name + ': 1 page read, 0 findings'));
+    }
+    assert.match(result.stdout, /all: 4 checks run, 0 failed\n$/);
+  });
+
+  it('skips the design guide when System is selected and still runs applicable checks', () => {
+    const leaf = name => `console.log('${name}: 1 page read, 0 findings')`;
+    const result = run({
+      'src/apps/system/.keep': '',
+      'ui-design-system.mjs': 'throw new Error("unexpected design guide");',
+      'links.mjs': leaf('links'), 'schemas.mjs': leaf('schemas'),
+      'docpaths.mjs': leaf('docpaths'), 'ordinary.mjs': leaf('ordinary'),
+    }, 'system');
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /ui-design-system[.]mjs\tout of scope/);
+    for (const name of ['links', 'schemas', 'docpaths', 'ordinary']) {
+      assert.match(result.stdout, new RegExp(name + '[.]mjs\\t0\\t' + name + ': 1 page read, 0 findings'));
+    }
+    assert.match(result.stdout, /all: 4 checks run, 0 failed\n$/);
+  });
+});
+
+it('refuses the retired tasks flag at the grouped entry', () => {
+  const result = runCheck('all', makeTree({}), ['--check=supplements', '--tasks=tasks.json']);
+  assert.equal(result.code, 2);
+  assert.match(result.stderr, /unknown option --tasks/);
+  assert.equal(result.lines.length, 0);
+});
+
+it("passes a valid revision pair to the real docpaths check", () => {
+  const root = makeTree({ "src/apps/soup/pages.json": {}, "docs/soup/states.md": "# States" });
+  fixtureGit(root, "init", "--quiet");
+  fixtureGit(root, "add", ".");
+  fixtureGit(root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "--quiet", "-m", "Initial fixture");
+  const result = runCheck("all", root, ["--check=docpaths", "--from=HEAD", "--to=HEAD"]);
+  assert.equal(result.code, 1, result.stderr);
+  assert.ok(result.lines.includes("docpaths: HEAD..HEAD changes no path"));
+  assert.equal(result.last, "all: 1 checks run, 1 failed");
 });

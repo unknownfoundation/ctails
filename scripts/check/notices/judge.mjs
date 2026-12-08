@@ -29,6 +29,28 @@ const visibleText = node => collapse([...walk(node)]
   .filter(member => member.type === 'text' && !isCode(member) && isShown(member.parent))
   .map(member => member.text).join(''));
 
+function noticeWords(site, context, kind) {
+  const word = key => {
+    const value = context.word?.(key);
+    if (typeof value !== 'string' || !value.trim()) throw new Error('missing notice word ' + key);
+    return value;
+  };
+  switch (kind) {
+    case 'unofficial': return word('about.parts.unofficial.text');
+    case 'marks': return word('credits.awsMarks') + (site === 'cloudsunset' ? '' : ' ') + word('credits.trademarkGuidelines');
+    case 'code-licence': return word('credits.codeLicence');
+    case 'icons': return word('credits.iconsUse');
+    case 'text-licence': {
+      if (site === 'cloudsoup') return word('attribution.documentationLicence') + ' ' + word('credits.licence');
+      const link = word('credits.ownLicence') + ' ' + word('common.newTab');
+      if (site === 'cloudsunset') return word('credits.withLink')
+        .replace('{credit}', word('credits.documentationLicence')).replace('{link}', link);
+      const credit = site === 'cloudballoon' ? 'attribution.documentationLicence' : 'credits.textLicence';
+      return word(credit) + ' ' + link;
+    }
+  }
+}
+
 export function judge({ site, pages, context, iconCredit }) {
   const findings = [];
   let noticesRead = 0;
@@ -45,7 +67,7 @@ export function judge({ site, pages, context, iconCredit }) {
       if (![...NOTICES, ICON_CREDIT].some((notice) => notice.kind === kind)) { findings.push(`${page.path}:${node.line}: ${NOTICE}="${kind}" names no notice of the contract`); continue; }
       found.set(kind, [...(found.get(kind) ?? []), node]);
     }
-    for (const notice of icon ? [...NOTICES, ICON_CREDIT] : NOTICES) {
+    for (const notice of icon || found.has(ICON_CREDIT.kind) ? [...NOTICES, ICON_CREDIT] : NOTICES) {
       const elements = found.get(notice.kind) ?? [];
       if (elements.length === 0) {
         findings.push(`${page.path}: ${icon && notice === ICON_CREDIT ? `shows an AWS icon (line ${icon.line}) and ` : ''}holds no element marked ${NOTICE}="${notice.kind}": ${notice.says}`);
@@ -55,6 +77,12 @@ export function judge({ site, pages, context, iconCredit }) {
         const where = `${page.path}:${element.line}: the notice ${notice.kind}`;
         const text = visibleText(element);
         if (text === '') findings.push(`${where} shows no text`);
+        else {
+          const expected = collapse(noticeWords(site, context, notice.kind));
+          if (notice === ICON_CREDIT ? !text.startsWith(expected) : text !== expected) {
+            findings.push(`${where} must state ${notice.says}: "${expected}"`);
+          }
+        }
         if (notice === ICON_CREDIT && iconCredit) {
           const finding = iconCredit(where, text);
           if (finding) findings.push(finding);

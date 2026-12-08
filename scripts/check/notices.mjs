@@ -10,11 +10,12 @@
 //   code-licence   the code is under MIT
 //   icons          the icons are AWS's Architecture Icons, with a link to `site.aws.architecture_icons`; required on
 //                  a page that shows an icon, and no other
-// Each notice shows some text and, where it has a link, holds an `<a href>` equal to the record’s address. An AWS icon is
+// Each notice equals the words its product uses, except the icon credit which begins with those words and can add
+// generated credits. Linked notices hold an `<a href>` equal to the record’s address. An AWS icon is
 // an element with `data-aws-icon` or an `img` whose `src` has the path part `icons/aws/` (the folder of the family's AWS
 // icons). A notice in the head, a template, a fallback or a `hidden` subtree is no notice.
 //
-// Blind to: the words of a notice (the page's own; the contract gives none), an icon drawn inline with no `data-aws-icon`
+// Blind to: the meaning of the site's locale words, an icon drawn inline with no `data-aws-icon`
 // and no such path, and a page a script writes (Cloud Balloon's and Cloud Forest's screens that a press opens). The law is
 // about what the build wrote, so it is held here and no browser test holds it.
 //

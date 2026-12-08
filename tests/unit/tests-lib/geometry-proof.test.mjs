@@ -25,7 +25,7 @@ const views = [...Object.keys(findings), 'clean', 'lookalikes'].flatMap(page =>
 
 function prove(reportedViews, { stray = [], status = 1, port = 9800, flags = [], found = views, summary = {}, signal } = {}) {
   const files = {};
-  for (const path of ['tests/geometry/prove.mjs', 'tests/lib/roots.mjs', 'tests/lib/build-reference.mjs']) {
+  for (const path of ['tests/geometry/prove.mjs', 'tests/lib/roots.mjs', 'tests/lib/build-reference.mjs', 'scripts/build/places.mjs']) {
     files[path] = readFileSync(new URL('../../../' + path, import.meta.url), 'utf8');
   }
   const lines = [

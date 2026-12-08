@@ -1,6 +1,5 @@
 // Hold anchors in built documents, rendered loader records and browser producers to the family contract.
 //   node scripts/check/source-links/source-links.mjs [site] [--root=<folder>] [--dry]
-import { createHash } from 'node:crypto';
 import { existsSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +16,6 @@ import { inlineScriptAnchors, scriptAnchors } from './script.mjs';
 const CHECK = 'source-links';
 const EXCEPTIONS = 'scripts/check/source-links';
 const DOCUMENT_ORIGIN = 'https://family.invalid';
-const ACCEPTED_DIGEST = 'b1c2f8b2ae541a28a395c3c381f0eccbb1475360e2bb14fa20683794816cb545';
 
 function documentName(site, file) {
   return file.slice(`src/apps/${site}/dist/`.length);
@@ -105,23 +103,20 @@ function collectSourceLinkProblems({ sites, assembled }) {
 
 export function inspectSourceLinks({ sites, assembled, dry = false }) {
   const activeSites = sites.filter(site => PUBLIC_PRODUCTS.includes(site));
-  if (!activeSites.length) return { findings: [], reads: [] };
+  const ledger = join(ROOT, EXCEPTIONS, 'allowed.json');
+  if (!activeSites.length && !existsSync(ledger)) return { findings: [], reads: [] };
   const { findings, problems, measures } = collectSourceLinkProblems({ sites: activeSites, assembled });
   let used = 0;
   try {
-    const allowed = JSON.parse(read(join(ROOT, EXCEPTIONS, 'allowed.json')));
-    const snapshot = read(new URL('./accepted.json', import.meta.url));
-    if (createHash('sha256').update(snapshot).digest('hex') !== ACCEPTED_DIGEST) {
-      throw new Error('accepted.json differs from the accepted build ledger');
-    }
-    const accepted = JSON.parse(snapshot);
-    const result = reconcileExceptions({ problems, allowed, accepted, sites: activeSites, dry });
+    const allowed = JSON.parse(read(ledger));
+    const result = reconcileExceptions({ problems, allowed, sites: activeSites, dry });
     used = result.used;
     findings.push(...result.findings);
   } catch (error) {
     findings.push(EXCEPTIONS + ': cannot read exception ledger (' + error.message + ')');
   }
 
+  if (!activeSites.length) return { findings, reads: [] };
   return { findings, reads: [
     [measures.pages, 'source-law pages'],
     [measures.parts, 'loader parts'],

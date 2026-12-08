@@ -42,11 +42,11 @@ describe('names check', () => {
       `names: ${extra}: "Arch_Other_64.svg" is not kebab-case`,
       `names: ${nested}: "${original}" is not kebab-case`,
       `names: ${authored}: "${original}" is not kebab-case`,
-      'names: 11 file and folder names read, 2 banned words read, 0 word keys read, 1 icon manifests read, 3 findings',
+      'names: 15 file and folder names read, 2 banned words read, 0 word keys read, 1 icon manifests read, 3 findings',
     ]);
     const lawful = run({});
     assert.equal(lawful.code, 0, lawful.stderr);
-    assert.equal(lawful.last, 'names: 6 file and folder names read, 2 banned words read, 0 word keys read, 1 icon manifests read, 0 findings');
+    assert.equal(lawful.last, 'names: 10 file and folder names read, 2 banned words read, 0 word keys read, 1 icon manifests read, 0 findings');
   });
 
   for (const [name, source, problem] of [
@@ -60,7 +60,7 @@ describe('names check', () => {
       const location = `names: ${ICON_MANIFEST}: `;
       assert.ok(result.lines[0].startsWith(location));
       assert.match(result.lines[0].slice(location.length), problem);
-      assert.equal(result.last, 'names: 4 file and folder names read, 2 banned words read, 0 word keys read, 1 icon manifests read, 1 finding');
+      assert.equal(result.last, 'names: 6 file and folder names read, 2 banned words read, 0 word keys read, 1 icon manifests read, 1 finding');
     });
   }
 
@@ -130,7 +130,7 @@ describe('names check', () => {
   it('ends green on names that keep the rules, naming the names, banned words and keys read', () => {
     const result = runCheck('names', tree());
     assert.equal(result.code, 0);
-    assert.equal(result.last, 'names: 2 file and folder names read, 2 banned words read, 0 word keys read, 0 icon manifests read, 0 findings');
+    assert.equal(result.last, 'names: 3 file and folder names read, 2 banned words read, 0 word keys read, 0 icon manifests read, 0 findings');
   });
 
   it('ends red, naming the reason, where the glossary holds no table of banned words', () => {
@@ -160,4 +160,15 @@ describe('names check', () => {
     const result = runCheck('names', tree({ 'src/apps/soup/locales/side.json': { Menu_Open: 'Open' } }));
     assert.ok(result.lines.includes('names: src/apps/soup/locales/side.json: key "side.Menu_Open" is not lowerCamel segments'));
   });
+});
+
+it('judges an invalid ancestor exactly once even when only deeper folders contain files', () => {
+  const result = runCheck('names', tree({
+    'src/apps/soup/BadName/deep/one.js': '',
+    'src/apps/soup/BadName/other/two.js': '',
+  }));
+  assert.equal(result.code, 1, result.lines.join('\n'));
+  assert.deepEqual(result.lines.filter(line => line.includes('BadName:')), [
+    'names: src/apps/soup/BadName: "BadName" is not kebab-case',
+  ]);
 });

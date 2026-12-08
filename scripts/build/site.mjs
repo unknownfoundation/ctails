@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { checkBalloonCatalogue } from '../lib/balloon-catalogue.mjs';
 import { firstLoad } from '../lib/first-load.mjs';
-import { listParts, renderListScript, resolveParts } from './parts.mjs';
+import { listParts, readWeightBudgets, renderListScript, resolveParts } from './parts.mjs';
 import { foldersOverlap, PUBLIC_PRODUCTS, ROOT } from './places.mjs';
 import { rootPage } from './site-page.mjs';
 import { addRobotsMeta, readRobotsAgents, renderRobotsFile } from './robots.mjs';
@@ -31,7 +31,7 @@ function requireFile(path, kind) {
   return path;
 }
 
-function checkPartIndexes(dist, parts) {
+function checkPartIndexes(dist, parts, budgets) {
   const folder = join(dist, parts.out);
   const json = requireFile(join(folder, 'parts.json'), 'loader index');
   const script = requireFile(join(folder, 'parts.js'), 'loader index');
@@ -46,7 +46,7 @@ function checkPartIndexes(dist, parts) {
   }
   if (readFileSync(script, 'utf8') !== renderListScript(indexed)) throw new Error(`${script}: differs from ${json}`);
   const files = indexed.map(({ name, file }) => ({ name, source: requireFile(join(folder, file), 'indexed part') }));
-  const { list, problems } = listParts({ parts: { ...parts, files }, read: file => readFileSync(file, 'utf8') });
+  const { list, problems } = listParts({ parts: { ...parts, files }, read: file => readFileSync(file, 'utf8'), budgets });
   if (problems.length) throw new Error(`${json}: ${problems.join('; ')}`);
   const names = parts.files.map(({ name }) => name).sort();
   if (!isDeepStrictEqual(list, indexed) || !isDeepStrictEqual(names, list.map(({ name }) => name))) {
@@ -76,7 +76,7 @@ function collect(root) {
     }
     if (parts) {
       for (const { name } of parts.files) requireFile(join(dist, parts.out, `${name}.js`), 'declared part');
-      checkPartIndexes(dist, parts);
+      checkPartIndexes(dist, parts, readWeightBudgets(root));
     }
     if (product === 'cloudballoon') checkBalloonCatalogue(app, home);
     for (const folder of [product, 'family']) {
@@ -106,11 +106,15 @@ function checkDestination(folder, output) {
   try {
     const manifest = join(folder, OWNERSHIP);
     if (!lstatSync(manifest, { throwIfNoEntry: false })?.isFile()) throw new Error('missing build inventory');
-    if (!isDeepStrictEqual(JSON.parse(readFileSync(manifest, 'utf8')), inventory(folder))) {
+    const record = JSON.parse(readFileSync(manifest, 'utf8'));
+    // Folders assembled before the inventory lost its sources still carry the same file hashes.
+    const hashes = record && Object.keys(record).length === 2 && Object.hasOwn(record, 'hashes') &&
+      Object.hasOwn(record, 'sources') ? record.hashes : record;
+    if (!isDeepStrictEqual(hashes, inventory(folder))) {
       throw new Error('files differ from the build inventory');
     }
   } catch (error) {
-    throw new Error(`output must be empty or contain a CTales build: ${output} (${error.message})`, { cause: error });
+    throw new Error(`output must be empty or contain a CTales build: ${output} (${error.message}); move the folder aside or remove it`, { cause: error });
   }
 }
 
@@ -135,7 +139,7 @@ export function assembleSite(root, output) {
       mkdirSync(dirname(target), { recursive: true });
       copyFileSync(source, target);
     }
-    writeFileSync(join(next, 'index.html'), addRobotsMeta(rootPage(), agents));
+    writeFileSync(join(next, 'index.html'), addRobotsMeta(rootPage(root), agents));
     writeFileSync(join(next, 'robots.txt'), renderRobotsFile(agents));
     writeFileSync(join(next, OWNERSHIP), JSON.stringify(inventory(next)) + '\n');
     const existing = lstatSync(out, { throwIfNoEntry: false });

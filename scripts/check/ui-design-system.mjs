@@ -10,7 +10,8 @@ const findings = [];
 let pages = [];
 const GENERATOR = 'scripts/generate/ui-design-system.mjs';
 if (only === 'system' && APPS.includes(only)) {
-  report('ui-design-system', [], [[APPS.length, 'site', undefined, 'without a design guide'], [0, 'pages']]);
+  console.log('ui-design-system: system: out of scope (no design guide)');
+  report('ui-design-system', [], [[0, 'pages']]);
 }
 let operation = `loading ${GENERATOR}`;
 try {
@@ -35,4 +36,4 @@ try {
   findings.push(`${operation}: ${error.message}`);
   if (error.cause) console.error(error.cause);
 }
-report('ui-design-system', findings, [[pages.length, pages.length === 1 ? 'page' : 'pages']]);
+report('ui-design-system', findings, [[pages.length, pages.length === 1 ? 'page' : 'pages', findings.length ? undefined : 'no applicable design guide rendered']]);

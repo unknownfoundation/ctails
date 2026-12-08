@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { PRESS, familyPress } from './sound.mjs';
 import { resolveParts, writeParts } from './parts.mjs';
 import { readApps } from './places.mjs';
+import { firstLoad } from '../lib/first-load.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const site = process.argv[2];
@@ -60,17 +61,8 @@ function source(at) {
   }
   return null;
 }
-// `loads` is the set of the files one page loads, kept for the budget of a page's first load: a stylesheet another page
-// copied already still brings in the files it names, which `named` keeps by stylesheet
-const named = new Map();
-function addLoad(at, loads) {
-  if (loads.has(at)) return;
-  loads.add(at);
-  for (const child of named.get(at) || []) addLoad(child, loads);
-}
-function take(abs, loads) {
+function take(abs) {
   const at = where(abs);
-  if (loads) addLoad(at, loads);
   if (copied.has(at)) return;
   copied.add(at);
   if (MADE[at]) { mkdirSync(dirname(abs), { recursive: true }); writeFileSync(abs, MADE[at]()); return; }
@@ -85,25 +77,19 @@ function take(abs, loads) {
   }
   if (at.endsWith('.css')) {
     const css = readFileSync(src, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    const children = [];
-    named.set(at, children);
     for (const m of css.matchAll(/url\(\s*(['"]?)(?<url>[^'")]+)\1\s*\)|@import\s+(['"])(?<imported>[^'"]+)\3/g)) {
       const u = (m.groups.url || m.groups.imported).split('#')[0].split('?')[0];
       if (!u || /^(data|https?):/i.test(u)) continue;
-      children.push(where(resolve(dirname(abs), u)));
-      take(resolve(dirname(abs), u), loads);
+      take(resolve(dirname(abs), u));
     }
   }
 }
-const loadsOfPage = new Map();
 for (const page of pages) {
   const html = readFileSync(page, 'utf8');
-  const loads = new Set();
-  loadsOfPage.set(page, loads);
   for (const m of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
     const u = m[1].split('#')[0].split('?')[0];
     if (!u || /^[a-z]+:/i.test(u) || !FILE.test(u)) continue;
-    take(resolve(dirname(page), u), loads);
+    take(resolve(dirname(page), u));
   }
 }
 // The files a site's script asks for at run time, by an address it builds (Cloud Forest's "another animal" sets
@@ -123,10 +109,10 @@ if ([...copied].some(path => /^family\/fonts\/.*\.(?:woff2?|ttf|otf)$/i.test(pat
 // of parts and each part go into dist/, and the budget of a part and of a page's first load is held.
 let partsWritten = null;
 if (build.parts) {
+  const dependencies = new Map();
   const weighed = pages.map((page) => ({
     page: where(page),
-    bytes: statSync(page).size,
-    files: [...loadsOfPage.get(page)].filter((at) => existsSync(join(DIST, at))).map((at) => ({ at, bytes: statSync(join(DIST, at)).size })),
+    bytes: firstLoad(page, { dist: DIST, dependencies, includeLazyImages: false }).bytes,
   }));
   partsWritten = writeParts({ root: ROOT, dist: DIST, parts: resolveParts(ROOT, site, build.parts), pages: weighed });
   for (const problem of partsWritten.problems) { faults++; console.error(`dist: ${problem}`); }

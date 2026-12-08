@@ -17,10 +17,18 @@ import { judge } from '../../../scripts/check/notices/judge.mjs';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
 const AWS = { trademark_guidelines: 'https://aws.test/marks', documentation_licence: 'https://licence.test/by-sa', architecture_icons: 'https://aws.test/icons' };
+const ABOUT = { parts: { unofficial: { text: 'Unofficial.' } } };
+const CREDITS = { awsMarks: 'AWS’s marks:', trademarkGuidelines: 'Marks', textLicence: 'Text is under',
+  ownLicence: 'CC BY-SA 4.0', licence: 'CC BY-SA 4.0 (opens a new tab)', codeLicence: 'MIT', iconsUse: 'Icon' };
+const ATTRIBUTION = { documentationLicence: 'Text is under' };
+const COMMON = { newTab: '(opens a new tab)' };
+const WORDS = { about: ABOUT, credits: CREDITS, attribution: ATTRIBUTION, common: COMMON };
+const word = key => key.split('.').reduce((value, part) => value?.[part], WORDS);
+const LOCALES = Object.fromEntries(Object.entries(WORDS).map(([name, value]) => ['src/family/locales/' + name + '.json', value]));
 const NOTICES = {
   unofficial: '<p data-notice="unofficial">Unofficial.</p>',
-  marks: `<p data-notice="marks"><a href="${AWS.trademark_guidelines}">Marks</a></p>`,
-  text: `<p data-notice="text-licence"><a href="${AWS.documentation_licence}">CC BY-SA 4.0</a></p>`,
+  marks: `<p data-notice="marks">AWS’s marks: <a href="${AWS.trademark_guidelines}">Marks</a></p>`,
+  text: `<p data-notice="text-licence">Text is under <a href="${AWS.documentation_licence}">CC BY-SA 4.0 (opens a new tab)</a></p>`,
   code: '<p data-notice="code-licence">MIT</p>',
   icons: `<p data-notice="icons"><a href="${AWS.architecture_icons}">Icons</a></p>`,
 };
@@ -29,7 +37,7 @@ const FOUR = [NOTICES.unofficial, NOTICES.marks, NOTICES.text, NOTICES.code].joi
 function run(body, aws = AWS, iconCredit) {
   let result;
   assert.doesNotThrow(() => {
-    result = judge({ site: 'soup', pages: [{ path: 'p.html', tree: parse(`<body>${body}</body>`) }], context: { aws: () => aws }, iconCredit });
+    result = judge({ site: 'soup', pages: [{ path: 'p.html', tree: parse(`<body>${body}</body>`) }], context: { aws: () => aws, word }, iconCredit });
   });
   assert.ok(result, 'the judge returned findings and counts');
   return result;
@@ -59,20 +67,20 @@ describe('notices judge', () => {
     const credit = 'Icons by AWS';
     const checkCredit = (where, text) => text.includes(credit) ? undefined : `${where} shows no credit line "${credit}"`;
     const check = words => run(`${FOUR}<img src="icons/aws/one.svg"><p data-notice="icons">` +
-      `<a href="${AWS.architecture_icons}">Artwork</a> ${words}</p>`, AWS, checkCredit).findings;
+      `Icon <a href="${AWS.architecture_icons}">Artwork</a> ${words}</p>`, AWS, checkCredit).findings;
     assert.deepEqual(check(`<span hidden>${credit}</span>`), ['p.html:1: the notice icons shows no credit line "Icons by AWS"']);
     assert.deepEqual(check(`<span>${credit}</span>`), []);
   });
 
   it('finds a notice with no link, and a link that is a copy of the address off by a letter', () => {
-    assert.match(findingsOf(FOUR.replace(NOTICES.marks, '<p data-notice="marks">Marks</p>'))[0], /holds no link to https:\/\/aws\.test\/marks \(site\.aws\.trademark_guidelines\)/);
+    assert.match(findingsOf(FOUR.replace(NOTICES.marks, '<p data-notice="marks">AWS’s marks: Marks</p>'))[0], /holds no link to https:\/\/aws\.test\/marks \(site\.aws\.trademark_guidelines\)/);
     assert.match(findingsOf(FOUR.replace(AWS.documentation_licence, 'https://licence.test/by-sa/'))[0], /holds no link to https:\/\/licence\.test\/by-sa /);
   });
 
   it('takes for a link only an anchor with an href, and not another element that holds the address', () => {
-    const noAnchor = FOUR.replace(NOTICES.marks, `<p data-notice="marks"><span href="${AWS.trademark_guidelines}">Marks</span></p>`);
+    const noAnchor = FOUR.replace(NOTICES.marks, `<p data-notice="marks">AWS’s marks: <span href="${AWS.trademark_guidelines}">Marks</span></p>`);
     assert.match(findingsOf(noAnchor)[0], /holds no link to https:\/\/aws\.test\/marks/);
-    const noHref = FOUR.replace(NOTICES.marks, '<p data-notice="marks"><a name="x">Marks</a></p>');
+    const noHref = FOUR.replace(NOTICES.marks, '<p data-notice="marks">AWS’s marks: <a name="x">Marks</a></p>');
     assert.match(findingsOf(noHref)[0], /holds no link to https:\/\/aws\.test\/marks/);
   });
 
@@ -108,6 +116,7 @@ describe('notices judge', () => {
 
 function heldNoticeCheck(credit) {
   return runCheck('notices', makeTree({
+    ...LOCALES,
     'scripts/check/notices/sites.json': ['cloudsoup'],
     'src/apps/cloudsoup/data/schemas/index.schema.json': { type: 'object', required: ['aws'] },
     'src/apps/cloudsoup/data/index.json': { aws: AWS },
@@ -153,7 +162,7 @@ describe('notices check', () => {
   });
 
   it('reads the index of a made site data by --dry and finds the address it does not hold', () => {
-    const files = { 'src/apps/cloudsoup/data/schemas/index.schema.json': { type: 'object', required: ['aws'] },
+    const files = { ...LOCALES, 'src/apps/cloudsoup/data/schemas/index.schema.json': { type: 'object', required: ['aws'] },
       'src/apps/cloudsoup/data/index.json': {aws: {}}, 'src/apps/cloudsoup/dist/cloudsoup/index.html': `<body>${FOUR}</body>` };
     const result = runCheck('notices', makeTree(files), ['cloudsoup', '--dry']);
     assert.equal(result.code, 1);
@@ -175,5 +184,62 @@ describe('notices check', () => {
       assert.equal(lawful.code, 0, lawful.stderr);
       assert.match(lawful.last, /1 sites held, 1 pages read, 5 notices read, 0 findings$/);
     });
+  }
+});
+
+it('refuses nonempty notice text that omits the proposition despite its correct mark and link', () => {
+  for (const [kind, original, replacement] of [
+    ['unofficial', NOTICES.unofficial, '<p data-notice="unofficial">Welcome.</p>'],
+    ['text-licence', NOTICES.text, `<p data-notice="text-licence"><a href="${AWS.documentation_licence}">Read more</a></p>`],
+    ['code-licence', NOTICES.code, '<p data-notice="code-licence">All rights reserved.</p>'],
+  ]) {
+    assert.match(findingsOf(FOUR.replace(original, replacement)).join('\n'), new RegExp('the notice ' + kind + '.*must state'));
+  }
+});
+
+it('accepts a licence statement that names the licence through its required link', () => {
+  const linked = `<p data-notice="text-licence">AWS publishes its documentation under the <a href="${AWS.documentation_licence}">Licence</a></p>`;
+  const result = judge({ site: 'cloudsoup',
+    context: { aws: () => AWS, word: key => ({ 'attribution.documentationLicence': 'AWS publishes its documentation under the',
+      'credits.licence': 'Licence' })[key] ?? word(key) },
+    pages: [{ path: 'p.html', tree: parse(FOUR.replace(NOTICES.text, linked)) }] });
+  assert.deepEqual(result.findings, []);
+});
+
+it('refuses negated or unrelated notices even when their marks and links are correct', () => {
+  const words = {
+    'about.parts.unofficial.text': 'This is an unofficial site, not affiliated with AWS.',
+    'credits.awsMarks': 'AWS’s names and marks belong to AWS:',
+    'credits.trademarkGuidelines': 'Trademark guidelines',
+    'credits.textLicence': 'Our text is under',
+    'credits.ownLicence': 'CC BY-SA 4.0',
+    'credits.codeLicence': 'Our code is under MIT.',
+    'credits.iconsUse': 'AWS’s icons, unaltered:',
+    'common.newTab': '(opens a new tab)',
+  };
+  const notices = {
+    unofficial: '<p data-notice="unofficial">This is an unofficial site, not affiliated with AWS.</p>',
+    marks: `<p data-notice="marks">AWS’s names and marks belong to AWS: <a href="${AWS.trademark_guidelines}">Trademark guidelines</a></p>`,
+    'text-licence': `<p data-notice="text-licence">Our text is under <a href="${AWS.documentation_licence}">CC BY-SA 4.0 (opens a new tab)</a></p>`,
+    'code-licence': '<p data-notice="code-licence">Our code is under MIT.</p>',
+    icons: `<p data-notice="icons">AWS’s icons, unaltered: <a href="${AWS.architecture_icons}">Artwork</a></p>`,
+  };
+  const check = (kind, replacement) => judge({
+    site: 'cloudforest',
+    context: { aws: () => AWS, word: key => words[key] },
+    pages: [{ path: 'p.html', tree: parse('<img data-aws-icon>' + Object.entries(notices).map(([name, html]) =>
+      kind === name ? replacement : html).join('')) }],
+  }).findings;
+  assert.deepEqual(check(), []);
+  for (const [kind, replacement] of [
+    ['unofficial', '<p data-notice="unofficial">Not affiliated with Microsoft.</p>'],
+    ['unofficial', '<p data-notice="unofficial">This is not an unofficial site.</p>'],
+    ['text-licence', notices['text-licence'].replace('Our text is under', 'Our text is not under')],
+    ['code-licence', notices['code-licence'].replace('is under', 'is not under')],
+    ['marks', notices.marks.replace('belong to', 'do not belong to')],
+    ['icons', notices.icons.replace('AWS’s icons, unaltered:', 'Not AWS’s icons:')],
+  ]) {
+    assert.equal(check(kind, replacement).length, 1, kind);
+    assert.match(check(kind, replacement)[0], new RegExp('notice ' + kind + '.*must state'));
   }
 });

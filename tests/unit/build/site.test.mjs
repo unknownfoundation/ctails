@@ -20,7 +20,7 @@ const inlineCatalogue = areaIds => '<script type="application/json" id="catalogu
 const balloon = 'src/apps/cloudballoon/dist/cloudballoon';
 const products = ['cloudsoup', 'cloudballoon', 'cloudforest', 'cloudsunset'];
 const ROBOTS = 'User-agent: *\nDisallow: /\n\nUser-agent: FirstBot\nAllow: /\n\nUser-agent: SecondBot\nAllow: /\n';
-const copyBuild = root => cpSync(new URL('../../../scripts/build/', import.meta.url), join(root, 'scripts/build'), { recursive: true });
+const copyBuild = root => cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
 const runBuild = (root, command, ...args) => spawnSync(process.execPath, [`scripts/build/${command}.mjs`, ...args],
   { cwd: root, encoding: 'utf8' });
 
@@ -56,6 +56,9 @@ function fixture() {
   const files = {
     'src/apps/system/dist/system/index.html': 'sheet',
     'src/family/config/robots-agents.json': { allowed: ['FirstBot', 'SecondBot'] },
+    'src/family/locales/masthead.json': { cloud: 'Cloud' },
+    'src/family/locales/bar.json': { products: { cloudsoup: 'Soup' } },
+    'scripts/check/weight/budgets.json': { default: 512000, sites: {} },
   };
   for (const product of products) {
     const dist = `src/apps/${product}/dist`;
@@ -84,6 +87,102 @@ function fixture() {
 
 describe('the assembled site', () => {
   after(removeTrees);
+
+  it('the root landing page uses the selected root’s current words', () => {
+    const { root, out } = fixture();
+    const locale = join(root, 'src/family/locales/bar.json');
+    for (const name of ['Broth', 'Stew']) {
+      writeFileSync(locale, JSON.stringify({ products: { cloudsoup: name } }));
+      assembleSite(root, out);
+      const html = readFileSync(join(out, 'index.html'), 'utf8');
+      assert.ok(html.includes(`<title>Cloud ${name}</title>`));
+      assert.ok(html.includes(`>Cloud ${name}</a>`));
+    }
+  });
+
+  it('checks part sizes against the selected assembly root’s budget', () => {
+    const { root, out } = fixture();
+    const budget = join(root, 'scripts/check/weight/budgets.json');
+    const bytes = Buffer.byteLength(part);
+    writeFileSync(budget, JSON.stringify({ default: bytes - 1, sites: {} }));
+    assert.throws(() => assembleSite(root, out), new RegExp(`part data: ${bytes} bytes, over the budget of ${bytes - 1}`));
+    assert.equal(existsSync(out), false);
+    writeFileSync(budget, JSON.stringify({ default: bytes, sites: {} }));
+    assembleSite(root, out);
+    assert.equal(readFileSync(join(out, 'cloudballoon/parts/data.js'), 'utf8'), part);
+  });
+
+  it('replaces an intact older build with the current inventory', () => {
+    const { root, out } = fixture();
+    assembleSite(root, out);
+    const record = join(out, '.ctales-build.json');
+    const hashes = JSON.parse(readFileSync(record, 'utf8'));
+    const sources = Object.fromEntries(Object.keys(hashes).map(path => [path, { product: path.split('/')[0], file: 'old/' + path }]));
+    writeFileSync(record, JSON.stringify({ hashes, sources }));
+    const changed = 'new home';
+    writeFileSync(join(root, 'src/apps/cloudsoup/dist/cloudsoup/index.html'), changed);
+    assembleSite(root, out);
+    assert.equal(readFileSync(join(out, 'cloudsoup/index.html'), 'utf8'), changed);
+    assert.deepEqual(JSON.parse(readFileSync(record, 'utf8')), {
+      ...hashes, 'cloudsoup/index.html': createHash('sha256').update(changed).digest('hex'),
+    });
+  });
+
+  it('refuses to replace unrelated files even with an older build record', () => {
+    const { root, out } = fixture();
+    assembleSite(root, out);
+    const record = join(out, '.ctales-build.json');
+    const hashes = JSON.parse(readFileSync(record, 'utf8'));
+    const legacy = JSON.stringify({ hashes, sources: {} });
+    writeFileSync(record, legacy);
+    const note = join(out, 'keep.txt');
+    writeFileSync(note, 'keep');
+    assert.throws(() => assembleSite(root, out), /files differ from the build inventory.*move the folder aside or remove it/);
+    assert.equal(readFileSync(note, 'utf8'), 'keep');
+    assert.equal(readFileSync(record, 'utf8'), legacy);
+  });
+
+  it('refuses an unrecognised or unreadable inventory and tells the developer how to proceed', () => {
+    const { root, out } = fixture();
+    assembleSite(root, out);
+    const record = join(out, '.ctales-build.json');
+    for (const bad of ['{}', 'not JSON']) {
+      writeFileSync(record, bad);
+      assert.throws(() => assembleSite(root, out), /output must be empty or contain a CTales build.*move the folder aside or remove it/);
+      assert.equal(readFileSync(record, 'utf8'), bad);
+      assert.equal(readFileSync(join(out, 'cloudsoup/index.html'), 'utf8'), 'cloudsoup');
+    }
+  });
+
+  it('requires the local font a retained stylesheet names', () => {
+    const { root, out } = fixture();
+    const dist = join(root, 'src/apps/cloudsoup/dist');
+    writeFileSync(join(dist, 'cloudsoup/index.html'), '<link rel="stylesheet" href="own.css">');
+    writeFileSync(join(dist, 'cloudsoup/own.css'), '@font-face { src: url(own.woff2); }');
+    const font = join(dist, 'cloudsoup/own.woff2');
+    writeFileSync(font, 'font bytes');
+    assembleSite(root, out);
+    assert.equal(readFileSync(join(out, 'cloudsoup/own.woff2'), 'utf8'), 'font bytes');
+    unlinkSync(font);
+    assert.throws(() => assembleSite(root, out), /missing local resource.*own\.woff2/);
+    assert.equal(readFileSync(join(out, 'cloudsoup/own.woff2'), 'utf8'), 'font bytes');
+  });
+
+  it('does not upload the assembly’s private inventory in the Pages workflow', () => {
+    const { root, out } = fixture();
+    const workflow = readFileSync(new URL('../../../.github/workflows/pages.yml', import.meta.url), 'utf8');
+    const afterBuild = workflow.split('- run: npm run build')[1];
+    const [preparation, upload] = afterBuild.split(/- uses: actions\/upload-pages-artifact@v\d+/);
+    const uploadPath = upload.match(/^\s+path: (\S+)$/m)[1];
+    assembleSite(root, out);
+    assert.ok(existsSync(join(out, '.ctales-build.json')));
+    for (const [, command] of preparation.matchAll(/^\s*- run: (.+)$/gm)) {
+      const run = spawnSync(command, { shell: true, cwd: root, encoding: 'utf8' });
+      assert.equal(run.status, 0, run.stderr + run.stdout);
+    }
+    assert.equal(existsSync(join(root, uploadPath, '.ctales-build.json')), false);
+    assert.equal(readFileSync(join(root, uploadPath, 'cloudsoup/index.html'), 'utf8'), 'cloudsoup');
+  });
 
   it('N036 assembly keeps both consumers of a shared asset and removes an obsolete page', () => {
     const { root, out } = fixture();

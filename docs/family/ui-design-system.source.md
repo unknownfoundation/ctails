@@ -245,7 +245,7 @@ const headingMarks = renderSectionSources({ pages, word, escape });
 const credit = renderNamedSourceLink({ source, word, escape });
 ```
 
-A browser answer includes the renderer before its caller in the script bundle, and carries the shared source words in Cloud Balloon's script words and Cloud Forest's table words. The links check reads the built pages and runs the Balloon and Forest answer producers with the shipped records and words. Its [active exception ledger](../../scripts/check/source-links/allowed.json) holds a count for each built file, output kind and fault, and the [accepted ledger](../../scripts/check/source-links/accepted.json) bounds them.
+A browser answer includes the renderer before its caller in the script bundle, and carries the shared source words in Cloud Balloon's script words and Cloud Forest's table words. The links check reads the built pages and runs the Balloon and Forest answer producers with the shipped records and words. Its [exception ledger](../../scripts/check/source-links/allowed.json) names each allowed occurrence by built file, output kind, rule, canonical location (the standalone built path and any rendered-record fragment), line and address; a missing or moved occurrence is a finding.
 
 ```sh
 node scripts/check/source-links/source-links.mjs

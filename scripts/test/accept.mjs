@@ -11,12 +11,11 @@ import '../build/node-version.mjs';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { closeSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, writeSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkAddressObservations, formatAddressObservation, planAddresses, readAddressCounts } from '../../tests/lib/shards.mjs';
 import { reviewBuildEnvironment } from '../build/review-addresses.mjs';
-import { PUBLIC_PRODUCTS } from '../build/places.mjs';
+import { PUBLIC_PRODUCTS, resolveScratchParent } from '../build/places.mjs';
 import { findBuildProblem } from './build-freshness.mjs';
 import { makeReportRun } from './report-run.mjs';
 import inventory from './browser-inventory.json' with { type: 'json' };
@@ -146,7 +145,7 @@ export function planSteps(product, { port, files = requiredTestFiles(product), f
 async function runInSite(command, args) {
   const env = reviewBuildEnvironment(process.env, { reviewAddresses: true });
   delete env.NODE_TEST_CONTEXT;
-  const folder = mkdtempSync(join(tmpdir(), 'site-accept-'));
+  const folder = mkdtempSync(join(resolveScratchParent(SITE), 'site-accept-'));
   const outputPaths = ['stdout', 'stderr'].map(stream => join(folder, stream));
   const descriptors = [];
   try {

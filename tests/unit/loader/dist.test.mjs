@@ -13,7 +13,6 @@ import { spawnSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
 import { fixtureGit } from '../checks/tree.mjs';
 
-const BUILD = new URL('../../../scripts/build/', import.meta.url).pathname;
 const FIVE_HUNDRED_KILOBYTES = 512000;
 const HEAVY = 'x'.repeat(FIVE_HUNDRED_KILOBYTES);
 const PART = "window.FamilyParts.register('alpha', { q: [1] });\n";
@@ -23,11 +22,7 @@ const pageOf = (head) => `<!doctype html><html><head>${head}</head><body></body>
 // a site `a` with two pages that share a stylesheet, which names `sharedFile` (a path from the stylesheet)
 function makeRepository({ sharedFile, withParts = true }) {
   const root = mkdtempSync(join(tmpdir(), 'dist-test-'));
-  mkdirSync(join(root, 'scripts', 'build'), { recursive: true });
-  for (const file of ['dist.mjs', 'parts.mjs', 'sound.mjs', 'code-walk.mjs', 'review-addresses.mjs', 'places.mjs']) copyFileSync(join(BUILD, file), join(root, 'scripts', 'build', file));
-  const budgetFolder = 'scripts/check/weight';
-  mkdirSync(join(root, budgetFolder), { recursive: true });
-  copyFileSync(new URL('../../../scripts/check/weight/budgets.json', import.meta.url), join(root, budgetFolder, 'budgets.json'));
+  cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
   mkdirSync(join(root, 'src/apps', 'a'), { recursive: true });
   mkdirSync(join(root, 'src/apps', 'a', 'dist', 'a'), { recursive: true });
   mkdirSync(join(root, 'src/family', 'assets', 'fonts'), { recursive: true });
@@ -51,6 +46,25 @@ function runDist(root, mode) {
 }
 
 describe('the budget of a first load, as the build holds it', () => {
+  it('ships lazy images but weighs the same first-load bytes as the inventory', t => {
+    const root = makeRepository({ sharedFile: '../family/fonts/face.woff2' });
+    t.after(() => rmSync(root, { recursive: true }));
+    const dist = join(root, 'src/apps/a/dist');
+    const page = join(dist, 'a/one.html');
+    const html = pageOf('<img loading="lazy" src="big.png"><link rel="stylesheet" href="shared.css">');
+    writeFileSync(page, html);
+    const result = runDist(root);
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    assert.equal(readFileSync(join(dist, 'a/big.png'), 'utf8'), HEAVY);
+    const inventory = spawnSync(process.execPath, [join(root, 'scripts/inventory/weight-by-kind.mjs'), page], { encoding: 'utf8' });
+    assert.equal(inventory.status, 0, inventory.stderr);
+    const expected = Buffer.byteLength(html) + Buffer.byteLength('@font-face { src: url(../family/fonts/face.woff2); }');
+    assert.match(inventory.stdout, new RegExp(`2 files including the page, ${expected} first-load bytes`));
+    writeFileSync(join(root, 'scripts/check/weight/budgets.json'), JSON.stringify({ default: expected - 1, sites: {} }));
+    const overweight = runDist(root);
+    assert.equal(overweight.status, 1);
+    assert.match(overweight.stderr, new RegExp(`a/one.html: its first load is ${expected} bytes`));
+  });
   for (const [name, ignored] of [['ignored', true], ['unignored', false]]) {
     it(`copies another site's built resource only from the source population (${name} app)`, t => {
       const root = makeRepository({ sharedFile: 'big.png', withParts: false });

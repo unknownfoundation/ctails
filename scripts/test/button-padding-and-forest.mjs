@@ -1,8 +1,10 @@
 // Judge the button registry, all four rules readings and the opening deals at both review widths.
+// The output folder must be Git-ignored scratch.
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isIgnoredScratch } from '../build/places.mjs';
 import { flag, knownAs, ROOT } from '../../tests/lib/roots.mjs';
 import { sleep } from '../../tests/lib/browser.mjs';
 import { browserCall, openReview, reviewViews, VIEWS, withReviewBrowser, DEFAULT_ORIGIN } from './button-registry/review-views.mjs';
@@ -125,6 +127,7 @@ async function run(args) {
   if (positional.length !== 1 || args.some(arg => arg.startsWith('--') &&
       !/^(?:--root=.+|--origin=.+|--plant=(?:BT\.01|RP\.0[1-4]|DL\.01))$/.test(arg))) throw new Error('usage: node scripts/test/button-padding-and-forest.mjs <output folder> [--root=<site workspace>] [--origin=<review base URL>] [--plant=<case>]');
   const root = resolve(flag(args, 'root', ROOT));
+  if (!isIgnoredScratch(root, output)) throw new Error('output must be Git-ignored scratch: ' + output);
   const origin = flag(args, 'origin', DEFAULT_ORIGIN);
   const plant = flag(args, 'plant', '');
   const registry = JSON.parse(readFileSync(join(output, 'button-registry.json'), 'utf8'));
@@ -182,7 +185,7 @@ async function run(args) {
   if (failed) process.exitCode = 1;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   try {
     await run(process.argv.slice(2));
   } catch (error) {

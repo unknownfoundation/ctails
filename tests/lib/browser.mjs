@@ -6,9 +6,9 @@
 //   await page.load(url, { width, height, wait }); const png = await page.frame(); await page.close();
 import { spawn } from 'node:child_process';
 import { accessSync, constants, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { once } from 'node:events';
+import { ROOT, resolveScratchParent } from '../../scripts/build/places.mjs';
 import { SCORE } from './score.mjs';
 
 const BROWSER_COMMANDS = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome', 'chrome.exe'];
@@ -154,7 +154,7 @@ async function openBrowserSocket(socket) {
 export async function browser(port, { settled = false, steady = false, score = false, watchConsole = false, softwareRaster = false, hideScrollbars = true,
   env = process.env, readTargets = readBrowserTargets, socketFor = address => new WebSocket(address) } = {}) {
   const executable = browserExecutable(env);
-  const profile = mkdtempSync(join(tmpdir(), 'tests-profile-'));
+  const profile = mkdtempSync(join(resolveScratchParent(ROOT, env), 'tests-profile-'));
   const chrome = spawn(executable, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
     '--no-first-run', '--use-mock-keychain', ...(hideScrollbars ? ['--hide-scrollbars'] : []), '--mute-audio', ...(softwareRaster ? ['--disable-gpu'] : []),
     'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });

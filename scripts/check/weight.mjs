@@ -5,7 +5,7 @@
 // Weigh each declared loader part separately against the default budget. Site exceptions apply to first loads only.
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { APPS, ROOT, only, read, rel, report, walk } from './lib.mjs';
+import { APPS, ALL_APPS, ROOT, read, rel, report, walk } from './lib.mjs';
 import { firstLoad } from '../lib/first-load.mjs';
 import { readWeightBudgets, resolveParts, weighFirstLoads, weighPart } from '../build/parts.mjs';
 
@@ -13,7 +13,12 @@ const findings = [];
 const config = join(ROOT, 'scripts/check/weight/sites.json');
 const listed = existsSync(config) ? JSON.parse(read(config)) : [];
 if (!Array.isArray(listed) || !listed.length) findings.push('sites.json must list at least one held site');
-const held = new Set(Array.isArray(listed) ? listed : []);
+const held = new Set();
+for (const site of Array.isArray(listed) ? listed : []) {
+  if (held.has(site)) findings.push(site + ': held site is listed twice');
+  if (!ALL_APPS.includes(site)) findings.push(site + ': held site is missing');
+  held.add(site);
+}
 const budgets = readWeightBudgets(ROOT);
 let pagesRead = 0, heldPages = 0, partsRead = 0;
 
@@ -45,7 +50,7 @@ for (const site of APPS) {
       else console.log('weight: ' + message);
     }
     if (!largestPage || bytes > largest) { largest = bytes; largestPage = rel(page); }
-    if (held.has(site)) findings.push(...weighFirstLoads([{ page: rel(page), bytes, files: [] }], site, budgets));
+    if (held.has(site)) findings.push(...weighFirstLoads([{ page: rel(page), bytes }], site, budgets));
   }
   if (!pages.length && held.has(site)) findings.push(site + ': no built pages');
   else if (!pages.length) console.log(`weight: ${site}: 0 pages`);
@@ -55,5 +60,4 @@ for (const site of APPS) {
     console.log(`weight: ${site}: first-load budget ${bytes} bytes. ${reason}`);
   }
 }
-for (const site of held) if ((!only || site === only) && !APPS.includes(site)) findings.push(site + ': held site is missing');
 report('weight', findings, [[pagesRead, 'built pages', 'build the sites first'], [heldPages, 'held pages'], [partsRead, 'held loader parts']]);

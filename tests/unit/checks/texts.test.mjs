@@ -830,3 +830,15 @@ describe('texts check', () => {
     assert.ok(result.lines.includes('texts: read no text nodes: the pages of a held site hold no visible text'));
   });
 });
+
+it('refuses unknown sites and repeated separator locations before filtering scope', () => {
+  for (const [rows, diagnostic] of [
+    [[{ ...soupRow, site: 'cloudsop' }], /row 1.*unknown site cloudsop/],
+    [[soupRow, { ...soupRow, why: 'Another reason' }], /row 2.*duplicate allowed separator/],
+  ]) {
+    const root = treeWithRecords('<p data-label="a.b">Title</p>', undefined, { 'scripts/check/texts/allowed.json': rows });
+    const result = runCheck('texts', root, ['cloudsoup']);
+    assert.equal(result.code, 1, result.lines.join('\n'));
+    assert.match(result.lines.join('\n'), diagnostic);
+  }
+});

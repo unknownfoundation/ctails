@@ -1,4 +1,4 @@
-// A short marked word keeps the real build's button lengths and byte budgets meaningful. Slots stay outside
+// A short marked word keeps the real build's button lengths meaningful. Slots stay outside
 // the marks so that filling one can never grant a literal from code the provenance of a locale word.
 const TOKEN = /\{\w+\}|[\p{L}\p{N}\p{M}]+|[^\s]/gu;
 const SLOT = /\{\w+\}/g;

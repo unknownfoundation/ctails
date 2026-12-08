@@ -100,3 +100,18 @@ describe('review-addresses', () => {
     expectCount(build.run({ aggregate: true }), 0);
   });
 });
+
+it('judges a sibling product query consistently in full and focused publication checks', () => {
+  const products = ['cloudsoup', 'cloudballoon', 'cloudforest', 'cloudsunset', 'system'];
+  const root = makeTree(Object.fromEntries(products.flatMap(product => {
+    const page = product + '/index.html';
+    return [
+      ['src/apps/' + product + '/pages.json', { pages: { [page]: { params: product === 'cloudsoup' ? { search: 'Review' } : {} } }, states: [] }],
+      [(product === 'system' ? 'src/apps/system/dist/' : 'dist/') + page, product === 'cloudballoon' ? '<a href="../cloudsoup/index.html?search=x">Review</a>' : '<p>Home</p>'],
+    ];
+  })));
+  for (const args of [[], ['cloudballoon']]) {
+    const result = spawnSync(process.execPath, [CHECK, '--root=' + root, ...args], { encoding: 'utf8' });
+    expectCount(result, 1, /cloudballoon\/index\.html:1: review link uses search/);
+  }
+});

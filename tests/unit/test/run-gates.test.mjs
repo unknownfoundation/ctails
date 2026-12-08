@@ -33,6 +33,7 @@ function outerGate(unitOutput, unitExit = 0, args = ['test'], { changes, browser
       console.log(unit ? ${JSON.stringify(unitOutput.trimEnd())} : ${JSON.stringify(summary().trimEnd())});
       process.exitCode = unit ? ${unitExit} : 0;`,
     'scripts/test/git.mjs': `console.log(${JSON.stringify(summary().trimEnd())});`,
+    'tests/loader/run.mjs': "console.log('loader: 6 cases (3 from each of 2 origins), 6 passed, 0 failed');",
     'scripts/test/build-golden.mjs': "console.log('build: no golden saved');",
     'scripts/test/accept.mjs': `
       const { readFileSync } = await import('node:fs');
@@ -124,6 +125,13 @@ describe('outer site gates', () => {
     const result = outerGate(summary(), 0, ['test'], { browserPlan: [{ runner: 'look' }] });
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.match(result.stdout, /^address products: cloudsoup cloudballoon cloudforest cloudsunset$/m);
+  });
+
+  it('a loader-only selection runs the loader browser obligation without selecting product addresses', () => {
+    const result = outerGate(summary(), 0, ['test'], { browserPlan: [{ runner: 'loader' }] });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /^loader: 6 cases \(3 from each of 2 origins\), 6 passed, 0 failed$/m);
+    assert.doesNotMatch(result.stdout, /^address products:/m);
   });
 
   it('C10 refuses a selector record that names no registered product', () => {

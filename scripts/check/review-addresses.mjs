@@ -65,6 +65,21 @@ const products = site ? [site] : ALL_PRODUCTS;
 const inspectedScripts = new Set();
 const reviewParams = new Set();
 const scopes = [];
+const registeredProducts = new Map();
+// Review keys belong to the publication, including links between products.
+for (const product of ALL_PRODUCTS) {
+  const file = join(root, 'src/apps', product, 'pages.json');
+  if (!products.includes(product) && !existsSync(file)) continue;
+  try {
+    const registered = readRegisteredQueries(file);
+    registeredProducts.set(product, registered);
+    for (const param of [...registered.pageParams, ...registered.stateParams]) {
+      if (product !== 'cloudsunset' || param !== 'at') reviewParams.add(param);
+    }
+  } catch (error) {
+    findings.push(error.message);
+  }
+}
 for (const product of products) {
   const app = join(root, 'src/apps', product);
   const build = product === 'system' ? join(app, 'dist') : assembled;
@@ -74,10 +89,8 @@ for (const product of products) {
     continue;
   }
   try {
-    const registered = readRegisteredQueries(join(app, 'pages.json'));
-    for (const param of [...registered.pageParams, ...registered.stateParams]) {
-      if (product !== 'cloudsunset' || param !== 'at') reviewParams.add(param);
-    }
+    const registered = registeredProducts.get(product);
+    if (!registered) continue;
     for (const page of new Set([product + '/index.html', ...registered.pages])) {
       const file = join(build, page);
       if (!statSync(file, { throwIfNoEntry: false })?.isFile()) findings.push(file + ': missing published page');

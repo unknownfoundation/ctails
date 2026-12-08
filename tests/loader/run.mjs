@@ -13,7 +13,7 @@
 //   node tests/loader/run.mjs [--port=9800] [--loader=<loader.js>]
 // Exit 0 and "loader: N cases, N passed, 0 failed" when every case holds; 1 when one fails, each named; 3 when the browser failed.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
@@ -51,6 +51,9 @@ function plant(root, loaderFile) {
   const dist = join(root, 'dist');
   mkdirSync(join(root, 'src'));
   mkdirSync(dist);
+  const budgetFolder = 'scripts/check/weight';
+  mkdirSync(join(root, budgetFolder), { recursive: true });
+  copyFileSync(join(ROOT, budgetFolder, 'budgets.json'), join(root, budgetFolder, 'budgets.json'));
   for (const [name, content] of Object.entries(CONTENT)) writeFileSync(join(root, 'src', `${name}.js`), registerText(name, content));
   const parts = { out: PARTS_OUT, files: Object.keys(CONTENT).map((name) => ({ name, source: `src/${name}.js` })) };
   const { problems } = writeParts({ root, dist, parts, pages: [] });

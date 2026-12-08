@@ -55,7 +55,7 @@ If the default port is occupied, pass zero to let the server choose an available
 npm run serve -- --port=0
 ```
 
-To assemble existing app builds into a scratch folder, use an empty folder or a previous assembly. A previous assembly must carry its build inventory, and the destination must sit outside the product builds. Assembly refuses any destination that contains unrelated files.
+To assemble existing app builds into a scratch folder, use an empty folder or a previous assembly. A previous assembly must carry its build inventory, and the destination must sit outside the product builds. An older inventory with the same file hashes is accepted. If assembly refuses a destination because its inventory is absent, unreadable or inconsistent with its files, move the folder aside or remove it before building again.
 
 ```sh
 npm run build:assemble -- --out=../ctales-dist
@@ -91,7 +91,7 @@ npm run build
 npm run build:golden -- strict
 ```
 
-To compare two committed revisions, build each from its own sources rather than the distributions in the working tree. Give the comparison an absolute scratch folder outside the system's temp folder. Inside a repository, the scratch folder must be ignored by Git and contain no tracked files. The comparison saves each manifest there under the full commit hash and reuses them for repeat comparisons in that folder.
+To compare two committed revisions, build each from its own sources rather than the distributions in the working tree. Give the comparison an absolute scratch folder. Inside a repository, the scratch folder must be ignored by Git and contain no tracked files; a folder under the session's ignored scratch folder is valid. The comparison saves each manifest there under the full commit hash and reuses it only when the build inputs and environment are unchanged.
 
 ```text
 node scripts/test/build-golden.mjs compare --base=HEAD^ --candidate=HEAD --scratch=<absolute-folder>
@@ -99,7 +99,7 @@ node scripts/test/build-golden.mjs compare --base=HEAD^ --candidate=HEAD --scrat
 
 The comparison names added, removed or changed delivered files and exits with status 1 if any differ or either revision cannot be read or built; invalid options give status 2. The base must contain all six distributions; a missing or empty candidate distribution contributes no files, so each missing file is named removed. Every delivered byte contributes to the file digest; the comparison makes no substitutions and forgives no differences.
 
-To compare a working tree with a committed revision, give its absolute folder instead of the candidate revision. The same scratch rule applies to the candidate's repository. The comparison builds a copy of the present tracked files and unignored untracked files in scratch, skips deleted files and ignores distributions excluded by Git. It leaves the candidate's files outside scratch, index and HEAD unchanged. Each call builds the working tree afresh; the base revision's saved manifest is still reused. The difference count names the working tree. A folder that is not a Git working tree, a failed candidate build or an inadmissible scratch location gives status 1.
+To compare a working tree with a committed revision, give its absolute folder instead of the candidate revision. The same scratch rule applies to the candidate's repository. The comparison builds a copy of the present tracked files and unignored untracked files in scratch, skips deleted files and ignores distributions excluded by Git. It leaves the candidate's files outside scratch, index and HEAD unchanged. Each call builds the working tree afresh; the base revision's saved manifest is reused only for unchanged build inputs. The difference count names the working tree. A folder that is not a Git working tree, a failed candidate build or an inadmissible scratch location gives status 1.
 
 ```text
 node scripts/test/build-golden.mjs compare --base=HEAD --candidate-tree=<absolute-folder> --scratch=<absolute-folder>

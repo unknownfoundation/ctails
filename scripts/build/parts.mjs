@@ -12,7 +12,6 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-const FONTS_AT = 'family/fonts/';
 const LIST_JSON = 'parts.json';
 const LIST_SCRIPT = 'parts.js';
 const PART_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -112,14 +111,13 @@ export function weighPart(label, bytes, budgets) {
   return bytes > budgets.default ? [`${label}: ${bytes} bytes, over the budget of ${budgets.default} a part`] : [];
 }
 
-// pages: [{ page, bytes, files: [{ at, bytes }] }], each page's own bytes and the files it loads, by their path in dist/
+// pages: [{ page, bytes }], each page's measured first-load bytes without fonts
 export function weighFirstLoads(pages, site, budgets = readWeightBudgets()) {
   const row = Object.hasOwn(budgets.sites, site) ? budgets.sites[site] : null;
   const limit = row?.bytes ?? budgets.default;
   const problems = [];
-  for (const { page, bytes, files } of pages) {
-    const total = files.filter(({ at }) => !at.startsWith(FONTS_AT)).reduce((sum, file) => sum + file.bytes, bytes);
-    if (total > limit) problems.push(`${page}: its first load is ${total} bytes without the fonts, over the budget of ${limit}${row ? ' (' + row.reason + ')' : ''}`);
+  for (const { page, bytes } of pages) {
+    if (bytes > limit) problems.push(`${page}: its first load is ${bytes} bytes without the fonts, over the budget of ${limit}${row ? ' (' + row.reason + ')' : ''}`);
   }
   return problems;
 }
@@ -133,7 +131,7 @@ export function writeParts({ root, dist, parts, pages }) {
     const file = join(root, source);
     return existsSync(file) ? readFileSync(file, 'utf8') : null;
   };
-  const budgets = readWeightBudgets();
+  const budgets = readWeightBudgets(root);
   const { list, texts, problems } = listParts({ parts, read, budgets });
   problems.push(...weighFirstLoads(pages, basename(dirname(dist)), budgets));
   if (problems.length) return { list, files: [], problems };

@@ -1,4 +1,4 @@
-// Relative page destinations resolve and the public builds follow the family source-link contract.
+// Relative page destinations resolve and public builds follow the family source-link contract; exceptions name exact occurrences.
 // The links check: every relative link of a built page to a page (an `.html` file, of its own site or another) leads to
 // a file a site's build wrote, and its `#id`, where it has one, to an element of that page. With --assembled it reads
 // the assembled site, including its front door. With no folder it reads the union of the app builds,

@@ -173,3 +173,13 @@ describe('pages check', () => {
     assert.equal(lawful.last, 'pages: 3 states read, 2 pages read, 0 findings');
   });
 });
+
+it('refuses an empty page registry even when a sibling has pages and states', () => {
+  const result = runCheck('pages', makeTree({
+    [REGISTRY]: registry([{ page: PAGE, state: '?q=1', shows: 'Results' }]),
+    'src/apps/sunset/pages.json': { pages: {}, states: [] },
+  }));
+  assert.equal(result.code, 1, result.lines.join('\n'));
+  assert.ok(result.lines.includes('pages: src/apps/sunset/pages.json: registry has no pages'));
+  assert.ok(result.lines.includes('pages: src/apps/sunset/pages.json: registry has no states'));
+});

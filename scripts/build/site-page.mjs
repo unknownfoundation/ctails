@@ -5,9 +5,9 @@ import { familyWord } from './words.mjs';
 const GENERATOR = '<meta name="generator" content="scripts/build/site.mjs">';
 const HOME = 'cloudsoup/index.html';
 
-export function rootPage() {
+export function rootPage(root) {
   const name = ['masthead.cloud', 'bar.products.cloudsoup'].map((key) => {
-    const word = familyWord(key);
+    const word = familyWord(key, root);
     if (!word) throw new Error(`missing family word: ${key}`);
     return E(word);
   }).join(' ');

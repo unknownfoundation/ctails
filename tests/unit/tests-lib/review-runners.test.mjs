@@ -30,6 +30,7 @@ function plant(dir, runner) {
   }
   copy('tests/lib/roots.mjs');
   copy('tests/lib/build-reference.mjs');
+  copy('scripts/build/places.mjs');
   copy('tests/lib/selection.mjs');
   if (!existsSync(join(dir, 'tests/lib/browser.mjs'))) {
     for (const name of ['pixels', 'review-index']) symlinkSync(join(ROOT, 'tests/lib', name + '.mjs'), join(dir, 'tests/lib', name + '.mjs'));

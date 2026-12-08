@@ -39,6 +39,8 @@ for (const product of APPS) {
   const { pages, states } = listing;
   const where = rel(file);
   const registeredPages = Object.entries(pages);
+  if (!registeredPages.length) findings.push(`${where}: registry has no pages`);
+  if (!states.length) findings.push(`${where}: registry has no states`);
   statesRead += states.length;
   pagesRead += registeredPages.length;
   const coverage = new Map(registeredPages.map(([path]) => [path, {

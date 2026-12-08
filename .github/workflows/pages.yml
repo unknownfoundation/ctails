@@ -24,6 +24,7 @@ jobs:
         with:
           node-version-file: package.json
       - run: npm run build
+      - run: node -e "require('node:fs').unlinkSync('dist/.ctales-build.json')"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

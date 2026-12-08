@@ -112,11 +112,24 @@ describe('design system freshness check', () => {
     assert.match(result.stderr, /at renderTokens/);
   });
 
-  it('reports an empty guide scope for System', () => {
+  it('refuses a successful renderer with no applicable pages', () => {
+    const root = makeTree({
+      'src/apps/cloudsoup/.keep': '',
+      'scripts/generate/ui-design-system.mjs': 'export const designSystemSites = ["cloudsoup"]; export const renderDesignSystems = () => [];',
+    });
+    for (const args of [[], ['cloudsoup']]) {
+      const result = runCheck('ui-design-system', root, args);
+      assert.equal(result.code, 1, result.lines.join('\n'));
+      assert.match(result.lines.join('\n'), /read no pages:.*design guide/);
+    }
+  });
+
+  it('reports System nonapplicability without a fabricated site read', () => {
     const root = makeTree({ 'src/apps/system/.keep': '' });
-    const empty = runCheck('ui-design-system', root, ['system']);
-    assert.equal(empty.code, 0, empty.stderr);
-    assert.equal(empty.last, summary + '1 site without a design guide, 0 pages read, 0 findings in system');
+    const direct = runCheck('ui-design-system', root, ['system']);
+    assert.equal(direct.code, 0);
+    assert.equal(direct.last, 'ui-design-system: 0 pages read, 0 findings in system');
+    assert.ok(direct.lines.includes('ui-design-system: system: out of scope (no design guide)'));
   });
 
   it('refuses an unknown guide scope', () => {

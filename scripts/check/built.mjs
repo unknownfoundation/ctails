@@ -95,8 +95,21 @@ export function prove(plants, judge) {
     const pages = Object.entries(plant.pages ?? {}).map(([path, text]) => ({ path: label(path), kind: 'html', text, tree: parse(text) }));
     const assets = Object.entries(plant.assets ?? {}).map(([path, text]) => ({ path: label(path), kind: kindOf(path), text }));
     const { findings } = judge({ site: plant.site ?? 'plant', pages, assets, context: plant.context ?? {}, ...plant.input });
-    for (const want of plant.expect) if (!findings.some((finding) => finding.includes(want))) failures.push(`plant "${plant.name}": no finding holds "${want}"`);
-    for (const finding of findings) if (!plant.expect.some((want) => finding.includes(want))) failures.push(`plant "${plant.name}": a finding no plant expects: ${finding}`);
+    const matched = new Map();
+    // An overlapping expectation may need to relinquish its first hit to another expectation.
+    function match(expected, tried) {
+      for (const [index, finding] of findings.entries()) {
+        if (tried.has(index) || !finding.includes(plant.expect[expected])) continue;
+        tried.add(index);
+        if (!matched.has(index) || match(matched.get(index), tried)) {
+          matched.set(index, expected);
+          return true;
+        }
+      }
+      return false;
+    }
+    for (const [index, want] of plant.expect.entries()) if (!match(index, new Set())) failures.push(`plant "${plant.name}": no finding holds "${want}"`);
+    for (const [index, finding] of findings.entries()) if (!matched.has(index)) failures.push(`plant "${plant.name}": a finding no plant expects: ${finding}`);
   }
   return failures;
 }
@@ -148,7 +161,7 @@ export function runBuilt({ check, plants, judge, units, partMarkup, requireHeld 
   if (asked && !ALL_APPS.includes(asked)) findings.push(`${asked}: the site named is no app of the repository`);
   const held = DRY ? (asked ? [asked] : ALL_APPS) : listed.filter((site) => !asked || site === asked);
   if (requireHeld && asked && ALL_APPS.includes(asked) && !held.length) {
-    findings.push(`${asked}: outside the held scope; run npm run check:${check} -- ${asked} --dry to audit it`);
+    findings.push(`${asked}: outside the held scope; run npm run check -- ${check} ${asked} --dry to audit it`);
   }
   const counts = new Map(units.map(([unit]) => [unit, 0]));
   const results = [];
@@ -157,6 +170,7 @@ export function runBuilt({ check, plants, judge, units, partMarkup, requireHeld 
   for (const site of held) {
     const dist = readDist(site);
     pagesRead += dist.pages.length;
+    if (!dist.pages.length) findings.push(`${site}: no built page (build the site)`);
     let result;
     try {
       const sources = context(site);

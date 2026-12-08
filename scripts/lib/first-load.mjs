@@ -32,17 +32,18 @@ export function firstLoad(page, {dist, dependencies = new Map(), includeFonts = 
   const sizes = new Map();
   const missing = [];
   function visit(file) {
-    if (sizes.has(file) || (!includeFonts && FONT.test(file))) return;
+    if (sizes.has(file)) return;
     if (!file.startsWith(dist + sep) || !existsSync(file) || !statSync(file).isFile()) {
       missing.push(file);
       return;
     }
+    if (!includeFonts && FONT.test(file)) return;
     sizes.set(file, statSync(file).size);
     if (!dependencies.has(file)) dependencies.set(file, resources(file, { includeLazyImages, pageResources }));
     for (const url of dependencies.get(file)) {
       const path = url.split(/[?#]/)[0];
       if (!path || REMOTE.test(path)) continue;
-      const local = includeFonts ? decodeURIComponent(path) : path;
+      const local = decodeURIComponent(path);
       visit(local.startsWith('/') ? join(dist, local) : resolve(dirname(file), local));
     }
   }

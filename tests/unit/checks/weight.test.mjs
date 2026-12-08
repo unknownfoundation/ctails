@@ -167,9 +167,22 @@ describe('weight check', () => {
     });
   }
 
-  it('omits a missing held product outside the selected scope', () => {
-    const unrelated = runCheck('weight', withoutSunset(), ['cloudsoup']);
-    assert.equal(unrelated.code, 0, unrelated.stderr);
-    assert.equal(unrelated.last, 'weight: 1 built pages read, 1 held pages read, 0 held loader parts read, 0 findings in cloudsoup');
+  it('refuses a malformed held list in full and focused runs before filtering', () => {
+    for (const [listed, message] of [
+      [['cloudsoup', 'cloudsoup'], 'cloudsoup: held site is listed twice'],
+      [['cloudsoup', 'cloudsunset'], 'cloudsunset: held site is missing'],
+    ]) {
+      const root = makeTree({
+        'scripts/check/weight/sites.json': listed,
+        'scripts/check/weight/budgets.json': budgets,
+        'src/apps/cloudsoup/dist/index.html': 'Small',
+        'src/apps/cloudforest/dist/index.html': 'Small',
+      });
+      for (const scope of [[], ['cloudforest']]) {
+        const result = runCheck('weight', root, scope);
+        assert.equal(result.code, 1, result.lines.join('\n'));
+        assert.ok(result.lines.includes('weight: ' + message));
+      }
+    }
   });
 });

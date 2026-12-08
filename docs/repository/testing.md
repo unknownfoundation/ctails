@@ -76,7 +76,7 @@ Update the page registry before checking a changed state or address. A move that
 
 ## Unit Tests
 
-The unit suite covers product behaviour, checks and tools. The build suite exercises isolated builds, product output and the records behind the output. The unit suite runs from a checkout with Node.js alone, and the build suite builds the applications before reading their output. It restores the distributions when it prepares its own build. `npm test` runs both suites, the Git tests and browser acceptance. The focused `npm run browser:suite -- all` command runs Look, Forest table and the built addresses. Both browser entry points require Chrome or Chromium. `npm run test:git` requires Git.
+The unit suite covers product behaviour, checks and tools. The build suite exercises isolated builds, product output and the records behind the output. The unit suite runs from a checkout with Node.js alone, and the build suite builds the applications before reading their output. It restores the distributions when it prepares its own build. `npm test` runs both suites, the Git tests and the browser groups selected by the change. A loader-only selection runs the loader fixture without product acceptance. The focused `npm run browser:suite -- all` command runs Look, Forest table and the built addresses. Both browser entry points require Chrome or Chromium. `npm run test:git` requires Git.
 
 ```sh
 npm run test:suite -- unit
@@ -171,7 +171,7 @@ The catalogue groups checks by what they hold. Build an app before a check of it
 | Built Resources | `domains` | App files respect site boundaries and each built page loads its resources from its own distribution. |
 | Built Resources | `laws` | Held builds are checked for prices, choice sources, local resources and declared CSS sizes for selected controls. |
 | Built Resources | `link-fragments` | Links on built pages lead to AWS pages without a fragment. |
-| Built Resources | `links` | Relative page destinations resolve and the public builds follow the family source-link contract. |
+| Built Resources | `links` | Relative page destinations resolve and public builds follow the family source-link contract; exceptions name exact occurrences. |
 | Built Resources | `notices` | Built pages carry the required notices and links, including the credit wherever an AWS icon appears. |
 | Built Resources | `robots` | Every built document carries the family crawler template exactly once in its head. |
 | Built Resources | `web-search-links` | Hold the search address in family config and check the placement of links in built documents. |
@@ -184,7 +184,7 @@ The catalogue groups checks by what they hold. Build an app before a check of it
 | Repository | `layout` | Code files open with a header and keep imports and named constants in declaration order. |
 | Repository | `leftovers` | Script and template literals are checked for copies of content, locale and configuration strings. |
 | Repository | `magic` | Styles use tokens for measured values and scripts use named constants for numbers outside the allowed forms. |
-| Repository | `mentions` | Documents, source comments and literal diagnostics avoid dates, history, work markers and checkout names. |
+| Repository | `mentions` | Documents, source comments and literal diagnostics avoid dates, history, work markers and checkout names; only the folder `.tmp` and the tools' fallback `.tmp/scratch` may be named. |
 | Repository | `names` | File, folder, key and style names follow the naming conventions and the glossary. |
 | Other Checks | `action-labels` | Refuse explicit start alignment on button labels. The address suite measures the applied layout. |
 | Other Checks | `answered-card-history` | Refuse feature hooks, controls, labels and assets that erase records of answered cards. |
@@ -427,7 +427,7 @@ Use byte and tree comparisons for files. Use capture and markup tools to inspect
 | Byte inventory | Measure a page's first-load bytes by delivered file and kind. |
 | CSS inventory | Find candidate rules whose classes are absent from markup and script words. Classes assembled at runtime can appear unused to this scan. A candidate alone leaves the exit at `0`. |
 | Live markup | Write the live DOM and a viewport PNG after scripts and fonts load. A job name ending in `-360` or `-768` selects that width. |
-| Mutation | Change a module in scratch and rerun its test file. Each survivor points to its module and line. The count lists mutations, killed and survived. Exit `0` means none survive, `1` means a survivor and `2` means no evidence. |
+| Mutation | Change a module in scratch and rerun its test file. Each survivor points to its module and line. The count lists mutations, killed, survived, invalid, timed out and test errors. Exit `0` means all runnable variants were killed, `1` means a survivor and `2` means no evidence or an inconclusive run without a survivor. A baseline with no executed tests is refused; a variant with no executed tests is invalid. |
 | Viewport capture | Write settled PNGs for named jobs to a folder under `reports/frames/`. Select widths, viewport limit, a scrolling box or a browser port. Pair mode combines two PNGs under their labels. |
 | Forest table layout | `scripts/look/capture-table-layout.mjs` writes a plain frame and a guided frame for each requested state and size. The stump ellipse and inset come from the table layout configuration. |
 | Frame census | Read every PNG of a folder of captured frames with `node scripts/look/frames-census.mjs <folder>`. It needs no browser and writes nothing. A finding is a frame of one colour or nearly so, two frames with identical bytes under different names, or a width the capture tool does not take. The last line reads `frames-census: N frames read, M findings`; exit `1` means a finding and `2` means an input error. |

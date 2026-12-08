@@ -2,15 +2,14 @@
 // sounds. Preserve those dependencies, but always start the site being judged with an empty output folder.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { read, walk } from '../lib.mjs';
-import { readApps } from '../../build/places.mjs';
+import { read, walkGenerated } from '../lib.mjs';
+import { readApps, resolveScratchParent } from '../../build/places.mjs';
 import { reviewBuildEnvironment } from '../../build/review-addresses.mjs';
 import { pseudoLocale } from './locale.mjs';
 
 export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = false, onLocales = () => {} }) {
-  const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'pseudo-locale-')));
+  const scratch = realpathSync(mkdtempSync(join(resolveScratchParent(root), 'pseudo-locale-')));
   const close = () => rmSync(scratch, { recursive: true, force: true });
   try {
     const originalDist = join(root, 'src/apps', site, 'dist');
@@ -18,6 +17,9 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
     for (const input of [...apps.map(app => join('src/apps', app)), 'src/family', 'scripts', 'package.json', 'LICENSE', 'LICENSE-CONTENT']) {
       cpSync(join(root, input), join(scratch, input), { recursive: true, dereference: true, filter: path => path !== originalDist });
     }
+    // Pseudo-marked words never ship, so their bytes must not prevent the locale check from reading them.
+    const budgetFile = join(scratch, 'scripts/check/weight/budgets.json');
+    if (existsSync(budgetFile)) writeFileSync(budgetFile, JSON.stringify({ default: Number.MAX_SAFE_INTEGER, sites: {} }));
     const family = join(scratch, 'src/family/locales');
     const own = join(scratch, 'src/apps', site, 'locales');
     const locales = site === 'system'
@@ -25,7 +27,7 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
       : [own];
     let files = 0;
     for (const dir of [family, ...locales]) {
-      const inputs = walk(dir, name => name.endsWith('.json'));
+      const inputs = walkGenerated(dir, name => name.endsWith('.json'));
       if (!inputs.length) throw new Error(relative(scratch, dir) + ': no locale files');
       for (const file of inputs) {
         const value = pseudoLocale(JSON.parse(read(file)), relative(scratch, file), reorder, site);

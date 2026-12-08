@@ -4,10 +4,9 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, join, posix, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALL_PRODUCTS, foldersOverlap, resolvePhysicalPath, ROOT } from '../build/places.mjs';
+import { ALL_PRODUCTS, foldersOverlap, isIgnoredScratch, resolvePhysicalPath, resolveScratchParent, ROOT } from '../build/places.mjs';
 
 export const distributionRoots = Object.freeze({
   site: 'dist',
@@ -153,7 +152,7 @@ function buildWorkingTree(tree, scratch, env) {
 }
 
 function saveAcceptedBuild(revision) {
-  const scratch = mkdtempSync(join(tmpdir(), 'accepted-build-'));
+  const scratch = mkdtempSync(join(resolveScratchParent(ROOT), 'accepted-build-'));
   try {
     const source = buildRevision(revision, scratch);
     if (git(['rev-parse', 'HEAD']) !== revision || git(['status', '--porcelain', '--untracked-files=no'])) {
@@ -177,35 +176,51 @@ function parseComparisonOptions(args) {
     (!options['candidate-tree'] || isAbsolute(options['candidate-tree'])) ? options : null;
 }
 
-function buildComparisonGolden(revision, building, build, complete = false) {
+function comparisonEnvironment(building) {
   const temporary = join(building, 'temporary');
-  mkdirSync(temporary);
-  const env = { ...process.env, TMPDIR: temporary, TMP: temporary, TEMP: temporary,
+  return { ...process.env, TMPDIR: temporary, TMP: temporary, TEMP: temporary,
     npm_config_cache: join(building, 'npm-cache'), npm_config_update_notifier: 'false' };
-  const source = build(building, env);
+}
+
+function buildIdentity(scratch) {
+  const environment = comparisonEnvironment(join(resolvePhysicalPath(scratch), 'build-'));
+  const entries = Object.entries(environment).sort(([left], [right]) => comparePath(left, right));
+  return createHash('sha256').update(JSON.stringify({
+    environment: entries, sourcePrefix: git(['rev-parse', '--show-prefix']),
+    node: process.execPath, versions: process.versions,
+    platform: process.platform, arch: process.arch
+  })).digest('hex');
+}
+
+function buildComparisonGolden(revision, building, build, complete = false) {
+  mkdirSync(join(building, 'temporary'));
+  const source = build(building, comparisonEnvironment(building));
   const golden = { revision, files: builtFiles(source, complete, distributionRoots) };
   validateGolden(golden, complete);
-  const completed = join(building, 'completed');
-  mkdirSync(completed);
-  writeFileSync(join(completed, 'golden.json'), JSON.stringify(golden, null, 2) + '\n');
-  return { golden, folder: completed };
+  return golden;
 }
 
 function revisionGolden(revision, scratch, { complete = false } = {}) {
   try {
     const commit = git(['rev-parse', '--verify', '--end-of-options', revision + '^{commit}']);
     const folder = join(scratch, commit);
+    const identity = buildIdentity(scratch);
     if (existsSync(folder)) {
       const golden = JSON.parse(readFileSync(join(folder, 'golden.json'), 'utf8'));
       validateGolden(golden, complete);
       if (golden.revision !== commit) throw new Error('cached golden belongs to a different revision');
-      return golden;
+      if (golden.buildIdentity === identity) return golden;
     }
     const building = mkdtempSync(join(scratch, 'build-'));
     try {
-      const { golden, folder: completed } = buildComparisonGolden(commit, building, (folder, env) => buildRevision(commit, folder, env), complete);
+      const golden = buildComparisonGolden(commit, building, (folder, env) => buildRevision(commit, folder, env), complete);
+      const completed = join(building, 'completed');
+      mkdirSync(completed);
       // Publish only a completed build, so an interrupted one cannot be reused.
-      renameSync(completed, folder);
+      golden.buildIdentity = identity;
+      writeFileSync(join(completed, 'golden.json'), JSON.stringify(golden, null, 2) + '\n');
+      if (existsSync(folder)) renameSync(join(completed, 'golden.json'), join(folder, 'golden.json'));
+      else renameSync(completed, folder);
       return golden;
     } finally {
       rmSync(building, { recursive: true, force: true });
@@ -217,12 +232,7 @@ function revisionGolden(revision, scratch, { complete = false } = {}) {
 
 function validateScratch(scratch, repository) {
   if (!foldersOverlap(scratch, repository)) return;
-  const path = relative(realpathSync(repository), resolvePhysicalPath(resolve(scratch)));
-  if (!path || path === '..' || path.startsWith('..' + sep) || isAbsolute(path)) {
-    throw new Error('comparison scratch must be separate from the repository or Git-ignored: ' + scratch);
-  }
-  const ignored = spawnSync('git', ['check-ignore', '-q', '--', path + sep], { cwd: repository, encoding: 'utf8' });
-  if (ignored.status !== 0) {
+  if (!isIgnoredScratch(repository, scratch)) {
     throw new Error('comparison scratch must be Git-ignored and outside tracked files: ' + scratch);
   }
 }
@@ -237,10 +247,11 @@ function compareBuilds(options) {
       throw new Error(tree + ': ' + error.message);
     }
   }
-  if (foldersOverlap(scratch, tmpdir())) {
+  const repository = git(['rev-parse', '--show-toplevel']);
+  if (process.env.TMPDIR && foldersOverlap(scratch, process.env.TMPDIR) && !isIgnoredScratch(repository, scratch)) {
     throw new Error('comparison scratch must be separate from the system temporary folder: ' + scratch);
   }
-  validateScratch(scratch, git(['rev-parse', '--show-toplevel']));
+  validateScratch(scratch, repository);
   mkdirSync(scratch, { recursive: true });
   const held = revisionGolden(base, scratch, { complete: true });
   if (candidate) return printComparison(held, revisionGolden(candidate, scratch), base, candidate);
@@ -248,7 +259,7 @@ function compareBuilds(options) {
   const treeLabel = 'working tree ' + tree;
   try {
     const built = buildComparisonGolden(treeLabel, building, (folder, env) => buildWorkingTree(tree, folder, env));
-    return printComparison(held, built.golden, base, treeLabel);
+    return printComparison(held, built, base, treeLabel);
   } catch (error) {
     throw new Error(tree + ': ' + error.message);
   } finally {

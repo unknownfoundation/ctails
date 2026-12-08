@@ -64,6 +64,11 @@ export function walk(dir, pick = () => true, acc = []) {
   return walkFiles(dir, pick, acc, population);
 }
 
+// An independent build copy has its own files, not the original repository's source population.
+export function walkGenerated(dir, pick) {
+  return walkFiles(dir, pick, [], null);
+}
+
 export function walkAppCode(app, pick) {
   if (!lstatSync(app, { throwIfNoEntry: false })?.isDirectory()) return [];
   const population = populationFor(app);

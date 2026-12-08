@@ -11,13 +11,14 @@
 //
 // Exit code: 0 all runnable variants killed; 1 a survivor; 2 an inconclusive run without a survivor.
 // Only assertion failures kill mutants. Timeouts (--timeout in milliseconds) and test errors are inconclusive.
+// A baseline without executed tests is refused; a variant without executed tests is invalid.
 //
 //   node scripts/test/mutate.mjs <module> <test file> [--root=<folder>] [--timeout=<ms>]
-import { constants, cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { constants, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
+import { resolveScratchParent } from '../build/places.mjs';
 
 const REPOSITORY = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCRIPT = fileURLToPath(import.meta.url);
@@ -27,7 +28,7 @@ const EXIT_SOME_SURVIVED = 1;
 const EXIT_NOTHING_PROVED = 2;
 const DEFAULT_TIMEOUT_MS = 30000;
 const SHOWN_LENGTH = 60;
-const NOT_COPIED = new Set(['.git', 'node_modules', 'dist']);
+const NOT_COPIED = new Set(['.git', 'node_modules', 'dist', '.tmp']);
 const FLIPPED = { '===': '!==', '!==': '===', '==': '!=', '!=': '==', '<': '>=', '>': '<=', '<=': '>', '>=': '<' };
 const COMPARISON = /===|!==|==|!=|<=|>=|(?<![<>=-])<(?![<=])|(?<![<>=-])>(?![>=])/g;
 const NUMBER = /(?<![\w$.])(?:0[xX][\da-fA-F]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?)(?![\w$])/g;
@@ -252,7 +253,11 @@ function runnerEnvironment() {
 export default async function* mutationTestReporter(events) {
   let assertionFailed = false;
   let testErrored = false;
+  let worked = false;
   for await (const event of events) {
+    // Node reports an empty file as a synthetic passing test without an entryFile.
+    if (event.type === 'test:pass' && event.data.entryFile && event.data.details.type === 'test' &&
+        !event.data.skip && !event.data.todo) worked = true;
     if (event.type !== 'test:fail') continue;
     const error = event.data.details.error;
     if (error.failureType === 'subtestsFailed') continue;
@@ -260,6 +265,7 @@ export default async function* mutationTestReporter(events) {
     else testErrored = true;
   }
   if (assertionFailed && !testErrored) yield 'assertion failed\n';
+  else if (worked) yield 'tests ran\n';
 }
 
 function testOutcome(testFile, timeout) {
@@ -285,7 +291,7 @@ function testOutcome(testFile, timeout) {
     child.once('close', code => {
       clearTimeout(timer);
       if (timedOut) resolve('timed out');
-      else if (code === 0) resolve('survived');
+      else if (code === 0) resolve(output.trim() === 'tests ran' ? 'survived' : 'invalid');
       else if (code === 1 && output.trim() === 'assertion failed') resolve('killed');
       else resolve('test error');
     });
@@ -319,13 +325,25 @@ async function main() {
   }
   const moduleName = relative(root, modulePath);
   const testName = relative(root, testPath);
-  const work = realpathSync(mkdtempSync(join(tmpdir(), 'mutate-')));
+  const work = realpathSync(mkdtempSync(join(resolveScratchParent(REPOSITORY), 'mutate-')));
   try {
     const reports = join(root, 'reports');
-    cpSync(root, work, {
+    const copyOptions = {
       recursive: true, verbatimSymlinks: true,
       filter: path => path !== reports && !NOT_COPIED.has(basename(path)),
-    });
+    };
+    function copyContents(source, destination) {
+      for (const entry of readdirSync(source, { withFileTypes: true })) {
+        const path = join(source, entry.name);
+        if (!copyOptions.filter(path) || path === work) continue;
+        const target = join(destination, entry.name);
+        if (isInside(path, work)) {
+          mkdirSync(target);
+          copyContents(path, target);
+        } else cpSync(path, target, copyOptions);
+      }
+    }
+    copyContents(root, work);
     const source = readFileSync(resolveCopiedFile(work, moduleName), 'utf8');
     const mutations = mutationsOf(source);
     const counts = { killed: 0, survived: 0, invalid: 0, 'timed out': 0, 'test error': 0 };

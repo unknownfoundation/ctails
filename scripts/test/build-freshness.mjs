@@ -5,7 +5,7 @@ import { join, relative, resolve } from 'node:path';
 import { resolveParts } from '../build/parts.mjs';
 
 const BUILT_DIRECTORY = 'dist';
-const SHARED_INPUTS = Object.freeze(['src/family', 'scripts/build', 'scripts/lib', 'scripts/check/html.mjs',
+const SHARED_INPUTS = Object.freeze(['src/family', 'scripts/build', 'scripts/lib/balloon-catalogue.mjs', 'scripts/lib/first-load.mjs', 'scripts/check/html.mjs', 'package.json',
   'scripts/check/weight/budgets.json', 'LICENSE', 'LICENSE-CONTENT']);
 const require = createRequire(import.meta.url);
 

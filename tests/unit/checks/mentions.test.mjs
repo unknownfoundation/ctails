@@ -158,6 +158,70 @@ describe('mentions check', () => {
     assert.ok(result.lines.some(line => line.startsWith('mentions: tests/run.mjs:1: a working folder')));
   });
 
+  for (const [name, path, content, count] of [
+    ['code', 'src/apps/soup/x.mjs', folder => `const scratch = '${folder}';\n`, 2],
+    ['a test', 'tests/run.mjs', folder => `const scratch = '${folder}';\n`, 3],
+    ['a doc', 'src/apps/soup/README.md', folder => `Scratch stays in \`${folder}\`.\n`, 2],
+  ]) {
+    for (const [location, suffix] of [['the folder alone', ''], ['the fallback scratch folder', '/scratch']]) {
+      it(`allows ${location} named in ${name}`, () => {
+        const folder = ['.', 'tmp'].join('') + suffix;
+        const result = runCheck('mentions', tree({ [path]: content(folder) }));
+        assert.equal(result.code, 0, result.stderr || result.lines.join('\n'));
+        assert.equal(result.last, `mentions: ${count} docs and code files read, 0 findings`);
+      });
+    }
+  }
+
+  it('refuses a sibling of the fallback scratch folder in code', () => {
+    const folder = ['.', 'tmp'].join('');
+    const result = runCheck('mentions', tree({
+      'src/apps/soup/x.mjs': `const saved = '${folder}/scratchpad';\n`,
+    }));
+    assert.equal(result.code, 1, result.stderr);
+    assert.deepEqual(result.lines, [
+      `mentions: src/apps/soup/x.mjs:1: a working folder: const saved = '${folder}/scratchpad';`,
+      'mentions: 2 docs and code files read, 1 finding',
+    ]);
+  });
+
+  it('refuses working and absolute paths at prose and source opening boundaries', () => {
+    const folder = ['.', 'tmp'].join('');
+    const machine = posix.join('/', 'Users', 'someone', 'file.txt');
+    const absolute = posix.join('/', 'srv', 'records', 'file');
+    const openings = ['', '[', '{', '<', '(', '"', "'", '`', '='];
+    const lines = openings.flatMap(opening => [
+      opening + folder + '/session-log',
+      opening + absolute,
+    ]);
+    const result = runCheck('mentions', tree({
+      'src/apps/soup/README.md': lines.join('\n'),
+      'src/apps/soup/x.mjs': openings.map(opening =>
+        'const example = ' + JSON.stringify(opening + machine) + ';').join('\n'),
+    }));
+    assert.equal(result.code, 1);
+    assert.equal(result.last, `mentions: 2 docs and code files read, ${openings.length * 3} findings`);
+    for (const [index, opening] of openings.entries()) {
+      assert.ok(result.lines.some(line => line.startsWith(`mentions: src/apps/soup/README.md:${2 * index + 1}: a working folder`)), opening);
+      assert.ok(result.lines.some(line => line.startsWith(`mentions: src/apps/soup/README.md:${2 * index + 2}: an absolute path`)), opening);
+      assert.ok(result.lines.some(line => line.startsWith(`mentions: src/apps/soup/x.mjs:${index + 1}: an absolute path`)), opening);
+    }
+    const lawful = runCheck('mentions', tree({
+      'src/apps/soup/README.md': ['[' + folder + ']', '[' + folder + '/scratch]'].join('\n'),
+    }));
+    assert.equal(lawful.code, 0, lawful.lines.join('\n'));
+  });
+
+  it('refuses a checkout subfolder beside other punctuation', () => {
+    const folder = ['.', 'tmp'].join('');
+    const openings = ['*', '!', '|', ',', ';', '>', ']'];
+    const result = runCheck('mentions', tree({
+      'src/apps/soup/README.md': openings.map(opening => opening + folder + '/session-log').join('\n'),
+    }));
+    assert.equal(result.code, 1);
+    assert.equal(result.last, `mentions: 2 docs and code files read, ${openings.length} findings`);
+  });
+
   it('leaves the system temporary folder of a test alone', () => {
     const result = runCheck('mentions', tree({ 'tests/run.mjs': "const scratch = mkdtempSync(join(tmpdir(), 'run-'));\n" }));
     assert.equal(result.code, 0);

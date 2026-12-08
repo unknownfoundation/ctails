@@ -1,8 +1,8 @@
 // A reference is a prepared site folder or a Git tree holding the same build layout.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { resolveScratchParent } from '../../scripts/build/places.mjs';
 
 const ARCHIVE_LIMIT = 512 * 1024 * 1024;
 const REFERENCE_FILES = /^src\/apps\/[^/]+\/(dist\/|build\.json$|pages\.json$)/;
@@ -44,7 +44,7 @@ export function openBuildReference(reference, root) {
     throw new Error(`Reference revision ${reference} has no built HTML. Supply a prepared build folder.`);
   }
   const archive = git(['archive', '--format=tar', tree, '--', ...paths]);
-  const temporary = mkdtempSync(join(tmpdir(), 'build-reference-'));
+  const temporary = mkdtempSync(join(resolveScratchParent(root), 'build-reference-'));
   const close = () => rmSync(temporary, { recursive: true, force: true });
   try {
     const archiveFile = join(temporary, 'reference.tar');

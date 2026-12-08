@@ -149,7 +149,7 @@ export const PLANTS = [
   plant('a fractional count fill', '<p data-label="common.count" data-label-fill="{&quot;count&quot;:1.5}">1.5 services</p>', ['whole']),
   plant('a fill gives two sources', `<p data-field="${TEMPLATE}" data-field-fill='{"name":{"field":"${NAME}","label":"common.skip"},"kind":{"label":"common.service"}}'>Which service is Amazon EBS?</p>`, ['one source']),
   plant('a supplied day loses its field', `<p data-label="common.checked" data-label-fill='${CHECKED_FIELD}'>Checked <time datetime="2026-11-22" data-now>22 Nov 2026</time></p>`, ['must carry']),
-  plant('multiple single letters in a tile', '<span class="letter-tile" aria-hidden="true"><svg><text>A</text><text>B</text></svg></span>', ['lies in no element marked']),
+  plant('multiple single letters in a tile', '<span class="letter-tile" aria-hidden="true"><svg><text>A</text><text>B</text></svg></span>', ['the text "A" lies in no element marked', 'the text "B" lies in no element marked']),
   plant('a standalone day loses its field', '<time datetime="2027-06-30">30 Jun 2027</time>', ['must carry']),
   plant('a fractional count behind a singular word', `<p data-label="common.count" data-label-fill='{"count":0.5}'>One service</p>`, ['whole']),
   plant('an impossible month in a complete date', '<time datetime="2027-99-33">x</time>', ['is no day']),

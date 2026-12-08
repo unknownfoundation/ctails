@@ -3,7 +3,7 @@
 // Runtime writes, CSS content, and code paths the substituted words do not exercise need a state runner.
 //   node scripts/check/pseudo-locale.mjs [<site>] [--dry] [--root=<folder>]
 import { join, relative } from 'node:path';
-import { ROOT, ALL_APPS, only, read, walk, report } from './lib.mjs';
+import { ROOT, ALL_APPS, only, read, walkGenerated, report } from './lib.mjs';
 import { checkFile, realContext } from './built.mjs';
 import { follow } from './refs.mjs';
 import { withPseudoBuild } from './pseudo-locale/build.mjs';
@@ -53,7 +53,7 @@ function inspectSite(site, allowed, built) {
     context.palette = ref => colours.get(ref);
   }
   const options = { site, context, allowed, used };
-  const pages = walk(dist, name => name.endsWith('.html'));
+  const pages = walkGenerated(dist, name => name.endsWith('.html'));
   if (!pages.length) throw new Error('no built pages');
   function record(result) {
     counts.texts += result.texts;

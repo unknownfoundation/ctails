@@ -1,8 +1,8 @@
 // Where every build reads from: the site workspace root and the family's source folder. A site's
 // lib/paths.mjs names its own folders and the addresses its pages write.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, realpathSync } from 'node:fs';
-import { basename, dirname, join, posix, resolve, sep } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, realpathSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -22,6 +22,22 @@ export function resolvePhysicalPath(path) {
 export function foldersOverlap(first,second) {
   const a=resolvePhysicalPath(resolve(first)), b=resolvePhysicalPath(resolve(second));
   return a===b || a.startsWith(join(b,sep)) || b.startsWith(join(a,sep));
+}
+
+export function isIgnoredScratch(root, directory) {
+  const path = relative(realpathSync(root), resolvePhysicalPath(resolve(directory)));
+  if (!path || path === '..' || path.startsWith('..' + sep) || isAbsolute(path)) return false;
+  const ignored = spawnSync('git', ['check-ignore', '-q', '--', path + sep], { cwd: root, encoding: 'utf8' });
+  if (ignored.status !== 0) return false;
+  const indexed = spawnSync('git', ['ls-files', '-z', '--', path], { cwd: root, encoding: 'utf8' });
+  return indexed.status === 0 && indexed.stdout.length === 0;
+}
+
+export function resolveScratchParent(root, environment = process.env) {
+  const directory = environment.TMPDIR && isIgnoredScratch(root, environment.TMPDIR)
+    ? resolve(environment.TMPDIR) : join(root, '.tmp/scratch');
+  mkdirSync(directory, { recursive: true });
+  return directory;
 }
 
 export function readSourcePopulation(root) {

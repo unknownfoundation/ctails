@@ -17,9 +17,10 @@ const PRODUCT_CHECKS = new Map([
   ['rules.mjs', ['cloudballoon', 'cloudforest']],
   ['schemas.mjs', ['cloudforest', 'system']],
   ['wrapped-paint.mjs', PUBLIC_PRODUCTS],
+  ['ui-design-system.mjs', PUBLIC_PRODUCTS],
 ]);
 const HELD_CHECKS = new Set(['closed-words.mjs', 'laws.mjs', 'notices.mjs', 'pseudo-locale.mjs', 'texts.mjs']);
-const LEAF_OPTIONS = new Map([['--assembled', 'links'], ['--tasks', 'supplements']]);
+const LEAF_OPTIONS = new Map([['--assembled', 'links'], ['--from', 'docpaths'], ['--to', 'docpaths']]);
 
 export function checkFiles(directory) {
   return readdirSync(directory, { withFileTypes: true })
@@ -68,7 +69,7 @@ function run(args) {
   for (const arg of args.filter(arg => arg.startsWith('--'))) {
     const [option] = arg.split('=');
     if (arg === '--dry' || arg.startsWith('--root=')) continue;
-    if (LEAF_OPTIONS.has(option) && (selected === undefined || selected === LEAF_OPTIONS.get(option))) continue;
+    if (LEAF_OPTIONS.has(option) && arg.startsWith(option + '=') && (selected === undefined || selected === LEAF_OPTIONS.get(option))) continue;
     throw new Error('unknown option ' + arg);
   }
   if (rootArg === '--root=') throw new Error('--root needs a folder');
@@ -90,7 +91,12 @@ function run(args) {
       continue;
     }
     countRun++;
-    const run = spawnSync(process.execPath, [fileURLToPath(new URL(name, DIRECTORY)), ...args],
+    const leafArgs = args.filter(arg => {
+      if (arg === '--dry') return HELD_CHECKS.has(name);
+      const owner = LEAF_OPTIONS.get(arg.split('=')[0]);
+      return !owner || name === owner + '.mjs';
+    });
+    const run = spawnSync(process.execPath, [fileURLToPath(new URL(name, DIRECTORY)), ...leafArgs],
       {encoding:'utf8', maxBuffer:MAX_OUTPUT});
     const lines = run.stdout?.trimEnd().split('\n') ?? [];
     const count = lines.at(-1);

@@ -130,7 +130,11 @@ if (!only) {
     const { referenced } = inspectPages(dist, pages, [], null, publicPartReferences);
     inspectFiles(dist, referenced);
   }
-  const hashes = existsSync(PACKAGE_MANIFEST) ? JSON.parse(read(PACKAGE_MANIFEST)).files : null;
+  const hashes = existsSync(PACKAGE_MANIFEST) ? JSON.parse(read(PACKAGE_MANIFEST))?.files : null;
+  if ([...sourceIcons.keys()].some(at => at.startsWith(join(ICONS, 'aws') + sep)) &&
+      (!hashes || typeof hashes !== 'object' || Array.isArray(hashes))) {
+    findings.push(`${rel(PACKAGE_MANIFEST)}: missing package digest authority`);
+  }
   for (const [at, path] of sourceIcons) {
     const hash = digest(readFileSync(path));
     if (!referencedSources.has(at) && !embedded.has(hash)) findings.push(`${rel(path)}: no page uses this icon`);

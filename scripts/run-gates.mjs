@@ -57,7 +57,7 @@ function testSummaryProblem(output) {
   return null;
 }
 
-function changedBrowserProducts() {
+function changedBrowserSelection() {
   const result = spawnSync(node, ['scripts/test/tests-for-change.mjs', '--json', '--root=' + ROOT], {
     cwd: ROOT, encoding: 'utf8',
   });
@@ -71,9 +71,10 @@ function changedBrowserProducts() {
       scopedRunners.includes(runner) && ALL_PRODUCTS.includes(site);
     if (!valid) throw new Error('invalid browser selection: ' + JSON.stringify(entry));
   }
-  if (browser.some(({ runner }) => runner === 'look')) return PUBLIC_PRODUCTS;
   const sites = new Set(browser.map(({ site }) => site));
-  return PUBLIC_PRODUCTS.filter(product => sites.has(product));
+  const products = browser.some(({ runner }) => runner === 'look') ? PUBLIC_PRODUCTS :
+    PUBLIC_PRODUCTS.filter(product => sites.has(product));
+  return { products, loader: browser.some(({ runner }) => runner === 'loader') };
 }
 
 function runGates(label, gates, filename, { allProducts = false } = {}) {
@@ -91,7 +92,8 @@ function runGates(label, gates, filename, { allProducts = false } = {}) {
     process.stdout.write(output);
   };
   try {
-    for (const gate of gates) {
+    const selectedGates = [...gates];
+    for (const [index, gate] of selectedGates.entries()) {
       const { name, command = node, testSummary, informational, requires, prerequisite } = gate;
       let { args, count } = gate;
       if (requires && !results.passed.includes(requires)) {
@@ -101,9 +103,13 @@ function runGates(label, gates, filename, { allProducts = false } = {}) {
       }
       if (name === 'browser' && !allProducts) {
         try {
-          const products = changedBrowserProducts();
+          const { products, loader } = changedBrowserSelection();
+          if (loader) selectedGates.splice(index + 1, 0, {
+            name: 'loader', args: ['tests/loader/run.mjs'], requires: 'review-build', prerequisite: browserExecutable,
+            count: /^loader: 6 cases \(3 from each of 2 origins\), 6 passed, 0 failed$/,
+          });
           if (!products.length) {
-            record('browser: no products selected by the change\n');
+            if (!loader) record('browser: no products selected by the change\n');
             continue;
           }
           if (products.length < PUBLIC_PRODUCTS.length) {

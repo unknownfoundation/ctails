@@ -93,3 +93,33 @@ describe('Family key reservations', () => {
     assert.match(result.lines.join('\n'), /Escape.*family.*closeTopLayer/i);
   });
 });
+
+it('refuses a missing core even when the keyboard dispatcher is first', () => {
+  const handler = 'src/apps/soup/features/other.js';
+  for (const [map, source] of [
+    [{ keys: [{ keys: ['f'], action: 'find' }], browser: [] }, "onKey('find', () => 1);"],
+    [{ keys: [], browser: [{ keys: ['Tab'] }] }, ''],
+  ]) for (const parts of [[MANAGER, handler], [handler, MANAGER]]) {
+    const result = runCheck('keyboard', tree({
+      'src/apps/soup/build.json': { scripts: { parts } },
+      'src/apps/soup/consts/keyboard.json': map,
+      [handler]: source,
+    }));
+    assert.equal(result.code, 1, result.lines.join('\n'));
+    assert.ok(result.lines.includes('keyboard: src/apps/soup: build.json lists no src/apps/soup/features/core.js'));
+  }
+});
+
+it('permits a first-position dispatcher without a core for any app with an empty key map', () => {
+  for (const site of ['system', 'specimen']) {
+    const root = makeTree({
+      ['src/apps/' + site + '/build.json']: { scripts: { parts: [MANAGER] } },
+      ['src/apps/' + site + '/consts/keyboard.json']: { keys: [], browser: [] },
+      'src/family/consts/keyboard.json': { keys: [{ keys: ['Escape'], action: 'closeTopLayer' }] },
+      [MANAGER]: '',
+    });
+    const lawful = runCheck('keyboard', root);
+    assert.equal(lawful.code, 0, lawful.lines.join('\n'));
+    assert.equal(lawful.last, 'keyboard: 1 key maps read, 1 script parts read, 0 findings');
+  }
+});

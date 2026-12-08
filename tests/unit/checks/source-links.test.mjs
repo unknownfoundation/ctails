@@ -127,7 +127,7 @@ describe('source links check', () => {
 
   it('rejects a false component marker and keeps an exception in its own output kind', () => {
     const fake = `<a class="source-link" href="${aws}" ${safe}>Storage guide</a>`;
-    const allowed = [[PAGE, 'page', 'aws-component', 1]];
+    const allowed = [[PAGE, 'page', 'aws-component', PAGE, 1, aws]];
     const result = run({ [PAGE]: fake, [SCRIPT]: 'node.innerHTML = `' + fake + '`;' }, allowed);
     assert.equal(result.code, 1, result.stderr);
     assert.ok(result.lines.some(line => line.includes(SCRIPT + ':1: AWS link must use')));
@@ -186,6 +186,27 @@ describe('source links check', () => {
     assert.ok(result.lines.some(line => line.includes('assembly/cloudballoon/index.html:1: leaves its product')));
   });
 
+  it('uses one canonical waiver in both builds and refuses a moved occurrence', () => {
+    const assembledPage = 'assembly/cloudballoon/index.html';
+    const address = 'https://example.org/guide';
+    const row = [PAGE, 'page', 'new-tab', PAGE, 2, address];
+    const page = offset => '<a href="index.html">Home</a>\n' + '\n'.repeat(offset) +
+      `<a href="${address}">Guide</a>`;
+    for (const offset of [0, 1]) {
+      const root = makeTree({ [EXCEPTIONS]: [row], 'src/apps/cloudballoon/build.json': {},
+        [PAGE]: page(offset), [assembledPage]: page(offset) });
+      for (const [file, flags] of [[PAGE, []], [assembledPage, ['--assembled=' + join(root, 'assembly')]]]) {
+        const result = runCheck('links', root, ['cloudballoon', ...flags]);
+        assert.equal(result.code, offset, result.lines.join('\n'));
+        if (offset) {
+          assert.ok(result.lines.some(line => line.includes(file + ':3: leaves its product')));
+          assert.ok(result.lines.some(line => line.includes('unused exception')));
+          assert.match(result.last, /0 source-link exceptions used, 2 findings/);
+        } else assert.match(result.last, /1 source-link exceptions used, 0 findings/);
+      }
+    }
+  });
+
   it('reads script-written anchors beside a declared loader registration', () => {
     const script = 'src/apps/cloudsoup/dist/cloudsoup/parts/search-index.js';
     const result = run({ 'src/apps/cloudsoup/build.json': { parts: { out: 'cloudsoup/parts', files: [{ name: 'search-index' }] } },
@@ -196,27 +217,62 @@ describe('source links check', () => {
     assert.ok(result.lines.some(line => line.includes(script + ':2: leaves its product')));
   });
 
-  it('refuses a fresh exception even if a matching violation is present', () => {
-    const result = run({ [PAGE]: approved, [PAGE.replace('index.html', 'other.html')]: '<a class="fresh" href="https://example.org/">Guide</a>' },
-      [[PAGE.replace('index.html', 'other.html'), 'page', 'new-tab', 1]]);
+  it('refuses a retired count waiver even when the matching fault has moved', () => {
+    const moved = '\n<a href="https://example.org/">Guide</a>';
+    const result = run({ [PAGE]: moved }, [[PAGE, 'page', 'new-tab', 1]]);
     assert.equal(result.code, 1, result.last);
-    assert.ok(result.lines.some(line => line.includes('exceeds the accepted exception count')));
-    assert.ok(result.lines.some(line => line.includes('other.html:1: leaves its product')));
+    assert.ok(result.lines.some(line => line.includes('expected a built file, output kind, rule, path, line and address')));
+    assert.ok(result.lines.some(line => line.includes(PAGE + ':2: leaves its product')));
   });
 
-  it('holds the exact count for a specific file and refuses any growth in the accepted set', async () => {
+  it('reconciles exceptions by exact occurrence rather than count', async () => {
     const { reconcileExceptions } = await import('../../../scripts/check/source-links/exceptions.mjs');
     const first = { path: PAGE, kind: 'page', rule: 'new-tab', site: 'cloudballoon', line: 2, address: away, message: 'leaves its product' };
     const second = { ...first, line: 3 };
-    const other = { ...first, path: PAGE.replace('index.html', 'other.html') };
-    const row = [PAGE, 'page', 'new-tab', 1];
-    const inspect = (problems, allowed) => reconcileExceptions({ problems, allowed, accepted: [row], sites: ['cloudballoon'] }).findings;
+    const other = { ...first, address: 'https://example.org/' };
+    const row = [PAGE, 'page', 'new-tab', PAGE, 2, away];
+    const old = [PAGE, 'page', 'new-tab', 1];
+    const inspect = (problems, allowed) => reconcileExceptions({ problems, allowed, accepted: [old], sites: ['cloudballoon'] }).findings;
+    assert.match(inspect([second], [old]).join('\n'), /index\.html:3:.*leaves its product/);
     assert.deepEqual(inspect([first], [row]), []);
-    assert.match(inspect([first, second], [row]).join('\n'), /index\.html:3:.*leaves its product/);
-    assert.match(inspect([first, other], [row]).join('\n'), /other\.html:2:/);
+    for (const moved of [second, other]) {
+      const findings = inspect([moved], [row]);
+      assert.ok(findings.some(finding => finding.includes(`:${moved.line}: leaves its product: ${moved.address}`)));
+      assert.ok(findings.some(finding => finding.includes('unused exception')));
+    }
+    assert.match(inspect([first, first], [row]).join('\n'), /index\.html:2:.*leaves its product/);
     assert.match(inspect([], [row]).join('\n'), /unused exception/);
-    assert.match(inspect([first, second], [[PAGE, 'page', 'new-tab', 2]]).join('\n'), /accepted/);
     assert.deepEqual(inspect([], []), []);
+  });
+
+  it('labels a compact exception registry diagnostic by row, not a fictitious line', () => {
+    const result = run({ [PAGE]: approved, [EXCEPTIONS]: '[["bad"]]'});
+    assert.equal(result.code, 1);
+    assert.match(result.lines.join('\n'), /allowed\.json: row 1:/);
+  });
+
+  it('refuses an unknown waiver product before filtering the scope', () => {
+    const unknown = PAGE.replaceAll('cloudballoon', 'cloudinvented');
+    const sibling = PAGE.replaceAll('cloudballoon', 'cloudsoup');
+    const row = file => [file, 'page', 'new-tab', file, 1, away];
+    const root = makeTree({
+      [EXCEPTIONS]: [row(unknown), row(sibling)],
+      [PAGE]: '<a href="index.html">Home</a>',
+      'src/apps/cloudballoon/build.json': {},
+      'src/apps/system/build.json': {},
+      'src/apps/system/dist/system/index.html': '<a href="index.html">Home</a>',
+    });
+    for (const [check, scope] of [
+      ['source-links/source-links', []],
+      ['source-links/source-links', ['cloudballoon']],
+      ['source-links/source-links', ['cloudballoon', '--dry']],
+      ['links', ['system']],
+    ]) {
+      const result = runCheck(check, root, scope);
+      assert.equal(result.code, 1, result.lines.join('\n'));
+      assert.match(result.lines.join('\n'), /allowed\.json: row 1:.*cloudinvented/);
+      assert.doesNotMatch(result.lines.join('\n'), /allowed\.json: row 2:/);
+    }
   });
 
   it('resolves literal link-attribute constants in script markup', () => {
@@ -235,7 +291,7 @@ describe('source links check', () => {
   });
 
   it('fails if an exception is stale or if no built markup was read', () => {
-    const stale = run({ [PAGE]: approved }, [[PAGE, 'page', 'aws-component', 1]]);
+    const stale = run({ [PAGE]: approved }, [[PAGE, 'page', 'aws-component', PAGE, 1, aws]]);
     assert.equal(stale.code, 1, stale.stderr);
     assert.ok(stale.lines.some(line => line.includes('unused exception')));
     const empty = run({ [SCRIPT]: '' });

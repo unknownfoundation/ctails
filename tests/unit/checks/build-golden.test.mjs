@@ -293,6 +293,29 @@ describe('comparing committed builds', () => {
     assert.match(abbreviated.stdout.trim().split('\n').at(-1), /^build: 0 files differ between /);
     assert.deepEqual(receipts(), ['Base', 'Candidate']);
   });
+
+  it('rebuilds cached commits when the rendering environment changes', t => {
+    const { repository, scratch, temporary, commit, run } = comparisonRepository(t);
+    const builder = join(repository, 'build.mjs');
+    writeFileSync(builder, readFileSync(builder, 'utf8') + `\nif (process.env.SITE_REVIEW_ADDRESSES === '1') {
+      writeFileSync('dist/index.html', revisionName);
+    }\n`);
+    const base = commit('Base');
+    const candidate = commit('Candidate');
+    const receiptPath = join(scratch, 'build-receipts.txt');
+    const environment = { ...process.env, TMPDIR: temporary, TMP: temporary, TEMP: temporary, BUILD_GOLDEN_RECEIPTS: receiptPath };
+    const compare = mode => run(process.execPath, [join(repository, 'scripts/test/build-golden.mjs'), 'compare',
+      `--base=${base}`, `--candidate=${candidate}`, `--scratch=${scratch}`], { ...environment, SITE_REVIEW_ADDRESSES: mode });
+    const receipts = () => readFileSync(receiptPath, 'utf8').trim().split('\n').sort();
+    assertComparison(compare('0'), base, candidate, []);
+    assert.deepEqual(receipts(), ['Base', 'Candidate']);
+    assertComparison(compare('0'), base, candidate, []);
+    assert.deepEqual(receipts(), ['Base', 'Candidate']);
+    assertComparison(compare('1'), base, candidate, ['changed: site/index.html']);
+    assert.deepEqual(receipts(), ['Base', 'Base', 'Candidate', 'Candidate']);
+    assertComparison(compare('1'), base, candidate, ['changed: site/index.html']);
+    assert.deepEqual(receipts(), ['Base', 'Base', 'Candidate', 'Candidate']);
+  });
 });
 
 function workingTreeComparison(t, additionalFiles = {}, prepare = () => {}) {
@@ -442,6 +465,45 @@ describe('comparing a working tree with a committed build', () => {
 });
 
 describe('comparison scratch placement', () => {
+  it('accepts linked ignored comparison scratch and refuses linked unignored scratch', t => {
+    const { repository, folder, commit, run } = comparisonRepository(t);
+    writeFileSync(join(repository, '.gitignore'), 'dist/\nreports/\nlocal-work/\n');
+    const base = commit('Base');
+    const candidate = commit('Candidate');
+    const linked = join(folder, 'linked-repository');
+    symlinkSync(repository, linked, 'dir');
+    const temporary = join(linked, 'local-work');
+    mkdirSync(temporary);
+    const environment = { ...process.env, TMPDIR: temporary, TMP: temporary, TEMP: temporary };
+    const compare = scratch => run(process.execPath, [join(linked, 'scripts/test/build-golden.mjs'), 'compare',
+      `--base=${base}`, `--candidate=${candidate}`, `--scratch=${scratch}`], environment);
+    const refused = join(linked, 'included');
+    const refusal = compare(refused);
+    assert.equal(refusal.status, 1, refusal.stdout + refusal.stderr);
+    assert.ok(refusal.stderr.includes(refused));
+    assert.equal(lstatSync(refused, { throwIfNoEntry: false }), undefined);
+    const lawful = join(temporary, 'comparison');
+    assertComparison(compare(lawful), base, candidate, []);
+    assert.ok(readdirSync(lawful).length > 0);
+  });
+
+  it('accepts Git-ignored comparison scratch beneath the session temporary folder', t => {
+    const { repository, commit, run } = comparisonRepository(t);
+    writeFileSync(join(repository, '.gitignore'), 'dist/\nreports/\nlocal-work/\n');
+    const base = commit('Base');
+    const candidate = commit('Candidate');
+    const temporary = join(repository, 'local-work');
+    mkdirSync(temporary);
+    const environment = { ...process.env, TMPDIR: temporary, TMP: temporary, TEMP: temporary };
+    const compare = scratch => run(process.execPath, [join(repository, 'scripts/test/build-golden.mjs'), 'compare',
+      `--base=${base}`, `--candidate=${candidate}`, `--scratch=${scratch}`], environment);
+    const refused = join(repository, 'included');
+    const refusal = compare(refused);
+    assert.equal(refusal.status, 1, refusal.stdout + refusal.stderr);
+    assert.ok(refusal.stderr.includes(refused));
+    assertComparison(compare(join(temporary, 'comparison')), base, candidate, []);
+  });
+
   it('accepts ignored repository scratch and names each refused location without creating it', t => {
     const { repository, folder, temporary, commit, run } = comparisonRepository(t);
     writeFileSync(join(repository, '.gitignore'), 'dist/\nreports/\nlocal-work/\n');

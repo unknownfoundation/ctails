@@ -1,8 +1,10 @@
 // Write one row per rendered text button at every registered public review address and size.
+// The output folder must be Git-ignored scratch; a failed measurement counts even when its retry succeeds.
 //   node scripts/test/button-registry.mjs <output folder> [--root=<site workspace>] [--origin=<review base URL>] [--plant=BT.03]
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isIgnoredScratch } from '../build/places.mjs';
 import { flag, ROOT } from '../../tests/lib/roots.mjs';
 import { measureTextButtons } from './button-registry/measure.mjs';
 import { browserCall, openReview, reviewViews, withReviewBrowser, DEFAULT_ORIGIN } from './button-registry/review-views.mjs';
@@ -11,6 +13,7 @@ async function collectButtonRegistry(tab, views, { origin, plant }) {
   const rows = [], failures = [], observed = [];
   for (const { site, page, state, width, height, wait } of views) {
     const view = { site, page, state, width, height };
+    let failure;
     for (let attempt = 0; attempt < 2; attempt++) try {
       await openReview(tab, { ...view, wait }, origin);
       if (plant === 'BT.03' && site === 'cloudballoon' && state === '?state=end') {
@@ -22,8 +25,10 @@ async function collectButtonRegistry(tab, views, { origin, plant }) {
       rows.push(...buttons.map(button => ({ ...view, ...button })));
       break;
     } catch (error) {
-      if (attempt === 1) failures.push({ ...view, reason: error.message });
+      failure ??= { ...view, reason: error.message };
+      if (attempt === 1) failure.reason += '; retry: ' + error.message;
     }
+    if (failure) failures.push(failure);
   }
   return { rows, views: observed, failures };
 }
@@ -35,6 +40,7 @@ async function run(args) {
   }
   const directory = resolve(positional[0]);
   const root = resolve(flag(args, 'root', ROOT));
+  if (!isIgnoredScratch(root, directory)) throw new Error('output must be Git-ignored scratch: ' + directory);
   const origin = flag(args, 'origin', DEFAULT_ORIGIN);
   const plant = flag(args, 'plant', '');
   const views = reviewViews(root);
@@ -46,7 +52,7 @@ async function run(args) {
   if (registry.failures.length) process.exitCode = 1;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   try {
     await run(process.argv.slice(2));
   } catch (error) {

@@ -1,5 +1,6 @@
 // Checks artwork and sprite reachability through the same scan used for the assembled site.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
@@ -12,12 +13,15 @@ const ACTIVE = 'Arch_Amazon-Quick_64.svg';
 const UNUSED = 'Arch_AWS-Chatbot_64.svg';
 
 const artwork = '<svg viewBox="0 0 64 64"><path fill="#abcdef" d="M0 0h64v64z"/></svg>';
+const manifest = (...icons) => ({ files: Object.fromEntries(icons.map(icon => [icon, createHash('sha256').update(artwork).digest('hex')])) });
+const MANIFEST = 'src/family/config/aws-icon-files.json';
 const image = '<img src="../family/icons/aws/' + ACTIVE + '" alt="">';
 const symbol = id => '<symbol id="' + id + '"><path d="M0 0h24v24z"/></symbol>';
 const use = id => '<svg><use href="#' + id + '"/></svg>';
 
 function run(html, files = {}) {
   return runCheck('service-icons', makeTree({
+    [MANIFEST]: manifest(ACTIVE, UNUSED),
     [PAGE]: html,
     [ICONS + 'aws/' + ACTIVE]: artwork,
     [OUTPUT + 'aws/' + ACTIVE]: artwork,
@@ -29,6 +33,7 @@ function deferredIcon(site, markup, icon) {
   const app = 'src/apps/' + site;
   const registration = `window.FamilyParts.register("sample", ${JSON.stringify(markup)});`;
   return {
+    [MANIFEST]: manifest(icon),
     [app + '/build.json']: { parts: { out: 'parts', files: [{ name: 'sample', source: app + '/sample.js' }] } },
     [app + '/sample.js']: registration,
     [app + `/dist/${site}/index.html`]: '<p>Home</p>',
@@ -62,6 +67,7 @@ describe('service icon use', () => {
   it('counts embedded source artwork', () => {
     const inline = 'data:image/svg+xml;base64,' + Buffer.from(artwork).toString('base64');
     const result = runCheck('service-icons', makeTree({
+      [MANIFEST]: manifest(ACTIVE),
       [PAGE]: `<img src="${inline}">`,
       [ICONS + 'aws/' + ACTIVE]: artwork,
     }));
@@ -138,7 +144,7 @@ describe('service icon use', () => {
   });
 
   it('fails when no page was built', () => {
-    const result = runCheck('service-icons', makeTree({ [ICONS + 'aws/' + ACTIVE]: artwork }));
+    const result = runCheck('service-icons', makeTree({ [MANIFEST]: manifest(ACTIVE), [ICONS + 'aws/' + ACTIVE]: artwork }));
     assert.equal(result.code, 1);
     assert.match(result.lines.join('\n'), /no built page/);
   });
@@ -177,4 +183,15 @@ it('counts a Forest choice icon the result screen draws after a wrong pick', () 
     ['src/apps/cloudforest/dist/family/icons/aws/' + ACTIVE]: artwork,
   });
   assert.equal(result.code, 0, result.lines.join('\n'));
+});
+
+it('refuses missing package digest authority even when the source and built icon match', () => {
+  const root = makeTree({
+    [PAGE]: image,
+    [ICONS + 'aws/' + ACTIVE]: artwork,
+    [OUTPUT + 'aws/' + ACTIVE]: artwork,
+  });
+  const result = runCheck('service-icons', root);
+  assert.equal(result.code, 1, result.lines.join('\n'));
+  assert.ok(result.lines.includes('service-icons: src/family/config/aws-icon-files.json: missing package digest authority'));
 });

@@ -1,11 +1,12 @@
 // Read Forest's displayed loader words against their sources and plant faults beside machine fields.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { cpSync, existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { scanMarkup as inspectMarkup, validateRows } from '../../../scripts/check/pseudo-locale/scan.mjs';
 import { scanPart } from '../../../scripts/check/pseudo-locale/parts.mjs';
+import { withPseudoBuild } from '../../../scripts/check/pseudo-locale/build.mjs';
 import { fixtureGit, makeTree, removeTrees, runCheck } from './tree.mjs';
 
 function scanMarkup(options) {
@@ -60,6 +61,48 @@ function pseudoFixture({ site, html, files = {}, parts = {}, declared = Object.k
 
 describe('pseudo-locale check', () => {
   after(removeTrees);
+
+  it('builds pseudo-marked words without relaxing the actual product weight check', () => {
+    const site = 'cloudsoup';
+    const app = `src/apps/${site}`;
+    const budgetPath = 'scripts/check/weight/budgets.json';
+    const budget = { default: 100, sites: {} };
+    const word = 'Page '.repeat(60).trim();
+    const page = `<h1>${word}</h1>`;
+    const part = "window.FamilyParts.register('sample', 'Page');";
+    const root = makeTree({
+      'package.json': { version: '1.0.0' },
+      LICENSE: 'Code licence', 'LICENSE-CONTENT': 'Content licence',
+      'src/family/locales/site.json': { name: 'Cloud' },
+      [`${app}/locales/site.json`]: { title: word },
+      [`${app}/build.json`]: {
+        styles: { out: `${site}/style.css`, layer: 'cloud', files: [`${app}/style.css`] },
+        parts: { out: `${site}/parts`, files: [{ name: 'sample', source: `${app}/sample.js` }] },
+      },
+      [`${app}/style.css`]: 'h1 { color: blue; }',
+      [`${app}/sample.js`]: part,
+      [`${app}/dist/${site}/index.html`]: page,
+      [`${app}/dist/${site}/parts/sample.js`]: part,
+      [`${app}/build.mjs`]: `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+        const title = JSON.parse(readFileSync('${app}/locales/site.json', 'utf8')).title;
+        mkdirSync('${app}/dist/${site}', { recursive: true });
+        writeFileSync('${app}/dist/${site}/index.html', '<h1>' + title + '</h1>');`,
+    });
+    cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+    writeFileSync(join(root, budgetPath), JSON.stringify(budget));
+    writeFileSync(join(root, 'scripts/check/weight/sites.json'), JSON.stringify([site]));
+    const real = runCheck('weight', root, [site]);
+    assert.equal(real.code, 1, real.lines.join('\n'));
+    assert.match(real.lines.join('\n'), new RegExp(`index.html: its first load is ${Buffer.byteLength(page)} bytes without the fonts, over the budget of 100`));
+    withPseudoBuild({ root, site }, ({ dist }) => {
+      const html = readFileSync(join(dist, site, 'index.html'), 'utf8');
+      assert.match(html, /⟦/);
+      assert.ok(Buffer.byteLength(html) > budget.default);
+      assert.equal(readFileSync(join(dist, site, 'parts/sample.js'), 'utf8'), part);
+    });
+    assert.deepEqual(JSON.parse(readFileSync(join(root, budgetPath), 'utf8')), budget);
+    assert.equal(runCheck('weight', root, [site]).code, 1);
+  });
 
   for (const [name, ignored, localeCount] of [['ignored', true, 3], ['unignored', false, 4]]) {
     it(`substitutes System's dependent locales only from the source population (${name} app)`, () => {
@@ -520,4 +563,19 @@ it('compares a Forest web search route with the family value before scanning cop
   assert.deepEqual(forestPart('table', { words: { [route]: { one: 'aloudMissed' } } }, context).findings, []);
   assert.match(forestPart('table', { words: { [route]: { one: '⟦aloudRight⟧' } } }, context).findings[0],
     /differs from the Forest source/);
+});
+
+it('builds the independent pseudo locale copy below the selected root scratch and removes it', () => {
+  const marker = join(makeTree(), 'pseudo-build-root');
+  const root = pseudoFixture({ site: 'cloudsoup', html: '<h1>⟦Page⟧</h1>', files: {
+    'scripts/build/build.mjs': `import { mkdirSync, writeFileSync } from 'node:fs';
+      writeFileSync(${JSON.stringify(marker)}, process.cwd());
+      mkdirSync('src/apps/cloudsoup/dist', { recursive: true });
+      writeFileSync('src/apps/cloudsoup/dist/index.html', '<h1>⟦Page⟧</h1>');`,
+  } });
+  const result = runCheck('pseudo-locale', root);
+  assert.equal(result.code, 0, result.lines.join('\n') || result.stderr);
+  const copy = readFileSync(marker, 'utf8');
+  assert.equal(relative(realpathSync(root), copy).split(sep).slice(0, 2).join('/'), '.tmp/scratch');
+  assert.equal(existsSync(copy), false);
 });

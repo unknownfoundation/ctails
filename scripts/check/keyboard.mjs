@@ -36,7 +36,9 @@ for (const a of APPS) {
   partsRead += scripts.parts.length;
   const at = scripts.parts.indexOf(MANAGER), core = scripts.parts.indexOf(`src/apps/${a}/${CORE}`);
   if (at < 0) findings.push(`src/apps/${a}: build.json lists no ${MANAGER}`);
-  if (at >= 0 && at !== core + 1) findings.push(`src/apps/${a}: build.json lists ${MANAGER} where the core part is not just before it`);
+  const hasOwnKeys = map.keys.length > 0 || (map.browser ?? []).length > 0;
+  if (core < 0 && hasOwnKeys) findings.push(`src/apps/${a}: build.json lists no src/apps/${a}/${CORE}`);
+  else if (at >= 0 && at !== core + 1) findings.push(`src/apps/${a}: build.json lists ${MANAGER} where the core part is not just before it`);
   const said = new Map();
   for (const part of scripts.parts) {
     const text = bare(read(join(ROOT, part)));

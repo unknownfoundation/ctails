@@ -37,3 +37,13 @@ describe('prove', () => {
     assert.deepEqual(given.allowed, ['x']);
   });
 });
+
+it('requires a distinct actual finding per expected occurrence', () => {
+  assert.deepEqual(prove([plant('overlap', ['bad', 'bad thing'])], judgeGiving('bad thing')), [
+    'plant "overlap": no finding holds "bad thing"',
+  ]);
+  assert.deepEqual(prove([plant('extra', ['bad'])], judgeGiving('bad one', 'bad two')), [
+    'plant "extra": a finding no plant expects: bad two',
+  ]);
+  assert.deepEqual(prove([plant('distinct', ['bad', 'bad thing'])], judgeGiving('bad thing', 'bad detail')), []);
+});

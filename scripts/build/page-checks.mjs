@@ -2,12 +2,11 @@
 // twice, no link or aria reference to an id the page lacks, no data-label that names no word, nothing left behind,
 // and every link to another host in a new tab. A site's build imports them and passes its own words, the words its
 // page used, and its warn; each problem is one warn, so the build's count and exit code hold it.
+import { parse, walk } from '../check/html.mjs';
+
 const SLOT = /\{\w+\}/g;
 const FIGURE = /\d/;
-const ID = / id="([^"]+)"/g;
-// a link inside the page; the explicit undrawn marker exempts a contents entry from this link check (`data-not-drawn`)
-const LINK_IN = / href="#([^"]+)"( data-not-drawn)?/g;
-const ARIA_IDS = / aria-(?:describedby|labelledby|controls)="([^"]+)"/g;
+const ARIA_IDS = ['aria-describedby', 'aria-labelledby', 'aria-controls'];
 const LABEL = / data-label(?:-aria)?="([^"]+)"/g;
 const LINK_OUT = /<a [^>]*href="https?:[^"]*"[^>]*>/g;
 const SHOWN = 80;   // the characters of a faulty link a problem quotes
@@ -34,10 +33,24 @@ export function wordsShown(words, used, warn, apart = []) {
 export function checkPage(html, { used, warn, name = '', leftBehind = [] }) {
   const at = name ? `${name}: ` : '';
   const seen = new Set();
-  for (const [, id] of html.matchAll(ID)) { if (seen.has(id)) warn(`${at}duplicate id ${id}`); seen.add(id); }
-  // a drawing's symbol is an id too, though the sprite holds it inside an svg
-  for (const [, id, notDrawn] of html.matchAll(LINK_IN)) if (!seen.has(id) && !notDrawn && !html.includes(`<symbol id="${id}"`)) warn(`${at}a link to no id ${id}`);
-  for (const [, ids] of html.matchAll(ARIA_IDS)) for (const id of ids.split(/\s+/).filter(Boolean)) if (!seen.has(id)) warn(`${at}an aria reference to no id ${id}`);
+  const elements = [...walk(parse(html))].filter(node => node.attributes);
+  for (const { attributes: { id } } of elements) {
+    if (!id) continue;
+    if (seen.has(id)) warn(`${at}duplicate id ${id}`);
+    seen.add(id);
+  }
+  for (const { attributes } of elements) {
+    const href = attributes?.href;
+    // The undrawn marker exempts a contents entry that has no rendered target.
+    if (!href?.startsWith('#') || href.length === 1 || Object.hasOwn(attributes, 'data-not-drawn')) continue;
+    const id = href.slice(1);
+    if (!seen.has(id)) warn(`${at}a link to no id ${id}`);
+  }
+  for (const { attributes } of elements) for (const attribute of ARIA_IDS) {
+    for (const id of (attributes[attribute] ?? '').split(/\s+/).filter(Boolean)) {
+      if (!seen.has(id)) warn(`${at}an aria reference to no id ${id}`);
+    }
+  }
   const labels = new Set([...html.matchAll(LABEL)].map((m) => m[1]));
   for (const key of labels) if (!used.has(key)) warn(`${at}a data-label that names no word ${key}`);
   for (const left of leftBehind) if (html.includes(left)) warn(`${at}left behind: ${left}`);

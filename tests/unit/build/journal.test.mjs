@@ -27,7 +27,9 @@ function journalTree(t, files) {
   for (const folder of ['scripts/changes', 'scripts/test', 'tests/lib']) {
     cpSync(new URL('../../../' + folder, import.meta.url), join(root, folder), { recursive: true });
   }
-  cpSync(new URL('../../../scripts/build/escape.mjs', import.meta.url), join(root, 'scripts/build/escape.mjs'));
+  for (const path of ['scripts/build/escape.mjs', 'scripts/build/places.mjs']) {
+    cpSync(new URL('../../../' + path, import.meta.url), join(root, path));
+  }
   return root;
 }
 

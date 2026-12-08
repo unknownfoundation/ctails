@@ -1,7 +1,7 @@
 // Acceptance must refuse a broken standalone distribution before it starts any test child.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, symlinkSync, unlinkSync, utimesSync } from 'node:fs';
+import { cpSync, mkdirSync, symlinkSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -68,6 +68,28 @@ function accept(root) {
 
 describe('acceptance build freshness', () => {
   after(removeTrees);
+
+  it('refuses built pages older than a changed footer version', () => {
+    const root = acceptanceFixture();
+    const manifest = join(root, 'package.json');
+    writeFileSync(manifest, '{"version":"1.0.0"}');
+    utimesSync(manifest, new Date('2000-01-01'), new Date('2000-01-01'));
+    const current = accept(root);
+    assert.equal(current.status, 0, current.stdout + current.stderr);
+    writeFileSync(manifest, '{"version":"1.0.1"}');
+    const stale = accept(root);
+    assert.equal(stale.status, 3, stale.stdout + stale.stderr);
+    assert.match(stale.stderr, /stale build/);
+  });
+
+  it('keeps Sunset fresh when only an unrelated Forest simulation tool changes', () => {
+    const root = acceptanceFixture();
+    const current = accept(root);
+    assert.equal(current.status, 0, current.stdout + current.stderr);
+    writeFileSync(join(root, 'scripts/lib/forest-run-player.mjs'), 'export const simulation = 2;');
+    const unrelated = accept(root);
+    assert.equal(unrelated.status, 0, unrelated.stdout + unrelated.stderr);
+  });
 
   it('N016 refuses a missing declared part in an otherwise current build', () => {
     const root = acceptanceFixture();
