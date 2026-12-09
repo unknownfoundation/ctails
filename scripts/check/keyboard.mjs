@@ -1,9 +1,8 @@
 // Check the keyboard maps, reserved family keys, handler ownership and bundle order.
 // The focus ring listens only to identify keyboard input. The dispatcher owns actions.
 //   node scripts/check/keyboard.mjs [<site>] [--root=<folder>]
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, APPS, read, report } from './lib.mjs';
+import { pathExists, ROOT, APPS, read, report } from './lib.mjs';
 
 const MANAGER = 'src/family/features/keyboard.js';
 const CORE = 'features/core.js';
@@ -12,7 +11,7 @@ const LISTENS = /addEventListener\(\s*['"](keydown|keyup|keypress)['"]|\.onkey(?
 const SAYS = /\bonKey\(\s*['"]([A-Za-z]+)['"]/g;
 const findings = [];
 const FAMILY_MAP = 'src/family/consts/keyboard.json';
-const family = existsSync(join(ROOT, FAMILY_MAP)) ? JSON.parse(read(join(ROOT, FAMILY_MAP))) : { keys: [] };
+const family = pathExists(join(ROOT, FAMILY_MAP)) ? JSON.parse(read(join(ROOT, FAMILY_MAP))) : { keys: [] };
 const reserved = new Map(family.keys.flatMap(({ keys, action }) => keys.map(key => [key, action])));
 if (!reserved.size) findings.push(`${FAMILY_MAP}: no family keys`);
 let mapsRead = 0;
@@ -21,8 +20,8 @@ const bare = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 
 for (const a of APPS) {
   const build = join(ROOT, 'src/apps', a, 'build.json'), mapPath = join(ROOT, 'src/apps', a, 'consts', 'keyboard.json');
-  const scripts = existsSync(build) && JSON.parse(read(build)).scripts;
-  const map = existsSync(mapPath) ? JSON.parse(read(mapPath)) : null;
+  const scripts = pathExists(build) && JSON.parse(read(build)).scripts;
+  const map = pathExists(mapPath) ? JSON.parse(read(mapPath)) : null;
   if (!map) { findings.push(`src/apps/${a}: no consts/keyboard.json (a site with no key of its own holds an empty map)`); continue; }
   mapsRead++;
   for (const { keys = [], action } of map.keys) {
@@ -47,7 +46,7 @@ for (const a of APPS) {
   }
   // a key stands on the page it names, which the site's registry describes, or, naming none, on every page
   const pagesPath = join(ROOT, 'src/apps', a, 'pages.json');
-  const pages = existsSync(pagesPath) ? JSON.parse(read(pagesPath)).pages : {};
+  const pages = pathExists(pagesPath) ? JSON.parse(read(pagesPath)).pages : {};
   for (const k of [...map.keys, ...(map.browser || [])]) {
     if (k.page !== undefined && !Object.hasOwn(pages, k.page)) findings.push(`src/apps/${a}: the key of "${k.action ?? k.keys.join(' ')}" names the page ${k.page}, which pages.json does not describe`);
   }

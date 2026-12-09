@@ -4,8 +4,8 @@
 // "many": … } for a word that counts; a part of a key may name an item of a list (about.foot.lines.0); a key that
 // starts with "_" is a note, not a word. A site's lib/locales.mjs calls wordsOf() with its folder and gives its pages
 // the front it needs (how it escapes, fills and marks a word).
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { openSourceFiles } from '../repository/source-files.mjs';
+import { basename, join } from 'node:path';
 import { FAMILY_SRC } from './places.mjs';
 
 const JSON_ENDING = '.json';
@@ -14,8 +14,8 @@ const NOTE = '_';
 const ONE = 'one';
 const MANY = 'many';
 
-const read = (dir) => Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith(JSON_ENDING)).sort()
-  .map((f) => [f.slice(0, -JSON_ENDING.length), JSON.parse(readFileSync(join(dir, f), 'utf8'))]));
+const read = (dir, root) => Object.fromEntries(openSourceFiles(root).list(dir).filter((file) => file.endsWith(JSON_ENDING))
+  .map((file) => [basename(file, JSON_ENDING), JSON.parse(openSourceFiles(root).read(file, 'utf8'))]));
 
 const isTree = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isWord = (v) => typeof v === 'string' || (isTree(v) && ONE in v);
@@ -38,8 +38,8 @@ function form(w, n, which) {
 }
 
 // `ownDir` the site's locales/ folder
-function wordsOf(ownDir) {
-  const OWN = read(ownDir);
+function wordsOf(ownDir, root) {
+  const OWN = read(ownDir, root);
   const SHARED = read(join(FAMILY_SRC, 'locales'));
   const used = new Set();
   const find = (key) => at(OWN, key) ?? at(SHARED, key);
@@ -64,7 +64,7 @@ let family;
 // the family's word whole (a string, or { one, many }), or its one form
 const familyTree = (key) => at(family ??= read(join(FAMILY_SRC, 'locales')), key);
 function familyWord(key, root) {
-  const w = root === undefined ? familyTree(key) : at(read(join(root, 'src/family/locales')), key);
+  const w = root === undefined ? familyTree(key) : at(read('src/family/locales', root), key);
   return w === undefined ? undefined : form(w);
 }
 

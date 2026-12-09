@@ -1,13 +1,14 @@
 // Drive the Last card rules through accepted actions and an injected clock.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import {tableSceneFor} from './scene-fixture.mjs';
-import {decksLeft} from '../../../src/apps/cloudforest/lib/card-deck.mjs';
-import { lastCardGame } from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
-import { admitQuestions } from '../../../src/apps/cloudforest/lib/question-ledger.mjs';
-import { selectedOffer } from '../../../src/apps/cloudforest/lib/offer.mjs';
-import { savedGame } from '../../../src/apps/cloudforest/features/saved-game.mjs';
+import {decksLeft} from '../../../src/cloudforest/engine/deck/card-deck.mjs';
+import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import { admitQuestions } from '../../../src/cloudforest/engine/questions/question-ledger.mjs';
+import { selectedOffer } from '../../../src/cloudforest/engine/offer.mjs';
+import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
 import { storeFixture, storeSnapshot } from './fixtures.mjs';
 import { hand, lastCardQuestions, lastCardTable as fixture, rule } from './sheet-table.mjs';
 import {act, ANSWER_MS, finishChoice, handOf, makeQuestions, startTable} from './last-card-table-fixture.mjs';
@@ -589,7 +590,7 @@ describe('Last card',()=>{
     const scene=tableSceneFor(game.table);
     assert.deepEqual(seats.map(seat=>scene.plates[seat].place),[1,1,1]);
     assert.deepEqual(seats.map(seat=>scene.plates[seat].keys[0]),[0,0,0]);
-    const words=JSON.parse(readFileSync(new URL('../../../src/apps/cloudforest/locales/rules.json',import.meta.url)));
+    const words=JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/locales/rules.json')));
     assert.doesNotMatch(JSON.stringify(words[id]),/\b(deals?|rounds?)\b/i);
     assert.equal(rule(id).length,undefined);
   });

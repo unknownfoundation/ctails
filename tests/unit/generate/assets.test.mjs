@@ -1,4 +1,5 @@
 // Run the asset generators in a scratch family with local inputs.
+import { resolveSourcePath } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
@@ -93,7 +94,7 @@ describe('asset generators', () => {
     for (const font of markFonts) {
       const path = `${fontFolder}/${font}`;
       mkdirSync(dirname(join(root, path)), { recursive: true });
-      copyFileSync(new URL('../../../' + path, import.meta.url), join(root, path));
+      copyFileSync(resolveSourcePath(path), join(root, path));
     }
     const dependencies = spawnSync('python3', ['-I', '-B', '-c', 'import brotli, fontTools'], { encoding: 'utf8' });
     if (dependencies.error) throw dependencies.error;

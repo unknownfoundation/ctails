@@ -2,6 +2,7 @@
 // lib/paths.mjs names its own folders and the addresses its pages write.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,6 +34,20 @@ export function isIgnoredScratch(root, directory) {
   return indexed.status === 0 && indexed.stdout.length === 0;
 }
 
+export function validateOutputLocation(path, repositories) {
+  const roots = new Set([ROOT, ...repositories]);
+  for (const repository of roots) {
+    if (foldersOverlap(path, repository) && !isIgnoredScratch(repository, path)) {
+      throw new Error('output must be Git-ignored and outside tracked files: ' + path);
+    }
+  }
+  const temporaryFolders = [process.env.TMPDIR, tmpdir(), '/tmp'].filter(Boolean);
+  if (temporaryFolders.some(folder => foldersOverlap(path, folder)) &&
+      ![...roots].some(repository => isIgnoredScratch(repository, path))) {
+    throw new Error('output must be separate from the system temporary folder: ' + path);
+  }
+}
+
 export function resolveScratchParent(root, environment = process.env) {
   const directory = environment.TMPDIR && isIgnoredScratch(root, environment.TMPDIR)
     ? resolve(environment.TMPDIR) : join(root, '.tmp/scratch');
@@ -57,10 +72,9 @@ export function readSourcePopulation(root) {
 }
 
 // App discovery follows the same source population as the file walk.
-export function readApps(root, population = readSourcePopulation(root)) {
+export function readApps(root, population = readSourcePopulation(root), sources) {
   const folder = join(root, 'src/apps');
-  if (!existsSync(folder)) return [];
-  return readdirSync(folder, { withFileTypes: true }).filter(entry => {
+  const apps = (existsSync(folder) ? readdirSync(folder, { withFileTypes: true }) : []).filter(entry => {
     if (!entry.isDirectory()) return false;
     const path = posix.join('src/apps', entry.name);
     if (!population || population.directories.has(path)) return true;
@@ -70,6 +84,7 @@ export function readApps(root, population = readSourcePopulation(root)) {
     if (result.status === 1) return true;
     throw new Error(result.error?.message ?? result.stderr.trim());
   }).map(entry => entry.name).sort();
+  return sources ? sources.listFolders('src/apps', apps) : apps;
 }
 
 export { ROOT, FAMILY_SRC, PUBLIC_PRODUCTS, ALL_PRODUCTS };

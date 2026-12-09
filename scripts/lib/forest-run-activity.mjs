@@ -1,6 +1,6 @@
 // Count decisions at turn entry and use accepted engine events to attribute their effects.
-import { handZone } from '../../src/apps/cloudforest/lib/hands.mjs';
-import { collectProgress } from '../../src/apps/cloudforest/lib/game-collect.mjs';
+import { handZone } from '../../src/cloudforest/engine/hands.mjs';
+import { collectProgress } from '../../src/cloudforest/engine/games/game-collect.mjs';
 
 const increment=(counts,key,amount=1)=>{ counts[key]=(counts[key] ?? 0)+amount; };
 

@@ -1,12 +1,13 @@
 // What a question shows before the answer and what its verdict adds: the marks by the number of right answers, the count
 // to pick, the reason a choice cannot be pressed once the picks are made, and the value of each choice that is a type.
-import { choiceFace } from '../../../src/family/components/choice/choice-face.mjs';
+import { listSourceNames, resolveSourceUrl } from '../../lib/roots.mjs';
+import { choiceFace } from '../../../src/shared/views/controls/choice-face.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync} from 'node:fs';
 import { factLines, questionView } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
 import { E } from '../../../src/apps/cloudballoon/build/html.mjs';
-import { say } from '../../../src/apps/cloudballoon/build/locales.mjs';
+import { say } from '../../../src/cloudballoon/build/locales.mjs';
 import { question } from './fixtures.mjs';
 
 const AREAS = new URL('../../../src/apps/cloudballoon/data/areas/', import.meta.url);
@@ -23,7 +24,7 @@ const typesOf = () => question('types', { choice_kind: 'name', choices: [['a', F
   ({ id, subject: id, text: 'Type ' + id, is_right: id === 'a', statement: null, difference: null, facts: [{ label: ATTRIBUTE_LABEL, text: value }] })) });
 
 function questionsWithValues() {
-  return readdirSync(AREAS).flatMap(file => JSON.parse(readFileSync(new URL(file, AREAS), 'utf8')).questions)
+  return listSourceNames(AREAS).flatMap(file => JSON.parse(readFileSync(resolveSourceUrl(new URL(file,AREAS)), 'utf8')).questions)
     .filter(candidate => candidate.choices.some(choice => choice.facts.length));
 }
 

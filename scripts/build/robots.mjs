@@ -1,6 +1,5 @@
 // The family crawler template serves standalone pages and the assembled host.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { parse, walk } from '../check/html.mjs';
 import { ROOT } from './places.mjs';
 
@@ -13,7 +12,7 @@ const AGENT_NAME = /^[a-z][a-z\d_-]*$/i;
 const CRAWLER_DIRECTIVE = /^(?:all|none|(?:no)?(?:index|follow|archive|snippet)|indexifembedded|noimageindex|notranslate|nositelinkssearchbox|nocache|noai|noimageai|max-(?:snippet|image-preview|video-preview):.+|unavailable_after:.+)$/i;
 
 export function readRobotsAgents(root = ROOT) {
-  const { allowed } = JSON.parse(readFileSync(join(root, CONFIG), 'utf8'));
+  const { allowed } = JSON.parse(openSourceFiles(root).read(CONFIG, 'utf8'));
   if (!Array.isArray(allowed) || allowed.some(agent => typeof agent !== 'string' || !AGENT_NAME.test(agent))) {
     throw new Error(CONFIG + ' needs a list of crawler names');
   }

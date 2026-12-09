@@ -1,4 +1,5 @@
 // Substitute words at the locale-file boundary and render the register with those words.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
@@ -6,12 +7,16 @@ import { basename } from 'node:path';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { parse, walk } from '../../../scripts/check/html.mjs';
+import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 
 test('the register and the moved dial use the same translated months, date order and range', async (t) => {
   const read = fs.readFileSync;
+  const sources = openSourceFiles();
   t.mock.method(fs, 'readFileSync', (file, ...args) => {
     const bytes = read(file, ...args);
-    if (!String(file).includes('/locales/')) return bytes;
+    if (typeof file !== 'string') return bytes;
+    const logical = sources.logicalPathForPhysical(file);
+    if (!logical.includes('/locales/')) return bytes;
     const changes = {
       'announce.json': { asOf: '{date} selected' },
       'month.json': { mar: 'Third', apr: 'Fourth' },
@@ -20,7 +25,7 @@ test('the register and the moved dial use the same translated months, date order
       'row.json': { arrow: 'ARROW' },
     };
     const words = JSON.parse(bytes);
-    for (const [key, value] of Object.entries(changes[basename(file)] ?? {})) {
+    for (const [key, value] of Object.entries(changes[basename(logical)] ?? {})) {
       if (Object.hasOwn(words, key)) words[key] = value;
     }
     return JSON.stringify(words);
@@ -40,7 +45,7 @@ test('the register and the moved dial use the same translated months, date order
   assert.match(html, /class="sep"[^>]*>DOT</);
   assert.match(html, /class="row-arrow"[^>]*>ARROW</);
   const payload = html.match(/id="sunset-words">([^<]+)</)[1];
-  const core = read(new URL('../../../src/apps/cloudsunset/features/core.js', import.meta.url), 'utf8');
+  const core = read(resolveSourceUrl('src/apps/cloudsunset/features/core.js'), 'utf8');
   const document = {
     getElementById: () => ({ textContent: payload, closest: () => ({}) }),
     querySelectorAll: () => [], createElement: () => ({ setAttribute() {} }), body: { prepend() {} },
@@ -58,7 +63,7 @@ test('the register and the moved dial use the same translated months, date order
 });
 
 test('a missing register word fails by key', async () => {
-  const { raw, word } = await import('../../../src/apps/cloudsunset/build/locales.mjs');
+  const { raw, word } = await import('../../../src/cloudsunset/build/locales.mjs');
   for (const read of [raw, word]) assert.throws(() => read('missing.register'), /missing\.register/);
 });
 

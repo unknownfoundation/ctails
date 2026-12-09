@@ -19,7 +19,8 @@
 // or `export` is read as code.
 //
 //   node scripts/build/js.mjs <site>
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { openSourceFiles } from '../repository/source-files.mjs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
@@ -46,7 +47,7 @@ const SYNTAX_ERROR_LINE = /^[^\n]*?:(\d+)\n/;
 
 const site = process.argv[2];
 const buildPath = site && join(ROOT, 'src/apps', site, 'build.json');
-const list = buildPath && existsSync(buildPath) && JSON.parse(readFileSync(buildPath, 'utf8')).scripts;
+const list = buildPath && openSourceFiles().exists(buildPath) && JSON.parse(openSourceFiles().read(buildPath, 'utf8')).scripts;
 if (!list) { console.error('usage: node scripts/build/js.mjs <site> (src/apps/<site>/build.json, its "scripts")'); process.exit(2); }
 let faults = 0;
 
@@ -126,8 +127,8 @@ function topLevelDeclarations(text) {
 // the names a dependency exports, or null where the file is not there (the list's own check names it)
 function exportedNames(file) {
   const path = join(ROOT, file);
-  if (!existsSync(path)) return null;
-  return new Set(topLevelDeclarations(readFileSync(path, 'utf8')).filter((declaration) => declaration.exported).map((declaration) => declaration.name));
+  if (!openSourceFiles().exists(path)) return null;
+  return new Set(topLevelDeclarations(openSourceFiles().read(path, 'utf8')).filter((declaration) => declaration.exported).map((declaration) => declaration.name));
 }
 
 function isPartDependency(file, specifier, dependency) {
@@ -144,8 +145,14 @@ function isPartDependency(file, specifier, dependency) {
 
 // what one import line of a part comes to: nothing, when it is the form's own; a fault, otherwise
 function checkImport(file, position, clause, specifier) {
-  const dependency = posix.join(posix.dirname(file), specifier);
-  if (!isPartDependency(file, specifier, dependency)) return fault(`${file}: imports "${specifier}"; ${IMPORT_FORM}`);
+  if (!SIBLING.test(specifier) && !RELATIVE_MODULE.test(specifier)) return fault(`${file}: imports "${specifier}"; ${IMPORT_FORM}`);
+  const dependency = openSourceFiles().resolveImportPath(file, specifier);
+  if (dependency === null) return fault(`${file}: imports ${specifier}, which has no physical source`);
+  const relativeDependency = posix.relative(posix.dirname(file), dependency);
+  const unchanged = openSourceFiles().locate(file) === join(ROOT, file) && dependency === posix.join(posix.dirname(file), specifier);
+  const logicalSpecifier = unchanged ? specifier :
+    relativeDependency.startsWith('../') ? relativeDependency : './' + relativeDependency;
+  if (!isPartDependency(file, logicalSpecifier, dependency)) return fault(`${file}: imports "${specifier}"; ${IMPORT_FORM}`);
   const named = NAMED_CLAUSE.exec(clause ?? '');
   const names = named ? named[1].split(',').map((name) => name.trim()).filter(Boolean) : [];
   if (!named || !names.length || !names.every((name) => NAME.test(name))) {
@@ -197,14 +204,14 @@ if (list.parts.includes(keyboardPart)) {
     ['FAMILY_KEYBOARD', 'src/family/consts/keyboard.json'],
     ['KEYBOARD', join('src/apps', site, 'consts', 'keyboard.json')],
   ]) {
-    const { keys } = JSON.parse(readFileSync(join(ROOT, file), 'utf8'));
+    const { keys } = JSON.parse(openSourceFiles().read(join(ROOT, file), 'utf8'));
     const bindings = keys.map(({ keys, action }) => ({ keys, action }));
     body.push({ owner: BUILD_OWNER, text: `  var ${name} = ${JSON.stringify(bindings)};` });
     owners.set(name, BUILD_OWNER);
   }
 }
 const pagesPath = join(ROOT, 'src/apps', site, 'pages.json');
-const params = existsSync(pagesPath) ? [...readRegisteredQueries(pagesPath).pageParams].sort() : [];
+const params = openSourceFiles().exists(pagesPath) ? [...readRegisteredQueries(pagesPath, openSourceFiles().read).pageParams].sort() : [];
 if (params.length) {
   body.push({ owner: BUILD_OWNER, text: `  var REVIEW_QUERY = ${reviewQuerySource(process.env)};` });
   owners.set('REVIEW_QUERY', BUILD_OWNER);
@@ -214,8 +221,8 @@ list.parts.forEach((file, position) => {
   const src = join(ROOT, file);
   if (partPaths.has(src)) { fault(`${file}: repeated script part`); return; }
   partPaths.add(src);
-  if (!existsSync(src)) { fault(`no file ${file}`); return; }
-  const source = readFileSync(src, 'utf8');
+  if (!openSourceFiles().exists(src)) { fault(`no file ${file}`); return; }
+  const source = openSourceFiles().read(src, 'utf8');
   checkDeclarations(file, source, owners);
   const text = joinedText(file, position, source);
   const shipped = list.stripLineComments ? withoutLineComments(text) : text;

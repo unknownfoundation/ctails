@@ -1,4 +1,5 @@
 // Run the joined browser script against each built page’s markup without launching a browser.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
@@ -12,7 +13,7 @@ import { built, DIST } from './page-records.mjs';
 const CARD_PAGE = 'cloudsoup/storage/amazon-s3/index.html';
 const AREA_PAGE = 'cloudsoup/storage/index.html';
 
-const registry = JSON.parse(readFileSync(new URL('../../../src/apps/cloudsoup/pages.json', import.meta.url)));
+const registry = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudsoup/pages.json')));
 const scripts = new Map();
 const part = readPart({ name: 'search-index', text: readFileSync(DIST + 'cloudsoup/parts/search-index.js', 'utf8') });
 

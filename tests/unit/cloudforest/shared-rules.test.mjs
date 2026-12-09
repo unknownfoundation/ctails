@@ -1,12 +1,13 @@
 // Cloud Forest cases for the shared rule settings and their coverage check.
+import { copySourceFolder, resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { effectiveRules } from '../../../src/apps/cloudforest/build/rules.mjs';
-import { shortSheet } from '../../../src/apps/cloudforest/components/shared/rules/rules.mjs';
+import { effectiveRules } from '../../../src/cloudforest/build/rules.mjs';
+import { shortSheet } from '../../../src/cloudforest/views/rules/rules.mjs';
 import exported from '../../../src/apps/cloudforest/data/rules/book.json' with {type:'json'};
 
 const app = new URL('../../../src/apps/cloudforest/',import.meta.url);
@@ -24,7 +25,7 @@ describe('Shared Forest rules',()=>{
     const root = scratch(t);
     const target = join(root,'src/apps','cloudforest');
     mkdirSync(target,{recursive:true});
-    for (const folder of ['build','config','components','consts','features','lib','locales','content']) cpSync(new URL(folder+'/',app),join(target,folder),{recursive:true});
+    for (const folder of ['build','config','components','consts','features','lib','locales','content']) copySourceFolder(new URL(folder+'/',app),join(target,folder));
     const path = join(target,'config','rules','last-card.json');
     const rule = json(path);
     rule.unmappedTurnAllowance=73;
@@ -36,7 +37,7 @@ describe('Shared Forest rules',()=>{
   });
   it('M.01 the rule files load and their schemas reject an extra turn bound',t=>{
     const rulesFolder=scratch(t);
-    cpSync(new URL('config/rules/',app),rulesFolder,{recursive:true});
+    copySourceFolder(new URL('config/rules/',app),rulesFolder);
     for (const game of ['last-card','ladder','collect','flash']) {
       const path=join(rulesFolder,game+'.json');
       const record=json(path);
@@ -57,7 +58,7 @@ describe('Shared Forest rules',()=>{
     assert.match(shortSheet('last-card'),/The game ends with the last deck/);
     assert.doesNotMatch(shortSheet('last-card'),/draw pile|new pile/);
     assert.doesNotMatch(shortSheet('last-card'),/at its last turn/);
-    assert.ok(!Object.hasOwn(json(new URL('locales/rules.json',app)).shared ?? {},'limit'));
+    assert.ok(!Object.hasOwn(json(resolveSourceUrl(new URL('locales/rules.json',app))).shared ?? {},'limit'));
   });
 
   it('M.04 the Forest rule reference describes supply and has no turn bound',()=>{

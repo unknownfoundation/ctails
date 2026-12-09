@@ -1,10 +1,11 @@
 // An explicit scope must select a product the style inventory reads.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const audit = fileURLToPath(new URL('../../../src/apps/system/tools/audit.mjs', import.meta.url));
+const audit = fileURLToPath(resolveSourceUrl('src/apps/system/tools/audit.mjs'));
 
 for (const scope of ['cloudsop', 'system', '']) {
   it(`the style inventory rejects unsupported scope "${scope}"`, () => {

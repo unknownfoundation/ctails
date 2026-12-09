@@ -5,7 +5,7 @@ import {after,before,describe,it} from 'node:test';
 import {openPage} from '../../scripts/look/page.mjs';
 import {openTable} from './table-page.mjs';
 
-import {bindNotices} from '../../src/family/features/present-notices.mjs';
+import {bindNotices} from '../../src/shared/interaction/present-notices.mjs';
 
 const WIDTHS = [360,1440];
 const CONTRAST_AT_LEAST = 4.5;

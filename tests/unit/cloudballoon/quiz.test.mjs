@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { question, rules, signalAt } from './fixtures.mjs';
 
-import { seeded } from '../../../src/family/lib/random.mjs';
+import { seeded } from '../../../src/shared/adapters/random.mjs';
 
 const subject = () => import('../../../src/apps/cloudballoon/lib/quiz.mjs');
 const orders = questions => Object.fromEntries(questions.map(q=>[q.id,q.choices.map(c=>c.id)]));
@@ -301,8 +301,8 @@ describe('The sitting', () => {
     assert.deepEqual(act(step,s,'again').events,[{type:'againAsked',scope:'A',n:2}]);
     const fresh=open(start,2,{sittingId:'fresh'}).state;
     assert.equal(fresh.height,0);assert.deepEqual(fresh.results,{});
-    const {answers}=await import('../../../src/apps/cloudballoon/features/answers.mjs');
-    const {drawQuestions}=await import('../../../src/apps/cloudballoon/lib/draw-questions.mjs');
+    const {answers}=await import('../../../src/cloudballoon/adapters/answer-history.mjs');
+    const {drawQuestions}=await import('../../../src/cloudballoon/engine/draw-questions.mjs');
     const {storeOf,pool}=await import('./fixtures.mjs');
     const area=pool('A',2), areas={A:area.questions.map(q=>q.id)}, store=storeOf();
     const history=answers({fingerprint:"fixture",areas,rows:['A'],store});

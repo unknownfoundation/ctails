@@ -1,10 +1,10 @@
 // Ship only the web search words each runtime can use.
-import { readFileSync } from 'node:fs';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { join } from 'node:path';
 import { FAMILY_SRC } from './places.mjs';
 import { inspectWebSearchRules } from './web-search-catalogue.mjs';
 
-const search = JSON.parse(readFileSync(join(FAMILY_SRC, 'locales/search.json'), 'utf8'));
+const search = JSON.parse(openSourceFiles().read(join(FAMILY_SRC, 'locales/search.json'), 'utf8'));
 
 export function requireWebSearchRules() {
   const { findings } = inspectWebSearchRules(search.webSearch);

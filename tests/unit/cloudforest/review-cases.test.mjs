@@ -1,4 +1,5 @@
 // The catalogue points reviewers to the same addresses that drive the table fixtures.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {it} from 'node:test';
@@ -10,7 +11,7 @@ it('S1.19 only the review build lists the visible cases with their words, verdic
   const page=pages({reviewAddresses:true})['review-cases.html'];
   assert.equal(typeof page,'string');
   const app=new URL('../../../src/apps/cloudforest/',import.meta.url);
-  const read=file=>JSON.parse(readFileSync(new URL(file,app),'utf8'));
+  const read=file=>JSON.parse(readFileSync(resolveSourceUrl(new URL(file,app)),'utf8'));
   const {cases}=read('content/review/cases.json');
   const states=read('pages.json').states;
   const addressOf=id=>new URLSearchParams(cases.find(row=>row.id===id).state);

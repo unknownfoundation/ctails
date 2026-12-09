@@ -3,30 +3,30 @@
 // the rules, the foot, the words the script writes and what the script reads of the games. deck.html: its head, the bar,
 // the deck's sprite, the sheet's head, one card's parts, its cards and its marks, the foot.
 import { E } from '../../../build/html.mjs';
-import { T } from '../../../build/locales.mjs';
-import { endReviews } from '../../../build/end-reviews.mjs';
-import { readReviewCases } from '../../../build/content.mjs';
+import { T } from '../../../../../cloudforest/build/locales.mjs';
+import { endReviews } from '../../../../../cloudforest/build/end-reviews.mjs';
+import { readReviewCases } from '../../../../../cloudforest/build/content.mjs';
 import { REVIEW_CASES_FILE } from '../../../../../../scripts/build/review-addresses.mjs';
-import { CONFIG } from '../../../build/config.mjs';
-import { drawing, scriptDrawings } from '../../../build/drawings.mjs';
-import { documentHead, tableHead, rulesHead } from '../document-head/document-head.mjs';
-import { bar } from '../bar/bar.mjs';
+import { CONFIG } from '../../../../../cloudforest/build/config.mjs';
+import { drawing, scriptDrawings } from '../../../../../cloudforest/build/drawings.mjs';
+import { documentHead, tableHead, rulesHead } from '../../../../../cloudforest/views/document-head.mjs';
+import { bar } from '../../../../../cloudforest/views/body-opening.mjs';
 import figures from '../figures/figures.mjs';
-import { renderNoticeHost } from '../../../../../family/components/notice/notice.mjs';
-import { shell, tablePart, questionPart } from '../../table/table/table.mjs';
-import gameChoice from '../../setup/game-choice/game-choice.mjs';
-import tableSetup from '../../setup/table-setup/table-setup.mjs';
+import { renderNoticeHost } from '../../../../../shared/views/windows/notice.mjs';
+import { shell, tablePart, questionPart } from '../../../../../cloudforest/views/table/table.mjs';
+import gameChoice from '../../../../../cloudforest/views/setup/game-choice.mjs';
+import tableSetup from '../../../../../cloudforest/views/setup/table-setup.mjs';
 import end from '../../end/game-end/game-end.mjs';
 import about from '../about/about.mjs';
-import { rulesFile, shortSheet } from '../rules/rules.mjs';
-import { foot } from '../foot/foot.mjs';
-import scriptWords, { tableWords } from '../script-words/script-words.mjs';
+import { rulesFile, shortSheet } from '../../../../../cloudforest/views/rules/rules.mjs';
+import { foot } from '../../../../../cloudforest/views/foot.mjs';
+import scriptWords, { tableWords } from '../../../../../cloudforest/build/script-words.mjs';
 import gameData, { areaCards } from '../game-data/game-data.mjs';
-import { answerIndex } from '../../../build/answer-index.mjs';
-import rulesTop from '../../deck/top/top.mjs';
-import gameCards from '../../deck/cards/cards.mjs';
+import { answerIndex } from '../../../../../cloudforest/build/answer-index.mjs';
+import rulesTop from '../../../../../cloudforest/views/rules/rules-heading.mjs';
+import gameCards from '../../../../../cloudforest/views/rules/game-cards.mjs';
 
-import { forest, ruleBook } from '../../../build/page-data.mjs';
+import { forest, ruleBook } from '../../../../../cloudforest/build/page-data.mjs';
 
 const CLOSE = '</body>\n</html>\n';
 const DECK_BODY = 'page-deck';

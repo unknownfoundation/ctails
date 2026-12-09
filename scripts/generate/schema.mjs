@@ -5,7 +5,9 @@
 //
 //   node scripts/generate/schema.mjs <content file.json>
 import { mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
+import { ROOT } from '../build/places.mjs';
+import { isAuthoredSource, openSourceFiles } from '../repository/source-files.mjs';
 
 const SCHEMA = 'https://json-schema.org/draft/2020-12/schema';
 
@@ -42,19 +44,23 @@ if (args.length !== 1 || !file.endsWith('.json')) {
 }
 const out = file.replace(/\.json$/, '.schema.json');
 try {
-  const input = statSync(file);
-  const destination = statSync(out, { throwIfNoEntry: false });
+  const sources = openSourceFiles(ROOT);
+  const authored = isAuthoredSource(relative(ROOT, resolve(file)));
+  const source = authored ? sources.resolvePhysicalFile(resolve(file)) : file;
+  const output = authored ? sources.resolvePhysicalFile(resolve(out)) : out;
+  const input = statSync(source);
+  const destination = statSync(output, { throwIfNoEntry: false });
   if (destination?.dev === input.dev && destination.ino === input.ino) {
     throw new Error(`${out}: schema destination aliases the input`);
   }
   const schema = { $schema: SCHEMA, $comment: `Written by scripts/generate/schema.mjs from ${basename(file)}; not edited by hand.`,
-    ...infer([JSON.parse(readFileSync(file, 'utf8'))]) };
-  const scratch = mkdtempSync(join(dirname(out), '.schema-'));
+    ...infer([JSON.parse(authored ? sources.readFile(resolve(file), 'utf8') : readFileSync(file, 'utf8'))]) };
+  const scratch = mkdtempSync(join(dirname(output), '.schema-'));
   try {
     // Publish by renaming so a destination link can never redirect the write into another file.
-    const staged = join(scratch, basename(out));
+    const staged = join(scratch, basename(output));
     writeFileSync(staged, JSON.stringify(schema, null, 2) + '\n');
-    renameSync(staged, out);
+    renameSync(staged, output);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }

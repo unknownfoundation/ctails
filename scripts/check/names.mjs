@@ -8,9 +8,8 @@
 // and so does a glossary without its naming table.
 //
 //   node scripts/check/names.mjs [<site>] [--root=<folder>]
-import { existsSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { ROOT, APPS, only, rel, read, walk, report } from './lib.mjs';
+import { pathExists, ROOT, APPS, only, rel, read, walk, report } from './lib.mjs';
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const LOWER_CAMEL = /^[a-z][a-zA-Z0-9]*$/;
@@ -26,7 +25,7 @@ const ICON_MANIFEST = join(ROOT, 'src/family/config/aws-icon-files.json');
 // width's query, a setting's options, and the address ?state=timeout the design gives
 const OTHER_MEANING = ['title', 'out', 'whole', 'credits', 'nav', 'raised', 'badge', 'played', 'q', 'option', 'timeout'];
 const GLOSSARY_FILE = join(ROOT, 'docs', 'repository', 'glossary.md');
-const GLOSSARY = (existsSync(GLOSSARY_FILE) ? read(GLOSSARY_FILE) : '').split('## Words every site shares')[1]?.split('\n## ')[0] || '';
+const GLOSSARY = (pathExists(GLOSSARY_FILE) ? read(GLOSSARY_FILE) : '').split('## Words every site shares')[1]?.split('\n## ')[0] || '';
 // a row of the table, split on "|": an empty cell, the word, the thing, what it is not, an empty cell
 const [WORD, NOT, CELLS] = [1, 3, 5];
 const BANNED = new Map(GLOSSARY.split('\n').map((l) => l.split('|').map((s) => s.trim())).filter((c) => c.length === CELLS && c[WORD] && c[WORD] !== 'Word' && !/^-+$/.test(c[WORD]))
@@ -34,7 +33,7 @@ const BANNED = new Map(GLOSSARY.split('\n').map((l) => l.split('|').map((s) => s
 
 const NAMESPACE = /^[a-z]+$/;   // a words file's name: one lowercase word
 const FOREST_CATALOGUE = join(ROOT, 'src/apps/cloudforest/config/site.json');
-const forestGames = new Set(existsSync(FOREST_CATALOGUE) ? JSON.parse(read(FOREST_CATALOGUE)).games : []);
+const forestGames = new Set(pathExists(FOREST_CATALOGUE) ? JSON.parse(read(FOREST_CATALOGUE)).games : []);
 const forestWordNamespace = /^src\/apps\/cloudforest\/locales\/(?:game|gamedescription|rules)\.json$/;
 const forestLayout = /^src\/apps\/cloudforest\/config\/table-layout(?:\.schema)?\.json$/;
 const findings = [];
@@ -42,7 +41,7 @@ let manifestsRead = 0;
 const packagedIcons = new Set(iconPackagePaths());
 
 function iconPackagePaths() {
-  if (!existsSync(ICON_MANIFEST)) return [];
+  if (!pathExists(ICON_MANIFEST)) return [];
   try {
     const source = read(ICON_MANIFEST);
     manifestsRead++;

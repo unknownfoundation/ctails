@@ -1,5 +1,5 @@
 // Read search destinations and their permitted places without opening a browser.
-import { WEB_SEARCH_MAX_LENGTH } from '../../../src/family/components/source-links/web-search-config.mjs';
+import { WEB_SEARCH_MAX_LENGTH } from '../../../src/shared/views/sources/web-search-config.mjs';
 import { familyWord } from '../../build/words.mjs';
 import { textOf, walk } from '../html.mjs';
 

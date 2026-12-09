@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
-import search from '../../../src/family/locales/search.json' with { type: 'json' };
+import search from '../../../src/shared/locales/search.json' with { type: 'json' };
 
 const catalogue = 'src/family/locales/search.json';
 

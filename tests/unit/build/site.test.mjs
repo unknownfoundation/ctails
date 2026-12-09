@@ -1,4 +1,5 @@
 // The host's tree, built from four small product dists and their overlapping family assets.
+import { copySourceFolder, writeFixtureMap } from '../../lib/roots.mjs';
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -20,7 +21,10 @@ const inlineCatalogue = areaIds => '<script type="application/json" id="catalogu
 const balloon = 'src/apps/cloudballoon/dist/cloudballoon';
 const products = ['cloudsoup', 'cloudballoon', 'cloudforest', 'cloudsunset'];
 const ROBOTS = 'User-agent: *\nDisallow: /\n\nUser-agent: FirstBot\nAllow: /\n\nUser-agent: SecondBot\nAllow: /\n';
-const copyBuild = root => cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+const copyBuild = root => {
+  cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+  writeFixtureMap(root);
+};
 const runBuild = (root, command, ...args) => spawnSync(process.execPath, [`scripts/build/${command}.mjs`, ...args],
   { cwd: root, encoding: 'utf8' });
 
@@ -187,7 +191,8 @@ describe('the assembled site', () => {
   it('N036 assembly keeps both consumers of a shared asset and removes an obsolete page', () => {
     const { root, out } = fixture();
     copyBuild(root);
-    for (const folder of ['scripts/lib', 'scripts/check/weight', 'src/family/locales']) {
+    copySourceFolder('src/family/locales', join(root, 'src/family/locales'));
+    for (const folder of ['scripts/lib', 'scripts/check/weight']) {
       cpSync(new URL('../../../' + folder, import.meta.url), join(root, folder), { recursive: true });
     }
     mkdirSync(join(root, 'scripts/check'), { recursive: true });
@@ -246,7 +251,8 @@ describe('the assembled site', () => {
   it('reports the same delivered file bytes for a standalone and a custom assembly below a product', () => {
     const { root, out } = fixture();
     cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
-    cpSync(new URL('../../../src/family/locales/', import.meta.url), join(root, 'src/family/locales'), { recursive: true });
+    writeFixtureMap(root);
+    copySourceFolder('src/family/locales', join(root, 'src/family/locales'));
     const forest = 'src/apps/cloudforest';
     const page = 'cloudforest/index.html';
     const address = 'cloudforest/packed.css';

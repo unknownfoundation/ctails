@@ -1,15 +1,15 @@
 // Made cards exercise optional fields without relying on which cards contain them.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { areaById, byId, UNCOVERED } from '../../../src/apps/cloudsoup/build/content.mjs';
-import { searchIndex } from '../../../src/apps/cloudsoup/components/search/search.mjs';
-import { searchResults } from '../../../src/apps/cloudsoup/features/search-results.mjs';
+import { areaById, byId, UNCOVERED } from '../../../src/cloudsoup/build/read-reference.mjs';
+import { searchIndex } from '../../../src/cloudsoup/views/reference/search.mjs';
+import { searchResults } from '../../../src/cloudsoup/managers/search/search-results.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
-import { service } from '../../../src/apps/cloudsoup/components/service-card/service-card.mjs';
+import { service } from '../../../src/cloudsoup/views/reference/service-card.mjs';
 
-import { icon } from '../../../src/apps/cloudsoup/components/service-icon/service-icon.mjs';
+import { icon } from '../../../src/cloudsoup/views/reference/service-icon.mjs';
 
-import { briefArea, emptyArea } from '../../../src/apps/cloudsoup/components/other-areas/other-areas.mjs';
+import { briefArea, emptyArea } from '../../../src/cloudsoup/views/reference/brief-and-empty-areas.mjs';
 
 const EBS = byId.get('amazon-ebs');
 const STORAGE = areaById.get('storage');

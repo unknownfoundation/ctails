@@ -1,6 +1,6 @@
 // Reconcile quiz questions and artwork with the indexed area, thread and reference cards.
 import { buildAddress } from '../../../src/family/lib/addresses.mjs';
-import { awsIcon, cardPage } from '../../../src/apps/cloudsoup/build/paths.mjs';
+import { awsIcon, cardPage } from '../../../src/cloudsoup/build/paths.mjs';
 import { isObject } from './relations.mjs';
 import { serviceRef, termRef } from './cloudsoup.mjs';
 import { checkThread } from './evidence.mjs';

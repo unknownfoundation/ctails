@@ -9,7 +9,7 @@ import {openPage} from '../../scripts/look/page.mjs';
 import {layoutTable} from '../../src/apps/cloudforest/features/table-layout.mjs';
 import {openTable,setHandCount,setSeatInTurn,tableWithSeats,SEAT_NUMBERS} from './table-page.mjs';
 
-import {TABLE_LAYOUT} from '../../src/apps/cloudforest/build/config.mjs';
+import {TABLE_LAYOUT} from '../../src/cloudforest/build/config.mjs';
 
 const {comments,...tableConfig}=TABLE_LAYOUT;
 

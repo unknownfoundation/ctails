@@ -1,9 +1,10 @@
 // A named export must have an importing module or a reader in a joined browser script.
 // Namespace imports and dynamic imports whose namespace escapes count as readers of the namespace.
 //   node scripts/check/unimported-exports.mjs [<site>] [--root=<folder>]
-import { existsSync, realpathSync } from 'node:fs';
-import { join, posix, relative } from 'node:path';
-import { ALL_APPS, ROOT, only, read, rel, report, walk } from './lib.mjs';
+import { realpathSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { pathExists, ALL_APPS, ROOT, only, read, rel, report, walk } from './lib.mjs';
+import { isAuthoredSource, openSourceFiles } from '../repository/source-files.mjs';
 import { decodedLiteral, lexemes } from './interface-words/lexemes.mjs';
 
 const NAME = /^[\p{ID_Start}$_][\p{ID_Continue}$]*$/u;
@@ -80,7 +81,7 @@ function graph(modules) {
   const exports = new Map();
   function register(file, target, names) {
     if (!target?.startsWith('.')) return;
-    const path = posix.normalize(posix.join(posix.dirname(file), target));
+    const path = openSourceFiles(ROOT).resolveImportPath(file, target);
     const dependency = aliases.get(path) ?? path;
     if (dependency === file || !modules.has(dependency)) return;
     if (!readers.has(dependency)) readers.set(dependency, new Set());
@@ -152,7 +153,7 @@ function joinedReaders(modules, exported, readers, findings) {
   let bundles = 0;
   for (const app of ALL_APPS) {
     const manifest = join(ROOT, 'src/apps', app, 'build.json');
-    if (!existsSync(manifest)) continue;
+    if (!pathExists(manifest)) continue;
     const parts = JSON.parse(read(manifest)).scripts?.parts ?? [];
     if (!parts.length) continue;
     bundles++;
@@ -172,7 +173,11 @@ function joinedReaders(modules, exported, readers, findings) {
 }
 
 const files = ['src', 'scripts', 'tests'].flatMap(folder => walk(join(ROOT, folder), name => SCRIPT.test(name)));
-const aliases = new Map(files.map(file => [rel(file), relative(realpathSync(ROOT), realpathSync(file))]));
+const sources = openSourceFiles(ROOT);
+const aliases = new Map(files.map(file => {
+  const physical = isAuthoredSource(rel(file)) ? sources.resolvePhysicalFile(file) : file;
+  return [rel(file), sources.logicalPathForPhysical(relative(realpathSync(ROOT), realpathSync(physical)))];
+}));
 const modules = new Map([...new Set(aliases.values())].map(file => [file, lexemes(read(join(ROOT, file)))]));
 const { readers, exports: exported } = graph(modules);
 const findings = [];

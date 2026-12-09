@@ -1,4 +1,5 @@
 // The owners’ Forest cases observed in the two published layouts.
+import { resolveSourceUrl } from '../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -7,7 +8,7 @@ import {runInNewContext} from 'node:vm';
 import {pixelsAt} from '../lib/pixels.mjs';
 import {openPage} from '../../scripts/look/page.mjs';
 import {openTable,setHandCount} from './table-page.mjs';
-import {TABLE_LAYOUT} from '../../src/apps/cloudforest/build/config.mjs';
+import {TABLE_LAYOUT} from '../../src/cloudforest/build/config.mjs';
 
 const games = ['last-card','ladder','collect','flash'];
 const ready = ['choose','choose','ready','pick'];
@@ -251,7 +252,7 @@ describe('Forest owners’ remarks',()=>{
     await openTable(page,'?game=flash&state=pick',width);
     assert.equal((await decks()).visible,false);
     const title={textContent:''}, pause={textContent:''};
-    const source=readFileSync(new URL('../../src/apps/cloudforest/features/clock.js',import.meta.url),'utf8');
+    const source=readFileSync(resolveSourceUrl('src/apps/cloudforest/features/clock.js'),'utf8');
     const paint=runInNewContext(source+'\npaintTableClock',{
       DATA:{shared:{timer:{signals:[],lastTicks:[]}}},CLOCK_MINUTE:60,MS_PER_S:1000,table:{},
       $:selector=>selector.startsWith('.title') ? title : pause,

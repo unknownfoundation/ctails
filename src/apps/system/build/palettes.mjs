@@ -1,7 +1,7 @@
 // The four palettes by role, read from the family's tokens (src/family/tokens/palettes.tokens.json), and the
 // contrast of a pair by WCAG 2.2's formula. A product may have more than one
 // block (its palette, then its verdict's colours): the blocks add up, the later value winning, as the cascade does.
-import { readFileSync } from 'node:fs';
+import { openSourceFiles } from '../../../../scripts/repository/source-files.mjs';
 import { join } from 'node:path';
 import { FAMILY_SRC } from './paths.mjs';
 import { warn } from './problems.mjs';
@@ -29,7 +29,7 @@ const RATIO_DIGITS = 1;
 const EPSILON = 1e-9;                   // a ratio on its need passes
 
 const PAL = {};
-for (const item of JSON.parse(readFileSync(SOURCE, 'utf8')).items) {
+for (const item of JSON.parse(openSourceFiles().read(SOURCE, 'utf8')).items) {
   const m = item.selector && BLOCK.exec(item.selector);
   if (!m) continue;
   PAL[m[1]] = PAL[m[1]] || {};

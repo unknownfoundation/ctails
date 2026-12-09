@@ -1,4 +1,5 @@
 // The same fragment names a different specimen on the design and sounds sheets.
+import { knownAs, roots, resolveSourceUrl } from '../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
@@ -6,7 +7,6 @@ import { parse, walk, textOf } from '../../scripts/check/html.mjs';
 import { addressPage } from '../addresses/page.mjs';
 import { readSystemState, registeredAddresses } from '../addresses/registered.mjs';
 import { browser, viewsOf } from '../lib/browser.mjs';
-import { knownAs, roots } from '../lib/roots.mjs';
 
 const NOTICE_PALETTES = 4;
 const NOTICE_SPECIMENS_PER_KIND = 3;
@@ -379,7 +379,7 @@ describe('System registered states', () => {
       const reasons = await page.read(() => [...document.querySelectorAll('.reasons li')].map(row => row.textContent));
       const manualValues = /#[\da-f]{6}|\d(?:\.\d+)?:1/i;
       assert.deepEqual(reasons.filter(reason => manualValues.test(reason)), []);
-      const palette = JSON.parse(readFileSync(new URL('../../src/family/tokens/palettes.tokens.json', import.meta.url))).items;
+      const palette = JSON.parse(readFileSync(resolveSourceUrl('src/family/tokens/palettes.tokens.json'))).items;
       const colors = new Map(palette.filter(block => block.selector?.startsWith('[data-product='))
         .flatMap(block => block.tokens.filter(token => token.name)
           .map(token => [block.selector.split('"')[1] + '/' + token.name.slice(2), token.$value])));
@@ -387,7 +387,7 @@ describe('System registered states', () => {
         .map(code => [code.dataset.palette, code.textContent]));
       assert.ok(swatches.length > 0);
       assert.deepEqual(swatches.filter(([role, value]) => colors.get(role) !== value), []);
-      const scale = JSON.parse(readFileSync(new URL('../../src/family/tokens/scale.tokens.json', import.meta.url))).items;
+      const scale = JSON.parse(readFileSync(resolveSourceUrl('src/family/tokens/scale.tokens.json'))).items;
       const durations = new Map(scale.flatMap(block => block.tokens).filter(token => token.$type === 'duration')
         .map(token => [token.name, parseFloat(token.$value)]));
       const motions = await page.read(() => [...document.querySelectorAll('.mo .spec')]
@@ -406,7 +406,7 @@ describe('System registered states', () => {
   it('SY.05 lists and plays each registered sound by name', async () => {
     await withSystemPage(SOUNDS, async page => {
       await page.until(() => document.documentElement.dataset.sounds === 'ready', 'Sound bank did not load');
-      const forest = JSON.parse(readFileSync(new URL('../../src/apps/cloudforest/config/sounds.json', import.meta.url))).sounds;
+      const forest = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/config/sounds.json'))).sounds;
       const expected = { cloudsoup: ['press'], cloudballoon: ['soft', 'choose', 'right', 'wrong', 'climb', 'late', 'summit', 'puff'],
         cloudforest: Object.keys(forest), cloudsunset: ['press'] };
       const { ids, failures } = await page.read(playedSounds);

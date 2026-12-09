@@ -1,12 +1,13 @@
 // The generated register’s check day initializes the date dial for a repeatable view.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { parse, textOf as textOfNode, walk } from '../../../scripts/check/html.mjs';
 import { builtDocument } from '../tests-lib/built-document.mjs';
+import { resolveSourcePath, listSourceNames } from '../../lib/roots.mjs';
 
 const APP = fileURLToPath(new URL('../../../src/apps/cloudsunset/', import.meta.url));
 const BUILT_PAGE = join(APP, 'dist/cloudsunset/index.html');
@@ -14,9 +15,9 @@ const BUILT_SCRIPT = join(APP, 'dist/cloudsunset/sunset.js');
 const BUILT_STYLES = join(APP, 'dist/cloudsunset/cloudsunset.css');
 const LOCALES = join(APP, 'locales');
 const FAMILY_LOCALES = fileURLToPath(new URL('../../../src/family/locales/', import.meta.url));
-const CHECKED_ON = JSON.parse(readFileSync(join(APP, 'data/register/index.json'))).checkedOn;
-const MONTH_WORDS = Object.values(JSON.parse(readFileSync(join(FAMILY_LOCALES, 'month.json'), 'utf8')));
-const SHOWING_AS_OF = JSON.parse(readFileSync(join(LOCALES, 'announce.json'), 'utf8')).asOf;
+const CHECKED_ON = JSON.parse(readFileSync(resolveSourcePath(join(APP, 'data/register/index.json')))).checkedOn;
+const MONTH_WORDS = Object.values(JSON.parse(readFileSync(resolveSourcePath(join(FAMILY_LOCALES, 'month.json')), 'utf8')));
+const SHOWING_AS_OF = JSON.parse(readFileSync(resolveSourcePath(join(LOCALES, 'announce.json')), 'utf8')).asOf;
 const DAY_MS = 86400000;
 const NOON = 'T12:00:00Z';
 // the reader's clocks the page must not open at: a day inside the window other than the check, one long before the
@@ -43,7 +44,7 @@ const AT_REST = ':root:not([data-moved])';
 const OUT_OF_SIGHT = /\b(?:visibility:\s*hidden|display:\s*none)\b/;
 const MAX_FRAMES = 20;
 // the urgency scale: an end is near up to nearDays days away, mid up to midDays, far beyond, set once it has come
-const { nearDays: NEAR_DAYS, midDays: MID_DAYS } = JSON.parse(readFileSync(join(APP, 'config/site.json'), 'utf8'));
+const { nearDays: NEAR_DAYS, midDays: MID_DAYS } = JSON.parse(readFileSync(resolveSourcePath(join(APP, 'config/site.json')), 'utf8'));
 const STEP_RANK = { set: 0, near: 1, mid: 2, far: 3 };
 // the days that stand either side of a limit of the scale, and the step each one is
 const NEAR_LIMIT_DAYS_LEFT = [[NEAR_DAYS - 1, 'near'], [NEAR_DAYS, 'near'], [NEAR_DAYS + 1, 'mid']];
@@ -676,7 +677,7 @@ describe('the built page of Cloud Sunset', () => {
     const key = attribute(inner, 'data-label');
     assert.ok(key, 'the button names no word');
     const [namespace, name] = key.split('.');
-    const file = [LOCALES, FAMILY_LOCALES].map((folder) => join(folder, `${namespace}.json`)).find(existsSync);
+    const file = [LOCALES, FAMILY_LOCALES].map((folder) => resolveSourcePath(join(folder, `${namespace}.json`))).find(existsSync);
     assert.ok(file, `no words of ${namespace}`);
     const word = JSON.parse(readFileSync(file, 'utf8'))[name];
     assert.ok(word, `no word ${key}`);
@@ -720,11 +721,11 @@ describe('the built page of Cloud Sunset', () => {
   });
 
   it('holds no "today": not in the built page, not in its script, not in the site\'s words', () => {
-    const files = readdirSync(LOCALES).filter((f) => f.endsWith('.json'));
+    const files = listSourceNames(LOCALES).filter((f) => f.endsWith('.json'));
     assert.ok(files.length > 0, 'the site has no words');
     const holding = [
       ...[BUILT_PAGE, BUILT_SCRIPT].filter((path) => TODAY.test(built(path))),
-      ...files.filter((f) => TODAY.test(readFileSync(join(LOCALES, f), 'utf8'))),
+      ...files.filter((f) => TODAY.test(readFileSync(resolveSourcePath(join(LOCALES, f)), 'utf8'))),
     ];
     assert.deepEqual(holding, []);
   });

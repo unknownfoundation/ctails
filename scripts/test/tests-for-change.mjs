@@ -6,6 +6,7 @@ import { basename, isAbsolute, join, relative, posix, resolve, sep } from 'node:
 import { parseArgs } from 'node:util';
 import { checkFiles } from '../check/all.mjs';
 import { PUBLIC_PRODUCTS, readApps } from '../build/places.mjs';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { ROOT } from '../../tests/lib/roots.mjs';
 import { REPORT_FOLDERS } from './report-run.mjs';
 import { BUNDLE_TEST_PRODUCTS, checkCommand, FAMILY_KEYBOARD, FAMILY_STORAGE_KEYS, SELECTION_RULES, shellWord } from './selection-map.mjs';
@@ -17,6 +18,7 @@ const MODULE = /\.[cm]?js$/;
 const TEST_FILE = /\.(?:test|build)\.mjs$/;
 const TEST_FOLDERS = ['tests/unit', 'tests/git', 'tests/look'];
 const IMPORT = /(?:\bfrom\s+|\bimport\s*(?:\(\s*)?|\b(?:require|new URL)\(\s*)(['"])(\.{1,2}\/[^'"\n]+)\1/g;
+const SOURCE_REFERENCE = /\b(?:resolveSourceUrl|resolveSourcePath)\(\s*(['"])(src\/[^'"\n]+)\1/g;
 const GLOBAL_CHECKS = new Set(['areas', 'assets', 'docpaths', 'docs', 'keys', 'mentions', 'names']);
 
 function walk(root, directory) {
@@ -47,26 +49,29 @@ function gitPaths(root, revision) {
 }
 
 function readManifests(root) {
-  return new Map(readApps(root).flatMap(site => {
+  const sources = openSourceFiles(root);
+  return new Map(readApps(root, undefined, sources).flatMap(site => {
     const file = join(root, 'src/apps', site, 'build.json');
-    return existsSync(file) ? [[site, JSON.parse(readFileSync(file, 'utf8'))]] : [];
+    return sources.exists(file) ? [[site, JSON.parse(sources.read(file, 'utf8'))]] : [];
   }));
 }
 
 function dependencyReader(root) {
+  const sources = openSourceFiles(root);
   const cache = new Map();
   return function dependencies(path) {
     if (cache.has(path)) return cache.get(path);
     const found = [];
     cache.set(path, found);
     if (!MODULE.test(path) || path.startsWith('../')) return found;
-    const file = join(root, path);
+    const file = sources.resolvePhysicalFile(path);
     if (!existsSync(file)) return found;
     const target = realpathSync(file);
     const location = relative(root, target);
     if (isAbsolute(location) || location.startsWith('..' + sep) || !statSync(target).isFile()) return found;
     const text = readFileSync(target, 'utf8');
-    for (const [, , name] of text.matchAll(IMPORT)) found.push(posix.normalize(posix.join(posix.dirname(path), name)));
+    for (const [, , name] of text.matchAll(IMPORT)) found.push(sources.logicalPathForPhysical(posix.normalize(posix.join(posix.dirname(location), name))));
+    for (const [, , name] of text.matchAll(SOURCE_REFERENCE)) found.push(name);
     return found;
   };
 }
@@ -81,7 +86,7 @@ function reaches(file, changed, depends, visited = new Set()) {
 function siteCheck(name, site, root, path) {
   if (GLOBAL_CHECKS.has(name) || !site) return { name };
   if ((name === 'layout' || name === 'magic') && !path.startsWith('src/apps/')) return { name };
-  if (name === 'rules' && !existsSync(join(root, 'src/apps', site, 'config/rules'))) return null;
+  if (name === 'rules' && !openSourceFiles(root).hasDirectory(join(root, 'src/apps', site, 'config/rules'))) return null;
   if (name === 'balloon-catalogue' && site !== 'cloudballoon') return null;
   const scope = join(root, 'scripts/check', name, 'sites.json');
   if (existsSync(scope)) {
@@ -153,6 +158,8 @@ function documentationTargets(path, site, manifests) {
 }
 
 function createPlan(root, entries) {
+  const sources = openSourceFiles(root);
+  entries = entries.map(entry => ({ ...entry, path: sources.logicalPathForPhysical(entry.path) }));
   const manifests = readManifests(root);
   const paths = [...new Set(entries.map(({ path }) => path))].sort();
   const changed = new Set(paths);

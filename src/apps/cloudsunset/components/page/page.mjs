@@ -1,24 +1,24 @@
 // The page whole: its head (title, description, the icon, the stylesheets, the words the script reads, the scripts),
 // the skip link (the first stop), the family's bar, the sprite, the hero, the list's five groups, the foot and About this page.
-import { renderNoticeHost } from '../../../../family/components/notice/notice.mjs';
-import { GROUP_VERSIONS, STATE_AHEAD, STATE_GONE, STATE_RENAMED, STATE_UNDATED } from '../../consts/entries.mjs';
+import { renderNoticeHost } from '../../../../shared/views/windows/notice.mjs';
+import { GROUP_VERSIONS, STATE_AHEAD, STATE_GONE, STATE_RENAMED, STATE_UNDATED } from '../../../../cloudsunset/chronology/register-vocabulary.mjs';
 import { webSearchDatedEntryWords } from '../../../../../scripts/build/web-search-words.mjs';
-import { CONFIG } from '../../build/config.mjs';
+import { CONFIG } from '../../../../cloudsunset/build/config.mjs';
 import { ANCHORS, ENTRIES, RENAMES, VERSIONS } from '../../build/content.mjs';
 import { MONTHS, SPAN, WINDOW_START, compare, frac } from '../../build/dates.mjs';
-import { drawing } from '../../build/drawings.mjs';
-import { familyIcons, iconFor } from '../../build/icons.mjs';
-import { lab, raw, used, word } from '../../build/locales.mjs';
-import { FAMILY, PAGE } from '../../build/paths.mjs';
-import { WEB_SEARCH_ENABLED } from '../../../../family/components/source-links/web-search-config.mjs';
+import { drawing } from '../../../../cloudsunset/build/drawings.mjs';
+import { familyIcons, iconFor } from '../../../../cloudsunset/build/icons.mjs';
+import { lab, raw, used, word } from '../../../../cloudsunset/build/locales.mjs';
+import { FAMILY, PAGE } from '../../../../cloudsunset/build/paths.mjs';
+import { WEB_SEARCH_ENABLED } from '../../../../shared/views/sources/web-search-config.mjs';
 import { bar } from '../../../../../scripts/build/bar.mjs';
-import { renderHero } from '../hero/hero.mjs';
-import { renderSearch } from '../search/search.mjs';
-import { renderEntryContext } from '../entry-context/entry-context.mjs';
-import { groupHead, renderQuarters, renderSchedules, renderSince, renderVersions, renderYears } from '../entry-groups/entry-groups.mjs';
+import { renderHero } from '../../../../cloudsunset/views/scene/hero.mjs';
+import { renderSearch } from '../../../../cloudsunset/views/register/search.mjs';
+import { renderEntryContext } from '../../../../cloudsunset/views/register/entry-context.mjs';
+import { groupHead, renderQuarters, renderSchedules, renderSince, renderVersions, renderYears } from '../../../../cloudsunset/views/register/entry-groups.mjs';
 import { renderRows } from '../entry-row/entry-row.mjs';
-import { renderShutDownLine } from '../shut-down-line/shut-down-line.mjs';
-import { renderFoot } from '../foot/foot.mjs';
+import { renderShutDownLine } from '../../../../cloudsunset/views/register/shut-down-line.mjs';
+import { renderFoot } from '../../../../cloudsunset/views/foot.mjs';
 import { renderAbout } from '../about/about.mjs';
 
 // the words the script writes, keyed as it reads them: its name, the key, the form

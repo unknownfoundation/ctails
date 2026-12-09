@@ -3,9 +3,8 @@
 // cascade, runtime inline styles and selectors whose relation to a button depends on the DOM.
 //
 //   node scripts/check/text-button-padding.mjs [<site>] [--root=<folder>]
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { APPS, ROOT, only, read, rel, report, walk } from './lib.mjs';
+import { pathExists, APPS, ROOT, only, read, rel, report, walk } from './lib.mjs';
 
 const FAMILY_BUTTON = 'src/family/components/button/button.css';
 const FAMILY_SCALE = 'src/family/tokens/scale.tokens.json';
@@ -155,7 +154,7 @@ function check() {
   const roots = [join(ROOT, 'src/family'), ...APPS.filter(app => app !== 'system').map(app => join(ROOT, 'src/apps', app))];
   const files = roots.flatMap(root => walk(root, name => name.endsWith('.css')));
   const classes = buttonClasses(roots.flatMap(root => walk(root, name => /\.(?:m?js|html)$/.test(name))));
-  const tokens = new Map(existsSync(join(ROOT, FAMILY_SCALE)) ? JSON.parse(read(join(ROOT, FAMILY_SCALE))).items
+  const tokens = new Map(pathExists(join(ROOT, FAMILY_SCALE)) ? JSON.parse(read(join(ROOT, FAMILY_SCALE))).items
     .flatMap(block => block.tokens).filter(token => token.name).map(token => [token.name, token.$value]) : []);
   const rules = files.flatMap(file => rulesOf(read(file)).map(rule => ({ ...rule, file: rel(file) })));
   const declared = rules.filter(rule => rule.file === FAMILY_BUTTON && rule.selector === ':root')
@@ -200,7 +199,7 @@ function check() {
     }
   }
   for (const exception of EXCEPTIONS) {
-    if (existsSync(join(ROOT, exception.file)) && (!only || only === 'cloudforest') && !liveExceptions.has(exception)) {
+    if (pathExists(join(ROOT, exception.file)) && (!only || only === 'cloudforest') && !liveExceptions.has(exception)) {
       findings.push(exception.file + ': stale icon-only exception for ' + exception.selector + ' (' + exception.reason + ')');
     }
   }

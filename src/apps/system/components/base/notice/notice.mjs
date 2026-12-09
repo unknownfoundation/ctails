@@ -3,7 +3,7 @@ import { T, productWord } from '../../../build/locales.mjs';
 import { has } from '../../../build/content.mjs';
 import { dresses } from '../../sheet/dresses/dresses.mjs';
 import { sub } from '../../sheet/sections/sections.mjs';
-import { renderNoticeSpecimen } from '../../../../../family/components/notice/notice.mjs';
+import { renderNoticeSpecimen } from '../../../../../shared/views/windows/notice.mjs';
 
 const NOTICE = 'notice';
 const specimens = {

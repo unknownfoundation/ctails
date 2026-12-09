@@ -1,5 +1,5 @@
 // Inline the same repository resources that the rendered specimens request.
-import { readFileSync } from 'node:fs';
+import { openSourceFiles } from '../../repository/source-files.mjs';
 import { join, posix } from 'node:path';
 import { renderScreenStyles, renderStyles } from '../../build/css.mjs';
 import { escapeHtml as escape } from '../../build/escape.mjs';
@@ -21,13 +21,13 @@ const assetPath = (at, base) => {
 function embeddedAssets(root) {
   const addresses = new Map();
   const fontsPath = 'src/family/assets/fonts';
-  const fonts = readFileSync(join(root, fontsPath, 'fonts.css'), 'utf8').replace(/url\(([^)]+)\)/g, (_, file) =>
-    `url(${dataAddress(file, readFileSync(join(root, fontsPath, file)))})`);
+  const fonts = openSourceFiles(root).readFile(join(root, fontsPath, 'fonts.css'), 'utf8').replace(/url\(([^)]+)\)/g, (_, file) =>
+    `url(${dataAddress(file, openSourceFiles(root).readFile(join(root, fontsPath, file)))})`);
   const embed = (at, base) => {
     if (/^(?:data:|#)/i.test(at)) return at;
     const [file, fragment] = at.split('#');
     const path = assetPath(file, base);
-    if (!addresses.has(path)) addresses.set(path, dataAddress(path, readFileSync(join(root, path))));
+    if (!addresses.has(path)) addresses.set(path, dataAddress(path, openSourceFiles(root).readFile(join(root, path))));
     return escape(`@asset:${path}${fragment ? '#' + fragment : ''}`);
   };
   const markup = (html, base) => html
@@ -37,7 +37,7 @@ function embeddedAssets(root) {
   const stylesheet = site => {
     if (!styles.has(site)) {
       const { css, faults } = renderStyles(site, root);
-      const manifest = JSON.parse(readFileSync(join(root, 'src/apps', site, 'build.json'), 'utf8'));
+      const manifest = JSON.parse(openSourceFiles(root).readFile(join(root, 'src/apps', site, 'build.json'), 'utf8'));
       const screens = renderScreenStyles(manifest, root).map(([, sheet]) => sheet);
       const complete = [css, ...screens].join('\n');
       if (faults.length) throw new Error(faults.join('\n'));
@@ -48,7 +48,7 @@ function embeddedAssets(root) {
     }
     return styles.get(site);
   };
-  const fontLicence = readFileSync(join(root, fontsPath, 'ofl.txt'), 'utf8');
+  const fontLicence = openSourceFiles(root).readFile(join(root, fontsPath, 'ofl.txt'), 'utf8');
   return { fonts, fontLicence, addresses, markup, stylesheet, styles };
 }
 

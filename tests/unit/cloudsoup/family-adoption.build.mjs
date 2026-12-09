@@ -1,11 +1,11 @@
 // Match the family windows, names and checked source links to the built reference and its records.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { AREAS, ASSETS } from '../../../src/apps/cloudsoup/build/content.mjs';
-import { cardPage } from '../../../src/apps/cloudsoup/build/paths.mjs';
+import { AREAS, ASSETS } from '../../../src/cloudsoup/build/read-reference.mjs';
+import { cardPage } from '../../../src/cloudsoup/build/paths.mjs';
 import { makeDomId } from '../../../src/family/lib/addresses.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
-import { searchIndex } from '../../../src/apps/cloudsoup/components/search/search.mjs';
+import { searchIndex } from '../../../src/cloudsoup/views/reference/search.mjs';
 import { built, cardArticle } from './page-records.mjs';
 
 const storage = AREAS.find(area => area.id === 'storage');

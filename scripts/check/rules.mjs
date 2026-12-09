@@ -9,11 +9,11 @@
 // file, with the files counted beside; a run that reads none ends red, a run narrowed to a site with no rules included.
 //
 //   node scripts/check/rules.mjs [<site>] [--root=<folder>]
-import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { APPS, ROOT, rel, read, walk, report, walkAppCode } from './lib.mjs';
+import { pathExists, APPS, ROOT, rel, read, walk, report, walkAppCode } from './lib.mjs';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { decodedLiteral, lexemes } from './interface-words/lexemes.mjs';
-import {numericRuleLine,ruleSheetProblems} from '../../src/apps/cloudforest/lib/rule-sheet.mjs';
+import {numericRuleLine,ruleSheetProblems} from '../../src/cloudforest/views/rules/rule-sheet.mjs';
 
 const RULE_READER = 'build/rules.mjs';
 const RULE_SECTIONS_FILE = 'rule-sections.json';
@@ -75,10 +75,10 @@ function numericPaths(value,path='') {
 
 for (const a of APPS) {
   const A = join(ROOT, 'src/apps', a), dir = join(A, 'config', 'rules');
-  if (!existsSync(dir)) continue;
-  const files = readdirSync(dir).filter((n) => n.endsWith('.json') && !n.endsWith('.schema.json')).sort();
+  if (!pathExists(dir)) continue;
+  const files = openSourceFiles(ROOT).entries(dir).map(entry => entry.name).filter((n) => n.endsWith('.json') && !n.endsWith('.schema.json')).sort();
   const reader = join(A, RULE_READER);
-  if (!existsSync(reader)) findings.push(`src/apps/${a}: has config/rules/ and no ${RULE_READER}`);
+  if (!pathExists(reader)) findings.push(`src/apps/${a}: has config/rules/ and no ${RULE_READER}`);
   const properties = new Set();
   for (const file of walkAppCode(A, name => /\.m?js$/.test(name))) {
     const source = read(file);
@@ -88,7 +88,7 @@ for (const a of APPS) {
     collectProperties(lexemes(source), properties);
   }
   const wordPath = join(A,'locales','rules.json');
-  const locale = existsSync(wordPath) ? JSON.parse(read(wordPath)) : {};
+  const locale = pathExists(wordPath) ? JSON.parse(read(wordPath)) : {};
   for (const ruleFile of files) {
     filesRead++;
     const rule = JSON.parse(read(join(dir, ruleFile)));
@@ -109,14 +109,14 @@ for (const a of APPS) {
   }
   // the games the site lists are the rules files
   const site = join(A, 'config', 'site.json');
-  const games = existsSync(site) ? JSON.parse(read(site)).games : undefined;
+  const games = pathExists(site) ? JSON.parse(read(site)).games : undefined;
   if (games) {
     const have = files.map((n) => n.replace(/\.json$/, ''));
     for (const g of games) if (!have.includes(g)) findings.push(`src/apps/${a}: the game "${g}" has no config/rules/${g}.json`);
     for (const g of have) if (!games.includes(g)) findings.push(`src/apps/${a}/config/rules/${g}.json: no game of config/site.json`);
   }
   // no figure and no count in a rules word but through a slot
-  if (!existsSync(wordPath)) continue;
+  if (!pathExists(wordPath)) continue;
   if (a === 'cloudforest') findings.push(...ruleSheetProblems(locale.sheet,games));
   for (const [k, v] of strings(locale, 'rules', [])) {
     if (/^rules\.count[A-Z]/.test(k)) continue;

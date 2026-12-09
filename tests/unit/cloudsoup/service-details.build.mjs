@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { areaById } from '../../../src/apps/cloudsoup/build/content.mjs';
-import { service } from '../../../src/apps/cloudsoup/components/service-card/service-card.mjs';
-import { areaPage, cardPage } from '../../../src/apps/cloudsoup/build/paths.mjs';
+import { areaById } from '../../../src/cloudsoup/build/read-reference.mjs';
+import { service } from '../../../src/cloudsoup/views/reference/service-card.mjs';
+import { areaPage, cardPage } from '../../../src/cloudsoup/build/paths.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { built, DIST } from './page-records.mjs';
 

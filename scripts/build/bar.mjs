@@ -7,7 +7,7 @@
 // given in two parts is marked whole on the element that holds both; two words in one element stand as two marked spans.
 // `page` the page's folder under the built root (cloudsoup/storage/amazon-s3, cloudballoon). `banner`: the page's own masthead
 // stands inside its main, so the bar, in a header of its own, is the page's banner for a screen reader.
-import { readFileSync } from 'node:fs';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { join, posix } from 'node:path';
 import { E } from './escape.mjs';
 import { FAMILY_SRC } from './places.mjs';
@@ -62,7 +62,7 @@ function bar(page, { banner = false, used = null } = {}) {
     used.add(key);
     return `${open} data-label="${E(key)}"${rest}`;
   };
-  const out = readFileSync(TEMPLATE, 'utf8').replace(COMMENT, '')
+  const out = openSourceFiles().read(TEMPLATE, 'utf8').replace(COMMENT, '')
     .replace(HOLDS_PARTS, holders)
     .replace(ARIA, (all, mark) => ` aria-label="${E(wordsOf(mark))}"`)
     .replace(/ data-word-href="([^"]+)"/g, (all, key) => ` href="${E(wordsOf(key))}"`)

@@ -1,10 +1,10 @@
 // EDGE INVENT INJECT NAME COMMENT FLOW SHAPE ERROR ESCAPE MODULE DEAD
 // The built table reads the checked game offers and deals cards from these deferred area parts.
-import { forest, printedCard, ruleBook, soupCardAddress } from '../../../build/page-data.mjs';
-import { card as smallCard, serviceIcon } from '../card/card.mjs';
-import { CONFIG, TABLE_LAYOUT } from '../../../build/config.mjs';
-import { ANIMALS, OWL_BOARD_LINES, TYPING } from '../../../build/content.mjs';
-import { rulesFile } from '../rules/rules.mjs';
+import { forest, printedCard, ruleBook, soupCardAddress } from '../../../../../cloudforest/build/page-data.mjs';
+import { card as smallCard, serviceIcon } from '../../../../../cloudforest/views/table/card.mjs';
+import { CONFIG, TABLE_LAYOUT } from '../../../../../cloudforest/build/config.mjs';
+import { ANIMALS, OWL_BOARD_LINES, TYPING } from '../../../../../cloudforest/build/content.mjs';
+import { rulesFile } from '../../../../../cloudforest/views/rules/rules.mjs';
 
 export const TILE_SIZE = 24;
 const serviceNames = new Map(forest.cards.map(card => [card.service,forest.pages[card.id].service.name]));

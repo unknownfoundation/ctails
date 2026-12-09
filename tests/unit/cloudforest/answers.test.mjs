@@ -1,7 +1,7 @@
 // Cloud Forest contract cases for answers.
 import { describe,it } from 'node:test';
 import assert from 'node:assert/strict';
-import { answers } from '../../../src/apps/cloudforest/features/answers.mjs';
+import { answers } from '../../../src/cloudforest/adapters/answer-history.mjs';
 import { storeFixture } from './fixtures.mjs';
 const prefix='cloudforest.answered.';
 const manager=raw=>answers({areas:{one:['A','B','C','D'],two:['E']},store:raw});

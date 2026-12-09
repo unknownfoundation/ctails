@@ -1,5 +1,5 @@
 // The public readers have fixed file kinds and three area-sharded kinds. Their indexes name the shards.
-import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { openSourceFiles } from '../../repository/source-files.mjs';
 import { join } from 'node:path';
 import { checkSchema, validate, SchemaError } from '../../build/schema.mjs';
 import { readJsonRecord } from './json.mjs';
@@ -28,11 +28,11 @@ function schemaName(product, stem) {
   return product === 'cloudforest' ? stem : stem.split('/').at(-1);
 }
 
-function recordFiles(folder, parent, findings, prefix) {
+function recordFiles(sources, folder, parent, findings, prefix) {
   const names = [];
-  for (const entry of readdirSync(join(folder, parent), { withFileTypes: true })) {
+  for (const entry of sources.entries(join(folder, parent))) {
     const name = parent ? parent + '/' + entry.name : entry.name;
-    if (entry.isDirectory()) names.push(...recordFiles(folder, name, findings, prefix));
+    if (entry.isDirectory()) names.push(...recordFiles(sources, folder, name, findings, prefix));
     else if (entry.isFile()) names.push(name);
     else findings.push(prefix + name + ': expected a regular data or schema file');
   }
@@ -42,7 +42,7 @@ function recordFiles(folder, parent, findings, prefix) {
 export function readJsonFile(root, file, findings) {
   try {
     const duplicates = [];
-    const value = readJsonRecord(readFileSync(join(root, file), 'utf8'), duplicates);
+    const value = readJsonRecord(openSourceFiles(root).readFile(file, 'utf8'), duplicates);
     for (const duplicate of duplicates) findings.push(file + ': ' + duplicate);
     return duplicates.length === 0 ? value : undefined;
   } catch (error) {
@@ -55,14 +55,15 @@ export function readJsonFile(root, file, findings) {
 export function readProduct(root, product, findings) {
   const prefix = 'src/apps/' + product + '/data/';
   const folder = join(root, prefix);
+  const sources = openSourceFiles(root);
   const records = new Map();
   const schemas = new Map();
-  if (!lstatSync(folder, { throwIfNoEntry: false })?.isDirectory()) {
+  if (!sources.hasDirectory(folder)) {
     findings.push(prefix + ': missing regular product data directory');
     return { records, schemas, fileCount: 0, schemaCount: 0 };
   }
 
-  const names = new Set(recordFiles(folder, '', findings, prefix));
+  const names = new Set(recordFiles(sources, folder, '', findings, prefix));
   const knownSchemas = new Set();
   const paired = new Map([...FIXED[product], ...COMMON].map(stem => [stem + '.json', schemaName(product, stem)]));
   const expected = new Set(paired.keys());

@@ -1,7 +1,7 @@
 // Keep prose and item lists to two columns for readability, and give tables and nested sections the full measure.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import * as sections from '../../../src/apps/cloudsoup/components/panel/section.mjs';
+import * as sections from '../../../src/cloudsoup/views/reference/section.mjs';
 
 describe('card section columns', () => {
   const counts = [1, 2, 3, 4, 5, 6, 7];

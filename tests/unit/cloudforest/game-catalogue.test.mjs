@@ -1,15 +1,15 @@
 // Checks the Forest catalogue, routes and storage contract.
+import { resolveSourceUrl, listSourceMembers } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync} from 'node:fs';
 import { describe, it } from 'node:test';
-import { effectiveRules } from '../../../src/apps/cloudforest/build/rules.mjs';
-import gameChoice from '../../../src/apps/cloudforest/components/setup/game-choice/game-choice.mjs';
+import { effectiveRules } from '../../../src/cloudforest/build/rules.mjs';
+import gameChoice from '../../../src/cloudforest/views/setup/game-choice.mjs';
 
-const root = new URL('../../../', import.meta.url);
 const forest = 'src/apps/cloudforest/';
-const read = path => readFileSync(new URL(path, root), 'utf8');
+const read = path => readFileSync(resolveSourceUrl(path), 'utf8');
 const json = path => JSON.parse(read(path));
-const files = path => readdirSync(new URL(path, root), { recursive: true });
+const files = path => listSourceMembers(path);
 const ids = ['last-card', 'ladder', 'collect', 'flash'];
 const exportIds = ['last-card', 'ladder', 'collect', 'flash-cards'];
 const names = ['Last card', 'Ladder', 'Collect', 'Flash cards'];
@@ -107,7 +107,7 @@ describe('Forest game catalogue and identities', () => {
     const sections = json(forest + 'content/rule-sections.json');
     for (const game of ['last-card', 'collect']) {
       assert.ok(sections[game], game + ' rule sections');
-      assert.ok(existsSync(new URL(forest + 'config/rules/' + game + '.json', root)), game + ' rule settings');
+      assert.ok(existsSync(resolveSourceUrl(forest + 'config/rules/' + game + '.json')), game + ' rule settings');
     }
   });
 

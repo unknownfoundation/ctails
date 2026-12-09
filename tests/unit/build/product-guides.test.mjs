@@ -1,4 +1,5 @@
 // Product guides describe registered review states and actions.
+import { writeFixtureMap } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -20,6 +21,7 @@ describe('generated product guides', () => {
         'src/apps/local/assets/assets.json': { licence: 'MIT', files: { 'mark.svg': { is: 'A mark' } } },
       });
       cpSync(new URL('scripts/', root), join(fixture, 'scripts'), { recursive: true });
+      writeFixtureMap(fixture);
       fixtureGit(fixture, 'init', '--quiet');
       const guide = join(fixture, 'docs/local/assets.md');
       assert.equal(existsSync(guide), false);

@@ -2,7 +2,7 @@
 // (src/family/assets/logos/<name>.svg) as it stands, its comments, title and style dropped, its ids prefixed so
 // they never meet the page's own, its white space between elements dropped. The site's drawing frames it and marks
 // the part that moves. A logo that stands still is the family's file itself, in an <img>.
-import { readFileSync } from 'node:fs';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { join } from 'node:path';
 import { FAMILY_SRC } from './places.mjs';
 
@@ -10,7 +10,7 @@ const LOGOS = join(FAMILY_SRC, 'assets', 'logos');
 const PREFIX = 'mh-';
 
 function logoBody(name) {
-  const text = readFileSync(join(LOGOS, name + '.svg'), 'utf8')
+  const text = openSourceFiles().read(join(LOGOS, name + '.svg'), 'utf8')
     .replace(/<!--[\s\S]*?-->/g, '').replace(/<title[\s\S]*?<\/title>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
   return text.slice(text.indexOf('>', text.indexOf('<svg')) + 1, text.lastIndexOf('</svg>'))
     .replace(/\sid="([\w-]+)"/g, ` id="${PREFIX}$1"`)

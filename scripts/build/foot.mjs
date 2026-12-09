@@ -4,7 +4,7 @@
 // maker's link, its own links between the maker's and "About this page", and its "About this page" control. Nobody
 // writes the foot's markup but the template. A product's own link that leaves the product (a web address) opens a new
 // tab with the leaving mark and words of the maker's link.
-import { readFileSync } from 'node:fs';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { join } from 'node:path';
 import { E } from './escape.mjs';
 import { FAMILY_SRC } from './places.mjs';
@@ -47,7 +47,7 @@ const sceneOf = (svg) => `<div class="ft-scene" aria-hidden="true">${svg}</div>`
 // `aboutAttrs` for the family's button, and `links` the product's own links, `[{ href, word }]`: the address as the page
 // writes it and the word as the product's locale writes it, each its own item between the maker's and About; a link inside
 // the product opens in the same tab, and one that leaves it in a new tab, with the maker's leaving mark
-function foot({ page, ABOUT, used, scene, newTab, cls = '', attrs = '', mark, about, aboutClass = '', aboutAttrs = '', buildVersion, buildDate, buildCommit, template = readFileSync(TEMPLATE, 'utf8'), links = [] }) {
+function foot({ page, ABOUT, used, scene, newTab, cls = '', attrs = '', mark, about, aboutClass = '', aboutAttrs = '', buildVersion, buildDate, buildCommit, template = openSourceFiles().read(TEMPLATE, 'utf8'), links = [] }) {
   for (const link of links) {
     if (typeof link?.href !== 'string' || !link.href || typeof link.word !== 'string' || !link.word) throw new Error('foot: a link needs an href and a word');
   }

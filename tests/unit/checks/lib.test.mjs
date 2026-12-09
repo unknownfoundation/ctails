@@ -78,6 +78,18 @@ describe('the source population of repository checks', () => {
 });
 
 describe('the source population of per-site checks', () => {
+  it('reports the distinct source files read by the check in its count line', t => {
+    const valid = JSON.stringify({ pages: { '/': {} }, states: [{ page: '/', state: '', shows: 'Home' }] });
+    const root = repository(t, {
+      'src/apps/cloudsoup/pages.json': valid,
+      'src/apps/cloudsunset/pages.json': valid,
+      'src/apps/cloudsunset/extra.json': '{}',
+    }, ['src/apps/cloudsoup/pages.json', 'src/apps/cloudsunset/pages.json']);
+    const pages = runCheck('pages', root);
+    assert.equal(pages.code, 0, pages.stderr);
+    assert.equal(pages.sourceFiles, 2);
+  });
+
   it('pages reads tracked and unignored app registries but not an ignored local app', t => {
     const valid = JSON.stringify({ pages: { '/': {} }, states: [{ page: '/', state: '', shows: 'Home' }] });
     const root = repository(t, {

@@ -1,7 +1,7 @@
 // Drive the live table and verify each accepted transition before choosing another action.
 import { isDeepStrictEqual } from 'node:util';
-import { seeded } from '../../src/family/lib/random.mjs';
-import { clockwiseSeat, handZone } from '../../src/apps/cloudforest/lib/hands.mjs';
+import { seeded } from '../../src/shared/adapters/random.mjs';
+import { clockwiseSeat, handZone } from '../../src/cloudforest/engine/hands.mjs';
 import { restoreTime } from '../../src/apps/cloudforest/lib/table-time.mjs';
 import { forestPlayer } from './forest-run-player.mjs';
 import { forestRunActivity } from './forest-run-activity.mjs';

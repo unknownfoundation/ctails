@@ -1,10 +1,11 @@
 // Render repository-only design references using the public build's styles and registered render modules.
 //   node scripts/generate/ui-design-system.mjs
-import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { escapeHtml as escape } from '../build/escape.mjs';
-import { word } from '../../src/apps/cloudsoup/build/locales.mjs';
+import { word } from '../../src/cloudsoup/build/locales.mjs';
 import { PUBLIC_PRODUCTS, ROOT } from '../build/places.mjs';
 import { code, parseSource, prose, rule, table } from './design-system/source.mjs';
 import { renderTokens, tokenContext } from './design-system/tokens.mjs';
@@ -19,9 +20,9 @@ import { balloonSpecimens } from './design-system/balloon-specimens.mjs';
 import { forestSpecimens } from './design-system/forest-specimens.mjs';
 import { sunsetSpecimens } from './design-system/sunset-specimens.mjs';
 
-import { TABLE_DIMENSIONS_STYLE } from '../../src/apps/cloudforest/components/shared/document-head/document-head.mjs';
-import { SCREEN_CLASSES } from '../../src/apps/cloudforest/build/config.mjs';
-import { phoneDialogOf, screenClassOf } from '../../src/apps/cloudforest/features/screen-class.mjs';
+import { TABLE_DIMENSIONS_STYLE } from '../../src/cloudforest/views/document-head.mjs';
+import { SCREEN_CLASSES } from '../../src/cloudforest/build/config.mjs';
+import { phoneDialogOf, screenClassOf } from '../../src/cloudforest/managers/scene/screen-class.mjs';
 
 const references = {
   family: familySpecimens, cloudsoup: soupSpecimens, cloudballoon: balloonSpecimens,
@@ -42,7 +43,7 @@ function specimen({ root, site, assets, specimens, context }, argument) {
   const [module, list, dress] = reference.split(' ');
   if (!label || !list) throw new Error('A specimen needs a module, named states and a label');
   if (![undefined, 'all', ...PUBLIC_PRODUCTS].includes(dress)) throw new Error(`Unknown product ${dress}`);
-  if (!Object.hasOwn(references[site], module) || !existsSync(join(root, module))) throw new Error(`Unknown render module ${module}`);
+  if (!Object.hasOwn(references[site], module) || !openSourceFiles(root).hasPath(module)) throw new Error(`Unknown render module ${module}`);
   const registered = references[site][module];
   const owner = /^src\/apps\/(cloud[a-z]+)\//.exec(module)?.[1];
   const products = dress === 'all' ? PUBLIC_PRODUCTS : [dress ?? owner ?? 'cloudsoup'];

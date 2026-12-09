@@ -1,10 +1,11 @@
 // Scratch trees supply their own check input registries.
-import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
+import { writeFixtureMap } from '../../lib/roots.mjs';
 
 const CHECKS = fileURLToPath(new URL('../../../scripts/check/', import.meta.url));
 const JSON_INDENT = 2;
@@ -31,13 +32,39 @@ export function makeTree(files = {}) {
   trees.push(root);
   mkdirSync(join(root, 'src/apps'), { recursive: true });
   for (const [path, content] of Object.entries(files)) write(root, path, content);
+  if (Object.hasOwn(files, 'tests/lib/roots.mjs') || Object.hasOwn(files, 'tests/lib/build-reference.mjs')) copySourceFiles(root);
   return root;
+}
+
+// The source reader and its dependencies must be copied from the same tree.
+export function copySourceFiles(root, { timestamp } = {}) {
+  for (const path of ['scripts/repository/source-files.mjs',
+    'scripts/verify/build-distributions.mjs', 'scripts/build/places.mjs']) {
+    const destination = join(root, path);
+    mkdirSync(dirname(destination), { recursive: true });
+    copyFileSync(new URL('../../../' + path, import.meta.url), destination);
+    if (timestamp) utimesSync(destination, timestamp, timestamp);
+  }
+  const map = join(root, 'scripts/repository/source-locations.json');
+  writeFixtureMap(root);
+  if (timestamp) utimesSync(map, timestamp, timestamp);
 }
 
 // Make the fixture's Git population independent of the surrounding repository.
 export function fixtureGit(root, ...args) {
   const run = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr || run.error?.message);
+}
+
+// The original assertions hold the check's findings and its existing measures. The population is a separate measure.
+export function readCheckOutput(stdout) {
+  let sourceFiles;
+  const lines = stdout.split('\n').filter(Boolean).map(line => line.replace(
+    /^([a-z-]+: .*, \d+ findings?(?: in [^,]+)?), (\d+) source files$/, (_, summary, count) => {
+      sourceFiles = Number(count);
+      return summary;
+    }));
+  return { lines, last: lines.at(-1) ?? '', sourceFiles };
 }
 
 // Runs `scripts/check/<check>.mjs` on a tree, with the arguments after `--root`; a check of the built pages first gets
@@ -49,8 +76,7 @@ export function runCheck(check, root, args = [], { defaults = true, timeout } = 
   }
   const run = spawnSync(process.execPath, [join(CHECKS, `${check}.mjs`), `--root=${root}`, ...args], { encoding: 'utf8', timeout });
   if (run.error) throw run.error;
-  const lines = run.stdout.split('\n').filter(Boolean);
-  return { code: run.status, lines, last: lines.at(-1) ?? '', stderr: run.stderr };
+  return { code: run.status, ...readCheckOutput(run.stdout), stderr: run.stderr };
 }
 
 export function removeTrees() {

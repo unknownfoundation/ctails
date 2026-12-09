@@ -1,56 +1,57 @@
 // Exercise the registered table views and their buttons with the shipped cards and persistence manager.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { gunzipSync } from 'node:zlib';
 import {existsSync,readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {parse,textOf,walk} from '../../../scripts/check/html.mjs';
-import {seeded} from '../../../src/family/lib/random.mjs';
-import {answers} from '../../../src/apps/cloudforest/features/answers.mjs';
-import {decksLeft} from '../../../src/apps/cloudforest/lib/card-deck.mjs';
-import {rankedReportRows} from '../../../src/apps/cloudforest/lib/table-rank.mjs';
-import {tableEngine,places,QUESTION_PHASE} from '../../../src/apps/cloudforest/lib/table.mjs';
-import {savedGame} from '../../../src/apps/cloudforest/features/saved-game.mjs';
-import {playSession} from '../../../src/apps/cloudforest/lib/play-session.mjs';
+import {seeded} from '../../../src/shared/adapters/random.mjs';
+import {answers} from '../../../src/cloudforest/adapters/answer-history.mjs';
+import {decksLeft} from '../../../src/cloudforest/engine/deck/card-deck.mjs';
+import {rankedReportRows} from '../../../src/cloudforest/engine/table-rank.mjs';
+import {tableEngine,places,QUESTION_PHASE} from '../../../src/cloudforest/engine/table.mjs';
+import {savedGame} from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
+import {playSession} from '../../../src/cloudforest/managers/table/play-session.mjs';
 import {seatsForTable} from '../../../src/apps/cloudforest/lib/table-seats.mjs';
-import {laidTiltShare} from '../../../src/apps/cloudforest/features/laid-tilt.mjs';
-import {CONFIG} from '../../../src/apps/cloudforest/build/config.mjs';
-import {lastCardGame} from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
-import {GAME,selectedOffer,isOfferReady} from '../../../src/apps/cloudforest/lib/offer.mjs';
-import {forest,ruleBook} from '../../../src/apps/cloudforest/build/page-data.mjs';
-import {collect,collectStandings} from '../../../src/apps/cloudforest/lib/game-collect.mjs';
-import { prepareRankedGame } from '../../../src/apps/cloudforest/lib/ranked-supply.mjs';
-import { flashBoardQuestions, flashBoardSize, prepareFlash } from '../../../src/apps/cloudforest/lib/flash-supply.mjs';
+import {laidTiltShare} from '../../../src/cloudforest/managers/scene/laid-tilt.mjs';
+import {CONFIG} from '../../../src/cloudforest/build/config.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {GAME,selectedOffer,isOfferReady} from '../../../src/cloudforest/engine/offer.mjs';
+import {forest,ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
+import {collect,collectStandings} from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import { prepareRankedGame } from '../../../src/cloudforest/engine/questions/ranked-supply.mjs';
+import { flashBoardQuestions, flashBoardSize, prepareFlash } from '../../../src/cloudforest/engine/games/flash-supply.mjs';
 import { makeDeck, startBoardGame } from './board-game-position.mjs';
-import {ladder} from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import {flash,flashPoints} from '../../../src/apps/cloudforest/lib/game-flash.mjs';
-import {clockwiseSeat,handZone} from '../../../src/apps/cloudforest/lib/hands.mjs';
+import {ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {flash,flashPoints} from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {clockwiseSeat,handZone} from '../../../src/cloudforest/engine/hands.mjs';
 import { tableClock } from '../../../src/apps/cloudforest/lib/table-time.mjs';
-import { OWL_SEED_OFFSET, tableOwlKey } from '../../../src/apps/cloudforest/lib/owl.mjs';
-import { handPress } from '../../../src/apps/cloudforest/lib/hand-press.mjs';
-import {settings} from '../../../src/apps/cloudforest/features/settings.mjs';
-import {endPrompt} from '../../../src/apps/cloudforest/lib/table-scene.mjs';
+import { OWL_SEED_OFFSET, tableOwlKey } from '../../../src/cloudforest/managers/table/owl.mjs';
+import { handPress } from '../../../src/cloudforest/managers/table/hand-press.mjs';
+import {settings} from '../../../src/cloudforest/adapters/table-settings.mjs';
+import {endPrompt} from '../../../src/cloudforest/managers/table/table-scene.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 import {storeFixture, storedSnapshot } from './fixtures.mjs';
-import {readEnding} from '../../../src/apps/cloudforest/components/end/game-end/ending.mjs';
-import {endReviews} from '../../../src/apps/cloudforest/build/end-reviews.mjs';
+import {readEnding} from '../../../src/cloudforest/managers/table/ending-summary.mjs';
+import {endReviews} from '../../../src/cloudforest/build/end-reviews.mjs';
 import {REVIEW_ADDRESSES} from '../../../scripts/build/review-addresses.mjs';
-import {answerSourceRow} from '../../../src/apps/cloudforest/lib/source-topic.mjs';
-import {renderSourceLinks} from '../../../src/family/components/source-links/source-links.mjs';
-import {cardChoiceLabel,cardSuit} from '../../../src/apps/cloudforest/lib/deck.mjs';
-import {rulesFile} from '../../../src/apps/cloudforest/components/shared/rules/rules.mjs';
+import {answerSourceRow} from '../../../src/cloudforest/engine/questions/source-topic.mjs';
+import {renderSourceLinks} from '../../../src/shared/views/sources/source-links.mjs';
+import {cardChoiceLabel,cardSuit} from '../../../src/cloudforest/engine/deck/deck-vocabulary.mjs';
+import {rulesFile} from '../../../src/cloudforest/views/rules/rules.mjs';
 import {finalEnginePosition} from '../../addresses/forest.mjs';
 
 // the worths the owners set: a card is worth its band's figure, and an ace is worth what a court card is
 const SCHEDULED_ENGINE_INPUTS={GAME,clockwiseSeat,handZone,prepareRankedGame,
   flashBoardQuestions,flashBoardSize,prepareFlash};
 // the decks a setup offers by default: the most its choice allows
-const DEFAULT_DECKS=JSON.parse(readFileSync(new URL('../../../src/apps/cloudforest/config/rules/last-card.json',import.meta.url),'utf8')).deckRebuildLimit;
+const DEFAULT_DECKS=JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/config/rules/last-card.json'),'utf8')).deckRebuildLimit;
 const FLASH_WORTH={low:100,middle:200,court:300,ace:300};
 const FLASH_BOARD_CARDS=20;
 const site=new URL('../../../src/apps/cloudforest/',import.meta.url);
 const dist=new URL('dist/cloudforest/',site);
-const read=(name,base=dist)=>readFileSync(new URL(name,base),'utf8');
+const read=(name,base=dist)=>readFileSync(base===site ? resolveSourceUrl(new URL(name,base)) : new URL(name,base),'utf8');
 function part(name) {
   let data;
   runInNewContext(read('parts/'+name+'.js'),{window:{FamilyParts:{register:(id,value)=>{

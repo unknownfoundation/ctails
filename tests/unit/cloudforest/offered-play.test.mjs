@@ -1,11 +1,11 @@
 // Start the configured games on both local areas and their union.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { collect } from '../../../src/apps/cloudforest/lib/game-collect.mjs';
-import { flash } from '../../../src/apps/cloudforest/lib/game-flash.mjs';
-import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import { lastCardGame } from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
-import { ruleBook } from '../../../src/apps/cloudforest/build/page-data.mjs';
+import { collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import { flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import { ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
 import { card } from './fixtures.mjs';
 import { offerFor, startBoardGame } from './board-game-position.mjs';
 

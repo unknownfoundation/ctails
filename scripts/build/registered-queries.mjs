@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-export function readRegisteredQueries(file) {
+export function readRegisteredQueries(file, read = readFileSync) {
   try {
-    const registry = JSON.parse(readFileSync(file, 'utf8'));
+    const registry = JSON.parse(read(file, 'utf8'));
     if (!isRecord(registry?.pages) || !Array.isArray(registry.states)) {
       throw new Error('expected a pages object and states list');
     }

@@ -5,7 +5,7 @@ import {performance} from 'node:perf_hooks';
 import {combinations} from '../../lib/combinations.mjs';
 import {layoutTable,findLayoutProblems,deckArrowBox,leastHandStep} from '../../../src/apps/cloudforest/features/table-layout.mjs';
 
-import {TABLE_LAYOUT as config} from '../../../src/apps/cloudforest/build/config.mjs';
+import {TABLE_LAYOUT as config} from '../../../src/cloudforest/build/config.mjs';
 const games=['last-card','collect','ladder'];
 const boxes=[...config.proofBoxes];
 for (let width=1024;width<=1440;width+=26) for (let height=600;height<=860;height+=26) boxes.push({width,height});

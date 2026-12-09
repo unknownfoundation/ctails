@@ -1,12 +1,12 @@
 // The card an entry's row opens to: what it is (its area, its scope, its line, its days), what AWS says of it (its note,
 // its page, what supports it, its guide, the announcement it is sourced from) and its way to its card in Cloud Soup.
-import { CATEGORY_SET, CATEGORY_WORDS, DATE_FIELDS, DAY_ANNOUNCED, DAY_FIELD, FIELD_ANNOUNCEMENT, FIELD_ANNOUNCEMENT_READ_ON, FIELD_GUIDE, FIELD_LISTED_ON, FIELD_PAGE, FIELD_PAGE_ROLE, FIELD_REPLACEMENT, FIELD_REPLACEMENT_STATUS, FIELD_RELATED_ANNOUNCEMENT, FIELD_SUPPORT_PAGE, STATE_WORDS, KIND_ENTRY, KIND_RENAME, KIND_VERSION, PAGE_ROLE_LABELS, REPLACEMENT_NONE, STANDS_ON_ANNOUNCEMENT, STATE_RENAMED } from '../../consts/entries.mjs';
-import { renderWebSearch } from '../../../../family/components/source-links/web-search-link.mjs';
-import { sourcePageAddress } from '../../../../family/components/source-links/source-links.mjs';
+import { CATEGORY_SET, CATEGORY_WORDS, DATE_FIELDS, DAY_ANNOUNCED, DAY_FIELD, FIELD_ANNOUNCEMENT, FIELD_ANNOUNCEMENT_READ_ON, FIELD_GUIDE, FIELD_LISTED_ON, FIELD_PAGE, FIELD_PAGE_ROLE, FIELD_REPLACEMENT, FIELD_REPLACEMENT_STATUS, FIELD_RELATED_ANNOUNCEMENT, FIELD_SUPPORT_PAGE, STATE_WORDS, KIND_ENTRY, KIND_RENAME, KIND_VERSION, PAGE_ROLE_LABELS, REPLACEMENT_NONE, STANDS_ON_ANNOUNCEMENT, STATE_RENAMED } from '../../../../cloudsunset/chronology/register-vocabulary.mjs';
+import { renderWebSearch } from '../../../../shared/views/sources/web-search-link.mjs';
+import { sourcePageAddress } from '../../../../shared/views/sources/source-links.mjs';
 import { dateKey, dmy, keyDate, time } from '../../build/dates.mjs';
 import { E } from '../../build/escape.mjs';
-import { namedSource } from '../../build/links.mjs';
-import { lab, raw } from '../../build/locales.mjs';
+import { namedSource } from '../../../../cloudsunset/views/register/entry-sources.mjs';
+import { lab, raw } from '../../../../cloudsunset/build/locales.mjs';
 
 // the closed set of a rename's category, as the reader names it
 const RENAME_CATEGORY_SET = 'cloudsunset/register#renames[].category';

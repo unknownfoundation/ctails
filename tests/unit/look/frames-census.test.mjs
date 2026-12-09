@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { deflateSync } from 'node:zlib';
+import { ROOT, resolveScratchParent } from '../../../scripts/build/places.mjs';
 import { readCaptureWidths, takeCensus } from '../../../scripts/look/frames-census.mjs';
 
 const censusPath = new URL('../../../scripts/look/frames-census.mjs', import.meta.url).pathname;
@@ -19,24 +19,32 @@ function chunk(name, body) {
   const tail = Buffer.alloc(4); tail.writeUInt32BE(crc(Buffer.concat([head.subarray(4), body])));
   return Buffer.concat([head, body, tail]);
 }
-// an RGB PNG; pixel(x, y) gives [r, g, b]; rows use the Sub filter on odd rows to exercise unfiltering
-function png(width, height, pixel) {
-  const header = Buffer.alloc(13); header.writeUInt32BE(width, 0); header.writeUInt32BE(height, 4); header.set([8, 2, 0, 0, 0], 8);
+// RGB or RGBA PNG; rows use the Sub filter on odd rows to exercise unfiltering
+function png(width, height, pixel, channels = 3) {
+  const header = Buffer.alloc(13); header.writeUInt32BE(width, 0); header.writeUInt32BE(height, 4); header.set([8, channels === 4 ? 6 : 2, 0, 0, 0], 8);
   const rows = [];
   for (let y = 0; y < height; y++) {
-    const row = Buffer.alloc(1 + width * 3);
-    for (let x = 0; x < width; x++) row.set(pixel(x, y), 1 + x * 3);
-    if (y % 2) { row[0] = 1; for (let i = row.length - 1; i >= 4; i--) row[i] = (row[i] - row[i - 3]) & 0xff; }
+    const row = Buffer.alloc(1 + width * channels);
+    for (let x = 0; x < width; x++) row.set(pixel(x, y), 1 + x * channels);
+    if (y % 2) { row[0] = 1; for (let i = row.length - 1; i > channels; i--) row[i] = (row[i] - row[i - channels]) & 0xff; }
     rows.push(row);
   }
   return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', header), chunk('IDAT', deflateSync(Buffer.concat(rows))), chunk('IEND', Buffer.alloc(0))]);
+}
+function indexedPng(width) {
+  const header = Buffer.alloc(13); header.writeUInt32BE(width, 0); header.writeUInt32BE(1, 4); header.set([8, 3, 0, 0, 0], 8);
+  // Two distinct indices paint precisely the same colour.
+  const palette = Buffer.from([255, 255, 255, 255, 255, 255]);
+  const row = Buffer.from([0, ...Array.from({ length: width }, (_, x) => x % 2)]);
+  return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', header), chunk('PLTE', palette),
+    chunk('IDAT', deflateSync(row)), chunk('IEND', Buffer.alloc(0))]);
 }
 const sound = (width, shade = 0) => png(width, 20, (x, y) => [(x * 7 + shade) % 256, (y * 13) % 256, (x + y + shade) % 256]);
 const flat = width => png(width, 20, () => [255, 255, 255]);
 const nearlyFlat = width => png(width, 20, (x, y) => (x === 0 && y === 0 ? [0, 0, 0] : [255, 255, 255]));
 
 function folderOf(files) {
-  const folder = mkdtempSync(join(tmpdir(), 'frames-census-'));
+  const folder = mkdtempSync(join(resolveScratchParent(ROOT), 'frames-census-'));
   folders.push(folder);
   for (const [name, bytes] of Object.entries(files)) writeFileSync(join(folder, name), bytes);
   return folder;
@@ -72,6 +80,19 @@ describe('the census of frames', () => {
   it('finds a file that is not a PNG, and a folder without frames', () => {
     assert.match(takeCensus(folderOf({ 'bad-360.png': 'text' })).findings[0], /unreadable/);
     assert.match(takeCensus(folderOf({})).findings[0], /no PNG found/);
+  });
+  it('reports indexed frames as not judged and still judges RGB and RGBA colours', { case: 'test:NEW-51' }, () => {
+    const census = takeCensus(folderOf({
+      'indexed-360.png': indexedPng(360),
+      'rgb-360.png': sound(360),
+      'rgba-360.png': png(360, 20, (x, y) => [x % 256, y, 0, 255], 4),
+      'rgba-flat-360.png': png(360, 20, () => [255, 255, 255, 255], 4),
+    }));
+    assert.equal(census.frames, 4);
+    assert.deepEqual(census.findings.filter(finding => !finding.startsWith('indexed-360.png:')), ['rgba-flat-360.png: flat, 100.00% one colour']);
+    const indexed = census.findings.filter(finding => finding.startsWith('indexed-360.png:'));
+    assert.equal(indexed.length, 1, 'the indexed frame must have a finding');
+    assert.match(indexed[0], /not judged/);
   });
 });
 

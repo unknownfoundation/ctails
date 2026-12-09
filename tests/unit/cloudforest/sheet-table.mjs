@@ -1,13 +1,13 @@
 // A table driven by accepted actions and an injected clock.
-import {bindQuestion} from '../../../src/apps/cloudforest/lib/card-deck.mjs';
+import {bindQuestion} from '../../../src/cloudforest/engine/deck/card-deck.mjs';
 import assert from 'node:assert/strict';
-import { seeded } from '../../../src/family/lib/random.mjs';
-import { tableEngine } from '../../../src/apps/cloudforest/lib/table.mjs';
-import { rules } from '../../../src/apps/cloudforest/build/rules.mjs';
-import { ruleBook } from '../../../src/apps/cloudforest/build/page-data.mjs';
-import { collect } from '../../../src/apps/cloudforest/lib/game-collect.mjs';
-import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import { lastCardGame } from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
+import { seeded } from '../../../src/shared/adapters/random.mjs';
+import { tableEngine } from '../../../src/cloudforest/engine/table.mjs';
+import { rules } from '../../../src/cloudforest/build/rules.mjs';
+import { ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
+import { collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
 import { card, makeSeats } from './fixtures.mjs';
 
 const games = { collect, ladder, 'last-card':lastCardGame };

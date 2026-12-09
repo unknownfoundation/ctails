@@ -9,9 +9,8 @@
 // names its parameter.
 //
 //   node scripts/check/params.mjs [<site>] [--root=<folder>]
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, APPS, read, report } from './lib.mjs';
+import { pathExists, ROOT, APPS, read, report } from './lib.mjs';
 
 const SOUND = 'src/family/features/sound.js';
 const SOUND_PARAM = /const SOUND_PARAM = '([a-z]+)'/;
@@ -25,13 +24,13 @@ const bare = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 
 let parametersRead = 0;
 let partsRead = 0;
-const soundParam = SOUND_PARAM.exec(existsSync(join(ROOT, SOUND)) ? read(join(ROOT, SOUND)) : '')?.[1];
+const soundParam = SOUND_PARAM.exec(pathExists(join(ROOT, SOUND)) ? read(join(ROOT, SOUND)) : '')?.[1];
 if (!soundParam) findings.push(`${SOUND}: holds no SOUND_PARAM, the name of the parameter the family's sound reads`);
 for (const a of APPS) {
   const pagesPath = join(ROOT, 'src/apps', a, 'pages.json'), build = join(ROOT, 'src/apps', a, 'build.json');
-  if (!existsSync(pagesPath)) continue;
+  if (!pathExists(pagesPath)) continue;
   const registered = new Set(Object.values(JSON.parse(read(pagesPath)).pages).flatMap((p) => Object.keys(p.params || {})));
-  const parts = existsSync(build) ? (JSON.parse(read(build)).scripts?.parts || []) : [];
+  const parts = pathExists(build) ? (JSON.parse(read(build)).scripts?.parts || []) : [];
   parametersRead += registered.size;
   partsRead += parts.length;
   const read_ = new Set();

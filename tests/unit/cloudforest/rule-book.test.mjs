@@ -1,23 +1,24 @@
 // Exercise the validated rule book through the offer, table and saved-game keeper.
-import {tableEngine} from '../../../src/apps/cloudforest/lib/table.mjs';
-import {selectedOffer} from '../../../src/apps/cloudforest/lib/offer.mjs';
+import { copySourceFolder } from '../../lib/roots.mjs';
+import {tableEngine} from '../../../src/cloudforest/engine/table.mjs';
+import {selectedOffer} from '../../../src/cloudforest/engine/offer.mjs';
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { seeded } from '../../../src/family/lib/random.mjs';
-import { readForest } from '../../../src/apps/cloudforest/build/content.mjs';
-import { CONFIG } from '../../../src/apps/cloudforest/build/config.mjs';
-import { effectiveRules } from '../../../src/apps/cloudforest/build/rules.mjs';
-import { shortSheet } from '../../../src/apps/cloudforest/components/shared/rules/rules.mjs';
-import tableSetup from '../../../src/apps/cloudforest/components/setup/table-setup/table-setup.mjs';
-import questionPart from '../../../src/apps/cloudforest/components/table/question/question.mjs';
-import { lastCardGame } from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
-import { flash } from '../../../src/apps/cloudforest/lib/game-flash.mjs';
-import { collect } from '../../../src/apps/cloudforest/lib/game-collect.mjs';
-import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import { savedGame } from '../../../src/apps/cloudforest/features/saved-game.mjs';
+import { seeded } from '../../../src/shared/adapters/random.mjs';
+import { readForest } from '../../../src/cloudforest/build/content.mjs';
+import { CONFIG } from '../../../src/cloudforest/build/config.mjs';
+import { effectiveRules } from '../../../src/cloudforest/build/rules.mjs';
+import { shortSheet } from '../../../src/cloudforest/views/rules/rules.mjs';
+import tableSetup from '../../../src/cloudforest/views/setup/table-setup.mjs';
+import questionPart from '../../../src/cloudforest/views/table/question.mjs';
+import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import { flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import { collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
 import { cards as collectCards } from './sheet-table.mjs';
 import { makeSeats, card, storeFixture, storeSnapshot } from './fixtures.mjs';
 
@@ -34,7 +35,7 @@ after(() => rmSync(scratch,{recursive:true,force:true}));
 
 function ruleBook(changes = {}, sharedConfig = CONFIG) {
   const rulesFolder = join(scratch,String(serial++));
-  cpSync(source,rulesFolder,{recursive:true});
+  copySourceFolder(source,rulesFolder);
   for (const [game,change] of Object.entries(changes)) {
     const path = join(rulesFolder,game + '.json');
     const record = JSON.parse(readFileSync(path,'utf8'));

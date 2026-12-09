@@ -1,12 +1,11 @@
 // Capture a registered Forest table twice at each requested size, with its layout guides on the second frame.
-import {readFileSync} from 'node:fs';
+import {openSourceFiles} from '../repository/source-files.mjs';
 import {join} from 'node:path';
 import {parseArgs} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import {loadPage,positive,reviewOutputPath,withPage,writeOutput} from './page.mjs';
 
-const forest=new URL('../../src/apps/cloudforest/',import.meta.url);
-const read=file=>JSON.parse(readFileSync(new URL(file,forest),'utf8'));
+const read=file=>JSON.parse(openSourceFiles().read('src/apps/cloudforest/'+file,'utf8'));
 
 export function captureJobs(values) {
   if (!values.state?.length || !values.size?.length) throw new Error('Supply --state and --size');

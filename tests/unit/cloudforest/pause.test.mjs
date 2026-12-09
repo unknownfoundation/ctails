@@ -1,6 +1,7 @@
 // Exercise Forest’s pause, resume and visibility handlers for live and review tables.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
-import { focusAfterTableAction } from '../../../src/apps/cloudforest/features/table-focus.mjs';
+import { focusAfterTableAction } from '../../../src/cloudforest/managers/table/table-focus.mjs';
 import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
@@ -8,7 +9,7 @@ import { runInNewContext } from 'node:vm';
 
 const features = new URL('../../../src/apps/cloudforest/features/', import.meta.url);
 const scripts = ['pause', 'dialogs', 'play-table', 'play-question'].map(name =>
-  readFileSync(new URL(name + '.js', features), 'utf8')).join('\n');
+  readFileSync(resolveSourceUrl(new URL(name + '.js',features)), 'utf8')).join('\n');
 
 function element(dataset = {}) {
   const events = new EventEmitter();
@@ -75,7 +76,7 @@ describe('Forest pause controls', () => {
     const first=card('first'), replacement=card('first'), second=card('second');
     const pause={closest:()=>pause};
     const d={activeElement:first};
-    const run=runInNewContext(readFileSync(new URL('focus.js',features),'utf8')+'\n({recordPointerPause,rememberTableFocus,restoreTableFocus})',{
+    const run=runInNewContext(readFileSync(resolveSourceUrl(new URL('focus.js',features)),'utf8')+'\n({recordPointerPause,rememberTableFocus,restoreTableFocus})',{
       d,questionWindow:null,table:{dataset:{}},HAND_LI:selector,END_GAME:'over',QUESTION_CONTROLS:'button,a[href]',
       $$:()=>[second,replacement],narrow:{matches:false},pauseB:pause
     });
@@ -105,7 +106,7 @@ describe('Forest pause controls', () => {
       d.getElementById=id=>id==='draw-card'?null:pause;
       const scene={moves:[],cues:[],focus:'first'};
       const paint=runInNewContext(['focus','play-table'].map(name=>
-        readFileSync(new URL(name+'.js',features),'utf8')).join('\n')+`
+        readFileSync(resolveSourceUrl(new URL(name+'.js',features)),'utf8')).join('\n')+`
         readScene=()=>scene;
         ({rememberTableFocus,paintPlaying})`,{
         d,table,scene,window:Object.assign(new EventTarget(),{ForestBoards:{focusAfterTableAction}}),

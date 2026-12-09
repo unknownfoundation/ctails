@@ -1,8 +1,8 @@
 // A five-service deal keeps the reported exchanges and question order reproducible.
 import assert from 'node:assert/strict';
-import {collect} from '../../../src/apps/cloudforest/lib/game-collect.mjs';
-import {tableEngine} from '../../../src/apps/cloudforest/lib/table.mjs';
-import {seeded} from '../../../src/family/lib/random.mjs';
+import {collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import {tableEngine} from '../../../src/cloudforest/engine/table.mjs';
+import {seeded} from '../../../src/shared/adapters/random.mjs';
 
 const COLLECT = Object.freeze({
   id: 'collect', deckRebuildLimit:2,deckChoices:[1,2,3], enabled: true, seats: [2, 3, 4], ways: ['pick', 'aloud'],

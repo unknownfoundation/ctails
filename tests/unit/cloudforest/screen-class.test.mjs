@@ -1,11 +1,12 @@
 // The first paint and subsequent resizes share the same screen class.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import {it} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validate} from '../../../scripts/build/schema.mjs';
 import {runInNewContext} from 'node:vm';
-import {screenClassOf} from '../../../src/apps/cloudforest/features/screen-class.mjs';
-import {tableHead} from '../../../src/apps/cloudforest/components/shared/document-head/document-head.mjs';
+import {screenClassOf} from '../../../src/cloudforest/managers/scene/screen-class.mjs';
+import {tableHead} from '../../../src/cloudforest/views/document-head.mjs';
 
 it('sets the class before styles on the table, and updates it across every boundary',()=>{
   for (const head of [tableHead()]) {
@@ -25,7 +26,7 @@ it('sets the class before styles on the table, and updates it across every bound
 });
 
 it('accepts the ordered screen classes and refuses a missing or misplaced class at build time',()=>{
-  const read=name=>JSON.parse(readFileSync(new URL('../../../src/apps/cloudforest/config/'+name,import.meta.url)));
+  const read=name=>JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/config/'+name)));
   const schema=read('screen-classes.schema.json'),classes=read('screen-classes.json');
   assert.deepEqual(validate(schema,classes),[]);
   for (const invalid of [classes.slice(0,-1), classes.toReversed(), [...classes,{name:'desktop'}],

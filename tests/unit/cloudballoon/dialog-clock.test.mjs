@@ -1,11 +1,12 @@
 // Exercises the page's dialog and notice events against a sitting with a scripted clock.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import { start, step, controls } from '../../../src/apps/cloudballoon/lib/quiz.mjs';
-import { bindReadingSheet } from '../../../src/family/features/reading-sheet.mjs';
-import { browserAnswers } from '../../../src/apps/cloudballoon/features/answers.mjs';
+import { bindReadingSheet } from '../../../src/shared/interaction/reading-sheet.mjs';
+import { browserAnswers } from '../../../src/cloudballoon/adapters/answer-history.mjs';
 import { question, rules, signalAt, storeOf, wrappedSelectionSource } from './fixtures.mjs';
 
 function page() {
@@ -52,7 +53,7 @@ function page() {
   function $(selector) { return element(selector); }
   const run = code => runInContext(code, context);
   const features = ['quiz-rows', 'timer', 'question', 'dialogs', 'about', 'notice', 'leave-quiz'];
-  const featureSources = features.map(feature => readFileSync(new URL('../../../src/apps/cloudballoon/features/' + feature + '.js', import.meta.url), 'utf8'));
+  const featureSources = features.map(feature => readFileSync(resolveSourceUrl('src/apps/cloudballoon/features/' + feature + '.js'), 'utf8'));
   run([wrappedSelectionSource, ...featureSources].join('\n'));
   run("initializeQuizVisit({ areas: { A: ['one', 'two'] }, rows: ['A'] }); sitting = session.state; liveCard = qs[0]; runClock()");
   return { run, announcements, notices, document, element, focus: () => focused,

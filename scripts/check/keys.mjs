@@ -8,9 +8,8 @@
 // against counted beside; a run that reads none of the three ends red.
 //
 //   node scripts/check/keys.mjs [--root=<folder>]
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, ALL_APPS, read, rel, walk, report, walkAppCode } from './lib.mjs';
+import { pathExists, ROOT, ALL_APPS, read, rel, walk, report, walkAppCode } from './lib.mjs';
 
 const REGISTRY_PATH = 'src/family/storage-keys.json';
 const REGISTRY = join(ROOT, REGISTRY_PATH);
@@ -31,7 +30,7 @@ const findings = [];
 const bare = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 
 // a file's JSON, or `fallback` where the file is not there (the run then reads none of its unit and ends red)
-const json = (file, fallback) => (existsSync(file) ? JSON.parse(read(file)) : fallback);
+const json = (file, fallback) => (pathExists(file) ? JSON.parse(read(file)) : fallback);
 const reg = json(REGISTRY, { managers: [], keys: [] });
 const products = ALL_APPS.filter((a) => a.startsWith('cloud'));
 const areas = new Set(json(SOUP_INDEX, { areas: [] }).areas);

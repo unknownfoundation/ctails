@@ -1,23 +1,24 @@
 // The tokens the sheets quote by value: a step of the family's scale, a token of the family's components or of the
 // sheet's own (system.tokens.json), read from its tokens file and written as the sheet's words write a figure
 // (120 ms, 1.4 s, 13 characters, 32 px, −6°).
-import { readFileSync } from 'node:fs';
+import { openSourceFiles } from '../../../../scripts/repository/source-files.mjs';
 import { join } from 'node:path';
-import { APP, FAMILY_SRC, sourceOf } from './paths.mjs';
+import { APP, FAMILY_SRC, SOURCE_ROOT, sourceOf } from './paths.mjs';
 import { warn } from './problems.mjs';
 
-const FILES = [join(FAMILY_SRC, 'tokens', 'scale.tokens.json'), join(FAMILY_SRC, 'tokens', 'components.tokens.json'), join(APP, 'system.tokens.json')];
+const FAMILY_FILES = [join(FAMILY_SRC, 'tokens', 'scale.tokens.json'), join(FAMILY_SRC, 'tokens', 'components.tokens.json')];
 const ROOT_BLOCK = ':root';
 const MS_PER_SECOND = 1000;
 const PX_PER_REM = 16;
 const REFERENCE = /^var\((--[\w-]+)\)$/;
 
-const VALUES = readRootTokens(FILES);
+const VALUES = new Map([...readRootTokens(FAMILY_FILES), ...readRootTokens([join(APP, 'system.tokens.json')], SOURCE_ROOT)]);
 const PRODUCT_VALUES = new Map();
 
-function readRootTokens(files) {
+function readRootTokens(files, root) {
   const values = new Map();
-  for (const file of files) for (const block of JSON.parse(readFileSync(file, 'utf8')).items) {
+  const sources = openSourceFiles(root);
+  for (const file of files) for (const block of JSON.parse(sources.read(file, 'utf8')).items) {
     if (block.selector !== ROOT_BLOCK || block.media) continue;
     for (const { name, $value } of block.tokens) if (name) values.set(name, $value);
   }

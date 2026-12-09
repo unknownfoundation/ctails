@@ -1,11 +1,12 @@
 // Probe npm's test entry points with one file from each suite.
+import { writeFixtureMap } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { makeTree, removeTrees, runCheck } from './tree.mjs';
+import { copySourceFiles, makeTree, removeTrees, runCheck } from './tree.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));
 const runnerPath = new URL('../../../scripts/test/suites.mjs', import.meta.url);
@@ -34,7 +35,6 @@ function runTests(args, { unitSource = testSource(unitTitle), chrome = process.e
     'package.json': { ...manifest, scripts: { ...manifest.scripts, build: 'node prepare.mjs' } },
     'prepare.mjs': 'import { writeFileSync } from "node:fs"; writeFileSync("prepared", "");',
     'scripts/test/suites.mjs': runner,
-    'scripts/build/places.mjs': readFileSync(new URL('scripts/build/places.mjs', site), 'utf8'),
     'scripts/build/review-addresses.mjs': readFileSync(new URL('scripts/build/review-addresses.mjs', site), 'utf8'),
     'scripts/test/browser.mjs': browserRunner,
     'scripts/test/browser-inventory.json': {
@@ -63,6 +63,7 @@ function runTests(args, { unitSource = testSource(unitTitle), chrome = process.e
     ].join('\n'),
     ...files,
   });
+  copySourceFiles(root);
   const git = (...args) => {
     const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
@@ -94,7 +95,7 @@ function recordFile(source) {
 }
 
 function acceptancePlan(acceptSource, soupFiles) {
-  const paths = ['scripts/build/places.mjs', 'scripts/build/parts.mjs', 'scripts/build/review-addresses.mjs', nodeVersionPath,
+  const paths = ['scripts/build/parts.mjs', 'scripts/build/review-addresses.mjs', nodeVersionPath,
     'scripts/test/build-freshness.mjs', 'scripts/test/report-run.mjs', 'scripts/test/suites.mjs', 'scripts/test/browser-inventory.json'];
   const sources = Object.fromEntries(paths.map(path => [path, readFileSync(new URL(path, site), 'utf8')]));
   const root = makeTree({
@@ -104,6 +105,7 @@ function acceptancePlan(acceptSource, soupFiles) {
     'tests/unit/family/reading.test.mjs': testSource('family reading'),
     'tests/unit/cloudsunset/nested/register.test.mjs': testSource('Sunset register'),
   });
+  copySourceFiles(root);
   mkdirSync(join(root, 'tests'), { recursive: true });
   for (const path of ['tests/addresses', 'tests/lib']) {
     symlinkSync(fileURLToPath(new URL(path, site)), join(root, path), 'dir');
@@ -177,6 +179,8 @@ for (const hasPublishedBuild of [true, false]) {
       ])) : {}),
     });
     cpSync(new URL('scripts/', site), join(root, 'scripts'), { recursive: true });
+  writeFixtureMap(root);
+    writeFixtureMap(root);
     const env = { ...process.env };
     delete env.NODE_TEST_CONTEXT;
     delete env.SITE_TEST_BUILD_READY;
@@ -222,6 +226,7 @@ it('a failed build restores every prior distribution and publication file', () =
     'tests/unit/probes/review.build.mjs': testSource(buildTitle),
   });
   cpSync(new URL('scripts/', site), join(root, 'scripts'), { recursive: true });
+  writeFixtureMap(root);
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   delete env.SITE_TEST_BUILD_READY;

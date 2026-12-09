@@ -1,18 +1,18 @@
 // Play and reload a table through the page's session.
-import {tableEngine} from '../../../src/apps/cloudforest/lib/table.mjs';
+import {tableEngine} from '../../../src/cloudforest/engine/table.mjs';
 import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
-import {playSession} from '../../../src/apps/cloudforest/lib/play-session.mjs';
-import {forest,ruleBook} from '../../../src/apps/cloudforest/build/page-data.mjs';
+import {playSession} from '../../../src/cloudforest/managers/table/play-session.mjs';
+import {forest,ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
 import {areaCards} from '../../../src/apps/cloudforest/components/shared/game-data/game-data.mjs';
-import {savedGame} from '../../../src/apps/cloudforest/features/saved-game.mjs';
-import {answers} from '../../../src/apps/cloudforest/features/answers.mjs';
+import {savedGame} from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
+import {answers} from '../../../src/cloudforest/adapters/answer-history.mjs';
 import {makeSeats,storeFixture} from './fixtures.mjs';
-import {settings} from '../../../src/apps/cloudforest/features/settings.mjs';
-import {ladder} from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import {flash} from '../../../src/apps/cloudforest/lib/game-flash.mjs';
-import {lastCardGame} from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
-import {seeded} from '../../../src/family/lib/random.mjs';
+import {settings} from '../../../src/cloudforest/adapters/table-settings.mjs';
+import {ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {seeded} from '../../../src/shared/adapters/random.mjs';
 import {makeDeck} from './board-game-position.mjs';
 import {ANSWER_MS as FLASH_ANSWER_MS, BOARD_SIZE, START_MS, availableAction, makeCards, makeKeeper, makeTable} from './flash-table-fixture.mjs';
 

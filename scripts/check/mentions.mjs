@@ -3,9 +3,7 @@
 // Data values and built distributions are outside the scan, but schema descriptions and authored fixtures are source.
 //   node scripts/check/mentions.mjs [<site>] [--root=<folder>]
 import { basename, join } from 'node:path';
-import { existsSync } from 'node:fs';
-import { ROOT, APPS, only, rel, read, walk, report } from './lib.mjs';
-
+import { pathExists, ROOT, APPS, only, rel, read, walk, report } from './lib.mjs';
 import { comments, diagnostics } from './mentions/comments.mjs';
 import { BUG_REPORT, CALENDAR_DATE, OPEN_TASK, PROJECT_HISTORY } from './mentions/prose.mjs';
 
@@ -25,7 +23,7 @@ const PROJECTS = new RegExp('\\b(?:' + [
 // AWS's own names of Cloud Soup's areas and services (the converted area and card records), which a doc may write as they are:
 // "Generative AI" is an area, "SageMaker AI" a service; the longest first, so a name is taken out whole
 const SOUP_AREAS = join(ROOT, 'src/apps/cloudsoup/data/areas');
-const AWS_NAMES = (existsSync(SOUP_AREAS) ? walk(SOUP_AREAS, (n) => n.endsWith('.json')) : [])
+const AWS_NAMES = (pathExists(SOUP_AREAS) ? walk(SOUP_AREAS, (n) => n.endsWith('.json')) : [])
   .flatMap(file => {
     const area = JSON.parse(read(file));
     const cards = JSON.parse(read(join(SOUP_AREAS, '../cards', basename(file))));

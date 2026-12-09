@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { pool, question } from './fixtures.mjs';
 
-import { seeded } from '../../../src/family/lib/random.mjs';
+import { seeded } from '../../../src/shared/adapters/random.mjs';
 
-const subject = () => import('../../../src/apps/cloudballoon/lib/draw-questions.mjs');
+const subject = () => import('../../../src/cloudballoon/engine/draw-questions.mjs');
 const ids = result => result.questions.map(q => q.id);
 const areasOf = counts => counts.map((count,i) => pool(String.fromCharCode(65+i),count));
 function draw(drawQuestions, areas, length, options = {}) {

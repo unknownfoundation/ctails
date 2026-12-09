@@ -13,10 +13,9 @@
 //
 //   node scripts/check/docpaths.mjs [--from=<commit> --to=<commit>] [--root=<folder>]
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOT, ALL_APPS, rel, read, walk, report } from './lib.mjs';
+import { pathExists, ROOT, ALL_APPS, rel, read, walk, report } from './lib.mjs';
 
 const MAP_FILE = join(dirname(fileURLToPath(import.meta.url)), 'docpaths.json');
 const PLACEHOLDERS = ['site', 'name'];
@@ -66,7 +65,7 @@ function entryFor(entries, path) {
 function checkDocExists(doc, because) {
   if (docsChecked.has(doc)) return;
   docsChecked.add(doc);
-  if (!existsSync(join(ROOT, doc))) findings.push(`${doc}: does not exist, and ${because} names it`);
+  if (!pathExists(join(ROOT, doc))) findings.push(`${doc}: does not exist, and ${because} names it`);
 }
 
 function changedPaths() {

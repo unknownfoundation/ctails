@@ -1,7 +1,7 @@
 // Builds missed-answer entries from the engine's draw and its latest results.
 import { evidence } from '../../lib/evidence.mjs';
 import { answerLinks, explanationMark, questionField, questionSource } from '../question/question-view.mjs';
-import { fillMarkup, labelAttributes } from '../../lib/phrase.mjs';
+import { fillMarkup, labelAttributes } from '../../../../cloudballoon/views/marked-words.mjs';
 
 // the marks that end a sentence a choice is written as
 const SENTENCE_END = /[.!?]$/;

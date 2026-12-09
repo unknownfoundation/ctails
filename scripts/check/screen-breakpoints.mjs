@@ -4,13 +4,12 @@
 // The family's components, the shared sheet among them, own their responsive rules for all four sites. Container sizes, height and input queries are independent.
 // Literal media queries and direct viewport comparisons are checked. Aliases and assembled strings are not evaluated.
 //   node scripts/check/screen-breakpoints.mjs [<site>] [--root=<folder>]
-import {existsSync} from 'node:fs';
 import {join} from 'node:path';
-import {ROOT,read,rel,report,walkAppCode} from './lib.mjs';
+import { pathExists, ROOT, read, rel, report, walkAppCode } from './lib.mjs';
 
 const forest=join(ROOT,'src/apps/cloudforest');
 const sources=walkAppCode(forest,name=>/\.(?:css|m?js|tokens\.json)$/.test(name));
-sources.push(...[join(forest,'build.mjs')].filter(existsSync));
+sources.push(...[join(forest,'build.mjs')].filter(pathExists));
 const findings=[];
 const query=/\(\s*(?:(?:min-|max-)?(?:device-)?width\s*(?::|[<>=)]|\s*\))|[^(){};]*[<>=]\s*(?:device-)?width\b)/i;
 const viewport=String.raw`(?:\binnerWidth|document\.documentElement\.clientWidth|\bvisualViewport\.width)`;

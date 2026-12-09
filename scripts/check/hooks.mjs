@@ -8,9 +8,8 @@
 // a script part; a run that reads none ends red (the hooks found are counted beside).
 //
 //   node scripts/check/hooks.mjs [<site>] [--root=<folder>]
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, APPS, read, report } from './lib.mjs';
+import { pathExists, ROOT, APPS, read, report } from './lib.mjs';
 
 const QUERY = /(\$\$?|querySelector(?:All)?|closest|matches|getElementById)\(\s*(['"])((?:(?!\2).)+)\2/g;
 const CONSTANT = /\b(?:const|var|let)\s+[A-Z][A-Z0-9_]*\s*=\s*(['"])((?:(?!\1).)+)\1/g;
@@ -26,7 +25,7 @@ const isHook = (call, s) => (call === BY_ID ? ID.test(s) : NAMES_A_HOOK.test(s) 
 
 for (const a of APPS) {
   const build = join(ROOT, 'src/apps', a, 'build.json');
-  const scripts = existsSync(build) && JSON.parse(read(build)).scripts;
+  const scripts = pathExists(build) && JSON.parse(read(build)).scripts;
   if (!scripts) continue;
   const where = new Map(), held = new Map();
   const add = (hook, part) => where.set(hook, [...(where.get(hook) || []), part.split('/').pop()]);

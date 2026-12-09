@@ -1,21 +1,22 @@
 // These cases follow the public card fragments and named area links.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { AREAS, ASSETS, SITE, byId } from '../../../src/apps/cloudsoup/build/content.mjs';
-import { NAME_ORDER } from '../../../src/apps/cloudsoup/consts/content.mjs';
+import { AREAS, ASSETS, SITE, byId } from '../../../src/cloudsoup/build/read-reference.mjs';
+import { NAME_ORDER } from '../../../src/cloudsoup/reference/record-kinds.mjs';
 import { NOT_SHOWN } from './unshown.mjs';
-import { searchResults } from '../../../src/apps/cloudsoup/features/search-results.mjs';
+import { searchResults } from '../../../src/cloudsoup/managers/search/search-results.mjs';
 import { DIST, built, texts, excuse, cardArticle, cardFields } from './page-records.mjs';
 import { readPart } from '../../../scripts/build/parts.mjs';
 import { E } from '../../../scripts/build/escape.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { makeDomId } from '../../../src/family/lib/addresses.mjs';
-import { briefArea } from '../../../src/apps/cloudsoup/components/other-areas/other-areas.mjs';
+import { briefArea } from '../../../src/cloudsoup/views/reference/brief-and-empty-areas.mjs';
 
 const FIELD = (ref) => `data-field="${E(ref)}"`;
-const registry = JSON.parse(readFileSync(new URL('../../../src/apps/cloudsoup/pages.json', import.meta.url)));
+const registry = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudsoup/pages.json')));
 
 const areaPath = (area) => `cloudsoup/${area}/index.html`;
 const cardPath = (area, card) => `cloudsoup/${area}/${card}/index.html`;
@@ -164,7 +165,7 @@ describe('the integrated pages', () => {
     assert.deepEqual(data.groups.slice(1).map(group => group.area.id), content.areas.filter(area => area.id !== 'storage' && data.groups.some(group => group.area.id === area.id)).map(area => area.id));
     assert.equal(searchResults(content, '', 'flink').total, 1);
     assert.deepEqual(searchResults(content, 'developer-tools', 'cloud9').uncovered.map(entry => entry.name), ['aws cloud9']);
-    const sunset = new URL('../../../src/apps/cloudsunset/data/register/entries.json', import.meta.url);
+    const sunset = resolveSourceUrl('src/apps/cloudsunset/data/register/entries.json');
     const noCards = JSON.parse(readFileSync(sunset)).map(entry => entry.record)
       .filter(record => record.scope === 'service' && record.card === null);
     assert.deepEqual(content.uncovered.map(entry => entry.name).sort(), noCards.map(entry => entry.name.toLowerCase()).sort());
@@ -190,7 +191,7 @@ describe('the integrated pages', () => {
     find.form = element();
     const page = { d: { createElement: element }, $: element, found: element(), find,
       drop: element(), clearB: element(), searchOpenB: element(), closeB: element() };
-    const script = readFileSync(new URL('../../../src/apps/cloudsoup/features/search.js', import.meta.url), 'utf8');
+    const script = readFileSync(resolveSourceUrl('src/apps/cloudsoup/features/search.js'), 'utf8');
     runInNewContext(script, page);
     const id = 'area/a:b';
     const headingId = makeDomId('results-' + id);
@@ -200,7 +201,7 @@ describe('the integrated pages', () => {
   });
   it('uses one English name collator for the card order and search index', () => {
     assert.ok(NAME_ORDER instanceof Intl.Collator);
-    const search = readFileSync(new URL('../../../src/apps/cloudsoup/components/search/search.mjs', import.meta.url), 'utf8');
+    const search = readFileSync(resolveSourceUrl('src/apps/cloudsoup/components/search/search.mjs'), 'utf8');
     assert.doesNotMatch(search, /new Intl\.Collator/);
   });
   it('credits the source of the fonts beside their licence', () => {

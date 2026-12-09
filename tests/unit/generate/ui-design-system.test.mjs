@@ -1,4 +1,6 @@
 // Prove generation, freshness and the document move on the held tree and on planted copies.
+import { copySourceTree, resolveSourcePath } from '../../lib/roots.mjs';
+import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -18,7 +20,7 @@ const family = 'docs/family/ui-design-system';
 const soup = 'docs/cloudsoup/ui-design-system';
 const palette = 'src/family/tokens/palettes.tokens.json';
 const sheet = 'src/family/components/sheet/sheet.mjs';
-const read = (path, folder = root) => readFileSync(join(folder, path), 'utf8');
+const read = (path, folder = root) => readFileSync(openSourceFiles(folder).resolvePhysicalFile(path), 'utf8');
 const run = (script, folder = root, ...args) => spawnSync(process.execPath, [join(folder, script), ...args], { cwd: folder, encoding: 'utf8' });
 const pass = result => assert.equal(result.status, 0, result.stderr || result.stdout || result.error?.message);
 const held = [family, soup];
@@ -27,9 +29,10 @@ describe('Design system pages', () => {
   let fixture;
   before(() => {
     fixture = mkdtempSync(join(tmpdir(), 'design-system-'));
-    for (const folder of ['src/apps', 'src/family', 'scripts', 'docs', 'tests']) {
+    for (const folder of ['scripts', 'docs', 'tests']) {
       cpSync(join(root, folder), join(fixture, folder), { recursive: true, filter: path => !path.endsWith('/dist') });
     }
+    copySourceTree(fixture, ['src/apps', 'src/family']);
     cpSync(join(root, 'package.json'), join(fixture, 'package.json'));
   });
   after(() => rmSync(fixture, { recursive: true, force: true }));
@@ -38,15 +41,15 @@ describe('Design system pages', () => {
     const original = read(path, fixture);
     const modified = transform(original);
     assert.notEqual(modified, original, path);
-    writeFileSync(join(fixture, path), modified);
-    try { inspect(); } finally { writeFileSync(join(fixture, path), original); }
+    writeFileSync(openSourceFiles(fixture).resolvePhysicalFile(path), modified);
+    try { inspect(); } finally { writeFileSync(openSourceFiles(fixture).resolvePhysicalFile(path), original); }
   }
 
   test('VF.03 R06 refuses an unknown option before writing either guide and generates fresh guides twice', () => {
     const pages = held.map(path => path + '.html');
     const before = pages.map(path => read(path, fixture));
     const stale = before.map((page, index) => page + `<!-- held probe ${index} -->\n`);
-    pages.forEach((path, index) => writeFileSync(join(fixture, path), stale[index]));
+    pages.forEach((path, index) => writeFileSync(openSourceFiles(fixture).resolvePhysicalFile(path), stale[index]));
     try {
       const refused = run(generator, fixture, '--unknown');
       pages.forEach((path, index) => assert.ok(read(path, fixture) === stale[index], `${path} was written`));
@@ -64,7 +67,7 @@ describe('Design system pages', () => {
       pass(fresh);
       assert.match(fresh.stdout, /5 pages read, 0 findings/);
     } finally {
-      pages.forEach((path, index) => writeFileSync(join(fixture, path), before[index]));
+      pages.forEach((path, index) => writeFileSync(openSourceFiles(fixture).resolvePhysicalFile(path), before[index]));
     }
   });
 
@@ -300,7 +303,7 @@ describe('Product design system references', () => {
       const { sections } = parseSource(source, read(source));
       const directives = sections.flatMap(section => section.blocks.filter(block => block.kind === 'specimen'));
       assert.ok(directives.length > 0, source);
-      assert.ok(existsSync(join(root, 'src/apps', product, 'build.json')), product);
+      assert.ok(existsSync(resolveSourcePath(join('src/apps', product, 'build.json'))), product);
       const page = read(reference(product) + '.html');
       const { specimens } = specimenPayload(page);
       const figures = [...page.matchAll(/data-module="([^"]+)" data-state="([^"]+)"[^>]*data-specimen="(\d+)"[^\n]*?<iframe[^>]+width="(\d+)"/g)];
@@ -308,7 +311,7 @@ describe('Product design system references', () => {
       for (const { argument, at } of directives) {
         const [reference, label] = argument.split(' | ');
         const [module, names] = reference.split(' ');
-        assert.ok(label && names && existsSync(join(root, module)), at);
+        assert.ok(label && names && existsSync(resolveSourcePath(module)), at);
         for (const state of names.split(',')) {
           const name = `${module} · ${state}`;
           assert.ok(!listed.has(name), name);
@@ -339,9 +342,10 @@ describe('Product design system references', () => {
   let fixture;
   before(() => {
     fixture = mkdtempSync(join(tmpdir(), 'product-design-systems-'));
-    for (const folder of ['src/apps', 'src/family', 'scripts', 'docs', 'tests']) {
+    for (const folder of ['scripts', 'docs', 'tests']) {
       cpSync(join(root, folder), join(fixture, folder), { recursive: true, filter: path => !path.endsWith('/dist') });
     }
+    copySourceTree(fixture, ['src/apps', 'src/family']);
     for (const file of ['package.json', 'README.md', 'LICENSE', 'LICENSE-CONTENT']) {
       cpSync(join(root, file), join(fixture, file));
     }
@@ -360,11 +364,11 @@ describe('Product design system references', () => {
       for (const [index, [path, before, after]] of files.entries()) {
         const [, original] = originals[index];
         assert.ok(original.includes(before), path);
-        writeFileSync(join(fixture, path), original.replace(before, after));
+        writeFileSync(openSourceFiles(fixture).resolvePhysicalFile(path), original.replace(before, after));
       }
       inspect();
     } finally {
-      for (const [path, original] of originals) writeFileSync(join(fixture, path), original);
+      for (const [path, original] of originals) writeFileSync(openSourceFiles(fixture).resolvePhysicalFile(path), original);
     }
   }
 

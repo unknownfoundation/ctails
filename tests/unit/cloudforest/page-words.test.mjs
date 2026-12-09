@@ -1,6 +1,8 @@
 // Exercise the page builder against a temporary copy of the Forest locale.
+import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
+import { copySourceTree, resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
-import {cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -9,7 +11,7 @@ import {runInNewContext} from 'node:vm';
 import {parse,walk} from '../../../scripts/check/html.mjs';
 
 const site = new URL('../../../src/apps/cloudforest/',import.meta.url);
-const feature = name => readFileSync(new URL('features/'+name+'.js',site),'utf8');
+const feature = name => readFileSync(resolveSourceUrl(new URL('features/'+name+'.js',site)),'utf8');
 const translations = {
   site:{tabTitle:'{site} / {title}'},
   review:{questionMark:'¿',animals:{raccoon:'masked',fox:'brush'},sign:{gain:'↑'}},
@@ -44,17 +46,17 @@ describe('Forest renders the locale in page templates and during play', () => {
     try {
       const app = join(root,'src/apps/cloudforest');
       mkdirSync(app,{recursive:true});
-      for (const path of ['scripts','src/family']) symlinkSync(new URL('../../../'+path,site),join(root,path),'dir');
-      for (const path of ['assets','config','content','data']) symlinkSync(new URL(path,site),join(app,path),'dir');
-      for (const path of ['build','components','consts','features','lib','locales']) cpSync(new URL(path,site),join(app,path),{recursive:true});
+      cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+      copySourceTree(root, ['src/family', ...['assets','config','content','data','build','components','consts','features','lib','locales']
+        .map(folder => join('src/apps/cloudforest', folder))]);
       for (const [group,changes] of Object.entries(translations)) {
-        const path = join(app,'locales',group+'.json');
+        const path = openSourceFiles(root).resolvePhysicalFile(join(app,'locales',group+'.json'));
         const tree = JSON.parse(readFileSync(path,'utf8'));
         substitute(tree,changes);
         writeFileSync(path,JSON.stringify(tree));
       }
-      const page = await import(pathToFileURL(join(app,'components/shared/page/page.mjs')));
-      ({siteWord} = await import(pathToFileURL(join(app,'build/locales.mjs'))));
+      const page = await import(pathToFileURL(openSourceFiles(root).locate(join(app,'components/shared/page/page.mjs'))));
+      ({siteWord} = await import(pathToFileURL(openSourceFiles(root).locate(join(app,'build/locales.mjs')))));
       pages = page.pages();
       parts = page.parts();
       words = {...JSON.parse(pages['index.html'].match(/id="words">([^<]+)/)[1]),...parts.table.words};
@@ -83,7 +85,7 @@ describe('Forest renders the locale in page templates and during play', () => {
     assert.equal(state.d.title,'Cloud Forest / Last card');
   });
   it('keeps the lost-effect explanation and leaves the draw count to the table', async () => {
-    const {lastCardBoard} = await import('../../../src/apps/cloudforest/components/table/question/last-card-view.mjs');
+    const {lastCardBoard} = await import('../../../src/cloudforest/views/table/last-card-board.mjs');
     const word = runtime().word;
     const q={placeId:'one',handEffect:2,seats:['1']};
     const {question} = lastCardBoard({t:{question:q,zones:{'hand:1':['a','b']},rules:{game:{}},cardPlaces:{one:{kind:'queen'}}},
@@ -122,8 +124,8 @@ describe('Forest renders the locale in page templates and during play', () => {
 
   });
   it('formats each named source, Flash verdict and points with their slots in locale order', async () => {
-    const {boardView} = await import('../../../src/apps/cloudforest/components/table/games/board-view.mjs');
-    const {flashBoard} = await import('../../../src/apps/cloudforest/components/table/game-flash/view.mjs');
+    const {boardView} = await import('../../../src/cloudforest/views/table/board-view.mjs');
+    const {flashBoard} = await import('../../../src/cloudforest/views/table/flash-board.mjs');
     const {E} = await import('../../../src/apps/cloudforest/build/html.mjs');
     const card={id:'card',kind:'what',area:'one',band:'low',face:'<span class="card"><b class="rk">2</b></span>',right:['answer'],choiceLabels:{answer:'Yes'},page:{prompt:{ask:'Ask',clue:'Clue'},answer:'Yes',explanation:'From the card.',service:'Amazon S3',soup:['../s3/'],soupNames:['Amazon S3'],
       sources:['https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html']}};

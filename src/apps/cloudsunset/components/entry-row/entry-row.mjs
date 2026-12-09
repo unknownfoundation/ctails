@@ -1,12 +1,12 @@
 // An entry's row: one line to scan (its icon, its name, its date with its days, where to move) that opens to its card.
 import { makeDomId } from '../../../../family/lib/addresses.mjs';
-import { DAY_END, FIELD_ENDS, FIELD_REPLACEMENT, FIELD_REPLACEMENT_STATUS, KIND_RENAME, REPLACEMENT_NAMED, REPLACEMENT_NONE, REPLACEMENT_NOT_RECORDED } from '../../consts/entries.mjs';
+import { DAY_END, FIELD_ENDS, FIELD_REPLACEMENT, FIELD_REPLACEMENT_STATUS, KIND_RENAME, REPLACEMENT_NAMED, REPLACEMENT_NONE, REPLACEMENT_NOT_RECORDED } from '../../../../cloudsunset/chronology/register-vocabulary.mjs';
 import { dateKey, daysBetween, daysLeft, keyDate, soonOn, stateOf, time } from '../../build/dates.mjs';
-import { drawing } from '../../build/drawings.mjs';
+import { drawing } from '../../../../cloudsunset/build/drawings.mjs';
 import { E } from '../../build/escape.mjs';
-import { letterOf } from '../../build/icons.mjs';
-import { lab, used, word } from '../../build/locales.mjs';
-import { FAMILY } from '../../build/paths.mjs';
+import { letterOf } from '../../../../cloudsunset/build/icons.mjs';
+import { lab, used, word } from '../../../../cloudsunset/build/locales.mjs';
+import { FAMILY } from '../../../../cloudsunset/build/paths.mjs';
 import { renderCard } from '../entry-card/entry-card.mjs';
 
 // an AWS icon of the family's files, drawn at the slot's size

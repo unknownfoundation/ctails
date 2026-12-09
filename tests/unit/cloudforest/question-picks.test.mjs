@@ -2,9 +2,9 @@
 // count to pick, and the choices left when the picks are made.
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
-import {boardView} from '../../../src/apps/cloudforest/components/table/games/board-view.mjs';
+import {boardView} from '../../../src/cloudforest/views/table/board-view.mjs';
 
-import {ladder} from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
+import {ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
 import {startBoardGame,makeDeck} from './board-game-position.mjs';
 
 const CHOICES = ['a','b','c'];

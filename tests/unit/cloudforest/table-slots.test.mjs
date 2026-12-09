@@ -1,21 +1,22 @@
 // The rendered table owns one centre and gives each seat its own plate and hand.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 import {game} from './sheet-table.mjs';
 import {startBoardGame} from './board-game-position.mjs';
-import {flash} from '../../../src/apps/cloudforest/lib/game-flash.mjs';
+import {flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {parse,walk} from '../../../scripts/check/html.mjs';
-import {flashBoard} from '../../../src/apps/cloudforest/components/table/game-flash/view.mjs';
-import {ladderBoard} from '../../../src/apps/cloudforest/components/table/game-ladder/view.mjs';
-import {siteWord} from '../../../src/apps/cloudforest/build/locales.mjs';
-import {tablePart} from '../../../src/apps/cloudforest/components/table/table/table.mjs';
-import {ruleBook} from '../../../src/apps/cloudforest/build/page-data.mjs';
+import {flashBoard} from '../../../src/cloudforest/views/table/flash-board.mjs';
+import {ladderBoard} from '../../../src/cloudforest/views/table/ladder-board.mjs';
+import {siteWord} from '../../../src/cloudforest/build/locales.mjs';
+import {tablePart} from '../../../src/cloudforest/views/table/table.mjs';
+import {ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
 
 const features = new URL('../../../src/apps/cloudforest/features/',import.meta.url);
-const read = file => readFileSync(new URL(file,features),'utf8');
+const read = file => readFileSync(resolveSourceUrl(new URL(file,features)),'utf8');
 const classes = (node,name) => node.attributes?.class?.split(' ').includes(name);
 const byClass = (nodes,name) => nodes.find(node=>classes(node,name));
 

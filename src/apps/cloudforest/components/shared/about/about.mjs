@@ -1,16 +1,16 @@
 // "About this page": the family's six parts in Forest's dress, with Forest's own line of what it is and its credits.
 // The text stands in the page: without a script it is read in place; with one it is a dialog in the middle of the
 // window.
-import { used, ABOUT, T } from '../../../build/locales.mjs';
-import { maker } from '../../../../../family/components/about/maker.mjs';
-import { awsDocumentation, awsLicences, bundledCredits } from '../../../../../family/components/about/credits.mjs';
-import { aboutCredits } from '../../../build/content.mjs';
+import { used, ABOUT, T } from '../../../../../cloudforest/build/locales.mjs';
+import { maker } from '../../../../../shared/views/windows/maker-link.mjs';
+import { awsDocumentation, awsLicences, bundledCredits } from '../../../../../shared/views/windows/credits.mjs';
+import { aboutCredits } from '../../../../../cloudforest/build/content.mjs';
 import { E } from '../../../build/html.mjs';
-import { use } from '../../../build/drawings.mjs';
-import { renderReadingSheet } from '../../../../../family/components/sheet/sheet.mjs';
-import { renderNamedSourceLink } from '../../../../../family/components/source-links/source-links.mjs';
+import { use } from '../../../../../cloudforest/build/drawings.mjs';
+import { renderReadingSheet } from '../../../../../shared/views/windows/sheet.mjs';
+import { renderNamedSourceLink } from '../../../../../shared/views/sources/source-links.mjs';
 import { OUT_TAB } from '../face/face.mjs';
-import { renderAboutBody } from '../../../../../family/components/about/about.mjs';
+import { renderAboutBody } from '../../../../../shared/views/windows/about.mjs';
 
 const PRODUCT = 'cloudforest';
 const CREDITS_SOURCE = 'https://game-icons.net/';

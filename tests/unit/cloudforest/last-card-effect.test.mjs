@@ -1,7 +1,7 @@
 // A verdict can promise a move only when the actor can still make it.
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
-import {pendingCardEffect} from '../../../src/apps/cloudforest/lib/last-card-effect.mjs';
+import {pendingCardEffect} from '../../../src/cloudforest/engine/games/last-card-effect.mjs';
 
 const rule=Object.freeze({wrongDrawCount:1,jackSkipCount:1,queenExtraCount:1,kingDrawCount:2});
 

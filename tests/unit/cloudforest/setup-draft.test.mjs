@@ -1,4 +1,5 @@
 // The setup hands the table its seats in clockwise slot order, whatever the players are called or hold.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
@@ -27,7 +28,7 @@ function setupPositionFor(rows, assignSeats = seatsForTable, {height=10,captions
     throw new Error('Unexpected selector '+selector);
   };
   const listener = {addEventListener() {}};
-  const source = readFileSync(new URL('play-table.js',features),'utf8')+'\nsetupPosition';
+  const source = readFileSync(resolveSourceUrl(new URL('play-table.js',features)),'utf8')+'\nsetupPosition';
   return runInNewContext(source,{
     GAME:{ladder:'ladder'},GAME_LAST_CARD:'last-card',lastCardGame:{},collect:{},d:listener,window:listener,narrow:listener,
     CAPTION_SWITCH:'input[name="captions"]',PLAYER_ROWS,DRAW_ANIMAL_IMG,NAME_IN,setEl:{},$:pick,$$:()=>elements,

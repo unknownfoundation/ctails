@@ -1,12 +1,12 @@
 // EDGE INVENT INJECT NAME COMMENT FLOW SHAPE ERROR ESCAPE MODULE DEAD
 // The plate keeps the player’s list beside the rest of their standing.
 import { E } from '../../../build/html.mjs';
-import { T, figureMark } from '../../../build/locales.mjs';
-import { use } from '../../../build/drawings.mjs';
-import { PORTRAITS } from '../../../build/paths.mjs';
-import { SEATS, player, playerWord, tableCard, wholeCard } from '../../../build/content.mjs';
-import { handFace } from '../../../build/page-data.mjs';
-import { card } from '../../shared/card/card.mjs';
+import { T, figureMark } from '../../../../../cloudforest/build/locales.mjs';
+import { use } from '../../../../../cloudforest/build/drawings.mjs';
+import { PORTRAITS } from '../../../../../cloudforest/build/paths.mjs';
+import { SEATS, player, playerWord, tableCard, wholeCard } from '../../../../../cloudforest/build/content.mjs';
+import { handFace } from '../../../../../cloudforest/build/page-data.mjs';
+import { card } from '../../../../../cloudforest/views/table/card.mjs';
 import { markedPlace } from '../../shared/score/score.mjs';
 
 // the size, in px, a portrait is drawn at on a plate

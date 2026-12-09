@@ -1,5 +1,5 @@
 // A retirement's status on the day shown and the group that holds that status.
-import { FIELD_ENDS, STATE_AHEAD, STATE_GONE, STATE_UNDATED } from '../consts/entries.mjs';
+import { FIELD_ENDS, STATE_AHEAD, STATE_GONE, STATE_UNDATED } from '../../../cloudsunset/chronology/register-vocabulary.mjs';
 
 const ENDED = 'ended', ENDING = 'ending';
 const GROUP_OF = Object.freeze({ [ENDING]: STATE_AHEAD, [ENDED]: STATE_GONE, 'closed-to-new': STATE_UNDATED, announced: STATE_UNDATED });

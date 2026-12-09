@@ -1,25 +1,25 @@
 // The page whole: its head (title, description, the icon, the stylesheets, the words and the rules the script reads,
 // the scripts), the skip link (the first stop), the family's bar as the page's banner, the sprite, then the world: the sky, the entrance's clouds, the
 // screens (the home, the questions, the end) and the dialogs; the foot last.
-import { renderNoticeHost } from '../../../../family/components/notice/notice.mjs';
-import { packedAreaIds, fingerprint } from '../../build/catalogue.mjs';
-import { L, T, scriptWords, used } from '../../build/locales.mjs';
-import { RULES } from '../../build/rules.mjs';
+import { renderNoticeHost } from '../../../../shared/views/windows/notice.mjs';
+import { packedAreaIds, fingerprint } from '../../../../cloudballoon/build/catalogue.mjs';
+import { L, T, scriptWords, used } from '../../../../cloudballoon/build/locales.mjs';
+import { RULES } from '../../../../cloudballoon/build/quiz-rules.mjs';
 import { QUESTIONS, pool, reviewCases } from '../../build/content.mjs';
-import { REVIEW } from '../../build/config.mjs';
-import { QUIZ_VERDICT_GLYPHS } from '../../../../family/components/choice/verdict-heading.mjs';
-import { drawing } from '../../build/drawings.mjs';
-import { FAMILY, LOGO, PAGE } from '../../build/paths.mjs';
+import { REVIEW } from '../../../../cloudballoon/build/config.mjs';
+import { QUIZ_VERDICT_GLYPHS } from '../../../../shared/views/controls/verdict-heading.mjs';
+import { drawing } from '../../../../cloudballoon/build/drawings.mjs';
+import { FAMILY, LOGO, PAGE } from '../../../../cloudballoon/build/paths.mjs';
 import { webSearchAnswerWords } from '../../../../../scripts/build/web-search-words.mjs';
-import { answerSourceWords } from '../../../../family/components/source-links/source-links.mjs';
+import { answerSourceWords } from '../../../../shared/views/sources/source-links.mjs';
 import { bar } from '../../../../../scripts/build/bar.mjs';
-import { sky } from '../sky/sky.mjs';
-import { partingClouds } from '../parting-clouds/parting-clouds.mjs';
-import { home } from '../home/home.mjs';
-import { question } from '../question/question.mjs';
+import { sky } from '../../../../cloudballoon/views/flight/sky.mjs';
+import { partingClouds } from '../../../../cloudballoon/views/flight/parting-clouds.mjs';
+import { home } from '../../../../cloudballoon/views/quiz/home.mjs';
+import { question } from '../../../../cloudballoon/views/quiz/question.mjs';
 import { endReport } from '../end-report/end-report.mjs';
 import { dialogs } from '../dialogs/dialogs.mjs';
-import { foot } from '../foot/foot.mjs';
+import { foot } from '../../../../cloudballoon/views/foot.mjs';
 
 // the one line that runs before the page is drawn: the styles for a page with its script
 const EARLY = `document.documentElement.className = 'js';`;

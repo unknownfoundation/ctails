@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { openSourceFiles } from '../repository/source-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DOC = 'docs/family/keeping.md';
@@ -25,7 +26,7 @@ function replaceTable(text, name, body) {
 }
 
 function keepingDoc() {
-  const registry = JSON.parse(readFileSync(join(ROOT, REGISTRY), 'utf8'));
+  const registry = JSON.parse(openSourceFiles(ROOT).readFile(join(ROOT, REGISTRY), 'utf8'));
   const keys = table(['Key', 'Product', 'Holds', 'Written When', 'Version'], registry.keys.map(key =>
     [code(key.key), key.product, key.holds, key.written, key.format ?? '—']));
   const owners = table(['Owner', 'Scope', 'Keys', 'Actions'], registry.managers.map(owner => [

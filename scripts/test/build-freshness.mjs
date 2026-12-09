@@ -1,8 +1,9 @@
 // Compare each product's shipped files with the sources that can change its build.
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, relative, resolve } from 'node:path';
 import { resolveParts } from '../build/parts.mjs';
+import { openSourceFiles } from '../repository/source-files.mjs';
 
 const BUILT_DIRECTORY = 'dist';
 const SHARED_INPUTS = Object.freeze(['src/family', 'scripts/build', 'scripts/lib/balloon-catalogue.mjs', 'scripts/lib/first-load.mjs', 'scripts/check/html.mjs', 'package.json',
@@ -48,11 +49,12 @@ function missingResource(dist, manifest, pages) {
 }
 
 export function findBuildProblem(root, product) {
+  const sources = openSourceFiles(root);
   const app = join(root, 'src/apps', product);
   const dist = resolve(app, BUILT_DIRECTORY);
   if (!statSync(join(dist, product, 'index.html'), { throwIfNoEntry: false })?.isFile()) return 'missing build';
-  const { pages } = JSON.parse(readFileSync(join(app, 'pages.json'), 'utf8'));
-  const manifest = JSON.parse(readFileSync(join(app, 'build.json'), 'utf8'));
+  const { pages } = JSON.parse(sources.read(join(app, 'pages.json'), 'utf8'));
+  const manifest = JSON.parse(sources.read(join(app, 'build.json'), 'utf8'));
   const builtPages = new Set([join(product, 'index.html'), ...Object.keys(pages)]);
   for (const file of [...builtPages, ...declaredOutputs(root, product, manifest)]) {
     if (!statSync(join(dist, file), { throwIfNoEntry: false })?.isFile()) return 'missing build';
@@ -60,7 +62,21 @@ export function findBuildProblem(root, product) {
   const problem = missingResource(dist, manifest, builtPages);
   if (problem) return problem;
   let newestSource = 0;
-  for (const source of [app, ...SHARED_INPUTS.map(path => join(root, path))]) {
+  function* readSourceTimes(folder) {
+    for (const entry of sources.entries(folder)) {
+      if (entry.name === BUILT_DIRECTORY || entry.name.startsWith('.')) continue;
+      const logical = join(folder, entry.name);
+      if (entry.isDirectory()) yield* readSourceTimes(logical);
+      else if (entry.isSymbolicLink()) {
+        const target = statSync(sources.resolvePhysicalFile(logical), { throwIfNoEntry: false });
+        if (target?.isFile()) yield target.mtimeMs;
+      } else yield* fileTimes(sources.resolvePhysicalFile(logical));
+    }
+  }
+  for (const folder of [app, join(root, 'src/family')]) {
+    for (const time of readSourceTimes(folder)) newestSource = Math.max(newestSource, time);
+  }
+  for (const source of SHARED_INPUTS.filter(path => path !== 'src/family').map(path => join(root, path))) {
     for (const time of fileTimes(source)) newestSource = Math.max(newestSource, time);
   }
   for (const time of fileTimes(dist)) {

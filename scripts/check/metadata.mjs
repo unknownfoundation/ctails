@@ -1,9 +1,8 @@
 // Built meta elements carry no AWS, Amazon or service names. The release rule covers every meta attribute.
 // Names come from the reference cards and retirement register. The markup reader skips comments and script text.
 //   node scripts/check/metadata.mjs [<site>] [--root=<folder>]
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { APPS, ROOT, only, read, rel, report, walk } from './lib.mjs';
+import { pathExists, APPS, ROOT, only, read, rel, report, walk } from './lib.mjs';
 import { parse, walk as elements } from './html.mjs';
 
 const json = path => JSON.parse(read(path));
@@ -11,7 +10,7 @@ const words = text => text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/
 
 const soupCards = walk(join(ROOT, 'src/apps/cloudsoup/data/cards'), name => name.endsWith('.json'));
 const sunsetData = join(ROOT, 'src/apps/cloudsunset/data/register');
-const sunsetRecords = ['entries.json', 'renames.json', 'versions.json'].map(name => join(sunsetData, name)).filter(existsSync);
+const sunsetRecords = ['entries.json', 'renames.json', 'versions.json'].map(name => join(sunsetData, name)).filter(pathExists);
 const serviceNames = [
   ...soupCards.flatMap(file => json(file).flatMap(card => [card.name.text, card.shortName?.text, ...card.formerNames?.map(name => name.text) ?? []])),
   ...sunsetRecords.flatMap(file => json(file).flatMap(({ record }) => [record.name, record.old_name, record.new_name])),
@@ -50,7 +49,7 @@ function checkPages(pages) {
 const pagesOf = folder => walk(folder, name => name.endsWith('.html'));
 for (const site of APPS) {
   const pages = pagesOf(join(ROOT, 'src/apps', site, 'dist'));
-  if (!pages.length && (only || existsSync(join(ROOT, 'src/apps', site, 'build.json')))) findings.push(`${site}: no built page`);
+  if (!pages.length && (only || pathExists(join(ROOT, 'src/apps', site, 'build.json')))) findings.push(`${site}: no built page`);
   checkPages(pages);
 }
 if (!only) checkPages(pagesOf(join(ROOT, 'dist')));

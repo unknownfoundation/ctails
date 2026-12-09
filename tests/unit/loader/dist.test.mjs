@@ -4,6 +4,7 @@
 //      built first and however many pages share the stylesheet.
 //   2. the fonts are not in the weight.
 //   3. a site whose build.json names no parts is not weighed.
+import { resolveSourceUrl, writeFixtureMap } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, cpSync, existsSync, rmSync } from 'node:fs';
@@ -23,6 +24,7 @@ const pageOf = (head) => `<!doctype html><html><head>${head}</head><body></body>
 function makeRepository({ sharedFile, withParts = true }) {
   const root = mkdtempSync(join(tmpdir(), 'dist-test-'));
   cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+  writeFixtureMap(root);
   mkdirSync(join(root, 'src/apps', 'a'), { recursive: true });
   mkdirSync(join(root, 'src/apps', 'a', 'dist', 'a'), { recursive: true });
   mkdirSync(join(root, 'src/family', 'assets', 'fonts'), { recursive: true });
@@ -70,6 +72,8 @@ describe('the budget of a first load, as the build holds it', () => {
       const root = makeRepository({ sharedFile: 'big.png', withParts: false });
       t.after(() => rmSync(root, { recursive: true }));
       cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+      writeFixtureMap(root);
+  writeFixtureMap(root);
       const other = join(root, 'src/apps/other');
       const resource = '<svg xmlns="http://www.w3.org/2000/svg"/>';
       mkdirSync(join(other, 'dist/other'), { recursive: true });
@@ -129,7 +133,7 @@ describe('the budget of a first load, as the build holds it', () => {
     const family = join(root, 'src/family');
     for (const path of ['features/sound.js', 'features/press-sound.js', 'config/sounds.json']) {
       mkdirSync(join(family, path.split('/')[0]), { recursive: true });
-      copyFileSync(new URL('../../../src/family/' + path, import.meta.url), join(family, path));
+      copyFileSync(resolveSourceUrl('src/family/' + path), join(family, path));
     }
     const dist = join(root, 'src/apps/a/dist');
     const requested = '../family/sound/press.js';

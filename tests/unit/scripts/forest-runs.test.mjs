@@ -1,4 +1,5 @@
 // Exercise the read-only command through the same entry point an operator uses.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -92,7 +93,7 @@ describe('forest-runs command',()=>{
 
   it('a cell whose games keep reaching the step limit is a finding, not a clean row',()=>{
     // One step is too few for any game to end, so every game of this cell is cut at the limit.
-    const shortLimit = "import {registerHooks} from 'node:module'; registerHooks({load(url, context, next) { const loaded=next(url,context); return url.endsWith('/forest-run-cells.mjs') ? {...loaded,source:String(loaded.source).replace('const settings = JSON.parse(readFileSync(new URL(\\'config/forest-runs.json\\',APP),\\'utf8\\'));','const settings = {...JSON.parse(readFileSync(new URL(\\'config/forest-runs.json\\',APP),\\'utf8\\')),stepLimit:1};')} : loaded; }});";
+    const shortLimit = "import {registerHooks} from 'node:module'; registerHooks({load(url, context, next) { const loaded=next(url,context); return url.endsWith('/forest-run-cells.mjs') ? {...loaded,source:String(loaded.source).replace('const settings = JSON.parse(openSourceFiles().read(APP+\\'config/forest-runs.json\\',\\'utf8\\'));','const settings = {...JSON.parse(openSourceFiles().read(APP+\\'config/forest-runs.json\\',\\'utf8\\')),stepLimit:1};')} : loaded; }});";
     const failure = run([...SETUP,'--accuracy=right'],shortLimit);
     assert.equal(failure.status,1,failure.stderr);
     assert.match(failure.stderr,/^unfinished: ladder\/.* 1 of 1 games reached the step limit$/m);
@@ -128,7 +129,7 @@ describe('forest-runs command',()=>{
       ['data/rules/book.json',/cards_a_game_takes|games_without_repeat/],
       ['data/review/table.json',/"round"|"nextRound"/],
       ['components/table/table/table.mjs',/round-big|round\.big/],
-    ]) assert.doesNotMatch(readFileSync(new URL(file,app),'utf8'),retired,file);
+    ]) assert.doesNotMatch(readFileSync(resolveSourceUrl(new URL(file,app)),'utf8'),retired,file);
     const {scripts}=JSON.parse(readFileSync(new URL('../../../package.json',import.meta.url),'utf8'));
     assert.equal(scripts['calibrate:forest'],undefined);
     assert.match(scripts['runs:forest'],/forest-runs\.mjs/);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { parse } from '../../../scripts/check/html.mjs';
 import { findWebSearchPlacementFaults, findWebSearchHostFaults } from '../../../scripts/check/web-search-links/inspect.mjs';
-import { WEB_SEARCH_URL_PREFIX } from '../../../src/family/components/source-links/web-search-config.mjs';
+import { WEB_SEARCH_URL_PREFIX } from '../../../src/shared/views/sources/web-search-config.mjs';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 import { familyWord } from '../../../scripts/build/words.mjs';
 

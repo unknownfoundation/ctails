@@ -6,6 +6,7 @@ import { it } from 'node:test';
 import { WEB_SEARCH_CONFIG_PATH } from '../../../scripts/check/web-search-links/inspect.mjs';
 import { builtFiles } from '../../lib/build-reference.mjs';
 import { archive, buildArchive, PRODUCTS, runSite } from './archive.mjs';
+import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 
 function snapshot(root) {
   return new Map(PRODUCTS.flatMap(site => {
@@ -30,7 +31,7 @@ it('A14 A22 builds the same bytes twice and removes Search the web from every pr
   for (const [path, bytes] of second) assert.ok(bytes.equals(first.get(path)), path + ' emitted different bytes');
   t.diagnostic(second.size + ' public build files compared byte for byte');
 
-  const config = join(root, WEB_SEARCH_CONFIG_PATH);
+  const config = openSourceFiles(root).locate(WEB_SEARCH_CONFIG_PATH);
   const before = readFileSync(config, 'utf8');
   const off = before.replace('WEB_SEARCH_ENABLED = true', 'WEB_SEARCH_ENABLED = false');
   assert.notEqual(off, before, 'the family switch starts on');

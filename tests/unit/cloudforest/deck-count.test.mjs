@@ -1,16 +1,17 @@
 // Read the same physical deck count through the projection and clock that paint the table.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import {startBoardGame} from './board-game-position.mjs';
-import {flash} from '../../../src/apps/cloudforest/lib/game-flash.mjs';
+import {flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { game as startGame } from './sheet-table.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
-import { frozenTable } from '../../../src/apps/cloudforest/build/table-reviews.mjs';
+import { frozenTable } from '../../../src/cloudforest/build/table-reviews.mjs';
 
 const app=new URL('../../../src/apps/cloudforest/',import.meta.url);
-const read=path=>readFileSync(new URL(path,app),'utf8');
+const read=path=>readFileSync(resolveSourceUrl(new URL(path,app)),'utf8');
 
 function deckReading() {
   const element=()=>({hidden:true,textContent:'',attributes:new Set(),

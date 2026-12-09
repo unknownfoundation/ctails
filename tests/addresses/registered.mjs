@@ -1,11 +1,11 @@
 // Judge each registered address by the screen, controls or content it asks the built page to open.
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { knownAs, registry } from '../lib/roots.mjs';
+import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
 
 export function forestStateLabels(root) {
   return Object.fromEntries(['score','clock'].map(name =>
-    [name,JSON.parse(readFileSync(join(root,'src/apps/cloudforest/locales',name+'.json'),'utf8'))]));
+    [name,JSON.parse(openSourceFiles(root).read(join('src/apps/cloudforest/locales',name+'.json'),'utf8'))]));
 }
 
 export function registeredAddresses(product, root) {

@@ -1,7 +1,7 @@
 // Render page and common keyboard actions from the map so their descriptions follow the registered bindings.
-import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { openSourceFiles } from '../repository/source-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const MARK = '<!-- Written by scripts/generate/keyboard.mjs from src/family/consts/keyboard.json, consts/keyboard.json and pages.json; not edited by hand. -->';
@@ -63,9 +63,9 @@ function keyboardDoc(site) {
   const app = join(ROOT, 'src/apps', site);
   const map = join(app, 'consts', 'keyboard.json');
   const registry = join(app, 'pages.json');
-  if (!existsSync(map) || !existsSync(registry)) return null;
-  return keyboardDocOf(JSON.parse(readFileSync(map, 'utf8')), JSON.parse(readFileSync(registry, 'utf8')),
-    JSON.parse(readFileSync(join(ROOT, 'src/family', 'consts', 'keyboard.json'), 'utf8')));
+  if (!openSourceFiles(ROOT).hasPath(map) || !openSourceFiles(ROOT).hasPath(registry)) return null;
+  return keyboardDocOf(JSON.parse(openSourceFiles(ROOT).readFile(map, 'utf8')), JSON.parse(openSourceFiles(ROOT).readFile(registry, 'utf8')),
+    JSON.parse(openSourceFiles(ROOT).readFile(join(ROOT, 'src/family', 'consts', 'keyboard.json'), 'utf8')));
 }
 
 export { keyboardDoc, keyboardDocOf, pageHeading };

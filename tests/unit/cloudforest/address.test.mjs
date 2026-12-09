@@ -1,10 +1,11 @@
 // Address startup uses the selected route, updates its controls and always releases the opening screen.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const addressScript = readFileSync(new URL('../../../src/apps/cloudforest/features/address.js', import.meta.url), 'utf8');
+const addressScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/address.js'), 'utf8');
 const games = ['last-card', 'ladder', 'collect', 'flash'];
 const dimensions = ['game','rules','dialog','state','screen','step','turn','critter','answers','notice','areas'];
 const seatValues = ['1','2','3','4'];

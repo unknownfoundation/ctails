@@ -1,14 +1,14 @@
 // The register at a day: where each entry stands (ahead, ended, without an end date, renamed), the quarters ahead and
 // what each holds, the years of what has ended, the versions ahead and those that ended, by year, and how much of the
 // dated list is still ahead.
-import { CONFIG } from './config.mjs';
+import { CONFIG } from '../../../cloudsunset/build/config.mjs';
 import { CHECKED, ENTRIES, RENAMES, VERSIONS } from './content.mjs';
 import { WINDOW_START, aheadGroups, daysBetween, keyDate, newestFirst, sortName, yearOf } from './dates.mjs';
 import { share, written } from '../lib/numbers.mjs';
 import { warn } from './problems.mjs';
-import { registerOnDay } from '../lib/register-day.mjs';
+import { registerOnDay } from '../../../cloudsunset/chronology/register-day.mjs';
 import { stateOn } from '../lib/states.mjs';
-import { FIELD_CLOSED, FIELD_ENDS } from '../consts/entries.mjs';
+import { FIELD_CLOSED, FIELD_ENDS } from '../../../cloudsunset/chronology/register-vocabulary.mjs';
 
 // the share of dated entries still ahead below which night begins to fall
 const NIGHT_SHARE = CONFIG.nightShare;

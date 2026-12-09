@@ -1,11 +1,12 @@
 // The light of the seat in turn neither fades nor travels: placed at a new seat it goes out at the old one and comes on at
 // the new in the same moment, and placed again at the same seat it follows that seat's latest bounds.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
 
-const scene=readFileSync(new URL('../../../src/apps/cloudforest/features/seats.js',import.meta.url),'utf8');
+const scene=readFileSync(resolveSourceUrl('src/apps/cloudforest/features/seats.js'),'utf8');
 const OLD_TARGET={x:0,y:0,width:20,height:10};
 const NEW_TARGET={x:100,y:100,width:20,height:10};
 const RESIZED_TARGET={...NEW_TARGET,y:112,width:50,height:25};

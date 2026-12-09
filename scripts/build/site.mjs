@@ -1,5 +1,6 @@
 // Assemble the four public products from their built files.
 //   node scripts/build/site.mjs [--out=<folder>]
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
   realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -61,8 +62,8 @@ function collect(root) {
     const app = join(root, 'src/apps', product);
     const dist = join(app, 'dist');
     const home = requireFile(join(dist, product, 'index.html'), 'product home');
-    const { pages } = JSON.parse(readFileSync(join(app, 'pages.json'), 'utf8'));
-    const manifest = JSON.parse(readFileSync(join(app, 'build.json'), 'utf8'));
+    const { pages } = JSON.parse(openSourceFiles(root).read(join(app, 'pages.json'), 'utf8'));
+    const manifest = JSON.parse(openSourceFiles(root).read(join(app, 'build.json'), 'utf8'));
     const { scripts, styles } = manifest;
     const parts = resolveParts(root, product, manifest.parts);
     for (const output of [scripts, styles]) {

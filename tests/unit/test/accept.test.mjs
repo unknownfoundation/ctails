@@ -1,4 +1,5 @@
 // The acceptance command: each refusal rule on stubbed steps, so no test, check or browser runs.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { execFile, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmdirSync, symlinkSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
@@ -7,7 +8,7 @@ import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { forestCases } from '../../addresses/forest.mjs';
-import { makeTree, removeTrees } from '../checks/tree.mjs';
+import { copySourceFiles, makeTree, removeTrees } from '../checks/tree.mjs';
 import inventory from '../../../scripts/test/browser-inventory.json' with { type: 'json' };
 import { acceptProduct, judgeAddressesStep as judgeAddressWork, judgeChecksStep, judgeUnitStep, planSteps } from '../../../scripts/test/accept.mjs';
 
@@ -165,7 +166,7 @@ describe('the command', () => {
   const run = (...args) => spawnSync(process.execPath, [acceptPath, ...args], { encoding: 'utf8' });
   it('C03 declares Forest actions at their own widths, family keys, and both views of every System state', () => {
     const addressRunner = new URL('../../../tests/addresses/run.mjs', import.meta.url).pathname;
-    const systemRegistry = readFileSync(new URL('../../../src/apps/system/pages.json', import.meta.url), 'utf8');
+    const systemRegistry = readFileSync(resolveSourceUrl('src/apps/system/pages.json'), 'utf8');
     const root = makeTree({
       [HOME]: '<title>Home</title>',
       'src/apps/cloudsoup/pages.json': { pages: { 'cloudsoup/index.html': {} }, states: [{ page: 'cloudsoup/index.html', state: '' }] },
@@ -340,6 +341,7 @@ function acceptanceFixture(extraFiles = {}) {
     [suite, { tests: 1, files: [`tests/${suite}/fixture.test.mjs`] }]));
   writeFileSync(join(root, 'scripts/test/browser-inventory.json'), JSON.stringify(inventory));
   cpSync(join(scripts, '../build'), join(root, 'scripts/build'), { recursive: true, preserveTimestamps: true });
+  copySourceFiles(root, { timestamp: EARLIER });
   for (const name of readdirSync(join(root, 'scripts/build'))) utimesSync(join(root, 'scripts/build', name), EARLIER, EARLIER);
   for (const path of ['src/apps/cloudsoup/pages.json', 'src/apps/cloudsoup/build.json', SOURCE, SHARED_SOURCE]) {
     utimesSync(join(root, path), EARLIER, EARLIER);

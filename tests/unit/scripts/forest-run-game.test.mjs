@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { forestRunInputs, planForestRuns, prepareRunCell } from '../../../scripts/lib/forest-run-cells.mjs';
 import { playForestGame } from '../../../scripts/lib/forest-run-game.mjs';
 import { answerOutcome } from '../../../scripts/lib/forest-run-player.mjs';
-import { seeded } from '../../../src/family/lib/random.mjs';
+import { seeded } from '../../../src/shared/adapters/random.mjs';
 
 describe('Forest played-game measurements',()=>{
   it('7.08 uses the accuracy endpoints and repeats a mixed seeded answer sequence',()=>{

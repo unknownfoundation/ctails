@@ -1,6 +1,6 @@
 // Index the reference cards for the family and reconcile their local records.
 import { buildAddress } from '../../../src/family/lib/addresses.mjs';
-import { cardPage, SUNSET_PAGE } from '../../../src/apps/cloudsoup/build/paths.mjs';
+import { cardPage, SUNSET_PAGE } from '../../../src/cloudsoup/build/paths.mjs';
 import { visitRecords } from './relations.mjs';
 
 const PRODUCT = 'cloudsoup';

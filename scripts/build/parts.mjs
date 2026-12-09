@@ -6,8 +6,9 @@
 // excluding fonts. A site names its parts in the `parts` of its
 // src/apps/<site>/build.json, { "out": "<folder in dist>", "files": [{ "name": "<kebab-case>", "source": "<file from the
 // repository's root>" }] }; scripts/build/dist.mjs calls this only for a site that does. Nothing runs when loaded.
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -43,7 +44,7 @@ export function resolveParts(root, site, parts) {
   if (!parts?.areaRecords) return parts;
   const { file, list, populated, omit, prefix = '' } = parts.areaRecords;
   const path = join('src/apps', site, file);
-  const records = JSON.parse(readFileSync(join(root, path), 'utf8'));
+  const records = JSON.parse(openSourceFiles(root).read(path, 'utf8'));
   const rows = list ? records[list] : records;
   if (!Array.isArray(rows)) throw new Error(path + ': expected a list of areas');
   const areas = rows.filter(row => row.id !== omit && (!populated || row[populated].length));
@@ -128,8 +129,8 @@ export const renderListScript = (list) => `window.FamilyParts.declare(${JSON.str
 // in dist/) and the problems, and writes nothing where there is one.
 export function writeParts({ root, dist, parts, pages }) {
   const read = (source) => {
-    const file = join(root, source);
-    return existsSync(file) ? readFileSync(file, 'utf8') : null;
+    const sources = openSourceFiles(root);
+    return sources.exists(source) ? sources.read(source, 'utf8') : null;
   };
   const budgets = readWeightBudgets(root);
   const { list, texts, problems } = listParts({ parts, read, budgets });

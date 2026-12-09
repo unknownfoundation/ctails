@@ -3,9 +3,8 @@
 // line. A check holds a site only once the site is on the check's own list, `scripts/check/<check>/sites.json`; with
 // the list empty the check still runs its planted pages and says it held no site. `--dry` reads the named site, or every
 // site, though the list does not hold it: the count before a site joins the list.
-import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { ROOT, ALL_APPS, only, rel, read, walk, report } from './lib.mjs';
+import { pathExists, ROOT, ALL_APPS, only, rel, read, walk, report } from './lib.mjs';
 import { parse } from './html.mjs';
 import { follow } from './refs.mjs';
 import { readRecord, recordReader } from './texts/records.mjs';
@@ -29,7 +28,7 @@ export const checkFile = (check, name) => join(ROOT, CHECK_FOLDER, check, name);
 // the sites the check holds: its list, each an app of the repository; the findings say what is wrong with the list
 function readList(check) {
   const file = checkFile(check, SITES_FILE);
-  if (!existsSync(file)) return { sites: [], findings: [`${rel(file)}: the list of the sites the check holds is missing`] };
+  if (!pathExists(file)) return { sites: [], findings: [`${rel(file)}: the list of the sites the check holds is missing`] };
   let list;
   try { list = JSON.parse(read(file)); } catch (error) { return { sites: [], findings: [`${rel(file)}: is not JSON (${error.message})`] }; }
   if (!Array.isArray(list) || !list.every((site) => typeof site === 'string')) return { sites: [], findings: [`${rel(file)}: is not a list of site names`] };
@@ -120,7 +119,7 @@ export function realContext(site) {
   const wordTree = (folder) => Object.fromEntries(jsonFiles(folder).map((file) => [file.slice(file.lastIndexOf('/') + 1).replace(/\.json$/, ''), JSON.parse(read(file))]));
   const siteWords = wordTree(join(ROOT, 'src/apps', site, LOCALES_FOLDER));
   const familyWords = wordTree(join(ROOT, FAMILY_FOLDER, LOCALES_FOLDER));
-  const supplementFile = (name) => [join(ROOT, 'src/apps', site, SUPPLEMENTS_FOLDER, `${name}.json`), join(ROOT, FAMILY_FOLDER, SUPPLEMENTS_FOLDER, `${name}.json`)].find(existsSync);
+  const supplementFile = (name) => [join(ROOT, 'src/apps', site, SUPPLEMENTS_FOLDER, `${name}.json`), join(ROOT, FAMILY_FOLDER, SUPPLEMENTS_FOLDER, `${name}.json`)].find(pathExists);
   return {
     resolve: recordReader(site),
     setting: recordReader(site),

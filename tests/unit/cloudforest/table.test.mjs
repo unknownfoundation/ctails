@@ -1,8 +1,8 @@
 // Keep shared action, clock and checkpoint contracts on the live game engines.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { flash } from '../../../src/apps/cloudforest/lib/game-flash.mjs';
-import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
+import { flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
 import { card } from './fixtures.mjs';
 import { makeDeck, startBoardGame } from './board-game-position.mjs';
 

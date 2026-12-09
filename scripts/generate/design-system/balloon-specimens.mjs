@@ -1,17 +1,17 @@
 // Fix quiz readings and outcomes in the same card and report the quiz renders.
-import { question } from '../../../src/apps/cloudballoon/components/question/question.mjs';
+import { question } from '../../../src/cloudballoon/views/quiz/question.mjs';
 import { endReport } from '../../../src/apps/cloudballoon/components/end-report/end-report.mjs';
 import { dialogs } from '../../../src/apps/cloudballoon/components/dialogs/dialogs.mjs';
 import { pool, reviewCases, SERVICES } from '../../../src/apps/cloudballoon/build/content.mjs';
-import { drawing } from '../../../src/apps/cloudballoon/build/drawings.mjs';
+import { drawing } from '../../../src/cloudballoon/build/drawings.mjs';
 import { evidence } from '../../../src/apps/cloudballoon/lib/evidence.mjs';
 import { E } from '../../../src/apps/cloudballoon/build/html.mjs';
-import { say } from '../../../src/apps/cloudballoon/build/locales.mjs';
+import { say } from '../../../src/cloudballoon/build/locales.mjs';
 import { questionView } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
-import { RULES } from '../../../src/apps/cloudballoon/build/rules.mjs';
-import { choiceFace } from '../../../src/family/components/choice/choice-face.mjs';
-import { QUIZ_VERDICT_GLYPHS } from '../../../src/family/components/choice/verdict-heading.mjs';
-import { renderSourceLinks } from '../../../src/family/components/source-links/source-links.mjs';
+import { RULES } from '../../../src/cloudballoon/build/quiz-rules.mjs';
+import { choiceFace } from '../../../src/shared/views/controls/choice-face.mjs';
+import { QUIZ_VERDICT_GLYPHS } from '../../../src/shared/views/controls/verdict-heading.mjs';
+import { renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
 import { ACTION_FLOOR, buttons, states, target } from './family-specimens.mjs';
 
 const choiceStates = [...buttons, 'picked', 'pick-two'];

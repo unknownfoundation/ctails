@@ -1,12 +1,13 @@
 // A scene follows the physical card and the next legal press through a whole turn.
+import { listSourceNames, resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
-import {existsSync,readdirSync} from 'node:fs';
-import {sceneOf} from '../../../src/apps/cloudforest/lib/table-scene.mjs';
+import {existsSync} from 'node:fs';
+import {sceneOf} from '../../../src/cloudforest/managers/table/table-scene.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
-import {lastCardGame} from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
 import {game,lastCardTable,shared} from './sheet-table.mjs';
-import {savedGame} from '../../../src/apps/cloudforest/features/saved-game.mjs';
+import {savedGame} from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
 import {storeFixture} from './fixtures.mjs';
 
 const scene = match => sceneOf(match.table,match.events,{
@@ -174,7 +175,7 @@ describe('The table scene',()=>{
   });
   it('the application modules load after the retired projection is removed',async()=>{
     const library=new URL('../../../src/apps/cloudforest/lib/',import.meta.url);
-    for(const entry of readdirSync(library).filter(file=>file.endsWith('.mjs'))) await import(new URL(entry,library));
-    assert.equal(existsSync(new URL('../../../src/apps/cloudforest/lib/legacy-table-fields.mjs',import.meta.url)),false);
+    for(const entry of listSourceNames(library).filter(file=>file.endsWith('.mjs'))) await import(resolveSourceUrl(new URL(entry,library)));
+    assert.equal(existsSync(resolveSourceUrl('src/apps/cloudforest/lib/legacy-table-fields.mjs')),false);
   });
 });

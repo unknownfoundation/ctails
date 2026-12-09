@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
 import {game} from './sheet-table.mjs';
-import {lastCardGame} from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
-import {ladder} from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import {collect} from '../../../src/apps/cloudforest/lib/game-collect.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
 
 describe('Verdict and Continue',()=>{
   for(const rule of [lastCardGame,ladder,collect]){

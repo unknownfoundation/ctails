@@ -7,7 +7,8 @@
 // stays apart and is linked as it is); the tool fails on one, and on a missing file.
 //
 //   node scripts/build/css.mjs <site>
-import { readFileSync, realpathSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { openSourceFiles } from '../repository/source-files.mjs';
+import { realpathSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,7 +31,8 @@ function compactWhitespace(css) {
 }
 
 export function renderStyles(site, root = ROOT) {
-  const list = JSON.parse(readFileSync(join(root, 'src/apps', site, 'build.json'), 'utf8')).styles;
+  const sources = openSourceFiles(root);
+  const list = JSON.parse(sources.read(join(root, 'src/apps', site, 'build.json'), 'utf8')).styles;
   const queries = new Map();
   const faults = [];
   // A tokens file (*.tokens.json, the Design Tokens format's shape: each token its `$value`, `$type` where it has a
@@ -54,20 +56,20 @@ export function renderStyles(site, root = ROOT) {
   }
   const queriesOf = (json) => { for (const it of json.items) for (const t of it.tokens || []) if (QUERY.test(t.name || '')) queries.set(t.name, t.$value); };
   const listed = new Set(list.files);
-  const sources = list.files.flatMap((file) => {
+  const sourcePaths = list.files.flatMap((file) => {
     const motion = file.replace(MOTION_BESIDE, '/$1/$1.motion.css');
-    return motion !== file && !listed.has(motion) && existsSync(join(root, motion)) ? [file, motion] : [file];
+    return motion !== file && !listed.has(motion) && sources.exists(motion) ? [file, motion] : [file];
   });
   const layer = list.layer;
   const omitSourceComments = site === 'cloudballoon' || site === 'cloudsoup' || site === 'cloudforest';
   const sections = [`/* Built stylesheet; not edited by hand. */\n@layer ${layer};\n${list.collapseWhitespace ? `@layer ${layer} {\n` : ''}`];
 
-  for (const file of sources) {
+  for (const file of sourcePaths) {
     const src = join(root, file);
-    if (!existsSync(src)) { faults.push(`css: no file ${file}`); continue; }
-    const tokens = file.endsWith('.tokens.json') && JSON.parse(readFileSync(src, 'utf8'));
+    if (!sources.exists(src)) { faults.push(`css: no file ${file}`); continue; }
+    const tokens = file.endsWith('.tokens.json') && JSON.parse(sources.read(src, 'utf8'));
     if (tokens) queriesOf(tokens);
-    const css = tokens ? tokensCss(tokens) : readFileSync(src, 'utf8').replace(NAMED_QUERY, (m, name) => {
+    const css = tokens ? tokensCss(tokens) : sources.read(src, 'utf8').replace(NAMED_QUERY, (m, name) => {
       if (queries.has(name)) return `@media ${queries.get(name)}`;
       faults.push(`css: ${file} names the query ${name}, which no tokens file before it holds`); return m;
     });
@@ -84,7 +86,7 @@ export function renderStyles(site, root = ROOT) {
       `\n@layer ${layer} {\n${shipped.trimEnd()}\n}\n`);
   }
   if (list.collapseWhitespace) sections.push('}\n');
-  return { css: sections.join(''), out: list.out, sources, faults };
+  return { css: sections.join(''), out: list.out, sources: sourcePaths, faults };
 }
 
 // Opening sheets share the page budget with the game engines. Keep strings
@@ -97,14 +99,14 @@ function compactSheet(css) {
 
 export function renderScreenStyles(manifest, root = ROOT) {
   return Object.entries(manifest.screenStyles ?? {}).map(([file, sources]) => {
-    const css = sources.map(source => readFileSync(join(root, source), 'utf8')).join('\n');
+    const css = sources.map(source => openSourceFiles(root).read(source, 'utf8')).join('\n');
     return [file, '@layer ' + manifest.styles.layer + ' {\n' + (file === 'table.css' ? css : compactSheet(css)) + '}\n'];
   });
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const site = process.argv[2];
-  if (!site || !existsSync(join(ROOT, 'src/apps', site, 'build.json'))) {
+  if (!site || !openSourceFiles().exists(join(ROOT, 'src/apps', site, 'build.json'))) {
     console.error('usage: node scripts/build/css.mjs <site> (src/apps/<site>/build.json)');
     process.exit(2);
   }

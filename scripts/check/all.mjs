@@ -7,6 +7,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PUBLIC_PRODUCTS, readApps } from '../build/places.mjs';
+import { openSourceFiles } from '../repository/source-files.mjs';
 
 const SUPPORT = new Set(['all.mjs', 'built.mjs', 'html.mjs', 'lib.mjs', 'refs.mjs']);
 const DIRECTORY = new URL('./', import.meta.url);
@@ -76,7 +77,7 @@ function run(args) {
   const root = rootArg ? resolve(rootArg.slice('--root='.length)) : fileURLToPath(new URL('../../', DIRECTORY));
   const sites = args.filter(arg => !arg.startsWith('--'));
   const [site] = sites;
-  const products = readApps(root);
+  const products = readApps(root, undefined, openSourceFiles(root));
   if (sites.length > 1 || (site && !products.includes(site))) {
     throw new Error(`choose one site from ${products.join(', ')}${site ? ` (received ${sites.join(', ')})` : ''}`);
   }

@@ -1,10 +1,9 @@
 // Read token groups from the build inputs and render their values and checked pairings.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { openSourceFiles } from '../../repository/source-files.mjs';
 import { escapeHtml as escape } from '../../build/escape.mjs';
 import { PUBLIC_PRODUCTS } from '../../build/places.mjs';
 import { ratio, formatContrast } from '../../../src/apps/system/build/palettes.mjs';
-import { word } from '../../../src/apps/cloudsoup/build/locales.mjs';
+import { word } from '../../../src/cloudsoup/build/locales.mjs';
 import { code, row, table } from './source.mjs';
 
 const scale = 'src/family/tokens/scale.tokens.json';
@@ -15,7 +14,7 @@ const TEXT_CONTRAST = 4.5;
 const MARK_CONTRAST = 3;
 const ROOT_FONT_PX = 16;
 const rootSelector = ':root';
-const readTokens = (root, path) => JSON.parse(readFileSync(join(root, path), 'utf8')).items.filter(block => block.tokens);
+const readTokens = (root, path) => JSON.parse(openSourceFiles(root).readFile(path, 'utf8')).items.filter(block => block.tokens);
 const select = (registry, match) => registry.flatMap(block => block.tokens.filter(token => token.name && match(token.name)).map(token => ({ ...token, selector: block.selector, media: block.media })));
 const names = (...wanted) => name => wanted.includes(name);
 const productSelector = site => `[data-product="${site}"]`;

@@ -1,19 +1,20 @@
 // Forest browser actions trigger a scheduled score. The audio nodes record calls without a speaker.
-import { CONFIG as sharedConfig, DECK } from '../../../src/apps/cloudforest/build/config.mjs';
-import {tableEngine} from '../../../src/apps/cloudforest/lib/table.mjs';
+import { resolveSourceUrl } from '../../lib/roots.mjs';
+import { CONFIG as sharedConfig, DECK } from '../../../src/cloudforest/build/config.mjs';
+import {tableEngine} from '../../../src/cloudforest/engine/table.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { soundScript } from '../../../scripts/build/sound.mjs';
-import { lastCardGame } from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
-import { seeded } from '../../../src/family/lib/random.mjs';
-import { rules } from '../../../src/apps/cloudforest/build/rules.mjs';
+import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import { seeded } from '../../../src/shared/adapters/random.mjs';
+import { rules } from '../../../src/cloudforest/build/rules.mjs';
 import {dealFlights} from './deal-flights.mjs';
 import { card, makeSeats } from './fixtures.mjs';
 
-const config = JSON.parse(readFileSync(new URL('../../../src/apps/cloudforest/config/sounds.json', import.meta.url)));
-const feature = name => readFileSync(new URL('../../../src/apps/cloudforest/features/' + name + '.js', import.meta.url), 'utf8');
+const config = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/config/sounds.json')));
+const feature = name => readFileSync(resolveSourceUrl('src/apps/cloudforest/features/' + name + '.js'), 'utf8');
 
 function playToAnEmptyHand() {
   const cards=Array.from({length:8},(_,index)=>card('card-'+index,{band:index<5?'ace':'middle'}));
@@ -83,7 +84,7 @@ function score({ muted, dealt = [] }) {
   };
   context.Math.random = () => 0.75;
   runInNewContext(soundScript({ title: 'Fixture score', from: 'Forest', settings, api: 'ForestSound' }) +
-    feature('sound-cues') + readFileSync(new URL('../../../src/apps/cloudforest/features/table-motion.mjs',import.meta.url),'utf8'), context);
+    feature('sound-cues') + readFileSync(resolveSourceUrl('src/apps/cloudforest/features/table-motion.mjs'),'utf8'), context);
   return {
     deal() { runInNewContext('audio(); moveToSlots(dealt,"deal").catch(showPartError)', context); return events.splice(0); },
     cue(name, after) { window.ForestSound.play(name, after); return events.splice(0); },

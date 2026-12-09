@@ -1,4 +1,5 @@
 // Exercise the verdict and event handler with their page, clock and sound effects held still.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,17 +8,17 @@ import { E as existingBuildEscape } from '../../../scripts/build/escape.mjs';
 import { E } from '../../../src/apps/cloudballoon/build/html.mjs';
 import { explanationMark, questionSource, questionView } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
 import { reportView } from '../../../src/apps/cloudballoon/components/end-report/report-view.mjs';
-import { say } from '../../../src/apps/cloudballoon/build/locales.mjs';
+import { say } from '../../../src/cloudballoon/build/locales.mjs';
 import { pool, SERVICES } from '../../../src/apps/cloudballoon/build/content.mjs';
 import { parse, textOf } from '../../../scripts/check/html.mjs';
-import { choiceFace } from '../../../src/family/components/choice/choice-face.mjs';
-import { renderSourceLinks } from '../../../src/family/components/source-links/source-links.mjs';
+import { choiceFace } from '../../../src/shared/views/controls/choice-face.mjs';
+import { renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
 import { controls, start, step } from '../../../src/apps/cloudballoon/lib/quiz.mjs';
-import { answers } from '../../../src/apps/cloudballoon/features/answers.mjs';
+import { answers } from '../../../src/cloudballoon/adapters/answer-history.mjs';
 import { question, rules, signalAt, storeOf, wrappedSelectionSource } from './fixtures.mjs';
 
 const src = new URL('../../../src/apps/cloudballoon/', import.meta.url);
-const source = path => readFileSync(new URL(path, src), 'utf8');
+const source = path => readFileSync(resolveSourceUrl(new URL(path,src)), 'utf8');
 const questionScript = source('features/question.js');
 function feature(choices = []) {
   const element = { outerHTML: '', addEventListener() {}, replaceChildren() {}, getAttribute() { return 'q1-progress question-time'; }, setAttribute() {} };
@@ -209,9 +210,10 @@ it('Home names the empty areas in one sentence from one template, without a comm
   }));
   const fixture = 'data:text/javascript,' + encodeURIComponent(
     `export const QUIZZES = [], unlistedFields = ${JSON.stringify(emptyAreas)};`);
-  const module = new URL('components/home/home.mjs', src);
+  const module = resolveSourceUrl(new URL('components/home/home.mjs',src));
+  const content = resolveSourceUrl('src/apps/cloudballoon/build/content.mjs').href;
   const homeSource = readFileSync(module, 'utf8').replace(/ from '([^']+)'/g, (_, path) =>
-    ` from '${path === '../../build/content.mjs' ? fixture : new URL(path, module).href}'`);
+    ` from '${new URL(path, module).href === content ? fixture : new URL(path, module).href}'`);
   const { home } = await import('data:text/javascript,' + encodeURIComponent(homeSource));
   const html = home().match(/<p class="qz-none"[^>]*>[\s\S]*?<\/p>/)[0];
   assert.equal(JSON.parse(source('locales/home.json')).noQuestions, 'No questions on {areas} yet.');

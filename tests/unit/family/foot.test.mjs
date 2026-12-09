@@ -1,5 +1,6 @@
 // The family's foot: a product may set its own links into the row, between the maker's link and "About this page"; a
 // product that sets none gets the family's foot as it always was.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
@@ -105,7 +106,7 @@ describe('foot', () => {
   });
 
   it('renders a specimen without a build line in a shell with publish values', () => {
-    const renderer = new URL('../../../src/apps/cloudballoon/components/foot/foot.mjs', import.meta.url);
+    const renderer = resolveSourceUrl('src/apps/cloudballoon/components/foot/foot.mjs');
     const markup = execFileSync(process.execPath, ['--input-type=module', '-e',
       `import { foot } from ${JSON.stringify(renderer.href)}; process.stdout.write(foot());`], {
       encoding: 'utf8', env: { ...process.env, SITE_BUILD_DATE: 'publish-date', SITE_BUILD_COMMIT: 'revision' },
@@ -115,7 +116,7 @@ describe('foot', () => {
   });
 
   it('refuses a footer template whose build slot is missing', () => {
-    const template = readFileSync(new URL('../../../src/family/components/foot/foot.html', import.meta.url), 'utf8');
+    const template = readFileSync(resolveSourceUrl('src/family/components/foot/foot.html'), 'utf8');
     assert.throws(() => footWith({ template: template.replace('ft-in ft-build', 'ft-in'), buildDate: 'published' }), /build slot/);
   });
 

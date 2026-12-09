@@ -3,15 +3,15 @@
 //   node scripts/check/weight.mjs [<site>] [--root=<folder>]
 // Includes stylesheets' imports and url() resources. Fonts, lazy images and resources requested later by script are excluded.
 // Weigh each declared loader part separately against the default budget. Site exceptions apply to first loads only.
-import { existsSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { join } from 'node:path';
-import { APPS, ALL_APPS, ROOT, read, rel, report, walk } from './lib.mjs';
+import { pathExists, APPS, ALL_APPS, ROOT, read, rel, report, walk } from './lib.mjs';
 import { firstLoad } from '../lib/first-load.mjs';
 import { readWeightBudgets, resolveParts, weighFirstLoads, weighPart } from '../build/parts.mjs';
 
 const findings = [];
 const config = join(ROOT, 'scripts/check/weight/sites.json');
-const listed = existsSync(config) ? JSON.parse(read(config)) : [];
+const listed = pathExists(config) ? JSON.parse(read(config)) : [];
 if (!Array.isArray(listed) || !listed.length) findings.push('sites.json must list at least one held site');
 const held = new Set();
 for (const site of Array.isArray(listed) ? listed : []) {
@@ -29,11 +29,11 @@ for (const site of APPS) {
   pagesRead += pages.length;
   if (held.has(site)) heldPages += pages.length;
   const manifest = join(ROOT, 'src/apps', site, 'build.json');
-  const parts = existsSync(manifest) && resolveParts(ROOT, site, JSON.parse(read(manifest)).parts);
+  const parts = pathExists(manifest) && resolveParts(ROOT, site, JSON.parse(read(manifest)).parts);
   if (held.has(site) && parts) {
     for (const { name } of parts.files) {
       const file = join(dist, parts.out, name + '.js');
-      if (!existsSync(file) || !statSync(file).isFile()) findings.push('missing loader part ' + rel(file));
+      if (!pathExists(file) || !statSync(file).isFile()) findings.push('missing loader part ' + rel(file));
       else {
         partsRead++;
         const bytes = statSync(file).size;

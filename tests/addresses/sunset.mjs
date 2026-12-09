@@ -1,7 +1,8 @@
 // The register's address, date strip and native reading sheet share both view widths.
+import { resolveSourceUrl } from '../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sourcePageAddress } from '../../src/family/components/source-links/source-links.mjs';
+import { sourcePageAddress } from '../../src/shared/views/sources/source-links.mjs';
 import { sleep } from '../lib/browser.mjs';
 import { checkSunsetMend } from './sunset-mend.mjs';
 import { checkSunsetReview } from './sunset-review.mjs';
@@ -60,7 +61,7 @@ export async function checkSunsetSourceTargets(page, id) {
 }
 
 function readSunsetRecords() {
-  const read = name => JSON.parse(readFileSync(new URL('../../src/apps/cloudsunset/data/register/' + name + '.json', import.meta.url)));
+  const read = name => JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudsunset/data/register/' + name + '.json')));
   const entries = read('entries');
   const index = read('index');
   const versions = read('versions');

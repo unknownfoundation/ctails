@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { it } from 'node:test';
-import { makeTree, removeTrees } from '../checks/tree.mjs';
+import { copySourceFiles, makeTree, removeTrees } from '../checks/tree.mjs';
 
 it('N032 a stylesheet failure stops the product build before resource copying', t => {
   const sentinel = 'resource-copy.txt';
@@ -15,7 +15,8 @@ it('N032 a stylesheet failure stops the product build before resource copying', 
     [sentinel]: 'previous resources',
   });
   t.after(removeTrees);
-  for (const file of ['build.mjs', 'css.mjs', 'places.mjs', 'node-version.mjs']) {
+  copySourceFiles(root);
+  for (const file of ['build.mjs', 'css.mjs', 'node-version.mjs']) {
     copyFileSync(new URL(`../../../scripts/build/${file}`, import.meta.url), join(root, 'scripts/build', file));
   }
   const build = () => spawnSync(process.execPath, ['scripts/build/build.mjs', 'cloudsoup'], { cwd: root, encoding: 'utf8' });
@@ -42,6 +43,7 @@ it('N033 keeps the configured stylesheet order and writes the same bytes on repe
     [`src/apps/${site}/build.json`]: { styles: { files: [first, second], layer: site, out: 'style.css' } },
   });
   t.after(removeTrees);
+  copySourceFiles(root);
   const script = 'scripts/build/css.mjs';
   mkdirSync(join(root, 'scripts/build'), { recursive: true });
   copyFileSync(new URL('../../../' + script, import.meta.url), join(root, script));
@@ -66,6 +68,7 @@ it('joins stylesheet rules in order without source paths or file names', t => {
     [`src/apps/${site}/build.json`]: { styles: { files: [first, second], layer: site, out: 'style.css' } },
   });
   t.after(removeTrees);
+  copySourceFiles(root);
   const script = 'scripts/build/css.mjs';
   mkdirSync(join(root, 'scripts/build'), { recursive: true });
   copyFileSync(new URL('../../../' + script, import.meta.url), join(root, script));
@@ -88,6 +91,7 @@ it('moving and renaming a listed stylesheet and its motion preserves the deliver
     [app + '/build.json']: '{}'
   });
   t.after(removeTrees);
+  copySourceFiles(root);
   const scripts = join(root, 'scripts/build');
   mkdirSync(scripts, { recursive: true });
   const builder = join(scripts, 'css.mjs');

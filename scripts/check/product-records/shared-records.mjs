@@ -1,6 +1,5 @@
 // Reconcile the family intake record, credits and shared record identities.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { openSourceFiles } from '../../repository/source-files.mjs';
 import { checkClosedSets } from './closed-sets.mjs';
 
 const CREDITS = {
@@ -47,7 +46,7 @@ export function checkSharedRecords(reader, soup, product) {
     const path = 'src/family/assets/fonts/fonts.css';
     let css;
     try {
-      css = readFileSync(join(reader.root, path), 'utf8');
+      css = openSourceFiles(reader.root).readFile(path, 'utf8');
     } catch (error) {
       expect(false, '$.assets', path + ': ' + error.message);
       return;

@@ -1,11 +1,11 @@
 // A fact's page is offered once under the right answer; a wrong choice keeps only the links that differ from it.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderSourceLinks } from '../../../src/family/components/source-links/source-links.mjs';
+import { renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
 import { answerLinks, questionView, verdictAnswerLinks } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
-import { choiceFace } from '../../../src/family/components/choice/choice-face.mjs';
+import { choiceFace } from '../../../src/shared/views/controls/choice-face.mjs';
 import { E } from '../../../src/apps/cloudballoon/build/html.mjs';
-import { say } from '../../../src/apps/cloudballoon/build/locales.mjs';
+import { say } from '../../../src/cloudballoon/build/locales.mjs';
 
 const RIGHT_PAGE = 'https://docs.aws.amazon.com/example/right.html';
 const OTHER_PAGE = 'https://docs.aws.amazon.com/example/other.html';

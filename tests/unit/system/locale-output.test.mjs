@@ -1,4 +1,5 @@
 // Exercise the sheet renderers with translated control words, months, places and units.
+import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
@@ -14,9 +15,12 @@ test('the sheets follow the control, product, calendar and motion locales', asyn
     else process.env.SITE_REVIEW_ADDRESSES = mode;
   });
   const read = fs.readFileSync;
+  const sources = openSourceFiles();
   t.mock.method(fs, 'readFileSync', (file, ...args) => {
     const bytes = read(file, ...args);
-    if (!String(file).includes('/locales/')) return bytes;
+    if (typeof file !== 'string') return bytes;
+    const logical = sources.logicalPathForPhysical(file);
+    if (!logical.includes('/locales/')) return bytes;
     const changes = {
       'number.json': { negative: 'minus {value}' },
       'technical.json': { note: 'NotePath', audit: 'AuditPath', sample: 'SampleAttr', expanded: 'ExpandedAttr',
@@ -26,10 +30,10 @@ test('the sheets follow the control, product, calendar and motion locales', asyn
       'score.json': { first: '-first', second: '-second' }, 'common.json': { confirm: 'Confirm sound' },
       'sample.json': { block: 'Block chip', yourTurn: 'Act now', pickTwo: 'Pick these two' },
     };
-    const words = { ...JSON.parse(bytes), ...changes[basename(file)] };
-    if (basename(file) === 'timer.json' && words.clock && !words.clock.startsWith('@')) words.clock = '{seconds} clock {minutes}';
-    if (basename(file) === 'motion.json' && words.pile) words.pile.rule = 'Turn {turn} degrees';
-    if (basename(file) === 'sound.json') {
+    const words = { ...JSON.parse(bytes), ...changes[basename(logical)] };
+    if (basename(logical) === 'timer.json' && words.clock && !words.clock.startsWith('@')) words.clock = '{seconds} clock {minutes}';
+    if (basename(logical) === 'motion.json' && words.pile) words.pile.rule = 'Turn {turn} degrees';
+    if (basename(logical) === 'sound.json') {
       for (const key of Object.keys(words)) words[key] = 'Translated ' + key;
     }
     return JSON.stringify(words);

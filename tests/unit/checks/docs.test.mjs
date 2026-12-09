@@ -5,17 +5,21 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { makeTree, runCheck, removeTrees } from './tree.mjs';
+import { copySourceFiles, makeTree, runCheck, removeTrees } from './tree.mjs';
 import { keepingDoc } from '../../../scripts/generate/keeping.mjs';
 
 const GENERATORS = ['docs', 'rules', 'keyboard', 'keeping'];
 const generators = Object.fromEntries(GENERATORS.map((name) => [`scripts/generate/${name}.mjs`, readFileSync(fileURLToPath(new URL(`../../../scripts/generate/${name}.mjs`, import.meta.url)), 'utf8')]));
-generators['scripts/build/places.mjs'] = readFileSync(new URL('../../../scripts/build/places.mjs', import.meta.url), 'utf8');
 const PAGES = { pages: { 'soup/index.html': { name: 'Home', is: 'the page' } }, states: [{ page: 'soup/index.html', state: '', shows: 'the page' }] };
 const PAGES_WORKFLOW = '.github/workflows/pages.yml';
 const RELEASE_CONFIGURATION_FINDING = 'docs: .github: keep only workflows/pages.yml or remove the directory';
 
-const tree = (changes = {}) => makeTree({ ...generators, 'docs/soup/overview.md': 'A site.\n', 'src/apps/soup/content/catalogue.json': {}, 'docs/soup/data.md': 'How a value is read.\n', ...changes });
+const generatorTree = files => {
+  const root = makeTree({ ...generators, ...files });
+  copySourceFiles(root);
+  return root;
+};
+const tree = (changes = {}) => generatorTree({ 'docs/soup/overview.md': 'A site.\n', 'src/apps/soup/content/catalogue.json': {}, 'docs/soup/data.md': 'How a value is read.\n', ...changes });
 
 const keepingPath = 'docs/family/keeping.md';
 const keeping = '# Keeping\n\n<!-- Keys from src/family/storage-keys.json -->\nOld keys\n<!-- End Keys -->\n\n<!-- Owners from src/family/storage-keys.json -->\nOld owners\n<!-- End Owners -->\n';
@@ -139,13 +143,13 @@ describe('docs check', () => {
   });
 
   it('finds a site with no required data doc', () => {
-    const result = runCheck('docs', makeTree({ ...generators, 'docs/soup/overview.md': 'A site.\n', 'src/apps/soup/content/catalogue.json': {} }), ['soup']);
+    const result = runCheck('docs', generatorTree({ 'docs/soup/overview.md': 'A site.\n', 'src/apps/soup/content/catalogue.json': {} }), ['soup']);
     assert.ok(result.lines.includes('docs: docs/soup: no data.md'));
   });
 
   it('requires the overview even when an app readme exists', () => {
-    const result = runCheck('docs', makeTree({
-      ...generators, 'src/apps/soup/README.md': '# Soup', 'docs/soup/data.md': '# Records'
+    const result = runCheck('docs', generatorTree({
+      'src/apps/soup/README.md': '# Soup', 'docs/soup/data.md': '# Records'
     }), ['soup']);
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('docs: docs/soup: no overview.md'));
@@ -357,8 +361,7 @@ describe('docs check', () => {
   });
 
   it('checks a public product guide using only the files its site ships', () => {
-    const result = runCheck('docs', makeTree({
-      ...generators,
+    const result = runCheck('docs', generatorTree({
       'src/apps/cloudexample/data/source.json': { fingerprint: 'example' },
       'docs/cloudexample/overview.md': '# Overview',
       'docs/cloudexample/data.md': '# Data',

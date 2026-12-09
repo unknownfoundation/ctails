@@ -1,6 +1,6 @@
 // Lay out the fixed furniture first. Dealing, taking a card and passing the turn only change the rows.
-import {screenClassOf} from './screen-class.mjs';
-import {laidTiltShare} from './laid-tilt.mjs';
+import {screenClassOf} from '../../../cloudforest/managers/scene/screen-class.mjs';
+import {laidTiltShare} from '../../../cloudforest/managers/scene/laid-tilt.mjs';
 
 // A desktop's wider reach for the top and foot hands is taken only where it gives every hand more room at the same card
 // size; the choice is made once a screen, on its fullest table, so every game and every count of seats on it agree.

@@ -1,13 +1,13 @@
 // Drive scheduled board games through their actual table and save entry points.
 import assert from 'node:assert/strict';
-import {seeded} from '../../../src/family/lib/random.mjs';
-import {ruleBook} from '../../../src/apps/cloudforest/build/page-data.mjs';
-import {rules} from '../../../src/apps/cloudforest/build/rules.mjs';
-import {selectedOffer} from '../../../src/apps/cloudforest/lib/offer.mjs';
-import {tableEngine} from '../../../src/apps/cloudforest/lib/table.mjs';
+import {seeded} from '../../../src/shared/adapters/random.mjs';
+import {ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
+import {rules} from '../../../src/cloudforest/build/rules.mjs';
+import {selectedOffer} from '../../../src/cloudforest/engine/offer.mjs';
+import {tableEngine} from '../../../src/cloudforest/engine/table.mjs';
 import {card,makeSeats,storeFixture, storeSnapshot } from './fixtures.mjs';
-import {savedGame} from '../../../src/apps/cloudforest/features/saved-game.mjs';
-import {settings} from '../../../src/apps/cloudforest/features/settings.mjs';
+import {savedGame} from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
+import {settings} from '../../../src/cloudforest/adapters/table-settings.mjs';
 
 const {shared} = ruleBook;
 export const makeDeck = count => Array.from({length:count},(_,index)=>

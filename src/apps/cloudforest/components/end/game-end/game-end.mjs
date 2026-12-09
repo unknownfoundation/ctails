@@ -1,7 +1,7 @@
 // EDGE INVENT INJECT NAME COMMENT FLOW SHAPE ERROR ESCAPE MODULE DEAD
 // Supply the ending shell. The accepted table supplies every result written into it.
-import { T } from '../../../build/locales.mjs';
-import { mastheadHome } from '../../shared/masthead/masthead.mjs';
+import { T } from '../../../../../cloudforest/build/locales.mjs';
+import { mastheadHome } from '../../../../../cloudforest/views/masthead.mjs';
 
 export default () => `<section class="screen end" id="end" aria-labelledby="end-h" hidden>
   <div class="screen-in">

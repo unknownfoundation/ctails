@@ -1,19 +1,20 @@
 // Exercise the browser storage table through accepted game actions.
-import {endPrompt} from '../../../src/apps/cloudforest/lib/table-scene.mjs';
+import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {endPrompt} from '../../../src/cloudforest/managers/table/table-scene.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { setImmediate as afterClick } from 'node:timers/promises';
 import { runInNewContext } from 'node:vm';
-import { readEnding } from '../../../src/apps/cloudforest/components/end/game-end/ending.mjs';
-import { savedGame } from '../../../src/apps/cloudforest/features/saved-game.mjs';
-import { settings } from '../../../src/apps/cloudforest/features/settings.mjs';
-import { answers } from '../../../src/apps/cloudforest/features/answers.mjs';
-import { playSession } from '../../../src/apps/cloudforest/lib/play-session.mjs';
+import { readEnding } from '../../../src/cloudforest/managers/table/ending-summary.mjs';
+import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
+import { settings } from '../../../src/cloudforest/adapters/table-settings.mjs';
+import { answers } from '../../../src/cloudforest/adapters/answer-history.mjs';
+import { playSession } from '../../../src/cloudforest/managers/table/play-session.mjs';
 import { isSnapshot,samePosition } from '../../../src/apps/cloudforest/lib/table-snapshot.mjs';
-import { flash, flashQuestionForSlot } from '../../../src/apps/cloudforest/lib/game-flash.mjs';
-import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import { bindReadingSheet } from '../../../src/family/features/reading-sheet.mjs';
+import { flash, flashQuestionForSlot } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { bindReadingSheet } from '../../../src/shared/interaction/reading-sheet.mjs';
 import { makeDeck, startBoardGame } from './board-game-position.mjs';
 import { makeSeats, storeFixture, storeSnapshot, storedSnapshot } from './fixtures.mjs';
 
@@ -39,13 +40,13 @@ const exclusive = operation => operation();
 const startInputs = {seed:9,tableId:'first-table',now:0};
 const defaults = {game:'flash',seats:makeSeats(1),areas:['one'],way:'aloud',answerSeconds:60,captionShown:true};
 const newKeeper = (store, validate=engine.validate) => savedGame({store,exclusive,validate});
-const playTableScript = readFileSync(new URL('../../../src/apps/cloudforest/features/play-table.js',import.meta.url),'utf8');
-const endScript = readFileSync(new URL('../../../src/apps/cloudforest/features/end.js',import.meta.url),'utf8');
-const setupScript = readFileSync(new URL('../../../src/apps/cloudforest/features/setup.js',import.meta.url),'utf8');
-const startScript = readFileSync(new URL('../../../src/apps/cloudforest/features/start.js',import.meta.url),'utf8');
-const addressScript = readFileSync(new URL('../../../src/apps/cloudforest/features/address.js',import.meta.url),'utf8');
-const dialogsScript = readFileSync(new URL('../../../src/apps/cloudforest/features/dialogs.js',import.meta.url),'utf8');
-const soundScript = readFileSync(new URL('../../../src/family/features/sound.js',import.meta.url),'utf8');
+const playTableScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/play-table.js'),'utf8');
+const endScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/end.js'),'utf8');
+const setupScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/setup.js'),'utf8');
+const startScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/start.js'),'utf8');
+const addressScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/address.js'),'utf8');
+const dialogsScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/dialogs.js'),'utf8');
+const soundScript = readFileSync(resolveSourceUrl('src/family/features/sound.js'),'utf8');
 
 function visit(store=storeFixture(), tableEngine=engine, tableId=startInputs.tableId) {
   const keeper = newKeeper(store,tableEngine.validate);
@@ -102,7 +103,7 @@ async function finish(play,check=()=>{}) {
 }
 
 function catalogue() {
-  return readFileSync(new URL('../../../src/apps/cloudforest/components/setup/game-choice/game-choice.mjs',import.meta.url),'utf8');
+  return readFileSync(resolveSourceUrl('src/apps/cloudforest/components/setup/game-choice/game-choice.mjs'),'utf8');
 }
 
 async function openPlainForest(store) {

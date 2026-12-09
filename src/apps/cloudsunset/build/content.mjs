@@ -1,7 +1,7 @@
 // The register and About credits as the site stores them, checked at the build's data boundary.
 import { join } from 'node:path';
 import { checkData, readJson, schemaFile } from './data-file.mjs';
-import { DATA } from './paths.mjs';
+import { DATA } from '../../../cloudsunset/build/paths.mjs';
 
 const { checkedOn: CHECKED, checkedField: CHECKED_FIELD, anchors } = read('register/index.json');
 const ANCHORS = Object.fromEntries(anchors.map(({ anchor, id }) => [anchor, id]));

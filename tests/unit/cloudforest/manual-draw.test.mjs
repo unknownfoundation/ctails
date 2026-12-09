@@ -1,10 +1,10 @@
 // Both hand games expose a deck action on a turn whose hand offers no play.
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import { lastCardGame } from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
-import {cycleActions} from '../../../src/apps/cloudforest/lib/table-cycle.mjs';
-import { handZone } from '../../../src/apps/cloudforest/lib/hands.mjs';
+import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {cycleActions} from '../../../src/cloudforest/engine/table-cycle.mjs';
+import { handZone } from '../../../src/cloudforest/engine/hands.mjs';
 
 it('OX.18 offers a deck press when there is no playable card', () => {
   const seat = 'first';

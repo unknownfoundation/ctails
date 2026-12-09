@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { copySourceFolder, resolveSourcePath } from '../../lib/roots.mjs';
 
 const site = fileURLToPath(new URL('../../../', import.meta.url));
 const all = fileURLToPath(new URL('../../../scripts/check/all.mjs', import.meta.url));
@@ -50,10 +51,12 @@ describe('product records on installed and staged products', () => {
     for (const product of products) {
       const app = 'src/apps/' + product;
       for (const name of ['data', 'config', 'pages.json', ...(product === 'cloudforest' ? ['content'] : [])]) {
-        cpSync(join(site, app, name), join(staged, app, name), { recursive: true });
+        if (name === 'pages.json') {
+          cpSync(resolveSourcePath(join(app, name)), join(staged, app, name));
+        } else copySourceFolder(join(app, name), join(staged, app, name));
       }
     }
-    cpSync(join(site, 'src/family/assets'), join(staged, 'src/family/assets'), { recursive: true });
+    copySourceFolder('src/family/assets', join(staged, 'src/family/assets'));
   });
   after(() => { if (staged) rmSync(staged, { recursive: true, force: true }); });
 

@@ -1,10 +1,11 @@
 // A file in the site's data folder has a schema of the same name in schemas/.
-import { readFileSync } from 'node:fs';
+import { SOURCE_ROOT } from '../../../cloudsunset/build/paths.mjs';
+import { openSourceFiles } from '../../../../scripts/repository/source-files.mjs';
 import { basename, join } from 'node:path';
 import { validate } from '../../../../scripts/lib/schema.mjs';
 
 export function readJson(file) {
-  return JSON.parse(readFileSync(file, 'utf8'));
+  return JSON.parse(openSourceFiles(SOURCE_ROOT).read(file, 'utf8'));
 }
 
 export function schemaFile(file) {

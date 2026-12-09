@@ -1,9 +1,9 @@
 // Every configured height is playable on a single-question Ladder.
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import { ruleBook } from '../../../src/apps/cloudforest/build/page-data.mjs';
-import { selectedOffer } from '../../../src/apps/cloudforest/lib/offer.mjs';
+import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
+import { selectedOffer } from '../../../src/cloudforest/engine/offer.mjs';
 import { startBoardGame } from './board-game-position.mjs';
 import { card } from './fixtures.mjs';
 

@@ -1,11 +1,12 @@
 // List built pages whose HTML bytes or local page resources changed.
 //   node scripts/test/changed-pages.mjs <site|all> --against=<folder|revision> [--root=<folder>] [--list=<file>]
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { resolveReportPath, writeReport } from './report-run.mjs';
 import { pageResourceGraph } from './page-resources.mjs';
 import { ROOT } from '../../tests/lib/roots.mjs';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { builtFiles, openBuildReference, requireBuiltHtml, sitesIn } from '../../tests/lib/build-reference.mjs';
 
 function readBuild(root, site, isKnown) {
@@ -15,7 +16,8 @@ function readBuild(root, site, isKnown) {
   const pages = builtFiles(dist).filter(path => path.endsWith('.html'));
   requireBuiltHtml(dist, pages);
   const config = join(app, 'build.json');
-  const resourcesOf = pageResourceGraph(dist, existsSync(config) ? JSON.parse(readFileSync(config, 'utf8')) : {});
+  const sources = openSourceFiles(root);
+  const resourcesOf = pageResourceGraph(dist, sources.exists(config) ? JSON.parse(sources.read(config, 'utf8')) : {});
   return {
     pages,
     file: path => join(dist, path),

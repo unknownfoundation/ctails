@@ -8,7 +8,7 @@ import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
 import {findSeatsKey,layoutTable,leastHandStep} from '../../../src/apps/cloudforest/features/table-layout.mjs';
 
-import {TABLE_LAYOUT as config} from '../../../src/apps/cloudforest/build/config.mjs';
+import {TABLE_LAYOUT as config} from '../../../src/cloudforest/build/config.mjs';
 
 const TALL = {width:1440,height:847};
 const LOW = {width:1440,height:727};

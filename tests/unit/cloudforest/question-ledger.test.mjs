@@ -1,12 +1,12 @@
 // Cloud Forest cases for physical places and question admission.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { seeded } from '../../../src/family/lib/random.mjs';
-import { countSeatAnswers } from '../../../src/apps/cloudforest/lib/answer-counts.mjs';
-import { CONFIG, DECK } from '../../../src/apps/cloudforest/build/config.mjs';
-import { rules } from '../../../src/apps/cloudforest/build/rules.mjs';
-import { admitQuestions, questionCandidates, openQuestionAttempt, recordQuestionVerdict, verifyQuestionLedger } from '../../../src/apps/cloudforest/lib/question-ledger.mjs';
-import { cardPlace, dealOpeningHands } from '../../../src/apps/cloudforest/lib/card-places.mjs';
+import { seeded } from '../../../src/shared/adapters/random.mjs';
+import { countSeatAnswers } from '../../../src/cloudforest/engine/questions/answer-counts.mjs';
+import { CONFIG, DECK } from '../../../src/cloudforest/build/config.mjs';
+import { rules } from '../../../src/cloudforest/build/rules.mjs';
+import { admitQuestions, questionCandidates, openQuestionAttempt, recordQuestionVerdict, verifyQuestionLedger } from '../../../src/cloudforest/engine/questions/question-ledger.mjs';
+import { cardPlace, dealOpeningHands } from '../../../src/cloudforest/engine/deck/card-places.mjs';
 
 const question = (id,area='storage',band='low',pointer=id) => ({id,area,band,rests_on:[pointer]});
 const place = (rank='2') => cardPlace({id:'place-1',rank,caption:'storage',suit:'cone',effect:'skip'},DECK);

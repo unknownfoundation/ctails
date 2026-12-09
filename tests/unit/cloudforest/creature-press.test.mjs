@@ -1,10 +1,11 @@
 // Cloud Forest cases for a creature's press: a press while its animation plays is ignored, and a press after it ends replays only that creature.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const presses = readFileSync(new URL('../../../src/apps/cloudforest/features/presses.js', import.meta.url), 'utf8');
+const presses = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/presses.js'), 'utf8');
 
 function creatureTable({ motion = true, soundOn = true } = {}) {
   class DrawingAnimation {

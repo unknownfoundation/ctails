@@ -2,6 +2,7 @@
 // A card's text grows with the card: the corner, the kind's label and the caption are sized from the card's width, in one place, so
 // the larger step reads larger; at the smallest step a game uses no text of a card is under 12 px, and the corner's height reads larger
 // than the words; the corner is one step above the words, so its sign may stand shorter than a word's letters.
+import { resolveSourceUrl } from '../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {after,before,describe,it} from 'node:test';
@@ -11,7 +12,7 @@ import {openTable} from './table-page.mjs';
 const LEAST_WORD = 12;
 const ROUNDING = 0.6;
 // the share of the card's width the words take and the corner's times the words, as the tokens hold them
-const tokens = JSON.parse(readFileSync(new URL('../../src/apps/cloudforest/cloudforest.tokens.json',import.meta.url),'utf8'));
+const tokens = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/cloudforest.tokens.json'),'utf8'));
 const tokenValue = name => {
   const found = JSON.stringify(tokens).match(new RegExp('"name":"'+name+'","\\$value":"([^"]+)"'));
   assert.ok(found,name);

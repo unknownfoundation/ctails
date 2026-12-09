@@ -1,0 +1,39 @@
+// The words the script writes, as the page carries them for it, never shown: each word whole, its slots left for the
+// script to fill; data-form="many" is the form a count other than one takes.
+import { webSearchAnswerWords } from '../../../scripts/build/web-search-words.mjs';
+import { answerSourceWords } from '../../shared/views/sources/source-links.mjs';
+import { ANIMALS } from './content.mjs';
+import { SUITS, suitWord } from '../engine/deck/deck-vocabulary.mjs';
+import { QUESTION_KINDS } from '../../apps/cloudforest/consts/words.mjs';
+import { CONFIG, DECK } from './config.mjs';
+import { ownWords, find, used } from './locales.mjs';
+const JOKER_SUIT_WORD='joker';
+
+// the words, and other words used during play
+const MORE = [...ANIMALS.map(animal => 'review.animals.' + animal), 'set.page', 'set.of', 'rules.title', 'setup.drawAnimal', 'areas.short', 'setup.portraitTaken', 'setup.portraitHeld'];
+// what a screen reader is told of a card, and the page's title as the screen changes
+const SAID = ['announce.card', 'announce.cardCaption', 'site.tabTitle', 'announce.lifted', 'site.name', 'site.title', 'setup.stepGame'];
+
+function templates(keys) {
+  return Object.fromEntries(keys.map(key => {
+    used.add(key);
+    const value = find(key);
+    if (value === undefined) throw new Error('Missing Forest locale key ' + key);
+    return [key, typeof value === 'string' ? {one:value} : value];
+  }));
+}
+export const tableWords = () => templates([...Array.from(ownWords(), ([key]) => key).filter(key =>
+    /^(heap|source|effect|flash|ladder|score|collect|end|card)\./.test(key) || /^owl\.(detail|receipt)\./.test(key) || key.startsWith('review.sign.') || key === 'review.figure'),
+  ...ANIMALS.map(animal => 'review.animals.' + animal),
+  ...new Set([...answerSourceWords(), ...webSearchAnswerWords()]),'deck.slotCount','clock.decksLeft','clock.decksOf','clock.lastDeck','announce.turn','link.section','verdict.missed','verdict.lateRule','verdict.specialMiss','verdict.ask','cover.back','cover.slept']);
+
+export default () => {
+  const words = templates([...Array.from(ownWords(), ([key]) => key).filter(key =>
+    /^(offer|notice|timer|seat|act)\./.test(key)),
+    'setup.aloud','common.choose','common.newTab','common.awsPage','verdict.right','verdict.wrong',
+    'question.choices','question.pickCount','question.picksFull','question.mark','verdict.answer','verdict.noAnswer','verdict.said','timer.toAnswer',
+    ...[...SUITS,...DECK.playSuits,JOKER_SUIT_WORD].map(suitWord),...QUESTION_KINDS.map(kind=>'kind.'+kind),'between.show','review.questionMark','hint.aloud',
+    'setup.rungs','setup.services',
+    ...CONFIG.games.map(game => 'game.' + game), ...MORE, ...SAID]);
+  return `<script type="application/json" id="words">${JSON.stringify(words).replaceAll('<', '\\u003c')}</script>\n`;
+};

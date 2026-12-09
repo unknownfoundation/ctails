@@ -1,13 +1,14 @@
 // The card an entry opens to says the scope and the note as the register gives them.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
-import { STATE_AHEAD } from '../../../src/apps/cloudsunset/consts/entries.mjs';
+import { STATE_AHEAD } from '../../../src/cloudsunset/chronology/register-vocabulary.mjs';
 import { renderCard } from '../../../src/apps/cloudsunset/components/entry-card/entry-card.mjs';
 
 const app = new URL('../../../src/apps/cloudsunset/', import.meta.url);
-const read = path => readFileSync(new URL(path, app), 'utf8');
+const read = path => readFileSync(resolveSourceUrl(new URL(path,app)), 'utf8');
 const elements = node => [...walk(node)].filter(child => child.type === 'element');
 const built = elements(parse(read('dist/cloudsunset/index.html')));
 const cardOf = id => built.find(node => node.attributes.id === id + '-card');

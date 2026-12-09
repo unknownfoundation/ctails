@@ -1,8 +1,8 @@
 // Exercise answer history when a full quiz selection repeats.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { answers } from '../../../src/apps/cloudballoon/features/answers.mjs';
-import { drawQuestions } from '../../../src/apps/cloudballoon/lib/draw-questions.mjs';
+import { answers } from '../../../src/cloudballoon/adapters/answer-history.mjs';
+import { drawQuestions } from '../../../src/cloudballoon/engine/draw-questions.mjs';
 
 const answerKey = 'cloudballoon.answered.storage';
 const ids = ['oldest','newest'];

@@ -3,8 +3,8 @@
 import { clockText } from '../texts/judge.mjs';
 import { ADDRESS_PATH_MARK, findAddressPathProblem, sourceLabelOf } from '../texts/address-path.mjs';
 import { parse, walk, isCode, collapse, textOf } from '../html.mjs';
-import { initial } from '../../../src/apps/cloudsoup/components/service-icon/initial.mjs';
-import { letterOf } from '../../../src/apps/cloudsunset/build/icons.mjs';
+import { initial } from '../../../src/cloudsoup/views/reference/letter-tile-initial.mjs';
+import { letterOf } from '../../../src/cloudsunset/build/icons.mjs';
 
 const ATTRIBUTES = ['aria-label', 'title', 'alt', 'placeholder'];
 const MARKED = /⟦\p{L}+⟧/gu;

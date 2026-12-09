@@ -3,8 +3,8 @@
 // press's own feature after it. Cloud Balloon's and Cloud Forest's builds write theirs (<site>/sound.js, from their
 // config/sounds.json); dist.mjs writes the family's press where a page loads it (family/sound/press.js). Nobody edits
 // a built sound by hand. And the check that every sound a site's scripts play is one its settings hold.
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { openSourceFiles } from '../repository/source-files.mjs';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withoutLineComments } from './code-walk.mjs';
 import { reviewQuerySource } from './review-addresses.mjs';
@@ -26,7 +26,7 @@ const PLAYED = /\bplay\(([^\n]*)/g;
 const WHOLE = /'([a-z0-9]+)'(?!\s*\+)/g;
 const CONSTANT = /\b([A-Z][A-Z0-9_]*)\b/g;
 
-function read(f) { return readFileSync(f, 'utf8'); }
+function read(f) { return openSourceFiles().read(f, 'utf8'); }
 
 // The title identifies the sound without tying the delivered file to its source location.
 export function soundScript({ title, settings, api, then = '' }) {
@@ -45,8 +45,8 @@ export function familyPress() {
 }
 
 // every sound the scripts of a folder play, by its name or by a constant that holds it, is one the settings hold
-export function soundsPlayed(folder, settings, warn) {
-  const scripts = readdirSync(folder).filter((n) => n.endsWith('.js')).map((n) => [n, read(join(folder, n))]);
+export function soundsPlayed(folder, settings, warn, root = ROOT) {
+  const scripts = openSourceFiles(root).list(folder).filter((file) => file.endsWith('.js')).map((file) => [basename(file), openSourceFiles(root).read(file, 'utf8')]);
   const held = new Map(scripts.flatMap(([, t]) => [...t.matchAll(HELD)].map((m) => [m[1], m[2]])));
   for (const [n, t] of scripts) for (const [, call] of t.matchAll(PLAYED)) {
     const names = [...[...call.matchAll(WHOLE)].map((m) => m[1]), ...[...call.matchAll(CONSTANT)].map((m) => held.get(m[1])).filter(Boolean)];

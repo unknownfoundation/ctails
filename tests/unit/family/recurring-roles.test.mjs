@@ -1,9 +1,10 @@
 // The family owns the six spacing and type relationships, the window layers and the control travel.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const read = file => readFileSync(new URL('../../../src/family/' + file, import.meta.url), 'utf8');
+const read = file => readFileSync(resolveSourceUrl('src/family/' + file), 'utf8');
 const tokens = file => JSON.parse(read('tokens/' + file + '.tokens.json')).items.flatMap(group => group.tokens ?? []);
 const values = (...files) => Object.fromEntries(files.flatMap(tokens).filter(token => token.name).map(token => [token.name, token.$value]));
 const sheetStyles = () => ['sheet', 'shapes'].map(name => read('components/sheet/' + name + '.css')).join('\n');

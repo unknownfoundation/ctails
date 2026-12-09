@@ -2,17 +2,19 @@
 import { basename, join } from 'node:path';
 import { validate } from '../../lib/schema.mjs';
 import { ROOT, read } from '../lib.mjs';
+import { openSourceFiles } from '../../repository/source-files.mjs';
 import { follow } from '../refs.mjs';
-import { effectiveRules } from '../../../src/apps/cloudforest/build/rules.mjs';
-import { ruleFields, ruleSource } from '../../../src/apps/cloudforest/lib/rule-fields.mjs';
+import { effectiveRules } from '../../../src/cloudforest/build/rules.mjs';
+import { ruleFields, ruleSource } from '../../../src/cloudforest/views/rules/rule-fields.mjs';
 
 const schemas = new Map();
 export function readRecord(site, file, kind = site === 'cloudforest' ? file : basename(file), root = ROOT) {
   const folder = join(root, 'src/apps', site, 'data');
   const schema = join(folder, 'schemas', kind + '.schema.json');
-  if (!schemas.has(schema)) schemas.set(schema, JSON.parse(read(schema)));
+  const sources = openSourceFiles(root);
+  if (!schemas.has(schema)) schemas.set(schema, JSON.parse(sources.readFile(schema, 'utf8')));
   const path = join(folder, file + '.json');
-  const value = JSON.parse(read(path));
+  const value = JSON.parse(sources.readFile(path, 'utf8'));
   const findings = validate(schemas.get(schema), value, { root: path });
   if (findings.length) throw new Error(findings.join('\n'));
   return value;
@@ -79,7 +81,8 @@ function forest(set, record, root) {
   bundledAssets(set, 'cloudforest', record('cloudforest', 'about/credits').assets);
   const exported = record('cloudforest', 'rules/book');
   const config = join(root,'src/apps/cloudforest/config');
-  const book = effectiveRules(exported,{rulesFolder:join(config,'rules'),sharedConfig:JSON.parse(read(join(config,'site.json')))});
+  const sources = openSourceFiles(root);
+  const book = effectiveRules(exported,{rulesFolder:join(config,'rules'),sharedConfig:JSON.parse(sources.readFile(join(config,'site.json'),'utf8')),sources});
   set(ruleSource('').setting, ruleFields(book));
   set('cloudforest/rules.json#', exported);
   const nameSources=[];

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { readCheckOutput } from '../../checks/tree.mjs';
 
 const entry = fileURLToPath(new URL('../../../../scripts/check/product-records.mjs', import.meta.url));
 const prefix = 'src/apps/cloudsunset/data/';
@@ -57,7 +58,7 @@ function sunset(t) {
 function run(root, ...args) {
   const result = spawnSync(process.execPath, [entry, '--root=' + root, ...args], { encoding: 'utf8' });
   assert.ifError(result.error);
-  return result;
+  return { ...result, stdout: readCheckOutput(result.stdout).lines.join('\n') };
 }
 
 function rejects(result, diagnostic) {

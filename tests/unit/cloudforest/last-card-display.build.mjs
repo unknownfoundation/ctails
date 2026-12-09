@@ -1,11 +1,12 @@
 // Last card instructions couple the browser's owl prompt with the table display.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import {tableSceneFor} from './scene-fixture.mjs';
-import { LAST_CARD_JOKER, questionCardEffect } from '../../../src/apps/cloudforest/lib/last-card-effect.mjs';
-import { lastCardBoard } from '../../../src/apps/cloudforest/components/table/question/last-card-view.mjs';
+import { LAST_CARD_JOKER, questionCardEffect } from '../../../src/cloudforest/engine/games/last-card-effect.mjs';
+import { lastCardBoard } from '../../../src/cloudforest/views/table/last-card-board.mjs';
 import { hand, lastCardTable } from './sheet-table.mjs';
 
 const cone=['number','cone'];
@@ -13,7 +14,7 @@ const leaf=['number','leaf'];
 const joker=['joker'];
 
 function owlOf(t) {
-  const source=readFileSync(new URL('../../../src/apps/cloudforest/features/owl-prompt.js',import.meta.url),'utf8');
+  const source=readFileSync(resolveSourceUrl('src/apps/cloudforest/features/owl-prompt.js'),'utf8');
   const table={}, questionWindow={}, tableScene=tableSceneFor(t);
   runInNewContext(source+'\npaintTableOwl(position,[],"focus");',{
     tableScene,position:t,table,questionWindow,questionCardEffect,LAST_CARD_JOKER,GAME_LAST_CARD:'last-card',reviewing:false,DATA:{shared:{owlVariants:{[tableScene.owl.key]:

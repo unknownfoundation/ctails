@@ -5,11 +5,11 @@ import { gunzipSync } from 'node:zlib';
 import { escapeHtml } from '../../build/escape.mjs';
 import { form } from '../../build/words.mjs';
 import { checkQuizArea } from '../../../src/apps/cloudballoon/lib/quiz-area.mjs';
-import { renderSourceLinks } from '../../../src/family/components/source-links/source-links.mjs';
-import { choiceFace } from '../../../src/family/components/choice/choice-face.mjs';
+import { renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
+import { choiceFace } from '../../../src/shared/views/controls/choice-face.mjs';
 import { questionView } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
 import { reportView } from '../../../src/apps/cloudballoon/components/end-report/report-view.mjs';
-import { field } from '../../../src/apps/cloudsoup/build/html.mjs';
+import { field } from '../../../src/cloudsoup/build/field-markup.mjs';
 
 const AREA_ID = /^[a-z][a-z0-9-]*$/;
 const CARD_ID = /^[a-z0-9][a-z0-9/-]*\/[a-z0-9:/.-]+#[a-z0-9-]+$/;

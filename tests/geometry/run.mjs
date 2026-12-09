@@ -11,6 +11,7 @@
 // Exit 0 and "geometry: <site>: N states × N views, N data-field elements read, N unseen, 0 findings" when nothing is wrong; 1 and each
 // finding named otherwise; 2 on a wrong call or no state to open; 3 when the browser failed.
 import { existsSync } from 'node:fs';
+import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { browser, viewsOf } from '../lib/browser.mjs';
@@ -40,7 +41,7 @@ if (!site) {
 }
 const root = resolve(flag(args, 'root', ROOT));
 const only = flag(args, 'only', '');
-if (!existsSync(join(root, 'src/apps', site, 'pages.json'))) {
+if (!openSourceFiles(root).exists(join('src/apps', site, 'pages.json'))) {
   console.error(`geometry: ${site}: no src/apps/${site}/pages.json in ${root}`);
   process.exit(WRONG_CALL);
 }

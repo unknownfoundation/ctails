@@ -4,6 +4,7 @@
 //
 //   const page = await browser(port, { settled: true, steady: true });
 //   await page.load(url, { width, height, wait }); const png = await page.frame(); await page.close();
+import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
 import { spawn } from 'node:child_process';
 import { accessSync, constants, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { delimiter, join, resolve } from 'node:path';
@@ -36,7 +37,7 @@ const KEY_CODES = { Escape: 27, Enter: 13, Tab: 9, ' ': 32 };   // the keys a sc
 // is noon (UTC) of the day Cloud Sunset's register was checked, read from its converted index, and the
 // browser's zone is UTC, so no machine's zone moves a day
 const CLOCK_NOON = 'T12:00:00Z', CLOCK_ZONE = 'UTC';
-const clockRecord = new URL('../../src/apps/cloudsunset/data/register/index.json', import.meta.url);
+const clockRecord = openSourceFiles().resolvePhysicalFile('src/apps/cloudsunset/data/register/index.json');
 const CLOCK_FROM = JSON.parse(readFileSync(clockRecord)).checkedOn + CLOCK_NOON;
 // Chrome's hide-scrollbars flag hides the paint but still reserves a classic stable gutter.
 // Keep the ordinary frame tests in their no-scrollbar layout; visible-scrollbar tests get the page unchanged.

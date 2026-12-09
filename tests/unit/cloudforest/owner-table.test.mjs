@@ -1,15 +1,16 @@
 // The owners' table, rules and setup cases use the shared scene and its live controls.
-import pileMarkup from '../../../src/apps/cloudforest/components/table/pile/pile.mjs';
+import { resolveSourceUrl } from '../../lib/roots.mjs';
+import pileMarkup from '../../../src/cloudforest/views/table/pile.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { TABLE_LAYOUT } from '../../../src/apps/cloudforest/build/config.mjs';
+import { TABLE_LAYOUT } from '../../../src/cloudforest/build/config.mjs';
 import { layoutTable } from '../../../src/apps/cloudforest/features/table-layout.mjs';
 import { parse, walk } from '../../../scripts/check/html.mjs';
 
 const app=new URL('../../../src/apps/cloudforest/',import.meta.url);
-const read=path=>readFileSync(new URL(path,app),'utf8');
+const read=path=>readFileSync(resolveSourceUrl(new URL(path,app)),'utf8');
 const games=['last-card','collect','ladder','flash'];
 
 it('OW.08 rule illustrations have no card or icon shadow',()=>{
@@ -229,8 +230,8 @@ it('Flash’s kinds wear the suit of their colour: what a cone, how a leaf, when
 it('a joker’s corner is a star alone, on Last card and Collect, while its spoken name stays Joker',async()=>{
   const words=JSON.parse(read('locales/card.json'));
   assert.equal(words.jokerMark,'★');
-  const {lastCardFace}=await import(new URL('components/shared/card/last-card-face.mjs',app));
-  const {collectFace}=await import(new URL('components/table/game-collect/collect-face.mjs',app));
+  const {lastCardFace}=await import(resolveSourceUrl(new URL('components/shared/card/last-card-face.mjs',app)));
+  const {collectFace}=await import(resolveSourceUrl(new URL('components/table/game-collect/collect-face.mjs',app)));
   const word=key=>({'card.jokerMark':'★','card.joker':'Joker'})[key] ?? key;
   const escape=text=>String(text);
   const last=lastCardFace({id:'j1',rank:'joker',kind:'joker',artId:'moth'},

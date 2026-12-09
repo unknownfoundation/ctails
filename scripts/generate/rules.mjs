@@ -2,9 +2,10 @@
 // docs/<site>/rules/<name>.md, the Settings section becomes a table of
 // config/rules/<name>.json, every key and its value; the prose of how a game plays stays as written. The docs
 // generator (docs.mjs) gives these docs with the rest, and the `docs` check fails where a written doc differs.
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { openSourceFiles } from '../repository/source-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SECTION = /^## (Its Settings|Its settings|Settings)$/m;
@@ -65,10 +66,10 @@ function questionSupply(words,name,rules) {
 // settings rewritten
 function rulesDocs(site) {
   const A = join(ROOT, 'src/apps', site), dir = join(A, 'config', 'rules');
-  if (!existsSync(dir)) return [];
+  if (!openSourceFiles(ROOT).hasPath(dir)) return [];
   const out = [];
-  const reading = site === 'cloudforest' ? JSON.parse(readFileSync(join(A,'locales','rules.json'),'utf8')) : null;
-  const files = readdirSync(dir).filter((n) => n.endsWith('.json') && !n.endsWith('.schema.json')).sort();
+  const reading = site === 'cloudforest' ? JSON.parse(openSourceFiles(ROOT).readFile(join(A,'locales','rules.json'),'utf8')) : null;
+  const files = openSourceFiles(ROOT).entries(dir).map(entry => entry.name).filter((n) => n.endsWith('.json') && !n.endsWith('.schema.json')).sort();
   for (const f of files) {
     const name = f.replace(/\.json$/, ''), doc = join(ROOT, 'docs', site, 'rules', name + '.md');
     if (!existsSync(doc)) continue;
@@ -76,7 +77,7 @@ function rulesDocs(site) {
     if (!at) continue;
     const head = text.slice(0, at.index), rest = text.slice(at.index + at[0].length), next = rest.search(NEXT);
     const tail = next < 0 ? '' : rest.slice(next);
-    const rules = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    const rules = JSON.parse(openSourceFiles(ROOT).readFile(join(dir, f), 'utf8'));
     const section = settings(name, rules);
     const supply = reading ? questionSupply(reading,name,rules) : '';
     const prose = reading ? head.split(QUESTION_SUPPLY_SECTION)[0] : head;
@@ -88,7 +89,7 @@ function rulesDocs(site) {
 function forestConfigDoc(folder, files) {
   const path = 'docs/cloudforest/config.md';
   if (!existsSync(join(ROOT, path))) return [];
-  const keys = new Set(files.flatMap(file => Object.keys(JSON.parse(readFileSync(join(folder, file), 'utf8')))));
+  const keys = new Set(files.flatMap(file => Object.keys(JSON.parse(openSourceFiles(ROOT).readFile(join(folder, file), 'utf8')))));
   const text = readFileSync(join(ROOT, path), 'utf8');
   const before = '## Game Rules\n\n';
   const after = '\n## Sound Settings';

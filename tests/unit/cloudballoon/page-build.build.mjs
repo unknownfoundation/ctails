@@ -1,7 +1,7 @@
 // Build a scratch site with changed converted labels, words and review settings.
 import { before, after, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -12,6 +12,8 @@ import { listParts, renderListScript, resolveParts } from '../../../scripts/buil
 import { parse, walk } from '../../../scripts/check/html.mjs';
 import { builtDocument } from '../tests-lib/built-document.mjs';
 import { lengthChoices, openArea, openQuizPage, playQuiz } from './startup-page.mjs';
+import { copySourceTree, resolveSourcePath } from '../../lib/roots.mjs';
+import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const app = 'src/apps/cloudballoon';
@@ -21,10 +23,10 @@ const read = path => readFileSync(path, 'utf8');
 const json = path => JSON.parse(read(path));
 const built = name => read(join(root, app, 'dist/cloudballoon', name));
 function build() {
-  return spawnSync(process.execPath, [join(scratch, app, 'build.mjs')], { encoding: 'utf8' });
+  return spawnSync(process.execPath, [openSourceFiles(scratch).locate(join(app, 'build.mjs'))], { encoding: 'utf8' });
 }
 function plant(t, file, edit) {
-  const path = join(scratch, file);
+  const path = openSourceFiles(scratch).resolvePhysicalFile(file);
   const original = read(path);
   const value = JSON.parse(original);
   edit(value);
@@ -32,12 +34,11 @@ function plant(t, file, edit) {
   t.after(() => writeFileSync(path, original));
 }
 before(() => {
-  mkdirSync(join(scratch, 'src'), { recursive: true });
-  symlinkSync(join(root, 'src/family'), join(scratch, 'src/family'), 'dir');
-  for (const path of ['package.json', 'scripts', app]) {
+  for (const path of ['package.json', 'scripts']) {
     mkdirSync(dirname(join(scratch, path)), { recursive: true });
     cpSync(join(root, path), join(scratch, path), { recursive: true, filter: source => !source.endsWith('/dist') });
   }
+  copySourceTree(scratch, [app, 'src/family']);
 });
 after(() => rmSync(scratch, { recursive: true, force: true }));
 
@@ -86,7 +87,7 @@ it('BM.04 D11 a topic without service artwork draws its letter tile', t => {
 });
 
 it('BM.03 D07 the Balloon page selection rule has no retired choice note', () => {
-  const css = read(join(root, app, 'components/page/page.css'));
+  const css = read(resolveSourcePath(join(app, 'components/page/page.css')));
   assert.doesNotMatch(css, /\.choice-note\b/);
 });
 
@@ -258,7 +259,7 @@ it('the action of a question follows its step: Confirm says how many picks are s
 });
 
 const verdictState = { evidence: 'wrong', 'paired-evidence': 'right', 'paired-services': 'right', statements: 'wrong', sources: 'right', late: 'wrong', wrong140: 'wrong' };
-const { states } = json(join(root, app, 'pages.json'));
+const { states } = json(resolveSourcePath(join(app, 'pages.json')));
 for (const { state } of states) {
   it(`${state.includes('state=setup') ? 'SW.02 ' : ''}the built quiz opens ${state || 'the plain address'}`, async () => {
     const page = openBuiltQuiz(state);
@@ -413,7 +414,7 @@ it('a multi-answer list follows its own format inside the translated answer line
     words.list = '{next} / {first}';
     words.line = '{answers} = {label}';
   });
-  const source = path => pathToFileURL(join(scratch, app, path)).href;
+  const source = path => pathToFileURL(openSourceFiles(scratch).locate(join(app, path))).href;
   const { QUESTIONS } = await import(source('build/content.mjs'));
   const { question } = await import(source('components/question/question.mjs'));
   const item = structuredClone(QUESTIONS[0]);
@@ -450,9 +451,9 @@ for (const fixtureCount of [1, 5, 19, 20, 21, 60]) {
     assert.match(html, /<button[^>]+ data-area="cost"[^>]+>/);
     assert.ok(catalogue.rows.includes('cost'));
     assert.ok(catalogue.rows.includes('all'));
-    const manifest = json(join(scratch, app, 'build.json'));
+    const manifest = json(openSourceFiles(scratch).locate(join(app, 'build.json')));
     const parts = listParts({ parts: resolveParts(scratch, 'cloudballoon', manifest.parts),
-      read: path => read(join(scratch, path)) });
+      read: path => read(openSourceFiles(scratch).resolvePhysicalFile(path)) });
     assert.deepEqual(parts.problems, []);
     const scratchBuilt = name => name === 'balloon.js' ? built(name) :
       name === 'parts/parts.js' ? renderListScript(parts.list) : read(join(page, name));

@@ -1,13 +1,13 @@
 // Time on the page: a day held as its ISO form (YYYY-MM-DD) and counted in UTC, so no local zone moves it; the window
 // the line shows, a day written, how soon a day is, the state an entry stands in at a day, and the quarters still ahead.
 import { yearTime } from '../../../../scripts/build/dates.mjs';
-import { CONFIG } from './config.mjs';
+import { CONFIG } from '../../../cloudsunset/build/config.mjs';
 import { CHECKED, ENTRIES, VERSIONS } from './content.mjs';
 import { E } from './escape.mjs';
-import { lab, months, used, word } from './locales.mjs';
+import { lab, months, used, word } from '../../../cloudsunset/build/locales.mjs';
 import { share } from '../lib/numbers.mjs';
 import { groupOf, stateOn } from '../lib/states.mjs';
-import { DAY_ANNOUNCED, DAY_CLOSED, DAY_END, DAY_RENAMED, FIELD_ENDS, KIND_RENAME, STATE_GONE, STATE_RENAMED } from '../consts/entries.mjs';
+import { DAY_ANNOUNCED, DAY_CLOSED, DAY_END, DAY_RENAMED, FIELD_ENDS, KIND_RENAME, STATE_GONE, STATE_RENAMED } from '../../../cloudsunset/chronology/register-vocabulary.mjs';
 
 // where a day stands along the line is written to this many decimals
 const PLACE_DIGITS = 4;

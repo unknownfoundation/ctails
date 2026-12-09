@@ -16,9 +16,9 @@
 // is about files at rest, so no browser test holds it.
 //
 //   node scripts/check/supplements.mjs [<site>] [--root=<folder>]
-import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, ALL_APPS, APPS, only, rel, read, report, localPath } from './lib.mjs';
+import { pathExists, ROOT, ALL_APPS, APPS, only, rel, read, report, localPath } from './lib.mjs';
+import { openSourceFiles } from '../repository/source-files.mjs';
 
 
 const FAMILY_FOLDER = join(ROOT, 'src/family', 'supplements');
@@ -44,7 +44,7 @@ function isCalendarDay(text) {
   return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, CALENDAR_DAY_LENGTH) === text;
 }
 const isFilled = (text) => typeof text === 'string' && text.trim() !== '';
-const filesOf = (folder) => (existsSync(folder) ? readdirSync(folder).sort() : []);
+const filesOf = (folder) => (pathExists(folder) ? openSourceFiles(ROOT).entries(folder).map(entry => entry.name) : []);
 
 const taskIdsByRegister = new Map();
 function readTaskIds(file) {
@@ -52,7 +52,7 @@ function readTaskIds(file) {
   const where = rel(file);
   const ids = new Set();
   taskIdsByRegister.set(file, ids);
-  if (!existsSync(file)) findings.push(`${where}: the register of tasks does not exist`);
+  if (!pathExists(file)) findings.push(`${where}: the register of tasks does not exist`);
   else if (!localPath(file)) findings.push(`${where}: the register is outside the site`);
   else {
     try {
@@ -125,7 +125,7 @@ function checkSupplement(file, registers) {
 // a site's folder against the names its build.json lists
 for (const a of APPS) {
   const build = join(ROOT, 'src/apps', a, 'build.json');
-  if (!existsSync(build)) continue;
+  if (!pathExists(build)) continue;
   sitesRead++;
   const folder = join(ROOT, 'src/apps', a, 'supplements');
   const listed = JSON.parse(read(build)).supplements;

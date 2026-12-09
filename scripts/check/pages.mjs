@@ -4,8 +4,7 @@
 //
 //   node scripts/check/pages.mjs [<site>] [--root=<folder>]
 import { join } from 'node:path';
-import { existsSync } from 'node:fs';
-import { ROOT, APPS, rel, read, report } from './lib.mjs';
+import { pathExists, ROOT, APPS, rel, read, report } from './lib.mjs';
 
 const findings = [];
 let statesRead = 0;
@@ -30,7 +29,7 @@ function readRegistry(file) {
 
 for (const product of APPS) {
   const file = join(ROOT, 'src/apps', product, 'pages.json');
-  if (!existsSync(file)) {
+  if (!pathExists(file)) {
     findings.push(`src/apps/${product}: no registry of pages (pages.json)`);
     continue;
   }

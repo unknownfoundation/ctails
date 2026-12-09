@@ -7,7 +7,7 @@ import { sleep } from '../lib/browser.mjs';
 import { openPage } from '../../scripts/look/page.mjs';
 import { builtAddress, DESKTOP, VIEWS } from './built-address.mjs';
 import { PAUSE_WORDS } from '../table/pause-actions.mjs';
-import TABLE_LAYOUT from '../../src/apps/cloudforest/config/table-layout.json' with {type:'json'};
+import TABLE_LAYOUT from '../../src/cloudforest/config/table-layout.json' with {type:'json'};
 
 const FRAME_DIR = process.env.OWNER_FRAMES;
 const OWNER_BUILD = process.env.OWNER_BUILD;

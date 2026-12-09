@@ -1,8 +1,8 @@
 // Compare the ending’s displayed values with the five rule sheets.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { countSeatAnswers } from '../../../src/apps/cloudforest/lib/answer-counts.mjs';
-import { readEnding } from '../../../src/apps/cloudforest/components/end/game-end/ending.mjs';
+import { countSeatAnswers } from '../../../src/cloudforest/engine/questions/answer-counts.mjs';
+import { readEnding } from '../../../src/cloudforest/managers/table/ending-summary.mjs';
 
 const seats = ['owl', 'hare', 'bear', 'fox'].map(id => ({id, animals:[id]}));
 const names = Object.fromEntries(seats.map(({id}) => [id,id.toUpperCase()]));

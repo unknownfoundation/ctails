@@ -1,7 +1,7 @@
 // Cloud Forest contract cases for settings.
 import { describe,it } from 'node:test';
 import assert from 'node:assert/strict';
-import { settings } from '../../../src/apps/cloudforest/features/settings.mjs';
+import { settings } from '../../../src/cloudforest/adapters/table-settings.mjs';
 import { storeFixture } from './fixtures.mjs';
 const options={areas:['storage','networking'],names:['One','A longer name'],game:'ladder',rule:{id:'ladder',unit:'rungs',captionShown:true,heights:[5,10,15],ways:['pick','aloud']},offer:{counts:[5,10,15]},shared:{timer:{chosen:120,choices:[60,120,180]}}};
 const FRESH_ANSWER_SECONDS = 120;

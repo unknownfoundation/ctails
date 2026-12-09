@@ -1,11 +1,12 @@
 // The Setup radios and Start share the visit's selected question duration.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import { lengthPreference } from '../../../src/apps/cloudballoon/lib/quiz-time.mjs';
 import { start } from '../../../src/apps/cloudballoon/lib/quiz.mjs';
-import { say } from '../../../src/apps/cloudballoon/build/locales.mjs';
+import { say } from '../../../src/cloudballoon/build/locales.mjs';
 import { offeredRules as rules, question, signalAt } from './fixtures.mjs';
 
 it('Set the quiz renders the three time radios and carries their selection into a fresh sitting', () => {
@@ -16,7 +17,7 @@ it('Set the quiz renders the three time radios and carries their selection into 
     });
     return elements.get(selector);
   }
-  const code = readFileSync(new URL('../../../src/apps/cloudballoon/features/set-quiz.js', import.meta.url), 'utf8');
+  const code = readFileSync(resolveSourceUrl('src/apps/cloudballoon/features/set-quiz.js'), 'utf8');
   const questionForDraw = question('one');
   const scope = element('row');
   scope.dataset = { area: 'A', name: 'Area A' };

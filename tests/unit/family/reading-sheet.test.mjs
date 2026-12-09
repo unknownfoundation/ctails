@@ -29,7 +29,7 @@ class ReadingSheet extends EventTarget {
 
 describe('reading sheet', () => {
   it('ignores the queued startup close, focuses the heading and returns to the opener after dismissal', async () => {
-    const { bindReadingSheet } = await import('../../../src/family/features/reading-sheet.mjs');
+    const { bindReadingSheet } = await import('../../../src/shared/interaction/reading-sheet.mjs');
     const dialog = new ReadingSheet();
     const trigger = new EventTarget();
     let returned = 0;
@@ -54,7 +54,7 @@ describe('reading sheet', () => {
     ['bottom', [70, 80], [70, 81]],
   ]) {
     it('N109 keeps the ' + edge + ' edge inside and a click one pixel beyond it restores the opener once', async () => {
-      const { bindReadingSheet } = await import('../../../src/family/features/reading-sheet.mjs');
+      const { bindReadingSheet } = await import('../../../src/shared/interaction/reading-sheet.mjs');
       const dialog = new ReadingSheet();
       const trigger = new EventTarget();
       const restored = [];

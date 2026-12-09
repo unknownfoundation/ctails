@@ -1,7 +1,7 @@
 // Each product shows a right and a wrong verdict, with the explanation and the way back.
 import { E } from '../../../build/html.mjs';
-import { choiceFace } from '../../../../../family/components/choice/choice-face.mjs';
-import { verdictHeading } from '../../../../../family/components/choice/verdict-heading.mjs';
+import { choiceFace } from '../../../../../shared/views/controls/choice-face.mjs';
+import { verdictHeading } from '../../../../../shared/views/controls/verdict-heading.mjs';
 import { T } from '../../../build/locales.mjs';
 import { sampleRef, SAMPLES, service } from '../../../build/content.mjs';
 import { yes, no } from '../../sheet/marks/marks.mjs';

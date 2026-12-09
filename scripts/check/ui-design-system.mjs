@@ -1,9 +1,8 @@
 // The five design system pages match their source, tokens and specimen renders.
 // System has no design guide.
 //   node scripts/check/ui-design-system.mjs [<site>] [--root=<folder>]
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, APPS, only, read, report } from './lib.mjs';
+import { pathExists, ROOT, APPS, only, read, report } from './lib.mjs';
 import { pathToFileURL } from 'node:url';
 
 const findings = [];
@@ -27,7 +26,7 @@ try {
     for (const { path, html } of pages) {
       operation = `reading ${path}`;
       const destination = join(ROOT, path);
-      if (!existsSync(destination) || read(destination) !== html) {
+      if (!pathExists(destination) || read(destination) !== html) {
         findings.push(`${path}: regenerate with node scripts/generate/ui-design-system.mjs`);
       }
     }

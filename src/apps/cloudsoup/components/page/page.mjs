@@ -2,19 +2,19 @@
 // stop), the family's bar, the phone's head, then the search, the side column and the main column (the one
 // view of the page, Previous and Next, the foot) and the dialogs. A view is an area's page (its overview,
 // its brief cards, or its empty shelf), or a card's page.
-import { renderNoticeHost } from '../../../../family/components/notice/notice.mjs';
-import { E, field } from '../../build/html.mjs';
-import { L, T, used } from '../../build/locales.mjs';
-import { groupOf, SITE } from '../../build/content.mjs';
-import { FONTS, LOGO, PRESS_SOUND, SCRIPT, STYLESHEET, addressFrom, cardPage } from '../../build/paths.mjs';
-import { drawing } from '../../build/drawings.mjs';
+import { renderNoticeHost } from '../../../../shared/views/windows/notice.mjs';
+import { E, field } from '../../../../cloudsoup/build/field-markup.mjs';
+import { L, T, used } from '../../../../cloudsoup/build/locales.mjs';
+import { groupOf, SITE } from '../../../../cloudsoup/build/read-reference.mjs';
+import { FONTS, LOGO, PRESS_SOUND, SCRIPT, STYLESHEET, addressFrom, cardPage } from '../../../../cloudsoup/build/paths.mjs';
+import { drawing } from '../../../../cloudsoup/build/drawings.mjs';
 import { VIEW_CARD } from '../../consts/views.mjs';
 import { bar } from '../../../../../scripts/build/bar.mjs';
-import { searchBlock } from '../search/search.mjs';
-import { sidebar } from '../side-column/side-column.mjs';
-import { areaMasthead, cardMasthead } from '../masthead/masthead.mjs';
-import { foot } from '../foot/foot.mjs';
-import { aboutSheet } from '../about/about.mjs';
+import { searchBlock } from '../../../../cloudsoup/views/reference/search.mjs';
+import { sidebar } from '../../../../cloudsoup/views/side-column.mjs';
+import { areaMasthead, cardMasthead } from '../../../../cloudsoup/views/masthead.mjs';
+import { foot } from '../../../../cloudsoup/views/foot.mjs';
+import { aboutSheet } from '../../../../cloudsoup/views/about.mjs';
 
 // Every outward link uses the same silhouette, painted in the link's own colour.
 const leavingMark = encodeURIComponent(drawing('leave'));

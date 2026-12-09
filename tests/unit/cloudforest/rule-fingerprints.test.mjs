@@ -1,13 +1,13 @@
 // Saved games respond to play rules independently of owl copy.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ruleBook } from '../../../src/apps/cloudforest/build/page-data.mjs';
-import { rules } from '../../../src/apps/cloudforest/build/rules.mjs';
-import { CONFIG } from '../../../src/apps/cloudforest/build/config.mjs';
-import { savedGame } from '../../../src/apps/cloudforest/features/saved-game.mjs';
-import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import { tableEngine } from '../../../src/apps/cloudforest/lib/table.mjs';
-import { seeded } from '../../../src/family/lib/random.mjs';
+import { ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
+import { rules } from '../../../src/cloudforest/build/rules.mjs';
+import { CONFIG } from '../../../src/cloudforest/build/config.mjs';
+import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
+import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { tableEngine } from '../../../src/cloudforest/engine/table.mjs';
+import { seeded } from '../../../src/shared/adapters/random.mjs';
 import { card, makeSeats, storeFixture, storeSnapshot } from './fixtures.mjs';
 
 const AREAS = ['one'];

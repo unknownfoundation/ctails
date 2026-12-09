@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { makeTree, removeTrees } from './tree.mjs';
+import { copySourceFiles, makeTree, readCheckOutput, removeTrees } from './tree.mjs';
 
 const MAP = {
   'src/apps/<site>/assets/': 'docs/<site>/assets.md',
@@ -30,18 +30,18 @@ const tree = (changes = {}) => makeTree({
 
 function runDocpaths(root, flags = []) {
   const runner = makeTree();
+  copySourceFiles(runner);
   const map = 'scripts/check/docpaths.json';
   const check = 'scripts/check/docpaths.mjs';
   mkdirSync(join(runner, 'scripts/check'), { recursive: true });
   mkdirSync(join(runner, 'scripts/build'), { recursive: true });
-  for (const path of [check, 'scripts/check/lib.mjs', 'scripts/build/places.mjs']) {
+  for (const path of [check, 'scripts/check/lib.mjs']) {
     cpSync(new URL('../../../' + path, import.meta.url), join(runner, path));
   }
   writeFileSync(join(runner, map), JSON.stringify(MAP));
   const run = spawnSync(process.execPath, [join(runner, check), `--root=${root}`, ...flags], { encoding: 'utf8' });
   if (run.error) throw run.error;
-  const lines = run.stdout.trimEnd().split('\n');
-  return { code: run.status, lines, last: lines.at(-1), stderr: run.stderr };
+  return { code: run.status, ...readCheckOutput(run.stdout), stderr: run.stderr };
 }
 
 function changedGuides({ registry, broad, narrow, narrowChanges }) {

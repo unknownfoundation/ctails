@@ -1,12 +1,13 @@
 // node --test tests/table/review-seats.test.mjs
 // The review addresses of every game with a table honour the seats parameter, and Flash's plate carries its unit.
+import { resolveSourceUrl } from '../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {after,before,describe,it} from 'node:test';
 import {openPage} from '../../scripts/look/page.mjs';
 import {forestIndex,forestOrigin,openTable} from './table-page.mjs';
 
-const SHARED_WIN_WORDS = JSON.parse(readFileSync(new URL('../../src/apps/cloudforest/locales/end.json',import.meta.url),'utf8'));
+const SHARED_WIN_WORDS = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/locales/end.json'),'utf8'));
 const WIDTH = 1440;
 const SEAT_COUNTS = [2,3];
 const GAMES = [

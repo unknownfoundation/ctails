@@ -6,7 +6,7 @@ import {openPage} from '../../scripts/look/page.mjs';
 import {sleep} from '../lib/browser.mjs';
 import {openTable,setHandCount,setSeatInTurn,tableWithSeats,SEAT_NUMBERS} from './table-page.mjs';
 import {pressNext,startGame,waitForReadyTable} from './live-table.mjs';
-import {TABLE_LAYOUT} from '../../src/apps/cloudforest/build/config.mjs';
+import {TABLE_LAYOUT} from '../../src/cloudforest/build/config.mjs';
 
 const WINDOWS = [{width:1440,height:900},{width:1440,height:780},{width:1024,height:768},{width:360,height:740}];
 const FLATNESS_TOLERANCE = 0.02;

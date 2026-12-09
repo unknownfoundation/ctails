@@ -6,14 +6,14 @@ import {sleep} from '../lib/browser.mjs';
 import {startGame} from './live-table.mjs';
 import {forestIndex,openTable} from './table-page.mjs';
 
-import {forest,ruleBook} from '../../src/apps/cloudforest/build/page-data.mjs';
-import {tableEngine} from '../../src/apps/cloudforest/lib/table.mjs';
-import {reviewPosition} from '../../src/apps/cloudforest/build/review-position.mjs';
-import {collect} from '../../src/apps/cloudforest/lib/game-collect.mjs';
-import {lastCardGame} from '../../src/apps/cloudforest/lib/game-last-card.mjs';
+import {forest,ruleBook} from '../../src/cloudforest/build/page-data.mjs';
+import {tableEngine} from '../../src/cloudforest/engine/table.mjs';
+import {reviewPosition} from '../../src/cloudforest/build/review-position.mjs';
+import {collect} from '../../src/cloudforest/engine/games/game-collect.mjs';
+import {lastCardGame} from '../../src/cloudforest/engine/games/game-last-card.mjs';
 import {snapshotKey,CURRENT_GAME_KEY} from '../../src/apps/cloudforest/lib/table-snapshot.mjs';
 import {seatsForTable} from '../../src/apps/cloudforest/lib/table-seats.mjs';
-import {seeded} from '../../src/family/lib/random.mjs';
+import {seeded} from '../../src/shared/adapters/random.mjs';
 
 function openingFor(rank){
   const area='storage';

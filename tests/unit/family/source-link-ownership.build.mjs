@@ -1,8 +1,9 @@
 // The size of a source link and the gap between two links come from the family alone: no stylesheet of a product holds a
 // rule for the link or for a list of links that sets a dimension. A product gives colour, edge and shadow through its
 // tokens; where a link stands on the page (a margin, a column) is the product's own and is not a dimension of the link.
+import { listSourceEntries, resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync} from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -35,9 +36,10 @@ function dimensionsSetForSourceLinks(css) {
 }
 
 function stylesheetsUnder(folder) {
-  return readdirSync(folder).flatMap(name => {
+  return listSourceEntries(folder).flatMap(entry => {
+    const name = entry.name;
     const path = join(folder, name);
-    if (statSync(path).isDirectory()) return stylesheetsUnder(path);
+    if (entry.isDirectory()) return stylesheetsUnder(path);
     return name.endsWith('.css') ? [path] : [];
   });
 }
@@ -56,9 +58,9 @@ describe('Source link ownership of padding, borders, box sizing, flex basis, gap
 
   for (const product of PRODUCTS) {
     it(`are set by no stylesheet of ${product}`, () => {
-      const files = stylesheetsUnder(fileURLToPath(new URL(`${product}/components/`, PRODUCT_SOURCES)));
+      const files = stylesheetsUnder(fileURLToPath(new URL(`${product}/components/`,PRODUCT_SOURCES)));
       assert.ok(files.length > 0, `${product} has stylesheets`);
-      const found = files.flatMap(file => dimensionsSetForSourceLinks(readFileSync(file, 'utf8')).map(rule => `${file}: ${rule}`));
+      const found = files.flatMap(file => dimensionsSetForSourceLinks(readFileSync(resolveSourceUrl(file), 'utf8')).map(rule => `${file}: ${rule}`));
       assert.deepEqual(found, []);
     });
   }

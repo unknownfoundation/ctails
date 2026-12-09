@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkFiles } from '../../../scripts/check/all.mjs';
-import { fixtureGit, makeTree, removeTrees, runCheck } from './tree.mjs';
+import { copySourceFiles, fixtureGit, makeTree, removeTrees, runCheck } from './tree.mjs';
 
 const runner = readFileSync(new URL('../../../scripts/check/all.mjs', import.meta.url), 'utf8');
 const places = readFileSync(new URL('../../../scripts/build/places.mjs', import.meta.url), 'utf8');
@@ -18,6 +18,7 @@ const run = (files, site = 'soup', flags = []) => {
     'scripts/check/all.mjs': runner, 'scripts/build/places.mjs': places, 'scripts/build/node-version.mjs': nodeVersion,
     'src/apps/soup/.keep': '', ...input,
   });
+  copySourceFiles(root);
   return spawnSync(process.execPath, [join(root, 'scripts/check/all.mjs'), site, '--root', root, ...flags], {encoding:'utf8'});
 };
 

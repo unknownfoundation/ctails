@@ -1,15 +1,15 @@
 // Hold the search address in family config and check the placement of links in built documents.
 //   node scripts/check/web-search-links.mjs [<site>] [--root=<folder>]
-import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { PUBLIC_PRODUCTS } from '../build/places.mjs';
 import { readDist, readParts, realContext } from './built.mjs';
-import { APPS, ROOT, only, read, rel, report, walk } from './lib.mjs';
+import { pathExists, APPS, ROOT, only, read, rel, report, walk } from './lib.mjs';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { partMarkup } from './texts/parts.mjs';
 import { WEB_SEARCH_CONFIG_PATH, findWebSearchHostFaults, findWebSearchPlacementFaults } from './web-search-links/inspect.mjs';
 
-const { WEB_SEARCH_URL_PREFIX: search, WEB_SEARCH_ENABLED: enabled } = await import(pathToFileURL(join(ROOT, WEB_SEARCH_CONFIG_PATH)));
+const { WEB_SEARCH_URL_PREFIX: search, WEB_SEARCH_ENABLED: enabled } = await import(pathToFileURL(openSourceFiles(ROOT).locate(WEB_SEARCH_CONFIG_PATH)));
 const files = walk(ROOT, name => /\.(?:m?js|json|html|css|md|py)$/.test(name))
   .map(file => ({ path: rel(file), text: read(file) }))
   // Generated reference pages contain the renderer’s output inside their specimen payload.
@@ -35,7 +35,7 @@ for (const site of APPS) {
     fragments += parts.documents.length;
     inspectDocuments(site, parts.documents);
   }
-  if (!only && PUBLIC_PRODUCTS.includes(site) && existsSync(assembled)) {
+  if (!only && PUBLIC_PRODUCTS.includes(site) && pathExists(assembled)) {
     const published = readDist(site, { assembled });
     pages += published.pages.length;
     inspectDocuments(site, published.pages);

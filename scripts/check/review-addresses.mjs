@@ -5,13 +5,13 @@
 // Computed properties and addresses assembled at runtime are outside the static link scan.
 // Build: published
 // Products: cloudsoup, cloudballoon, cloudforest, cloudsunset, system
-import { existsSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ALL_PRODUCTS } from '../build/places.mjs';
 import { readRegisteredQueries } from '../build/registered-queries.mjs';
 import { parse, walk as elements } from './html.mjs';
-import { only as site, read, report, ROOT as root, walk } from './lib.mjs';
+import { pathExists, only as site, read, report, ROOT as root, walk } from './lib.mjs';
 import { hasReviewQueryReader } from './review-addresses/query-readers.mjs';
 
 const SCRIPT_TYPE = /^(?:module|(?:text|application)\/(?:java|ecma)script)$/i;
@@ -69,9 +69,9 @@ const registeredProducts = new Map();
 // Review keys belong to the publication, including links between products.
 for (const product of ALL_PRODUCTS) {
   const file = join(root, 'src/apps', product, 'pages.json');
-  if (!products.includes(product) && !existsSync(file)) continue;
+  if (!products.includes(product) && !pathExists(file)) continue;
   try {
-    const registered = readRegisteredQueries(file);
+    const registered = readRegisteredQueries(file, read);
     registeredProducts.set(product, registered);
     for (const param of [...registered.pageParams, ...registered.stateParams]) {
       if (product !== 'cloudsunset' || param !== 'at') reviewParams.add(param);
@@ -84,7 +84,7 @@ for (const product of products) {
   const app = join(root, 'src/apps', product);
   const build = product === 'system' ? join(app, 'dist') : assembled;
   const folder = join(build, product);
-  if (!existsSync(folder)) {
+  if (!pathExists(folder)) {
     findings.push(folder + ': missing published product');
     continue;
   }

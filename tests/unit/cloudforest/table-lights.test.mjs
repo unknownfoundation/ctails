@@ -6,7 +6,7 @@ import {describe,it} from 'node:test';
 import {game,hand} from './sheet-table.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 import {layoutTable,tableLights} from '../../../src/apps/cloudforest/features/table-layout.mjs';
-import {TABLE_LAYOUT as config} from '../../../src/apps/cloudforest/build/config.mjs';
+import {TABLE_LAYOUT as config} from '../../../src/cloudforest/build/config.mjs';
 
 const BOX={width:1440,height:847};
 const STEPS=400;

@@ -9,9 +9,9 @@
 //
 //   node scripts/check/schemas.mjs [<site>] [--root=<folder>]
 import { join, basename } from 'node:path';
-import { existsSync } from 'node:fs';
-import { ROOT, APPS, only, rel, read, walk, summarize } from './lib.mjs';
+import { pathExists, ROOT, APPS, only, rel, read, walk, summarize } from './lib.mjs';
 import { validate, SchemaError } from '../lib/schema.mjs';
+import { openSourceFiles } from '../repository/source-files.mjs';
 
 const findings = [];
 const omitted = [];
@@ -24,7 +24,7 @@ for (const a of APPS) {
   for (const f of walk(join(ROOT, 'src/apps', a, 'content'), (n) => n.endsWith('.json') && !n.endsWith('.schema.json'))) {
     filesRead++;
     const s = f.replace(/\.json$/, '.schema.json');
-    if (!existsSync(s)) { findings.push(`${rel(f)}: no schema beside it (${basename(s)})`); continue; }
+    if (!pathExists(s)) { findings.push(`${rel(f)}: no schema beside it (${basename(s)})`); continue; }
     let out;
     try {
       out = validate(JSON.parse(read(s)), JSON.parse(read(f)), { root: basename(f), ignore: ANNOTATIONS });
@@ -43,7 +43,7 @@ for (const a of APPS) {
   }
 }
 const reads = [[filesRead, 'content files', 'no app holds a content/ file']];
-const summary = summarize('schemas', [...findings, ...omitted], reads, only);
+const summary = summarize('schemas', [...findings, ...omitted], reads, only, openSourceFiles(ROOT).countReads());
 const details = omitted.length ? summarize('schemas', [...findings, ...excess], reads, only) : summary;
 for (const line of details.lines.slice(0, -1)) console.log(line);
 console.log(summary.lines.at(-1));

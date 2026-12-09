@@ -13,7 +13,7 @@ import { inflateSync } from 'node:zlib';
 const FLAT_SHARE = 0.995;
 const PNG_SIGNATURE = Buffer.from('89504e470d0a1a0a', 'hex');
 const VIEW_TABLE_SOURCE = new URL('../../tests/lib/browser.mjs', import.meta.url);
-const CHANNELS = new Map([[0, 1], [2, 3], [3, 1], [4, 2], [6, 4]]);
+const CHANNELS = new Map([[0, 1], [2, 3], [4, 2], [6, 4]]);
 const BYTE_DEPTH = 8;
 const CHUNK_TYPE_OFFSET = 4;
 const CHUNK_HEADER_BYTES = 8;
@@ -100,7 +100,7 @@ export function takeCensus(folder, widths = readCaptureWidths()) {
     let frame;
     try { frame = measureFrame(bytes); } catch (error) { findings.push(`${name}: unreadable (${error.message})`); continue; }
     if (!widths.has(frame.width)) findings.push(`${name}: width ${frame.width} is none of ${[...widths].join(', ')}`);
-    if (frame.flatShare === undefined) findings.push(`${name}: pixel format not judged (needs 8-bit, not interlaced)`);
+    if (frame.flatShare === undefined) findings.push(`${name}: pixel format not judged (needs 8-bit, neither interlaced nor indexed)`);
     else if (frame.flatShare >= FLAT_SHARE) findings.push(`${name}: flat, ${(frame.flatShare * 100).toFixed(2)}% one colour`);
   }
   if (!names.length) findings.push(`${folder}: no PNG found`);

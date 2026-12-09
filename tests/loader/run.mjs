@@ -14,11 +14,12 @@
 // Exit 0 and "loader: N cases, N passed, 0 failed" when every case holds; 1 when one fails, each named; 3 when the browser failed.
 import assert from 'node:assert/strict';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { writeParts } from '../../scripts/build/parts.mjs';
+import { resolveScratchParent } from '../../scripts/build/places.mjs';
 import { browser, sleep, viewsOf } from '../lib/browser.mjs';
 import { ROOT, RUN_FAILED, flag } from '../lib/roots.mjs';
 
@@ -192,12 +193,12 @@ export async function tamperedPart({ page, origin, planted }) {
 
 async function main(args) {
   const port = Number(flag(args, 'port', DEFAULT_PORT));
-  const loaderFile = resolve(flag(args, 'loader', join(ROOT, 'src/family', 'features', 'loader.js')));
+  const loaderFile = resolve(flag(args, 'loader', undefined) ?? openSourceFiles(ROOT).locate('src/family/features/loader.js'));
   let root, local, page;
   let passed = 0;
   let failed = 0;
   try {
-    root = mkdtempSync(join(tmpdir(), 'loader-test-'));
+    root = mkdtempSync(join(resolveScratchParent(ROOT), 'loader-test-'));
     const planted = plant(root, loaderFile);
     local = await serve(planted.dist, port);
     const origins = [

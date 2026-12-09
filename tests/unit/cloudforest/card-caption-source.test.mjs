@@ -1,9 +1,10 @@
 // RULE SCOPE EARN FILE ASSERT TWIN DOUBLE DETERMINISM HONEST RUN
 // A card's caption is decided in one place, the shared card component: a hand, the pile, the centre, Flash's board, a window and
 // the deck page all take what it returns. This reads the app's own sources, so a second decider fails here and not in a frame.
+import { listSourceEntries, resolveSourcePath } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
-import {readdirSync,readFileSync} from 'node:fs';
-import {join,} from 'node:path';
+import {readFileSync} from 'node:fs';
+import { join } from 'node:path';
 import {describe,it} from 'node:test';
 import {fileURLToPath} from 'node:url';
 
@@ -22,10 +23,10 @@ const FILES_READING_SERVICE_NAME=[
   'features/end.js'
 ];
 
-const filesUnder=folder=>readdirSync(join(APP,folder),{withFileTypes:true}).flatMap(entry=>
+const filesUnder=folder=>listSourceEntries(join(APP,folder)).flatMap(entry=>
   entry.isDirectory() ? filesUnder(join(folder,entry.name)) : [join(folder,entry.name)]);
 const sources=SOURCE_FOLDERS.flatMap(filesUnder).filter(file=>SOURCE_FILE.test(file));
-const sourcesMentioning=pattern=>sources.filter(file=>pattern.test(readFileSync(join(APP,file),'utf8')));
+const sourcesMentioning=pattern=>sources.filter(file=>pattern.test(readFileSync(resolveSourcePath(join(APP,file)),'utf8')));
 
 describe('Where a card\'s caption is decided',()=>{
   it('reads the app\'s sources: more than a hundred, the card component among them',()=>{
@@ -52,6 +53,6 @@ describe('Where a card\'s caption is decided',()=>{
 
   it('removes the retired Collect caption, card-record setting and earned-card lock',()=>{
     assert.deepEqual(sourcesMentioning(/\.service-name\b|TABLE_CARD_RECORDS/),[]);
-    assert.doesNotMatch(readFileSync(join(APP,'assets/drawings/sprite.svg'),'utf8'),/id="i-lock"/);
+    assert.doesNotMatch(readFileSync(resolveSourcePath(join(APP,'assets/drawings/sprite.svg')),'utf8'),/id="i-lock"/);
   });
 });

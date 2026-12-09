@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {after,before,describe,it} from 'node:test';
 import {openPage} from '../../scripts/look/page.mjs';
 import {openTable,setSeatInTurn} from './table-page.mjs';
-import {laidTiltShare} from '../../src/apps/cloudforest/features/laid-tilt.mjs';
-import {TABLE_LAYOUT} from '../../src/apps/cloudforest/build/config.mjs';
+import {laidTiltShare} from '../../src/cloudforest/managers/scene/laid-tilt.mjs';
+import {TABLE_LAYOUT} from '../../src/cloudforest/build/config.mjs';
 
 const WIDTH = 1440;
 const TWO_SEAT_LAST_CARD = '?state=choose&seats=2';

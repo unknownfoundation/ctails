@@ -1,7 +1,7 @@
 // Match complete facts from product records against the letters left after pseudo-locale substitution.
-import { initial } from '../../../src/apps/cloudsoup/components/service-icon/initial.mjs';
-import { letterOf } from '../../../src/apps/cloudsunset/build/icons.mjs';
-import { sourceAddressLabel } from '../../../src/family/components/source-links/source-links.mjs';
+import { initial } from '../../../src/cloudsoup/views/reference/letter-tile-initial.mjs';
+import { letterOf } from '../../../src/cloudsunset/build/icons.mjs';
+import { sourceAddressLabel } from '../../../src/shared/views/sources/source-links.mjs';
 import { decodedCss } from '../../../scripts/check/interface-words/lexemes.mjs';
 const LOCALE_MARK = /⟦[\p{L}\p{M}]+⟧/gu;
 const LETTER_RUN = /[\p{L}\p{M}]+/gu;

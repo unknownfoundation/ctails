@@ -8,6 +8,7 @@ import { parse, walk } from '../../../scripts/check/html.mjs';
 import { reportFixture } from '../../lib/report-fixture.mjs';
 import { writeReview } from '../../lib/review-page.mjs';
 import { ROOT } from '../../lib/roots.mjs';
+import { copySourceFiles } from '../checks/tree.mjs';
 import { folder, frame } from './review-fixture.mjs';
 
 const state = { page: 'site/page.html', state: '?open', plays: 'slide' };
@@ -31,6 +32,7 @@ function plant(dir, runner) {
   copy('tests/lib/roots.mjs');
   copy('tests/lib/build-reference.mjs');
   copy('scripts/build/places.mjs');
+  copySourceFiles(dir);
   copy('tests/lib/selection.mjs');
   if (!existsSync(join(dir, 'tests/lib/browser.mjs'))) {
     for (const name of ['pixels', 'review-index']) symlinkSync(join(ROOT, 'tests/lib', name + '.mjs'), join(dir, 'tests/lib', name + '.mjs'));

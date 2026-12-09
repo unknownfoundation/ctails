@@ -1,9 +1,10 @@
 // The owners' four changes to the information and links inside a service card.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
-import { AREAS } from '../../../src/apps/cloudsoup/build/content.mjs';
-import { cardPage } from '../../../src/apps/cloudsoup/build/paths.mjs';
+import { AREAS } from '../../../src/cloudsoup/build/read-reference.mjs';
+import { cardPage } from '../../../src/cloudsoup/build/paths.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { built, cardArticle } from './page-records.mjs';
 
@@ -37,7 +38,7 @@ it('OW.03 each retired S3 feature names the feature once and links to Sunset', (
   assert.ok(notices.every((node,index)=>textOf(node).split(s3.partNotes[index].name.text).length===2));
   assert.ok(notices.every(node=>!textOf(node).includes('Announced')));
   assert.ok(notices.every(node=>/cloudsunset\/index.html#/.test([...walk(node)].find(child=>child.name==='a').attributes.href)));
-  const css = readFileSync(new URL('../../../src/apps/cloudsoup/components/service-card/service-card.css', import.meta.url), 'utf8');
+  const css = readFileSync(resolveSourceUrl('src/apps/cloudsoup/components/service-card/service-card.css'), 'utf8');
   assert.match(css, /\.retire-parts\s*\{[^}]*grid-template-columns: max-content max-content minmax\(0, 1fr\) max-content/);
   assert.match(css, /\.retire\.is-part\s*\{[^}]*grid-template-columns: subgrid/);
   for (const row of notices) {

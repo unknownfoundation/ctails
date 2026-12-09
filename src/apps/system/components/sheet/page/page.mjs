@@ -5,7 +5,7 @@ import { T } from '../../../build/locales.mjs';
 import { aboutFoot } from '../../base/about/about.mjs';
 import { FAMILY, STYLES, SCRIPT } from '../../../build/paths.mjs';
 import { PRODUCTS } from '../../../build/content.mjs';
-import { QUIZ_VERDICT_GLYPHS } from '../../../../../family/components/choice/verdict-heading.mjs';
+import { QUIZ_VERDICT_GLYPHS } from '../../../../../shared/views/controls/verdict-heading.mjs';
 import { drawing, figures } from '../../../build/drawings.mjs';
 import { section } from '../sections/sections.mjs';
 import { whoHasWhat } from '../who-has-what/who-has-what.mjs';

@@ -1,5 +1,5 @@
 // Text marked as a source address must match the link it names.
-import { sourceAddressLabel } from '../../../src/family/components/source-links/source-links.mjs';
+import { sourceAddressLabel } from '../../../src/shared/views/sources/source-links.mjs';
 
 const ADDRESS_PATH_MARK = 'data-address-path';
 

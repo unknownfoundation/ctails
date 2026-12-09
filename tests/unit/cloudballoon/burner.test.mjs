@@ -1,4 +1,5 @@
 // The burner takes the rise and return from the same motion scale as the stylesheet.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
@@ -22,7 +23,7 @@ it('R090 the burner rises higher on the next press and returns to its score when
   let translate = 'none';
   let sounds = 0;
   let finishBurn;
-  const source = readFileSync(new URL('../../../src/apps/cloudballoon/features/burner.js', import.meta.url), 'utf8');
+  const source = readFileSync(resolveSourceUrl('src/apps/cloudballoon/features/burner.js'), 'utf8');
   const burn = runInNewContext(source + '\nprepareBurner(aero);', {
     aero, css: { getPropertyValue: name => tokens[name] }, ms: () => 1,
     getComputedStyle: () => ({ translate }),

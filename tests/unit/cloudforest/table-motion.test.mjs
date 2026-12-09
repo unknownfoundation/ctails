@@ -1,4 +1,5 @@
 // The browser owns animation time. These controls supply finish, pause and play receipts.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
@@ -8,7 +9,7 @@ import {startCollect} from './collect-table-fixture.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 
 const features=new URL('../../../src/apps/cloudforest/features/',import.meta.url);
-const read=name=>readFileSync(new URL(name,features),'utf8');
+const read=name=>readFileSync(resolveSourceUrl(new URL(name,features)),'utf8');
 
 function motionElement(){
   const animations=[];

@@ -1,4 +1,5 @@
 // The launcher exercises each real runner with a local browser double, including zero-work shards.
+import { resolveSourcePath } from '../../lib/roots.mjs';
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -22,7 +23,7 @@ function addressTree(product, states, addressWork = {}) {
     'src/apps/cloudforest/locales/clock.json', 'src/apps/cloudforest/locales/score.json',
     'tests/lib/roots.mjs', 'tests/lib/build-reference.mjs', 'tests/lib/selection.mjs', 'tests/lib/action-positions.mjs', 'scripts/build/places.mjs',
     wrapper,
-  ].map(path => [path, readFileSync(new URL('../../../' + path, import.meta.url), 'utf8')]));
+  ].map(path => [path, readFileSync(resolveSourcePath(path), 'utf8')]));
   Object.assign(files, {
     ['src/apps/' + product + '/pages.json']: { pages: { [page]: {} }, states: states.map(state => ({ page, state })) },
     ['src/apps/' + product + '/dist/' + page]: '<h1>Example</h1>',
@@ -134,7 +135,7 @@ function fixture() {
     'tests/lib/review-index.mjs', 'scripts/look/page.mjs', 'scripts/test/report-run.mjs', 'scripts/build/places.mjs',
     ...runners.map((runner) => `tests/${runner}/run.mjs`), 'tests/frames/same.mjs', 'tests/frames/states.mjs',
     ...['balloon', 'judge', 'measure', 'sunset'].map((name) => `tests/geometry/${name}.mjs`)]) {
-    files[path] = readFileSync(new URL('../../../' + path, import.meta.url), 'utf8');
+    files[path] = readFileSync(resolveSourcePath(path), 'utf8');
   }
   files['tests/lib/browser.mjs'] = `
     export const viewsOf = (value) => value.split(',').map((width) => [width, Number(width), 740]);

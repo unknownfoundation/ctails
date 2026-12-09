@@ -1,12 +1,13 @@
 // Reopen a position after competing edits and remove incompatible positions.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe,it } from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {ladder} from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
+import {ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
 import {startBoardGame} from './board-game-position.mjs';
 import {lastCardTable} from './sheet-table.mjs';
-import { savedGame } from '../../../src/apps/cloudforest/features/saved-game.mjs';
+import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
 import { storeFixture, storeSnapshot } from './fixtures.mjs';
 
 const base={tableId:'id',v:18,revision:0,game:'last-card',areas:['one'],answerMs:120000,
@@ -140,7 +141,7 @@ describe('The saved table at opening',()=>{
     let chosen;
     const started=[];
     const notices=[];
-    const areas=readFileSync(new URL('../../../src/apps/cloudforest/features/areas.js',import.meta.url),'utf8');
+    const areas=readFileSync(resolveSourceUrl('src/apps/cloudforest/features/areas.js'),'utf8');
     const replace=runInNewContext(areas+'\nloadAnswerIndex=async()=>{};replaceLostGame',{
       window:{},setEl:null,PARAM:{},address:new URLSearchParams(),
       GAME_LAST_CARD:'last-card',DATA:{shared:{},offers:{}},savedGame(){},settings(){},

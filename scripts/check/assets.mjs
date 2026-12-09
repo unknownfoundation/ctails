@@ -13,8 +13,7 @@
 //
 //   node scripts/check/assets.mjs [<site>] [--root=<folder>]
 import { join, basename, posix, sep, relative } from 'node:path';
-import { existsSync } from 'node:fs';
-import { ROOT, APPS, ALL_APPS, only, rel, read, walk, report, constants, walkAppCode } from './lib.mjs';
+import { pathExists, ROOT, APPS, ALL_APPS, only, rel, read, walk, report, constants, walkAppCode } from './lib.mjs';
 
 const REGISTRY = 'assets.json';
 const FOLDER_END = '/';
@@ -33,7 +32,7 @@ let filesRead = 0;
 function checkFolder(where, folder, row, files) {
   const listedBy = row[LISTED_BY];
   const file = typeof listedBy === 'string' ? join(ROOT, listedBy) : null;
-  if (!file || !existsSync(file)) { findings.push(`${where}: ${folder} names no ${LISTED_BY} file that exists`); return; }
+  if (!file || !pathExists(file)) { findings.push(`${where}: ${folder} names no ${LISTED_BY} file that exists`); return; }
   const listed = JSON.parse(read(file)).files;
   if (listed === null || typeof listed !== 'object' || Array.isArray(listed) || Object.keys(listed).length === 0) { findings.push(`${where}: ${folder} is listed by ${listedBy}, which holds no files`); return; }
   const present = files.filter((f) => f.startsWith(folder)).map((f) => f.slice(folder.length));
@@ -44,10 +43,10 @@ function checkFolder(where, folder, row, files) {
 // a registry against its folder and the sources that name its files; `family`: the family's registry, whose files the
 // sites name (in their code, their build.json, their content and config) and whose users are the sites
 function check(dir, src, family = false) {
-  if (!existsSync(dir)) return;
+  if (!pathExists(dir)) return;
   const file = join(dir, REGISTRY);
   const files = walk(dir, (n) => n !== REGISTRY).map((f) => relative(dir, f).split(sep).join(posix.sep));
-  if (!existsSync(file)) { findings.push(`${rel(dir)}: an assets folder with no registry (${REGISTRY})`); return; }
+  if (!pathExists(file)) { findings.push(`${rel(dir)}: an assets folder with no registry (${REGISTRY})`); return; }
   const reg = JSON.parse(read(file));
   const where = rel(file);
   const rows = reg.files || {};
@@ -56,9 +55,9 @@ function check(dir, src, family = false) {
   const code = family ? walk(src, name => SOURCE.test(name)) : walkAppCode(src, name => SOURCE.test(name));
   const withBuild = (app, files) => {
     const build = join(app, 'build.mjs');
-    return (existsSync(build) ? [...files, build] : files).map(read).join('\n');
+    return (pathExists(build) ? [...files, build] : files).map(read).join('\n');
   };
-  const sites = family ? ALL_APPS.filter((a) => existsSync(join(ROOT, 'src/apps', a, 'build.json'))) : [];
+  const sites = family ? ALL_APPS.filter((a) => pathExists(join(ROOT, 'src/apps', a, 'build.json'))) : [];
   const siteCode = new Map(sites.map(site => {
     const app = join(ROOT, 'src/apps', site);
     return [site, withBuild(app, walkAppCode(app, name => SOURCE.test(name)))];
@@ -71,8 +70,8 @@ function check(dir, src, family = false) {
   const iconNames = new Set(sites.filter((a) => ICON_FIELD_TO_FILE.test(siteCode.get(a)))
     .flatMap((a) => [...siteData(a).matchAll(/"icon"\s*:\s*"([a-z0-9-]+)"/g)].map((m) => `icons/${m[1]}.svg`)));
   const known = (n) => family ? sites.includes(n) :
-    existsSync(join(src, 'components', n)) ||
-    ['lib', 'build'].some(folder => existsSync(join(src, folder, n + '.mjs')));
+    pathExists(join(src, 'components', n)) ||
+    ['lib', 'build'].some(folder => pathExists(join(src, folder, n + '.mjs')));
   // the drawings code names through a constant: drawing(CREATURE_HEDGEHOG) names what CREATURE_HEDGEHOG holds
   const held = constants(code.filter(path => /\.m?js$/.test(path)));
   const drawn = new Set([...sources.matchAll(/drawing\(([A-Z][A-Z0-9_]*)\b/g)].map((m) => held.get(m[1])).filter(Boolean));

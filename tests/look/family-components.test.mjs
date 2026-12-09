@@ -1,22 +1,24 @@
 // Browser assertions for the family components before individual products adopt them.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { describe, it } from 'node:test';
 import { ratio } from '../../src/apps/system/build/palettes.mjs';
-import { bindReadingSheet } from '../../src/family/features/reading-sheet.mjs';
-import { renderAboutBody } from '../../src/family/components/about/about.mjs';
-import { renderConfirmationSheet, renderReadingSheet } from '../../src/family/components/sheet/sheet.mjs';
-import { renderSectionSources, renderSourceLinks } from '../../src/family/components/source-links/source-links.mjs';
+import { bindReadingSheet } from '../../src/shared/interaction/reading-sheet.mjs';
+import { renderAboutBody } from '../../src/shared/views/windows/about.mjs';
+import { renderConfirmationSheet, renderReadingSheet } from '../../src/shared/views/windows/sheet.mjs';
+import { renderSectionSources, renderSourceLinks } from '../../src/shared/views/sources/source-links.mjs';
 import { foot, sceneOf } from '../../scripts/build/foot.mjs';
 import { escapeHtml } from '../../scripts/build/escape.mjs';
 import { PUBLIC_PRODUCTS } from '../../scripts/build/places.mjs';
 import { addressPage } from '../addresses/page.mjs';
 import { reachedState } from '../addresses/registered.mjs';
 import { browser, sleep } from '../lib/browser.mjs';
+import { copySourceFiles } from '../unit/checks/tree.mjs';
+import { copySourceFolder, resolveSourceUrl } from '../lib/roots.mjs';
 
 const PORT = Number(process.env.LOOK_BROWSER_PORT ?? 9728);
 const SETTLE = 150;
@@ -35,7 +37,7 @@ const OPTIONAL_STYLES = [
   'src/family/tokens/interaction.tokens.json', 'src/family/components/sheet/shapes.css',
   'src/family/components/source-links/source-links.css', 'src/family/components/foot/foot.css',
 ];
-const read = name => readFileSync(new URL(name, FAMILY), 'utf8');
+const read = name => readFileSync(resolveSourceUrl(new URL(name, FAMILY)), 'utf8');
 const built = (product, name) => new URL(`src/apps/${product}/dist/${product}/${name}`, SITE);
 const json = name => JSON.parse(read(name));
 const words = Object.fromEntries(['about', 'bar', 'common', 'masthead', 'source'].map(name => [name, json('locales/' + name + '.json')]));
@@ -53,9 +55,10 @@ function buildOptionalStyles(folder) {
   const app = join(folder, 'src/apps', 'fixture');
   mkdirSync(scripts, { recursive: true });
   mkdirSync(app, { recursive: true });
-  symlinkSync(fileURLToPath(FAMILY), join(folder, 'src/family'), 'dir');
+  copySourceFolder(FAMILY, join(folder, 'src/family'));
   const builder = join(scripts, 'css.mjs');
   copyFileSync(new URL('scripts/build/css.mjs', SITE), builder);
+  copySourceFiles(folder);
   writeFileSync(join(app, 'build.json'), JSON.stringify({ styles: { out: 'optional.css', layer: 'cloud', files: OPTIONAL_STYLES } }));
   const result = spawnSync(process.execPath, [builder, 'fixture'], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);

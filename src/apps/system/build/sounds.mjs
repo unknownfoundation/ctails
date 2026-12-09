@@ -3,6 +3,7 @@
 // (src/apps/<site>/dist/<site>/sound.js), each with the --snd-* lengths its product's bundled stylesheet gives it. The
 // names content/sounds.json shows are checked against the names each script holds: the keys of its SOUNDS = { … }, or
 // of the sounds of the SETTINGS its build set into it; a script played by a method of its own offers that method too.
+import { openSourceFiles } from '../../../../scripts/repository/source-files.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { FAMILY_SRC, PRESS_SCRIPT, builtOf, addressOf } from './paths.mjs';
@@ -89,6 +90,10 @@ function check() {
 }
 
 // the key the family's sound keeps the bar's switch under
-const switchKey = () => (SWITCH.exec(read(SOUND_FILE)) || [, ''])[1];
+const switchKey = () => {
+  const sources = openSourceFiles();
+  if (!sources.exists(SOUND_FILE)) { warn(`no ${relative(ROOT, SOUND_FILE)}: build its product first`); return ''; }
+  return (SWITCH.exec(sources.read(SOUND_FILE, 'utf8')) || [, ''])[1];
+};
 
 export { scripts, check, switchKey };

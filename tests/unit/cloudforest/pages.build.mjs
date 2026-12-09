@@ -4,17 +4,18 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { pages, parts } from '../../../src/apps/cloudforest/components/shared/page/page.mjs';
-import { forest, printedCard, printedRank, ruleBook } from '../../../src/apps/cloudforest/build/page-data.mjs';
-import { CARDS } from '../../../src/apps/cloudforest/build/content.mjs';
-import { isOfferReady, selectedOffer } from '../../../src/apps/cloudforest/lib/offer.mjs';
-import { savedGame } from '../../../src/apps/cloudforest/features/saved-game.mjs';
-import { settings } from '../../../src/apps/cloudforest/features/settings.mjs';
-import { answers } from '../../../src/apps/cloudforest/features/answers.mjs';
+import { forest, printedCard, printedRank, ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
+import { CARDS } from '../../../src/cloudforest/build/content.mjs';
+import { isOfferReady, selectedOffer } from '../../../src/cloudforest/engine/offer.mjs';
+import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
+import { settings } from '../../../src/cloudforest/adapters/table-settings.mjs';
+import { answers } from '../../../src/cloudforest/adapters/answer-history.mjs';
 
 import { lineage, parse, textOf, walk } from '../../../scripts/check/html.mjs';
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 
 const root = new URL('../../../', import.meta.url);
-const read = path => readFileSync(new URL(path, root), 'utf8');
+const read = path => readFileSync(resolveSourceUrl(path), 'utf8');
 const base = 'src/apps/cloudforest/';
 const feature = name => read(base + 'features/' + name + '.js');
 const manifest = JSON.parse(read(base + 'build.json'));
@@ -290,7 +291,7 @@ describe('Forest pages', () => {
     const sheet = CARDS.sheet;
     t.after(() => { CARDS.sheet = sheet; });
     CARDS.sheet = sheet.filter(slot => slot.suit !== card.suit || slot.rank !== card.rank);
-    const missing = await import('../../../src/apps/cloudforest/build/page-data.mjs?missing-illustration');
+    const missing = await import('../../../src/cloudforest/build/page-data.mjs?missing-illustration');
     assert.throws(() => missing.printedCard(card.id), error =>
       [card.id,card.suit,card.rank,'artwork'].every(key => error.message.includes(key)));
     assert.throws(() => printedRank('absent-rank'), /config\/deck\.json: absent-rank/);

@@ -1,9 +1,9 @@
 // Rule sheets give the expected play through the public table actions.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { savedGame } from '../../../src/apps/cloudforest/features/saved-game.mjs';
-import { selectedOffer } from '../../../src/apps/cloudforest/lib/offer.mjs';
-import { forest } from '../../../src/apps/cloudforest/build/page-data.mjs';
+import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
+import { selectedOffer } from '../../../src/cloudforest/engine/offer.mjs';
+import { forest } from '../../../src/cloudforest/build/page-data.mjs';
 import { card, makeSeats, storeFixture, storeSnapshot } from './fixtures.mjs';
 import { cards, game, hand, ladderCards, rule, shared } from './sheet-table.mjs';
 import { defaultLengthOf } from './board-game-position.mjs';
@@ -150,7 +150,7 @@ describe('Cloud Forest rule sheets', () => {
   });
 
   it('A saved setting from the preceding setup falls back to the sheet default when it is unavailable', async () => {
-    const { settings } = await import('../../../src/apps/cloudforest/features/settings.mjs');
+    const { settings } = await import('../../../src/cloudforest/adapters/table-settings.mjs');
     const previous = {v:1,shared:{seats:makeSeats(4)},games:{collect:{length:{unit:'rounds',value:5}}}};
     const offers = selectedOffer({rule:rule('collect'),cards,seats:4,answerSeconds:120});
     const draft = settings({store:{getItem:()=>JSON.stringify(previous)}}).draft({game:'collect',rule:rule('collect'),

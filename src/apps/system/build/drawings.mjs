@@ -3,20 +3,20 @@
 // whole are the family's (src/family/assets/animals/figures.svg): figures() gives the groups of its <defs> that a
 // page's drawings use, as they stand, its comments and blank lines left out (a group no drawing uses is left out too:
 // the browser draws the page a shade apart where the sprite carries more).
-import { readFileSync } from 'node:fs';
+import { openSourceFiles } from '../../../../scripts/repository/source-files.mjs';
 import { join } from 'node:path';
 import { drawingsIn } from '../../../../scripts/build/drawings.mjs';
-import { APP, FAMILY_SRC } from './paths.mjs';
+import { SOURCE_ROOT, APP, FAMILY_SRC } from './paths.mjs';
 
 const FIGURES = join(FAMILY_SRC, 'assets', 'animals', 'figures.svg');
 const DEFS_OPEN = '<defs>';
 const DEFS_CLOSE = '</defs>';
 
-const { drawing } = drawingsIn(join(APP, 'assets', 'drawings'));
+const { drawing } = drawingsIn(join(APP, 'assets', 'drawings'), SOURCE_ROOT);
 
 // the top-level elements of the family's <defs>, each with its id, in the file's order
 function groups() {
-  const svg = readFileSync(FIGURES, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const svg = openSourceFiles().read(FIGURES, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
   const defs = svg.slice(svg.indexOf(DEFS_OPEN) + DEFS_OPEN.length, svg.indexOf(DEFS_CLOSE));
   const out = []; let depth = 0, start = -1;
   for (const m of defs.matchAll(/<(\/?)([\w-]+)[^>]*?(\/?)>/g)) {

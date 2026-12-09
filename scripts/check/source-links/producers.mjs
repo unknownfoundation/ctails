@@ -1,9 +1,9 @@
 // Run the answer painters against shipped records and word payloads, without starting a browser.
-import { readFileSync } from 'node:fs';
+import { openSourceFiles } from '../../repository/source-files.mjs';
 import { createContext, runInContext, runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
-import { WEB_SEARCH_ENABLED } from '../../../src/family/components/source-links/web-search-config.mjs';
-import { sourcePageAddress } from '../../../src/family/components/source-links/source-links.mjs';
+import { WEB_SEARCH_ENABLED } from '../../../src/shared/views/sources/web-search-config.mjs';
+import { sourcePageAddress } from '../../../src/shared/views/sources/source-links.mjs';
 import { escapeHtml } from '../../build/escape.mjs';
 import { readPart } from '../../build/parts.mjs';
 import { parse, textOf, walk } from '../html.mjs';
@@ -14,7 +14,7 @@ const LINES = /\n/g;
 const OUTSIDE_ADDRESS = /^https?:\/\//i;
 const SOURCE_COMMENTS = /^\/\/[^\n]*\n/gm;
 const sourceDeclarations = name => {
-  return readFileSync(new URL('../../../src/family/components/source-links/' + name + '.mjs', import.meta.url), 'utf8')
+  return openSourceFiles().readFile('src/family/components/source-links/' + name + '.mjs', 'utf8')
     .replace(/^import [^\n]*\n/gm, '').replace(/^export /gm, '').trim();
 };
 const SOURCE_DECLARATIONS = sourceDeclarations('source-links');

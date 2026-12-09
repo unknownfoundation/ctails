@@ -3,12 +3,12 @@
 import { join } from 'node:path';
 import { wordsOf, form, familyTree } from '../../../../scripts/build/words.mjs';
 import { ROOT } from '../../../../scripts/build/places.mjs';
-import { APP } from './paths.mjs';
+import { SOURCE_ROOT, APP } from './paths.mjs';
 import { E } from '../../../../scripts/build/escape.mjs';
 
 const SLOT = /\{(\w+)\}/g;
 
-const { used, find: findOwn, ownWords } = wordsOf(join(APP, 'locales'));
+const { used, find: findOwn, ownWords } = wordsOf(join(APP, 'locales'), SOURCE_ROOT);
 
 // a word the sheet shows as a product or the family says it is written as a pointer to that word, not a copy:
 // "@cloudballoon:choice.answer", "@family:common.awsPage"

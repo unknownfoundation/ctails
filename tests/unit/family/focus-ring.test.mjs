@@ -1,10 +1,11 @@
 // Focus restoration follows the last input and loses its marker on blur.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const source = readFileSync(new URL('../../../src/family/features/focus-ring.js', import.meta.url), 'utf8');
+const source = readFileSync(resolveSourceUrl('src/family/features/focus-ring.js'), 'utf8');
 
 describe('focus ring', () => {
   it('N108 only the pointer restores quiet focus between two keyboard restorations', () => {

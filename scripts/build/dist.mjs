@@ -13,6 +13,7 @@
 // is asked for) also gets them and their list written, by parts.mjs, which holds their budget.
 //
 //   node scripts/build/dist.mjs <site>
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, existsSync, unlinkSync, rmdirSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +24,7 @@ import { firstLoad } from '../lib/first-load.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const site = process.argv[2];
-if (!site || !existsSync(join(ROOT, 'src/apps', site))) { console.error('usage: node scripts/build/dist.mjs <site>'); process.exit(2); }
+if (!site || !openSourceFiles().hasPath(join('src/apps', site))) { console.error('usage: node scripts/build/dist.mjs <site>'); process.exit(2); }
 const DIST = join(ROOT, 'src/apps', site, 'dist');
 const FAMILY = join(ROOT, 'src/family');
 // a file written here, not copied
@@ -41,7 +42,7 @@ const FROM = [
   ['family/', FAMILY],
   [`${site}/`, join(ROOT, 'src/apps', site)],
   // another site's file, as that site's build ships it (the design system's sheet of sounds plays each site's own)
-  ...readApps(ROOT).filter((s) => s !== site).map((s) => [`${s}/`, join(ROOT, 'src/apps', s, 'dist', s)]),
+  ...readApps(ROOT, undefined, openSourceFiles()).filter((s) => s !== site).map((s) => [`${s}/`, join(ROOT, 'src/apps', s, 'dist', s)]),
 ];
 const FILE = /\.(css|js|mjs|json|svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf|otf)$/i;
 
@@ -66,12 +67,14 @@ function take(abs) {
   if (copied.has(at)) return;
   copied.add(at);
   if (MADE[at]) { mkdirSync(dirname(abs), { recursive: true }); writeFileSync(abs, MADE[at]()); return; }
-  let src = source(at);
-  if (!src || !existsSync(src)) {
+  const logical = source(at);
+  let src;
+  if (!logical || !openSourceFiles().exists(logical)) {
     // a file the build wrote into dist itself (the site's bundled stylesheet) has no source to copy: it is read as it is
     if (!existsSync(abs)) { faults++; console.error(`dist: no source for ${at}`); return; }
     src = abs;
   } else {
+    src = openSourceFiles().locate(logical);
     mkdirSync(dirname(abs), { recursive: true });
     copyFileSync(src, abs);
   }
@@ -95,7 +98,7 @@ for (const page of pages) {
 // The files a site's script asks for at run time, by an address it builds (Cloud Forest's "another animal" sets
 // '../family/animals/' + a + '.svg'): no page names them, so the site lists them in the `dist` part of its
 // src/apps/<site>/build.json, { "files": ["family/animals/owl.svg", …] }, each a path in dist/.
-const build = JSON.parse(readFileSync(join(ROOT, 'src/apps', site, 'build.json'), 'utf8'));
+const build = JSON.parse(openSourceFiles().read(join(ROOT, 'src/apps', site, 'build.json'), 'utf8'));
 const extra = build.dist;
 if (extra) for (const f of extra.files) take(join(DIST, f));
 if (extra?.deferredFiles) {

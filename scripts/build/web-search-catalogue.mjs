@@ -1,5 +1,5 @@
 // The route contract keeps every Search the web surface and query slot checkable before a product is built.
-import { buildWebSearch } from '../../src/family/components/source-links/web-search.mjs';
+import { buildWebSearch } from '../../src/shared/views/sources/web-search.mjs';
 const VERDICTS = ['right', 'wrong', 'late'];
 const ANSWERS = ['One', 'Two'];
 const NO_REPLACEMENT = 'not-recorded';

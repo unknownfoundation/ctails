@@ -3,8 +3,9 @@
 // Checks direct names and literal properties for browser effects. This is a source check, with no
 // name resolution for aliases, computed properties, generated script text or names shared by a bundle.
 //   node scripts/check/layers.mjs [<site>] [--root=<folder>]
-import { join, posix } from 'node:path';
+import { join } from 'node:path';
 import { APPS, ROOT, read, rel, report, walk } from './lib.mjs';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { decodedLiteral, lexemes } from './interface-words/lexemes.mjs';
 
 const FOLDERS = ['lib', 'features', 'components', 'consts', 'build'];
@@ -59,8 +60,8 @@ function modulePath(tokens, index) {
 
 function targetFolder(file, specifier) {
   if (!specifier.startsWith('.')) return null;
-  const target = posix.join(posix.dirname(file), specifier);
-  if (target.startsWith('scripts/build/')) return 'scripts/build';
+  const target = openSourceFiles(ROOT).resolveImportPath(file, specifier);
+  if (target?.startsWith('scripts/build/')) return 'scripts/build';
   return DOMAIN_PATH.exec(target)?.[1];
 }
 

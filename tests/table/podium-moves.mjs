@@ -1,12 +1,12 @@
 // Plan a winning review deal so the keyboard sweep spends each press on a legal move.
 import assert from 'node:assert/strict';
-import { forest, ruleBook } from '../../src/apps/cloudforest/build/page-data.mjs';
-import { frozenTable } from '../../src/apps/cloudforest/build/table-reviews.mjs';
-import { collectReviewPosition } from '../../src/apps/cloudforest/components/table/game-collect/review.mjs';
-import { collect } from '../../src/apps/cloudforest/lib/game-collect.mjs';
-import { lastCardGame } from '../../src/apps/cloudforest/lib/game-last-card.mjs';
-import { tableEngine } from '../../src/apps/cloudforest/lib/table.mjs';
-import { seeded } from '../../src/family/lib/random.mjs';
+import { forest, ruleBook } from '../../src/cloudforest/build/page-data.mjs';
+import { frozenTable } from '../../src/cloudforest/build/table-reviews.mjs';
+import { collectReviewPosition } from '../../src/cloudforest/build/collect-review.mjs';
+import { collect } from '../../src/cloudforest/engine/games/game-collect.mjs';
+import { lastCardGame } from '../../src/cloudforest/engine/games/game-last-card.mjs';
+import { tableEngine } from '../../src/cloudforest/engine/table.mjs';
+import { seeded } from '../../src/shared/adapters/random.mjs';
 
 const LAST_CARD_ORDER = ['queen', 'number', 'ace', 'jack', 'joker', 'king'];
 const MOVE_LIMIT = 1000;

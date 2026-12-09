@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { makeTree, removeTrees } from '../checks/tree.mjs';
+import { copySourceFiles, makeTree, removeTrees } from '../checks/tree.mjs';
 
 const screen = 'cloudsoup/index.html';
 const registry = { states: [{ page: screen, state: '' }] };
@@ -30,6 +30,7 @@ function journalTree(t, files) {
   for (const path of ['scripts/build/escape.mjs', 'scripts/build/places.mjs']) {
     cpSync(new URL('../../../' + path, import.meta.url), join(root, path));
   }
+  copySourceFiles(root);
   return root;
 }
 

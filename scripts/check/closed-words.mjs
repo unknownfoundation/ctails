@@ -17,8 +17,7 @@
 // closed-words/sites.json sets the product scope. An empty list runs the planted cases alone.
 //
 //   node scripts/check/closed-words.mjs [<site>] [--dry] [--root=<folder>]
-import { existsSync } from 'node:fs';
-import { only, read, rel, report } from './lib.mjs';
+import { pathExists, only, read, rel, report } from './lib.mjs';
 import { runBuilt, checkFile } from './built.mjs';
 import { judge, staleSets } from './closed-words/judge.mjs';
 import { PLANTS } from './closed-words/plants.mjs';
@@ -26,7 +25,7 @@ import { partMarkup } from './texts/parts.mjs';
 
 // the table of words, read in the tree the run checks; its absence is a finding, said on the count line
 const WORDS_FILE = checkFile('closed-words', 'words.json');
-if (!existsSync(WORDS_FILE)) report('closed-words', [`${rel(WORDS_FILE)}: the table of the closed sets' words is missing`], [[0, 'tables of words']]);
+if (!pathExists(WORDS_FILE)) report('closed-words', [`${rel(WORDS_FILE)}: the table of the closed sets' words is missing`], [[0, 'tables of words']]);
 const words = JSON.parse(read(WORDS_FILE));
 
 runBuilt({

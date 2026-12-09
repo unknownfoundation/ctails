@@ -7,13 +7,14 @@
 //   4. a part missing, not in the list, registering nothing, or whose list is missing is failed, with the reason.
 //   5. a part has three states, idle before it is asked: loading, ready, failed; a failed one is loaded again by retry.
 //   6. the checksum is the SHA-256 of the content's JSON, the one the build's list writes.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { listParts } from '../../../scripts/build/parts.mjs';
 
-const LOADER_SOURCE = readFileSync(new URL('../../../src/family/features/loader.js', import.meta.url), 'utf8');
+const LOADER_SOURCE = readFileSync(resolveSourceUrl('src/family/features/loader.js'), 'utf8');
 const BASE = 'parts/';
 const LIST_URL = 'parts/parts.js';
 const SHA256_OF_ARRAY_1_2_3 = 'a615eeaee21de5179de080de8c3052c8da901138406ba71c38c032845f7d54f4';

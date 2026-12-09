@@ -1,7 +1,7 @@
 // The answer clock warns once at thirty seconds and counts the last ten aloud, so a player does not lose a turn unawares.
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
+import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
 import { startBoardGame } from './board-game-position.mjs';
 
 const SECOND=1000;

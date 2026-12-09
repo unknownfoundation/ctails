@@ -1,4 +1,5 @@
 // The same picture reached twice and a font in an imported sheet distinguish first-load totals.
+import { writeFixtureMap } from '../../lib/roots.mjs';
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -13,6 +14,7 @@ const tool = fileURLToPath(new URL('../../../scripts/inventory/weight-by-kind.mj
 function makeDeliveryTree(files) {
   const root = makeTree({ 'LICENSE': 'Code licence', 'LICENSE-CONTENT': 'Content licence', ...files });
   cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+  writeFixtureMap(root);
   return root;
 }
 

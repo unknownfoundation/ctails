@@ -1,12 +1,13 @@
 // How soon an end is, as the build decides it for a row, a Next to go item, a tile and a plate: one scale, one
 // function from a day and an end.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SOON_STEPS, periodSoonOn, soonOn } from '../../../src/apps/cloudsunset/build/dates.mjs';
 
-const SETTINGS = new URL('../../../src/apps/cloudsunset/config/site.json', import.meta.url);
+const SETTINGS = resolveSourceUrl('src/apps/cloudsunset/config/site.json');
 // the scale's limits: an end is near up to nearDays days away, mid up to midDays, far beyond
 const { nearDays: NEAR_DAYS, midDays: MID_DAYS } = JSON.parse(readFileSync(fileURLToPath(SETTINGS), 'utf8'));
 const DAY_MS = 24 * 60 * 60 * 1000;

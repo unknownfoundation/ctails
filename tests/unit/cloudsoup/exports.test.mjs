@@ -1,8 +1,9 @@
 // Every name a module of Cloud Soup's lib/ exports is imported by another file of the site or by its unit tests: an
 // export nobody imports drifts unseen.
+import { listSourceNames, listSourceEntries, resolveSourcePath } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync} from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,9 +19,10 @@ const destructured = (name) => new RegExp(`const \\{([^}]*)\\} = ${name};`, 'g')
 const member = (name) => new RegExp(`\\b${name}\\.(\\w+)`, 'g');
 
 function walk(folder) {
-  return readdirSync(folder).flatMap((name) => {
+  return listSourceEntries(folder).flatMap(entry => {
+    const { name } = entry;
     const path = join(folder, name);
-    return statSync(path).isDirectory() ? walk(path) : /\.m?js$/.test(name) ? [path] : [];
+    return entry.isDirectory() ? walk(path) : /\.m?js$/.test(name) ? [path] : [];
   });
 }
 
@@ -29,7 +31,7 @@ describe('the exports of lib/', () => {
     const files = [...CODE_FOLDERS.flatMap(folder => walk(join(APP, folder))), join(APP, 'build.mjs'), ...walk(TESTS)];
     const imported = new Set();
     for (const file of files) {
-      const text = readFileSync(file, 'utf8');
+      const text = readFileSync(resolveSourcePath(file), 'utf8');
       for (const [, names] of text.matchAll(IMPORT)) for (const name of names.split(',')) imported.add(name.trim().split(/\s+as\s+/)[0]);
       for (const [, namespace] of text.matchAll(NAMESPACE)) {
         for (const [, names] of text.matchAll(destructured(namespace))) for (const name of names.split(',')) imported.add(name.trim());
@@ -37,8 +39,8 @@ describe('the exports of lib/', () => {
       }
     }
     const unused = [];
-    for (const name of readdirSync(LIB).filter((n) => n.endsWith('.mjs'))) {
-      const list = readFileSync(join(LIB, name), 'utf8').match(EXPORT_LIST);
+    for (const name of listSourceNames(LIB).filter((n) => n.endsWith('.mjs'))) {
+      const list = readFileSync(resolveSourcePath(join(LIB, name)), 'utf8').match(EXPORT_LIST);
       if (!list) continue;
       for (const exported of list[1].split(',').map((x) => x.trim()).filter(Boolean)) if (!imported.has(exported)) unused.push(`${name}: ${exported}`);
     }
@@ -47,7 +49,7 @@ describe('the exports of lib/', () => {
 
   it('write Cloud Sunset\'s page once, for every file that uses them', () => {
     const files = [...CODE_FOLDERS.flatMap(folder => walk(join(APP, folder))), join(APP, 'build.mjs')];
-    const count = (pattern) => files.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(pattern)].map(() => file));
+    const count = (pattern) => files.flatMap((file) => [...readFileSync(resolveSourcePath(file), 'utf8').matchAll(pattern)].map(() => file));
     assert.equal(count(/cloudsunset\/\$\{PAGE_FILE\}|['`]cloudsunset\/index\.html['`]/g).length, 1);
   });
 });

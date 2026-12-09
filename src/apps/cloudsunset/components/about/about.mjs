@@ -1,14 +1,14 @@
 // The family About reads Sunset’s checked description, references and credits.
-import { renderAboutBody } from '../../../../family/components/about/about.mjs';
-import { bundledCredits } from '../../../../family/components/about/credits.mjs';
-import { maker } from '../../../../family/components/about/maker.mjs';
-import { renderReadingSheet } from '../../../../family/components/sheet/sheet.mjs';
-import { CONFIG } from '../../build/config.mjs';
+import { renderAboutBody } from '../../../../shared/views/windows/about.mjs';
+import { bundledCredits } from '../../../../shared/views/windows/credits.mjs';
+import { maker } from '../../../../shared/views/windows/maker-link.mjs';
+import { renderReadingSheet } from '../../../../shared/views/windows/sheet.mjs';
+import { CONFIG } from '../../../../cloudsunset/build/config.mjs';
 import { CHECKED, CHECKED_FIELD, SITE } from '../../build/content.mjs';
 import { time } from '../../build/dates.mjs';
 import { E } from '../../build/escape.mjs';
-import { namedSource, outLink } from '../../build/links.mjs';
-import { used, ABOUT, lab, raw, word } from '../../build/locales.mjs';
+import { namedSource, outLink } from '../../../../cloudsunset/views/register/entry-sources.mjs';
+import { used, ABOUT, lab, raw, word } from '../../../../cloudsunset/build/locales.mjs';
 
 const PRODUCT = CONFIG.product;
 const awsLink = (address, label) => namedSource({ address, label, name: raw(label) });

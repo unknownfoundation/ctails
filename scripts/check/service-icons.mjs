@@ -1,13 +1,12 @@
 // Every service icon file or AWS sprite symbol reaches a built page, as required by Service Icons.
 // Reads page resources and registered loader markup. Arbitrary URLs computed by script are outside this scan.
 //   node scripts/check/service-icons.mjs [<site>] [--root=<folder>]
-import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { firstLoad } from '../lib/first-load.mjs';
 import { readDist, readParts, realContext } from './built.mjs';
 import { walk as elements, parse } from './html.mjs';
-import { APPS, ROOT, only, read, rel, report, walk } from './lib.mjs';
+import { pathExists, APPS, ROOT, only, read, readBytes, rel, report, walk } from './lib.mjs';
 import { partMarkup } from './texts/parts.mjs';
 
 const SOURCE = join(ROOT, 'src/family', 'assets', 'icons');
@@ -97,10 +96,10 @@ function inspectFiles(dist, referenced) {
     if (!referenced.has(at)) findings.push(`${rel(path)}: no page uses this icon`);
     if (!source) continue;
     if (referenced.has(at)) referencedSources.add(at);
-    if (!readFileSync(path).equals(readFileSync(source))) findings.push(`${rel(path)}: differs from the source artwork`);
+    if (!readBytes(path).equals(readBytes(source))) findings.push(`${rel(path)}: differs from the source artwork`);
   }
   for (const at of referenced) {
-    if (!existsSync(join(dist, at))) findings.push(`${rel(dist)}: missing built icon ${at}`);
+    if (!pathExists(join(dist, at))) findings.push(`${rel(dist)}: missing built icon ${at}`);
   }
 }
 
@@ -108,7 +107,7 @@ for (const site of APPS) {
   const app = join(ROOT, 'src/apps', site);
   const dist = join(app, 'dist');
   const { pages, assets } = readDist(site);
-  const hasBuild = existsSync(join(app, 'build.json'));
+  const hasBuild = pathExists(join(app, 'build.json'));
   if (!pages.length && (only || hasBuild)) findings.push(`${site}: no built page`);
   const parts = hasBuild ? readParts(site, assets, partMarkup, realContext(site), findings).documents : [];
   const { referenced, usedSymbols } = inspectPages(dist, pages, parts, site);
@@ -124,19 +123,19 @@ for (const site of APPS) {
 
 if (!only) {
   const dist = join(ROOT, 'dist');
-  if (existsSync(dist)) {
+  if (pathExists(dist)) {
     const pages = walk(dist, name => name.endsWith('.html')).map(file => ({ path: rel(file), tree: parse(read(file)) }));
     if (!pages.length) findings.push('dist: no assembled page');
     const { referenced } = inspectPages(dist, pages, [], null, publicPartReferences);
     inspectFiles(dist, referenced);
   }
-  const hashes = existsSync(PACKAGE_MANIFEST) ? JSON.parse(read(PACKAGE_MANIFEST))?.files : null;
+  const hashes = pathExists(PACKAGE_MANIFEST) ? JSON.parse(read(PACKAGE_MANIFEST))?.files : null;
   if ([...sourceIcons.keys()].some(at => at.startsWith(join(ICONS, 'aws') + sep)) &&
       (!hashes || typeof hashes !== 'object' || Array.isArray(hashes))) {
     findings.push(`${rel(PACKAGE_MANIFEST)}: missing package digest authority`);
   }
   for (const [at, path] of sourceIcons) {
-    const hash = digest(readFileSync(path));
+    const hash = digest(readBytes(path));
     if (!referencedSources.has(at) && !embedded.has(hash)) findings.push(`${rel(path)}: no page uses this icon`);
     if (hashes && at.startsWith(join(ICONS, 'aws') + sep) && hashes[relative(join(ICONS, 'aws'), at)] !== hash) {
       findings.push(`${rel(path)}: differs from the package digest`);

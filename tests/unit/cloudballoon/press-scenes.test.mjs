@@ -2,10 +2,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { choiceFace } from '../../../src/family/components/choice/choice-face.mjs';
+import { choiceFace } from '../../../src/shared/views/controls/choice-face.mjs';
 import { questionView } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
 import { E } from '../../../src/apps/cloudballoon/build/html.mjs';
-import { say } from '../../../src/apps/cloudballoon/build/locales.mjs';
+import { say } from '../../../src/cloudballoon/build/locales.mjs';
 import { question } from './fixtures.mjs';
 
 const SCENES = new URL('../../presses/cloudballoon.json', import.meta.url);

@@ -1,9 +1,9 @@
 // Exercise query slots, omissions and encoded bounds of the family web search.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildWebSearch } from '../../../src/family/components/source-links/web-search.mjs';
-import { WEB_SEARCH_MAX_LENGTH } from '../../../src/family/components/source-links/web-search-config.mjs';
-import { renderWebSearch } from '../../../src/family/components/source-links/web-search-link.mjs';
+import { buildWebSearch } from '../../../src/shared/views/sources/web-search.mjs';
+import { WEB_SEARCH_MAX_LENGTH } from '../../../src/shared/views/sources/web-search-config.mjs';
+import { renderWebSearch } from '../../../src/shared/views/sources/web-search-link.mjs';
 import { familyWord as word } from '../../../scripts/build/words.mjs';
 import { escapeHtml } from '../../../scripts/build/escape.mjs';
 import { parse, walk } from '../../../scripts/check/html.mjs';

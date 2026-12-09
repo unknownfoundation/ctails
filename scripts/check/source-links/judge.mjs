@@ -1,7 +1,7 @@
 // Resolve one anchor from its owning document and report each breach of the family source-link contract.
 import { familyWord } from '../../build/words.mjs';
 import { PUBLIC_PRODUCTS } from '../../build/places.mjs';
-import { isAwsHost, SOURCE_MARK } from '../../../src/family/components/source-links/source-links.mjs';
+import { isAwsHost, SOURCE_MARK } from '../../../src/shared/views/sources/source-links.mjs';
 import { ADDRESS_PATH_MARK, findAddressPathProblem } from '../texts/address-path.mjs';
 import { parse, textOf, walk } from '../html.mjs';
 

@@ -1,4 +1,5 @@
 // Every product's bar, foot and About name the maker at the family's address.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -51,7 +52,7 @@ describe('The Foundation on the built home pages', () => {
       const logoPath='../family/logos/cloud-'+id+'.svg';
       assert.equal(barLogo.attributes.src,logoPath);
       const mastheads=elements.filter(node=>node.attributes.class?.split(' ').includes('mh-logo'));
-      const sourceLogo=readFileSync(new URL('../../../src/family/assets/logos/cloud-'+id+'.svg',import.meta.url),'utf8');
+      const sourceLogo=readFileSync(resolveSourceUrl('src/family/assets/logos/cloud-'+id+'.svg'),'utf8');
       if (product==='cloudsoup') {
         assert.ok(mastheads.some(node=>node.attributes.src===logoPath));
       } else {
@@ -62,7 +63,7 @@ describe('The Foundation on the built home pages', () => {
       const aboutWords = textOf(about);
       assert.match(aboutWords, /Our code is under the MIT License[.] Our text is under CC BY-SA 4[.]0[.]/);
       assert.match(aboutWords, /CC BY-SA 4[.]0/);
-      const { aws, assets } = JSON.parse(readFileSync(new URL(`../../../src/apps/${product}/data/${records[product]}`, import.meta.url)));
+      const { aws, assets } = JSON.parse(readFileSync(resolveSourceUrl(`src/apps/${product}/data/${records[product]}`)));
       assertAboutLinks(about, [
         ...Object.values(aws),
         ...assets.flatMap(asset => [asset.source_address ?? asset.sourceAddress, asset.licence_address ?? asset.licenceAddress]),

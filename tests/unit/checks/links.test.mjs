@@ -53,7 +53,7 @@ describe('links check', () => {
     const run = spawnSync(process.execPath, [script, '--assembled=dist', 'cloudsunset', '--root=' + root],
       { cwd: root, encoding: 'utf8' });
     assert.equal(run.status, 0, run.stderr || run.stdout);
-    assert.equal(run.stdout.trim(), 'links: 1 built pages read, 1 links to pages read, 0 findings in cloudsunset');
+    assert.equal(run.stdout.trim(), 'links: 1 built pages read, 1 links to pages read, 0 findings in cloudsunset, 0 source files');
   });
 
   it('requires a folder for the assembly operand', () => {

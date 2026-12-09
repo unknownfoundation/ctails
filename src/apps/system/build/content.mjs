@@ -2,12 +2,12 @@
 // has what (parts.json), the roles of the palettes and the pairs measured (roles.json, pairs.json), the motions
 // (motions.json), the products' measures the words quote (figures.json), the samples the parts are drawn with
 // (samples.json, each item marked "sample": true) and every sound of the family (sounds.json).
-import { readFileSync } from 'node:fs';
+import { openSourceFiles } from '../../../../scripts/repository/source-files.mjs';
 import { join } from 'node:path';
-import { APP } from './paths.mjs';
+import { SOURCE_ROOT, APP } from './paths.mjs';
 import { warn } from './problems.mjs';
 
-const read = (name) => JSON.parse(readFileSync(join(APP, 'content', name), 'utf8'));
+const read = (name) => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP, 'content', name), 'utf8'));
 const PRODUCTS = read('products.json');
 const PARTS = read('parts.json');
 const ROLES = read('roles.json');

@@ -9,9 +9,9 @@
 // The family source-link check also reads the public product builds and their declared runtime markup. Resources
 // that are neither links to pages nor source links belong to the distribution step.
 //   node scripts/check/links.mjs [<site>] [--assembled=<folder>] [--root=<folder>]
-import { existsSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { join, posix, resolve } from 'node:path';
-import { ROOT, APPS, only, rel, read, walk, report } from './lib.mjs';
+import { pathExists, ROOT, APPS, only, rel, read, walk, report } from './lib.mjs';
 import { inspectSourceLinks } from './source-links/source-links.mjs';
 
 const DIST = 'dist';
@@ -58,7 +58,7 @@ for (const dist of roots) {
   }
 }
 
-const products = APPS.filter(site => existsSync(join(ROOT, 'src/apps', site, 'build.json')));
+const products = APPS.filter(site => pathExists(join(ROOT, 'src/apps', site, 'build.json')));
 const sources = inspectSourceLinks({ sites: products, assembled });
 report('links', [...findings, ...sources.findings], [
   [pagesRead, 'built pages', 'no site has a built page (build the sites)'],

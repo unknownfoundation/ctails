@@ -1,14 +1,15 @@
 // Builds the static reading and one independently loadable, checked part per public area.
+import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 import { requireWebSearchRules } from '../../../scripts/build/web-search-words.mjs';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { resolveParts } from '../../../scripts/build/parts.mjs';
 import { ROOT } from '../../../scripts/build/places.mjs';
-import { ownWords, used } from './build/locales.mjs';
+import { ownWords, used } from '../../cloudballoon/build/locales.mjs';
 import { warn, problems } from './build/problems.mjs';
-import { APP, PAGE_DIR } from './build/paths.mjs';
-import { CONFIG, SOUNDS } from './build/config.mjs';
+import { SOURCE_ROOT, APP, PAGE_DIR } from '../../cloudballoon/build/paths.mjs';
+import { CONFIG, SOUNDS } from '../../cloudballoon/build/config.mjs';
 import { cardKey } from './components/question/question-view.mjs';
 import { AREA_NAMES, GROUPS, partIds, pool, SERVICES } from './build/content.mjs';
 import { page } from './components/page/page.mjs';
@@ -43,10 +44,10 @@ checkPage(html, { used, warn });
 wordsShown(ownWords(), used, warn, [...AREA_NOTICE_WORDS, ...SYSTEM_WORDS]);
 // the sound, one file that plays alone (the design system's sheet of sounds loads it as it is): the family's sound with
 // this site's settings; every sound the page's script plays is one the settings hold
-soundsPlayed(join(APP, 'features'), SOUNDS, warn);
+soundsPlayed(join(APP, 'features'), SOUNDS, warn, SOURCE_ROOT);
 const sound = soundScript({ title: "Cloud Balloon's sound", settings: SOUNDS, api: 'BalloonSound' });
 
-const manifest = JSON.parse(readFileSync(join(APP, 'build.json')));
+const manifest = JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP, 'build.json')));
 const declared = resolveParts(ROOT, 'cloudballoon', manifest.parts);
 if (partIds.slice().sort().join() !== declared.files.map(file => file.name).sort().join()) warn('Declared build parts differ from generated quiz area IDs');
 if (!problems) {
@@ -61,7 +62,7 @@ if (!problems) {
     const services = Object.fromEntries([...serviceIds].map(key => {
       const { name, field, href, icon, reportName, reportField } = SERVICES[key];
       if (icon === undefined) return [key, { name, field, href, iconSrc: null }];
-      const image = icon && readFileSync(join(APP, '../../family/assets/icons/aws', icon));
+      const image = icon && openSourceFiles(SOURCE_ROOT).read(join(APP, '../../family/assets/icons/aws', icon));
       const iconSrc = image ? 'data:image/svg+xml;base64,' + image.toString('base64') : null;
       return [key, { name, field, icon, iconSrc, href, reportName, reportField }];
     }));

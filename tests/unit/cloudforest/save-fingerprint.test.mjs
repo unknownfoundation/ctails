@@ -5,10 +5,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { APP } from '../../../src/apps/cloudforest/build/paths.mjs';
-import { readForest } from '../../../src/apps/cloudforest/build/content.mjs';
+import { APP } from '../../../src/cloudforest/build/paths.mjs';
+import { readForest } from '../../../src/cloudforest/build/content.mjs';
+import { resolveSourcePath } from '../../lib/roots.mjs';
 
-const readRecord = name => JSON.parse(readFileSync(join(APP, 'data', name + '.json'), 'utf8'));
+const readRecord = name => JSON.parse(readFileSync(resolveSourcePath(join(APP, 'data', name + '.json')), 'utf8'));
 
 function fingerprintWith(change = {}) {
   return readForest(name => {

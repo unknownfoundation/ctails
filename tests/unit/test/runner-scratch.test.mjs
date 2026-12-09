@@ -1,4 +1,5 @@
 // Observe the working-directory request at the filesystem boundary without starting expensive child work.
+import { writeFixtureMap } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readdirSync, realpathSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
@@ -30,6 +31,7 @@ function scratchFixture() {
       syncBuiltinESMExports();`,
   });
   cpSync(new URL('scripts/', site), join(root, 'scripts'), { recursive: true });
+  writeFixtureMap(root);
   cpSync(new URL('tests/lib/', site), join(root, 'tests/lib'), { recursive: true });
   // The skipped-browser entry never opens addresses; it still calls its real child-log allocator.
   writeFileSync(join(root, 'tests/lib/shards.mjs'), `export const checkAddressObservations = () => {};

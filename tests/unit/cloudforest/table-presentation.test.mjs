@@ -1,5 +1,6 @@
 // RULE SCOPE EARN FILE ASSERT TWIN DOUBLE DETERMINISM HONEST RUN
-import {seatSignals} from '../../../src/apps/cloudforest/lib/table-scene.mjs';
+import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {seatSignals} from '../../../src/cloudforest/managers/table/table-scene.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 // Presentation contracts at the boundary between the engine position, templates and table styles.
 import assert from 'node:assert/strict';
@@ -7,22 +8,22 @@ import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {areaCards} from '../../../src/apps/cloudforest/components/shared/game-data/game-data.mjs';
-import {forest,printedCard} from '../../../src/apps/cloudforest/build/page-data.mjs';
-import * as cardTemplate from '../../../src/apps/cloudforest/components/shared/card/card.mjs';
+import {forest,printedCard} from '../../../src/cloudforest/build/page-data.mjs';
+import * as cardTemplate from '../../../src/cloudforest/views/table/card.mjs';
 
-import {focusAfterTableAction} from '../../../src/apps/cloudforest/features/table-focus.mjs';
-import {boardView} from '../../../src/apps/cloudforest/components/table/games/board-view.mjs';
-import {lastCardBoard} from '../../../src/apps/cloudforest/components/table/question/last-card-view.mjs';
-import {siteWord} from '../../../src/apps/cloudforest/build/locales.mjs';
-import {suitWord,} from '../../../src/apps/cloudforest/lib/deck.mjs';
-import {questionCardEffect} from '../../../src/apps/cloudforest/lib/last-card-effect.mjs';
-import {lastCardGame} from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
+import {focusAfterTableAction} from '../../../src/cloudforest/managers/table/table-focus.mjs';
+import {boardView} from '../../../src/cloudforest/views/table/board-view.mjs';
+import {lastCardBoard} from '../../../src/cloudforest/views/table/last-card-board.mjs';
+import {siteWord} from '../../../src/cloudforest/build/locales.mjs';
+import {suitWord,} from '../../../src/cloudforest/engine/deck/deck-vocabulary.mjs';
+import {questionCardEffect} from '../../../src/cloudforest/engine/games/last-card-effect.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
 import {game,lastCardTable} from './sheet-table.mjs';
 
 import {reachedState} from '../../addresses/registered.mjs';
 
 const app = new URL('../../../src/apps/cloudforest/',import.meta.url);
-const read = path => readFileSync(new URL(path,app),'utf8');
+const read = path => readFileSync(resolveSourceUrl(new URL(path,app)),'utf8');
 const styles = path => read('components/'+path+'.css');
 
 describe('The playing table at the page boundary',() => {
@@ -228,7 +229,7 @@ describe('The playing table at the page boundary',() => {
   });
 
   it('Play on returns focus to the choice that held it after the question controls remount', () => {
-    const source = readFileSync(new URL('features/play-question.js',app),'utf8');
+    const source = readFileSync(resolveSourceUrl(new URL('features/play-question.js',app)),'utf8');
     const listeners = new Map(), focused = [];
     const SECOND_CHOICE = 'Second choice';
     const heading = control('heading','Heading');
@@ -292,7 +293,7 @@ describe('Focus when the table passes the turn',()=>{
       paintTableOwl:noPaint,paintActingSeat:noPaint,findActor:noPaint,layOutTable:noPaint,
       paintTableClock:noPaint,paintDecks:noPaint,paintQuestionClock:noPaint,
     };
-    const source=['focus','play-table'].map(file=>readFileSync(new URL('features/'+file+'.js',app),'utf8')).join('\n');
+    const source=['focus','play-table'].map(file=>readFileSync(resolveSourceUrl(new URL('features/'+file+'.js',app)),'utf8')).join('\n');
     const paint=runInNewContext(source+'\npaintPlaySeats=noPaint; playTableEvent=noPaint; paintPlaying',scope);
     await paint({game:'last-card',phase:'choose',seats:['one','two'],covers:[],rules:{game:{handSize:6}}},
       [{type:'turnOpened',seat:'two'}],'next');

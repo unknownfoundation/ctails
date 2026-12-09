@@ -4,7 +4,7 @@ import { it } from 'node:test';
 
 it('The catalogue preserves question membership and the review page uses its configured length', async () => {
   const { pool, QUIZ, QUIZZES, QUESTIONS } = await import('../../../src/apps/cloudballoon/build/content.mjs');
-  const { CONFIG, REVIEW } = await import('../../../src/apps/cloudballoon/build/config.mjs');
+  const { CONFIG, REVIEW } = await import('../../../src/cloudballoon/build/config.mjs');
   assert.equal(QUIZ.id, CONFIG.quiz);
   for (const quiz of QUIZZES.filter(quiz => quiz.id !== 'all')) {
     assert.deepEqual(quiz.ids, pool.parts[quiz.id].questions.map(question => question.id), quiz.id);

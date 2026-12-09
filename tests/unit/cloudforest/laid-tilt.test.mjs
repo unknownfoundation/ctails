@@ -3,7 +3,7 @@
 // hand's cards do not all lie alike.
 import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
-import {laidTiltShare} from '../../../src/apps/cloudforest/features/laid-tilt.mjs';
+import {laidTiltShare} from '../../../src/cloudforest/managers/scene/laid-tilt.mjs';
 
 const MOST_TILT_SHARE = 1;
 const CARDS_IN_A_DECK = 60;

@@ -5,7 +5,7 @@ import { cpSync, mkdirSync, symlinkSync, unlinkSync, utimesSync, writeFileSync }
 import { dirname, join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { makeTree, removeTrees } from '../checks/tree.mjs';
+import { copySourceFiles, makeTree, removeTrees } from '../checks/tree.mjs';
 
 const site = new URL('../../../', import.meta.url);
 const app = 'src/apps/cloudsunset';
@@ -35,7 +35,7 @@ function acceptanceFixture() {
   for (const path of [
     'scripts/build/review-addresses.mjs', 'scripts/test/accept.mjs', 'scripts/test/build-freshness.mjs', 'scripts/test/page-resources.mjs', 'scripts/test/report-run.mjs',
     'scripts/test/suites.mjs', 'scripts/test/browser-inventory.json',
-    'scripts/build/places.mjs', 'scripts/build/parts.mjs', 'scripts/build/node-version.mjs', 'scripts/check/html.mjs', 'scripts/lib/first-load.mjs',
+    'scripts/build/parts.mjs', 'scripts/build/node-version.mjs', 'scripts/check/html.mjs', 'scripts/lib/first-load.mjs',
   ]) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     cpSync(new URL(path, site), join(root, path));
@@ -47,8 +47,9 @@ function acceptanceFixture() {
   }
   const earlier = new Date('2000-01-01T00:00:00Z');
   const later = new Date('2000-01-02T00:00:00Z');
+  copySourceFiles(root, { timestamp: earlier });
   for (const path of [app + '/pages.json', app + '/build.json', app + '/retirements.json',
-    'scripts/build/places.mjs', 'scripts/build/parts.mjs', 'scripts/build/node-version.mjs',
+    'scripts/build/parts.mjs', 'scripts/build/node-version.mjs',
     'scripts/build/review-addresses.mjs', 'scripts/check/html.mjs', 'scripts/lib/first-load.mjs']) {
     utimesSync(join(root, path), earlier, earlier);
   }

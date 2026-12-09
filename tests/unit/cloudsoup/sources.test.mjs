@@ -1,7 +1,7 @@
 // Rank the pages behind a title source and keep the evidence list in reading order.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mainAddress, pagesInOrder } from '../../../src/apps/cloudsoup/build/sources.mjs';
+import { mainAddress, pagesInOrder } from '../../../src/cloudsoup/build/sources.mjs';
 
 const GUIDE = 'https://docs.aws.amazon.com/example/latest/guide/guide.html';
 const LIMITS = 'https://docs.aws.amazon.com/example/latest/guide/limits.html';

@@ -1,4 +1,5 @@
 // Made records for the draw, sitting and persistence contracts.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
@@ -12,9 +13,9 @@ export const rules = {
 // The offered minute choices with the first choice as a fixture default.
 export const offeredRules = { ...rules, time: { choices: [60, 120, 180], chosen: 60 } };
 // The family timer is a lexical part of the browser bundle. Inject that same function at the clock seam.
-const timePart = new URL('../../../src/family/features/time.js', import.meta.url);
+const timePart = resolveSourceUrl('src/family/features/time.js');
 export const signalAt = runInNewContext(readFileSync(timePart, 'utf8') + '\nsignalAt');
-export const wrappedSelectionSource = readFileSync(new URL('../../../src/family/features/wrapped-selection.js', import.meta.url), 'utf8');
+export const wrappedSelectionSource = readFileSync(resolveSourceUrl('src/family/features/wrapped-selection.js'), 'utf8');
 export function question(id, changes = {}) {
   return { id, area: 'A', group: 'g', groupPosition: 1, services: ['s'], band: 'middle', difficulty: 'recognise',
     family: 'setting', choice_kind: 'sentence', situation: 'A situation', ask: 'Which?', rests_on: [], thread: [],

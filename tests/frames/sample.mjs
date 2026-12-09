@@ -1,8 +1,8 @@
 // Pick Cloud Soup's frame pages from the same validated areas and cards as its build.
-import { HOME_PAGE, areaPage, cardPage } from '../../src/apps/cloudsoup/build/paths.mjs';
-import { AREA_FULL, AREA_BRIEF, AREA_EMPTY, LEVEL_FOLDED } from '../../src/apps/cloudsoup/consts/content.mjs';
+import { HOME_PAGE, areaPage, cardPage } from '../../src/cloudsoup/build/paths.mjs';
+import { AREA_FULL, AREA_BRIEF, AREA_EMPTY, LEVEL_FOLDED } from '../../src/cloudsoup/reference/record-kinds.mjs';
 import { makeDomId } from '../../src/family/lib/addresses.mjs';
-import { servicePanels } from '../../src/apps/cloudsoup/components/panel/panel.mjs';
+import { servicePanels } from '../../src/cloudsoup/views/reference/panel.mjs';
 
 // Measure strings and lists by length. Keep the first
 // maximum in source order, so a tie cannot displace an equally large case already seen.

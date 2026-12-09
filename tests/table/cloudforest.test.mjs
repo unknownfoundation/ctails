@@ -1,4 +1,5 @@
 // node --test tests/table/cloudforest.test.mjs
+import { resolveSourceUrl } from '../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {after, before, describe, it} from 'node:test';
 import {gunzipSync} from 'node:zlib';
@@ -9,14 +10,14 @@ import {forestBuildIndex,forestIndex,forestOrigin} from './table-page.mjs';
 import {podiumMoves} from './podium-moves.mjs';
 import {pressNext} from './live-table.mjs';
 import {sleep,viewsOf} from '../lib/browser.mjs';
-import {ladderReview} from '../../src/apps/cloudforest/build/ladder-review.mjs';
+import {ladderReview} from '../../src/cloudforest/build/ladder-review.mjs';
 import {snapshotKey} from '../../src/apps/cloudforest/lib/table-snapshot.mjs';
-import {flashReview} from '../../src/apps/cloudforest/components/table/game-flash/review.mjs';
-import {forest, ruleBook} from '../../src/apps/cloudforest/build/page-data.mjs';
+import {flashReview} from '../../src/cloudforest/build/flash-review.mjs';
+import {forest, ruleBook} from '../../src/cloudforest/build/page-data.mjs';
 
 const app = new URL('../../src/apps/cloudforest/',import.meta.url);
 
-const states = JSON.parse(readFileSync(new URL('pages.json',app))).states;
+const states = JSON.parse(readFileSync(resolveSourceUrl(new URL('pages.json',app)))).states;
 // the pause window holds Play on, so the table's own tools stand hidden behind its cover
 const PLAY_ON = '#cover [data-go=resume]';
 const longestChoices = Math.max(...forest.cards.map(card=>card.right.length)) + ruleBook.shared.wrongChoiceCount;

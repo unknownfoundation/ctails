@@ -1,16 +1,15 @@
 // The Forest setup toggles name the generated deck's populated areas in Soup's order. The counts are machine-readable. Balloon’s catalogue area IDs and names agree with Soup.
 // Reads the initial markup before visit history is restored.
 //   node scripts/check/areas.mjs [--root=<folder>]
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { collapse, parse, textOf, walk } from './html.mjs';
-import { ROOT, read, report } from './lib.mjs';
+import { pathExists, ROOT, read, report } from './lib.mjs';
 
 // the toggle that plays every area
 const ALL = 'all';
 
 // a content file's JSON, or null where the file is not there (the run then reads none of its unit and ends red)
-const json = (...p) => (existsSync(join(ROOT, ...p)) ? JSON.parse(read(join(ROOT, ...p))) : null);
+const json = (...p) => (pathExists(join(ROOT, ...p)) ? JSON.parse(read(join(ROOT, ...p))) : null);
 const findings = [];
 // Read the navigation order, area names and service counts from Soup's own records.
 const soup = (json('src/apps', 'cloudsoup', 'data/index.json')?.areas ?? []).map(id => {
@@ -46,7 +45,7 @@ for (const q of quizzes) {
 // Each toggle shows the area name. Its attributes carry the initial counts.
 const page = join(ROOT, 'src/apps', 'cloudforest', 'dist', 'cloudforest', 'index.html');
 const toggles = [];
-if (existsSync(page)) {
+if (pathExists(page)) {
   for (const node of walk(parse(read(page)))) {
     const id = node.attributes?.['data-area'];
     if (node.name !== 'button' || id === undefined || id === ALL) continue;

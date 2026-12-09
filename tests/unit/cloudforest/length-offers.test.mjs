@@ -1,8 +1,8 @@
 // Ladder's setup offers every configured height for a selected area.
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { ruleBook } from '../../../src/apps/cloudforest/build/page-data.mjs';
-import { defaultOfferCount, isOfferReady, selectedOffer } from '../../../src/apps/cloudforest/lib/offer.mjs';
+import { ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
+import { defaultOfferCount, isOfferReady, selectedOffer } from '../../../src/cloudforest/engine/offer.mjs';
 import { card } from './fixtures.mjs';
 
 it('CS.06 Ladder offers every height at four seats with a single question',()=>{

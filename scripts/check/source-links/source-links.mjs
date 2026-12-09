@@ -1,12 +1,12 @@
 // Hold anchors in built documents, rendered loader records and browser producers to the family contract.
 //   node scripts/check/source-links/source-links.mjs [site] [--root=<folder>] [--dry]
-import { existsSync, realpathSync } from 'node:fs';
+import { realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PUBLIC_PRODUCTS } from '../../build/places.mjs';
 import { readDist, readParts, realContext } from '../built.mjs';
 import { walk } from '../html.mjs';
-import { APPS, read, report, ROOT } from '../lib.mjs';
+import { pathExists, APPS, read, report, ROOT } from '../lib.mjs';
 import { partMarkup } from '../texts/parts.mjs';
 import { reconcileExceptions } from './exceptions.mjs';
 import { anchorsIn, findLinkFaults } from './judge.mjs';
@@ -70,7 +70,7 @@ function collectSourceLinkProblems({ sites, assembled }) {
       inspectAnchors({ site, output: page, anchors: inlineScriptAnchors(page.text), kind: 'script', documents });
     }
     let registrations = new Map();
-    if (existsSync(join(ROOT, 'src/apps', site, 'build.json'))) {
+    if (pathExists(join(ROOT, 'src/apps', site, 'build.json'))) {
       const loaded = readParts(site, dist.assets, partMarkup, realContext(site), findings);
       measures.parts += loaded.count;
       registrations = loaded.registrations;
@@ -104,7 +104,7 @@ function collectSourceLinkProblems({ sites, assembled }) {
 export function inspectSourceLinks({ sites, assembled, dry = false }) {
   const activeSites = sites.filter(site => PUBLIC_PRODUCTS.includes(site));
   const ledger = join(ROOT, EXCEPTIONS, 'allowed.json');
-  if (!activeSites.length && !existsSync(ledger)) return { findings: [], reads: [] };
+  if (!activeSites.length && !pathExists(ledger)) return { findings: [], reads: [] };
   const { findings, problems, measures } = collectSourceLinkProblems({ sites: activeSites, assembled });
   let used = 0;
   try {
@@ -126,7 +126,7 @@ export function inspectSourceLinks({ sites, assembled, dry = false }) {
   ] };
 }
 
-if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && pathExists(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { findings, reads } = inspectSourceLinks({ sites: APPS, dry: process.argv.includes('--dry') });
   report(CHECK, findings, reads.length ? reads : [[0, 'public products', 'select or build a public product']]);
 }

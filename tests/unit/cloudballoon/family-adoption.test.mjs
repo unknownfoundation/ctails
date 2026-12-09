@@ -1,13 +1,13 @@
 // The built templates carry the same controls and citations the live quiz uses.
-import { choiceFace } from '../../../src/family/components/choice/choice-face.mjs';
+import { choiceFace } from '../../../src/shared/views/controls/choice-face.mjs';
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
-import { renderSourceLinks, sourcePageAddress } from '../../../src/family/components/source-links/source-links.mjs';
+import { renderSourceLinks, sourcePageAddress } from '../../../src/shared/views/sources/source-links.mjs';
 import { pool, reviewCases, SERVICES } from '../../../src/apps/cloudballoon/build/content.mjs';
 import { page } from '../../../src/apps/cloudballoon/components/page/page.mjs';
 import { E } from '../../../src/apps/cloudballoon/build/html.mjs';
-import { say } from '../../../src/apps/cloudballoon/build/locales.mjs';
+import { say } from '../../../src/cloudballoon/build/locales.mjs';
 import { answerLinks, questionView } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
 import { reportView } from '../../../src/apps/cloudballoon/components/end-report/report-view.mjs';
 

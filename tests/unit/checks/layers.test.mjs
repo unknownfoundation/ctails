@@ -71,7 +71,7 @@ describe('layers', () => {
       assert.equal(status, 1, stdout);
       assert.ok(stdout.includes(`layers: ${file}:`), stdout);
       assert.ok(stdout.includes(name), stdout);
-      assert.match(stdout, /layers: 7 source files read, 1 finding\n/);
+      assert.match(stdout, /layers: 7 source files read, 1 finding, 7 source files\n/);
     });
   }
 
@@ -85,7 +85,7 @@ describe('layers', () => {
         'export const text = input => input.replace(/document|window/g, "[");',
     });
     assert.equal(status, 0, stdout);
-    assert.match(stdout, /layers: 7 source files read, 0 findings\n/);
+    assert.match(stdout, /layers: 7 source files read, 0 findings, 7 source files\n/);
   });
 
   it('LY.03 an app-scoped run also checks the family it can use', t => {
@@ -101,6 +101,6 @@ describe('layers', () => {
   it('LY.03 an empty input fails with its own finding', t => {
     const { status, stdout } = runCheck(t, {});
     assert.equal(status, 1, stdout);
-    assert.match(stdout, /layers: 0 source files read, 1 finding\n/);
+    assert.match(stdout, /layers: 0 source files read, 1 finding, 0 source files\n/);
   });
 });

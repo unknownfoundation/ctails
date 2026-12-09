@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import vm from 'node:vm';
-import { bindReadingSheet } from '../../../src/family/features/reading-sheet.mjs';
+import { bindReadingSheet } from '../../../src/shared/interaction/reading-sheet.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { observeHeronPeck } from '../../../src/apps/cloudsunset/lib/heron-peck.mjs';
+import { resolveSourcePath } from '../../lib/roots.mjs';
 
-const read = path => readFileSync(new URL('../../../' + path, import.meta.url), 'utf8');
+const read = path => readFileSync(resolveSourcePath(path), 'utf8');
 const app = 'src/apps/cloudsunset/';
 const built = app + 'dist/cloudsunset/';
 const page = parse(read(built + 'index.html'));

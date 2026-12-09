@@ -1,21 +1,22 @@
 // Cloud Forest contract cases for rules.
+import { copySourceFolder } from '../../lib/roots.mjs';
 import { describe,it } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { effectiveRules, rules, seatCounts } from '../../../src/apps/cloudforest/build/rules.mjs';
-import { readForest } from '../../../src/apps/cloudforest/build/content.mjs';
-import { T, used } from '../../../src/apps/cloudforest/build/locales.mjs';
-import { flashPoints } from '../../../src/apps/cloudforest/lib/game-flash.mjs';
-import { shortSheet } from '../../../src/apps/cloudforest/components/shared/rules/rules.mjs';
-import gameCards from '../../../src/apps/cloudforest/components/deck/cards/cards.mjs';
+import { effectiveRules, rules, seatCounts } from '../../../src/cloudforest/build/rules.mjs';
+import { readForest } from '../../../src/cloudforest/build/content.mjs';
+import { T, used } from '../../../src/cloudforest/build/locales.mjs';
+import { flashPoints } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import { shortSheet } from '../../../src/cloudforest/views/rules/rules.mjs';
+import gameCards from '../../../src/cloudforest/views/rules/game-cards.mjs';
 const exported = readForest().rules;
 describe('effective rules', () => {
   it('F09 takes Flash scores from the rules file and refuses invalid score order, floor and quota', t => {
     const rulesFolder = mkdtempSync(join(tmpdir(), 'forest-rules-'));
     t.after(() => rmSync(rulesFolder,{recursive:true,force:true}));
-    cpSync(new URL('../../../src/apps/cloudforest/config/rules/',import.meta.url),rulesFolder,{recursive:true});
+    copySourceFolder('src/apps/cloudforest/config/rules',rulesFolder);
     const path = join(rulesFolder,'flash.json');
     const rule = JSON.parse(readFileSync(path,'utf8'));
     assert.deepEqual(effectiveRules(exported,{rulesFolder}).games.flash.pointsByPrintedBand,{low:100,middle:200,court:300,ace:300});

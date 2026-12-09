@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import {after,before,describe,it} from 'node:test';
 import {openPage} from '../../scripts/look/page.mjs';
-import {forest} from '../../src/apps/cloudforest/build/page-data.mjs';
+import {forest} from '../../src/cloudforest/build/page-data.mjs';
 import {openTable} from './table-page.mjs';
 
 const WIDTHS = [360,1440];

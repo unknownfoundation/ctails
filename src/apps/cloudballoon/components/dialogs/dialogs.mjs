@@ -1,12 +1,12 @@
 // Setup, leave, pause and About sheets.
 import { E } from '../../build/html.mjs';
-import { used, L, say, ABOUT } from '../../build/locales.mjs';
+import { used, L, say, ABOUT } from '../../../../cloudballoon/build/locales.mjs';
 import { ABOUT_CREDITS, QUIZ } from '../../build/content.mjs';
-import { maker } from '../../../../family/components/about/maker.mjs';
-import { awsDocumentation, awsLicences, bundledCredits } from '../../../../family/components/about/credits.mjs';
-import { renderAboutBody } from '../../../../family/components/about/about.mjs';
-import { renderConfirmationSheet, renderReadingSheet, renderRuledSheetActions } from '../../../../family/components/sheet/sheet.mjs';
-import { renderNamedSourceLink } from '../../../../family/components/source-links/source-links.mjs';
+import { maker } from '../../../../shared/views/windows/maker-link.mjs';
+import { awsDocumentation, awsLicences, bundledCredits } from '../../../../shared/views/windows/credits.mjs';
+import { renderAboutBody } from '../../../../shared/views/windows/about.mjs';
+import { renderConfirmationSheet, renderReadingSheet, renderRuledSheetActions } from '../../../../shared/views/windows/sheet.mjs';
+import { renderNamedSourceLink } from '../../../../shared/views/sources/source-links.mjs';
 
 function outLink(address, title) {
   if (/(^|\.)aws\.amazon\.com$/.test(new URL(address).hostname)) {

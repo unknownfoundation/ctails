@@ -1,13 +1,14 @@
 // Check control focus, announcements, forced colours and fallback markup across Forest’s screens.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {pages} from '../../../src/apps/cloudforest/components/shared/page/page.mjs';
-import {tableWords} from '../../../src/apps/cloudforest/components/shared/script-words/script-words.mjs';
+import {tableWords} from '../../../src/cloudforest/build/script-words.mjs';
 
 const app = new URL('../../../src/apps/cloudforest/',import.meta.url);
-const read = path => readFileSync(new URL(path,app),'utf8');
+const read = path => readFileSync(resolveSourceUrl(new URL(path,app)),'utf8');
 const built = file => read('dist/cloudforest/'+file);
 const feature = name => read('features/'+name+'.js');
 const index = pages()['index.html'];

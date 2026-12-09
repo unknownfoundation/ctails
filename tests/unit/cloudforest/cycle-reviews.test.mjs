@@ -1,14 +1,14 @@
 // A registered position must open in the state its address promises.
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
-import {frozenTable} from '../../../src/apps/cloudforest/build/table-reviews.mjs';
+import {frozenTable} from '../../../src/cloudforest/build/table-reviews.mjs';
 
-import {tableEngine} from '../../../src/apps/cloudforest/lib/table.mjs';
-import {collect} from '../../../src/apps/cloudforest/lib/game-collect.mjs';
-import {ladder} from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import {lastCardGame} from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
-import {forest,ruleBook} from '../../../src/apps/cloudforest/build/page-data.mjs';
-import {seeded} from '../../../src/family/lib/random.mjs';
+import {tableEngine} from '../../../src/cloudforest/engine/table.mjs';
+import {collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import {ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {forest,ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
+import {seeded} from '../../../src/shared/adapters/random.mjs';
 
 describe('Review addresses for the cycle',()=>{
   for(const [state,predicate] of [

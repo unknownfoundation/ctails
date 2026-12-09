@@ -1,11 +1,11 @@
 // Reads the site's converted quiz areas, card links and text sources for the static page and its parts.
-import { readFileSync } from 'node:fs';
+import { openSourceFiles } from '../../../../scripts/repository/source-files.mjs';
 import { join } from 'node:path';
-import { APP } from './paths.mjs';
-import { CONFIG, REVIEW } from './config.mjs';
-import { QUIZ_RULES } from './rules.mjs';
+import { SOURCE_ROOT, APP } from '../../../cloudballoon/build/paths.mjs';
+import { CONFIG, REVIEW } from '../../../cloudballoon/build/config.mjs';
+import { QUIZ_RULES } from '../../../cloudballoon/build/quiz-rules.mjs';
 
-const read = name => JSON.parse(readFileSync(join(APP, 'data', name + '.json'), 'utf8'));
+const read = name => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP, 'data', name + '.json'), 'utf8'));
 const catalogue = read('catalogue');
 const { twoAnswersEnabled } = QUIZ_RULES;
 const rightCount = question => question.choices.filter(choice => choice.is_right).length;

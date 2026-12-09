@@ -1,4 +1,5 @@
 // Exercise the production quiz through the rendered setup, loader and answer controls.
+import { copyFixtureFiles, resolveSourceUrl } from '../../lib/roots.mjs';
 import { after, before, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -7,13 +8,13 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { renderListScript } from '../../../scripts/build/parts.mjs';
 import { page as renderPage } from '../../../src/apps/cloudballoon/components/page/page.mjs';
-import { makeTree, removeTrees } from '../checks/tree.mjs';
+import { copySourceFiles, makeTree, removeTrees } from '../checks/tree.mjs';
 import { pool } from './fixtures.mjs';
 import { lengthChoices, openArea, openQuizPage, playQuiz } from './startup-page.mjs';
 
 const APP = 'src/apps/cloudballoon';
 const BUNDLER = 'scripts/build/js.mjs';
-const read = path => readFileSync(new URL('../../../' + path, import.meta.url), 'utf8');
+const read = path => readFileSync(resolveSourceUrl(path), 'utf8');
 const gzip = value => gzipSync(JSON.stringify(value)).toString('base64');
 const html = renderPage();
 const catalogueMarkup = /(<script type="application\/json" id="catalogue">)([^<]+)(<\/script>)/;
@@ -46,7 +47,9 @@ let bundle;
 before(() => {
   const manifest = JSON.parse(read(APP + '/build.json'));
   const paths = [BUNDLER, 'scripts/build/review-addresses.mjs', 'scripts/build/registered-queries.mjs', 'scripts/build/code-walk.mjs', APP + '/build.json', APP + '/pages.json', APP + '/consts/keyboard.json', 'src/family/consts/keyboard.json', ...manifest.scripts.parts];
-  const root = makeTree(Object.fromEntries(paths.map(path => [path, read(path)])));
+  const root = makeTree();
+  copySourceFiles(root);
+  copyFixtureFiles(root, paths);
   const build = spawnSync(process.execPath, [join(root, BUNDLER), 'cloudballoon'], {
     encoding: 'utf8', env: { ...process.env, SITE_REVIEW_ADDRESSES: '1' },
   });

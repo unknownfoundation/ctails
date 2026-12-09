@@ -1,4 +1,5 @@
 // Read Forest's displayed loader words against their sources and plant faults beside machine fields.
+import { writeFixtureMap } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -89,6 +90,7 @@ describe('pseudo-locale check', () => {
         writeFileSync('${app}/dist/${site}/index.html', '<h1>' + title + '</h1>');`,
     });
     cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+    writeFixtureMap(root);
     writeFileSync(join(root, budgetPath), JSON.stringify(budget));
     writeFileSync(join(root, 'scripts/check/weight/sites.json'), JSON.stringify([site]));
     const real = runCheck('weight', root, [site]);

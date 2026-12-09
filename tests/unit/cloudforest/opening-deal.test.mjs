@@ -1,22 +1,23 @@
 // Each game supplies its opening flight with the places that were actually dealt.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 import {dealFlights} from './deal-flights.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
-import {flash} from '../../../src/apps/cloudforest/lib/game-flash.mjs';
-import {ladder} from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import {collect} from '../../../src/apps/cloudforest/lib/game-collect.mjs';
-import {lastCardGame} from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
-import {reviewPosition} from '../../../src/apps/cloudforest/build/review-position.mjs';
-import {forest,ruleBook} from '../../../src/apps/cloudforest/build/page-data.mjs';
-import {seeded} from '../../../src/family/lib/random.mjs';
-import scriptWords, {tableWords} from '../../../src/apps/cloudforest/components/shared/script-words/script-words.mjs';
-import {tableEngine} from '../../../src/apps/cloudforest/lib/table.mjs';
+import {flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {reviewPosition} from '../../../src/cloudforest/build/review-position.mjs';
+import {forest,ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
+import {seeded} from '../../../src/shared/adapters/random.mjs';
+import scriptWords, {tableWords} from '../../../src/cloudforest/build/script-words.mjs';
+import {tableEngine} from '../../../src/cloudforest/engine/table.mjs';
 
 const features=new URL('../../../src/apps/cloudforest/features/',import.meta.url);
-const read=name=>readFileSync(new URL(name,features),'utf8');
+const read=name=>readFileSync(resolveSourceUrl(new URL(name,features)),'utf8');
 const GAME={flash:'flash',ladder:'ladder',collect:'collect'};
 const GAME_LAST_CARD='last-card';
 const areas=forest.parts.map(part=>part.id);

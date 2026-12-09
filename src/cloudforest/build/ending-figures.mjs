@@ -1,0 +1,22 @@
+// Select the family’s animal drawings and shared parts used by the ending.
+import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
+import { join } from 'node:path';
+import { ANIMALS } from './content.mjs';
+import { FAMILY_SRC } from './paths.mjs';
+
+const SOURCE = join(FAMILY_SRC, 'assets', 'animals', 'figures.svg');
+const OPEN = '<defs>';
+const CLOSE = '</defs>';
+const SHARED_PARTS = new Set(['w-in','w-bite','w-trunk','w-arms','w-arms-up','w-star']);
+const FIGURE_PART = /^    <\w+ id="([^"]+)"/;
+
+export function endingFigures() {
+  const svg = openSourceFiles().read(SOURCE, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const lines = svg.slice(svg.indexOf(OPEN) + OPEN.length, svg.indexOf(CLOSE)).split('\n');
+  let included = false;
+  return lines.filter(line => {
+    const part = FIGURE_PART.exec(line)?.[1];
+    if (part) included = SHARED_PARTS.has(part) || ANIMALS.some(animal => part.startsWith('w-'+animal+'-'));
+    return included && line.trim();
+  }).join('\n');
+}

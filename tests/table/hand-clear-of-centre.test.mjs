@@ -2,6 +2,7 @@
 // Each acting hand lies in one row. It scrolls only where its cards at the least step would not fit its lane. The visible faces must
 // clear the middle and stay inside the table.
 // A side seat's hand and plate must fit the painted bark and share their outer edge.
+import { resolveSourceUrl } from '../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {after,before,describe,it} from 'node:test';
@@ -20,7 +21,7 @@ const WINDOWS = [{width:1440,height:900},{width:1440,height:780},{width:1024,hei
 const ONE_ROW_TOLERANCE = 12;
 const ROUNDING = 1;
 // the least step shows every corner tab whole
-const {leastStepShare:LEAST_STEP_SHARE} = JSON.parse(readFileSync(new URL('../../src/apps/cloudforest/config/table-layout.json',import.meta.url),'utf8'));
+const {leastStepShare:LEAST_STEP_SHARE} = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/config/table-layout.json'),'utf8'));
 const HAND_TO_MIDDLE = 25;
 
 // run in the page: the boxes a card must stay clear of, the window and the bark, and the cards of every hand in sight, as laid and with the

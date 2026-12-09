@@ -1,5 +1,5 @@
 // Reconcile every dealt face with its page, deck indexes and rule projection.
-import { RANKS, SUITS, ranksFromBands } from '../../../src/apps/cloudforest/lib/deck.mjs';
+import { RANKS, SUITS, ranksFromBands } from '../../../src/cloudforest/engine/deck/deck-vocabulary.mjs';
 import { checkThread } from './evidence.mjs';
 import { checkForestReview } from './forest-review.mjs';
 import { isObject } from './relations.mjs';

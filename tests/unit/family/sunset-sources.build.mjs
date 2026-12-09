@@ -1,12 +1,13 @@
 // Exercise the Sunset handoff against every entry supplied to the published register.
-import { sourcePageAddress } from '../../../src/family/components/source-links/source-links.mjs';
+import { resolveSourceUrl } from '../../lib/roots.mjs';
+import { sourcePageAddress } from '../../../src/shared/views/sources/source-links.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 
 const app = new URL('../../../src/apps/cloudsunset/', import.meta.url);
-const read = name => readFileSync(new URL(name, app), 'utf8');
+const read = name => readFileSync(resolveSourceUrl(new URL(name,app)), 'utf8');
 const names = ['entries', 'versions', 'renames'];
 // the fields that hold an address of a link, in the order the page lists them, with the name of each link
 const kinds = ['card', 'page', 'listed_on', 'support_page', 'guide', 'announcement', 'related_announcement'];

@@ -1,7 +1,7 @@
 // Fresh records precede the saved answer history.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { answers } from '../../../src/apps/cloudforest/features/answers.mjs';
+import { answers } from '../../../src/cloudforest/adapters/answer-history.mjs';
 import { storeFixture } from './fixtures.mjs';
 
 const AREAS=['one','two'];

@@ -1,4 +1,5 @@
 // The windows keep their reading and confirmation order. Evidence links identify their destination and open a new tab.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,8 +8,8 @@ import { escapeHtml } from '../../../scripts/build/escape.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 
 const family = new URL('../../../src/family/', import.meta.url);
-const component = name => import(new URL('components/' + name + '.mjs', family));
-const locale = name => JSON.parse(readFileSync(new URL('locales/' + name + '.json', family), 'utf8'));
+const component = name => import(resolveSourceUrl(new URL('components/' + name + '.mjs',family)));
+const locale = name => JSON.parse(readFileSync(resolveSourceUrl(new URL('locales/' + name + '.json',family)), 'utf8'));
 const elements = (html, name) => [...walk(parse(html))].filter(node => node.name === name);
 const aws = { address: 'https://docs.aws.amazon.com/service/guide?x=1&y=2', name: 'Storage guide' };
 const card = { address: '../cloudsoup/storage/index.html#storage', name: 'Storage & files' };
@@ -31,7 +32,7 @@ describe('modal layer', () => {
     const inner = make(outer);
     const content = make(outer);
     const alwaysInert = make(outer, true);
-    const source = readFileSync(new URL('features/modal-layer.js', family), 'utf8');
+    const source = readFileSync(resolveSourceUrl(new URL('features/modal-layer.js',family)), 'utf8');
     const { hold, release } = runInNewContext(source + '\n({ hold, release })', { document: { body } });
 
     hold(outer);

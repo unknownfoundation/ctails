@@ -1,14 +1,15 @@
 // The table model and feature boundaries exercise the owners’ second round without a browser.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { it } from 'node:test';
-import {shortSheet} from '../../../src/apps/cloudforest/components/shared/rules/rules.mjs';
+import {shortSheet} from '../../../src/cloudforest/views/rules/rules.mjs';
 import { layoutTable } from '../../../src/apps/cloudforest/features/table-layout.mjs';
 
-import {TABLE_LAYOUT as layout} from '../../../src/apps/cloudforest/build/config.mjs';
+import {TABLE_LAYOUT as layout} from '../../../src/cloudforest/build/config.mjs';
 const forest = new URL('../../../src/apps/cloudforest/', import.meta.url);
-const read = path => readFileSync(new URL(path, forest), 'utf8');
+const read = path => readFileSync(resolveSourceUrl(new URL(path,forest)), 'utf8');
 const gamesWithHands = ['last-card', 'ladder', 'collect'];
 const desktopTable = { width: 1440, height: 848 };
 const usualHand = 6;

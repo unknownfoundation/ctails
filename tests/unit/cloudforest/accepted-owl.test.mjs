@@ -1,12 +1,13 @@
 // The accepted words and seeded choices of the Forest owl.
-import {shortOwlKey} from '../../../src/apps/cloudforest/lib/table-scene.mjs';
+import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {shortOwlKey} from '../../../src/cloudforest/managers/table/table-scene.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import * as owl from '../../../src/apps/cloudforest/lib/owl.mjs';
+import * as owl from '../../../src/cloudforest/managers/table/owl.mjs';
 
 const product = new URL('../../../src/apps/cloudforest/', import.meta.url);
-const read = path => JSON.parse(readFileSync(new URL(path,product),'utf8'));
+const read = path => JSON.parse(readFileSync(resolveSourceUrl(new URL(path,product)),'utf8'));
 
 describe('The accepted owl presentation', () => {
   it('T.16 schedules the next peek within the full 20 to 40 second interval', () => {
@@ -52,7 +53,7 @@ describe('The visible owl line',()=>{
     const quote='"',escapedQuote='\\\"';
     const signs=new Map([['.suits [data-suit="pine'+escapedQuote+'cone"] .sign',sign]]);
     const prompt=key.split('.').reduce((value,part)=>value[part],words);
-    const paint=runInNewContext(readFileSync(new URL('features/owl-prompt.js',product),'utf8')+'\npaintShortOwl',{
+    const paint=runInNewContext(readFileSync(resolveSourceUrl(new URL('features/owl-prompt.js',product)),'utf8')+'\npaintShortOwl',{
       table:{},$:selector=>selector==='line'?line:signs.get(selector),SHORT_OWL_LINE:'line',
       CSS:{escape:value=>value.replaceAll(quote,escapedQuote)},suitWord:suit=>suit,word:key=>key,GAME_LAST_CARD:'last-card',GAME:{ladder:'ladder'},
       holdTurnLight:false,OWL_SEED_OFFSET:0,seeded:()=>()=>0,

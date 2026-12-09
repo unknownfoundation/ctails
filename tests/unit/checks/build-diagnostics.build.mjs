@@ -8,15 +8,19 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { makeTree, removeTrees } from './tree.mjs';
+import { copySourceTree } from '../../lib/roots.mjs';
+import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 
 const SITE = fileURLToPath(new URL('../../../', import.meta.url));
 
 function copyBuildSources(source, target) {
   const filter = path => !/^(?:\.(?:git|tmp)|reports|dist|src\/apps\/[^/]+\/dist)(?:\/|$)/.test(relative(source, path));
   for (const name of readdirSync(source)) {
+    if (source === SITE && name === 'src') continue;
     const path = join(source, name);
     if (filter(path)) cpSync(path, join(target, name), { recursive: true, verbatimSymlinks: true, filter });
   }
+  if (source === SITE) copySourceTree(target, ['src/apps', 'src/family']);
 }
 
 describe('build diagnostics', () => {
@@ -30,7 +34,7 @@ describe('build diagnostics', () => {
   after(() => { if (copy) rmSync(copy, { recursive: true, force: true }); });
 
   function build(product, ...args) {
-    return spawnSync(process.execPath, [`src/apps/${product}/build.mjs`, ...args], { cwd: copy, encoding: 'utf8' });
+    return spawnSync(process.execPath, [openSourceFiles(copy).locate(`src/apps/${product}/build.mjs`), ...args], { cwd: copy, encoding: 'utf8' });
   }
 
   it('RP.01 keeps generated site reports out of scratch builds and preserves nested source', t => {

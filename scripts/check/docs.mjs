@@ -12,8 +12,8 @@
 //
 //   node scripts/check/docs.mjs [<site>] [--root=<folder>]
 import { basename, join, posix } from 'node:path';
-import { existsSync, lstatSync, readdirSync } from 'node:fs';
-import { ROOT, ALL_APPS, APPS, only, rel, read, walk, localPath, report } from './lib.mjs';
+import { lstatSync, readdirSync } from 'node:fs';
+import { pathExists, ROOT, ALL_APPS, APPS, only, rel, read, walk, localPath, report } from './lib.mjs';
 import { PUBLIC_PRODUCTS } from '../build/places.mjs';
 import { REPORT_FOLDERS } from '../test/report-run.mjs';
 import { BUG_REPORT, CALENDAR_DATE, OPEN_TASK, PROJECT_HISTORY } from './mentions/prose.mjs';
@@ -43,7 +43,7 @@ const DESIGN_SYSTEM_PAGES = new Set(['family', ...PUBLIC_PRODUCTS].map(site => `
 const REQUIRED_GUIDES = ['docs/repository/build.md', 'docs/cloudforest/played-games.md', ...DESIGN_SYSTEM_PAGES];
 const reportFolders = new Set(Object.values(REPORT_FOLDERS));
 const packageFile = join(ROOT, 'package.json');
-const npmScripts = existsSync(packageFile) ? JSON.parse(read(packageFile)).scripts ?? {} : {};
+const npmScripts = pathExists(packageFile) ? JSON.parse(read(packageFile)).scripts ?? {} : {};
 // the generators are the tree's own, so a planted copy renders its own registries
 const GENERATORS = join(ROOT, 'scripts', 'generate');
 const supplementNames = new Set();
@@ -64,7 +64,7 @@ for (const file of files) {
 const registeredPages = new Set();
 for (const site of ALL_APPS) {
   const registry = join(ROOT, 'src/apps', site, 'pages.json');
-  if (existsSync(registry)) {
+  if (pathExists(registry)) {
     try {
       for (const path of Object.keys(JSON.parse(read(registry)).pages)) registeredPages.add(path);
     } catch (error) {
@@ -256,18 +256,18 @@ function heldTo(doc) {
 }
 
 // a tree without its generators says so
-const generator = existsSync(join(GENERATORS, 'docs.mjs')) ? await import(join(GENERATORS, 'docs.mjs')) : null;
+const generator = pathExists(join(GENERATORS, 'docs.mjs')) ? await import(join(GENERATORS, 'docs.mjs')) : null;
 const registryDocs = generator?.registryDocs;
 if (!registryDocs && APPS.length) findings.push('scripts/generate/docs.mjs: is missing, so the docs a registry gives cannot be rendered');
 for (const a of APPS) {
   const A = join(ROOT, 'src/apps', a), D = join(ROOT, 'docs', a);
   if (files.has(`src/apps/${a}/README.md`)) findings.push(`src/apps/${a}/README.md: use the product overview`);
-  const need = [['overview.md', true], ['data.md', existsSync(join(A, 'content')) || existsSync(join(A, 'data'))], ['config.md', existsSync(join(A, 'config'))],
-    ['states.md', existsSync(join(A, 'pages.json'))], ['assets.md', existsSync(join(A, 'assets'))],
-    ['keyboard.md', existsSync(join(A, 'consts', 'keyboard.json'))]];
-  for (const [p, needed] of need) if (needed && !existsSync(join(D, p))) findings.push(`docs/${a}: no ${p}`);
+  const need = [['overview.md', true], ['data.md', pathExists(join(A, 'content')) || pathExists(join(A, 'data'))], ['config.md', pathExists(join(A, 'config'))],
+    ['states.md', pathExists(join(A, 'pages.json'))], ['assets.md', pathExists(join(A, 'assets'))],
+    ['keyboard.md', pathExists(join(A, 'consts', 'keyboard.json'))]];
+  for (const [p, needed] of need) if (needed && !pathExists(join(D, p))) findings.push(`docs/${a}: no ${p}`);
   for (const [p, text] of registryDocs ? await registryDocs(a) : []) {
-    if (!existsSync(join(ROOT, p))) {
+    if (!pathExists(join(ROOT, p))) {
       findings.push(`${p}: missing generated file (node scripts/generate/docs.mjs ${a})`);
       continue;
     }

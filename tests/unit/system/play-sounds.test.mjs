@@ -1,10 +1,11 @@
 // The sound sheet measures each isolated slot and keeps the silent tile usable.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const script = readFileSync(new URL('../../../src/apps/system/features/play-sounds.js', import.meta.url), 'utf8');
+const script = readFileSync(resolveSourceUrl('src/apps/system/features/play-sounds.js'), 'utf8');
 
 function soundTiles(products) {
   const tiles = products.flatMap(({ id }) => {

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {describe,it} from 'node:test';
-import {prepareRankedGame} from '../../../src/apps/cloudforest/lib/ranked-supply.mjs';
-import {handZone,clockwiseSeat} from '../../../src/apps/cloudforest/lib/hands.mjs';
-import {GAME} from '../../../src/apps/cloudforest/lib/offer.mjs';
+import {prepareRankedGame} from '../../../src/cloudforest/engine/questions/ranked-supply.mjs';
+import {handZone,clockwiseSeat} from '../../../src/cloudforest/engine/hands.mjs';
+import {GAME} from '../../../src/cloudforest/engine/offer.mjs';
 import {startBoardGame,makeDeck} from './board-game-position.mjs';
 
 describe('Deferred table rules',()=>{

@@ -1,17 +1,18 @@
 // Addressed reviews carry the same playable position and verdict the page restores.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { gunzipSync } from 'node:zlib';
 import { existsSync, readFileSync } from 'node:fs';
-import { reviewTables } from '../../../src/apps/cloudforest/build/table-reviews.mjs';
-import { reviewPosition } from '../../../src/apps/cloudforest/build/review-position.mjs';
-import { flash } from '../../../src/apps/cloudforest/lib/game-flash.mjs';
-import { flashReview } from '../../../src/apps/cloudforest/components/table/game-flash/review.mjs';
-import { boardReviews } from '../../../src/apps/cloudforest/components/table/games/review-parts.mjs';
-import { forest, ruleBook } from '../../../src/apps/cloudforest/build/page-data.mjs';
+import { reviewTables } from '../../../src/cloudforest/build/table-reviews.mjs';
+import { reviewPosition } from '../../../src/cloudforest/build/review-position.mjs';
+import { flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import { flashReview } from '../../../src/cloudforest/build/flash-review.mjs';
+import { boardReviews } from '../../../src/cloudforest/build/board-review-parts.mjs';
+import { forest, ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
 
 describe('Table reviews on the generated deck', () => {
-  const registry = new URL('../../../src/apps/cloudforest/pages.json',import.meta.url);
+  const registry = resolveSourceUrl('src/apps/cloudforest/pages.json');
   const groups = reviewTables(JSON.parse(readFileSync(registry,'utf8')).states);
   function position(game,address) {
     const {positions,fields}=JSON.parse(gunzipSync(Buffer.from(groups['review-'+game],'base64')));
@@ -38,8 +39,8 @@ describe('Table reviews on the generated deck', () => {
 
   it('B.01 the Ladder turn recipe and its driver live with the build',()=>{
     const build=new URL('../../../src/apps/cloudforest/build/',import.meta.url);
-    assert.equal(existsSync(new URL('ladder-review.mjs',build)),true);
-    assert.equal(existsSync(new URL('review-position.mjs',build)),true);
+    assert.equal(existsSync(resolveSourceUrl(new URL('ladder-review.mjs',build))),true);
+    assert.equal(existsSync(resolveSourceUrl(new URL('review-position.mjs',build))),true);
   });
 
   it('the longest-clue review opens a card whose clue is as long as any in the current deck', () => {

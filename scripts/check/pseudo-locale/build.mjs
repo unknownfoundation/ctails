@@ -1,10 +1,10 @@
 // Run the normal entry in an independent copy. System reads the other products' locales and built styles and
 // sounds. Preserve those dependencies, but always start the site being judged with an empty output folder.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { read, walkGenerated } from '../lib.mjs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import { readApps, resolveScratchParent } from '../../build/places.mjs';
+import { openSourceFiles } from '../../repository/source-files.mjs';
 import { reviewBuildEnvironment } from '../../build/review-addresses.mjs';
 import { pseudoLocale } from './locale.mjs';
 
@@ -13,10 +13,32 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
   const close = () => rmSync(scratch, { recursive: true, force: true });
   try {
     const originalDist = join(root, 'src/apps', site, 'dist');
-    const apps = readApps(root);
-    for (const input of [...apps.map(app => join('src/apps', app)), 'src/family', 'scripts', 'package.json', 'LICENSE', 'LICENSE-CONTENT']) {
-      cpSync(join(root, input), join(scratch, input), { recursive: true, dereference: true, filter: path => path !== originalDist });
+    const sources = openSourceFiles(root);
+    const apps = readApps(root, undefined, sources);
+    function copySourceFolder(folder) {
+      if (!sources.hasDirectory(folder)) {
+        cpSync(sources.resolvePhysicalFile(folder), join(scratch, folder), { recursive: true, dereference: true });
+        return;
+      }
+      mkdirSync(join(scratch, folder), { recursive: true });
+      for (const entry of sources.entries(folder)) {
+        const logical = join(folder, entry.name);
+        if (join(root, logical) === originalDist) continue;
+        if (entry.isDirectory() && !apps.some(app => logical === join('src/apps', app, 'dist'))) {
+          copySourceFolder(logical);
+        } else {
+          const physical = sources.resolvePhysicalFile(logical);
+          const destination = join(scratch, relative(root, physical));
+          mkdirSync(dirname(destination), { recursive: true });
+          cpSync(physical, destination, { recursive: true, dereference: true });
+        }
+      }
     }
+    for (const folder of [...apps.map(app => join('src/apps', app)), 'src/family']) copySourceFolder(folder);
+    for (const input of ['scripts', 'package.json', 'LICENSE', 'LICENSE-CONTENT']) {
+      cpSync(join(root, input), join(scratch, input), { recursive: true, dereference: true });
+    }
+    const copiedSources = openSourceFiles(scratch);
     // Pseudo-marked words never ship, so their bytes must not prevent the locale check from reading them.
     const budgetFile = join(scratch, 'scripts/check/weight/budgets.json');
     if (existsSync(budgetFile)) writeFileSync(budgetFile, JSON.stringify({ default: Number.MAX_SAFE_INTEGER, sites: {} }));
@@ -27,11 +49,12 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
       : [own];
     let files = 0;
     for (const dir of [family, ...locales]) {
-      const inputs = walkGenerated(dir, name => name.endsWith('.json'));
+      const inputs = copiedSources.list(dir).filter(file => file.endsWith('.json'));
       if (!inputs.length) throw new Error(relative(scratch, dir) + ': no locale files');
       for (const file of inputs) {
-        const value = pseudoLocale(JSON.parse(read(file)), relative(scratch, file), reorder, site);
-        writeFileSync(file, JSON.stringify(value));
+        const value = pseudoLocale(JSON.parse(copiedSources.readFile(file, 'utf8')), file, reorder, site);
+        sources.recordRead(file);
+        writeFileSync(copiedSources.locate(file), JSON.stringify(value));
         files++;
       }
     }
@@ -48,7 +71,8 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
     const app = join(scratch, 'src/apps', site);
     const dist = join(app, 'dist');
     if (!existsSync(dist)) throw new Error('the build wrote no dist');
-    return { root: scratch, dist, build: JSON.parse(read(join(app, 'build.json'))), close };
+    sources.recordRead(join('src/apps', site, 'build.json'));
+    return { root: scratch, dist, build: JSON.parse(copiedSources.readFile(join(app, 'build.json'), 'utf8')), close };
   } catch (error) {
     close();
     throw error;

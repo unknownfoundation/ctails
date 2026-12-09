@@ -25,6 +25,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
 import { familyPress, soundScript } from '../../../scripts/build/sound.mjs';
+import { copySourceFiles } from '../checks/tree.mjs';
 
 const REPOSITORY = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const SITE = 'demo';
@@ -51,6 +52,7 @@ after(() => { for (const root of roots) rmSync(root, { recursive: true, force: t
 function makeRoot(files, parts, settings = {}) {
   const root = mkdtempSync(join(tmpdir(), 'js-test-'));
   roots.push(root);
+  copySourceFiles(root);
   mkdirSync(join(root, 'scripts', 'build'), { recursive: true });
   for (const file of ['js.mjs', 'code-walk.mjs', 'review-addresses.mjs', 'registered-queries.mjs']) {
     copyFileSync(join(REPOSITORY, 'scripts', 'build', file), join(root, 'scripts', 'build', file));
@@ -126,6 +128,14 @@ describe('js', () => {
     const { quadruple } = await import(pathToFileURL(join(root, LIB, 'quadruple.mjs')).href);
     assert.equal(quadruple(INPUT), EXPECTED_RESULT);
     assert.equal(runBundle(build(root).text).result, quadruple(INPUT));
+  });
+
+  it('a sibling module whose filename has a second dot is joined and runs', () => {
+    const sibling = `${LIB}/double.v2.mjs`;
+    const part = `${LIB}/quadruple.mjs`;
+    const built = build(makeRoot({ [sibling]: DOUBLE, [part]: QUADRUPLE.replace('./double.mjs', './double.v2.mjs'), [CORE]: CORE_USES_QUADRUPLE }, [sibling, part, CORE]));
+    assert.equal(built.status, 0, built.stderr);
+    assert.equal(runBundle(built.text).result, EXPECTED_RESULT);
   });
 
   it('an import that spans several lines is dropped whole', () => {

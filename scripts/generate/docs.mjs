@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { rulesDocs } from './rules.mjs';
 import { keyboardDoc, pageHeading } from './keyboard.mjs';
 import { keepingDoc } from './keeping.mjs';
@@ -159,11 +160,11 @@ function casesDoc(site, reg, frameCoverage) {
 async function registryDocs(site) {
   const A = join(ROOT, 'src/apps', site), D = `docs/${site}`;
   const docs = [];
-  if (existsSync(join(A, 'pages.json'))) {
-    const reg = JSON.parse(readFileSync(join(A, 'pages.json'), 'utf8'));
+  if (openSourceFiles(ROOT).hasPath(join(A, 'pages.json'))) {
+    const reg = JSON.parse(openSourceFiles(ROOT).readFile(join(A, 'pages.json'), 'utf8'));
     let frameCoverage;
     if (site === 'cloudsoup') {
-      const { AREAS } = await import('../../src/apps/cloudsoup/build/content.mjs');
+      const { AREAS } = await import(openSourceFiles(ROOT).locate('src/apps/cloudsoup/build/content.mjs'));
       const { pickSample } = await import('../../tests/frames/sample.mjs');
       const { sampledStates } = await import('../../tests/frames/states.mjs');
       const sample = pickSample(AREAS, reg);
@@ -173,7 +174,7 @@ async function registryDocs(site) {
     }
     docs.push([`${D}/states.md`, statesDoc(site, reg)], [`${D}/cases.md`, casesDoc(site, reg, frameCoverage)]);
   }
-  if (existsSync(join(A, 'assets', 'assets.json'))) docs.push([`${D}/assets.md`, assetsDoc(JSON.parse(readFileSync(join(A, 'assets', 'assets.json'), 'utf8')))]);
+  if (openSourceFiles(ROOT).hasPath(join(A, 'assets', 'assets.json'))) docs.push([`${D}/assets.md`, assetsDoc(JSON.parse(openSourceFiles(ROOT).readFile(join(A, 'assets', 'assets.json'), 'utf8')))]);
   docs.push(...rulesDocs(site));
   const keyboard = keyboardDoc(site);
   if (keyboard) docs.push([`${D}/keyboard.md`, keyboard]);
@@ -186,7 +187,7 @@ export async function repositoryDocs(root = ROOT) {
 
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [target, ...extra] = process.argv.slice(2);
-  const apps = readApps(ROOT);
+  const apps = readApps(ROOT, undefined, openSourceFiles(ROOT));
   const targets = [...apps, FAMILY, 'repository'];
   if (extra.length || (target !== 'all' && !targets.includes(target))) {
     console.error('usage: node scripts/generate/docs.mjs <all|site|family|repository>');

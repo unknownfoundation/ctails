@@ -1,18 +1,19 @@
 // Plan reproducible cells using the same game, data and settings readers as the site.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { readForest } from '../../src/apps/cloudforest/build/content.mjs';
-import { effectiveRules } from '../../src/apps/cloudforest/build/rules.mjs';
-import { collect } from '../../src/apps/cloudforest/lib/game-collect.mjs';
-import { flash } from '../../src/apps/cloudforest/lib/game-flash.mjs';
-import { ladder } from '../../src/apps/cloudforest/lib/game-ladder.mjs';
-import { lastCardGame } from '../../src/apps/cloudforest/lib/game-last-card.mjs';
-import { selectedOffer } from '../../src/apps/cloudforest/lib/offer.mjs';
-import { tableEngine } from '../../src/apps/cloudforest/lib/table.mjs';
+import { openSourceFiles } from '../repository/source-files.mjs';
+import { readForest } from '../../src/cloudforest/build/content.mjs';
+import { effectiveRules } from '../../src/cloudforest/build/rules.mjs';
+import { collect } from '../../src/cloudforest/engine/games/game-collect.mjs';
+import { flash } from '../../src/cloudforest/engine/games/game-flash.mjs';
+import { ladder } from '../../src/cloudforest/engine/games/game-ladder.mjs';
+import { lastCardGame } from '../../src/cloudforest/engine/games/game-last-card.mjs';
+import { selectedOffer } from '../../src/cloudforest/engine/offer.mjs';
+import { tableEngine } from '../../src/cloudforest/engine/table.mjs';
 import { seatsForTable } from '../../src/apps/cloudforest/lib/table-seats.mjs';
-import { seeded } from '../../src/family/lib/random.mjs';
+import { seeded } from '../../src/shared/adapters/random.mjs';
 
-const APP = new URL('../../src/apps/cloudforest/',import.meta.url);
+const APP = 'src/apps/cloudforest/';
 const ENGINES = {'last-card':lastCardGame,ladder,collect,flash};
 const STRATEGIES = ['neutral','strategic'];
 const TIMEOUTS = ['none','periodic','all'];
@@ -35,7 +36,7 @@ function integer(value,name,maximum,minimum=0) {
 }
 
 function runSettings() {
-  const settings = JSON.parse(readFileSync(new URL('config/forest-runs.json',APP),'utf8'));
+  const settings = JSON.parse(openSourceFiles().read(APP+'config/forest-runs.json','utf8'));
   const {accuracy,mixedAccuracyBySeats,answerTimeFractions,defaultAnswerTimeFraction,handSizeTrials,ladderLengthBandMinutes} = settings;
   const positive = n=>Number.isSafeInteger(n) && n>0;
   const distinct = values=>new Set(values).size===values.length;
@@ -61,11 +62,12 @@ export function forestRunInputs() {
   const settings = runSettings();
   const areaOrder = deck.parts.map(part=>part.id);
   const hash = createHash('sha256').update(JSON.stringify({deck:deck.fingerprint,cards:deck.cards,areaOrder,book,settings}));
-  const sources = [...readdirSync(new URL('lib/',APP)).filter(name=>name.endsWith('.mjs')).sort()
-    .map(name=>new URL('lib/'+name,APP)),
+  const sourceFiles = openSourceFiles();
+  const sources = [...sourceFiles.list(APP+'lib').filter(name=>name.endsWith('.mjs'))
+    .map(name=>sourceFiles.locate(name)),
     ...readdirSync(new URL('./',import.meta.url)).filter(name=>/^forest-run.*\.mjs$/.test(name)).sort()
       .map(name=>new URL(name,import.meta.url)),
-    new URL('../test/forest-runs.mjs',import.meta.url), new URL('../../src/family/lib/random.mjs',import.meta.url)];
+    new URL('../test/forest-runs.mjs',import.meta.url), sourceFiles.locate('src/family/lib/random.mjs')];
   for (const source of sources) hash.update(readFileSync(source));
   return {deck,book,settings,areaOrder,fingerprint:hash.digest('hex')};
 }

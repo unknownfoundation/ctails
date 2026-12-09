@@ -1,5 +1,5 @@
 // Seat places use the same localized ordinals as the result.
-import { T } from '../../../build/locales.mjs';
+import { T } from '../../../../../cloudforest/build/locales.mjs';
 
 const ORDINALS = ['first', 'second', 'third', 'fourth'];
 

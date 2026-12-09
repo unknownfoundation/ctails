@@ -1,15 +1,15 @@
 // Both report forms, using the review fixture for visitors without scripts.
-import { renderSourceLinks } from '../../../../family/components/source-links/source-links.mjs';
-import { L, say, counted } from '../../build/locales.mjs';
+import { renderSourceLinks } from '../../../../shared/views/sources/source-links.mjs';
+import { L, say, counted } from '../../../../cloudballoon/build/locales.mjs';
 import { E } from '../../build/html.mjs';
 import { QUESTIONS, QUIZ, SERVICES } from '../../build/content.mjs';
-import { RULES } from '../../build/rules.mjs';
+import { RULES } from '../../../../cloudballoon/build/quiz-rules.mjs';
 import { report, start, step } from '../../lib/quiz.mjs';
 import { reportView } from './report-view.mjs';
-import { HOME } from '../../build/paths.mjs';
-import { mastheadSmall } from '../masthead/masthead.mjs';
+import { HOME } from '../../../../cloudballoon/build/paths.mjs';
+import { mastheadSmall } from '../../../../cloudballoon/views/masthead.mjs';
 
-import { REVIEW } from '../../build/config.mjs';
+import { REVIEW } from '../../../../cloudballoon/build/config.mjs';
 
 function example(misses) {
   const choiceOrders = Object.fromEntries(QUESTIONS.map(q => [q.id, q.choices.map(c => c.id)]));

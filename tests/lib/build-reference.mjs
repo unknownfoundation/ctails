@@ -3,15 +3,17 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { resolveScratchParent } from '../../scripts/build/places.mjs';
+import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
 
 const ARCHIVE_LIMIT = 512 * 1024 * 1024;
 const REFERENCE_FILES = /^src\/apps\/[^/]+\/(dist\/|build\.json$|pages\.json$)/;
 
 export function sitesIn(root) {
   const apps = join(root, 'src/apps');
-  if (!existsSync(apps)) throw new Error(`No site build layout in ${root}`);
-  return readdirSync(apps, { withFileTypes: true }).filter(app => app.isDirectory() &&
-    ['pages.json', 'dist'].some(name => existsSync(join(apps, app.name, name)))).map(app => app.name).sort();
+  const sources = openSourceFiles(root);
+  if (!sources.hasDirectory(apps)) throw new Error(`No site build layout in ${root}`);
+  return sources.entries(apps).filter(app => app.isDirectory() &&
+    (sources.exists(join(apps, app.name, 'pages.json')) || existsSync(join(apps, app.name, 'dist')))).map(app => app.name);
 }
 
 export function builtFiles(directory, folder = '') {

@@ -1,18 +1,19 @@
 // Exercise count-only setup, the released minute snapshot and the answer timer.
-import {tableEngine} from '../../../src/apps/cloudforest/lib/table.mjs';
-import {selectedOffer} from '../../../src/apps/cloudforest/lib/offer.mjs';
+import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {tableEngine} from '../../../src/cloudforest/engine/table.mjs';
+import {selectedOffer} from '../../../src/cloudforest/engine/offer.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { ruleBook } from '../../../src/apps/cloudforest/build/page-data.mjs';
-import { settings } from '../../../src/apps/cloudforest/features/settings.mjs';
-import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import { seeded } from '../../../src/family/lib/random.mjs';
-import tableSetup from '../../../src/apps/cloudforest/components/setup/table-setup/table-setup.mjs';
+import { ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
+import { settings } from '../../../src/cloudforest/adapters/table-settings.mjs';
+import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { seeded } from '../../../src/shared/adapters/random.mjs';
+import tableSetup from '../../../src/cloudforest/views/setup/table-setup.mjs';
 import { card, makeSeats, storeFixture } from './fixtures.mjs';
 
 const APP = new URL('../../../src/apps/cloudforest/', import.meta.url);
-const read = path => readFileSync(new URL(path, APP), 'utf8');
+const read = path => readFileSync(resolveSourceUrl(new URL(path,APP)), 'utf8');
 const { games: { ladder:ladderRule }, shared } = ruleBook;
 const AREAS = ['one'];
 const HEIGHT = 10;

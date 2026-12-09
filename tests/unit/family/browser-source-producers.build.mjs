@@ -1,4 +1,5 @@
 // The browser citation producers can be read with the records and words their builds ship.
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,8 +7,8 @@ import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
 import { verdictAnswerLinks } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
 import { familyWord } from '../../../scripts/build/words.mjs';
-import { sourcePageAddress, renderSourceLinks } from '../../../src/family/components/source-links/source-links.mjs';
-import { sourceTopic } from '../../../src/apps/cloudforest/lib/source-topic.mjs';
+import { sourcePageAddress, renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
+import { sourceTopic } from '../../../src/cloudforest/engine/questions/source-topic.mjs';
 import { escapeHtml } from '../../../scripts/build/escape.mjs';
 import { readPart } from '../../../scripts/build/parts.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
@@ -21,7 +22,7 @@ const siteEvidence = {
   cloudforest: ['board.js', 'board-views.js'],
 };
 
-const rendererPath = new URL('../../../src/family/components/source-links/source-links.mjs', import.meta.url);
+const rendererPath = resolveSourceUrl('src/family/components/source-links/source-links.mjs');
 const SOURCE_WORDS = ['source.cloudSoup', 'source.awsPage', 'common.newTab', 'masthead.cloud', 'bar.products.cloudsoup', 'source.aws'];
 
 function registered(site, name) {

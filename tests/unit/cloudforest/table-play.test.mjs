@@ -1,17 +1,17 @@
 // Drive every game through legal actions and through the saved-game reader at every live position.
-import {tableEngine} from '../../../src/apps/cloudforest/lib/table.mjs';
+import {tableEngine} from '../../../src/cloudforest/engine/table.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { seeded } from '../../../src/family/lib/random.mjs';
-import { savedGame } from '../../../src/apps/cloudforest/features/saved-game.mjs';
-import { flash } from '../../../src/apps/cloudforest/lib/game-flash.mjs';
-import { collect } from '../../../src/apps/cloudforest/lib/game-collect.mjs';
-import { ladder } from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import { lastCardGame } from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
+import { seeded } from '../../../src/shared/adapters/random.mjs';
+import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
+import { flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import { collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
 import { card, makeSeats, pickSeededAction, storeFixture, storedSnapshot } from './fixtures.mjs';
 import { makeDeck, startBoardGame } from './board-game-position.mjs';
 
-import { effectiveRules } from '../../../src/apps/cloudforest/build/rules.mjs';
+import { effectiveRules } from '../../../src/cloudforest/build/rules.mjs';
 import RULES from '../../../src/apps/cloudforest/data/rules/book.json' with { type: 'json' };
 
 const { games, shared } = effectiveRules(RULES);

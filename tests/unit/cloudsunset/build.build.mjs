@@ -5,17 +5,18 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lineage, parse, textOf, walk } from '../../../scripts/check/html.mjs';
+import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const APP = 'src/apps/cloudsunset';
 const BUILT = APP + '/dist/cloudsunset/index.html';
-const MONTHS = Object.values(JSON.parse(readFileSync(join(ROOT, 'src/family/locales/month.json'), 'utf8')));
+const MONTHS = Object.values(JSON.parse(openSourceFiles(ROOT).read('src/family/locales/month.json', 'utf8')));
 // a row's date: what happens, the day (day, short month, year), and, for an end still ahead, the days left
 const ROW_DATE = /^(?:Ends|Ended|Closed to new customers|Renamed|Announced) \d{1,2} [A-Z][a-z]{2} \d{4}(?: (?:in \d+ days|tomorrow))?$/;
 // the marks a range of months is written with: between its two months, an en dash held by invisible word joiners
 const EN_DASH = '–';
 const WORD_JOINER = '⁠';
-const data = name => JSON.parse(readFileSync(join(ROOT, APP, 'data', name + '.json')));
+const data = name => JSON.parse(openSourceFiles(ROOT).read(join(APP, 'data', name + '.json')));
 const about = data('about/site');
 const retirements = [...data('register/entries'), ...data('register/versions')].map(entry => entry.record);
 const nodes = [...walk(parse(readFileSync(join(ROOT, BUILT), 'utf8')))].filter((n) => n.type === 'element');

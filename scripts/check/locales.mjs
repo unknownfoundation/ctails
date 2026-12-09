@@ -8,8 +8,7 @@
 //
 //   node scripts/check/locales.mjs [<site>] [--root=<folder>]
 import { join, basename } from 'node:path';
-import { existsSync } from 'node:fs';
-import { ROOT, ALL_APPS, APPS, only, rel, read, walk, report, walkAppCode } from './lib.mjs';
+import { pathExists, ROOT, ALL_APPS, APPS, only, rel, read, walk, report, walkAppCode } from './lib.mjs';
 
 if (only && !ALL_APPS.includes(only)) {
   console.error(`locales: unknown site ${only}; choose from ${ALL_APPS.join(', ')}`);
@@ -62,7 +61,7 @@ let markupRead = 0;
 const seen = new Map();   // key + word → the apps that hold it
 for (const a of APPS) {
   const dir = join(ROOT, 'src/apps', a, 'locales');
-  if (!existsSync(dir)) continue;
+  if (!pathExists(dir)) continue;
   const own = load(dir);
   wordsRead += Object.values(own).reduce((sum, tree) => sum + words(tree).length, 0);
   for (const [ns, o] of Object.entries(own)) for (const [k] of words(o)) {
@@ -86,7 +85,7 @@ if (!only) for (const [id, apps] of seen) if (apps.length > 1) findings.push(`${
 // keys name things of their own (APART); a word the sheets point to is no copy
 if (!only) {
   const placed = new Map();   // word → "place:key" …
-  const places = [['family', shared], ...APPS.map((a) => [a, existsSync(join(ROOT, 'src/apps', a, 'locales')) ? load(join(ROOT, 'src/apps', a, 'locales')) : {}])];
+  const places = [['family', shared], ...APPS.map((a) => [a, pathExists(join(ROOT, 'src/apps', a, 'locales')) ? load(join(ROOT, 'src/apps', a, 'locales')) : {}])];
   for (const [place, tree] of places) for (const [ns, o] of Object.entries(tree)) for (const [k, w] of words(o)) {
     if (POINTER.test(w)) continue;
     placed.set(w, [...(placed.get(w) || []), `${place}:${ns}.${k}`]);

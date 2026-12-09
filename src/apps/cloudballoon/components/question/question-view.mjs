@@ -1,6 +1,6 @@
 // Formats checked question records for both the static reading and the current sitting.
-import { renderWebSearch } from '../../../../family/components/source-links/web-search-link.mjs';
-import { fillMarkup, labelAttributes } from '../../lib/phrase.mjs';
+import { renderWebSearch } from '../../../../shared/views/sources/web-search-link.mjs';
+import { fillMarkup, labelAttributes } from '../../../../cloudballoon/views/marked-words.mjs';
 
 // A choice carries the role of the native control it stands for, so a reader of the screen hears one pick or two.
 const RADIO_ROLE = 'radio', CHECK_BOX_ROLE = 'checkbox';

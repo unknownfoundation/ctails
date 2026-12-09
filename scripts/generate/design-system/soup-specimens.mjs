@@ -1,18 +1,18 @@
 // Use real Soup records and renders to exhibit the product’s own controls and layouts.
 import { posix } from 'node:path';
-import { byId, areaById } from '../../../src/apps/cloudsoup/build/content.mjs';
-import { cardPage } from '../../../src/apps/cloudsoup/build/paths.mjs';
-import { word } from '../../../src/apps/cloudsoup/build/locales.mjs';
-import { drawing } from '../../../src/apps/cloudsoup/build/drawings.mjs';
+import { byId, areaById } from '../../../src/cloudsoup/build/read-reference.mjs';
+import { cardPage } from '../../../src/cloudsoup/build/paths.mjs';
+import { word } from '../../../src/cloudsoup/build/locales.mjs';
+import { drawing } from '../../../src/cloudsoup/build/drawings.mjs';
 import { VIEW_CARD } from '../../../src/apps/cloudsoup/consts/views.mjs';
 import { page, phoneHead, stepsBar } from '../../../src/apps/cloudsoup/components/page/page.mjs';
-import { service } from '../../../src/apps/cloudsoup/components/service-card/service-card.mjs';
-import { overview } from '../../../src/apps/cloudsoup/components/overview/overview.mjs';
-import { briefArea } from '../../../src/apps/cloudsoup/components/other-areas/other-areas.mjs';
-import { searchBlock } from '../../../src/apps/cloudsoup/components/search/search.mjs';
-import { sidebar } from '../../../src/apps/cloudsoup/components/side-column/side-column.mjs';
-import { cardMasthead } from '../../../src/apps/cloudsoup/components/masthead/masthead.mjs';
-import { renderWebSearch } from '../../../src/family/components/source-links/web-search-link.mjs';
+import { service } from '../../../src/cloudsoup/views/reference/service-card.mjs';
+import { overview } from '../../../src/cloudsoup/views/reference/overview.mjs';
+import { briefArea } from '../../../src/cloudsoup/views/reference/brief-and-empty-areas.mjs';
+import { searchBlock } from '../../../src/cloudsoup/views/reference/search.mjs';
+import { sidebar } from '../../../src/cloudsoup/views/side-column.mjs';
+import { cardMasthead } from '../../../src/cloudsoup/views/masthead.mjs';
+import { renderWebSearch } from '../../../src/shared/views/sources/web-search-link.mjs';
 import { escapeHtml as escape } from '../../build/escape.mjs';
 import { ACTION_FLOOR, buttons, interaction, states, target } from './family-specimens.mjs';
 

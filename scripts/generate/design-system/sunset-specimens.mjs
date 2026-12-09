@@ -1,13 +1,13 @@
 // Open the register's own rows, finder, period tiles and dial at fixed records and days.
 import { renderRows } from '../../../src/apps/cloudsunset/components/entry-row/entry-row.mjs';
-import { renderHero } from '../../../src/apps/cloudsunset/components/hero/hero.mjs';
+import { renderHero } from '../../../src/cloudsunset/views/scene/hero.mjs';
 import { entryIcons } from '../../../src/apps/cloudsunset/components/page/page.mjs';
-import { endingTileGroups, renderSoonKey, renderTiles } from '../../../src/apps/cloudsunset/components/period-tiles/period-tiles.mjs';
-import { renderSearch } from '../../../src/apps/cloudsunset/components/search/search.mjs';
+import { endingTileGroups, renderSoonKey, renderTiles } from '../../../src/cloudsunset/views/register/period-tiles.mjs';
+import { renderSearch } from '../../../src/cloudsunset/views/register/search.mjs';
 import { CHECKED, ENTRIES, RENAMES } from '../../../src/apps/cloudsunset/build/content.mjs';
 import { dmy, frac } from '../../../src/apps/cloudsunset/build/dates.mjs';
-import { drawing } from '../../../src/apps/cloudsunset/build/drawings.mjs';
-import { word } from '../../../src/apps/cloudsunset/build/locales.mjs';
+import { drawing } from '../../../src/cloudsunset/build/drawings.mjs';
+import { word } from '../../../src/cloudsunset/build/locales.mjs';
 import { stand } from '../../../src/apps/cloudsunset/build/standing.mjs';
 import { ACTION_FLOOR, COMPACT_LINK_FLOOR, interaction, states, target } from './family-specimens.mjs';
 
