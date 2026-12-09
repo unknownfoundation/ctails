@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALL_PRODUCTS, hasGitTree, requireBuildManifest, resolveScratchParent } from '../build/places.mjs';
+import { hasGitTree, requireBuildManifest, resolveScratchParent } from '../build/places.mjs';
 
 const SITE_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const UNIT_FOLDER = 'tests/unit';
@@ -69,7 +69,7 @@ function run(command, args, env = process.env) {
 }
 
 function withReviewBuilds(test) {
-  const paths = [join(SITE_ROOT, 'dist'), ...ALL_PRODUCTS.map(product => join(SITE_ROOT, 'src/apps', product, 'dist'))];
+  const paths = [join(SITE_ROOT, 'dist')];
   const scratch = mkdtempSync(join(resolveScratchParent(SITE_ROOT), 'ctales-suite-'));
   const saved = [];
   try {

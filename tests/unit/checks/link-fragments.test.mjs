@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const SOUP = 'src/apps/cloudsoup/dist/cloudsoup/index.html';
-const SUNSET = 'src/apps/cloudsunset/dist/cloudsunset/index.html';
+const SOUP = 'dist/cloudsoup/index.html';
+const SUNSET = 'dist/cloudsunset/index.html';
 const ASSEMBLED = 'dist/index.html';
 
 describe('fragments in links to AWS', () => {

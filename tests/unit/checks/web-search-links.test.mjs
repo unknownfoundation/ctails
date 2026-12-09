@@ -17,7 +17,7 @@ describe('built Search the web links', () => {
   after(removeTrees);
 
   const balloon = 'src/cloudballoon';
-  const balloonPart = 'src/apps/cloudballoon/dist/later/question.js';
+  const balloonPart = 'dist/cloudballoon/later/question.js';
   const rightAnswer = link.replace('data-web-search="entry"', 'data-web-search="answer"');
   const wrongAnswer = link.replace('data-web-search="entry"', 'data-web-search="answer"');
   const sources = body => `<div class="choice-sources">${body}</div>`;
@@ -36,12 +36,12 @@ describe('built Search the web links', () => {
       const result = runCheck('all', makeTree({
         'src/shared/views/sources/web-search-config.mjs':
           'export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = ' + JSON.stringify(WEB_SEARCH_URL_PREFIX),
-        [balloon + '/build.json']: { parts: { out: 'later', files: [{ name: 'question', source: 'question.js' }] } },
-        ['src/apps/cloudballoon/dist/cloudballoon/index.html']: verdict(sources(rightAnswer)),
+        [balloon + '/build.json']: { parts: { out: 'cloudballoon/later', files: [{ name: 'question', source: 'question.js' }] } },
+        ['dist/cloudballoon/index.html']: verdict(sources(rightAnswer)),
         [balloonPart]: `window.FamilyParts.register("question", ${JSON.stringify(markup)});`,
       }), ['--check=web-search-links', 'cloudballoon']);
       const count = Number(Boolean(fault));
-      assert.deepEqual(result.lines.filter(line => line.startsWith('web-search-links: src/')),
+      assert.deepEqual(result.lines.filter(line => line.startsWith('web-search-links: dist/')),
         fault ? [`web-search-links: ${balloonPart}:1: ${fault}`] : []);
       assert.equal(result.code, count, result.stderr || result.lines.join('\n'));
       assert.ok(result.lines.some(line => line.endsWith(`1 pages read, 1 interactive loader fragments read, ${fault ? '1 finding' : '0 findings'} in cloudballoon`)));
@@ -54,7 +54,7 @@ describe('built Search the web links', () => {
       'src/shared/views/sources/web-search-config.mjs':
         'export const WEB_SEARCH_ENABLED=true; export const WEB_SEARCH_URL_PREFIX='+JSON.stringify(WEB_SEARCH_URL_PREFIX),
       'src/cloudsunset/build.json':{},
-      'src/apps/cloudsunset/dist/cloudsunset/index.html':'<p>Register</p>',
+      'dist/cloudsunset/index.html':'<p>Register</p>',
       'dist/cloudsunset/index.html':link,
       'src/cloudsunset/managers/dist/example.js':JSON.stringify(href),
     }),['cloudsunset']);
@@ -107,8 +107,8 @@ describe('built Search the web links', () => {
   const forestQuestion = body => `<div class="question-content">${body}</div>`;
   const forestVerdict = '<p class="question-verdict">Missed</p>';
   const forestWhy = `<div class="why">${wrongAnswer}</div>`;
-  const forestPage = 'src/apps/cloudforest/dist/cloudforest/index.html';
-  const forestPart = 'src/apps/cloudforest/dist/games/question.js';
+  const forestPage = 'dist/cloudforest/index.html';
+  const forestPart = 'dist/cloudforest/games/question.js';
 
   for (const [surface, path] of [['built page', forestPage], ['loader fragment', forestPart]]) {
     for (const [state, markup, count] of [
@@ -122,12 +122,12 @@ describe('built Search the web links', () => {
         const tree = makeTree({
           'src/shared/views/sources/web-search-config.mjs':
             'export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = ' + JSON.stringify(WEB_SEARCH_URL_PREFIX),
-          'src/cloudforest/build.json': { parts: { out: 'games', files: [{ name: 'question', source: 'question.js' }] } },
+          'src/cloudforest/build.json': { parts: { out: 'cloudforest/games', files: [{ name: 'question', source: 'question.js' }] } },
           [forestPage]: fragment ? forestQuestion('') : markup,
           [forestPart]: `window.FamilyParts.register("question", ${JSON.stringify(fragment ? markup : forestQuestion(''))});`,
         });
         const result = runCheck('all', tree, ['--check=web-search-links', 'cloudforest']);
-        assert.deepEqual(result.lines.filter(line => line.startsWith('web-search-links: src/')), Array.from({ length: count },
+        assert.deepEqual(result.lines.filter(line => line.startsWith('web-search-links: dist/')), Array.from({ length: count },
           () => `web-search-links: ${path}:1: Search the web appears before an answer`));
         assert.equal(result.code, count, result.lines.join('\n'));
         assert.ok(result.lines.some(line => line.endsWith(`1 pages read, 1 interactive loader fragments read, ${count ? '1 finding' : '0 findings'} in cloudforest`)));
@@ -144,7 +144,7 @@ describe('built Search the web links', () => {
       [forestPage]: forestQuestion(forestVerdict + `<div class="why">${link}</div>`),
     }), ['cloudforest']);
     assert.equal(result.code, 1);
-    assert.deepEqual(result.lines.filter(line => line.startsWith('web-search-links: src/')), [
+    assert.deepEqual(result.lines.filter(line => line.startsWith('web-search-links: dist/')), [
       `web-search-links: ${forestPage}:1: Search the web must mark an answer link`,
     ]);
     assert.match(result.last, /1 pages read, 0 interactive loader fragments read, 1 finding in cloudforest$/);
@@ -159,7 +159,7 @@ describe('built Search the web links', () => {
     const tree = makeTree({
       'src/shared/views/sources/web-search-config.mjs':
         'export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = ' + JSON.stringify(WEB_SEARCH_URL_PREFIX),
-      'src/apps/cloudsunset/dist/cloudsunset/index.html': '<footer>' + link + '</footer>',
+      'dist/cloudsunset/index.html': '<footer>' + link + '</footer>',
     });
     const result = runCheck('web-search-links', tree, ['cloudsunset']);
     assert.equal(result.code, 1, result.stderr || result.last);

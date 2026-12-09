@@ -50,8 +50,8 @@ function runSettings() {
     handSizeTrials.lastCard.every(positive) && distinct(handSizeTrials.lastCard) &&
     Object.values(ladderLengthBandMinutes).every(positive) &&
     ladderLengthBandMinutes.medianMinimum<=ladderLengthBandMinutes.medianMaximum &&
-    ladderLengthBandMinutes.medianMaximum<=ladderLengthBandMinutes.p90Maximum &&
-    settings.unfinishedShareAllowed>=0 && settings.unfinishedShareAllowed<1;
+    ladderLengthBandMinutes.medianMaximum<=ladderLengthBandMinutes.ninetiethPercentileMaximum &&
+    settings.unfinishedShareMaximum>=0 && settings.unfinishedShareMaximum<1;
   if (!valid) throw new Error('Invalid config/forest-runs.json');
   return settings;
 }

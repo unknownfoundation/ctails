@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ROOT } from '../lib/roots.mjs';
-import { builtFiles, openBuildReference, requireBuiltHtml, sitesIn } from '../lib/build-reference.mjs';
+import { openBuildReference, productFiles, requireBuiltHtml, sitesIn } from '../lib/build-reference.mjs';
 
 const CONTEXT = 120;   // characters shown on each side of the place two files part
 const TEXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg', '.txt']);
@@ -61,12 +61,12 @@ function run(args) {
   const root = resolve(values.root);
   const reference = openBuildReference(values.against, root);
   try {
-    const sites = which === 'all' ? [...new Set([...sitesIn(reference.root), ...sitesIn(root)])].sort() : [which];
+    const sites = which === 'all' ? [...new Set([...sitesIn(reference.root, true), ...sitesIn(root)])].sort() : [which];
     if (!sites.length) throw new Error(`No sites to compare in ${root}`);
     const counts = { same: 0, sameText: 0, differ: 0, added: 0, gone: 0 };
     for (const site of sites) {
       console.log(`== ${site}: ${values.against} against ${root}`);
-      compareSite({ before: join(reference.root, 'src/apps', site, 'dist'), after: join(root, 'src/apps', site, 'dist'),
+      compareSite({ before: productFiles(reference.root, site, true), after: productFiles(root, site), site,
         strict: !usesText, text, counts });
     }
     const { same, sameText, differ, added, gone } = counts;
@@ -75,10 +75,10 @@ function run(args) {
   } finally { reference.close(); }
 }
 
-function compareSite({ before, after, strict, text, counts }) {
-  const left = builtFiles(before), right = builtFiles(after);
-  requireBuiltHtml(before, left);
-  requireBuiltHtml(after, right);
+function compareSite({ before, after, site, strict, text, counts }) {
+  const left = before.files, right = after.files;
+  requireBuiltHtml(join(before.dist, site), left);
+  requireBuiltHtml(join(after.dist, site), right);
   const oldFiles = new Set(left), newFiles = new Set(right);
   for (const file of left) {
     if (!newFiles.has(file)) { counts.gone++; console.log(`GONE     ${file}`); }
@@ -87,7 +87,7 @@ function compareSite({ before, after, strict, text, counts }) {
     if (!oldFiles.has(file)) { counts.added++; console.log(`ADDED    ${file}`); }
   }
   for (const file of left.filter(path => newFiles.has(path))) {
-    const x = readFileSync(join(before, file)), y = readFileSync(join(after, file));
+    const x = readFileSync(join(before.dist, file)), y = readFileSync(join(after.dist, file));
     if (x.equals(y)) { counts.same++; continue; }
     const ext = extname(file);
     if (strict || !TEXT.has(ext)) {

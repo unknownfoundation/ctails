@@ -3,7 +3,7 @@ import {placeFlashBoard, measureFlashBand, findFlashBandProblems, canFlashPlateF
 import {calculateLeastHandStep, layRow, isHandOnBark, placeHands} from './hand-layout.mjs';
 import {MIDDLE, RIGHT, HALF_TURN, convertDegreesToRadians, buildSeatCountKey, buildRectangle, rightEdge, bottomEdge, measureBoxDistance, measureCrossSection, buildPlateBlock, listSceneObjects, normalizedBarkPoint, barkDistanceSquared} from './table-geometry.mjs';
 import {calculateHandSpotlight} from './table-lights.mjs';
-import {screenClassOf} from './screen-class.mjs';
+import {findScreenClass} from './screen-class.mjs';
 
 // Lay out the fixed furniture first. Dealing, taking a card and passing the turn only change the rows.
 
@@ -15,7 +15,7 @@ const handReaches=new WeakMap();
 function buildTableFrame(config,input) {
   const {box}=input;
   const share=Math.min(1,box.width/config.designWidth);
-  const name=input.screenClass??screenClassOf(box.width,config.screenBounds);
+  const name=input.screenClass??findScreenClass(box.width,config.screenBounds);
   const compact=config.screenClasses.find(row=>row.name===name)?.table??{};
   const plate=Object.fromEntries(Object.entries({...config.plate,...compact.plate}).map(([key,value])=>
     [key,config.realSizeKeys.includes(key)?value:value*share]));

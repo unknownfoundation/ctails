@@ -32,5 +32,5 @@ export function runSite(root, path, ...args) {
 export function buildArchive(root, site) {
   const result = runSite(root, 'scripts/build/build.mjs', site);
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  return join(root, 'src/apps', site, 'dist', site);
+  return join(root, 'dist', site);
 }

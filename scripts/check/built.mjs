@@ -10,6 +10,7 @@ import { parse } from './html.mjs';
 import { follow } from './refs.mjs';
 import { readRecord, recordReader } from './texts/records.mjs';
 import { readPart, resolveParts } from '../build/parts.mjs';
+import { firstLoad } from '../lib/first-load.mjs';
 
 const CHECK_FOLDER = join('scripts', 'check');
 const SITES_FILE = 'sites.json';
@@ -41,10 +42,16 @@ function readList(check) {
 
 // a site's built pages (each parsed) and the other files its pages load, as the build wrote them
 export function readDist(site, { assembled } = {}) {
-  const dist = join(ROOT, 'src/apps', site, 'dist');
-  const folder = assembled ? join(assembled, site) : dist;
-  const files = walk(folder, (name) => BUILT_FILE.test(name)).map(file => ({
-    path: rel(file), file: assembled ? rel(join(dist, site, relative(folder, file))) : rel(file),
+  const dist = assembled ?? join(ROOT, 'dist');
+  const folder = join(dist, site);
+  const paths = walk(folder, name => BUILT_FILE.test(name));
+  // Include the shared assets a product actually consumes, not its neighbours' assets.
+  const dependencies = new Map();
+  const shared = new Set(paths.filter(file => file.endsWith('.html'))
+    .flatMap(page => [...firstLoad(page, { dist, dependencies }).sizes.keys()])
+    .filter(file => BUILT_FILE.test(file) && !paths.includes(file)));
+  const files = [...paths, ...shared].map(file => ({
+    path: rel(file), file: rel(join(ROOT, 'dist', relative(dist, file))),
     kind: kindOf(file), text: read(file),
   }));
   return { pages: files.filter((file) => file.kind === 'html').map((file) => ({ ...file, tree: parse(file.text) })), assets: files.filter((file) => file.kind !== 'html') };
@@ -63,7 +70,7 @@ export function readParts(site, assets, markup, context, findings) {
     if (!parts?.out || !Array.isArray(parts.files) || !parts.files.length) throw new Error('invalid parts declaration');
     const byPath = new Map(assets.map(asset => [asset.file ?? asset.path, asset]));
     for (const { name } of parts.files) {
-      const path = rel(join(ROOT, 'src/apps', site, 'dist', parts.out, name + '.js'));
+      const path = rel(join(ROOT, 'dist', parts.out, name + '.js'));
       try {
         const file = byPath.get(path);
         if (!file) throw new Error('missing built registration');

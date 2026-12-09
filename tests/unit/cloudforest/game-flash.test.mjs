@@ -560,7 +560,7 @@ describe('Flash cards',()=>{
     const entries = new Map();
     const {keeper} = makeKeeper(entries);
     const {table} = await keeper.start(engine, draft, inputs);
-    entries.set('cloudforest.game.v18.flash',JSON.stringify({...table,v:18,covers:['leave'],runningSince:null}));
+    entries.set('cloudforest.table-checkpoint.v18.flash',JSON.stringify({...table,v:18,covers:['leave'],runningSince:null}));
 
     const {table: restored} = await makeKeeper(entries).keeper.restore(engine.validate);
     assert.deepEqual(restored.zones.laid, table.zones.laid);

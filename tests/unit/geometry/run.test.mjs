@@ -33,9 +33,9 @@ it('measures only the requested widths and keeps the Sunset zoom in a default ru
   `);
   const app = join(root, 'src/cloudsunset');
   mkdirSync(app, { recursive: true });
-  mkdirSync(join(root, 'src/apps/cloudsunset/dist'), { recursive: true });
-  writeFileSync(join(root, 'src/apps/cloudsunset/dist/index.html'), '<title>Geometry fixture</title>');
-  writeFileSync(join(app, 'pages.json'), JSON.stringify({ states: [{ page: 'index.html', state: '' }] }));
+  mkdirSync(join(root, 'dist/cloudsunset'), { recursive: true });
+  writeFileSync(join(root, 'dist/cloudsunset/index.html'), '<title>Geometry fixture</title>');
+  writeFileSync(join(app, 'pages.json'), JSON.stringify({ states: [{ page: 'cloudsunset/index.html', state: '' }] }));
   for (const [flags, widths] of [[['--views=360'], [360]], [[], [360, 640, 768, 1440]]]) {
     const result = spawnSync(process.execPath, [join(root, 'tests/geometry/run.mjs'), 'cloudsunset', '--root=' + root, ...flags], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stdout + result.stderr);

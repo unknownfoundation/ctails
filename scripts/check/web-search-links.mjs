@@ -2,9 +2,8 @@
 //   node scripts/check/web-search-links.mjs [<site>] [--root=<folder>]
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
-import { PUBLIC_PRODUCTS } from '../build/places.mjs';
 import { readDist, readParts, realContext } from './built.mjs';
-import { pathExists, APPS, ROOT, only, read, rel, report, walk } from './lib.mjs';
+import { APPS, ROOT, read, rel, report, walk } from './lib.mjs';
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { partMarkup } from './texts/parts.mjs';
 import { WEB_SEARCH_CONFIG_PATH, findWebSearchHostFaults, findWebSearchPlacementFaults } from './web-search-links/inspect.mjs';
@@ -17,7 +16,6 @@ const files = walk(ROOT, name => /\.(?:m?js|json|html|css|md|py)$/.test(name))
 const findings = findWebSearchHostFaults(files, new URL(search).hostname);
 let pages = 0;
 let fragments = 0;
-const assembled = join(ROOT, 'dist');
 
 function inspectDocuments(site, documents) {
   for (const { path, tree } of documents) {
@@ -34,11 +32,6 @@ for (const site of APPS) {
     const parts = readParts(site, built.assets, partMarkup, realContext(site), findings);
     fragments += parts.documents.length;
     inspectDocuments(site, parts.documents);
-  }
-  if (!only && PUBLIC_PRODUCTS.includes(site) && pathExists(assembled)) {
-    const published = readDist(site, { assembled });
-    pages += published.pages.length;
-    inspectDocuments(site, published.pages);
   }
 }
 report('web-search-links', findings, [[files.length, 'source files'], [pages, 'pages', 'build the selected products first'],

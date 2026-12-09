@@ -7,7 +7,7 @@
     "node": "24.22.1"
   },
   "scripts": {
-    "build": "npm run --silent build:product -- cloudballoon && npm run --silent build:product -- cloudforest && npm run --silent build:product -- cloudsoup && npm run --silent build:product -- cloudsunset && node scripts/build/site.mjs",
+    "build": "node scripts/build/node-version.mjs && node scripts/build/site.mjs --build",
     "build:assemble": "node scripts/build/node-version.mjs && node scripts/build/site.mjs",
     "build:resources": "node scripts/build/node-version.mjs && node scripts/build/dist.mjs",
     "build:scripts": "node scripts/build/node-version.mjs && node scripts/build/js.mjs",

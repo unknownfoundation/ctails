@@ -1,6 +1,6 @@
 main > .screen { display: none; }
 .screen { padding: 0 var(--gutter) var(--s-7); }
-.screen-in { max-inline-size: var(--sheet-max); margin-inline: auto; }
+.screen-inner { max-inline-size: var(--sheet-max); margin-inline: auto; }
 .screen-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-block: var(--s-4); }
 .screen-head .title { position: static; margin: 0; min-block-size: 0; }
 .screen-head .tools { position: static; margin: 0; }
@@ -23,7 +23,7 @@ main > .screen { display: none; }
 .game.is-off:hover:not(:active) { translate: none; }
 .g-reason { font-size: var(--t-1); font-weight: 700; }
 .mh-star { display: inline-block; inline-size: var(--mh-star); block-size: var(--mh-star); margin-inline-start: var(--mh-star-gap); vertical-align: top; fill: var(--gold); }
-.choose-h { max-inline-size: var(--games-width); margin: 0 auto var(--s-5); font: 700 var(--t-4)/var(--lh-tight) var(--display); }
+.choose-heading { max-inline-size: var(--games-width); margin: 0 auto var(--s-5); font: 700 var(--t-4)/var(--lh-tight) var(--display); }
 /* The catalogue card and its independent Rules control both remain reachable. */
 .games { display: grid; gap: var(--s-5); max-inline-size: var(--games-width); margin: 0 auto; padding: 0; list-style: none; }
 .g-mark { grid-area: mark; inline-size: var(--catalogue-game-mark); block-size: var(--catalogue-game-mark); overflow: visible; }

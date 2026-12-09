@@ -11,4 +11,4 @@
   .flag { left: auto; right: calc(var(--page-edge) + var(--rail-gap)); transform: none; }
 }
 @keyframes flag-rise { from { transform: translateY(var(--flag-from)); opacity: 0; } }
-@keyframes hoist { from { transform: translateY(var(--flag-pole-h)); opacity: 0; } }
+@keyframes flag-hoist { from { transform: translateY(var(--flag-pole-h)); opacity: 0; } }

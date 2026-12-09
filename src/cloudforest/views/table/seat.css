@@ -98,7 +98,7 @@
   background: var(--gold); color: var(--gold-ink); box-shadow: inset 0 0 0 var(--line) var(--paper-ink); font: 800 var(--t-1)/1 var(--display); }
 .sp svg { inline-size: var(--game-icon); block-size: var(--game-icon); fill: currentColor; }
 
-.x2 { display: inline-grid; place-items: center; min-inline-size: var(--s-7); min-block-size: var(--chip-h); border-radius: var(--r-round); background: var(--gold); color: var(--gold-ink);
+.double-badge { display: inline-grid; place-items: center; min-inline-size: var(--s-7); min-block-size: var(--chip-h); border-radius: var(--r-round); background: var(--gold); color: var(--gold-ink);
   font: 800 var(--t-2)/1 var(--display); }
 /* The model gives each hand one row in the space between the plate, the bark and the middle. A card keeps its place in that row as the
    turn passes. The small change in tilt marks the change of turn without sweeping the cards over their neighbours. */

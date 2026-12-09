@@ -2,7 +2,7 @@
 import {COLLECT_JOKER_KIND} from './collect-face.mjs';
 
 // The question window names the card being asked: its service, or the joker, or an unmarked card, and how hard it asks.
-export function collectBoard({t:table,q:activeQuestion,result,word,words,question,serviceName}) {
+export function renderCollectBoard({t:table,q:activeQuestion,result,word,words,question,serviceName}) {
   const {phase}=table;
   if (!activeQuestion) return {state:phase,html:''};
   const place=table.cardPlaces[activeQuestion.placeId];

@@ -3,7 +3,7 @@ import { T } from '../../build/locales.mjs';
 import { renderHomeMasthead } from '../masthead.mjs';
 
 export default () => `<section class="screen end" id="end" aria-labelledby="end-h" hidden>
-  <div class="screen-in">
+  <div class="screen-inner">
     <header class="end-heading">
       ${renderHomeMasthead()}
       <h1 id="end-h" tabindex="-1"><span class="end-winner"></span><span class="end-game-line"><span class="end-game"></span><span class="end-time"></span><span class="end-turns"></span></span></h1>

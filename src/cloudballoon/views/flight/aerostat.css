@@ -13,10 +13,10 @@
    (how far above its place) and --up-duration / --up-ease (the move's tempo); without the class nothing here is applied, so
    a page nobody pressed is drawn as it stands. */
 .lift.is-up > .aero { translate: 0 calc(var(--up, 0px) * -1); transition: translate var(--up-duration, var(--puff-rise)) var(--up-ease, var(--e-out)); }
-.aero-flame { opacity: 0; transform: scale(.5, .3); transform-box: fill-box; transform-origin: 50% 100%;
+.aerostat-flame { opacity: 0; transform: scale(.5, .3); transform-box: fill-box; transform-origin: 50% 100%;
   transition: opacity var(--d-2) var(--e-out), transform var(--d-2) var(--e-out); }
-.fl-out { fill: var(--c-yellow-side); } .fl-in { fill: var(--c-cloud-front); }
-.is-puff .aero-flame { opacity: 1; transform: none; animation: flame var(--d-3) var(--e-in-out) infinite alternate; }
+.flame-outer { fill: var(--c-yellow-side); } .flame-inner { fill: var(--c-cloud-front); }
+.is-puff .aerostat-flame { opacity: 1; transform: none; animation: flame var(--d-3) var(--e-in-out) infinite alternate; }
 .sack-size { transform-box: fill-box; transform-origin: 50% 0; transform: scale(var(--sack-scale)); }
 @media (min-width: 64rem) {
   .gauge { inset: auto; right: calc(var(--page-edge) + var(--rail-gap)); top: var(--rail-top); width: var(--aero-w); height: var(--rail-len); container-type: normal; }

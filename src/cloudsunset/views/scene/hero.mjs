@@ -15,7 +15,7 @@ function renderHero(checkedOn, standing) {
   const { recordedDay, recordedDayField } = standing;
   const checked = renderLabelledWord('page.checked', { attrs: ' class="checked-day"', fill: { date: renderDay(recordedDay, recordedDayField) }, sources: { date: { day: { field: recordedDayField } } } });
   return `<div class="hero">
-  <div class="sky-bg" aria-hidden="true"></div>
+  <div class="sky-background" aria-hidden="true"></div>
   <div class="hero-title">
     ${renderMasthead()}
     <div class="head-lines">

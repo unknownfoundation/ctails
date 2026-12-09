@@ -4,10 +4,10 @@
 .mast { min-width: 0; }
 .mh-large .mh-name { position: relative; padding: var(--s-2) var(--s-3) var(--s-3); border-radius: var(--r-3); background: var(--yellow); }
 /* Keep the side column's head height between the overview and the card so the search and list never jump. */
-.mh-card, .on-card .mh-home { display: none; }
-.on-card .mh-card { display: block; }
-.mh-card a.mh-in:hover .mh-word { text-decoration: none; }
-.mh-card a.mh-in:hover .mh-name { box-shadow: inset 0 0 0 var(--line) var(--ink); }
+.masthead-card, .on-card .mh-home { display: none; }
+.on-card .masthead-card { display: block; }
+.masthead-card a.mh-in:hover .mh-word { text-decoration: none; }
+.masthead-card a.mh-in:hover .mh-name { box-shadow: inset 0 0 0 var(--line) var(--ink); }
 /* The group heading follows the title block along its right edge. */
 .masthead { position: relative; isolation: isolate; display: grid; width: fit-content; max-width: 100%; }
 .title-row { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }

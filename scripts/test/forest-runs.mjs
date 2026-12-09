@@ -33,7 +33,7 @@ function measuredRows(inputs,plan) {
     if (cell.game==='ladder') {
       const band=inputs.settings.ladderLengthBandMinutes;
       activity.inLengthBand=summary.minutes===null ? null : summary.minutes.median>=band.medianMinimum &&
-        summary.minutes.median<=band.medianMaximum && summary.minutes.p90<=band.p90Maximum;
+        summary.minutes.median<=band.medianMaximum && summary.minutes.p90<=band.ninetiethPercentileMaximum;
     }
     return {...row,...summary,turnBound:trials[0].turnBound,
       longestObserved:trials.reduce((max,trial)=>Math.max(max,trial.completedTurns),0),activity};
@@ -43,8 +43,8 @@ function measuredRows(inputs,plan) {
 
 // A cell whose games keep reaching the step limit measured nothing: it is a finding, not a clean row. Every game has an
 // end in its rules (the last deck, the board, the list), so a cut game is a game that may never end.
-function unfinishedFindings(rows,{unfinishedShareAllowed}) {
-  return rows.filter(row=>row.games && row.unfinished/row.games>unfinishedShareAllowed);
+function unfinishedFindings(rows,{unfinishedShareMaximum}) {
+  return rows.filter(row=>row.games && row.unfinished/row.games>unfinishedShareMaximum);
 }
 
 function run() {

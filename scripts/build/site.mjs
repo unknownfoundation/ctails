@@ -1,4 +1,4 @@
-// Assemble the four public products from their built files.
+// Complete a shared distribution or export it to an explicitly selected folder.
 //   node scripts/build/site.mjs [--out=<folder>]
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
@@ -10,7 +10,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { checkBalloonCatalogue } from '../lib/balloon-catalogue.mjs';
 import { firstLoad } from '../lib/first-load.mjs';
 import { listParts, readWeightBudgets, renderListScript, resolveParts } from './parts.mjs';
-import { foldersOverlap, PUBLIC_PRODUCTS, ROOT } from './places.mjs';
+import { foldersOverlap, FAMILY_OUTPUT, PUBLIC_PRODUCTS, ROOT, resolveScratchParent } from './places.mjs';
+import { buildProduct } from './product.mjs';
 import { rootPage } from './site-page.mjs';
 import { addRobotsMeta, readRobotsAgents, renderRobotsFile } from './robots.mjs';
 
@@ -56,11 +57,9 @@ function checkPartIndexes(dist, parts, budgets) {
 }
 
 function collect(root) {
-  const sources = new Map();
-  let shared = 0;
+  const dist = join(root, 'dist');
   for (const product of PUBLIC_PRODUCTS) {
     const app = join(root, 'src', product);
-    const dist = join(root, 'src/apps', product, 'dist');
     const home = requireFile(join(dist, product, 'index.html'), 'product home');
     const { pages } = JSON.parse(openSourceFiles(root).read(join(app, 'pages.json'), 'utf8'));
     const manifest = JSON.parse(openSourceFiles(root).read(join(app, 'build.json'), 'utf8'));
@@ -80,19 +79,9 @@ function collect(root) {
       checkPartIndexes(dist, parts, readWeightBudgets(root));
     }
     if (product === 'cloudballoon') checkBalloonCatalogue(app, home);
-    for (const folder of [product, 'family']) {
-      for (const path of files(dist, folder)) {
-        const source = join(dist, path);
-        const first = sources.get(path);
-        if (first) {
-          if (!readFileSync(first).equals(readFileSync(source))) throw new Error(`family files differ: ${first} and ${source}`);
-        } else {
-          sources.set(path, source);
-          if (folder === 'family') shared++;
-        }
-      }
-    }
   }
+  const shared = [...files(dist, FAMILY_OUTPUT)].length;
+  const sources = [...PUBLIC_PRODUCTS, FAMILY_OUTPUT].flatMap(folder => [...files(dist, folder)]);
   return { sources, shared };
 }
 
@@ -101,32 +90,30 @@ function inventory(folder) {
     .map(path => [path, createHash('sha256').update(readFileSync(join(folder, path))).digest('hex')]));
 }
 
-function checkDestination(folder, output) {
+function checkDestination(folder, output, { allowStale = false, allowPartial = false } = {}) {
   if (!lstatSync(folder).isDirectory()) throw new Error(`output must be empty or contain a CTales build: ${output}`);
   if (!readdirSync(folder).length) return;
   try {
     const manifest = join(folder, OWNERSHIP);
-    if (!lstatSync(manifest, { throwIfNoEntry: false })?.isFile()) throw new Error('missing build inventory');
+    if (!lstatSync(manifest, { throwIfNoEntry: false })?.isFile()) {
+      if (allowPartial && readdirSync(folder, { withFileTypes: true }).every(entry =>
+        entry.isDirectory() && [...PUBLIC_PRODUCTS, FAMILY_OUTPUT].includes(entry.name))) return;
+      throw new Error('missing build inventory');
+    }
     const record = JSON.parse(readFileSync(manifest, 'utf8'));
     // Folders assembled before the inventory lost its sources still carry the same file hashes.
     const hashes = record && Object.keys(record).length === 2 && Object.hasOwn(record, 'hashes') &&
-      Object.hasOwn(record, 'sources') ? record.hashes : record;
+      (Object.hasOwn(record, 'sources') || record.stale === true) ? record.hashes : record;
     if (!isDeepStrictEqual(hashes, inventory(folder))) {
       throw new Error('files differ from the build inventory');
     }
+    if (record.stale === true && !allowStale) throw new Error('shared resources may be stale; run the whole build');
   } catch (error) {
     throw new Error(`output must be empty or contain a CTales build: ${output} (${error.message}); move the folder aside or remove it`, { cause: error });
   }
 }
 
-export function assembleSite(root, output) {
-  const out = resolve(output);
-  for (const product of PUBLIC_PRODUCTS) {
-    const dist = join(root, 'src/apps', product, 'dist');
-    if (foldersOverlap(out,dist)) {
-      throw new Error(`output overlaps a product build: ${output}`);
-    }
-  }
+function withLock(out, operation) {
   mkdirSync(dirname(out), { recursive: true });
   const lock = `${out}.assembly-lock`;
   try {
@@ -137,10 +124,72 @@ export function assembleSite(root, output) {
     throw new Error(`assembly into ${out} is locked; wait for the current assembly, or remove ${lock} only if no assembly is running`, { cause: error });
   }
   try {
-    return assembleOutput(root, out, output);
+    return operation();
   } finally {
     rmSync(lock);
   }
+}
+
+function completeSite(root) {
+  const dist = join(root, 'dist');
+  const { sources, shared } = collect(root);
+  const agents = readRobotsAgents(root);
+  writeFileSync(join(dist, 'index.html'), addRobotsMeta(rootPage(root), agents));
+  writeFileSync(join(dist, 'robots.txt'), renderRobotsFile(agents));
+  writeFileSync(join(dist, OWNERSHIP), JSON.stringify(inventory(dist)) + '\n');
+  return `site: ${PUBLIC_PRODUCTS.length} products, ${shared} family files, ${sources.length + 3} files total`;
+}
+
+export function assembleSite(root, output) {
+  root = resolve(root);
+  const out = resolve(output);
+  const dist = join(root, 'dist');
+  if (out !== dist && (foldersOverlap(out, dist) || foldersOverlap(out, join(root, 'src')))) {
+    throw new Error(`output overlaps a product build or source: ${output}`);
+  }
+  return withLock(dist, () => {
+    if (existsSync(dist)) checkDestination(dist, dist, { allowPartial: true });
+    if (out === dist) return completeSite(root);
+    return withLock(out, () => assembleOutput(root, out, output));
+  });
+}
+
+// Preserve the previous complete output if any product or the final validation fails.
+function buildSite(root) {
+  const dist = join(root, 'dist');
+  return withLock(dist, () => {
+    const existing = lstatSync(dist, { throwIfNoEntry: false });
+    if (existing) checkDestination(dist, dist, { allowStale: true, allowPartial: true });
+    const scratch = mkdtempSync(join(resolveScratchParent(root), 'build-'));
+    const previous = join(scratch, 'previous');
+    let completed = false;
+    try {
+      if (existing) renameSync(dist, previous);
+      try {
+        for (const product of [...PUBLIC_PRODUCTS].sort()) buildProduct(root, product);
+        const summary = completeSite(root);
+        completed = true;
+        return summary;
+      } catch (error) {
+        rmSync(dist, { recursive: true, force: true });
+        if (existing) renameSync(previous, dist);
+        throw error;
+      }
+    } finally {
+      // Keep the previous output if restoration itself fails.
+      if (completed || !existsSync(previous)) rmSync(scratch, { recursive: true });
+    }
+  });
+}
+
+export function rebuildProduct(root, product) {
+  const dist = join(root, 'dist');
+  return withLock(dist, () => {
+    const needsFullBuild = existsSync(join(dist, OWNERSHIP)) || existsSync(join(dist, product));
+    if (existsSync(dist)) checkDestination(dist, dist, { allowStale: true, allowPartial: true });
+    buildProduct(root, product);
+    if (needsFullBuild) writeFileSync(join(dist, OWNERSHIP), JSON.stringify({ hashes: inventory(dist), stale: true }) + '\n');
+  });
 }
 
 function assembleOutput(root, out, output) {
@@ -151,10 +200,10 @@ function assembleOutput(root, out, output) {
   const next = join(work, 'next');
   const previous = join(work, 'previous');
   try {
-    for (const [path, source] of sources) {
+    for (const path of sources) {
       const target = join(next, path);
       mkdirSync(dirname(target), { recursive: true });
-      copyFileSync(source, target);
+      copyFileSync(join(root, 'dist', path), target);
     }
     writeFileSync(join(next, 'index.html'), addRobotsMeta(rootPage(root), agents));
     writeFileSync(join(next, 'robots.txt'), renderRobotsFile(agents));
@@ -173,17 +222,18 @@ function assembleOutput(root, out, output) {
     // If restoring the previous build itself failed, keep it for recovery.
     if (!lstatSync(previous, { throwIfNoEntry: false })) rmSync(work, { recursive: true });
   }
-  return `site: ${PUBLIC_PRODUCTS.length} products, ${shared} family files, ${sources.size + 3} files total`;
+  return `site: ${PUBLIC_PRODUCTS.length} products, ${shared} family files, ${sources.length + 3} files total`;
 }
 
 if (process.argv[1] && existsSync(process.argv[1]) && pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url) {
   const args = process.argv.slice(2);
-  if (args.length > 1 || (args.length && !/^--out=.+$/.test(args[0]))) {
-    console.error('usage: node scripts/build/site.mjs [--out=<folder>]');
+  if (args.length > 1 || (args.length && args[0] !== '--build' && !/^--out=.+$/.test(args[0]))) {
+    console.error('usage: node scripts/build/site.mjs [--build|--out=<folder>]');
     process.exitCode = 2;
   } else {
     try {
-      console.log(assembleSite(ROOT, args.length ? args[0].slice('--out='.length) : relative(process.cwd(), join(ROOT, 'dist'))));
+      console.log(args[0] === '--build' ? buildSite(ROOT) :
+        assembleSite(ROOT, args.length ? args[0].slice('--out='.length) : relative(process.cwd(), join(ROOT, 'dist'))));
     } catch (error) {
       console.error(`site: ${error.message}`);
       process.exitCode = 1;

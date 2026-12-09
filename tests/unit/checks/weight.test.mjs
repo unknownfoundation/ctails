@@ -11,12 +11,12 @@ describe('weight check', () => {
   for (const site of ['cloudballoon', 'cloudsunset']) {
     it(`weighs each declared loader part on disk independently of its page and siblings for ${site}`, () => {
       const app = 'src/' + site;
-      const dist = 'src/apps/' + site + '/dist';
+      const dist = 'dist/' + site;
       const storage = dist + '/parts/storage.js';
       const files = {
         'scripts/check/weight/sites.json': [site],
         'scripts/check/weight/budgets.json': budgets,
-        [app + '/build.json']: { parts: { out: 'parts', files: [{ name: 'storage' }, { name: 'compute' }] } },
+        [app + '/build.json']: { parts: { out: site + '/parts', files: [{ name: 'storage' }, { name: 'compute' }] } },
         [dist + '/index.html']: 'x'.repeat(budgets.sites[site]?.bytes ?? budgets.default),
         [dist + '/parts/compute.js']: 'x'.repeat(budgets.default),
       };
@@ -40,13 +40,13 @@ describe('weight check', () => {
     const files = {
       'scripts/check/weight/sites.json': ['cloudsoup'],
       'scripts/check/weight/budgets.json': budgets,
-      'src/apps/cloudsoup/dist/index.html': html, 'src/apps/cloudsoup/dist/a.css': css, 'src/apps/cloudsoup/dist/b.css': nested,
-      'src/apps/cloudsoup/dist/type.woff2': 'x'.repeat(512001),
-      'src/apps/forest/dist/index.html': 'x'.repeat(512001),
+      'dist/cloudsoup/index.html': html, 'dist/cloudsoup/a.css': css, 'dist/cloudsoup/b.css': nested,
+      'dist/cloudsoup/type.woff2': 'x'.repeat(512001),
+      'dist/forest/index.html': 'x'.repeat(512001),
     };
     const room = 512000 - html.length - css.length - nested.length;
     for (const [extra, expected] of [[1, 1], [0, 0]]) {
-      const run = runCheck('weight', makeTree({ ...files, 'src/apps/cloudsoup/dist/x.svg': 'x'.repeat(room + extra) }));
+      const run = runCheck('weight', makeTree({ ...files, 'dist/cloudsoup/x.svg': 'x'.repeat(room + extra) }));
       assert.equal(run.code, expected, run.stderr);
       if (extra) assert.ok(run.lines.some(line => line.includes('512001 bytes without the fonts, over the budget of 512000')));
       assert.ok(run.lines.some(line => line.includes('forest') && line.includes('512001')));
@@ -58,7 +58,7 @@ describe('weight check', () => {
       const root = makeTree({
         'scripts/check/weight/sites.json': ['cloudsunset'],
         'scripts/check/weight/budgets.json': budgets,
-        'src/apps/cloudsunset/dist/index.html': 'x'.repeat(bytes),
+        'dist/cloudsunset/index.html': 'x'.repeat(bytes),
       });
       const run = runCheck('weight', root);
       assert.equal(run.code, findings, run.lines.join('\n'));
@@ -73,8 +73,8 @@ describe('weight check', () => {
       const run = runCheck('weight', makeTree({
         'scripts/check/weight/sites.json': ['cloudsoup'],
         'scripts/check/weight/budgets.json': budgets,
-        'src/apps/cloudsoup/dist/index.html': html,
-        'src/apps/cloudsoup/dist/picture.svg': 'x'.repeat(budgets.default),
+        'dist/cloudsoup/index.html': html,
+        'dist/cloudsoup/picture.svg': 'x'.repeat(budgets.default),
       }));
       assert.equal(run.code, findings, run.lines.join('\n'));
       assert.match(run.last, new RegExp(findings ? '1 finding$' : '0 findings$'));
@@ -82,15 +82,14 @@ describe('weight check', () => {
   });
 
   const BALLOON = 'cloudballoon';
-  const BALLOON_APP = 'src/apps/' + BALLOON;
-  const BALLOON_PAGE = BALLOON_APP + '/dist/index.html';
+  const BALLOON_PAGE = 'dist/cloudballoon/index.html';
   const AT_PAGE_LIMIT = 'x'.repeat(budgets.default);
   const BALLOON_FILES = {
     'scripts/check/weight/sites.json': [BALLOON],
     'scripts/check/weight/budgets.json': budgets,
-    ['src/cloudballoon/build.json']: { parts: { out: 'parts', files: [{ name: 'storage' }, { name: 'compute' }] } },
-    [BALLOON_APP + '/dist/parts/storage.js']: AT_PAGE_LIMIT,
-    [BALLOON_APP + '/dist/parts/compute.js']: AT_PAGE_LIMIT,
+    ['src/cloudballoon/build.json']: { parts: { out: 'cloudballoon/parts', files: [{ name: 'storage' }, { name: 'compute' }] } },
+    ['dist/cloudballoon/parts/storage.js']: AT_PAGE_LIMIT,
+    ['dist/cloudballoon/parts/compute.js']: AT_PAGE_LIMIT,
   };
 
   it('N166 charges an extra eager byte to the page and keeps both deferred parts in scope', () => {
@@ -110,7 +109,7 @@ describe('weight check', () => {
 
   for (const part of ['storage', 'compute']) {
     it(`N166 weighs the ${part} loader part at its own byte limit`, () => {
-      const path = `${BALLOON_APP}/dist/parts/${part}.js`;
+      const path = `dist/cloudballoon/parts/${part}.js`;
       const weigh = content => runCheck('weight', makeTree({ ...BALLOON_FILES, [BALLOON_PAGE]: AT_PAGE_LIMIT, [path]: content }));
       const planted = weigh(AT_PAGE_LIMIT + ' ');
       assert.equal(planted.code, 1, planted.stderr || planted.lines.join('\n'));
@@ -129,7 +128,7 @@ describe('weight check', () => {
     const root = makeTree({
       'scripts/check/weight/sites.json': [],
       'scripts/check/weight/budgets.json': budgets,
-      'src/apps/cloudsoup/dist/index.html': 'Small',
+      'dist/cloudsoup/index.html': 'Small',
     });
     const result = runCheck('weight', root);
     assert.equal(result.code, 1, result.stderr);
@@ -138,7 +137,7 @@ describe('weight check', () => {
   });
 
   it('reports the largest page and the selected product’s first-load allowance', () => {
-    const app = 'src/apps/cloudsunset/dist/';
+    const app = 'dist/cloudsunset/';
     const root = makeTree({
       'scripts/check/weight/sites.json': ['cloudsunset'],
       'scripts/check/weight/budgets.json': budgets,
@@ -158,7 +157,7 @@ describe('weight check', () => {
   const withoutSunset = () => makeTree({
     'scripts/check/weight/sites.json': ['cloudsoup', 'cloudsunset'],
     'scripts/check/weight/budgets.json': budgets,
-    'src/apps/cloudsoup/dist/index.html': 'Small',
+    'dist/cloudsoup/index.html': 'Small',
   });
   for (const [scopeName, scope] of [['the full scope', []], ['the matching scope', ['cloudsunset']]]) {
     it(`names a missing held product in ${scopeName}`, () => {
@@ -176,8 +175,8 @@ describe('weight check', () => {
       const root = makeTree({
         'scripts/check/weight/sites.json': listed,
         'scripts/check/weight/budgets.json': budgets,
-        'src/apps/cloudsoup/dist/index.html': 'Small',
-        'src/apps/cloudforest/dist/index.html': 'Small',
+        'dist/cloudsoup/index.html': 'Small',
+        'dist/cloudforest/index.html': 'Small',
       });
       for (const scope of [[], ['cloudforest']]) {
         const result = runCheck('weight', root, scope);

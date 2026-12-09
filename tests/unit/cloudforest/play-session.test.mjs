@@ -4,7 +4,7 @@ import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
 import {playSession} from '../../../src/cloudforest/managers/table/play-session.mjs';
 import {forest,ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
-import {areaCards} from '../../../src/cloudforest/build/game-data.mjs';
+import {buildAreaCardRecords} from '../../../src/cloudforest/build/game-data.mjs';
 import {savedGame} from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
 import {answers} from '../../../src/cloudforest/adapters/answer-history.mjs';
 import {makeSeats,storeFixture} from './fixtures.mjs';
@@ -19,7 +19,7 @@ import {ANSWER_MS as FLASH_ANSWER_MS, BOARD_SIZE, START_MS, availableAction, mak
 describe('Forest play session', () => {
   for (const [game,way] of [[lastCardGame,'pick'],[lastCardGame,'aloud'],[ladder,'aloud']]) {
     it(game.id+' plays from Start to places in '+way+' mode, including a reload', async () => {
-      const cards = forest.parts.flatMap(part => areaCards(part.cards));
+      const cards = forest.parts.flatMap(part => buildAreaCardRecords(part.cards));
       const areaOrder = forest.parts.map(part => part.id);
       const rule = ruleBook.games[game.id];
       const engine = tableEngine({game,rule,cards,shared:ruleBook.shared,areaOrder,seeded,
@@ -94,7 +94,7 @@ describe('Forest play session', () => {
     });
   }
   it('FR.11 F030 a flight counts towards table time and answer time starts when the question appears', async () => {
-    const cards=forest.parts.flatMap(part=>areaCards(part.cards));
+    const cards=forest.parts.flatMap(part=>buildAreaCardRecords(part.cards));
     const game=lastCardGame, rule=ruleBook.games[game.id], shared=ruleBook.shared;
     const engine=tableEngine({game,rule,cards,shared,areaOrder:forest.parts.map(part=>part.id),
       seeded,fingerprint:forest.fingerprint});
@@ -233,22 +233,22 @@ describe('Forest play session', () => {
     await page.send(page.actions().find(action=>action.type==='mark' && action.outcome==='right'));
     assert.deepEqual(resets,[]);
     assert.equal(answers.length,1);
-    const pointer = store.getItem('cloudforest.game.current');
+    const pointer = store.getItem('cloudforest.current-table-key');
     await page.send({type:'pause'});
-    assert.equal(store.getItem('cloudforest.game.current'),pointer);
+    assert.equal(store.getItem('cloudforest.current-table-key'),pointer);
     assert.deepEqual(JSON.parse(store.getItem(pointer)).covers,['pause']);
     assert.deepEqual(resets,[]);
     const [ended,repeated] = await Promise.all([page.send({type:'abandon'}),page.send({type:'abandon'})]);
     assert.deepEqual(ended?.events,[{type:'abandoned'}]);
     assert.equal(repeated,undefined);
-    assert.equal(store.getItem('cloudforest.game.current'),null);
+    assert.equal(store.getItem('cloudforest.current-table-key'),null);
     assert.equal(store.getItem(pointer),null);
     assert.equal(answers.length,1);
     assert.deepEqual(resets,['flash-table']);
     await page.start(draft);
     assert.deepEqual(await page.home(),{table:null,events:[]});
     assert.deepEqual(resets,['flash-table','flash-table']);
-    assert.equal(store.getItem('cloudforest.game.current'),null);
+    assert.equal(store.getItem('cloudforest.current-table-key'),null);
   });
 
   it('opens an empty saved head without a question or inherited answer timer',async()=>{

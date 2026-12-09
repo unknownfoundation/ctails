@@ -12,15 +12,15 @@ describe('Forest page data', () => {
 
   it('prints a fallback hand face of the written suit and rank, or leaves a hole', () => {
     for (const {suit,rank} of page.forest.cards) {
-      const face = page.handFace({}, {suit,rank});
+      const face = page.buildHandFace({}, {suit,rank});
       assert.equal(face.suit,suit);
       assert.equal(face.rank,rank);
       assert.equal(face.page,page.forest.pages[face.id]);
     }
-    assert.equal(page.handFace({}, {suit:'absent',rank:'A'}), null);
-    assert.throws(() => page.printedRank('absent'), /Missing Forest rank/);
+    assert.equal(page.buildHandFace({}, {suit:'absent',rank:'A'}), null);
+    assert.throws(() => page.buildPrintedRank('absent'), /Missing Forest rank/);
     for (const {band,ranks} of page.forest.rules.rank_bands) {
-      ranks.forEach((rank,i) => assert.equal(page.rankField(rank),
+      ranks.forEach((rank,i) => assert.equal(page.findRankFieldPath(rank),
         'cloudforest/rules.json#rank_bands[band=' + band + '].ranks[' + i + ']'));
     }
   });

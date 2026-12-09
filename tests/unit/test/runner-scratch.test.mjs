@@ -16,7 +16,7 @@ function scratchFixture() {
     'src/cloudsunset/pages.json': { pages: {} },
     'src/cloudsunset/build.json': {},
     'data/cloudsunset/register/index.json': { checkedOn: '2000-01-01' },
-    'src/apps/cloudsunset/dist/cloudsunset/index.html': '<title>Sunset</title>',
+    'dist/cloudsunset/index.html': '<title>Sunset</title>',
     'src/subject.mjs': 'export const answer = 7;',
     'tests/unit/cloudsunset/probe.test.mjs': 'import { it } from "node:test"; it("probe", () => {});',
     'tests/unit/family/probe.build.mjs': 'import { it } from "node:test"; it("build probe", () => {});',
@@ -37,7 +37,7 @@ function scratchFixture() {
     export const planAddresses = () => {};
     export const readAddressCounts = () => {};`);
   const future = new Date('2099-01-01');
-  const page = join(root, 'src/apps/cloudsunset/dist/cloudsunset/index.html');
+  const page = join(root, 'dist/cloudsunset/index.html');
   utimesSync(page, future, future);
   fixtureGit(root, 'init', '-q');
   fixtureGit(root, 'add', '.');

@@ -1,3 +1,3 @@
 /* The verdict's motion: the stamp lands, from a little larger, at its tilt. */
-.stamp[data-enter] { animation: c-stamp var(--d-3) var(--e-settle) both; }
-@keyframes c-stamp { from { opacity: 0; transform: rotate(var(--stamp-tilt)) scale(var(--pulse-to)); } }
+.stamp[data-enter] { animation: verdict-stamp-land var(--d-3) var(--e-settle) both; }
+@keyframes verdict-stamp-land { from { opacity: 0; transform: rotate(var(--stamp-tilt)) scale(var(--pulse-to)); } }

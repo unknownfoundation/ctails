@@ -10,9 +10,9 @@ import { builtDocument } from '../tests-lib/built-document.mjs';
 import { resolveSourcePath, listSourceNames } from '../../lib/roots.mjs';
 
 const APP = fileURLToPath(new URL('../../../src/cloudsunset/', import.meta.url));
-const BUILT_PAGE = join(APP, '../apps/cloudsunset/dist/cloudsunset/index.html');
-const BUILT_SCRIPT = join(APP, '../apps/cloudsunset/dist/cloudsunset/sunset.js');
-const BUILT_STYLES = join(APP, '../apps/cloudsunset/dist/cloudsunset/cloudsunset.css');
+const BUILT_PAGE = join(APP, '../../dist/cloudsunset/index.html');
+const BUILT_SCRIPT = join(APP, '../../dist/cloudsunset/sunset.js');
+const BUILT_STYLES = join(APP, '../../dist/cloudsunset/cloudsunset.css');
 const LOCALES = join(APP, 'locales');
 const FAMILY_LOCALES = fileURLToPath(new URL('../../../src/shared/locales/', import.meta.url));
 const CHECKED_ON = JSON.parse(readFileSync(resolveSourcePath(join(APP, '../../data/cloudsunset/register/index.json')))).checkedOn;
@@ -194,7 +194,7 @@ async function openBuiltRegister(state, html = built(BUILT_PAGE)) {
     MutationObserver: class { observe() {} },
   };
   sandbox.window = sandbox;
-  vm.runInNewContext(built(join(APP, '../apps/cloudsunset/dist/cloudsunset', script.getAttribute('src'))), sandbox);
+  vm.runInNewContext(built(join(APP, '../../dist/cloudsunset', script.getAttribute('src'))), sandbox);
   assert.deepEqual(landings, [], 'the app must wait for the font metrics before landing');
   fontsReady();
   await document.fonts.ready;

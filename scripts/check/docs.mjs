@@ -84,8 +84,7 @@ function outputPathExists(path) {
   if (!insideSite(path) || posix.normalize(path) !== path) return false;
   if (registeredPages.has(path) || reportFolders.has(path)) return true;
   const site = path.split('/')[0];
-  const roots = ['dist', ...ALL_APPS.filter(app => app === site || site === 'family').map(app => `src/apps/${app}/dist`)];
-  return roots.some(root => localPath(join(ROOT, root, path)));
+  return localPath(join(ROOT, 'dist', path)) || (site === 'dist' && localPath(join(ROOT, path)));
 }
 
 function codePathExists(doc, path) {

@@ -15,7 +15,7 @@
 
 .find { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
 .find-l { grid-column: 1 / -1; }
-.res-areas { display: grid; gap: var(--s-4); }
+.result-areas { display: grid; gap: var(--s-4); }
 .drop:not(.has-query):not(.loading) { display: none; }
 @media (--q-narrow) {
   .js .soup-search { display: none; }
@@ -41,8 +41,8 @@
   padding: 0; border: 0; border-radius: var(--r-pill); background: transparent; }
 .find .clear svg { inline-size: var(--sign); block-size: var(--sign); fill: none; stroke: currentColor;
   stroke-width: var(--line-3); stroke-linecap: round; }
-.find-mag { display: grid; place-items: center; flex: none; }
-.find-mag svg { width: var(--icon-s); height: var(--icon-s); fill: none; stroke: var(--ink); stroke-width: var(--line-2); stroke-linecap: round; }
+.search-magnifier { display: grid; place-items: center; flex: none; }
+.search-magnifier svg { width: var(--icon-s); height: var(--icon-s); fill: none; stroke: var(--ink); stroke-width: var(--line-2); stroke-linecap: round; }
 .field input::-webkit-search-cancel-button { display: none; }
 .drop { display: grid; gap: var(--s-2); background: var(--paper); }
 .found { color: var(--ink-soft); font-weight: var(--w-strong); padding: 0 var(--s-3); }

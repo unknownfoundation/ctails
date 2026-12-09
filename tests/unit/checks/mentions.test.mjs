@@ -304,12 +304,12 @@ describe('mentions check', () => {
     const marker = ['TO', 'DO'].join('');
     const manifest = 'src/soup/build.json';
     const schema = 'data/soup/schemas/card.schema.json';
-    const fixture = 'tests/geometry/planted/src/apps/planted/dist/planted/clean.html';
+    const fixture = 'tests/geometry/planted/dist/planted/clean.html';
     const result = runCheck('mentions', tree({
       [manifest]: { scripts: { head: ['A bundle.', marker] } },
       [schema]: { description: marker, $comment: marker, examples: [marker] },
       [fixture]: `<!-- ${marker} -->`,
-      'src/apps/soup/dist/soup/index.html': `<!-- ${marker} -->`,
+      'dist/soup/index.html': `<!-- ${marker} -->`,
       'dist/soup/index.html': `<!-- ${marker} -->`,
     }));
     assert.equal(result.code, 1);

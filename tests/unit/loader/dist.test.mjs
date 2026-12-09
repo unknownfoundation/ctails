@@ -26,7 +26,7 @@ function makeRepository({ sharedFile, withParts = true }) {
   cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
   writeFileSync(join(root, 'scripts/check/weight/budgets.json'), JSON.stringify({ default: FIVE_HUNDRED_KILOBYTES, sites: {} }));
   mkdirSync(join(root, 'src', 'a'), { recursive: true });
-  mkdirSync(join(root, 'src/apps', 'a', 'dist', 'a'), { recursive: true });
+  mkdirSync(join(root, 'dist', 'a'), { recursive: true });
   mkdirSync(join(root, 'src/shared', 'assets', 'fonts'), { recursive: true });
   const build = withParts ? { parts: { out: 'a/parts', files: [{ name: 'alpha', source: 'src/a/alpha.js' }] } } : {};
   writeFileSync(join(root, 'src', 'a', 'build.json'), JSON.stringify(build));
@@ -37,7 +37,7 @@ function makeRepository({ sharedFile, withParts = true }) {
   writeFileSync(join(root, 'src/shared', 'assets', 'fonts', 'ofl.txt'), 'Font copyright and licence');
   writeFileSync(join(root, 'LICENSE'), 'Code copyright and licence');
   writeFileSync(join(root, 'LICENSE-CONTENT'), 'Text copyright and licence');
-  for (const name of ['one', 'two']) writeFileSync(join(root, 'src/apps', 'a', 'dist', 'a', `${name}.html`), pageOf('<link rel="stylesheet" href="shared.css">'));
+  for (const name of ['one', 'two']) writeFileSync(join(root, 'dist', 'a', `${name}.html`), pageOf('<link rel="stylesheet" href="shared.css">'));
   return root;
 }
 function runDist(root, mode) {
@@ -51,7 +51,7 @@ describe('the budget of a first load, as the build holds it', () => {
   it('ships lazy images but weighs the same first-load bytes as the inventory', t => {
     const root = makeRepository({ sharedFile: '../family/fonts/face.woff2' });
     t.after(() => rmSync(root, { recursive: true }));
-    const dist = join(root, 'src/apps/a/dist');
+    const dist = join(root, 'dist');
     const page = join(dist, 'a/one.html');
     const html = pageOf('<img loading="lazy" src="big.png"><link rel="stylesheet" href="shared.css">');
     writeFileSync(page, html);
@@ -68,27 +68,27 @@ describe('the budget of a first load, as the build holds it', () => {
     assert.match(overweight.stderr, new RegExp(`a/one.html: its first load is ${expected} bytes`));
   });
   for (const [name, ignored] of [['ignored', true], ['unignored', false]]) {
-    it(`copies another site's built resource only from the source population (${name} app)`, t => {
+    it(`accepts another site's built resource only from the source population (${name} app)`, t => {
       const root = makeRepository({ sharedFile: 'big.png', withParts: false });
       t.after(() => rmSync(root, { recursive: true }));
       cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
       const other = join(root, 'src/other');
       const resource = '<svg xmlns="http://www.w3.org/2000/svg"/>';
       mkdirSync(join(other), { recursive: true });
-      mkdirSync(join(root, 'src/apps/other/dist/other'), { recursive: true });
+      mkdirSync(join(root, 'dist/other'), { recursive: true });
       writeFileSync(join(other, 'build.json'), '{}');
-      writeFileSync(join(root, 'src/apps/other/dist/other/mark.svg'), resource);
+      writeFileSync(join(root, 'dist/other/mark.svg'), resource);
       writeFileSync(join(root, '.gitignore'), ignored ? 'src/other/\n' : 'dist/\n');
       fixtureGit(root, 'init', '--quiet');
-      const dist = join(root, 'src/apps/a/dist');
+      const dist = join(root, 'dist');
       writeFileSync(join(dist, 'a/one.html'), pageOf('<img src="../other/mark.svg">'));
       const shipped = join(dist, 'other/mark.svg');
-      assert.equal(existsSync(shipped), false);
+      assert.equal(readFileSync(shipped, 'utf8'), resource);
       const result = runDist(root);
       if (ignored) {
         assert.equal(result.status, 1, result.stdout + result.stderr);
         assert.match(result.stderr, /^dist: no source for other\/mark.svg$/m);
-        assert.equal(existsSync(shipped), false);
+        assert.equal(readFileSync(shipped, 'utf8'), resource);
       } else {
         assert.equal(result.status, 0, result.stdout + result.stderr);
         assert.equal(readFileSync(shipped, 'utf8'), resource);
@@ -120,7 +120,7 @@ describe('the budget of a first load, as the build holds it', () => {
     t.after(() => rmSync(root, { recursive: true }));
     const run = runDist(root);
     assert.equal(run.status, 0, run.stderr);
-    const dist = join(root, 'src/apps', 'a', 'dist', 'family');
+    const dist = join(root, 'dist', 'family');
     assert.equal(readFileSync(join(dist, 'fonts', 'ofl.txt'), 'utf8'), 'Font copyright and licence');
     assert.equal(readFileSync(join(dist, 'LICENSE'), 'utf8'), 'Code copyright and licence');
     assert.equal(readFileSync(join(dist, 'LICENSE-CONTENT'), 'utf8'), 'Text copyright and licence');
@@ -134,7 +134,7 @@ describe('the budget of a first load, as the build holds it', () => {
       mkdirSync(join(family, path.slice(0, path.lastIndexOf('/'))), { recursive: true });
       copyFileSync(resolveSourceUrl('src/shared/' + path), join(family, path));
     }
-    const dist = join(root, 'src/apps/a/dist');
+    const dist = join(root, 'dist');
     const requested = '../family/sound/press.js';
     writeFileSync(join(dist, 'a/one.html'), pageOf('<script src="' + requested + '"></script>'));
     for (const [mode, audible] of [[undefined, true], ['1', false]]) {

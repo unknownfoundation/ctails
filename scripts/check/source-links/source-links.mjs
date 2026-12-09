@@ -18,7 +18,7 @@ const EXCEPTIONS = 'scripts/check/source-links';
 const DOCUMENT_ORIGIN = 'https://family.invalid';
 
 function documentName(site, file) {
-  return file.slice(`src/apps/${site}/dist/`.length);
+  return file.slice('dist/'.length);
 }
 
 function collectScriptOwners(site, pages) {
@@ -62,7 +62,7 @@ function collectSourceLinkProblems({ sites, assembled }) {
     const dist = readDist(site, { assembled });
     const owners = collectScriptOwners(site, dist.pages);
     const home = site + '/index.html';
-    if (!dist.pages.length) findings.push(`src/apps/${site}/dist: read no built pages (build the site)`);
+    if (!dist.pages.length) findings.push(`dist/${site}: read no built pages (build the site)`);
     measures.pages += dist.pages.length;
     for (const page of dist.pages) {
       const documents = [documentName(site, page.file)];

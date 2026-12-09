@@ -1,6 +1,6 @@
 // Held builds are checked for prices, choice sources, local resources and declared CSS sizes for selected controls.
 // The laws check: what a built page holds, each as the build wrote it, for each held site in
-// src/apps/<site>/dist/ (its pages, stylesheets, scripts and drawings). No price in a site's words. Every choice a page
+// dist/<site>/ (its pages, stylesheets, scripts and drawings). No price in a site's words. Every choice a page
 // shows is a choice of the data. No page loads anything from another host. Standalone controls keep the
 // family's 44px target. Links inside running text keep the surrounding line height (WCAG 2.5.8, Inline).
 // Soup’s built markup checks hold the area menu, card source placement and comparison tables.

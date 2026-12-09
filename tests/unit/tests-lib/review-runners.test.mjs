@@ -39,7 +39,7 @@ function plant(dir, runner) {
     for (const name of ['pixels', 'review-index']) symlinkSync(join(ROOT, 'tests/lib', name + '.mjs'), join(dir, 'tests/lib', name + '.mjs'));
     symlinkSync(join(ROOT, 'tests/unit/tests-lib/review-browser.mjs'), join(dir, 'tests/lib/browser.mjs'));
   }
-  for (const root of ['design', 'src/apps/site/dist']) {
+  for (const root of ['design', 'dist']) {
     const page = join(dir, root, state.page);
     mkdirSync(dirname(page), { recursive: true });
     writeFileSync(page, '<p>Planted page</p>');
@@ -99,7 +99,7 @@ function measure(t, runner, browserCode, flags) {
   writeFileSync(join(dir, 'src/site/pages.json'), JSON.stringify({ states: [candidate], pages: { [state.page]: {} } }));
   }
   const view = '--views=' + (browserCode.width ?? 3);
-  const entry = browserCode.sunset ? ['same.mjs', '9250', join(dir, 'design'), join(dir, 'src/apps/site/dist'),
+  const entry = browserCode.sunset ? ['same.mjs', '9250', join(dir, 'design'), join(dir, 'dist'),
     join(dir, 'src/site/pages.json'), '--site=cloudsunset'] : ['run.mjs', 'site', '--design=' + join(dir, 'design')];
   const [script, ...operands] = entry;
   const result = spawnSync(process.execPath, [join(dir, 'tests', runner, script), ...operands, view, '--out=' + out, ...flags],
@@ -341,7 +341,7 @@ it('P106 captures every selected arrival and timed interaction and sweeps only t
     states: [...arrivals, { page: omittedPage, state: '', plays: 'omitted' }],
     pages: { [state.page]: {}, [sweepPage]: {}, [omittedPage]: {} },
   }));
-  for (const root of ['design', 'src/apps/site/dist']) {
+  for (const root of ['design', 'dist']) {
     writeFileSync(join(dir, root, sweepPage), '<p>Sweep fixture</p>');
   }
   writeFileSync(join(dir, 'tests/presses/site.sweep.json'), JSON.stringify([sweepPage]));

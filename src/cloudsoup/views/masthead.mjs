@@ -15,6 +15,6 @@ const renderMastheadName = () => `<span class="mh-name">${renderLabelledWord('ma
 const renderAreaMasthead = (pagePath, bowlNames) => `<div class="mast" id="mast"><header class="mh mh-large mh-home" data-bowl-names="${escapeHtmlValue(bowlNames.join(' '))}"><h1 class="mh-in">${renderMastheadLogo(pagePath,true)}${renderMastheadName()}</h1></header></div>`;
 
 // a card's page: a link to its area's page
-const renderCardMasthead = (pagePath, area) => `<div class="mast" id="mast"><div class="mh mh-large mh-card"><a class="mh-in" href="${escapeHtmlValue(buildRelativeAddress(pagePath, buildAreaPagePath(area.id)))}">${renderMastheadLogo(pagePath)}${renderMastheadName()}</a></div></div>`;
+const renderCardMasthead = (pagePath, area) => `<div class="mast" id="mast"><div class="mh mh-large masthead-card"><a class="mh-in" href="${escapeHtmlValue(buildRelativeAddress(pagePath, buildAreaPagePath(area.id)))}">${renderMastheadLogo(pagePath)}${renderMastheadName()}</a></div></div>`;
 
 export { renderAreaMasthead, renderCardMasthead };

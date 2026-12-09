@@ -26,5 +26,5 @@ export function allowedRows() {
     return [`${rel(ALLOWED_FILE)}: row ${index + 1} needs a site, files, element, text and reason; between may name time`];
   });
   if (invalid.length) report('texts', invalid, [[rows.length, 'allowed rows']]);
-  return rows.flatMap(({ site, files, ...row }) => files.map(file => ({ ...row, site, file: `src/apps/${site}/dist/${file}` })));
+  return rows.flatMap(({ site, files, ...row }) => files.map(file => ({ ...row, site, file: `dist/${file}` })));
 }

@@ -37,7 +37,6 @@ The Design System shows where each of these parts appears.
 | `fam` | The bar's classes and custom properties (`.fam-item`, `--fam-bg`). |
 | `focus-ring` | The ring for the keyboard alone, and the focus a script hands back without it. |
 | `letter-tile` | Tile with the first letter of a service that has no assigned AWS icon. |
-| `modal-layer` | Dialog or sheet that holds focus and makes the page beneath it inert. |
 | `motion` | The family's shared keyframes. |
 | `notice` | The notice that progress cannot be kept, and the setup's list. |
 | `status-marks` | Shared styles for verdict and service status marks. |

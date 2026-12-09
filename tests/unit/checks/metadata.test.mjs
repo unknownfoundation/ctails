@@ -5,7 +5,7 @@ import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
 const SOUP_CARDS = 'data/cloudsoup/cards/storage.json';
 const SUNSET_ENTRIES = 'data/cloudsunset/register/entries.json';
-const HOME = 'src/apps/cloudsoup/dist/cloudsoup/index.html';
+const HOME = 'dist/cloudsoup/index.html';
 
 function fixture(html, files = {}) {
   return makeTree({
@@ -69,7 +69,7 @@ describe('built metadata', () => {
   it('reads the assembled redirect and the separately built Sunset register', () => {
     const mark = '<meta name="description" content="Amazon">';
     const result = runCheck('metadata', fixture('<meta charset="utf-8">', {
-      'src/apps/cloudsunset/dist/cloudsunset/index.html': mark,
+      'dist/cloudsunset/index.html': mark,
       'dist/index.html': mark,
     }));
     assert.equal(result.code, 1);
@@ -93,7 +93,7 @@ describe('built metadata', () => {
       'metadata: cloudsunset: no built page',
       'metadata: 1 built pages read, 1 meta tags read, 1 finding',
     ]);
-    const lawful = runCheck('metadata', fixture(html, { ...registration, 'src/apps/cloudsunset/dist/cloudsunset/index.html': html }));
+    const lawful = runCheck('metadata', fixture(html, { ...registration, 'dist/cloudsunset/index.html': html }));
     assert.equal(lawful.code, 0, lawful.stderr);
     assert.equal(lawful.last, 'metadata: 2 built pages read, 2 meta tags read, 0 findings');
   });

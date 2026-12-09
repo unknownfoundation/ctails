@@ -11,6 +11,7 @@ import { ROOT } from '../../tests/lib/roots.mjs';
 import { REPORT_FOLDERS } from './report-run.mjs';
 import { BUNDLE_TEST_PRODUCTS, checkCommand, FAMILY_KEYBOARD, FAMILY_STORAGE_KEYS, SELECTION_RULES, shellWord } from './selection-map.mjs';
 import { discoverIntegrationTests, requireTestFiles } from './suites.mjs';
+import { productFiles } from '../../tests/lib/build-reference.mjs';
 
 const BROWSER = ['frames', 'geometry', 'motion', 'presses'];
 const LOADER_SITES = ['cloudballoon', 'cloudforest', 'cloudsoup'];
@@ -110,7 +111,7 @@ function selectedSites(path, site, manifests, kind, root) {
   if (path.startsWith('tests/table/')) return manifests.has('cloudforest') ? ['cloudforest'] : [];
   const copied = copiedPath(path);
   const ships = (site, manifest) => copied && (manifest.dist?.files?.includes(copied) ||
-    existsSync(join(root, 'src/apps', site, 'dist', copied)));
+    productFiles(root, site).files.includes(copied));
   if (kind === 'style') return [...manifests].filter(([site, manifest]) =>
     manifest.styles?.files?.includes(path) || ships(site, manifest) || copied === 'family/fonts/fonts.css').map(([site]) => site);
   if (kind === 'bundled') {
@@ -132,7 +133,7 @@ function pathEffects(path, manifest, site, root) {
   const copied = copiedPath(path);
   const bundled = manifest.scripts?.parts?.includes(path) ||
     (copied && MODULE.test(path) && (manifest.dist?.files?.includes(copied) ||
-      existsSync(join(root, 'src/apps', site, 'dist', copied)))) || /^src\/[^/]+\/(?:features|managers|adapters)\//.test(path) ||
+      productFiles(root, site).files.includes(copied))) || /^src\/[^/]+\/(?:features|managers|adapters)\//.test(path) ||
     (/\/sound(?:\/|\.js$)/.test(path) && path.startsWith('src/shared/')) ||
     path === 'scripts/build/js.mjs' || path === FAMILY_KEYBOARD;
   return { style, bundled, markup: !style, buildSource: !style && !bundled && path !== 'scripts/build/site.mjs' };

@@ -5,7 +5,7 @@ import { drawing, use } from '../../build/drawings.mjs';
 import { CONFIG } from '../../build/config.mjs';
 import { resolveRulesFileName } from '../rules/rules.mjs';
 
-export const endGameIcon = () => use('i-exit');
+export const renderEndGameIcon = () => use('i-exit');
 
 export default () => `<div class="cover" id="cover">
   <div class="pause-content" role="dialog" aria-labelledby="cover-h">
@@ -18,7 +18,7 @@ export default () => `<div class="cover" id="cover">
     <p class="pause-clock"><span class="vh">${wordSpan('clock.elapsed')}</span><time class="game-elapsed"></time></p>
     <p class="cover-owl"><span class="pause-pointer">${wordSpan('cover.tap')}</span><span class="pause-keyboard">${wordSpan('cover.keyboard')}</span></p>
     <div class="pause-actions">
-      <button class="btn tool wood" type="button" data-paused-tool="end"><span>${endGameIcon()}<span class="tool-word" data-label="tool.end">${T('tool.end')}</span></span></button>
+      <button class="btn tool wood" type="button" data-paused-tool="end"><span>${renderEndGameIcon()}<span class="tool-word" data-label="tool.end">${T('tool.end')}</span></span></button>
       <a class="btn tool wood" data-paused-tool="rules" href="${resolveRulesFileName(CONFIG.firstGame)}"><span>${use('i-rules')}<span class="tool-word" data-label="tool.rules">${T('tool.rules')}</span></span></a>
       <button class="btn tool wood" type="button" data-go="resume"><span>${use('i-play')}<span class="tool-word" data-label="act.resume">${T('act.resume')}</span></span></button>
     </div>

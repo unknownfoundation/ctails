@@ -1,7 +1,7 @@
   // Each group grows once when it first enters view. The catalogue controls remain available during the entrance.
   function grow() {
     if (!setup) return;
-    var groups = $$('.fband, .frow, .fside', setup);
+    var groups = $$('.fband, .frow, .forest-side', setup);
     function start(g) {
       g.classList.add('m-grow');
       window.setTimeout(function () { g.classList.remove('m-grow'); }, ms('--dur-grow'));

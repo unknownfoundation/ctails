@@ -1,2 +1,2 @@
 // The external-tab attributes for the About sheet.
-export const OUT_TAB = ' target="_blank" rel="noopener"';
+export const NEW_TAB_ATTRIBUTES = ' target="_blank" rel="noopener"';

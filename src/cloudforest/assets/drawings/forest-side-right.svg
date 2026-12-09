@@ -1,3 +1,3 @@
-<svg class="fside fside-r" viewBox="0 0 160 400" aria-hidden="true" focusable="false">
+<svg class="forest-side fside-r" viewBox="0 0 160 400" aria-hidden="true" focusable="false">
     <use class="fr-back" href="#fir" x="30" y="10" width="188" height="390"/><use class="fr-front" href="#fir" x="-20" y="150" width="120" height="250"/>
   </svg>

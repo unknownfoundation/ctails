@@ -18,7 +18,7 @@ import about from '../views/about.mjs';
 import { resolveRulesFileName, renderRulesSheet } from '../views/rules/rules.mjs';
 import { renderFoot } from '../views/foot.mjs';
 import { renderScriptWords, selectTableWords } from './script-words.mjs';
-import gameData, { areaCards } from './game-data.mjs';
+import gameData, { buildAreaCardRecords } from './game-data.mjs';
 import { packAnswerIndex } from './answer-index.mjs';
 import rulesTop from '../views/rules/rules-heading.mjs';
 import { renderGameCards } from '../views/rules/game-cards.mjs';
@@ -80,7 +80,7 @@ export function parts() {
   entries.table.words = selectTableWords();
   entries.table.art = '<svg width="0" height="0" class="sprite" aria-hidden="true">'+sprite.match(creatures).join('')+'</svg>';
   entries['game-last-card'] = buildQuestionPart();
-  for (const { id, cards } of forest.parts) entries['deck-' + id] = areaCards(cards);
+  for (const { id, cards } of forest.parts) entries['deck-' + id] = buildAreaCardRecords(cards);
   return entries;
 }
 

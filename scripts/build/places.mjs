@@ -2,12 +2,12 @@
 // lib/paths.mjs names its own folders and the addresses its pages write.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, realpathSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FAMILY_SRC = resolve(ROOT, 'src/shared');
+const FAMILY_OUTPUT = 'family';
 
 // Match the order in the family bar.
 const PUBLIC_PRODUCTS = Object.freeze(['cloudsoup', 'cloudballoon', 'cloudforest', 'cloudsunset']);
@@ -69,20 +69,6 @@ export function isIgnoredScratch(root, directory) {
   return indexed.status === 0 && indexed.stdout.length === 0;
 }
 
-export function validateOutputLocation(path, repositories) {
-  const roots = new Set([ROOT, ...repositories]);
-  for (const repository of roots) {
-    if (foldersOverlap(path, repository) && !isIgnoredScratch(repository, path)) {
-      throw new Error('output must be Git-ignored and outside tracked files: ' + path);
-    }
-  }
-  const temporaryFolders = [process.env.TMPDIR, tmpdir(), '/tmp'].filter(Boolean);
-  if (temporaryFolders.some(folder => foldersOverlap(path, folder)) &&
-      ![...roots].some(repository => isIgnoredScratch(repository, path))) {
-    throw new Error('output must be separate from the system temporary folder: ' + path);
-  }
-}
-
 export function resolveScratchParent(root, environment = process.env) {
   const directory = environment.TMPDIR && isIgnoredScratch(root, environment.TMPDIR)
     ? resolve(environment.TMPDIR) : join(root, '.tmp/scratch');
@@ -115,17 +101,18 @@ export function readApps(root, population = readSourcePopulation(root), sources)
     if (!entry.isDirectory() || ['apps', 'shared', 'family'].includes(entry.name)) return false;
     const path = posix.join(domain, entry.name);
     if (!population || population.directories.has(path)) return true;
-    // An unignored app may have only built output (which Git ignores).
     const result = spawnSync('git', ['-C', root, 'check-ignore', '-q', '--', path + '/'], { encoding: 'utf8' });
     if (result.status === 0) return false;
     if (result.status === 1) return true;
     throw new Error(result.error?.message ?? result.stderr.trim());
     }).map(entry => entry.name);
   });
-  const outputs = join(root, 'src/apps');
-  const built = existsSync(outputs) ? readdirSync(outputs, { withFileTypes: true }).filter(entry => entry.isDirectory() && existsSync(join(outputs, entry.name, 'dist')) &&
-      (!population || apps.includes(entry.name) || !existsSync(join(root, 'src', entry.name)))).map(entry => entry.name) : [];
+  const output = join(root, 'dist');
+  const built = existsSync(output) ? readdirSync(output, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && entry.name !== FAMILY_OUTPUT &&
+      (!population || apps.includes(entry.name) || !existsSync(join(root, 'src', entry.name))))
+    .map(entry => entry.name) : [];
   return [...new Set([...apps, ...built])].sort();
 }
 
-export { ROOT, FAMILY_SRC, PUBLIC_PRODUCTS, ALL_PRODUCTS };
+export { ROOT, FAMILY_SRC, FAMILY_OUTPUT, PUBLIC_PRODUCTS, ALL_PRODUCTS };

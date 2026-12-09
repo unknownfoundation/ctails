@@ -5,8 +5,8 @@ import { T, wordSpan } from '../../build/locales.mjs';
 import { resolveAceReasonWordKey } from '../../engine/deck/ace-reason.mjs';
 import { use } from '../../build/drawings.mjs';
 import { ICONS } from '../../build/paths.mjs';
-import { areaNames, rankField } from '../../build/page-data.mjs';
-import { serviceNameWithoutPrefix } from '../../build/content.mjs';
+import { areaNames, findRankFieldPath } from '../../build/page-data.mjs';
+import { stripServicePrefix } from '../../build/content.mjs';
 import { suitWord } from '../../engine/deck/deck-vocabulary.mjs';
 import { AREA_CAPTION } from '../../engine/captions.mjs';
 
@@ -15,10 +15,10 @@ function suitShape(suit) {
   return `<svg class="sign" role="img"><title data-label="${E(key)}">${T(key)}</title><use href="#s-${E(suit)}"></use></svg>`;
 }
 
-export function cardRank(card) {
+export function renderCardRank(card) {
   const key = resolveAceReasonWordKey(card);
   const hint = key ? ` title="${T(key)}" aria-description="${T(key)}"` : '';
-  return `<b class="rk" data-field="${rankField(card.rank)}"${hint}>${E(card.rank)}</b>`;
+  return `<b class="rk" data-field="${findRankFieldPath(card.rank)}"${hint}>${E(card.rank)}</b>`;
 }
 
 export function cardCaption(c, { kind = AREA_CAPTION, names = areaNames } = {}) {
@@ -35,14 +35,14 @@ function areaCaption(c, names) {
 // a card drawn small beside a rule line leaves its caption out: the words beside it say what it is
 function card(c, { playable = false, kind = AREA_CAPTION, isCaptioned = true } = {}) {
   return `<span class="card" data-suit="${E(c.suit)}"${c.kind ? ` data-kind="${E(c.kind)}"` : ''} data-band="${c.print}" data-creature="${c.creature}" data-id="${E(c.id)}"${playable ? ' data-playable' : ''}>`
-    + `<span class="corner">${cardRank(c)}${use('s-' + c.suit, 'sign')}</span>`
+    + `<span class="corner">${renderCardRank(c)}${use('s-' + c.suit, 'sign')}</span>`
     + `<span class="vh">${wordSpan(suitWord(c.suit))}</span>`
     + `<span class="field">${use('gi-' + c.art, 'art')}</span>`
     + (isCaptioned ? cardCaption(c, { kind }) : '') + '</span>';
 }
 
-export function serviceIcon(service, size, area) {
-  const initial = serviceNameWithoutPrefix(service.name).charAt(0).toUpperCase();
+export function renderServiceIcon(service, size, area) {
+  const initial = stripServicePrefix(service.name).charAt(0).toUpperCase();
   return service.icon ? `<span class="ib"><img src="${ICONS}aws/${E(service.icon)}" alt="" width="${size}" height="${size}"></span>` : `<span class="ib letter-tile" aria-hidden="true"><svg viewBox="0 0 32 32" width="${size}" height="${size}"><text x="16" y="23" data-initial-field="cloudsoup/areas/${E(area)}.json#services[id=${E(service.id)}].name">${E(initial)}</text></svg></span>`;
 }
 

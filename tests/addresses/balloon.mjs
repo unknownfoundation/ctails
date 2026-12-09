@@ -105,7 +105,7 @@ const BALLOON_ACTIONS = Object.freeze([
     ['R090 pressing the score aerostat lights its burner alone', '.flyer .aero', 'flame'],
   ].map(([name, target, expected]) => [name, async ({ open, page, tab }) => {
     await open('?state=home');
-    await page.until(() => !document.querySelector('.mh-aero').getAnimations().some(animation => animation.playState === 'running'),
+    await page.until(() => !document.querySelector('.masthead-aerostat').getAnimations().some(animation => animation.playState === 'running'),
       'The masthead entrance did not end');
     const point = await page.read(selector => {
       const { left, top, width, height } = document.querySelector(selector).getBoundingClientRect();

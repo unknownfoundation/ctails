@@ -23,10 +23,10 @@ it('lists exactly the consumers of changed and removed resources, changed HTML a
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const before = join(root, 'before');
   const after = join(root, 'after');
-  const dist = 'src/apps/fixture/dist/cloud/';
+  const dist = 'dist/cloud/';
   for (const tree of [before, after]) {
-    write(tree, 'src/fixture/pages.json', '{}');
-    write(tree, 'src/fixture/build.json', JSON.stringify({ parts: { out: 'cloud/parts', files: [{ name: 'one' }] } }));
+    write(tree, 'src/cloud/pages.json', '{}');
+    write(tree, 'src/cloud/build.json', JSON.stringify({ parts: { out: 'cloud/parts', files: [{ name: 'one' }] } }));
     write(tree, dist + 'a.html', '<link rel="stylesheet" href="look.css?v=1"><a href="b.html">Next</a>');
     write(tree, dist + 'look.css', '@import "nested/font.css";');
     write(tree, dist + 'nested/font.css', '@font-face{src:url("local%20face.woff2")}');
@@ -42,12 +42,12 @@ it('lists exactly the consumers of changed and removed resources, changed HTML a
   write(after, dist + 'new.html', '<p>New</p>');
   write(after, dist + 'same.html', '<p>Same</p><!-- changed bytes -->');
   const list = join(reportFixture(t, 'addresses'), 'changed.txt');
-  const run = spawnSync(process.execPath, [SCRIPT, 'fixture', '--root=' + after, '--against=' + before, '--list=' + list],
+  const run = spawnSync(process.execPath, [SCRIPT, 'cloud', '--root=' + after, '--against=' + before, '--list=' + list],
     { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   assert.equal(readFileSync(list, 'utf8'), 'cloud/a.html\ncloud/b.html\ncloud/d.html\ncloud/new.html\ncloud/same.html\n');
   assert.match(run.stderr, /6 pages compared, 5 changed, 1 gone/);
-  assert.match(run.stderr, /gone: fixture\/cloud\/gone.html/);
+  assert.match(run.stderr, /gone: cloud\/cloud\/gone.html/);
 });
 
 it('also lists pages whose built loader parts reference a changed runtime image', t => {
@@ -62,8 +62,8 @@ it('also lists pages whose built loader parts reference a changed runtime image'
         out: site + '/parts', files: [{ name: 'questions' }]
       }}));
     }
-    const balloon = 'src/apps/cloudballoon/dist/cloudballoon/';
-    const soup = 'src/apps/cloudsoup/dist/cloudsoup/';
+    const balloon = 'dist/cloudballoon/';
+    const soup = 'dist/cloudsoup/';
     const packed = gzipSync(JSON.stringify({ services: { one: { iconSrc: 'quiz-icon.svg' } } })).toString('base64');
     const index = { areas: [{ cards: [{ html: '<img src="search-icon.svg">' }] }] };
     write(tree, balloon + 'index.html', '<html data-product="cloudballoon"><p>Quiz</p></html>');
@@ -85,7 +85,7 @@ it('finds the build directly under the supplied reference folder', t => {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const before = join(root, 'before');
   const after = join(root, 'after');
-  const page = 'src/apps/fixture/dist/index.html';
+  const page = 'dist/fixture/index.html';
   write(before, page, '<p>Local build</p>');
   write(after, page, '<p>Local build</p>');
   write(join(before, 'src', 'site'), page, '<p>Other build</p>');

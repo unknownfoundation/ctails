@@ -8,12 +8,13 @@ import { declareSample } from './declared-sample.mjs';
 import { compareFramePairs, compareReplays, frameReceipt, FRAME_EXITS } from './frame-comparison.mjs';
 import { readMediaCensus } from './media-boundaries.mjs';
 import { captureProfile, pairFramePaths } from './profile-capture.mjs';
+import { referenceBuildRoot } from '../lib/build-reference.mjs';
 
 const DEFAULT_PORT = 9350;
 const MAX_SHARDS = 8;
 const PORT_LIMIT = 65536;
 
-const options = Object.fromEntries(['base','candidate','receipt','census','save-census','ids','port','shards','first','second'].map(key=>[key,{type:'string'}]));
+const options = Object.fromEntries(['base','base-review','candidate','candidate-review','receipt','census','save-census','ids','port','shards','first','second'].map(key=>[key,{type:'string'}]));
 for (const flag of ['list','check-paths','fingerprint']) options[flag] = {type:'boolean'};
 function save(file, value) {
   mkdirSync(dirname(file),{recursive:true});
@@ -31,7 +32,7 @@ function readCensus(file) {
 }
 async function run() {
   const {values} = parseArgs({options});
-  for (const key of ['base','candidate','census','save-census','receipt','first','second']) {
+  for (const key of ['base','base-review','candidate','candidate-review','census','save-census','receipt','first','second']) {
     if (values[key] !== undefined && !isAbsolute(values[key])) throw Error(key+' must be an absolute path');
   }
   if (Boolean(values.first)!==Boolean(values.second)) throw Error('a replay requires both captured sets');
@@ -39,9 +40,12 @@ async function run() {
     !values.list && (!values.receipt || !values.first && (!values.candidate || !statSync(values.candidate,{throwIfNoEntry:false})?.isDirectory()))) throw Error('supply a prepared base and, for comparison, candidate or captured sets and receipt');
   const port = Number(values.port ?? DEFAULT_PORT), shards = Number(values.shards ?? 1);
   if (!Number.isSafeInteger(port) || !Number.isSafeInteger(shards) || shards < 1 || shards > MAX_SHARDS || port < 1 || port+shards > PORT_LIMIT) throw Error('invalid port or shard count');
-  const census = values.census ? readCensus(values.census) : readMediaCensus(values.base, ALL_PRODUCTS);
+  const baseReview = values['base-review'] ?? values.base;
+  const candidateReview = values['candidate-review'];
+  if (!values.list && !values.first && !candidateReview) throw Error('supply a separate candidate review build with --candidate-review');
+  const census = values.census ? readCensus(values.census) : readMediaCensus(baseReview, ALL_PRODUCTS);
   if (values['save-census']) save(values['save-census'],census);
-  let frames = declareSample(values.base,census);
+  let frames = declareSample(baseReview,census);
   const population = frames.length;
   if (values.ids !== undefined) {
     const ids = new Set(values.ids.split(',').map(Number));
@@ -62,10 +66,10 @@ async function run() {
     console.log(result.compared+'/'+frames.length+' replay frames compared, '+result.status);
     return result.exit;
   }
-  const pathFor = pairFramePaths(values.base,values.candidate);
+  const pathFor = pairFramePaths(values.base,values.candidate,baseReview,candidateReview);
   const rows = [];
   let startupFailure;
-  const admission = {base:values.base,candidate:values.candidate,population,shards,port};
+  const admission = {base:values.base,baseReview,candidate:values.candidate,candidateReview,population,shards,port};
   if (values['check-paths']) {
     for (const frame of frames) {
       try {
@@ -78,9 +82,9 @@ async function run() {
     console.log(rows.length+' paths paired, '+missing+' missing; no browser captures');
     return missing ? 2 : 0;
   }
-  for (const side of [values.base,values.candidate]) {
+  for (const [side,review] of [[values.base,referenceBuildRoot(baseReview,'cloudforest')],[values.candidate,join(candidateReview,'dist')]]) {
     const ordinaryReview = join(side,'dist/cloudforest/review-cases.html');
-    if (existsSync(ordinaryReview) || !existsSync(join(side,'src/apps/cloudforest/dist/cloudforest/review-cases.html'))) {
+    if (existsSync(ordinaryReview) || !existsSync(join(review,'cloudforest/review-cases.html'))) {
       const receipt = frameReceipt(frames,[]);
       save(values.receipt,{...admission,...receipt,reason:'build mode mismatch in '+side});
       return receipt.exit;

@@ -14,7 +14,7 @@ import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 const SITE = fileURLToPath(new URL('../../../', import.meta.url));
 
 function copyBuildSources(source, target) {
-  const filter = path => !/^(?:\.(?:git|tmp)|reports|dist|src\/apps\/[^/]+\/dist)(?:\/|$)/.test(relative(source, path));
+  const filter = path => !/^(?:\.(?:git|tmp)|reports|dist)(?:\/|$)/.test(relative(source, path));
   for (const name of readdirSync(source)) {
     if (source === SITE && name === 'src') continue;
     const path = join(source, name);
@@ -54,7 +54,7 @@ describe('build diagnostics', () => {
     const result = build('cloudsunset', `--checked-on=${day}`);
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /\d{4}-\d{2}-\d{2}/);
-    const page = readFileSync(join(copy, 'src/apps/cloudsunset/dist/cloudsunset/index.html'), 'utf8');
+    const page = readFileSync(join(copy, 'dist/cloudsunset/index.html'), 'utf8');
     assert.ok(page.includes(day));
   });
 

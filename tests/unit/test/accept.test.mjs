@@ -56,8 +56,8 @@ const FOREST_CASE_COUNT = forestCases({}, { root:fileURLToPath(new URL('../../..
 const BALLOON_CASE_COUNT = 120;
 const SOUP_CASE_COUNT = 98;
 const SOUP_CASE_SUMMARY = `built-addresses: ${SOUP_CASE_COUNT} Cloud Soup cases checked`;
-const HOME = 'src/apps/cloudsoup/dist/cloudsoup/index.html';
-const CARD = 'src/apps/cloudsoup/dist/cloudsoup/card.html';
+const HOME = 'dist/cloudsoup/index.html';
+const CARD = 'dist/cloudsoup/card.html';
 const SOURCE = 'src/cloudsoup/card.mjs';
 const SHARED_SOURCE = 'src/family/components/card.mjs';
 const BUILD_COMMAND = 'node scripts/build/build.mjs cloudsoup';
@@ -367,13 +367,13 @@ function addressFixture(child, products = [SUNSET], extraFiles = {}, { withEvide
     const page = product + '/index.html';
     files[`src/${product}/pages.json`] = { pages: { [page]: {} }, states: [{ page, state: '' }] };
     files[`src/${product}/build.json`] = {};
-    files[`src/apps/${product}/dist/${page}`] = '<title>Home</title>';
+    files[`dist/${page}`] = '<title>Home</title>';
     files[`tests/unit/${product}/fixture.test.mjs`] = FIXTURE_TEST;
   }
   const root = acceptanceFixture({ ...files, ...extraFiles });
   for (const product of products.filter(product => product !== PRODUCT)) {
     for (const name of ['pages.json', 'build.json']) utimesSync(join(root, 'src', product, name), EARLIER, EARLIER);
-    utimesSync(join(root, 'src/apps', product, 'dist', product, 'index.html'), LATER, LATER);
+    utimesSync(join(root, 'dist', product, 'index.html'), LATER, LATER);
   }
   return root;
 }

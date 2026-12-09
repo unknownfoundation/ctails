@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
-import {areaCards} from '../../../src/cloudforest/build/game-data.mjs';
+import {buildAreaCardRecords} from '../../../src/cloudforest/build/game-data.mjs';
 import {forest,buildPrintedCard as printedCard} from '../../../src/cloudforest/build/page-data.mjs';
 import * as cardTemplate from '../../../src/cloudforest/views/table/card.mjs';
 
@@ -183,7 +183,7 @@ describe('The playing table at the page boundary',() => {
   it('A card keeps its physical suit and omits the question kind while the window uses the shared form', () => {
     const id = 'amazon-api-gateway/constraint-2#component-to-job';
     const raw = forest.cards.find(card=>card.id===id);
-    const [projected] = areaCards([{...raw,suit:'when'}]);
+    const [projected] = buildAreaCardRecords([{...raw,suit:'when'}]);
     assert.match(projected.face,/href="#s-when"/);
     assert.match(projected.face,/data-label="suit.when">Acorn/);
     assert.doesNotMatch(projected.face,/data-label="kind\.|How it works/);
@@ -198,7 +198,7 @@ describe('The playing table at the page boundary',() => {
 
   it('A hand card that answers with its own service shows its area and no mark, as every other card does', () => {
     const record = forest.cards.find(card=>card.stripHidden);
-    const [printed] = areaCards([record]);
+    const [printed] = buildAreaCardRecords([record]);
     assert.match(printed.face,/class="caption" data-caption="area"[^>]*><span class="caption-text">[^<]+<\/span>/);
     assert.ok(printed.face.includes(forest.areaNames[record.area]));
     assert.ok(!printed.face.includes(printed.page.service));

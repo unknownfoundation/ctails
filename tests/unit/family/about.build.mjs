@@ -26,7 +26,7 @@ function assertAboutLinks(about, external) {
 describe('The Foundation on the built home pages', () => {
   for (const product of Object.keys(records)) {
     it(product, () => {
-      const file = new URL(`../../../src/apps/${product}/dist/${product}/index.html`, import.meta.url);
+      const file = new URL(`../../../dist/${product}/index.html`, import.meta.url);
       const html = readFileSync(file, 'utf8');
       const elements = [...walk(parse(html))].filter(node => node.type === 'element');
       for (const section of ['fam', 'ft', 'about']) {

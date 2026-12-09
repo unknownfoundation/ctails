@@ -21,10 +21,10 @@ function setupActions() {
 const dialogs = () => `  <dialog class="family-sheet" id="d-set" aria-labelledby="d-set-heading" data-area="${E(DEFAULT_QUIZ_ROW.id)}">
     ${L('setup.title', {}, 'h2', ' id="d-set-heading" tabindex="-1"')}
     <div class="set-fields">
-      <div class="set-load"><span class="set-load-space" aria-hidden="true">${L('setup.loading')}</span><span role="status"></span></div>
+      <div class="set-load"><span class="setup-load-space" aria-hidden="true">${L('setup.loading')}</span><span role="status"></span></div>
       <p class="set-what"><span class="qz-icons" aria-hidden="true"></span><b class="set-name" data-field="${E(DEFAULT_QUIZ_ROW.field)}">${E(DEFAULT_QUIZ_ROW.name)}</b></p>
-      <fieldset class="set-len" hidden>${L('setup.length', {}, 'legend')}<div class="len-choices"></div></fieldset>
-      <fieldset class="set-len set-time">${L('timer.toAnswer', {}, 'legend')}<div class="len-choices time-choices"></div></fieldset>
+      <fieldset class="setup-length" hidden>${L('setup.length', {}, 'legend')}<div class="len-choices"></div></fieldset>
+      <fieldset class="setup-length set-time">${L('timer.toAnswer', {}, 'legend')}<div class="len-choices time-choices"></div></fieldset>
     </div>
     ${setupActions()}
   </dialog>

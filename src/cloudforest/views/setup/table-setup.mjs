@@ -59,10 +59,10 @@ function renderPortraitChoices() {
 }
 
 function renderSeatSettingsPage() {
-  return `    <div class="set-page" data-page-of="1" role="group" aria-labelledby="pg1-h">
+  return `    <div class="table-setup-page" data-page-of="1" role="group" aria-labelledby="pg1-h">
       <h3 id="pg1-h" data-label="setup.stepTable">${T('setup.stepTable')}</h3>
-      <div class="set-grid">
-        <div class="set-col">
+      <div class="table-setup-grid">
+        <div class="table-setup-column">
           <fieldset class="grp">
             <legend data-label="setup.seats">${T('setup.seats')}</legend>
             <div class="set-choices seats-row">
@@ -86,7 +86,7 @@ ${SEATS.map(renderPlayerRow).join('\n')}
 }
 
 function renderGameSettingsPage(answerTimer) {
-  return `    <div class="set-page" data-page-of="2" role="group" aria-labelledby="pg2-h">
+  return `    <div class="table-setup-page" data-page-of="2" role="group" aria-labelledby="pg2-h">
       <h3 id="pg2-h" data-label="setup.stepPlay">${T('setup.stepPlay')}</h3>
           <fieldset class="grp way">
             <legend data-label="setup.answers">${T('setup.answers')}</legend>
@@ -131,13 +131,13 @@ export function renderTableSetup(book = ruleBook) {
   const answerTimer = book.shared.timer;
   const gameId = CONFIG.firstGame;
   return `<dialog class="family-sheet set" id="set" aria-labelledby="set-h" data-page="1" data-measure="min" data-game="${gameId}" data-seats="${SEAT_SETTINGS.chosen}" data-names="${E(forest.names.join('|'))}" hidden>
-  <header class="set-head sheet-head">
+  <header class="table-setup-head sheet-head">
     ${use('gm-' + gameId, 'set-mark', 'focusable')}
     <div class="set-heading">
-      <h2 id="set-h" tabindex="-1"><span class="set-kicker" data-label="set.title">${T('set.title')}</span> <span class="set-game" data-label="game.${gameId}">${T('game.' + gameId)}</span></h2>
+      <h2 id="set-h" tabindex="-1"><span class="table-setup-kicker" data-label="set.title">${T('set.title')}</span> <span class="set-game" data-label="game.${gameId}">${T('game.' + gameId)}</span></h2>
       <p class="setup-owl" role="status"></p>
     </div>
-    <p class="set-dots">${Array.from({ length: SETUP_PAGE_COUNT }, (_, i) => `<span class="dot" data-of="${i + 1}"></span>`).join('')}<span class="vh set-of">${countWord('set.page', 1)} ${countWord('set.of', SETUP_PAGE_COUNT)}</span></p>
+    <p class="table-setup-dots">${Array.from({ length: SETUP_PAGE_COUNT }, (_, i) => `<span class="dot" data-of="${i + 1}"></span>`).join('')}<span class="vh set-of">${countWord('set.page', 1)} ${countWord('set.of', SETUP_PAGE_COUNT)}</span></p>
   </header>
   <div class="set-pages">
 ${renderPortraitChoices()}${renderSeatSettingsPage()}${renderGameSettingsPage(answerTimer)}  </div>

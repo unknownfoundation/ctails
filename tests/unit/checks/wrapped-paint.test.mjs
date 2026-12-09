@@ -15,7 +15,7 @@ describe('line-height of inline paint', () => {
   after(removeTrees);
 
   it('N168 checks built inline paint beside a block with the same leading', () => {
-    const dist = 'src/apps/cloudsoup/dist/cloudsoup/';
+    const dist = 'dist/cloudsoup/';
     const run = inlineLeading => runCheck('wrapped-paint', makeTree({
       [dist + 'index.html']: '<p><span class="caption">Caption that may wrap</span></p>',
       [dist + 'details.html']: '<p class="panel">A block that may wrap</p>',
@@ -37,7 +37,7 @@ describe('line-height of inline paint', () => {
     const result = runCheck('wrapped-paint', makeTree());
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
-      'wrapped-paint: src/apps: no public product build to inspect',
+      'wrapped-paint: dist: no public product build to inspect',
       'wrapped-paint: 0 built pages read, 0 stylesheets read, 1 finding',
     ]);
   });
@@ -46,14 +46,14 @@ describe('line-height of inline paint', () => {
     const result = runCheck('wrapped-paint', makeTree(), ['cloudsoup']);
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
-      'wrapped-paint: src/apps/cloudsoup/dist: no product build to inspect',
+      'wrapped-paint: dist/cloudsoup: no product build to inspect',
       'wrapped-paint: 0 built pages read, 0 stylesheets read, 1 finding in cloudsoup',
     ]);
   });
 
   it('N168 requires pages from a CSS-only product even beside a complete build', () => {
-    const soup = 'src/apps/cloudsoup/dist/cloudsoup/';
-    const sunset = 'src/apps/cloudsunset/dist/cloudsunset/';
+    const soup = 'dist/cloudsoup/';
+    const sunset = 'dist/cloudsunset/';
     const files = {
       [soup + 'index.html']: '<p>Soup</p>', [soup + 'app.css']: 'p { color: black }',
       [sunset + 'app.css']: 'p { color: black }',

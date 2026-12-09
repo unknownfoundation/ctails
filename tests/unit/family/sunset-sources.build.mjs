@@ -15,7 +15,7 @@ const PAGE_NAMES = { documentation: 'AWS page', 'lifecycle-list': 'AWS lifecycle
 const FIELD_NAMES = { card: 'Cloud Soup', listed_on: 'AWS lifecycle list', support_page: 'AWS support policy or schedule',
   guide: 'Migration guide', announcement: 'AWS announcement', related_announcement: 'Further reading' };
 const items = names.flatMap(name => JSON.parse(read('../../data/cloudsunset/register/' + name + '.json')));
-const byId = new Map([...walk(parse(read('../apps/cloudsunset/dist/cloudsunset/index.html')))]
+const byId = new Map([...walk(parse(read('../../dist/cloudsunset/index.html')))]
   .filter(node => node.attributes?.id).map(node => [node.attributes.id, node]));
 
 describe('Cloud Sunset source adoption', () => {

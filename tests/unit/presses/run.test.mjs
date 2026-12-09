@@ -13,7 +13,7 @@ const CARDS = '?step=4&areas=storage,databases';
 const ANCHOR = '#scores';
 const STATES = ['', END, CARDS, ANCHOR];
 const SAME = '0 differ, 0 unsteady, 0 broken';
-const REFERENCE = { ['reference/src/apps/cloudforest/dist/' + PAGE]: '<p>Reference table</p>' };
+const REFERENCE = { ['reference/dist/' + PAGE]: '<p>Reference table</p>' };
 const AGAINST_REFERENCE = '--against=<fixture>/reference';
 
 async function plantedBrowser() {
@@ -72,7 +72,7 @@ function runPresses(args, loads = {}, files = {}) {
     `import { register } from 'node:module'; register(${JSON.stringify(loader)});`
   );
   const root = makeTree({
-    ['src/apps/cloudforest/dist/' + PAGE]: '<p>Table</p>',
+    ['dist/' + PAGE]: '<p>Table</p>',
     'src/cloudforest/pages.json': JSON.stringify({
       pages: { [PAGE]: {} }, states: STATES.map(state => ({ page: PAGE, state }))
     }),

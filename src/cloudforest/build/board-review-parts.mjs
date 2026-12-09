@@ -1,11 +1,11 @@
 // Share repeated checkpoint fields across a game's gallery addresses.
-import {collectReviewPosition} from './collect-review.mjs';
+import {buildCollectReviewPosition} from './collect-review.mjs';
 import {buildLadderReviewPosition} from './ladder-review.mjs';
 import {buildFlashReviewPosition} from './flash-review.mjs';
 import {packReviewPosition} from './table-reviews.mjs';
 
-const projections = {collect:collectReviewPosition,ladder:buildLadderReviewPosition,flash:buildFlashReviewPosition};
-export function boardReviews(rows) {
+const projections = {collect:buildCollectReviewPosition,ladder:buildLadderReviewPosition,flash:buildFlashReviewPosition};
+export function buildBoardReviewParts(rows) {
   const parts = {};
   for (const [game,project] of Object.entries(projections)) {
     const fields = {}, positions = {};

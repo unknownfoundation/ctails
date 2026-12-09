@@ -1,12 +1,11 @@
-// Fills a site's built folder (src/apps/<site>/dist/) with every file its pages load, so the folder is the whole site and
-// can be put on a host alone. A page addresses its files by the folders of dist/; this tool knows where each lives in
+// Fills the product's folder in dist/ and the shared resources its pages load.
+// A page addresses its files by the folders of dist/; this tool knows where each lives in
 // the repository:
 //   family/animals/…        src/shared/assets/animals/portraits/…   (the animals' portraits)
 //   family/logos/, icons/, fonts/   src/shared/assets/logos/, icons/, fonts/
 //   family/sound/press.js   written, not copied: the family's sound with its press (sound.mjs)
 //   family/…             src/shared/…      (the rest of what the four share)
 //   <site>/…                src/<site>/…          (the site's own; its pages are built, not copied)
-//   <another site>/…        src/apps/<another site>/dist/<another site>/…   (another site's file as its build ships it)
 // It reads each page's href and src (stylesheets, scripts, pictures, the icon), then each stylesheet's url() and
 // @import, and copies each file once. A link to another page (.html) is not a file to copy: another site is reached
 // by its address. It fails on a file it cannot find. A site whose build.json names `parts` (data a page loads when it
@@ -25,7 +24,8 @@ import { firstLoad } from '../lib/first-load.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const site = process.argv[2];
 if (!site || !openSourceFiles().hasPath(join('src', site))) { console.error('usage: node scripts/build/dist.mjs <site>'); process.exit(2); }
-const DIST = join(ROOT, 'src/apps', site, 'dist');
+const DIST = join(ROOT, 'dist');
+const SITE_DIST = join(DIST, site);
 const FAMILY = join(ROOT, 'src/shared');
 // a file written here, not copied
 const MADE = { [PRESS.at]: familyPress };
@@ -42,8 +42,7 @@ const FROM = [
   ['family/features/loader.js', join(ROOT, 'src/family/features/loader.js')],
   ['family/', FAMILY],
   [`${site}/`, join(ROOT, 'src', site)],
-  // another site's file, as that site's build ships it
-  ...readApps(ROOT, undefined, openSourceFiles()).filter((s) => s !== site).map((s) => [`${s}/`, join(ROOT, 'src/apps', s, 'dist', s)]),
+  ...readApps(ROOT, undefined, openSourceFiles()).filter((s) => s !== site).map((s) => [`${s}/`, join(DIST, s)]),
 ];
 const FILE = /\.(css|js|mjs|json|svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf|otf)$/i;
 
@@ -53,7 +52,7 @@ const pages = [];
     const p = join(d, n);
     if (statSync(p).isDirectory()) walk(p); else if (n.endsWith('.html')) pages.push(p);
   }
-})(DIST);
+})(SITE_DIST);
 
 const copied = new Set(); let faults = 0;
 const where = (abs) => relative(DIST, abs).split(sep).join(posix.sep);
@@ -72,12 +71,12 @@ function take(abs) {
   let src;
   if (!logical || !openSourceFiles().exists(logical)) {
     // a file the build wrote into dist itself (the site's bundled stylesheet) has no source to copy: it is read as it is
-    if (!existsSync(abs)) { faults++; console.error(`dist: no source for ${at}`); return; }
+    if (!existsSync(abs) || (!logical && !at.startsWith(site + '/'))) { faults++; console.error(`dist: no source for ${at}`); return; }
     src = abs;
   } else {
     src = openSourceFiles().locate(logical);
     mkdirSync(dirname(abs), { recursive: true });
-    copyFileSync(src, abs);
+    if (src !== abs) copyFileSync(src, abs);
   }
   if (at.endsWith('.css')) {
     const css = readFileSync(src, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -118,12 +117,11 @@ if (build.parts) {
     page: where(page),
     bytes: firstLoad(page, { dist: DIST, dependencies, includeLazyImages: false }).bytes,
   }));
-  partsWritten = writeParts({ root: ROOT, dist: DIST, parts: resolveParts(ROOT, site, build.parts), pages: weighed });
+  partsWritten = writeParts({ root: ROOT, dist: DIST, site, parts: resolveParts(ROOT, site, build.parts), pages: weighed });
   for (const problem of partsWritten.problems) { faults++; console.error(`dist: ${problem}`); }
   for (const at of partsWritten.files) copied.add(at);
 }
-// only what a page loads stays in the built site: a file of dist/ that is neither a page nor a file taken above goes,
-// and then a folder left empty
+// Prune only this product; another product can still need a shared file.
 let pruned = 0;
 const keep = new Set([...pages.map(where), ...copied]);
 (function prune(d) {
@@ -132,7 +130,7 @@ const keep = new Set([...pages.map(where), ...copied]);
     if (statSync(p).isDirectory()) { prune(p); if (!readdirSync(p).length) rmdirSync(p); }
     else if (!keep.has(where(p))) { unlinkSync(p); pruned++; }
   }
-})(DIST);
+})(SITE_DIST);
 const partsNote = partsWritten && !partsWritten.problems.length ? `, ${partsWritten.list.length} part${partsWritten.list.length === 1 ? '' : 's'}` : '';
 console.log(`dist ${site}: ${pages.length} page${pages.length === 1 ? '' : 's'}, ${copied.size} files${partsNote}, ${pruned} pruned, ${faults} faults`);
 process.exit(faults ? 1 : 0);

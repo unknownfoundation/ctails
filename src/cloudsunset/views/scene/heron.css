@@ -10,26 +10,26 @@
 .hero-heron { position: absolute; z-index: 1; bottom: 0; right: calc(var(--heron-r) + var(--heron-in)); height: var(--heron-w); width: auto; display: block; }
 /* in front of the sun */
 .heron-fill { fill: var(--heron); stroke: var(--heron); }
-.leg-b, .heron-asleep { opacity: 0; }
+.heron-leg-back, .heron-asleep { opacity: 0; }
 :root[data-dark] .hero-heron .heron-awake { opacity: 0; }
 :root[data-dark] .hero-heron .heron-asleep { opacity: 1; }
-.h-tilt { transform-box: view-box; transform-origin: var(--peck-hip); }
-.h-reach { transform-box: view-box; transform-origin: var(--peck-base); }
+.heron-tilt { transform-box: view-box; transform-origin: var(--peck-hip); }
+.heron-reach { transform-box: view-box; transform-origin: var(--peck-base); }
 /* the foot's heron flies away at a press and stays away until the page is loaded again (features/drawing-replay.js): the sleeping bird
    gives way to the bird in flight, which crosses the foot's sky to the left, its wing beating; then it is gone */
 /* as long as the standing bird is tall, and in the lighter band of the foot's sky, where its dark reads */
 .heron-fly { opacity: 0; transform-box: view-box; transform-origin: var(--fly-origin); transform: translateY(var(--fly-drop)) scale(1.5); }
-.h-wing { transform-box: view-box; transform-origin: var(--wing-root); }
+.heron-wing { transform-box: view-box; transform-origin: var(--wing-root); }
 
 /* The heron tilts and reaches down to the line (d-4) and comes back (d-4): one peck a trigger, then it rests. */
 /* the foot's heron leaves: the world's tempo twice over, so the flight is watched; eight beats of the wing in it */
 .close-heron.is-off { animation: fly-off calc(var(--d-7) * 2) var(--e-in-out) forwards; }
 .hero-heron.is-off { animation: fly-up calc(var(--d-7) * 2) var(--e-in-out) forwards; }
-:is(.hero-heron, .close-heron).is-off .h-wing { animation: wing-beat var(--d-4) var(--e-in-out) 8 alternate; }
-.is-peck .h-tilt { animation: peck-tilt calc(var(--d-4) * 2) var(--e-in-out) 1; }
-.is-peck .h-reach { animation: peck-reach calc(var(--d-4) * 2) var(--e-in-out) 1; }
+:is(.hero-heron, .close-heron).is-off .heron-wing { animation: heron-wing-beat var(--d-4) var(--e-in-out) 8 alternate; }
+.is-peck .heron-tilt { animation: peck-tilt calc(var(--d-4) * 2) var(--e-in-out) 1; }
+.is-peck .heron-reach { animation: peck-reach calc(var(--d-4) * 2) var(--e-in-out) 1; }
 @keyframes fly-off { to { transform: translate(var(--fly-away), calc(var(--s-2) * -1)); } }
 @keyframes fly-up { to { transform: translate(var(--fly-away), calc(var(--heron-w) * -1.5)); } }
-@keyframes wing-beat { to { transform: scaleY(-0.7); } }
+@keyframes heron-wing-beat { to { transform: scaleY(-0.7); } }
 @keyframes peck-tilt { 50% { transform: rotate(var(--peck-tilt)); } }
 @keyframes peck-reach { 50% { transform: rotate(var(--peck-reach)); } }

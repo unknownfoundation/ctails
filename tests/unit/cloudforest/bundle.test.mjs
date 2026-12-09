@@ -72,7 +72,7 @@ it('RR.01 the Forest page entry routes a typed state only in a review build', t 
     const result = build({ review });
     assert.equal(result.status, 0, result.stderr);
     const out = {};
-    runInNewContext(readFileSync(join(root, 'src/apps/cloudforest/dist', manifest.scripts.out), 'utf8'), {
+    runInNewContext(readFileSync(join(root, 'dist', manifest.scripts.out), 'utf8'), {
       out, URLSearchParams, location: { search: '?state=choose' },
       document: { documentElement: {}, getElementById: () => ({}) },
       window: { matchMedia: () => ({}) }, getComputedStyle: () => ({ getPropertyValue: () => '' }),
@@ -93,7 +93,7 @@ it('RR.01 the Forest opening head treats typed fixtures as public visits unless 
     const reserves = (search, saved) => {
       const documentElement = { dataset: {} };
       runInNewContext(render.stdout, { document: { documentElement }, location: { search }, URLSearchParams,
-        addEventListener() {}, window: { localStorage: { getItem: () => saved ? 'cloudforest.game.v18.ladder' : null } } });
+        addEventListener() {}, window: { localStorage: { getItem: () => saved ? 'cloudforest.table-checkpoint.v18.ladder' : null } } });
       return Object.hasOwn(documentElement.dataset, 'openingTable');
     };
     assert.equal(reserves('?state=choose', false), reserved);
@@ -134,7 +134,7 @@ it('AF.07 the main script includes the source-link functions once', t => {
 it('the page loader supplies Ladder and Flash from the deferred factory',()=>{
   const app=new URL('../../../src/cloudforest/',import.meta.url);
   const window={};
-  runInNewContext(readFileSync(new URL('../apps/cloudforest/dist/cloudforest/board-views.js',app),'utf8'),{window,URL});
+  runInNewContext(readFileSync(new URL('../../dist/cloudforest/board-views.js',app),'utf8'),{window,URL});
   const deps={};
   for(const name of ['hands','ranked-supply','flash-supply','offer']){
     Object.assign(deps,factoryInputs[name]);

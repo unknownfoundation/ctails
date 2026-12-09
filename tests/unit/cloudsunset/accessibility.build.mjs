@@ -10,7 +10,7 @@ import { resolveSourcePath } from '../../lib/roots.mjs';
 
 const read = path => readFileSync(resolveSourcePath(path), 'utf8');
 const app = 'src/cloudsunset/';
-const built = 'src/apps/cloudsunset/dist/cloudsunset/';
+const built = 'dist/cloudsunset/';
 const page = parse(read(built + 'index.html'));
 const css = read(built + 'cloudsunset.css');
 const elements = node => [...walk(node)].filter(child => child.type === 'element');

@@ -1,7 +1,7 @@
 // Enumerate integer neighbours of the delivered queries, retaining the CSS and query scope as evidence.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { builtFiles } from '../lib/build-reference.mjs';
+import { productFiles } from '../lib/build-reference.mjs';
 
 const FONT_PIXELS = 16;
 const PREFIX_NUMBER = 3, PREFIX_UNIT = 4;
@@ -42,8 +42,8 @@ export function readConditions(css) {
 
 export function readMediaCensus(root, sites) {
   return sites.flatMap(site => {
-    const folder = join(root,'src/apps',site,'dist');
-    const files = builtFiles(folder).filter(file => file.endsWith('.css'));
+    const { dist: folder, files: members } = productFiles(root, site, true);
+    const files = members.filter(file => file.endsWith('.css'));
     if (!files.length) throw Error('no delivered CSS for ' + site);
     return files.flatMap(file => readConditions(readFileSync(join(folder,file),'utf8')).map(row => ({site,file,...row})));
   });

@@ -1,14 +1,14 @@
 // The built table reads the checked game offers and deals cards from these deferred area parts.
 import { forest, buildPrintedCard, ruleBook, buildSoupCardAddress } from './page-data.mjs';
-import { card as smallCard, serviceIcon } from '../views/table/card.mjs';
+import { card as smallCard, renderServiceIcon } from '../views/table/card.mjs';
 import { CONFIG, TABLE_LAYOUT } from './config.mjs';
 import { ANIMALS, OWL_BOARD_LINES, TYPING } from './content.mjs';
 import { resolveRulesFileName } from '../views/rules/rules.mjs';
 
-export const TILE_SIZE = 24;
+export const SERVICE_ICON_SIZE = 24;
 const serviceNames = new Map(forest.cards.map(card => [card.service,forest.pages[card.id].service.name]));
 
-export const areaCards = cards => cards.map(record => {
+export const buildAreaCardRecords = cards => cards.map(record => {
   const printed = {...buildPrintedCard(record.id,record.suit),kind:record.kind};
   const { prompt, explanation, quote, service, thread } = printed.page;
   const source = quote?.page_address ?? thread.flatMap(row => row.pages)[0];
@@ -27,7 +27,7 @@ export const areaCards = cards => cards.map(record => {
     choiceVersion:record.choiceVersion, choiceLabels:record.choiceLabels,
     face:smallCard(printed), print:printed.print, page:{
     prompt, explanation,
-    service:service.name, tile:serviceIcon(service,TILE_SIZE,area),
+    service:service.name, tile:renderServiceIcon(service,SERVICE_ICON_SIZE,area),
     soup:soup.map(([address]) => address), soupNames:soup.map(([,name]) => name), sources:[source]
   }};
 });
@@ -46,7 +46,7 @@ function data() {
   const layout=withoutComments(TABLE_LAYOUT);
   const rulesPages = Object.fromEntries(CONFIG.games.map(game => [game, resolveRulesFileName(game)]));
   return { games:CONFIG.games, rulesPages, offers, fingerprint:forest.fingerprint, shared, owlBoardLines: OWL_BOARD_LINES, animals: ANIMALS, typing: TYPING,
-    pauseOwlLookMs:CONFIG.pauseOwlLookMs,
+    pauseOwlLookMilliseconds:CONFIG.pauseOwlLookMilliseconds,
     layout };
 }
 

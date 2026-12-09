@@ -1,16 +1,16 @@
 <svg class="sleep" aria-hidden="true" viewBox="0 0 100 100">
-  <path class="o-dark" d="M24 24 29 5 43 19Z"/>
-  <path class="o-dark" d="M76 24 71 5 57 19Z"/>
-  <path class="o-dark" d="M20 42A30 30 0 0 1 80 42V72A16 16 0 0 1 64 88H36A16 16 0 0 1 20 72Z"/>
-  <path class="o-belly" d="M33 62A17 17 0 0 1 67 62V76A10 10 0 0 1 57 86H43A10 10 0 0 1 33 76Z"/>
-  <circle class="o-eye" cx="38" cy="40" r="11"/>
-  <circle class="o-eye" cx="62" cy="40" r="11"/>
-  <path class="o-dark pause-lid" d="M26 40A12 12 0 0 1 50 40V52H26Z"/>
-  <path class="o-dark" d="M50 40A12 12 0 0 1 74 40V52H50Z"/>
-  <rect class="o-pupil pause-lid" x="29" y="44" width="18" height="3" rx="1.5"/>
-  <circle class="o-pupil pause-open-eye" cx="38" cy="40" r="4"/>
+  <path class="owl-body" d="M24 24 29 5 43 19Z"/>
+  <path class="owl-body" d="M76 24 71 5 57 19Z"/>
+  <path class="owl-body" d="M20 42A30 30 0 0 1 80 42V72A16 16 0 0 1 64 88H36A16 16 0 0 1 20 72Z"/>
+  <path class="owl-belly" d="M33 62A17 17 0 0 1 67 62V76A10 10 0 0 1 57 86H43A10 10 0 0 1 33 76Z"/>
+  <circle class="owl-eye" cx="38" cy="40" r="11"/>
+  <circle class="owl-eye" cx="62" cy="40" r="11"/>
+  <path class="owl-body pause-lid" d="M26 40A12 12 0 0 1 50 40V52H26Z"/>
+  <path class="owl-body" d="M50 40A12 12 0 0 1 74 40V52H50Z"/>
+  <rect class="owl-pupil pause-lid" x="29" y="44" width="18" height="3" rx="1.5"/>
+  <circle class="owl-pupil pause-open-eye" cx="38" cy="40" r="4"/>
   <path class="pause-frown" d="M27 32 47 37" fill="none" stroke="var(--pupil)" stroke-width="3" stroke-linecap="round"/>
-  <rect class="o-pupil" x="53" y="44" width="18" height="3" rx="1.5"/>
-  <path class="o-beak" d="M50 47 55 53 50 59 45 53Z"/>
-  <rect class="o-branch" x="6" y="86" width="88" height="9" rx="4.5"/>
+  <rect class="owl-pupil" x="53" y="44" width="18" height="3" rx="1.5"/>
+  <path class="owl-beak" d="M50 47 55 53 50 59 45 53Z"/>
+  <rect class="owl-branch" x="6" y="86" width="88" height="9" rx="4.5"/>
 </svg>

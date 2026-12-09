@@ -1,6 +1,6 @@
 /* motion, on only after the first frame (.settled), so a state opened by address does not play its way there */
-.settled .m-climb { transition: transform var(--dur-step) var(--e-in-out); }
-.settled .m-sun { transition: transform var(--dur-end) var(--e-out); }
+.settled .motion-climb { transition: transform var(--dur-step) var(--e-in-out); }
+.settled .motion-sun { transition: transform var(--dur-end) var(--e-out); }
 .settled .rays { transition: transform var(--dur-end) var(--e-out) var(--d-3); }
 .settled .lift { transition: transform var(--dur-end) var(--e-in-out); }
 /* the flight out is watched: from the summit the aerostat stands a step under the window's top, and over --dur-fly it

@@ -16,7 +16,7 @@ const cardsById = new Map(forest.cards.map(card => [card.id, card]));
 const artwork = new Map(CARDS.sheet.map(slot => [slot.suit + slot.rank, slot.art]));
 const ranks = new Map(DECK.ranks.map(rank => [rank.rank, rank]));
 
-export function printedRank(rank) {
+export function buildPrintedRank(rank) {
   const definition = ranks.get(rank);
   if (!definition) throw new Error('Missing Forest rank in config/deck.json: ' + rank);
   return {...rankFactsByRank.get(rank),...definition};
@@ -30,12 +30,12 @@ export function buildPrintedCard(id, authoredSuit) {
   const suit = authoredSuit ?? readCardSuit(cardRecord);
   const art = artwork.get(suit + cardRecord.rank);
   if (!art) throw new Error('Missing Forest artwork for ' + suit + ' ' + cardRecord.rank + ' (' + id + ')');
-  return { ...cardRecord, ...printedRank(cardRecord.rank), suit, art, page };
+  return { ...cardRecord, ...buildPrintedRank(cardRecord.rank), suit, art, page };
 }
 
 const rankFields = new Map(forest.rules.rank_bands.flatMap(({band,ranks}) => ranks.map((rank,i) =>
   [rank,'cloudforest/rules.json#rank_bands[band=' + band + '].ranks[' + i + ']'])));
-export function rankField(rank) {
+export function findRankFieldPath(rank) {
   if (!rankFields.has(rank)) throw new Error('Rules book rank bands are missing rank ' + rank);
   return rankFields.get(rank);
 }
@@ -47,7 +47,7 @@ export const faceIds = selectReviewFaces(forest, CONFIG.cardReviews.faces);
 
 // The visible hands and pile in the two-seat Last card drawing use the existing table positions.
 const handFaces = new Map(CONFIG.cardReviews.hand.map(({slot,id}) => [slot,id]));
-export function handFace(slot, written) {
+export function buildHandFace(slot, written) {
   const id = faceIds[slot.play] ?? handFaces.get(slot.card) ?? forest.cards.find(c => readCardSuit(c) === written.suit && c.rank === written.rank)?.id;
   return id ? buildPrintedCard(id) : null;
 }

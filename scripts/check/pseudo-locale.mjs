@@ -29,16 +29,16 @@ function inspectSite(site, allowed, built) {
     context.forest = { serviceNames, cards: new Map(cards.map(card => [card.id, card])), pages: new Map(pages.map(page => [page.id, page])) };
   }
   const options = { site, context, allowed, used };
-  const pages = walkGenerated(dist, name => name.endsWith('.html'));
+  const pages = walkGenerated(join(dist, site), name => name.endsWith('.html'));
   if (!pages.length) throw new Error('no built pages');
   function record(result) {
     counts.texts += result.texts;
-    findings.push(...result.findings.map(message => `src/apps/${site}/dist/${message}`));
+    findings.push(...result.findings.map(message => `dist/${message}`));
   }
   for (const page of pages) {
     const file = relative(dist, page);
     const result = scanMarkup({ ...options, file, html: read(page) });
-    if (!result.texts) findings.push(`src/apps/${site}/dist/${file}: no text or text attributes`);
+    if (!result.texts) findings.push(`dist/${file}: no text or text attributes`);
     record(result);
     counts.pages++;
   }
@@ -51,7 +51,7 @@ function inspectSite(site, allowed, built) {
       const file = join(out, item.file);
       const result = scanPart({ ...options, file, name: item.name, text: read(join(dist, file)) });
       const checkpointOnly = result.checkpointFields > 0;
-      if (!result.texts && !checkpointOnly && !result.answerIds) findings.push(`src/apps/${site}/dist/${file}: loader part holds no text`);
+      if (!result.texts && !checkpointOnly && !result.answerIds) findings.push(`dist/${file}: loader part holds no text`);
       record(result);
       counts.parts++;
     }

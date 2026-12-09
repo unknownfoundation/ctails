@@ -11,6 +11,6 @@ export const VIEWS = [PHONE, DESKTOP];
 // an address is the built page's path under the product's folder, then its query or its anchor
 export function builtAddress(product, address) {
   const [, path, rest = ''] = /^([^?#]*)(.*)$/.exec(address);
-  const page = new URL(`../../src/apps/${product}/dist/${product}/${path || 'index.html'}`, import.meta.url);
+  const page = new URL(`../../dist/${product}/${path || 'index.html'}`, import.meta.url);
   return pathToFileURL(page.pathname).href + rest;
 }

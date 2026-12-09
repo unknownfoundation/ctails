@@ -3,7 +3,7 @@ import { copySourceFolder } from '../../lib/roots.mjs';
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -18,7 +18,7 @@ const parts = [{ name: 'data', file: 'data.js', bytes: Buffer.byteLength(part),
   checksum: createHash('sha256').update(JSON.stringify('nested part')).digest('hex') }];
 const inlineCatalogue = areaIds => '<script type="application/json" id="catalogue">' +
   JSON.stringify({ areaIds: gzipSync(JSON.stringify(areaIds)).toString('base64'), rows: ['storage'] }) + '</script>';
-const balloon = 'src/apps/cloudballoon/dist/cloudballoon';
+const balloon = 'dist/cloudballoon';
 const products = ['cloudsoup', 'cloudballoon', 'cloudforest', 'cloudsunset'];
 const ROBOTS = 'User-agent: *\nDisallow: /\n\nUser-agent: FirstBot\nAllow: /\n\nUser-agent: SecondBot\nAllow: /\n';
 const copyBuild = root => {
@@ -29,7 +29,7 @@ const runBuild = (root, command, ...args) => spawnSync(process.execPath, [`scrip
 
 it('N24.03 and N035 standalone rebuilding keeps consumed bytes and prunes an obsolete part exactly once', t => {
   const site = 'cloudsoup';
-  const dist = `src/apps/${site}/dist`;
+  const dist = "dist";
   const image = `${site}/owl.svg`;
   const retired = `${site}/parts/retired.js`;
   const owl = '<svg xmlns="http://www.w3.org/2000/svg"><title>Owl</title></svg>';
@@ -63,7 +63,7 @@ function fixture() {
     'scripts/check/weight/budgets.json': { default: 512000, sites: {} },
   };
   for (const product of products) {
-    const dist = `src/apps/${product}/dist`;
+    const dist = "dist";
     files[`${dist}/${product}/index.html`] = product;
     files[`${dist}/${product}/parts/data.js`] = 'nested part';
     files[`${dist}/family/fonts/shared.woff2`] = 'same';
@@ -72,7 +72,7 @@ function fixture() {
     files[`src/${product}/build.json`] = {};
   }
   files[`${balloon}/index.html`] = 'cloudballoon' + inlineCatalogue({ storage: ['one', 'two'] });
-  files['src/cloudballoon/config/quiz-rules.json'] = { twoAnswersEnabled: true };
+  files['src/cloudballoon/config/quiz-rules.json'] = { shouldOfferTwoAnswerQuestions: true };
   files['data/cloudballoon/catalogue.json'] = { areas: ['storage'], quizzes: [{ id: 'storage' }], smallestOfferedQuiz: 2 };
   files['data/cloudballoon/areas/storage.json'] = { id: 'storage', questions: [{ id: 'one' }, { id: 'two' }] };
   files[`${balloon}/parts/data.js`] = part;
@@ -82,9 +82,9 @@ function fixture() {
     parts: { out: 'cloudballoon/parts', files: [{ name: 'data', source: 'source.js' }] },
   };
   files['src/cloudforest/pages.json'].pages['cloudforest/deck.html'] = {};
-  files['src/apps/cloudforest/dist/cloudforest/deck.html'] = 'deck';
+  files['dist/cloudforest/deck.html'] = 'deck';
   const root = makeTree(files);
-  return { root, out: join(root, 'dist') };
+  return { root, out: join(root, 'export') };
 }
 
 describe('the assembled site', () => {
@@ -122,7 +122,7 @@ describe('the assembled site', () => {
     const sources = Object.fromEntries(Object.keys(hashes).map(path => [path, { product: path.split('/')[0], file: 'old/' + path }]));
     writeFileSync(record, JSON.stringify({ hashes, sources }));
     const changed = 'new home';
-    writeFileSync(join(root, 'src/apps/cloudsoup/dist/cloudsoup/index.html'), changed);
+    writeFileSync(join(root, 'dist/cloudsoup/index.html'), changed);
     assembleSite(root, out);
     assert.equal(readFileSync(join(out, 'cloudsoup/index.html'), 'utf8'), changed);
     assert.deepEqual(JSON.parse(readFileSync(record, 'utf8')), {
@@ -133,7 +133,7 @@ describe('the assembled site', () => {
   it('refuses the CLI assembly while the destination is locked, leaving the published files and siblings intact', () => {
     const { root, out } = fixture();
     copyBuild(root);
-    const first = runBuild(root, 'site');
+    const first = runBuild(root, 'site', `--out=${out}`);
     assert.equal(first.status, 0, first.stderr);
     const lock = `${out}.assembly-lock`;
     writeFileSync(lock, '', { flag: 'wx' });
@@ -144,7 +144,7 @@ describe('the assembled site', () => {
         return [relative(out, file), readFileSync(file)];
       }));
     const before = published();
-    writeFileSync(join(root, 'src/apps/cloudsoup/dist/cloudsoup/index.html'), 'new home');
+    writeFileSync(join(root, 'dist/cloudsoup/index.html'), 'new home');
 
     const second = runBuild(root, 'site', `--out=${out}`);
     assert.equal(second.status, 1, second.stdout + second.stderr);
@@ -205,7 +205,7 @@ describe('the assembled site', () => {
 
   it('requires the local font a retained stylesheet names', () => {
     const { root, out } = fixture();
-    const dist = join(root, 'src/apps/cloudsoup/dist');
+    const dist = join(root, 'dist');
     writeFileSync(join(dist, 'cloudsoup/index.html'), '<link rel="stylesheet" href="own.css">');
     writeFileSync(join(dist, 'cloudsoup/own.css'), '@font-face { src: url(own.woff2); }');
     const font = join(dist, 'cloudsoup/own.woff2');
@@ -218,7 +218,8 @@ describe('the assembled site', () => {
   });
 
   it('does not upload the assembly’s private inventory in the Pages workflow', () => {
-    const { root, out } = fixture();
+    const { root } = fixture();
+    const out = join(root, 'dist');
     const workflow = readFileSync(new URL('../../../.github/workflows/pages.yml', import.meta.url), 'utf8');
     const afterBuild = workflow.split('- run: npm run build')[1];
     const [preparation, upload] = afterBuild.split(/- uses: actions\/upload-pages-artifact@v\d+/);
@@ -247,19 +248,19 @@ describe('the assembled site', () => {
     const consumers = ['cloudforest', 'cloudsoup'];
     const page = `<img src="../${asset}" alt="Mark">`;
     for (const product of consumers) {
-      const dist = join(root, 'src/apps', product, 'dist');
+      const dist = join(root, 'dist');
       writeFileSync(join(dist, asset), mark);
       writeFileSync(join(dist, product, 'index.html'), page);
     }
     const retired = 'cloudforest/retired.html';
-    const standalone = join(root, 'src/apps/cloudforest/dist', retired);
+    const standalone = join(root, 'dist', retired);
     writeFileSync(standalone, '<p>Retired</p>');
 
-    const first = runBuild(root, 'site');
+    const first = runBuild(root, 'site', `--out=${out}`);
     assert.equal(first.status, 0, first.stderr);
     assert.ok(existsSync(join(out, retired)));
     unlinkSync(standalone);
-    const second = runBuild(root, 'site');
+    const second = runBuild(root, 'site', `--out=${out}`);
     assert.equal(second.status, 0, second.stderr);
     assert.match(second.stdout, /^site: 4 products, \d+ family files, \d+ files total/m);
     assert.equal(existsSync(join(out, retired)), false);
@@ -270,7 +271,7 @@ describe('the assembled site', () => {
   it('copies the four product trees and the union of their family files once', () => {
     const { root, out } = fixture();
     const bytes = Buffer.from([0, 128, 255]);
-    for (const product of products) writeFileSync(join(root, 'src/apps', product, 'dist/family/fonts/shared.woff2'), bytes);
+    for (const product of products) writeFileSync(join(root, 'dist/family/fonts/shared.woff2'), bytes);
     assembleSite(root, out);
     assert.deepEqual(readdirSync(out).sort(), [...products, 'index.html', 'family', '.ctales-build.json', 'robots.txt'].sort());
     for (const product of products) {
@@ -293,7 +294,7 @@ describe('the assembled site', () => {
     assert.match(html, /<meta name="SecondBot" content="index, follow">/);
   });
 
-  it('reports the same delivered file bytes for a standalone and a custom assembly below a product', () => {
+  it('reports the same delivered file bytes for a product and a custom export', () => {
     const { root, out } = fixture();
     cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
     copySourceFolder('src/shared/locales', join(root, 'src/shared/locales'));
@@ -309,7 +310,7 @@ describe('the assembled site', () => {
     writeFileSync(join(root, 'LICENSE-CONTENT'), 'Content licence');
     writeFileSync(join(root, source), body);
     writeFileSync(join(root, forest, 'build.json'), JSON.stringify({ styles: { files: [source], layer: 'cloud', out: address } }));
-    writeFileSync(join(root, 'src/apps/cloudforest', 'dist', page), html);
+    writeFileSync(join(root, 'dist', page), html);
     for (const command of ['css', 'dist']) {
       const run = runBuild(root, command, 'cloudforest');
       assert.equal(run.status, 0, run.stderr + run.stdout);
@@ -322,8 +323,8 @@ describe('the assembled site', () => {
       assert.ok(result.stdout.split('\n').includes(`stylesheet\t${Buffer.byteLength(header + section)}\t${address}`));
       return result.stdout;
     };
-    const standalone = inventory(join(root, 'src/apps/cloudforest', 'dist'));
-    const assembly = join(root, 'src/cloudsoup/assembled-probe');
+    const standalone = inventory(join(root, 'dist'));
+    const assembly = join(root, 'assembled-probe');
     for (const destination of [out, assembly]) {
       const run = runBuild(root, 'site', `--out=${destination}`);
       assert.equal(run.status, 0, run.stderr + run.stdout);
@@ -341,7 +342,7 @@ describe('the assembled site', () => {
     const owl = '<svg xmlns="http://www.w3.org/2000/svg"/>';
     const root = makeTree({
       [`${app}/build.json`]: {},
-      [`${`src/apps/${product}`}/dist/${page}`]: html,
+      [`dist/${page}`]: html,
       [`${app}/owl.svg`]: owl,
       LICENSE: 'Code licence',
       'LICENSE-CONTENT': 'Content licence',
@@ -350,7 +351,7 @@ describe('the assembled site', () => {
     assert.equal(existsSync(join(root, '.cache/build-records')), false);
     const run = runBuild(root, 'dist', product);
     assert.equal(run.status, 0, run.stderr + run.stdout);
-    const dist = join(root, 'src/apps', product, 'dist');
+    const dist = join(root, 'dist');
     assert.equal(readFileSync(join(dist, page), 'utf8'), html);
     assert.equal(readFileSync(join(dist, asset), 'utf8'), owl);
     assert.deepEqual(readdirSync(dist, { recursive: true, withFileTypes: true })
@@ -403,26 +404,49 @@ describe('the assembled site', () => {
     assert.equal(readFileSync(new URL(href, pathToFileURL(index)), 'utf8'), 'cloudsoup');
   });
 
-  it('names both sources of a family conflict and keeps the previous build intact', () => {
+  it('refuses changed shared bytes in the publication and leaves an earlier export intact', () => {
     const { root, out } = fixture();
+    const dist = join(root, 'dist');
+    assembleSite(root, dist);
     assembleSite(root, out);
-    writeFileSync(join(root, 'src/apps/cloudsunset/dist/family/fonts/shared.woff2'), 'different');
-    assert.throws(() => assembleSite(root, out), (error) => {
-      assert.match(error.message, /family\/fonts\/shared\.woff2/);
-      assert.match(error.message, /cloudsoup/);
-      assert.match(error.message, /cloudsunset/);
-      return true;
-    });
+    writeFileSync(join(dist, 'family/fonts/shared.woff2'), 'different');
+    assert.throws(() => assembleSite(root, out), /files differ from the build inventory/);
     assert.equal(readFileSync(join(out, 'family/fonts/shared.woff2'), 'utf8'), 'same');
+  });
+
+  it('default assembly leaves the product and shared files in place', () => {
+    const { root } = fixture();
+    const dist = join(root, 'dist');
+    const paths = ['cloudsoup/index.html', 'family/fonts/shared.woff2'];
+    const before = paths.map(path => statSync(join(dist, path)).ino);
+    assembleSite(root, dist);
+    assert.deepEqual(paths.map(path => statSync(join(dist, path)).ino), before);
+    assert.equal(existsSync(join(root, 'src/apps')), false);
+    assert.ok(existsSync(join(dist, '.ctales-build.json')));
+  });
+
+  it('a product rebuild marks the publication stale and refuses an export until the whole site is rebuilt', () => {
+    const { root, out } = fixture();
+    const dist = join(root, 'dist');
+    assembleSite(root, dist);
+    copyBuild(root);
+    writeFileSync(join(root, 'src/cloudsoup/build.mjs'), 'console.log("product rendered");');
+    for (const stage of ['css', 'dist']) writeFileSync(join(root, 'scripts/build', stage + '.mjs'), 'console.log("built");');
+    const run = runBuild(root, 'build', 'cloudsoup');
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+    assert.equal(JSON.parse(readFileSync(join(dist, '.ctales-build.json'), 'utf8')).stale, true);
+    assert.throws(() => assembleSite(root, dist), /shared resources may be stale/);
+    assert.throws(() => assembleSite(root, out), /shared resources may be stale/);
+    assert.equal(existsSync(out), false);
   });
 
   it('drops a retired file on rebuild and refuses a missing product home', () => {
     const { root, out } = fixture();
     assembleSite(root, out);
-    unlinkSync(join(root, 'src/apps/cloudforest/dist/cloudforest/parts/data.js'));
+    unlinkSync(join(root, 'dist/cloudforest/parts/data.js'));
     assembleSite(root, out);
     assert.equal(existsSync(join(out, 'cloudforest/parts/data.js')), false);
-    unlinkSync(join(root, 'src/apps/cloudforest/dist/cloudforest/index.html'));
+    unlinkSync(join(root, 'dist/cloudforest/index.html'));
     assert.throws(() => assembleSite(root, out), /cloudforest.*index\.html/);
     assert.equal(readFileSync(join(out, 'cloudforest/index.html'), 'utf8'), 'cloudforest');
   });
@@ -430,7 +454,7 @@ describe('the assembled site', () => {
   it('refuses a missing declared part and keeps the previous publication', () => {
     const { root, out } = fixture();
     assembleSite(root, out);
-    unlinkSync(join(root, 'src/apps/cloudballoon/dist/cloudballoon/parts/data.js'));
+    unlinkSync(join(root, 'dist/cloudballoon/parts/data.js'));
     assert.throws(() => assembleSite(root, out), /missing.*cloudballoon\/parts\/data\.js/);
     assert.equal(readFileSync(join(out, 'cloudballoon/parts/data.js'), 'utf8'), part);
   });
@@ -504,7 +528,7 @@ describe('the assembled site', () => {
 
   it('refuses a missing declared page before publishing', () => {
     const { root, out } = fixture();
-    unlinkSync(join(root, 'src/apps/cloudforest/dist/cloudforest/deck.html'));
+    unlinkSync(join(root, 'dist/cloudforest/deck.html'));
     assert.throws(() => assembleSite(root, out), /missing.*cloudforest\/deck\.html/);
     assert.equal(existsSync(out), false);
   });
@@ -532,7 +556,7 @@ describe('the assembled site', () => {
     const elsewhere = makeTree({ 'keep.txt': 'keep' });
     assert.throws(() => assembleSite(root, elsewhere), /output must be empty or contain a CTales build/);
     assert.equal(readFileSync(join(elsewhere, 'keep.txt'), 'utf8'), 'keep');
-    const dist = join(root, 'src/apps/cloudsoup/dist');
+    const dist = join(root, 'dist');
     assert.throws(() => assembleSite(root, join(dist, 'copy')), /output overlaps/);
     assert.equal(existsSync(join(dist, 'copy')), false);
   });

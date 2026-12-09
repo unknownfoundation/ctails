@@ -28,7 +28,7 @@ const rendererSources = ['src/shared/lib/source-addresses.mjs', 'src/shared/lib/
 const SOURCE_WORDS = ['source.cloudSoup', 'source.awsPage', 'common.newTab', 'masthead.cloud', 'bar.products.cloudsoup', 'source.aws'];
 
 function registered(site, name) {
-  const path = new URL(`../../../src/apps/${site}/dist/${site}/parts/${name}.js`, import.meta.url);
+  const path = new URL(`../../../dist/${site}/parts/${name}.js`, import.meta.url);
   const result = readPart({ name, text: readFileSync(path, 'utf8') });
   assert.equal(result.problem, undefined);
   return result.content;

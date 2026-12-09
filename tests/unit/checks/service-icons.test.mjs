@@ -5,10 +5,10 @@ import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
 const SITE = 'src/cloudsunset';
-const PAGE = 'src/apps/cloudsunset/dist/cloudsunset/index.html';
+const PAGE = 'dist/cloudsunset/index.html';
 const SPRITE = SITE + '/assets/aws-icons.html';
 const ICONS = 'src/shared/assets/icons/';
-const OUTPUT = 'src/apps/cloudsunset/dist/family/icons/';
+const OUTPUT = 'dist/family/icons/';
 const ACTIVE = 'Arch_Amazon-Quick_64.svg';
 const UNUSED = 'Arch_AWS-Chatbot_64.svg';
 
@@ -31,14 +31,14 @@ function run(html, files = {}) {
 
 function deferredIcon(site, markup, icon) {
   const app = 'src/' + site;
-  const dist = 'src/apps/' + site + '/dist';
+  const dist = 'dist';
   const registration = `window.FamilyParts.register("sample", ${JSON.stringify(markup)});`;
   return {
     [MANIFEST]: manifest(icon),
-    [app + '/build.json']: { parts: { out: 'parts', files: [{ name: 'sample', source: app + '/sample.js' }] } },
+    [app + '/build.json']: { parts: { out: site + '/parts', files: [{ name: 'sample', source: app + '/sample.js' }] } },
     [app + '/sample.js']: registration,
     [dist + `/${site}/index.html`]: '<p>Home</p>',
-    [dist + '/parts/sample.js']: registration,
+    [dist + '/' + site + '/parts/sample.js']: registration,
     [dist + '/family/icons/aws/' + icon]: artwork,
     [ICONS + 'aws/' + icon]: artwork,
     ['dist/family/icons/aws/' + icon]: artwork,
@@ -48,21 +48,21 @@ function deferredIcon(site, markup, icon) {
 describe('service icon use', () => {
   after(removeTrees);
 
-  it('N163 compares each app’s built copy with the one source even when both filenames match', () => {
-    const second = 'src/apps/cloudsoup/dist/family/icons/aws/' + ACTIVE;
+  it('N163 compares the single shared built icon with the source for both consumers', () => {
+    const second = OUTPUT + 'aws/' + ACTIVE;
     const checkCopies = copy => run(image, {
-      'src/apps/cloudsoup/dist/cloudsoup/index.html': image,
+      'dist/cloudsoup/index.html': image,
       [second]: copy,
     });
     const planted = checkCopies(artwork.replace('#abcdef', '#abcdee'));
     assert.equal(planted.code, 1, planted.stderr);
     assert.deepEqual(planted.lines, [
       `service-icons: ${second}: differs from the source artwork`,
-      'service-icons: 2 built pages read, 1 source icons read, 2 built icons read, 0 symbols read, 1 finding',
+      'service-icons: 2 built pages read, 1 source icons read, 1 built icons read, 0 symbols read, 1 finding',
     ]);
     const lawful = checkCopies(artwork);
     assert.equal(lawful.code, 0, lawful.stderr);
-    assert.equal(lawful.last, 'service-icons: 2 built pages read, 1 source icons read, 2 built icons read, 0 symbols read, 0 findings');
+    assert.equal(lawful.last, 'service-icons: 2 built pages read, 1 source icons read, 1 built icons read, 0 symbols read, 0 findings');
   });
 
   it('counts embedded source artwork', () => {
@@ -94,7 +94,7 @@ describe('service icon use', () => {
       'dist/cloudforest/index.html': '<p>Home</p>',
     }));
     assert.equal(result.code, 0, result.stderr || result.lines.join('\n'));
-    assert.equal(result.last, 'service-icons: 2 built pages read, 1 source icons read, 2 built icons read, 0 symbols read, 0 findings');
+    assert.equal(result.last, 'service-icons: 1 built pages read, 1 source icons read, 1 built icons read, 0 symbols read, 0 findings');
   });
 
 
@@ -111,13 +111,13 @@ describe('service icon use', () => {
     assert.match(result.lines.join('\n'), /Arch_AWS-Chatbot_64\.svg: no page uses this icon/);
   });
 
-  it('refuses an unused built copy even if a different app uses the source', () => {
+  it('refuses a shared built icon that has no consumer even when another icon is used', () => {
     const result = run(image, {
-      'src/apps/cloudsoup/dist/cloudsoup/index.html': '<p>Reference</p>',
-      ['src/apps/cloudsoup/dist/family/icons/aws/' + ACTIVE]: artwork,
+      'dist/cloudsoup/index.html': '<p>Reference</p>',
+      [OUTPUT + 'aws/' + UNUSED]: artwork,
     });
     assert.equal(result.code, 1);
-    assert.match(result.lines.join('\n'), /src\/apps\/cloudsoup\/dist\/family\/icons\/aws\/Arch_Amazon-Quick_64\.svg: no page uses this icon/);
+    assert.match(result.lines.join('\n'), /dist\/family\/icons\/aws\/Arch_AWS-Chatbot_64\.svg: no page uses this icon/);
   });
 
   it('refuses a dormant source sprite symbol and an unused symbol in the built page', () => {
@@ -169,8 +169,8 @@ it('refuses an edit to a package original even when the build copies the edit', 
 
 it('counts a Forest choice icon the result screen draws after a wrong pick', () => {
   const result = run(image, {
-    'src/apps/cloudforest/dist/cloudforest/index.html': '<button data-icon="aws/Arch_Amazon-Quick_64">Choice</button>',
-    ['src/apps/cloudforest/dist/family/icons/aws/' + ACTIVE]: artwork,
+    'dist/cloudforest/index.html': '<button data-icon="aws/Arch_Amazon-Quick_64">Choice</button>',
+    [OUTPUT + 'aws/' + ACTIVE]: artwork,
   });
   assert.equal(result.code, 0, result.lines.join('\n'));
 });

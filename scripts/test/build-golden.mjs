@@ -1,4 +1,4 @@
-// Index every delivered file in the assembled and standalone builds.
+// Index every delivered file in the root distribution.
 //   node scripts/test/build-golden.mjs <save|strict|report>
 //   node scripts/test/build-golden.mjs compare --base=<revision> (--candidate=<revision>|--candidate-tree=<absolute folder>) --scratch=<folder>
 import { spawnSync } from 'node:child_process';
@@ -6,12 +6,9 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, posix, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALL_PRODUCTS, foldersOverlap, isIgnoredScratch, requireBuildManifest, requireGitTree, resolvePhysicalPath, resolveScratchParent, ROOT } from '../build/places.mjs';
+import { foldersOverlap, isIgnoredScratch, requireBuildManifest, requireGitTree, resolvePhysicalPath, resolveScratchParent, ROOT } from '../build/places.mjs';
 
-export const distributionRoots = Object.freeze({
-  site: 'dist',
-  ...Object.fromEntries(ALL_PRODUCTS.map(product => [product, 'src/apps/' + product + '/dist'])),
-});
+export const distributionRoots = Object.freeze({ site: 'dist' });
 const goldenPath = 'reports/build-golden/golden.json';
 const comparePath = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 const memberKey = ({ distribution, path }) => distribution + '/' + path;

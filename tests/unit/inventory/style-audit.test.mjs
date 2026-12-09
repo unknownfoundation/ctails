@@ -10,7 +10,7 @@ it('audits a supported spacing step from the relocated family scale', t => {
   const physicalScale = 'src/shared/tokens/scale.tokens.json';
   const root = makeTree({
     [physicalScale]: { items: [{ tokens: [{ name: '--s-1', $value: '0.5rem' }] }] },
-    'src/apps/cloudsoup/dist/cloudsoup/cloudsoup.css': 'p { padding: 0.5rem; }',
+    'dist/cloudsoup/cloudsoup.css': 'p { padding: 0.5rem; }',
   });
   t.after(removeTrees);
   copySourceFiles(root);

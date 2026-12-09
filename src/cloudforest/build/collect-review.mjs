@@ -13,7 +13,7 @@ export function spareCard(table,plays) {
   return plays.find(({id})=>!list.includes(table.cardPlaces[id].service) && table.cardPlaces[id].kind!==REVIEW_JOKER) ?? plays[0];
 }
 
-export function collectReviewPosition(params) {
+export function buildCollectReviewPosition(params) {
   const state=params.get('state') ?? 'ready';
   const screen=params.get('screen');
   const position=buildReviewPosition(collectGame,params,{seed:COLLECT_REVIEW_SEED});

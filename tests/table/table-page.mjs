@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {sleep} from '../lib/browser.mjs';
 
 export const forestBuildIndex = process.env.FOREST_TEST_BUILD ? pathToFileURL(join(process.env.FOREST_TEST_BUILD,'cloudforest/index.html')) :
-  new URL('../../src/apps/cloudforest/dist/cloudforest/index.html',import.meta.url);
+  new URL('../../dist/cloudforest/index.html',import.meta.url);
 export const forestIndex = process.env.FOREST_TEST_ORIGIN
   ? new URL('cloudforest/index.html', process.env.FOREST_TEST_ORIGIN)
   : forestBuildIndex;

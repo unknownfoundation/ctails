@@ -7,13 +7,13 @@ import { resolveReportPath, writeReport } from './report-run.mjs';
 import { pageResourceGraph } from './page-resources.mjs';
 import { ROOT } from '../../tests/lib/roots.mjs';
 import { openSourceFiles } from '../repository/source-files.mjs';
-import { builtFiles, openBuildReference, referenceSourceFile, requireBuiltHtml, sitesIn } from '../../tests/lib/build-reference.mjs';
+import { openBuildReference, productPages, referenceBuildRoot, referenceSourceFile, requireBuiltHtml, sitesIn } from '../../tests/lib/build-reference.mjs';
 
 function readBuild(root, site, isKnown, historical = false) {
   if (!isKnown) return { pages: [], resourcesOf: () => [] };
   const app = join(root, 'src', site);
-  const dist = join(root, 'src/apps', site, 'dist');
-  const pages = builtFiles(dist).filter(path => path.endsWith('.html'));
+  const dist = historical ? referenceBuildRoot(root, site) : join(root, 'dist');
+  const pages = productPages(root, site, historical);
   requireBuiltHtml(dist, pages);
   const config = historical ? referenceSourceFile(root, site, 'build.json') : join(app, 'build.json');
   const sources = openSourceFiles(root);
@@ -67,10 +67,10 @@ function run() {
   const current = resolve(values.root);
   const reference = openBuildReference(values.against, current);
   try {
-    const oldSites = new Set(sitesIn(reference.root));
+    const oldSites = new Set(sitesIn(reference.root, true));
     const newSites = new Set(sitesIn(current));
     // Requiring a built reference distinguishes an unbuilt archive from a new site.
-    if (![...oldSites].some(site => builtFiles(join(reference.root, 'src/apps', site, 'dist')).some(path => path.endsWith('.html')))) {
+    if (![...oldSites].some(site => productPages(reference.root, site, true).length)) {
       throw new Error(`Reference ${values.against} has no built HTML. Supply a prepared build folder.`);
     }
     const sites = which === 'all' ? [...new Set([...oldSites, ...newSites])].sort() : [which];

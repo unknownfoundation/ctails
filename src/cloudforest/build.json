@@ -87,14 +87,14 @@
     "out": "cloudforest/parts",
     "areaRecords": { "file": "data/cloudforest/deck/areas.json", "populated": "cards", "prefix": "deck-" },
     "files": [
-      {"name":"table","source":"src/apps/cloudforest/dist/cloudforest/parts/table.js"},
-      {"name":"review-last-card","source":"src/apps/cloudforest/dist/cloudforest/parts/review-last-card.js"},
-      {"name":"review-collect","source":"src/apps/cloudforest/dist/cloudforest/parts/review-collect.js"},
-      {"name":"review-ladder","source":"src/apps/cloudforest/dist/cloudforest/parts/review-ladder.js"},
-      {"name":"review-flash","source":"src/apps/cloudforest/dist/cloudforest/parts/review-flash.js"},
-      {"name":"end","source":"src/apps/cloudforest/dist/cloudforest/parts/end.js"},
-      {"name":"answer-index","source":"src/apps/cloudforest/dist/cloudforest/parts/answer-index.js"},
-      {"name":"game-last-card","source":"src/apps/cloudforest/dist/cloudforest/parts/game-last-card.js"}
+      {"name":"table","source":"dist/cloudforest/parts/table.js"},
+      {"name":"review-last-card","source":"dist/cloudforest/parts/review-last-card.js"},
+      {"name":"review-collect","source":"dist/cloudforest/parts/review-collect.js"},
+      {"name":"review-ladder","source":"dist/cloudforest/parts/review-ladder.js"},
+      {"name":"review-flash","source":"dist/cloudforest/parts/review-flash.js"},
+      {"name":"end","source":"dist/cloudforest/parts/end.js"},
+      {"name":"answer-index","source":"dist/cloudforest/parts/answer-index.js"},
+      {"name":"game-last-card","source":"dist/cloudforest/parts/game-last-card.js"}
     ]
   },
   "scripts": {

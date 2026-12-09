@@ -48,10 +48,10 @@ function checkPages(pages) {
 
 const pagesOf = folder => walk(folder, name => name.endsWith('.html'));
 for (const site of APPS) {
-  const pages = pagesOf(join(ROOT, 'src/apps', site, 'dist'));
+  const pages = pagesOf(join(ROOT, 'dist', site));
   if (!pages.length && (only || pathExists(join(ROOT, 'src', site, 'build.json')))) findings.push(`${site}: no built page`);
   checkPages(pages);
 }
-if (!only) checkPages(pagesOf(join(ROOT, 'dist')));
+if (!only && pathExists(join(ROOT, 'dist/index.html'))) checkPages([join(ROOT, 'dist/index.html')]);
 if (!serviceNames.length) findings.push('no service names in the converted catalogue');
 report('metadata', findings, [[pagesRead, 'built pages', 'build the sites first'], [tagsRead, 'meta tags', 'no meta elements in the built pages']]);

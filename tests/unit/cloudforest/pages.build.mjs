@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { pages, parts } from '../../../src/cloudforest/build/page.mjs';
-import { forest, buildPrintedCard as printedCard, printedRank, ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
+import { forest, buildPrintedCard as printedCard, buildPrintedRank, ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
 import { CARDS } from '../../../src/cloudforest/build/content.mjs';
 import { isOfferReady, selectedOffer } from '../../../src/cloudforest/engine/offer.mjs';
 import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
@@ -133,14 +133,14 @@ describe('Forest pages', () => {
   it('the opening head reserves table routes before the catalogue can paint',() => {
     // the head holds the screen-class installer first; the route reservation is the script that reads the saved table
     const source = [...html['index.html'].matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match=>match[1]).find(text=>text.includes('location.search'));
-    const saved='cloudforest.game.v18.ladder';
+    const saved='cloudforest.table-checkpoint.v18.ladder';
     for (const [search,pointer,expected] of [['?state=choose',null,true],['?screen=end',null,true],
       ['?game=collect&state=ready',null,true],['',saved,true],['',null,false],['?screen=setup',saved,false],
       ['?step=2&game=collect',saved,false],['?dialog=about',saved,false],
       ['','cloudforest.game.v15.ladder',false]]) {
       const documentElement={dataset:{}};
       runInNewContext(source,{document:{documentElement},location:{search},URLSearchParams,addEventListener:noop,
-        window:{localStorage:{getItem:key=>key==='cloudforest.game.current' ? pointer : null}}});
+        window:{localStorage:{getItem:key=>key==='cloudforest.current-table-key' ? pointer : null}}});
       assert.equal(Object.hasOwn(documentElement.dataset,'openingTable'),expected,search);
     }
   });
@@ -170,7 +170,7 @@ describe('Forest pages', () => {
       const {state,storage}=setup(query);
       const result=state.checkpoints.start({start:()=>({table,events:[]})},{},{});
       assert.equal(result.table,table);
-      assert.equal(storage.has('cloudforest.game.current'),false,query);
+      assert.equal(storage.has('cloudforest.current-table-key'),false,query);
     }
   });
   it('the first-load sheets paint the whole forest banner, and hide the table shell', () => {
@@ -192,7 +192,7 @@ describe('Forest pages', () => {
     }
     collect(chunks);
     assert.ok(sources.size > 0);
-    const dir = new URL('src/apps/cloudforest/dist/cloudforest/', root);
+    const dir = new URL('dist/cloudforest/', root);
     assert.deepEqual([...sources].filter(src=>!existsSync(new URL(src,dir))),[]);
   });
   it('every registered address shows only first-load markup while its table stylesheet is pending', async () => {
@@ -294,7 +294,7 @@ describe('Forest pages', () => {
     const missing = await import('../../../src/cloudforest/build/page-data.mjs?missing-illustration');
     assert.throws(() => missing.buildPrintedCard(card.id), error =>
       [card.id,card.suit,card.rank,'artwork'].every(key => error.message.includes(key)));
-    assert.throws(() => printedRank('absent-rank'), /config\/deck\.json: absent-rank/);
+    assert.throws(() => buildPrintedRank('absent-rank'), /config\/deck\.json: absent-rank/);
   });
   it('every printed question card on the Flash rules page carries its area on its caption, with no service name',()=>{
     const faces=[...walk(parse(html['rules-flash.html']))].filter(node=>node.name==='span' && node.attributes?.class?.split(' ').includes('card') && node.attributes['data-kind']!=='joker' && [...walk(node)].some(part=>part.attributes?.class==='caption'));

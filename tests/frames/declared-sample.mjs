@@ -8,6 +8,7 @@ import { registeredAddresses } from '../addresses/registered.mjs';
 import { PHONE_BELOW } from '../lib/browser.mjs';
 import { knownAs, registry } from '../lib/roots.mjs';
 import { readMediaCensus } from './media-boundaries.mjs';
+import { referenceBuildRoot } from '../lib/build-reference.mjs';
 
 const PHONE_WIDTH = 360, PHONE_HEIGHT = 740;
 const DESKTOP_WIDTH = 1440, DEFAULT_HEIGHT = 900;
@@ -31,7 +32,7 @@ export function reviewAddresses(markup, sites) {
 
 export function declareSample(root, census = readMediaCensus(root, ALL_PRODUCTS)) {
   const sites = ALL_PRODUCTS;
-  const review = reviewAddresses(readFileSync(join(root,'src/apps/cloudforest/dist/cloudforest',REVIEW_CASES_FILE),'utf8'), sites);
+  const review = reviewAddresses(readFileSync(join(referenceBuildRoot(root,'cloudforest'),'cloudforest',REVIEW_CASES_FILE),'utf8'), sites);
   const frames = new Map();
   function include(address, width, reason, changes = {}) {
     const frame = {address, mode:'review', width, height:width === PHONE_WIDTH ? PHONE_HEIGHT : DEFAULT_HEIGHT,
@@ -44,7 +45,7 @@ export function declareSample(root, census = readMediaCensus(root, ALL_PRODUCTS)
   }
   for (const site of sites) {
     const home = site + '/index.html';
-    const states = registeredAddresses(site,root);
+    const states = registeredAddresses(site,root,true);
     const addresses = new Map(states.map(state => [knownAs(state),state.wait ?? DEFAULT_WAIT]));
     for (const address of review.filter(address => address.startsWith(site+'/'))) {
       if (!addresses.has(address)) addresses.set(address,DEFAULT_WAIT);
@@ -73,7 +74,7 @@ export function declareSample(root, census = readMediaCensus(root, ALL_PRODUCTS)
     for (const width of [PHONE_WIDTH,TABLET_WIDTH]) for (const pointer of ['touch','mouse']) include(home,width,'input modality',{pointer});
     for (const scrollbar of ['classic','hidden']) include(representative,DESKTOP_WIDTH,'scrollbar comparison',{scrollbar});
     include(home,DESKTOP_WIDTH,'ordinary page',{mode:'ordinary'});
-    const parameters = new Set(Object.values(registry(site,root).pages).flatMap(page => Object.keys(page.params ?? {})));
+    const parameters = new Set(Object.values(registry(site,root,true).pages).flatMap(page => Object.keys(page.params ?? {})));
     for (const key of parameters) {
       const probe = [...addresses.keys()].find(address => new URL(address,'https://frames.invalid').searchParams.has(key));
       if (!probe) throw Error(site + ': no address for ' + key);

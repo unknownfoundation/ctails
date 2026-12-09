@@ -23,7 +23,7 @@ describe('Soup reads visitor wording from the locales', () => {
   const product = join(scratch, app);
   let pages;
   before(() => {
-    for (const path of ['package.json', 'scripts/build', 'scripts/lib', 'scripts/check/html.mjs', 'scripts/repository', 'scripts/verify/build-distributions.mjs']) {
+    for (const path of ['package.json', 'scripts/build', 'scripts/lib', 'scripts/check/html.mjs', 'scripts/repository']) {
       cpSync(join(root, path), join(scratch, path), {
         recursive: true, verbatimSymlinks: true, filter: file => basename(file) !== 'dist'
       });
@@ -54,7 +54,7 @@ describe('Soup reads visitor wording from the locales', () => {
     const run = spawnSync(process.execPath, [openSourceFiles(scratch).locate(join(product, 'build.mjs'))], { encoding: 'utf8' });
     assert.equal(run.status, 0, run.stdout + run.stderr);
     const registry = JSON.parse(openSourceFiles(scratch).read(join(product, 'pages.json')));
-    pages = Object.keys(registry.pages).map(path => readFileSync(join(scratch, 'src/apps/cloudsoup/dist', path), 'utf8'));
+    pages = Object.keys(registry.pages).map(path => readFileSync(join(scratch, 'dist', path), 'utf8'));
   });
   after(() => rmSync(scratch, { recursive: true, force: true }));
   const has = pattern => pages.some(html => pattern.test(html));

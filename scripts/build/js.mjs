@@ -247,7 +247,7 @@ if (!faults) {
   });
   checkParses(text, sections);
 }
-const out = join(ROOT, 'src/apps', site, 'dist', list.out);
+const out = join(ROOT, 'dist', list.out);
 if (!faults) { mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, text); }
 console.log(`js ${site}: ${list.parts.length} parts → dist/${list.out}, ${faults} faults`);
 process.exit(faults ? 1 : 0);

@@ -10,7 +10,7 @@ import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {parse,walk} from '../../../scripts/check/html.mjs';
 import {flashBoard} from '../../../src/cloudforest/views/table/flash-board.mjs';
-import {ladderBoard} from '../../../src/cloudforest/views/table/ladder-board.mjs';
+import {renderLadderBoard} from '../../../src/cloudforest/views/table/ladder-board.mjs';
 import {siteWord} from '../../../src/cloudforest/build/locales.mjs';
 import {buildTablePart as tablePart} from '../../../src/cloudforest/views/table/table.mjs';
 import {ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
@@ -66,7 +66,7 @@ describe('The slots on the playing table',()=>{
           assert.deepEqual([bar.hidden,bar.progress.value,bar.progress.max],[false,rung,target]);
         }
       }
-      assert.equal(ladderBoard({t}).html,'');
+      assert.equal(renderLadderBoard({t}).html,'');
     }
   });
 
@@ -83,7 +83,7 @@ describe('The slots on the playing table',()=>{
       else assert.equal(scene.plates[id].rung,0);
     }
     assert.equal(ladder.table.height,15);
-    assert.equal(ladderBoard({t:ladder.table}).html,'');
+    assert.equal(renderLadderBoard({t:ladder.table}).html,'');
   });
 
   it('Flash keeps separate identical cards in their places, each with its worth in the corner, and no loose word "points" over them',()=>{

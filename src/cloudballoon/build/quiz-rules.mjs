@@ -6,11 +6,11 @@ import { warn } from '../../../scripts/build/problems.mjs';
 import { SECONDS_PER_MINUTE } from '../../../scripts/build/clock-figure.mjs';
 import { freezeRecord } from '../engine/freeze-record.mjs';
 
-const KEYS = ['climb', 'length', 'signals', 'time', 'twoAnswersEnabled'];
+const KEYS = ['climb', 'length', 'signals', 'time', 'shouldOfferTwoAnswerQuestions'];
 
 const QUIZ_RULES = freezeRecord(JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(SITE_SOURCE_FOLDER, 'config', 'quiz-rules.json'), 'utf8')));
 for (const k of Object.keys(QUIZ_RULES)) if (!KEYS.includes(k)) warn(`config/rules/quiz.json holds "${k}", which no rule names`);
-if (typeof QUIZ_RULES.twoAnswersEnabled !== 'boolean') throw new Error('config/rules/quiz.json: twoAnswersEnabled must be true or false');
+if (typeof QUIZ_RULES.shouldOfferTwoAnswerQuestions !== 'boolean') throw new Error('config/rules/quiz.json: shouldOfferTwoAnswerQuestions must be true or false');
 const lengths = QUIZ_RULES.length;
 if (!Array.isArray(lengths) || !lengths.length || !lengths.every((size, index) =>
   Number.isSafeInteger(size) && size > (lengths[index - 1] ?? 0))) {

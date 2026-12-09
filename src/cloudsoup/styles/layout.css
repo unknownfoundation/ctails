@@ -22,7 +22,7 @@ button:disabled { cursor: default; }
 .soup-svc, .overview { scroll-margin-top: 100vh; }
 .close, .clear { flex: none; }
 @media (--q-narrow) {
-  .layer-open { overflow: hidden; }
+  .has-open-layer { overflow: hidden; }
 }
 @media (--q-wide) {
   .drawer { display: contents; }

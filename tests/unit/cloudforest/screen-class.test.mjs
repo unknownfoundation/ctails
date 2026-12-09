@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validate} from '../../../scripts/build/schema.mjs';
 import {runInNewContext} from 'node:vm';
-import {screenClassOf} from '../../../src/cloudforest/managers/scene/screen-class.mjs';
+import {findScreenClass} from '../../../src/cloudforest/managers/scene/screen-class.mjs';
 import {renderTableDocumentHead as tableHead} from '../../../src/cloudforest/views/document-head.mjs';
 
 it('sets the class before styles on the table, and updates it across every boundary',()=>{
@@ -37,6 +37,6 @@ it('chooses the narrowest matching named bound even when the desktop comes first
   const classes={desktop:{name:'desktop'},tablet:{name:'tablet',below:1000},
     phone:{name:'phone',below:768},'small-desktop':{name:'small-desktop',below:1200}};
   for (const [width,name] of [[360,'phone'],[768,'tablet'],[1024,'small-desktop'],[1440,'desktop']]) {
-    assert.equal(screenClassOf(width,classes),name);
+    assert.equal(findScreenClass(width,classes),name);
   }
 });

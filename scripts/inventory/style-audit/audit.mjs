@@ -1,5 +1,5 @@
 // The audit of the four sites against the family's scale: every type size, space (padding, margin, gap), radius,
-// duration and curve each site's bundled stylesheet uses (src/apps/<site>/dist/<site>/<site>.css, the family's shared parts
+// duration and curve each site's bundled stylesheet uses (dist/<site>/<site>.css, the family's shared parts
 // and the site's own, as the site ships them), counted, each mapped to a step of the scale
 // (src/shared/tokens/scale.tokens.json) or given the step to take instead. Reads only; prints Markdown to the
 // terminal, then one count line: each site's uses and how many of them are off the scale. Build the sites first.
@@ -30,11 +30,11 @@ const renderTableRow = cells => '| ' + cells.join(' | ') + ' |';
 const renderSpellings = entry => [...entry.spellings].slice(0, AS_SHOWN).map(value => '`' + value + '`').join(', ');
 
 function audit(name, site) {
-  const file = join(ROOT, 'src/apps', site, 'dist', site, `${site}.css`);
-  if (!existsSync(file)) { console.error(`audit: no src/apps/${site}/dist/${site}/${site}.css: build the site first`); process.exit(2); }
+  const file = join(ROOT, 'dist', site, `${site}.css`);
+  if (!existsSync(file)) { console.error(`audit: no dist/${site}/${site}.css: build the site first`); process.exit(2); }
   const css = removeCssComments(readFileSync(file, 'utf8'));
   const { declarations, tokens, tally } = measureStyleUses(css);
-  const lines = [`## ${name}`, '', `File: \`src/apps/${site}/dist/${site}/${site}.css\`. ${declarations.length} declarations, ${tokens.size} custom properties.`, ''];
+  const lines = [`## ${name}`, '', `File: \`dist/${site}/${site}.css\`. ${declarations.length} declarations, ${tokens.size} custom properties.`, ''];
   let off = 0, total = 0;
   for (const category of ['type', 'space', 'radius']) {
     lines.push(`### ${{ type: 'Type sizes', space: 'Space (padding, margin, gap)', radius: 'Radius' }[category]}`, '', renderTableRow(['value', 'as written', 'uses', 'step', 'action']), renderTableRow(['---', '---', '---:', '---', '---']));

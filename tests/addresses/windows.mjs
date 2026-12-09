@@ -340,7 +340,7 @@ export function forestWindowCases({ test, testAtViews, page, tab, built }) {
     });
     const forestLink = await page.read(readLink);
     const contrast = await page.read(contrastOf, '#question-window .source-link');
-    const balloon = pathToFileURL(join(built, '..', '..', '..', 'cloudballoon', 'dist', 'cloudballoon', 'index.html')).href + '?state=right&q=6';
+    const balloon = pathToFileURL(join(built, '..', 'cloudballoon', 'index.html')).href + '?state=right&q=6';
     await tab.open(balloon);
     await tab.until(() => document.querySelector('.source-link'), 'Balloon showed no source link');
     const balloonLink = await tab.read(readLink);

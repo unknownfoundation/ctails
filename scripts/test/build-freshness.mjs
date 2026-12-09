@@ -36,22 +36,25 @@ function* declaredOutputs(root, product, { scripts, styles, parts, dist, screenS
   }
 }
 
-function missingResource(dist, manifest, pages) {
+function buildResources(dist, manifest, pages) {
   // The manifest declares the product's resource outputs. Page-only fixtures have no such outputs.
-  if (!manifest.styles && !manifest.scripts && !manifest.parts && !manifest.dist) return null;
+  if (!manifest.styles && !manifest.scripts && !manifest.parts && !manifest.dist) return { files: new Set() };
   const { pageResourceGraph } = require('./page-resources.mjs');
   const resourcesOf = pageResourceGraph(dist, manifest);
+  const files = new Set();
   for (const page of pages) {
-    const [missing] = resourcesOf(join(dist, page)).missing;
-    if (missing) return `missing build resource ${relative(dist, missing)} (from ${page})`;
+    const graph = resourcesOf(join(dist, page));
+    const [missing] = graph.missing;
+    if (missing) return { problem: `missing build resource ${relative(dist, missing)} (from ${page})` };
+    for (const file of graph.sizes.keys()) files.add(file);
   }
-  return null;
+  return { files };
 }
 
 export function findBuildProblem(root, product) {
   const sources = openSourceFiles(root);
   const app = join(root, 'src', product);
-  const dist = resolve(root, 'src/apps', product, BUILT_DIRECTORY);
+  const dist = resolve(root, BUILT_DIRECTORY);
   if (!statSync(join(dist, product, 'index.html'), { throwIfNoEntry: false })?.isFile()) return 'missing build';
   const { pages } = JSON.parse(sources.read(join(app, 'pages.json'), 'utf8'));
   const manifest = JSON.parse(sources.read(join(app, 'build.json'), 'utf8'));
@@ -59,7 +62,7 @@ export function findBuildProblem(root, product) {
   for (const file of [...builtPages, ...declaredOutputs(root, product, manifest)]) {
     if (!statSync(join(dist, file), { throwIfNoEntry: false })?.isFile()) return 'missing build';
   }
-  const problem = missingResource(dist, manifest, builtPages);
+  const { problem, files } = buildResources(dist, manifest, builtPages);
   if (problem) return problem;
   let newestSource = 0;
   function* readSourceTimes(folder) {
@@ -79,8 +82,11 @@ export function findBuildProblem(root, product) {
   for (const source of SHARED_INPUTS.filter(path => !['src/family', 'src/shared'].includes(path)).map(path => join(root, path))) {
     for (const time of fileTimes(source)) newestSource = Math.max(newestSource, time);
   }
-  for (const time of fileTimes(dist)) {
+  for (const time of fileTimes(join(dist, product))) {
     if (time < newestSource) return 'stale build';
+  }
+  for (const file of [...files, ...[...declaredOutputs(root, product, manifest)].map(path => join(dist, path))]) {
+    if (statSync(file).mtimeMs < newestSource) return 'stale build';
   }
   return null;
 }

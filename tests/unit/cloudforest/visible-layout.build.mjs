@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
 import {builtDocument} from '../tests-lib/built-document.mjs';
 
-const built = new URL('../../../src/apps/cloudforest/dist/cloudforest/',import.meta.url);
+const built = new URL('../../../dist/cloudforest/',import.meta.url);
 const read = file => readFileSync(new URL(file,built),'utf8');
 const CSS = ['cloudforest.css','components.css','screens.css','table.css'];
 const HIDDEN = /(?:visibility\s*:\s*hidden|display\s*:\s*none|opacity\s*:\s*0\s*[;}])/;

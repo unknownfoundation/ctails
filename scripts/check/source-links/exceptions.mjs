@@ -1,7 +1,7 @@
 // Each waiver names one occurrence in a built file and its rendered or executable output.
 import { PUBLIC_PRODUCTS } from '../../build/places.mjs';
 
-const FILE = /^src\/apps\/(cloud[a-z]+)\/dist\/\1\/.+\.(?:html|js)$/;
+const FILE = /^dist\/(cloud[a-z]+)\/.+\.(?:html|js)$/;
 const KINDS = new Set(['page', 'part', 'script', 'producer']);
 const COLUMNS = 6;
 

@@ -24,11 +24,11 @@
 .stump { position: absolute; z-index: -2; inset-block-start: var(--stump-top); inset-inline-start: var(--stump-x); inline-size: var(--stump-w);
   block-size: calc(100% - var(--stump-top)); overflow: visible; }
 .stump .roots path { fill: var(--root); }
-.st-shadow { fill: var(--night-deep); }
+.stump-shadow { fill: var(--night-deep); }
 .st-bark { fill: var(--bark); }
 .st-a { fill: var(--wood); }
 .st-b { fill: var(--wood-d); }
-.st-crack { fill: var(--night); }
+.stump-crack { fill: var(--night); }
 .moss use { filter: drop-shadow(var(--s-1) var(--s-1) 0 var(--shade-wood)); }
 .moss .m-back { fill: var(--green-d); }
 .moss .m-front { fill: var(--green); }
@@ -47,7 +47,7 @@
 .table:not([data-hand-table]) :is(.turn-light, .action-lights) { display: none; }
 /* the groves: the logo's pines in the family cloud (wide screens only) */
 .grove { display: none; }
-.grove-l { translate: var(--grove-shift) 0; }
+.grove-left { translate: var(--grove-shift) 0; }
 .pine path { stroke-width: 8; stroke-linejoin: round; }
 .low-cloud { fill: var(--cloud); }
 .star { fill: var(--gold); }
@@ -83,7 +83,7 @@
 .tool { --button-padding: var(--button-compact-padding); min-inline-size: var(--target); }
 .tool > span { justify-content: center; }
 /* while paused the head's button is "Play on", with the play glyph */
-#pause .ic-play, #pause .w-play, .table[data-cover]:not([data-cover=""]) #pause :is(.ic-pause, .w-pause) { display: none; }
+#pause .ic-play, #pause .w-play, .table[data-cover]:not([data-cover=""]) #pause :is(.ic-pause, .tool-word-pause) { display: none; }
 .table[data-cover]:not([data-cover=""]) #pause :is(.ic-play, .w-play) { display: revert; }
 .tool-word { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -107,8 +107,8 @@
 }
 @scope (:root:is([data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
   .grove { display: block; position: absolute; z-index: 0; inset-block-end: 0; block-size: auto; }
-  .grove-l { inset-inline-start: 0; inline-size: calc(var(--s-8) * 4 - var(--s-2)); }
-  .grove-r { inset-inline-end: 0; inline-size: calc(var(--s-8) * 3 - var(--s-4)); }
+  .grove-left { inset-inline-start: 0; inline-size: calc(var(--s-8) * 4 - var(--s-2)); }
+  .grove-right { inset-inline-end: 0; inline-size: calc(var(--s-8) * 3 - var(--s-4)); }
   .title:where(:not(.table > *)) { position: absolute; inset-block-start: var(--s-4); inset-inline-start: var(--gutter); margin: 0; }
   .title:where(:not(.table > *)) h1 { font-size: var(--t-5); }
   /* The wide title leaves the grid's reserved head row for the tools and middle. */

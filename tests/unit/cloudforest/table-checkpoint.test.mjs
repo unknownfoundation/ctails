@@ -55,9 +55,9 @@ describe('Flash checkpoint',()=>{
 
   it('admits only the current snapshot under its owning key with a valid identity and shape',()=>{
     const snapshot={v:18,game:'flash',tableId:'a',revision:0,phase:'choose',seats:[],areas:[],answerMs:60000};
-    const key='cloudforest.game.v18.flash';
+    const key='cloudforest.table-checkpoint.v18.flash';
     assert.equal(isSnapshot(snapshot,key),true);
-    assert.equal(isSnapshot(snapshot,'cloudforest.game.v18.ladder'),false);
+    assert.equal(isSnapshot(snapshot,'cloudforest.table-checkpoint.v18.ladder'),false);
     for (const [field,value] of [
       ['v',14],['tableId',''],['tableId',4],['revision',-1],['revision',0.5],
       ['phase',4],['seats',{}],['areas',{}],['answerMs','60000'],
@@ -88,8 +88,8 @@ describe('Flash checkpoint',()=>{
     const store=storeFixture();
     const keep=savedGame({store,exclusive:operation=>operation(),validate:engine.validate});
     assert.equal(keep.commit(null,{table,events:[]}).table,table);
-    assert.equal(store.getItem('cloudforest.game.current'),'cloudforest.game.v18.flash');
-    assert.equal(JSON.parse(store.getItem('cloudforest.game.v18.flash')).v,18);
+    assert.equal(store.getItem('cloudforest.current-table-key'),'cloudforest.table-checkpoint.v18.flash');
+    assert.equal(JSON.parse(store.getItem('cloudforest.table-checkpoint.v18.flash')).v,18);
     assert.equal(keep.restore().table?.v,18);
   });
 

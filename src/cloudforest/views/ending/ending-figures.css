@@ -9,6 +9,6 @@
 .paw { fill: var(--paw); }
 .n { fill: var(--paper-ink); }
 .c { fill: var(--paper); }
-.n-s { fill: none; stroke: var(--paper-ink); stroke-linecap: round; }
+.figure-ink-line { fill: none; stroke: var(--paper-ink); stroke-linecap: round; }
 .c-s { fill: none; stroke: var(--paper); stroke-linecap: round; }
 .end-figure :is(.w-ff,.podium-star) { fill: var(--gold); }

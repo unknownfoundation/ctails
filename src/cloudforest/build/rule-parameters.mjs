@@ -1,5 +1,5 @@
 // Each value in a rules sentence carries the field that supplied it.
-import { T, siteWord, ruleQuantity } from './locales.mjs';
+import { T, siteWord, buildRuleQuantity } from './locales.mjs';
 import { GAME_FLASH, GAME_LADDER } from '../engine/games.mjs';
 import { buildGameRuleSource, buildRuleSource } from '../views/rules/rule-fields.mjs';
 import { GAME, GAME_LAST_CARD } from '../engine/offer.mjs';
@@ -8,7 +8,7 @@ import { chooseCollectListRule } from '../engine/games/game-collect.mjs';
 const ACTION_WORDS = { play: 'common.play', answer: 'choice.answer', pick: 'choice.pick' };
 
 function prepareMarkedQuantity(value,kind,countSource) {
-  const {source,...quantity}=ruleQuantity(value,kind);
+  const {source,...quantity}=buildRuleQuantity(value,kind);
   return {...quantity,source:{...source,fill:{count:countSource}}};
 }
 

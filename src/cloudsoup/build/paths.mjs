@@ -9,7 +9,7 @@ import { buildAddress, makeDomId } from '../../family/lib/addresses.mjs';
 
 const SOURCE_ROOT = resolveSourceRoot(import.meta.url, 'src/cloudsoup/build/paths.mjs');
 const SITE_SOURCE_FOLDER = join(SOURCE_ROOT, 'src/cloudsoup');
-const OUTPUT_FOLDER = join(SOURCE_ROOT, 'src/apps/cloudsoup/dist');
+const OUTPUT_FOLDER = join(SOURCE_ROOT, 'dist');
 const SITE_FOLDER = 'cloudsoup';
 const PAGE_FILE = 'index.html';
 const HOME_PAGE = `${SITE_FOLDER}/${PAGE_FILE}`;

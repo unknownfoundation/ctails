@@ -130,7 +130,7 @@ export async function planAddresses(scope, { root = ROOT, selection = [], tab = 
   let soup, forest;
   if (products.includes('cloudsoup')) {
     Object.assign(cases, await import('../addresses/soup.mjs'));
-    soup = { built: join(root, 'src/apps/cloudsoup/dist/cloudsoup'), selectCases: select };
+    soup = { built: join(root, 'dist/cloudsoup'), selectCases: select };
   }
   if (products.includes('cloudballoon')) {
     Object.assign(cases, await import('../addresses/balloon.mjs'), await import('../addresses/windows.mjs'));
@@ -138,7 +138,7 @@ export async function planAddresses(scope, { root = ROOT, selection = [], tab = 
   if (products.includes('cloudforest')) {
     Object.assign(cases, await import('../addresses/forest.mjs'));
     forest = { root, browserTab: tab, registry: registry('cloudforest', root), selectCases: stateSelector(selection),
-      built: process.env.FOREST_TEST_BUILD ?? join(root, 'src/apps/cloudforest/dist/cloudforest'),
+      built: process.env.FOREST_TEST_BUILD ?? join(root, 'dist/cloudforest'),
       previousBuild: process.env.FOREST_TEST_PREVIOUS_BUILD };
   }
   const views = viewsOf('360,1440').map(([, width, height], index) => ({ width, height, mobile: index === 0 }));

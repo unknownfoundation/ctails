@@ -21,8 +21,9 @@ const made = [];
 function copyWith(states, historical = false) {
   const dir = mkdtempSync(join(tmpdir(), 'roots-test-'));
   made.push(dir);
-  mkdirSync(join(dir, 'src/apps', 'cloudsoup', 'dist'), { recursive: true });
-  writeFileSync(join(dir, 'src/apps', 'cloudsoup', 'dist', 'index.html'), '<p>Page</p>');
+  const output = historical ? join(dir, 'src/apps/cloudsoup/dist/cloudsoup') : join(dir, 'dist/cloudsoup');
+  mkdirSync(output, { recursive: true });
+  writeFileSync(join(output, 'index.html'), '<p>Page</p>');
   const source = join(dir, historical ? 'src/apps' : 'src', 'cloudsoup');
   mkdirSync(source, { recursive: true });
   writeFileSync(join(source, 'pages.json'), JSON.stringify({ pages: {}, states: states.map((state) => ({ page: 'cloudsoup/storage/index.html', state })) }));
@@ -52,15 +53,15 @@ describe('roots', () => {
     const copy = copyWith(['']);
     const { a, b, done } = roots('cloudsoup', [`--root=${copy}`], { comparison: false });
     assert.equal(a, null);
-    assert.equal(b.url(MOVED.page, b.address(MOVED)), pathToFileURL(join(copy, 'src/apps', 'cloudsoup', 'dist', CARD)).href);
+    assert.equal(b.url(MOVED.page, b.address(MOVED)), pathToFileURL(join(copy, 'dist', CARD)).href);
     done();
   });
 
   it('opens a root whose registry lacks the state at the page its design names, and the build at its own', () => {
     const copy = copyWith(['']);
     const { a, b, done } = roots('cloudsoup', [`--against=${copy}`]);
-    assert.equal(a.url(MOVED.page, a.address(MOVED)), `${pathToFileURL(join(copy, 'src/apps', 'cloudsoup', 'dist', 'cloudsoup/storage/index.html')).href}#amazon-s3`);
-    assert.ok(b.url(MOVED.page, b.address(MOVED)).endsWith('/src/apps/cloudsoup/dist/cloudsoup/storage/amazon-s3/index.html'));
+    assert.equal(a.url(MOVED.page, a.address(MOVED)), `${pathToFileURL(join(copy, 'dist/cloudsoup/storage/index.html')).href}#amazon-s3`);
+    assert.ok(b.url(MOVED.page, b.address(MOVED)).endsWith('/dist/cloudsoup/storage/amazon-s3/index.html'));
     done();
   });
 

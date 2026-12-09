@@ -1,5 +1,5 @@
 // The geometry test: every state of a site's registry of pages (src/<site>/pages.json) opened from its built pages
-// (src/apps/<site>/dist/, or another copy's by --root) at 360, 768 and 1440, and held to two laws: the page does not scroll
+// (dist/<site>/, or another copy's by --root) at 360, 768 and 1440, and held to two laws: the page does not scroll
 // sideways, and on every element marked data-field the content is no larger than its box (nothing cut, nothing hidden:
 // measure.mjs says what is measured, judge.mjs what is a finding). It sees the page at rest, as the browser lays it out;
 // not a state a press reaches, not text a script writes later, not how a thing looks. A site that marks no element
@@ -53,8 +53,8 @@ if (!candidates.length) {
 }
 const states = select(candidates);
 for (const state of states) {
-  if (!existsSync(join(root, 'src/apps', site, 'dist', state.page))) {
-    console.error(`geometry: ${site}: missing: ${join(root, 'src/apps', site, 'dist', state.page)}`);
+  if (!existsSync(join(root, 'dist', state.page))) {
+    console.error(`geometry: ${site}: missing: ${join(root, 'dist', state.page)}`);
     process.exit(WRONG_CALL);
   }
 }
@@ -86,7 +86,7 @@ try {
   }
   for (const state of states) {
     for (const [name, width, height] of views) {
-      const url = pathToFileURL(join(root, 'src/apps', site, 'dist', state.page)).href + state.state;
+      const url = pathToFileURL(join(root, 'dist', state.page)).href + state.state;
       const label = `${knownAs(state)} at ${name}`;
       if (!(await page.load(url, { width, height, wait: state.wait || DEFAULT_WAIT }))) {
         findingCount++;

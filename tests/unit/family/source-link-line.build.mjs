@@ -5,10 +5,10 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 const STYLESHEETS = {
-  cloudballoon: ['src/apps/cloudballoon/dist/cloudballoon/cloudballoon.css'],
-  cloudforest: ['cloudforest', 'components', 'screens', 'table'].map(name => 'src/apps/cloudforest/dist/cloudforest/' + name + '.css'),
-  cloudsoup: ['src/apps/cloudsoup/dist/cloudsoup/cloudsoup.css'],
-  cloudsunset: ['src/apps/cloudsunset/dist/cloudsunset/cloudsunset.css'],
+  cloudballoon: ['dist/cloudballoon/cloudballoon.css'],
+  cloudforest: ['cloudforest', 'components', 'screens', 'table'].map(name => 'dist/cloudforest/' + name + '.css'),
+  cloudsoup: ['dist/cloudsoup/cloudsoup.css'],
+  cloudsunset: ['dist/cloudsunset/cloudsunset.css'],
 };
 const RULE_ABOUT_SOURCE_LINK = /([^{}]*\.(?:source-link|section-source)\b[^{}]*)\{([^{}]*)\}/g;
 const DASHED_LINE = /\b(?:dashed|dotted)\b/;

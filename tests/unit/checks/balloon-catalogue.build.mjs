@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
 const APP = 'src/cloudballoon';
-const PAGE = 'src/apps/cloudballoon/dist/cloudballoon/index.html';
+const PAGE = 'dist/cloudballoon/index.html';
 
 function catalogueTree(ids, { empty = false, page = true, questions = [{ id: 'first' }, { id: 'second' }] } = {}) {
   const areas = empty ? [] : ['storage'];
@@ -13,7 +13,7 @@ function catalogueTree(ids, { empty = false, page = true, questions = [{ id: 'fi
   const files = {
     ['data/cloudballoon/catalogue.json']: { areas, quizzes: areas.map(id => ({ id })), smallestOfferedQuiz: 2 },
     ['data/cloudballoon/areas/storage.json']: { questions },
-    [APP + '/config/quiz-rules.json']: { twoAnswersEnabled: true },
+    [APP + '/config/quiz-rules.json']: { shouldOfferTwoAnswerQuestions: true },
   };
   if (page) files[PAGE] = '<script id="catalogue">' +
     JSON.stringify({ areaIds: encoded, rows: ids.length >= 2 ? areas : [] }) + '</script>';

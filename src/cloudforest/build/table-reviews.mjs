@@ -1,10 +1,10 @@
 // Build-time table positions. Play the same legal actions as the controls, then
 // share identical checkpoint fields between addresses in each game's review part.
 import { constants, gzipSync } from 'node:zlib';
-import {cycleReview,cycleReviewStates} from './cycle-review.mjs';
+import {buildCycleReview,cycleReviewStates} from './cycle-review.mjs';
 import {advanceReviewTable,findReviewAction,pickReviewAnswer,buildReviewPosition} from './review-position.mjs';
 import {buildLadderReviewPosition} from './ladder-review.mjs';
-import {collectReviewPosition} from './collect-review.mjs';
+import {buildCollectReviewPosition} from './collect-review.mjs';
 import {collectGame} from '../engine/games/game-collect.mjs';
 import {ladderGame} from '../engine/games/game-ladder.mjs';
 import {buildScriptedEnd} from './scripted-end.mjs';
@@ -35,14 +35,14 @@ const SECOND=1000;
 const SHARED_SECOND_SEATS=3;
 export function buildReviewTable(gameId,params) {
   const state = params.get('state'), screen = params.get('screen');
-  if(cycleReviewStates.includes(state)) return cycleReview(modules[gameId],params,reviewCards);
+  if(cycleReviewStates.includes(state)) return buildCycleReview(modules[gameId],params,reviewCards);
   if(gameId!==GAME.lastCard){
     if(screen==='end'){
       const {table}=buildReviewPosition(modules[gameId],params,{cards:reviewCards});
       return buildScriptedEnd(table,modules[gameId],{cards:reviewCards,end:params.get('end')??'early',outcome:params.get('outcome')??(table.seats.length===1?'one-seat':'one')});
     }
     if(gameId===GAME.ladder) return buildLadderReviewPosition(params);
-    return collectReviewPosition(params);
+    return buildCollectReviewPosition(params);
   }
   const value = params.get(SEATS_QUERY) ?? (params.has('face') ? '2' : String(SEATS.length));
   const occupied = SEATS.slice(0,Number(value));
@@ -131,7 +131,7 @@ export function packReviewPosition(table,fields) {
     }));
 }
 
-export function reviewTables(rows) {
+export function buildReviewTables(rows) {
   const groups = {};
   for (const {page,state:address} of rows) {
     const parameters = new URLSearchParams(address);

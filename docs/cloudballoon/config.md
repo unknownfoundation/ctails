@@ -24,7 +24,7 @@ The [quiz settings](../../src/cloudballoon/config/quiz-rules.json) set offered s
 | `signals` | Sets each clock signal, its threshold in seconds left and the figure in its announcement. |
 | `time.choices` | Sets the time choices in seconds. |
 | `time.chosen` | Names the choice every new visit starts with. It is one of `time.choices`. |
-| `twoAnswersEnabled` | Admits questions with two right choices and their review examples. The build filters questions before it counts offers. |
+| `shouldOfferTwoAnswerQuestions` | Admits questions with two right choices and their review examples. The build filters questions before it counts offers. |
 
 Setup draws from the full eligible pool for its area or All areas. If the pool contains fewer questions than the first offered size, the sitting uses the whole pool.
 

@@ -63,7 +63,7 @@ button.btn { text-align: center; }
 @scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
   .game { grid-row: auto / span 3; grid-template-rows: subgrid; }
 }
-.set-kicker { font: 700 var(--t-1)/var(--lh-tight) var(--text); color: var(--paper-muted); }
+.table-setup-kicker { font: 700 var(--t-1)/var(--lh-tight) var(--text); color: var(--paper-muted); }
 /* only the seats the game allows, each a plain switching button: one width, one row at every width */
 .set-choices.seats-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 /* On a narrow screen the example picture stays above the label so it cannot crowd the words. */

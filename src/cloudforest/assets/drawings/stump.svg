@@ -1,7 +1,7 @@
 <svg class="stump" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <g class="roots"><path d="M330 74C296 34 246 8 190 -20H252C298 4 346 30 388 64Z"/><path d="M872 62C926 20 994 -4 1072 -20H1128C1040 8 968 40 924 76Z"/><path d="M1138 520C1176 556 1204 600 1240 650V560C1214 536 1180 510 1146 486Z"/><path d="M820 780C860 800 900 820 950 840H870C850 826 820 808 790 790Z"/></g>
     <g>
-      <ellipse class="st-shadow" cx="626" cy="446" rx="548" ry="372"/>
+      <ellipse class="stump-shadow" cx="626" cy="446" rx="548" ry="372"/>
       <ellipse class="st-bark" cx="600" cy="420" rx="548" ry="372"/>
       <ellipse class="st-a" cx="600" cy="420" rx="522" ry="352"/>
       <ellipse class="st-b" cx="600" cy="420" rx="430" ry="290"/>
@@ -9,7 +9,7 @@
       <ellipse class="st-b" cx="600" cy="420" rx="246" ry="166"/>
       <ellipse class="st-a" cx="600" cy="420" rx="154" ry="104"/>
       <ellipse class="st-b" cx="600" cy="420" rx="62" ry="42"/>
-      <path class="st-crack" d="M1150 384V426L866 452Z"/>
+      <path class="stump-crack" d="M1150 384V426L866 452Z"/>
       <g class="moss">
         <g><use class="m-back" href="#fc" transform="translate(195 61) scale(1.6)"/></g>
         <g><use class="m-front" href="#fc" transform="translate(935 675) scale(1.75)"/></g>

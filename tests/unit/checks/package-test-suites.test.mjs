@@ -135,7 +135,7 @@ for (const [script, expectedTitles] of [
 }
 
 const products = ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset'];
-const distributions = ['dist', ...products.map(product => `src/apps/${product}/dist`)];
+const distributions = ['dist'];
 const publishedScript = 'const query = new URLSearchParams();';
 const reviewScript = 'const query = new URLSearchParams(location.search);';
 
@@ -153,8 +153,7 @@ function distributionContents(root) {
 for (const hasPublishedBuild of [true, false]) {
   it(hasPublishedBuild ? 'the build suite preserves a plain distribution and its publication check' :
     'the build suite leaves distribution folders absent when no builds existed', () => {
-    const delivered = [...products.map(product => `src/apps/${product}/dist/${product}`),
-      ...products.map(product => `dist/${product}`)];
+    const delivered = products.map(product => `dist/${product}`);
     const root = makeTree({
       'package.json': { ...manifest, scripts: { ...manifest.scripts, build: 'node prepare.mjs' } },
       'prepare.mjs': `import { mkdirSync, writeFileSync } from 'node:fs';
@@ -201,13 +200,12 @@ for (const hasPublishedBuild of [true, false]) {
 }
 
 it('a failed build restores every prior distribution and publication file', () => {
-  const delivered = [...products.map(product => `src/apps/${product}/dist/${product}`),
-    ...products.map(product => `dist/${product}`)];
+  const delivered = products.map(product => `dist/${product}`);
   const root = makeTree({
     'package.json': { ...manifest, scripts: { ...manifest.scripts, build: 'node prepare.mjs' } },
     'prepare.mjs': `import { mkdirSync, writeFileSync } from 'node:fs';
-      const balloon = 'src/apps/cloudballoon/dist/cloudballoon';
-      const forest = 'src/apps/cloudforest/dist/cloudforest';
+      const balloon = 'dist/cloudballoon';
+      const forest = 'dist/cloudforest';
       mkdirSync(balloon, { recursive: true });
       writeFileSync(balloon + '/index.html', '<script src="home.js"></script>');
       writeFileSync(balloon + '/home.js', ${JSON.stringify(reviewScript)});

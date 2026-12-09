@@ -8,11 +8,11 @@ import { parse, walk, lineage, textOf } from '../../../scripts/check/html.mjs';
 import { buildSearchIndex as searchIndex } from '../../../src/cloudsoup/build/search-index.mjs';
 
 const read = path => readFileSync(resolveSourceUrl('src/cloudsoup/' + path), 'utf8');
-const nodes = path => [...walk(parse(read('../apps/cloudsoup/dist/cloudsoup/' + path + 'index.html')))];
+const nodes = path => [...walk(parse(read('../../dist/cloudsoup/' + path + 'index.html')))];
 const card = nodes('storage/amazon-efs/');
 const hasClass = (node, cls) => (node.attributes?.class ?? '').split(' ').includes(cls);
 const inside = (node, name) => [...lineage(node.parent)].some(n => n.name === name);
-const css = read('../apps/cloudsoup/dist/cloudsoup/cloudsoup.css');
+const css = read('../../dist/cloudsoup/cloudsoup.css');
 
 describe('Soup accessibility review', () => {
   it('N1 reserves scroll padding and lets the kind tabs wrap at their content widths', () => {

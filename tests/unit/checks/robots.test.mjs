@@ -8,8 +8,8 @@ const CONFIG = 'src/shared/config/robots-agents.json';
 const GENERAL = '<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">';
 const NAMED = '<meta name="SampleBot" content="index, follow">';
 const HTML = (head, body = '') => '<!doctype html>\n<html><head>\n<meta charset="utf-8">\n' + head + '\n</head><body>' + body + '</body></html>';
-const SOUP = 'src/apps/cloudsoup/dist/cloudsoup/index.html';
-const SUNSET = 'src/apps/cloudsunset/dist/cloudsunset/index.html';
+const SOUP = 'dist/cloudsoup/index.html';
+const SUNSET = 'dist/cloudsunset/index.html';
 const ASSEMBLED = 'dist/index.html';
 
 function checkPage(path, html) {

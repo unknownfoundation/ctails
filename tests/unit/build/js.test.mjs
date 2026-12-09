@@ -69,7 +69,7 @@ function build(root, mode = process.env.SITE_REVIEW_ADDRESSES ?? '') {
   const run = spawnSync(process.execPath, [join(root, 'scripts', 'build', 'js.mjs'), SITE], {
     encoding: 'utf8', env: { ...process.env, SITE_REVIEW_ADDRESSES: mode },
   });
-  const bundlePath = join(root, 'src/apps', SITE, 'dist', BUNDLE);
+  const bundlePath = join(root, 'dist', BUNDLE);
   return { status: run.status, stderr: run.stderr, bundlePath, written: existsSync(bundlePath), text: existsSync(bundlePath) ? readFileSync(bundlePath, 'utf8') : '' };
 }
 

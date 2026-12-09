@@ -12,11 +12,11 @@ Open the [browser key registry](../../src/shared/storage-keys.json) to change wh
 | --- | --- | --- | --- | --- |
 | `cloudballoon.answered.<area>` | Cloud Balloon | the area's question IDs answered right | a right answer is confirmed | 1 |
 | `cloudforest.answered.<area>` | Cloud Forest | the area's card IDs answered right | a right verdict is accepted | 1 |
-| `cloudforest.game.v18.last-card` | Cloud Forest | the Last card game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |
-| `cloudforest.game.v18.ladder` | Cloud Forest | the Ladder game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |
-| `cloudforest.game.v18.collect` | Cloud Forest | the Collect game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |
-| `cloudforest.game.v18.flash` | Cloud Forest | the Flash cards game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |
-| `cloudforest.game.current` | Cloud Forest | the key of the one game in progress | a snapshot is first committed, removed with the snapshot | — |
+| `cloudforest.table-checkpoint.v18.last-card` | Cloud Forest | the Last card game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |
+| `cloudforest.table-checkpoint.v18.ladder` | Cloud Forest | the Ladder game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |
+| `cloudforest.table-checkpoint.v18.collect` | Cloud Forest | the Collect game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |
+| `cloudforest.table-checkpoint.v18.flash` | Cloud Forest | the Flash cards game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |
+| `cloudforest.current-table-key` | Cloud Forest | the key of the one game in progress | a snapshot is first committed, removed with the snapshot | — |
 | `cloudforest.settings.v7` | Cloud Forest | typed names by slot and the current table settings | a name changes, a game starts, or game choice opens | 7 |
 | `sound` | all four | `off` while silenced; no key while sound is on | the sound switch is pressed | — |
 
@@ -64,7 +64,7 @@ Each key has one owner. Games, settings and answer history have independent fail
 | --- | --- | --- | --- |
 | Balloon answers | the product | `cloudballoon.answered.<area>` | read an area and add a right answer |
 | Forest answers | the product | `cloudforest.answered.<area>` | read an area, add a right answer and count what is left |
-| Forest saved-game | the product | `cloudforest.game.v18.last-card`, `cloudforest.game.v18.ladder`, `cloudforest.game.v18.collect`, `cloudforest.game.v18.flash`, `cloudforest.game.current` | restore, replace and clear the game in progress, and prune unused snapshots of the current format and remove retired snapshots |
+| Forest saved-game | the product | `cloudforest.table-checkpoint.v18.last-card`, `cloudforest.table-checkpoint.v18.ladder`, `cloudforest.table-checkpoint.v18.collect`, `cloudforest.table-checkpoint.v18.flash`, `cloudforest.current-table-key` | restore, replace and clear the game in progress, and prune unused snapshots of the current format and remove retired snapshots |
 | Forest settings | the product | `cloudforest.settings.v7` | read and commit table settings and retain typed names through a reset |
 | the sound | the family | `sound` | say whether sound is on, switch it, forget |
 

@@ -37,11 +37,11 @@ export function pickSeededAction(actions, table, random) {
 export function storeSnapshot(store, snapshot, game = snapshot.game) {
   const key = snapshotKey(game);
   store.setItem(key, typeof snapshot === 'string' ? snapshot : JSON.stringify(snapshot));
-  store.setItem('cloudforest.game.current', key);
+  store.setItem('cloudforest.current-table-key', key);
   return key;
 }
 
 export function storedSnapshot(store) {
-  const key = store.getItem('cloudforest.game.current');
+  const key = store.getItem('cloudforest.current-table-key');
   return key === null ? null : JSON.parse(store.getItem(key));
 }

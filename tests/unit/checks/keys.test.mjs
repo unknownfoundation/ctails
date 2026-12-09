@@ -32,9 +32,9 @@ describe('keys check', () => {
     const keyFile = 'src/family/lib/memory-key.mjs';
     const registry = {
       managers: [{ manager: 'memory', file: MANAGER_FILE, keyFile }],
-      keys: [{ key: 'cloudforest.game.current', manager: 'memory' }],
+      keys: [{ key: 'cloudforest.current-table-key', manager: 'memory' }],
     };
-    const declaration = "export const key = 'cloudforest.game.current';\n";
+    const declaration = "export const key = 'cloudforest.current-table-key';\n";
     const files = {
       'src/shared/storage-keys.json': registry,
       [MANAGER_FILE]: "import { key } from '../lib/memory-key.mjs';\nlocalStorage.getItem(key);\n",
@@ -124,10 +124,10 @@ describe('keys check', () => {
     const manager = 'Forest saved-game';
     const files = {
       'src/shared/storage-keys.json': { managers: [{ manager, file, keyFile }],
-        keys: [{ key:'cloudforest.game.current', manager }] },
+        keys: [{ key:'cloudforest.current-table-key', manager }] },
       [MANAGER_FILE]: '// The only storage owner in this tree is Forest saved-game.\n',
       [file]: 'localStorage.getItem(key);\n',
-      [keyFile]: "export const key = 'cloudforest.game.current';\n",
+      [keyFile]: "export const key = 'cloudforest.current-table-key';\n",
     };
     const green=runCheck('keys',tree(files));
     assert.equal(green.code,0,green.lines.join('\n'));

@@ -265,7 +265,7 @@ describe('laws check', () => {
   it('passes a text-sized source and exits 1 when a standalone button loses one pixel', () => {
     const page = '<p><q>A passage</q> <a href="#q" style="font-size: 1rem">source</a></p><button>Open</button>';
     const check = height => runCheck('laws', makeTree({
-      'src/apps/cloudsoup/dist/cloudsoup/index.html': '<style>button { min-height: ' + height + 'px }</style>' + page,
+      'dist/cloudsoup/index.html': '<style>button { min-height: ' + height + 'px }</style>' + page,
     }), ['cloudsoup', '--dry']);
     const full = check(44);
     assert.equal(full.code, 0);
@@ -284,16 +284,16 @@ describe('laws check', () => {
 
   it('counts the files and texts it scanned on a site read by --dry, and finds a price', () => {
     const page = '<html><head><link rel="stylesheet" href="../a.css"></head><body><p data-label="a.b">Fine</p></body></html>';
-    const files = { 'src/apps/cloudsoup/dist/cloudsoup/index.html': page, 'src/apps/cloudsoup/dist/cloudsoup/a.css': '.a { color: red }' };
+    const files = { 'dist/cloudsoup/index.html': page, 'dist/cloudsoup/a.css': '.a { color: red }' };
     const green = runCheck('laws', makeTree(files), ['cloudsoup', '--dry']);
     assert.equal(green.code, 0);
     assert.match(green.last, /1 sites held, 1 pages read, 2 scanned files read, 1 scanned texts read, 0 shown choices read, 0 targets read, 0 findings in cloudsoup$/);
-    const red = runCheck('laws', makeTree({ ...files, 'src/apps/cloudsoup/dist/cloudsoup/index.html': page.replace('Fine', 'From $5') }), ['cloudsoup', '--dry']);
+    const red = runCheck('laws', makeTree({ ...files, 'dist/cloudsoup/index.html': page.replace('Fine', 'From $5') }), ['cloudsoup', '--dry']);
     assert.equal(red.code, 1);
     assert.ok(red.lines.some((line) => line.includes('the text "From $5" holds a price')));
   });
 
-  const path = 'src/apps/cloudballoon/dist/cloudballoon/index.html';
+  const path = 'dist/cloudballoon/index.html';
   const held = { 'scripts/check/laws/sites.json': ['cloudballoon'] };
   const reveal = '<span>$</span><span>25</span>';
   const neighbours = '<p data-supplement="currency"><span>$</span></p>\n<p data-supplement="amount"><span>25</span></p>';
@@ -337,7 +337,7 @@ it('tells the reader how to audit an explicitly named unheld product', () => {
 it('names each held product with no built page even with a populated sibling', () => {
   const result = runCheck('laws', makeTree({
     'scripts/check/laws/sites.json': ['cloudsoup', 'cloudforest'],
-    'src/apps/cloudsoup/dist/cloudsoup/index.html': '<p data-label="a.b">Fine</p>',
+    'dist/cloudsoup/index.html': '<p data-label="a.b">Fine</p>',
     'src/cloudforest/.keep': '',
   }));
   assert.equal(result.code, 1, result.lines.join('\n'));

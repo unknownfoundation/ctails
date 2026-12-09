@@ -1,6 +1,6 @@
 // Adds a row to the journal of changes: the site, the screen (a state's address), what changed, the kind, was, is, why, and
 // the frames of the screen before and after at 360 and 1440, taken by the browser helpers of tests/lib/: before from a git
-// tag, a commit or a copy of the repository (`--before`), after from the build (`src/apps/<site>/dist/` of `--root`, the
+// tag, a commit or a copy of the repository (`--before`), after from the build (`dist/` of `--root`, the
 // repository by default). Nothing is written unless every frame was taken: the frames go to `frames/` beside the journal,
 // the row into the supplied journal file, creating it when needed.
 //

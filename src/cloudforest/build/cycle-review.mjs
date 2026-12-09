@@ -43,7 +43,7 @@ function reviewPress(position,state){
   }
 }
 
-export function cycleReview(rule,params,cards){
+export function buildCycleReview(rule,params,cards){
   const state=params.get('state');
   for(let seed=0;seed<REVIEW_SEEDS;seed++){
     const position=buildReviewPosition(rule,params,{seed,cards});

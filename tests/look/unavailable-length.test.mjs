@@ -11,7 +11,7 @@ const AREA_WITH_SHORT_POOL = 'index.html?state=setup&area=identity';
 
 function readChips() {
   const face = label => label.querySelector(':scope > span');
-  return [...document.querySelectorAll('.len-choice')].filter(label => label.closest('.set-len:not([hidden])') && !label.closest('.time-choices'))
+  return [...document.querySelectorAll('.len-choice')].filter(label => label.closest('.setup-length:not([hidden])') && !label.closest('.time-choices'))
     .map(label => {
       const style = getComputedStyle(face(label));
       return { text: label.textContent.trim(), disabled: label.querySelector('input').disabled, checked: label.querySelector('input').checked,

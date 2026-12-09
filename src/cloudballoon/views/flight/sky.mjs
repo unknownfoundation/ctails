@@ -16,7 +16,7 @@ const renderSky = () => `  <div class="sky">
 ${LAYERS.map(renderFlightLayer).join('\n')}
 
     <div class="gauge">
-      <div class="flyer m-climb" aria-hidden="true">
+      <div class="flyer motion-climb" aria-hidden="true">
         <div class="lift">
           ${drawing('aerostat')}
         </div>

@@ -38,7 +38,7 @@ const OPTIONAL_STYLES = [
   'src/shared/views/sources/source-links.css', 'src/shared/views/navigation/foot.css',
 ];
 const read = name => readFileSync(resolveSourceUrl(new URL(name, FAMILY)), 'utf8');
-const built = (product, name) => new URL(`src/apps/${product}/dist/${product}/${name}`, SITE);
+const built = (product, name) => new URL(`dist/${product}/${name}`, SITE);
 const json = name => JSON.parse(read(name));
 const words = Object.fromEntries(['about', 'bar', 'common', 'masthead', 'source'].map(name => [name, json('locales/' + (name === 'common' ? 'control' : name) + '.json')]));
 const word = key => key.split('.').reduce((value, part) => value[part], words);
@@ -59,10 +59,10 @@ function buildOptionalStyles(folder) {
   const builder = join(scripts, 'css.mjs');
   copyFileSync(new URL('scripts/build/css.mjs', SITE), builder);
   copySourceFiles(folder);
-  writeFileSync(join(app, 'build.json'), JSON.stringify({ styles: { out: 'optional.css', layer: 'cloud', files: OPTIONAL_STYLES } }));
+  writeFileSync(join(app, 'build.json'), JSON.stringify({ styles: { out: 'fixture/optional.css', layer: 'cloud', files: OPTIONAL_STYLES } }));
   const result = spawnSync(process.execPath, [builder, 'fixture'], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
-  return pathToFileURL(join(folder, 'src/apps/fixture/dist/optional.css')).href;
+  return pathToFileURL(join(folder, 'dist/fixture/optional.css')).href;
 }
 
 function fixture(product, styles) {

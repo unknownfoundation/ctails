@@ -17,7 +17,7 @@ const BUILD = `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const read = file => JSON.parse(readFileSync(file));
 const words = read('src/sample/locales/ui.json');
 const shared = read('src/shared/locales/shared.json');
-const out = 'src/apps/sample/dist';
+const out = 'dist/sample';
 mkdirSync(out + '/parts', {recursive:true});
 const part = words.action;
 const title = words.title;
@@ -49,8 +49,8 @@ function fixture(build = BUILD, extra = {}) {
     [POLICY + '/allowed.json']: [],
     [APP + '/locales/ui.json']: { action: 'Read', title: 'Results', count: { one: '{n} card', many: '{n} cards' }, duration: '{ms} ms', retry: 'Retry', animal: 'Badger' },
     'src/shared/locales/shared.json': { next: 'Next' },
-    [APP + '/build.json']: { parts: { out: 'parts', files: [{ name: 'result' }] } },
-    ['src/apps/sample/dist/stale.html']: '<p>Stale</p>',
+    [APP + '/build.json']: { parts: { out: 'sample/parts', files: [{ name: 'result' }] } },
+    ['dist/sample/stale.html']: '<p>Stale</p>',
     'scripts/build/build.mjs': build,
     'data/sample.json': {},
     ...extra,
@@ -118,7 +118,7 @@ describe('pseudo-locale', () => {
     const run = runCheck(CHECK, root);
     assert.equal(run.code, 0, run.lines.join('\n'));
     assert.match(run.last, /2 locale files read, 1 pages read, 1 loader parts read, 7 texts read, 0 exceptions read, 0 findings/);
-    assert.equal(readFileSync(join(root, 'src/apps/sample/dist/stale.html'), 'utf8'), '<p>Stale</p>');
+    assert.equal(readFileSync(join(root, 'dist/sample/stale.html'), 'utf8'), '<p>Stale</p>');
     assert.equal(JSON.parse(readFileSync(join(root, APP, 'locales/ui.json'))).retry, 'Retry');
   });
   for (const [name, original, fault, want] of PLANTS) it(name + ' makes the command exit 1 on that finding alone', () => {

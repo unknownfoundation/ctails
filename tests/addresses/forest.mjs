@@ -23,7 +23,7 @@ import { expectedSourceTargets, readSourceTargets, SOURCE_EDGE_SAMPLE } from './
 
 const GAME_TILE_COUNT = 4;
 
-const GAME_KEY = 'cloudforest.game.current';
+const GAME_KEY = 'cloudforest.current-table-key';
 const SETTINGS_KEY = 'cloudforest.settings.v7';
 const QUESTION = '#question-window';
 const HEADING = '#question-heading';
@@ -1013,18 +1013,18 @@ export function forestCases(tab, { root, built, browserTab }) {
   testAtViews('FR.08 the catalogue logo replays only the star and the table logo has no home link', TABLE_VIEWPORTS, async () => {
     await page.open();
     // Both entrances start asynchronously; the absence of animations before they start is not a settled entrance.
-    await page.until(() => Boolean(document.querySelector('.frow.m-grow,.fband.m-grow,.fside.m-grow')),
+    await page.until(() => Boolean(document.querySelector('.frow.m-grow,.fband.m-grow,.forest-side.m-grow')),
       'The entrance trees did not begin their growth');
     await page.until(() => Boolean(document.querySelector('.mh-large .mh-logo.m-twinkle')), 'The entrance star did not start');
     await page.until(() => !document.querySelector('.mh-large .mh-logo.m-twinkle'), 'The entrance star did not settle');
-    await page.until(() => !document.querySelector('.frow.m-grow,.fband.m-grow,.fside.m-grow'),
+    await page.until(() => !document.querySelector('.frow.m-grow,.fband.m-grow,.forest-side.m-grow'),
       'The entrance trees did not finish their growth');
     const original=await page.read(()=>location.href);
     await page.pointer('.mh-large .mh-logo');
     await page.until(()=>document.querySelector('.mh-large .mh-twinkle').getAnimations().some(animation=>animation.playState==='running'),
       'The catalogue press did not replay the star');
     assert.equal(await page.read(()=>location.href),original);
-    const treesMove=await page.read(()=>[...document.querySelectorAll('.frow use,.fband use,.fside use')]
+    const treesMove=await page.read(()=>[...document.querySelectorAll('.frow use,.fband use,.forest-side use')]
       .some(tree=>tree.getAnimations().some(animation=>animation.animationName==='fir-grow' && animation.playState==='running')));
     assert.equal(treesMove,false,'the logo did not restart a tree');
     await page.open('?state=choose');
@@ -1104,7 +1104,7 @@ export function forestCases(tab, { root, built, browserTab }) {
         getItem: storage.getItem.bind(storage),
         removeItem: storage.removeItem.bind(storage),
         setItem(key,value) {
-          if (key.startsWith(prefix)) throw new DOMException('This store refused the write', 'QuotaExceededError');
+          if ([prefix].flat().some(part=>key.startsWith(part))) throw new DOMException('This store refused the write', 'QuotaExceededError');
           storage.setItem(key,value);
         },
       }});
@@ -1113,7 +1113,7 @@ export function forestCases(tab, { root, built, browserTab }) {
 
   testAtViews('F022 a refused game write names only the game store', TABLE_VIEWPORTS, async () => {
     await page.open();
-    await blockStoreWrites('cloudforest.game.');
+    await blockStoreWrites(['cloudforest.table-checkpoint.','cloudforest.current-table-key']);
     await startPublicGame(page,'last-card',2,{expectSaved:false});
     assert.deepEqual(await page.read(visibleStoreNotices), ['This browser won’t keep your game if you leave the page.']);
     assert.ok(await page.read(key => localStorage.getItem(key), SETTINGS_KEY));

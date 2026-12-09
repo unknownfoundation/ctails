@@ -3,7 +3,7 @@ import { escapeHtmlValue, renderField } from '../build/field-markup.mjs';
 import { renderLabelledWord } from '../build/locales.mjs';
 import { buildRelativeAddress } from '../build/paths.mjs';
 import { prepareReferenceNavigation } from '../build/prepare-reference-page.mjs';
-import { ICON_SIDE } from '../config/icon-sizes.mjs';
+import { ICON_SIDE_PX } from '../config/icon-sizes.mjs';
 import { renderServiceIcon } from './reference/service-icon.mjs';
 
 const CURRENT_PAGE = ' aria-current="page"';
@@ -13,7 +13,7 @@ const renderLinkAttributes = (pagePath, path) => `href="${escapeHtmlValue(buildR
 
 function renderServiceRows(services, pagePath) {
   const rows = services.map(({ card, destination }) =>
-    `<li class="side-row"><a class="go" ${renderLinkAttributes(pagePath, destination)}>${renderServiceIcon(card, ICON_SIDE, pagePath)}${renderField(card.shortName, { attrs: ' class="nm"' })}</a></li>`);
+    `<li class="side-row"><a class="go" ${renderLinkAttributes(pagePath, destination)}>${renderServiceIcon(card, ICON_SIDE_PX, pagePath)}${renderField(card.shortName, { attrs: ' class="nm"' })}</a></li>`);
   return rows.length ? `<ul class="side-rows">${rows.join('')}</ul>` : '';
 }
 
@@ -24,8 +24,8 @@ function renderSideColumn(page, masthead) {
     return `<li class="aa${isCurrentArea ? ' is-current' : ''}" data-area="${escapeHtmlValue(area.id)}" data-cycle="${cycle}"><a class="go-aa" ${renderLinkAttributes(pagePath, destination)}><span class="cyc-mark" aria-hidden="true"></span>${renderField(area.name, { attrs: ' class="aa-n"' })}</a>${renderServiceRows(services, pagePath)}</li>`;
   }).join('');
   return `<div class="side" id="side">
-<div class="side-in">
-<div class="side-top">${masthead}<div class="search-slot"></div></div>
+<div class="side-column-inner">
+<div class="side-column-top">${masthead}<div class="search-slot"></div></div>
 <nav class="list" aria-labelledby="all-h">${renderLabelledWord('areas.all', { tag: 'h2', attrs: ' class="vh" id="all-h"' })}<ul class="areas">${areaRows}</ul></nav>
 </div></div>`;
 }

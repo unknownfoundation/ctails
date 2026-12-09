@@ -1,16 +1,16 @@
 // The rules borrow the table’s card faces and sprite, at the scale of a reading margin.
 import { E } from '../../../../scripts/build/escape.mjs';
 import { T, fillMark } from '../../build/locales.mjs';
-import { forest, buildPrintedCard, rankField } from '../../build/page-data.mjs';
+import { forest, buildPrintedCard, findRankFieldPath } from '../../build/page-data.mjs';
 import { getCollectCardExample, getFlashCardExample, getRuleServiceExamples } from '../../build/rule-examples.mjs';
 import { use } from '../../build/drawings.mjs';
 import { buildGameRuleSource } from './rule-fields.mjs';
 import { suitWord } from '../../engine/deck/deck-vocabulary.mjs';
 import { renderLastCardFace } from '../table/last-card-face.mjs';
-import { card, serviceIcon } from '../table/card.mjs';
+import { card, renderServiceIcon } from '../table/card.mjs';
 import { calculateFlashPoints } from '../../engine/games/game-flash.mjs';
 import { GAME } from '../../engine/offer.mjs';
-import { TILE_SIZE } from '../../build/game-data.mjs';
+import { SERVICE_ICON_SIZE } from '../../build/game-data.mjs';
 import { collectFace } from '../table/collect-face.mjs';
 
 const LAST_CARD = 'last-card';
@@ -48,13 +48,13 @@ export function renderPlayFace(book,suit,rank,{kind='number',shouldShowEffects=f
       const source = count === undefined ? '' : ' ' + fillMark({count:buildGameRuleSource(LAST_CARD,field)});
       return ' data-label="' + key + '"' + source;
     },
-    markRank:value => ' data-field="' + E(rankField(value)) + '"',
+    markRank:value => ' data-field="' + E(findRankFieldPath(value)) + '"',
   });
 }
 
 // services as a list shows them: two AWS icons stand for the list, small enough to keep to the picture's column
 function renderServiceList() {
-  const tiles = getRuleServiceExamples().map(record => serviceIcon(forest.pages[record.id].service,TILE_SIZE,record.area));
+  const tiles = getRuleServiceExamples().map(record => renderServiceIcon(forest.pages[record.id].service,SERVICE_ICON_SIZE,record.area));
   return '<span class="rule-service-list">'+tiles.join('')+'</span>';
 }
 
@@ -62,9 +62,9 @@ function renderServiceList() {
 export function renderCollectCardFace(suit,rank,kind) {
   const example = getCollectCardExample();
   const named = forest.pages[example.id].service;
-  const service = { service: named.name, tile: serviceIcon(named, TILE_SIZE, example.area) };
+  const service = { service: named.name, tile: renderServiceIcon(named, SERVICE_ICON_SIZE, example.area) };
   return collectFace({ id: suit + rank, kind, rank, suit, service: example.service },
-    { service, word: T, suitWord, escape: E, markRank: value => ' data-field="' + E(rankField(value)) + '"' }).replace(SPOKEN_NAME, '');
+    { service, word: T, suitWord, escape: E, markRank: value => ' data-field="' + E(findRankFieldPath(value)) + '"' }).replace(SPOKEN_NAME, '');
 }
 
 export function renderCollectJokerFace(artId,book) {

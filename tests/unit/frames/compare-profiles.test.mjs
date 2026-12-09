@@ -72,11 +72,12 @@ test('supplied census round trips the full sample byte for byte',()=>{
 });
 test('each side opens its own build and the same query and fragment',()=>{
   const second=join(work,'other');
-  for(const [rootPath,text] of [[work,'left'],[second,'right']]) {
-    put(join(rootPath,'dist',page),text+' ordinary');
-    put(join(rootPath,'src/apps/cloudballoon/dist',page),text+' review');
-  }
-  const route=pairFramePaths(work,second);
+  const secondReview=join(work,'other-review');
+  put(join(work,'dist',page),'left ordinary');
+  put(join(work,'src/apps/cloudballoon/dist',page),'left review');
+  put(join(second,'dist',page),'right ordinary');
+  put(join(secondReview,'dist',page),'right review');
+  const route=pairFramePaths(work,second,work,secondReview);
   for(const [side,text] of [['base','left'],['candidate','right']]) for(const mode of ['ordinary','review']) {
     const url=new URL(route(side,{address:page+'?state=review#a',mode}));
     assert.equal(url.search+url.hash,'?state=review#a');

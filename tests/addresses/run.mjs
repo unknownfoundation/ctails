@@ -105,7 +105,7 @@ async function visitAddresses({ tab, page, plan, onObservation }) {
     if (!statSync(file, { throwIfNoEntry: false })?.isFile()) throw new Error(`${address}: missing built page ${file}`);
     if (records.has(product)) continue;
     records.set(product, readVisibilityRecords(root, product));
-    const styles = walk(join(root, 'src/apps', product, 'dist'), name => name.endsWith('.css')).map(read);
+    const styles = walk(join(root, 'dist', product), name => name.endsWith('.css')).map(read);
     gestures.set(product, borderGestures(styles));
   }
   return visitRegisteredViews({ tab, page, addresses: plan.addresses, records, root, shadowColors: shadows.colors,

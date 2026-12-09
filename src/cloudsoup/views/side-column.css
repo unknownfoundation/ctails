@@ -3,7 +3,7 @@
 .cyc-mark { display: inline-block; flex: none; inline-size: var(--s-3); block-size: var(--s-3); border-radius: var(--r-round);
   background: var(--cyc); }
 
-.side-in { display: grid; align-content: start; }
+.side-column-inner { display: grid; align-content: start; }
 @media (--q-narrow) {
   .js .side {
       position: fixed; top: calc(var(--bar-end) + var(--top-h)); left: 0; right: 0; bottom: 0; z-index: 30;
@@ -17,17 +17,17 @@
   /* the sidebar sticks in the first column; the page's script sets the masthead and the field in its head, the field in the
        slot under the masthead */
   .side { grid-column: 1; grid-row: 1; align-self: start; position: sticky; top: 0; height: calc(100vh - var(--fam-h)); overflow: hidden; }
-  .side-in { display: flex; flex-direction: column; height: 100%; }
+  .side-column-inner { display: flex; flex-direction: column; height: 100%; }
   .side .list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-  .side-top { flex: none; }
+  .side-column-top { flex: none; }
 }
 /* the family's bar is dressed by data-product alone; on a phone the layers open under it, and
    the side column's head is empty there (the masthead heads the page, the field is the search view's) */
 @media (--q-narrow) {
-  .js .side-top { display: none; }
+  .js .side-column-top { display: none; }
 }
 .side { background: var(--paper); }
-.side-top { display: grid; gap: var(--section-gap); padding: var(--section-gap) var(--section-gap) var(--panel-padding); }
+.side-column-top { display: grid; gap: var(--section-gap); padding: var(--section-gap) var(--section-gap) var(--panel-padding); }
 .side .areas, .side-rows { display: grid; gap: var(--s-1); }
 /* the services stand a step in from their area's row, so the menu reads as nested */
 .side-rows { margin-block-start: var(--s-1); margin-block-end: var(--s-2); margin-inline-start: var(--s-3); }
@@ -56,9 +56,9 @@
 }
 @media (--q-wide) {
   .side .list { padding-inline: var(--s-4); }
-  .side .side-top { padding-inline: var(--s-4); }
-  .side-top .mh { --mh-logo-xl: var(--s-8); --mh-gap: var(--s-2); }
-  .side-top .mh-large .mh-name { font-size: var(--t-4); }
+  .side .side-column-top { padding-inline: var(--s-4); }
+  .side-column-top .mh { --mh-logo-xl: var(--s-8); --mh-gap: var(--s-2); }
+  .side-column-top .mh-large .mh-name { font-size: var(--t-4); }
 }
 .side .list, .js .side { scrollbar-color: var(--scroll-thumb) transparent; }
 

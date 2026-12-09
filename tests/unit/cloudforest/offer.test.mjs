@@ -7,7 +7,7 @@ import {buildEffectiveRules as effectiveRules} from '../../../src/cloudforest/bu
 import {readForest} from '../../../src/cloudforest/build/content.mjs';
 import {card,makeSeats} from './fixtures.mjs';
 import {forest} from '../../../src/cloudforest/build/page-data.mjs';
-import {areaCards} from '../../../src/cloudforest/build/game-data.mjs';
+import {buildAreaCardRecords} from '../../../src/cloudforest/build/game-data.mjs';
 import {collectGame as collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
 import {flashGame as flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
 import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
@@ -61,7 +61,7 @@ describe('offer',()=>{
 
   it('agrees with Start across every Collect setup and each other refused setup',()=>{
     const deckAreas=forest.parts.map(({id})=>id);
-    const decks=new Map(forest.parts.map(({id,cards})=>[id,areaCards(cards).map(card=>({...card,area:id}))]));
+    const decks=new Map(forest.parts.map(({id,cards})=>[id,buildAreaCardRecords(cards).map(card=>({...card,area:id}))]));
     const combinations=[[],...deckAreas.map(id=>[id]),
       ...deckAreas.flatMap((first,index)=>deckAreas.slice(index+1).map(second=>[first,second])),deckAreas];
     const previouslySupplemented=new Map([

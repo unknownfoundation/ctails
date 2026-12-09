@@ -5,7 +5,7 @@ import { drawing } from '../../build/drawings.mjs';
 import { resolveAreaCycle } from '../../build/plate-cycles.mjs';
 import { buildRelativeAddress, buildCardPagePath } from '../../build/paths.mjs';
 import { selectFirstDefinition, prepareBriefServices } from '../../reference/area-services.mjs';
-import { ICON_ROW } from '../../config/icon-sizes.mjs';
+import { ICON_ROW_PX } from '../../config/icon-sizes.mjs';
 import { renderServiceIcon } from './service-icon.mjs';
 import { renderStatementLine } from './statement-lines.mjs';
 
@@ -31,7 +31,7 @@ function renderBriefArea(area, pagePath) {
   const rows = prepareBriefServices(area).map(({ card, isOpen }) => {
     const definition = selectFirstDefinition(card);
     return renderBriefRow({
-      id: makeDomId(card.id), isOpen, lead: renderServiceIcon(card, ICON_ROW, pagePath), name: renderField(card.name), href: buildRelativeAddress(pagePath, buildCardPagePath(area.id, card.id)),
+      id: makeDomId(card.id), isOpen, lead: renderServiceIcon(card, ICON_ROW_PX, pagePath), name: renderField(card.name), href: buildRelativeAddress(pagePath, buildCardPagePath(area.id, card.id)),
       line: definition ? renderField(definition.claim) : '',
       cardMarkup: definition ? renderStatementLine(definition, { at: pagePath, className: 'def' }) : '',
     });

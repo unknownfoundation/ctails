@@ -2,18 +2,18 @@
 .set { --family-sheet-width: var(--set-w); --window-row-gap: var(--s-3); --here: var(--chosen); --here-ink: var(--chosen-ink); }
 dialog.set:modal { display: flex; flex-direction: column; overflow: hidden; --sheet-limit: calc(min(var(--set-h), var(--dialog-room)) - var(--notice-room)); }
 .set[hidden] { display: none; }
-.set-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); }
+.table-setup-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); }
 .set-mark { inline-size: var(--setup-game-mark); block-size: var(--setup-game-mark); overflow: visible; }
-.set-head h2 { display: grid; font-size: var(--t-4); }
+.table-setup-head h2 { display: grid; font-size: var(--t-4); }
 .setup-owl { font-size: var(--t-1); line-height: var(--lh-tight); }
-.set-dots { display: flex; gap: var(--s-2); }
-.set-dots .dot { inline-size: var(--s-3); block-size: var(--s-3); border-radius: var(--r-round); box-shadow: inset 0 0 0 var(--line) var(--paper-ink); }
+.table-setup-dots { display: flex; gap: var(--s-2); }
+.table-setup-dots .dot { inline-size: var(--s-3); block-size: var(--s-3); border-radius: var(--r-round); box-shadow: inset 0 0 0 var(--line) var(--paper-ink); }
 .set[data-page="1"] .dot[data-of="1"], .set[data-page="2"] .dot[data-of="2"] { background: var(--paper-ink); }
 /* the side room keeps the focus ring of a control at the page's edge from being cut by the scrolling box */
 .set-pages { flex: 1 1 auto; min-block-size: 0; overflow-y: auto; margin-inline: calc(var(--s-2) * -1); padding-inline: var(--s-2); }
-.set-page { display: flex; flex-direction: column; gap: var(--window-row-gap); }
+.table-setup-page { display: flex; flex-direction: column; gap: var(--window-row-gap); }
 .set:not([data-page="1"]) [data-page-of="1"], .set:not([data-page="2"]) [data-page-of="2"] { display: none; }
-.set-page h3 { font-size: var(--t-3); }
+.table-setup-page h3 { font-size: var(--t-3); }
 /* Every game's settings fill two columns in their own order, as Ladder's do, so no row stands half empty and the
    areas below come into view with them. */
 @scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
@@ -22,8 +22,8 @@ dialog.set:modal { display: flex; flex-direction: column; overflow: hidden; --sh
   }
   .set [data-page-of="2"] > :is(.areas, h3) { grid-column: 1 / -1; }
 }
-.set-grid { display: grid; gap: var(--s-5); }
-.set-col { display: grid; gap: var(--s-3); align-content: start; }
+.table-setup-grid { display: grid; gap: var(--s-5); }
+.table-setup-column { display: grid; gap: var(--s-3); align-content: start; }
 .grp legend, .grp h4 { padding: 0; font: 700 var(--t-2)/var(--lh-tight) var(--display); }
 .grp legend.vh { padding: 0; }
 .grp .set-choices { margin-block-start: var(--s-2); }
@@ -66,34 +66,34 @@ textarea.name-in { resize: none; overflow: hidden; block-size: calc(var(--lh-tig
     /* A compact head leaves the Areas row whole without changing the gaps under headings or the foot. */
     .set[data-game="ladder"][data-page="2"] { container: ladder-settings / inline-size; }
     @container ladder-settings (max-width: 20.5rem) {
-      .set-head h2 {
+      .table-setup-head h2 {
         display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2); font-size: var(--t-3);
       }
       .set-mark { inline-size: var(--target); block-size: var(--target); }
     }
   }
-  .set-head .set-dots { position: absolute; inset-inline-start: var(--panel-padding); inset-block-end: var(--s-2); display: none; }
+  .table-setup-head .table-setup-dots { position: absolute; inset-inline-start: var(--panel-padding); inset-block-end: var(--s-2); display: none; }
   .set .area-chips { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--s-1); }
   .set .area-chips .chip > span { inline-size: 100%; justify-content: center; padding: 0 var(--s-1);
     text-align: center; font-size: var(--game-label-min); line-height: var(--lh-tight); }
   .set .ring { display: none; }
 }
 @scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
-  .set-grid { position: relative; grid-template-columns: minmax(0, 1fr) var(--ring-w); }
+  .table-setup-grid { position: relative; grid-template-columns: minmax(0, 1fr) var(--ring-w); }
   /* The seats and names set the row height. The stump scales to the room they leave beside them. */
   .ring { position: absolute; grid-column: 2 / 3; inset-block-start: 0; inset-inline: 0; justify-self: center;
     inline-size: auto; block-size: min(100%, var(--ring-w)); }
-  .set-grid:has(.portrait-choices:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
-  .set-grid:has(.portrait-choices:not([hidden])) .ring { display: none; }
+  .table-setup-grid:has(.portrait-choices:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  .table-setup-grid:has(.portrait-choices:not([hidden])) .ring { display: none; }
 }
 .seats-row .set-choice > span { justify-content: center; block-size: 100%; text-align: center; }
 /* the seats around a small stump seen from above, the made object of the setup; its animals are the players' list in
    its order: the first at the foot, then clockwise */
 .ring { aspect-ratio: 1; margin: 0; }
 .ring svg { position: absolute; inset: 12%; inline-size: 76%; block-size: 76%; }
-.ring .r-a { fill: var(--wood); }
-.ring .r-b { fill: var(--wood-d); }
-.ring .r-bark { fill: var(--bark); }
+.ring .small-stump-wood { fill: var(--wood); }
+.ring .small-stump-wood-dark { fill: var(--wood-d); }
+.ring .small-stump-bark { fill: var(--bark); }
 .ring img { position: absolute; inline-size: var(--s-7); block-size: var(--s-7); translate: -50% -50%; }
 .ring .at-bottom { inset-inline-start: 50%; inset-block-start: 88%; }
 .ring .at-left { inset-inline-start: 12%; inset-block-start: 50%; }
@@ -149,8 +149,8 @@ textarea.name-in { resize: none; overflow: hidden; block-size: calc(var(--lh-tig
 }
 /* a page of "Set the table" slides in by s-6 and fades, within 320 ms, from the side it is paged from; the
      dialog and its foot stay */
-.set.m-fwd .set-page { animation: step-fwd var(--dur-arrive) var(--e-out) both; }
-.set.m-back .set-page { animation: step-back var(--dur-arrive) var(--e-out) both; }
+.set.m-fwd .table-setup-page { animation: page-step-forward var(--dur-arrive) var(--e-out) both; }
+.set.m-back .table-setup-page { animation: page-step-back var(--dur-arrive) var(--e-out) both; }
 @media (forced-colors: active) {
   .set-choice input:not(:checked) + span, .chip[aria-pressed="false"] > span {
     border: var(--family-hair) solid ButtonText;

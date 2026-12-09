@@ -10,10 +10,10 @@ const PIXELS_PER_REM = 16;
 const CHIP_HEIGHT_TOKEN = '--s-6';
 const SIZE_PROPERTIES = ['min-block-size', 'min-height', 'block-size', 'height', 'max-block-size', 'max-height'];
 const STYLESHEETS = {
-  cloudballoon: ['src/apps/cloudballoon/dist/cloudballoon/cloudballoon.css'],
-  cloudforest: ['cloudforest', 'components', 'screens', 'table'].map(name => 'src/apps/cloudforest/dist/cloudforest/' + name + '.css'),
-  cloudsoup: ['src/apps/cloudsoup/dist/cloudsoup/cloudsoup.css'],
-  cloudsunset: ['src/apps/cloudsunset/dist/cloudsunset/cloudsunset.css'],
+  cloudballoon: ['dist/cloudballoon/cloudballoon.css'],
+  cloudforest: ['cloudforest', 'components', 'screens', 'table'].map(name => 'dist/cloudforest/' + name + '.css'),
+  cloudsoup: ['dist/cloudsoup/cloudsoup.css'],
+  cloudsunset: ['dist/cloudsunset/cloudsunset.css'],
 };
 
 const read = paths => paths.map(path => readFileSync(new URL('../../../' + path, import.meta.url), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, ' ');

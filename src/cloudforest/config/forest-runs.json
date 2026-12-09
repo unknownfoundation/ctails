@@ -1,7 +1,7 @@
 {
   "gamesPerCell": 200,
   "stepLimit": 4000,
-  "unfinishedShareAllowed": 0.05,
+  "unfinishedShareMaximum": 0.05,
   "decisionStepAllowancePerQuestion": 12,
   "housekeepingStepsPerSeat": 8,
   "decisionDelayMs": 1000,
@@ -29,6 +29,6 @@
   "ladderLengthBandMinutes": {
     "medianMinimum": 30,
     "medianMaximum": 120,
-    "p90Maximum": 150
+    "ninetiethPercentileMaximum": 150
   }
 }

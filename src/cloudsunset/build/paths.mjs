@@ -11,7 +11,7 @@ const CONFIG_FOLDER = join(APP, 'config');
 const LOCALES_FOLDER = join(APP, 'locales');
 const ASSETS = join(APP, 'assets');
 const DRAWINGS_FOLDER = join(ASSETS, 'drawings');
-const OUTPUT_FOLDER = join(SOURCE_ROOT, 'src/apps/cloudsunset/dist');
+const OUTPUT_FOLDER = join(SOURCE_ROOT, 'dist');
 const PRODUCT_ID = 'cloudsunset';                                           // the page's folder under dist/
 const SHARED_ADDRESS = '../family/';                                          // the family's files, addressed from the page
 

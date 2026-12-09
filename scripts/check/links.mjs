@@ -31,16 +31,17 @@ const idsOf = new Map();
 const folder = process.argv.slice(2).find((arg) => arg.startsWith('--assembled='));
 if (folder === '--assembled=') { console.error('links: --assembled needs a folder'); process.exit(2); }
 const assembled = folder && resolve(folder.slice('--assembled='.length));
-const builtFile = (path) => assembled ? join(assembled, path) : join(ROOT, 'src/apps', path.split('/')[0], DIST, path);
+const dist = assembled ?? join(ROOT, DIST);
+const builtFile = path => join(dist, path);
 
 function pageIds(path) {
   if (!idsOf.has(path)) idsOf.set(path, new Set([...read(builtFile(path)).matchAll(ID)].map((m) => m[1])));
   return idsOf.get(path);
 }
 
-const roots = assembled ? [assembled] : APPS.map((site) => join(ROOT, 'src/apps', site, DIST));
-for (const dist of roots) {
-  for (const file of walk(dist, (name) => PAGE.test(name))) {
+const roots = assembled ? [dist] : APPS.map(site => join(dist, site));
+for (const root of roots) {
+  for (const file of walk(root, (name) => PAGE.test(name))) {
     const from = posix.relative(dist.split('\\').join('/'), file.split('\\').join('/'));
     if (assembled && only && from.split('/')[0] !== only) continue;
     pagesRead++;

@@ -9,8 +9,8 @@ import { validate } from '../../../scripts/build/schema.mjs';
 
 const read = (...p) => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP, 'config', ...p), 'utf8'));
 const CONFIG = read('site.json');
-if (!Number.isSafeInteger(CONFIG.pauseOwlLookMs) || CONFIG.pauseOwlLookMs <= 0) {
-  throw new Error('config/site.json: pauseOwlLookMs must be a positive number of milliseconds');
+if (!Number.isSafeInteger(CONFIG.pauseOwlLookMilliseconds) || CONFIG.pauseOwlLookMilliseconds <= 0) {
+  throw new Error('config/site.json: pauseOwlLookMilliseconds must be a positive number of milliseconds');
 }
 const DECK = read('deck.json');
 const SOUNDS = read('sounds.json');

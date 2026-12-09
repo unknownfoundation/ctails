@@ -2,7 +2,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { builtFiles, openBuildReference, referenceSourceFile, requireBuiltHtml } from './build-reference.mjs';
+import { openBuildReference, productPages, referenceBuildRoot, referenceSourceFile, requireBuiltHtml } from './build-reference.mjs';
 import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -70,7 +70,7 @@ export function sitesOf(which, args = []) {
   const reference = openBuildReference(against, root);
   try {
     const selected = sites.filter(site => {
-      const built = builtFiles(join(reference.root, 'src/apps', site, 'dist')).some(file => file.endsWith('.html'));
+      const built = productPages(reference.root, site, true).length;
       if (!built) console.log(`== ${site}: not built in ${against}, left out`);
       return built;
     });
@@ -78,7 +78,8 @@ export function sitesOf(which, args = []) {
     return selected;
   } finally { reference.close(); }
 }
-export const registry = (site, root = ROOT) => JSON.parse(openSourceFiles(root).read(join(root, 'src', site, 'pages.json'), 'utf8'));
+export const registry = (site, root = ROOT, historical = false) => JSON.parse(openSourceFiles(root).read(
+  historical ? referenceSourceFile(root, site, 'pages.json') : join(root, 'src', site, 'pages.json'), 'utf8'));
 // the pages the press sweep visits: the sample a site names (`tests/presses/<site>.sweep.json`), in its order, or
 // every page of its registry; a sample page the registry does not hold stops the run
 export function sweepOf(reg, sample) {
@@ -110,7 +111,7 @@ function addressesOf(root, site) {
 export const knownAs = (s) => `${s.page}${s.state || ''}`;
 
 export function roots(site, args, { comparison = true } = {}) {
-  const built = (root) => (page) => join(root, 'src/apps', site, 'dist', page);
+  const built = root => page => join(root, 'dist', page);
   const rootB = resolve(flag(args, 'root', ROOT));
   const b = { name: rootB === ROOT ? 'the build' : rootB, path: built(rootB), address: state => state.state || '' };
   const url = (source, page, state = '') => {
@@ -131,9 +132,9 @@ export function roots(site, args, { comparison = true } = {}) {
     a = { name: 'the design', path: (page) => join(resolve(design), page) };
   } else {
     reference = openBuildReference(against, rootB);
-    a = { name: against, path: built(reference.root) };
+    a = { name: against, path: page => join(referenceBuildRoot(reference.root, site), page) };
     try {
-      requireBuiltHtml(a.path(''));
+      requireBuiltHtml(a.path(site));
       known = addressesOf(reference.root, site);
     } catch (error) {
       done();

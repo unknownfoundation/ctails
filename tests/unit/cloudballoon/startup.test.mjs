@@ -55,7 +55,7 @@ before(() => {
     encoding: 'utf8', env: { ...process.env, SITE_REVIEW_ADDRESSES: '1' },
   });
   assert.equal(build.status, 0, build.stderr || build.stdout);
-  bundle = readFileSync(join(root, 'src/apps/cloudballoon/dist', manifest.scripts.out), 'utf8');
+  bundle = readFileSync(join(root, 'dist', manifest.scripts.out), 'utf8');
 });
 after(removeTrees);
 
@@ -311,7 +311,7 @@ it('shows all three lengths and disables only those outside the selected pool', 
     await page.select('[data-do="back"]').click();
     await openArea(page, id);
     if (id === 'cost') {
-      assert.equal(page.select('.set-len').hidden, true);
+      assert.equal(page.select('.setup-length').hidden, true);
       assert.equal(page.select('.set-pool-length'), null);
     } else assert.deepEqual(lengthChoices(page), choices);
   }

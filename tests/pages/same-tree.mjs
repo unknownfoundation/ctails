@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import { parse, walk } from '../../scripts/check/html.mjs';
 import { resolveReportPath, writeReport } from '../../scripts/test/report-run.mjs';
 import { ROOT, flag } from '../lib/roots.mjs';
-import { builtFiles, openBuildReference, sitesIn } from '../lib/build-reference.mjs';
+import { openBuildReference, productPages, referenceBuildRoot, sitesIn } from '../lib/build-reference.mjs';
 
 function rows(html) {
   const root = parse(html);
@@ -35,11 +35,11 @@ function compareFiles(files) {
   process.exitCode = differences ? 1 : 0;
 }
 
-function builtPages(root, site) {
+function builtPages(root, site, historical = false) {
   const pages = new Map();
-  for (const app of site === 'all' ? sitesIn(root) : [site]) {
-    const dist = join(root, 'src/apps', app, 'dist');
-    for (const page of builtFiles(dist).filter(path => path.endsWith('.html'))) {
+  for (const app of site === 'all' ? sitesIn(root, historical) : [site]) {
+    const dist = historical ? referenceBuildRoot(root, app) : join(root, 'dist');
+    for (const page of productPages(root, app, historical)) {
       pages.set(`${app}/${page}`, join(dist, page));
     }
   }
@@ -59,7 +59,7 @@ function writeList(args) {
   const root = resolve(flag(args, 'root', ROOT));
   const reference = openBuildReference(against, root);
   try {
-    compareTrees(builtPages(reference.root, site), builtPages(root, site), target);
+    compareTrees(builtPages(reference.root, site, true), builtPages(root, site), target);
   } finally { reference.close(); }
 }
 

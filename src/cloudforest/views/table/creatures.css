@@ -6,19 +6,19 @@
    a thing lying on the night, takes its own flat shadow on it. */
 .c-ground { fill: var(--crit-sh); }
 .c-owl .c-ground { fill: var(--root); }
-.o-branch-sh { fill: var(--crit-sh); }
+.owl-branch-shade { fill: var(--crit-sh); }
 .c-body { transform-box: fill-box; transform-origin: 50% 100%; }
-.o-dark { fill: var(--owl); }
-.o-belly { fill: var(--owl-belly); }
-.o-eye { fill: var(--eye); }
-.o-pupil { fill: var(--pupil); }
-.o-beak, .o-branch { fill: var(--wood-d); }
-.h-spines { fill: var(--hog); stroke: var(--hog); stroke-width: 4; stroke-linejoin: round; }
-.h-face { fill: var(--hog-face); }
-.h-ink { fill: var(--pupil); }
-.m-stem { fill: var(--stem); }
-.m-cap { fill: var(--cap); }
-.m-cap2 { fill: var(--cap-2); }
+.owl-body { fill: var(--owl); }
+.owl-belly { fill: var(--owl-belly); }
+.owl-eye { fill: var(--eye); }
+.owl-pupil { fill: var(--pupil); }
+.owl-beak, .owl-branch { fill: var(--wood-d); }
+.hedgehog-spines { fill: var(--hog); stroke: var(--hog); stroke-width: 4; stroke-linejoin: round; }
+.hedgehog-face { fill: var(--hog-face); }
+.hedgehog-ink { fill: var(--pupil); }
+.mushroom-stem { fill: var(--stem); }
+.mushroom-cap { fill: var(--cap); }
+.mushroom-cap-second-tone { fill: var(--cap-2); }
 .critter.c-owl { position: relative; inset: auto; flex: none; display: block; cursor: pointer; }
 .c-hedgehog { grid-area: creatures; justify-self: start; align-self: center; margin-inline-start: var(--s-2); --hog: var(--root); }
 /* the hedgehog curls: its head tucks back under the spines and fades, the standing body cross-fades to its second
@@ -27,11 +27,11 @@
    and opacity only, over --dur-curl; at rest the ball is not drawn */
 .h-ball { opacity: 0; transform-box: view-box; transform-origin: var(--curl-origin); }
 /* the ball's centre in the drawing */
-.h-stand { transform-box: fill-box; transform-origin: 50% 100%; }
-.h-head { transform-box: fill-box; transform-origin: 0% 100%; }
+.hedgehog-stand { transform-box: fill-box; transform-origin: 50% 100%; }
+.hedgehog-head { transform-box: fill-box; transform-origin: 0% 100%; }
 .c-hedgehog .hog-cloud { position: absolute; inline-size: var(--hog-cloud-width); block-size: var(--hog-cloud-height);
   inset: 50% auto auto 50%; translate: -50% -50%; fill: var(--cloud); overflow: visible; pointer-events: none; filter: drop-shadow(var(--sh) var(--sh) 0 var(--shade-night)); }
-.c-hedgehog .hog-drawing { position: relative; filter: drop-shadow(var(--hedgehog-shadow)); }
+.c-hedgehog .hedgehog-drawing { position: relative; filter: drop-shadow(var(--hedgehog-shadow)); }
 @scope (:root:is([data-screen-class="phone"],[data-screen-class="tablet"])) {
   .c-hedgehog { margin-inline-start: calc((var(--hog-cloud-width) - var(--critter-w)) / 2); }
 }
@@ -48,7 +48,7 @@
   .critter:hover .c-body { translate: 0 calc(var(--hop) * -1); transition: translate var(--dur-lift) var(--e-out); }
 }
 .c-owl.act .c-body { animation: owl-turn var(--dur-critter) var(--e-in-out); transform-origin: 50% 60%; }
-.c-hedgehog.act .h-head { animation: curl-head var(--dur-curl) var(--e-in-out) both; }
-.c-hedgehog.act .h-stand { animation: curl-stand var(--dur-curl) var(--e-in-out) both; }
+.c-hedgehog.act .hedgehog-head { animation: curl-head var(--dur-curl) var(--e-in-out) both; }
+.c-hedgehog.act .hedgehog-stand { animation: curl-stand var(--dur-curl) var(--e-in-out) both; }
 .c-hedgehog.act .h-ball { animation: curl-ball var(--dur-curl) var(--e-in-out) both; }
-.c-mushroom.act .c-body { animation: bob var(--dur-critter) var(--e-settle); }
+.c-mushroom.act .c-body { animation: creature-bob var(--dur-critter) var(--e-settle); }

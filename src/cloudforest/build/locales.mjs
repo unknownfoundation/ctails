@@ -33,7 +33,7 @@ export function wordSpan(key, values, sources, count) {
   const fill = sources ? ` ${fillMark(sources)}` : '';
   return `<span data-label="${key}"${fill}>${T(key, values, count)}</span>`;
 }
-export function ruleQuantity(value, unit) {
+export function buildRuleQuantity(value, unit) {
   const key = 'rules.quantity.' + unit;
   return {value:T(key,{count:value},value),source:{label:key,fill:{count:value}}};
 }
@@ -43,7 +43,7 @@ function figureSource(value, signed = false) {
   used.add('review.figure');
   return {label:'review.figure', fill:{sign:{label:sign}, count:Math.abs(value)}};
 }
-export function figureMark(value, signed = false) {
+export function renderFigureMark(value, signed = false) {
   const {label, fill} = figureSource(value, signed);
   return `data-label="${label}" ${fillMark(fill)}`;
 }

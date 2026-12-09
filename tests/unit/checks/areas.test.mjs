@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
 const area = 'storage';
-const page = 'src/apps/cloudforest/dist/cloudforest/index.html';
+const page = 'dist/cloudforest/index.html';
 function checkToggle(label, cards = '2', answered = '0') {
   return runCheck('areas', makeTree({
     'data/cloudsoup/index.json': { areas: [area] },

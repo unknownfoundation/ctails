@@ -10,7 +10,7 @@ const speechStates=['?state=must-take','?state=played','?state=round-finishing',
 const heights={360:780,1440:847};
 const balloonIndex=process.env.FOREST_TEST_ORIGIN || process.env.FOREST_TEST_BUILD
   ? new URL('../cloudballoon/index.html',forestIndex)
-  : new URL('../../src/apps/cloudballoon/dist/cloudballoon/index.html',import.meta.url);
+  : new URL('../../dist/cloudballoon/index.html',import.meta.url);
 let page;
 const read=(fn,...args)=>page.js('('+fn+')(...'+JSON.stringify(args)+')');
 const open=(query,width)=>openTable(page,query,width,heights[width]);

@@ -1,9 +1,9 @@
 // The all-areas quiz is offered only when more than one area has eligible questions.
 import { countAvailableQuestions } from './quiz-availability.mjs';
 import { selectCorrectChoices } from './answer-choices.mjs';
-export function prepareQuestionPool(catalogue, areaFiles, twoAnswersEnabled, defaultArea) {
+export function prepareQuestionPool(catalogue, areaFiles, shouldOfferTwoAnswerQuestions, defaultArea) {
   const countCorrectChoices = question => selectCorrectChoices(question).length;
-  const eligibleAreas = twoAnswersEnabled ? areaFiles : areaFiles.map(area => ({
+  const eligibleAreas = shouldOfferTwoAnswerQuestions ? areaFiles : areaFiles.map(area => ({
     ...area, questions: area.questions.filter(question => countCorrectChoices(question) === 1),
   }));
   const areas = eligibleAreas.map(({ id, name, field, questions }) => ({ id, name, field, ids: questions.map(q => q.id) }));

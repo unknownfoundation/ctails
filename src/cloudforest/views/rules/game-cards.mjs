@@ -2,7 +2,7 @@
 // highest, each row in the four suits, with the rule line that says what the row does.
 import { E } from '../../../../scripts/build/escape.mjs';
 import { DECK } from '../../build/config.mjs';
-import { buildPrintedCard, rankField, ruleBook } from '../../build/page-data.mjs';
+import { buildPrintedCard, findRankFieldPath, ruleBook } from '../../build/page-data.mjs';
 import { T } from '../../build/locales.mjs';
 import { BANDS, NUMBER_KIND } from '../../engine/deck/deck-vocabulary.mjs';
 import { COURT_KINDS, EFFECT_KINDS, getExampleArea, getFlashCardExample } from '../../build/rule-examples.mjs';
@@ -35,7 +35,7 @@ function renderCardRow(label, faces, ruleMarkup, { decorative = false } = {}) {
 
 function renderNumberRangeLabel() {
   const [from, to] = [DECK.rankKinds.number[0], DECK.rankKinds.number.at(-1)];
-  const fill = JSON.stringify({ from: { field: rankField(from) }, to: { field: rankField(to) } });
+  const fill = JSON.stringify({ from: { field: findRankFieldPath(from) }, to: { field: findRankFieldPath(to) } });
   return `<span data-label="${RANK_WORDS.number}" data-label-fill='${fill}'>${T(RANK_WORDS.number, { from, to })}</span>`;
 }
 function renderRankLabel(kind) {

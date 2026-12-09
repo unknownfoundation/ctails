@@ -89,8 +89,8 @@ describe('the journal of changes', () => {
 
   it('N039 leaves the last journal and frames intact if a matching after capture fails', t => {
     const root = journalTree(t, {
-      [`reference/src/apps/cloudsoup/dist/${screen}`]: '<p>Before</p>',
-      [`src/apps/cloudsoup/dist/${screen}`]: '<p>After</p>',
+      [`reference/dist/${screen}`]: '<p>Before</p>',
+      [`dist/${screen}`]: '<p>After</p>',
       [published]: 'Previous publication',
       'fail-after': '',
     });

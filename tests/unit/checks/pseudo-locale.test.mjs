@@ -38,7 +38,7 @@ function pseudoFixture({ site, html, files = {}, parts = {}, declared = Object.k
     'parts/parts.json': JSON.stringify({ parts: registrations.map(([file]) => ({ name: file.slice(0, -'.js'.length), file })) }),
     ...Object.fromEntries(registrations.map(([file, source]) => ['parts/' + file, source])),
   };
-  const build = { parts: { out: 'parts', files: declared.map(name => ({ name, source: app + '/' + name + '.js' })) } };
+  const build = { parts: { out: site + '/parts', files: declared.map(name => ({ name, source: app + '/' + name + '.js' })) } };
   return makeTree({
     'package.json': { version: '1.0.0' },
     'LICENSE': 'Code licence',
@@ -51,9 +51,9 @@ function pseudoFixture({ site, html, files = {}, parts = {}, declared = Object.k
     'scripts/check/pseudo-locale/allowed.json': allowed,
     'scripts/build/build.mjs': `import { mkdirSync, writeFileSync } from 'node:fs';
       ${buildMarker ? `writeFileSync(${JSON.stringify(buildMarker)}, process.argv[2]);` : ''}
-      mkdirSync('src/apps/${site.replace('src/', 'src/apps/')}/dist/parts', { recursive: true });
+      mkdirSync('dist/${site}/parts', { recursive: true });
       for (const [file, content] of Object.entries(${JSON.stringify(outputs)})) {
-        writeFileSync('src/apps/${site.replace('src/', 'src/apps/')}/dist/' + file, content);
+        writeFileSync('dist/${site}/' + file, content);
       }`,
     ...files,
   });
@@ -81,12 +81,12 @@ describe('pseudo-locale check', () => {
       },
       [`${app}/style.css`]: 'h1 { color: blue; }',
       [`${app}/sample.js`]: part,
-      [`src/apps/${site.replace('src/', 'src/apps/')}/dist/${site}/index.html`]: page,
-      [`src/apps/${site.replace('src/', 'src/apps/')}/dist/${site}/parts/sample.js`]: part,
+      [`dist/${site}/index.html`]: page,
+      [`dist/${site}/parts/sample.js`]: part,
       [`${app}/build.mjs`]: `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
         const title = JSON.parse(readFileSync('${app}/locales/site.json', 'utf8')).title;
-        mkdirSync('src/apps/${site.replace('src/', 'src/apps/')}/dist/${site}', { recursive: true });
-        writeFileSync('src/apps/${site.replace('src/', 'src/apps/')}/dist/${site}/index.html', '<h1>' + title + '</h1>');`,
+        mkdirSync('dist/${site}', { recursive: true });
+        writeFileSync('dist/${site}/index.html', '<h1>' + title + '</h1>');`,
     });
     cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
     writeFileSync(join(root, budgetPath), JSON.stringify(budget));
@@ -135,8 +135,8 @@ describe('pseudo-locale check', () => {
     const planted = run(swapped);
     assert.equal(planted.code, 1, planted.stderr);
     assert.deepEqual(planted.lines.slice(0, -1), [
-      `pseudo-locale: ${site.replace('src/', 'src/apps/')}/dist/${part}#questions[0].choices[0].id:1: <#document> text "storage secondary"`,
-      `pseudo-locale: ${site.replace('src/', 'src/apps/')}/dist/${part}#questions[0].choices[1].id:1: <#document> text "storage primary"`,
+      `pseudo-locale: dist/cloudballoon/${part}#questions[0].choices[0].id:1: <#document> text "storage secondary"`,
+      `pseudo-locale: dist/cloudballoon/${part}#questions[0].choices[1].id:1: <#document> text "storage primary"`,
     ]);
     assert.match(planted.last, /1 sites held, 2 locale files read, 1 pages read, 1 loader parts read, 6 texts read, 0 exceptions read, 2 findings$/);
     const lawful = run(choices);
@@ -183,14 +183,14 @@ describe('pseudo-locale check', () => {
 
   it('counts a held separator and refuses a stale exception or mismatched loader parts', () => {
     const common = { site: 'cloudsoup', html: '<h1>⟦Page⟧</h1><i>·</i>' };
-    const allowed = [{ site: 'cloudsoup', file: 'index.html', element: 'i', target: 'text', mark: '·', why: 'A separator' }];
+    const allowed = [{ site: 'cloudsoup', file: 'cloudsoup/index.html', element: 'i', target: 'text', mark: '·', why: 'A separator' }];
     const lawful = runCheck('pseudo-locale', pseudoFixture({ ...common, allowed }), ['cloudsoup']);
     assert.equal(lawful.code, 0, lawful.stderr);
     assert.match(lawful.last, /1 sites held, 2 locale files read, 1 pages read, 0 loader parts read, 2 texts read, 1 exceptions read, 0 findings in cloudsoup$/);
 
     const stale = runCheck('pseudo-locale', pseudoFixture({ ...common, html: '<h1>⟦Page⟧</h1>', allowed }));
     assert.equal(stale.code, 1, stale.stderr);
-    assert.equal(stale.lines[0], 'pseudo-locale: cloudsoup/index.html: unused separator exception for <i> text "·"');
+    assert.equal(stale.lines[0], 'pseudo-locale: cloudsoup/cloudsoup/index.html: unused separator exception for <i> text "·"');
 
     const mismatched = runCheck('pseudo-locale', pseudoFixture({
       ...common, allowed, declared: ['search-index'], parts: { wrong: '<p>⟦Page⟧</p>' },
@@ -537,8 +537,8 @@ it('builds the independent pseudo locale copy below the selected root scratch an
   const root = pseudoFixture({ site: 'cloudsoup', html: '<h1>⟦Page⟧</h1>', files: {
     'scripts/build/build.mjs': `import { mkdirSync, writeFileSync } from 'node:fs';
       writeFileSync(${JSON.stringify(marker)}, process.cwd());
-      mkdirSync('src/apps/cloudsoup/dist', { recursive: true });
-      writeFileSync('src/apps/cloudsoup/dist/index.html', '<h1>⟦Page⟧</h1>');`,
+      mkdirSync('dist/cloudsoup', { recursive: true });
+      writeFileSync('dist/cloudsoup/index.html', '<h1>⟦Page⟧</h1>');`,
   } });
   const result = runCheck('pseudo-locale', root);
   assert.equal(result.code, 0, result.lines.join('\n') || result.stderr);

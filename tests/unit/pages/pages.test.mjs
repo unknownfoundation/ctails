@@ -8,7 +8,7 @@ import { makeTree, removeTrees } from '../checks/tree.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../../pages/run.mjs', import.meta.url));
 const SITE = 'cloudsoup';
-const DIST = 'src/apps/cloudsoup/dist/cloudsoup/';
+const DIST = 'dist/cloudsoup/';
 
 function compare(before, after, ...args) {
   return spawnSync(process.execPath, [SCRIPT, SITE, '--root=' + after, '--against=' + before, ...args], { encoding: 'utf8' });
@@ -35,11 +35,11 @@ describe('built files', () => {
 
   it('names a missing distribution when all products includes a reference-only product', () => {
     const soup = { [DIST + 'index.html']: '<p>Soup</p>' };
-    const before = makeTree({ ...soup, 'src/apps/cloudforest/dist/index.html': '<p>Forest</p>' });
+    const before = makeTree({ ...soup, 'dist/cloudforest/index.html': '<p>Forest</p>' });
     const after = makeTree(soup);
     const run = spawnSync(process.execPath, [SCRIPT, 'all', '--root=' + after, '--against=' + before], { encoding: 'utf8' });
     assert.equal(run.status, 2, run.stdout + run.stderr);
-    assert.match(run.stderr, /no built HTML.*src\/apps\/cloudforest\/dist/i);
+    assert.match(run.stderr, /no built HTML.*dist\/cloudforest/i);
   });
 
   it('requires at least one built HTML page on each side', () => {
@@ -48,7 +48,7 @@ describe('built files', () => {
     for (const [before, after] of [[empty, empty], [empty, built], [built, empty]]) {
       const run = compare(before, after);
       assert.equal(run.status, 2, run.stdout + run.stderr);
-      assert.match(run.stderr, /no built HTML.*src\/apps\/cloudsoup\/dist/i);
+      assert.match(run.stderr, /no built HTML.*dist\/cloudsoup/i);
     }
   });
 

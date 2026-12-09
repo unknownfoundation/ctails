@@ -13,9 +13,9 @@
       margin-inline: var(--gutter-wide); margin-block-end: var(--s-6); }
 }
 /* the foot's piece of the world: the bowl of the logo, standing on the plate's own line */
-.ft-scene .b-bowl, .ft-scene .b-spoon-end { fill: var(--blue); }
-.ft-scene .b-spoon { fill: none; stroke: var(--blue); stroke-width: 3.4; stroke-linecap: round; }
-.ft-scene .b-shade { fill: var(--green); }
-.ft-scene .b-soup { fill: color-mix(in srgb, var(--green) 65%, var(--paper)); }
+.ft-scene .foot-bowl, .ft-scene .foot-spoon-end { fill: var(--blue); }
+.ft-scene .foot-spoon { fill: none; stroke: var(--blue); stroke-width: 3.4; stroke-linecap: round; }
+.ft-scene .foot-bowl-shade { fill: var(--green); }
+.ft-scene .foot-bowl-soup { fill: color-mix(in srgb, var(--green) 65%, var(--paper)); }
 
 .ft-maker, .ft-link { display: inline-flex; align-items: center; min-block-size: var(--target); }

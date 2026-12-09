@@ -9,7 +9,7 @@ import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const APP = 'src/cloudsunset';
-const BUILT = 'src/apps/cloudsunset/dist/cloudsunset/index.html';
+const BUILT = 'dist/cloudsunset/index.html';
 const MONTHS = Object.values(JSON.parse(openSourceFiles(ROOT).read('src/shared/locales/month.json', 'utf8')));
 // a row's date: what happens, the day (day, short month, year), and, for an end still ahead, the days left
 const ROW_DATE = /^(?:Ends|Ended|Closed to new customers|Renamed|Announced) \d{1,2} [A-Z][a-z]{2} \d{4}(?: (?:in \d+ days|tomorrow))?$/;
@@ -118,7 +118,7 @@ describe('Cloud Sunset register on the page', () => {
       const when = textOf([...walk(row)].find((n) => n.attributes?.class === 'row-when')).trim();
       assert.match(when, ROW_DATE, row.attributes.id);
     }
-    assert.doesNotMatch(readFileSync(join(ROOT, 'src/apps/cloudsunset/dist/cloudsunset/cloudsunset.css'), 'utf8'),
+    assert.doesNotMatch(readFileSync(join(ROOT, 'dist/cloudsunset/cloudsunset.css'), 'utf8'),
       /\.date-label[^{}]*\{[^}]*clip-path/, 'a rule hides the word of a row\'s date');
   });
 

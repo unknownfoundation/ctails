@@ -5,5 +5,5 @@
 /* Three twelfths of a turn. The twelve identical rays meet at each iteration boundary. */
 [data-state="summit"] .rays { animation: rays-round var(--dur-sun) var(--e-linear) var(--d-3) forwards 3; }
 .ending .flag-cloud, .ending .flag-pole { animation: flag-rise var(--d-4) var(--e-out) var(--d-3) both; }
-.ending .flag-cloth { animation: hoist var(--d-5) var(--e-out) var(--d-4) both; }
+.ending .flag-cloth { animation: flag-hoist var(--d-5) var(--e-out) var(--d-4) both; }
 @keyframes rays-round { from { rotate: 0deg; } to { rotate: var(--ray-turn); } }

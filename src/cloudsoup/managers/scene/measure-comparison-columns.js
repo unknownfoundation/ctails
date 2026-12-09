@@ -37,7 +37,7 @@
     cells.forEach(function (cell) {
       var text = $('.ty-name, .n, .yn-w, .cell-value > :first-child:not(svg)', cell);
       if (!text) return;
-      var flag = $('.yn', cell);
+      var flag = $('.flag-mark', cell);
       var widths = measureComparisonText(text, text.matches('.n') ? 1 : 2);
       var condition = $('.cond', cell);
       var conditionWidth = condition ? measureComparisonText(condition, 2).minimum : 0;

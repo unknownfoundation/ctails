@@ -2,7 +2,7 @@
   --end-seat-width: min(var(--winner-slot-width), calc((var(--winner-stage-width) - 4 * var(--window-row-gap)) / 5));
   --end-figure-width: calc(var(--s-8) * 2 + var(--s-2));
 }
-.end .screen-in { display: grid; gap: var(--section-gap); padding: var(--panel-padding); margin-inline: auto; max-inline-size: var(--sheet-max); }
+.end .screen-inner { display: grid; gap: var(--section-gap); padding: var(--panel-padding); margin-inline: auto; max-inline-size: var(--sheet-max); }
 .end-heading { display: grid; justify-items: center; gap: var(--heading-gap); text-align: center; }
 .end-heading .mh-small { container-type: normal; }
 .end-heading h1 { display: grid; gap: var(--s-2); overflow-wrap: anywhere; }

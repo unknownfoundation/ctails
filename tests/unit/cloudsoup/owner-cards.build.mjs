@@ -14,7 +14,7 @@ const has = (node,name) => node.attributes?.class?.split(' ').includes(name);
 const s3Nodes = () => card('storage',s3);
 
 it('OW.01 every card has a coloured, non-link group pill under its name', () => {
-  const css = readFileSync(new URL('../../../src/apps/cloudsoup/dist/cloudsoup/cloudsoup.css',import.meta.url),'utf8');
+  const css = readFileSync(new URL('../../../dist/cloudsoup/cloudsoup.css',import.meta.url),'utf8');
   assert.match(css,/\.soup-tabs[^{}]*\{[^}]*--r-pill/);
   for (const {id,services} of AREAS) for (const service of services) {
     const heading=card(id,service).find(node=>has(node,'soup-tabs'));

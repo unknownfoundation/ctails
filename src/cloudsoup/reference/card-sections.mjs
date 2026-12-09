@@ -1,5 +1,5 @@
 // Reference sections follow the reading order and public addresses chosen for the service.
-import { sectionColumns } from './section-columns.mjs';
+import { resolveSectionColumns } from './section-columns.mjs';
 import { SECTION_LIMITS } from './record-kinds.mjs';
 import { makeDomId } from '../../family/lib/addresses.mjs';
 
@@ -73,13 +73,13 @@ export function groupPanelSections(kind, records) {
 
 export function prepareStatementSection(record, card) {
   const names = record.id === SECTION_LIMITS ? selectLimitNames(card) : [];
-  return { names, tracks: sectionColumns('prose', record.lines.length + Number(names.length > 0)) };
+  return { names, tracks: resolveSectionColumns('prose', record.lines.length + Number(names.length > 0)) };
 }
 
 export function preparePartsSection(record, isNested) {
   return {
     selected: resolveDefaultType(record), table: record.table,
-    tracks: sectionColumns(isNested ? 'nested' : 'items', record.items.length),
+    tracks: resolveSectionColumns(isNested ? 'nested' : 'items', record.items.length),
   };
 }
 

@@ -31,7 +31,7 @@ it('The page builder takes the engine with the existing Balloon features and adm
     if (opens) env.SITE_REVIEW_ADDRESSES = '1';
     const result = spawnSync(process.execPath, [join(root, builder), 'cloudballoon'], { encoding: 'utf8', env });
     assert.equal(result.status, 0, result.stderr);
-    const bundle = readFileSync(join(root, 'src/apps/cloudballoon/dist', manifest.scripts.out), 'utf8');
+    const bundle = readFileSync(join(root, 'dist', manifest.scripts.out), 'utf8');
     const page = openQuizPage({ search: '?dialog=about', html: renderPage(), bundle });
     await page.ready;
     assert.equal(page.select('#d-about').open, opens);

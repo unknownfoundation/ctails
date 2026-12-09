@@ -201,7 +201,7 @@ export function soupSheetCases({ visit, page }) {
     { name: 'M4a the 224 px menu keeps its masthead inside the desktop column', async run() {
       await visit(CARD);
       const overflows = await page.read(() => {
-        const mast = document.querySelector('.side-top .mh-card');
+        const mast = document.querySelector('.side-column-top .masthead-card');
         return mast && mast.scrollWidth > mast.clientWidth;
       });
       assert.ok(!overflows);

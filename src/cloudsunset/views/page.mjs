@@ -61,7 +61,7 @@ ${renderGroupHead(GROUP_UNDATED, 'status.noNewCustomers', 'meaning.noNewCustomer
 <div class="sec-body">${renderSince(standing, rows)}</div>
 </section>
 
-<section class="sec sec-gone" id="${GROUP_GONE}" aria-labelledby="${GROUP_GONE}-title">
+<section class="sec group-section-shut-down" id="${GROUP_GONE}" aria-labelledby="${GROUP_GONE}-title">
 ${renderGroupHead(GROUP_GONE, 'status.ended', 'meaning.shutDown', drawing('group-shut-down'))}
 <div class="sec-body">
 ${renderShutDownLine()}

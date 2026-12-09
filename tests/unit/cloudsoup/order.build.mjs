@@ -8,7 +8,7 @@ import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { areas as AREAS } from '../../../src/cloudsoup/build/read-reference.mjs';
 
 const DATA = fileURLToPath(new URL('../../../data/cloudsoup/', import.meta.url));
-const DIST = fileURLToPath(new URL('../../../src/apps/cloudsoup/dist/cloudsoup/', import.meta.url));
+const DIST = fileURLToPath(new URL('../../../dist/cloudsoup/', import.meta.url));
 const GROUP_IN_OVERVIEW = /<section class="ov-grp" data-group="([^"]+)"/g;
 const CARD_IN_OVERVIEW = /<a class="ov-name" href="([^"/]+)\/index.html"/g;
 const TERMS_PATH = '/cloudsoup/terms/index.html';

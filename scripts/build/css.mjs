@@ -111,7 +111,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     process.exit(2);
   }
   const { css, out, sources, faults } = renderStyles(site);
-  const destination = join(ROOT, 'src/apps', site, 'dist', out);
+  const destination = join(ROOT, 'dist', out);
   if (!faults.length) { mkdirSync(dirname(destination), { recursive: true }); writeFileSync(destination, css); }
   for (const fault of faults) console.error(fault);
   console.log(`css ${site}: ${sources.length} sources in one layer → dist/${out}, ${faults.length} faults`);

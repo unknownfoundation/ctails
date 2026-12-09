@@ -5,7 +5,7 @@ import {describe,it} from 'node:test';
 import {parse,textOf,walk} from '../../../scripts/check/html.mjs';
 import {AREA_CAPTION} from '../../../src/cloudforest/engine/captions.mjs';
 import {card,cardCaption} from '../../../src/cloudforest/views/table/card.mjs';
-import {areaCards} from '../../../src/cloudforest/build/game-data.mjs';
+import {buildAreaCardRecords} from '../../../src/cloudforest/build/game-data.mjs';
 import {forest,buildPrintedCard as printedCard} from '../../../src/cloudforest/build/page-data.mjs';
 import {boardView} from '../../../src/cloudforest/views/table/board-view.mjs';
 import {lastCardBoard} from '../../../src/cloudforest/views/table/last-card-board.mjs';
@@ -61,7 +61,7 @@ describe('The caption of a card',()=>{
   });
 
   it('ships the area on the question card face',()=>{
-    const [shipped]=areaCards([shownCard]);
+    const [shipped]=buildAreaCardRecords([shownCard]);
     assert.ok(shipped.face.includes(forest.areaNames[shownCard.area]));
     assert.ok(!shipped.face.includes(printedCard(shownCard.id).page.service.name));
     assert.equal(shipped.serviceCaption,undefined);
@@ -69,7 +69,7 @@ describe('The caption of a card',()=>{
 
   it('leaves the question window\'s service where the question allows: named above the question, or withheld for a card whose service is its answer',()=>{
     const windowOf=record=>{
-      const [shipped]=areaCards([record]);
+      const [shipped]=buildAreaCardRecords([record]);
       const table={game:'last-card',phase:'question',question:{id:record.id,mode:'aloud',picks:[]},results:[]};
       return boardView({table,actions:[{type:'show'}],cards:new Map([[record.id,shipped]]),names:{},word:(key,slots,count)=>siteWord(key,count),
         escape:String,render:lastCardBoard}).question.body;

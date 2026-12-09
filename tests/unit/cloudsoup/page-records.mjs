@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parse, walk } from '../../../scripts/check/html.mjs';
 import { makeDomId } from '../../../src/family/lib/addresses.mjs';
 import { NOT_SHOWN } from './unshown.mjs';
-const DIST = fileURLToPath(new URL('../../../src/apps/cloudsoup/dist/', import.meta.url));
+const DIST = fileURLToPath(new URL('../../../dist/', import.meta.url));
 const TEMPLATE = /<template\b[\s\S]*?<\/template>/g;
 // a built page, as a reader gets it: the template the search clones its rows from is no part of what it shows
 function built(path) {

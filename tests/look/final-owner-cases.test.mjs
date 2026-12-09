@@ -156,7 +156,7 @@ async function nextStops() {
   const initial = slider.value;
   const register = document.querySelector('#register');
   const subjects = [next, ...next.parentElement.children].filter(element =>
-    element === next || element.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_PRECEDING && !element.matches('.sky-bg'));
+    element === next || element.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_PRECEDING && !element.matches('.sky-background'));
   subjects.push(document.querySelector('#finder'), register);
   const geometry = () => subjects.map(element => {
     const {x, y, width, height} = element.getBoundingClientRect();

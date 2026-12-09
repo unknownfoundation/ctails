@@ -17,7 +17,7 @@ const fieldOrder = readData('display/fields');
 const exportedRuleBook = readData('rules/book');
 const read = name => readOrderedRecord('review/' + name);
 export const aboutCredits = readOrderedRecord('about/credits');
-export const serviceNameWithoutPrefix = name => name.replace(/^(?:Amazon|AWS) /, '');
+export const stripServicePrefix = name => name.replace(/^(?:Amazon|AWS) /, '');
 const SERVICES = read('services');
 const CARDS = read('cards');
 const QUESTIONS = read('questions');

@@ -17,57 +17,61 @@
       "manager": "Forest answers"
     },
     {
-      "key": "cloudforest.game.v18.last-card",
+      "key": "cloudforest.table-checkpoint.v18.last-card",
       "product": "Cloud Forest",
       "holds": "the Last card game in progress, including the turn and the clocks",
       "written": "after each accepted move, removed when the game ends or game choice opens",
       "format": 18,
       "manager": "Forest saved-game",
       "retired": [
+        "cloudforest.game.v18.last-card",
         "cloudforest.game.v17.last-card",
         "cloudforest.game.v16.last-card"
       ]
     },
     {
-      "key": "cloudforest.game.v18.ladder",
+      "key": "cloudforest.table-checkpoint.v18.ladder",
       "product": "Cloud Forest",
       "holds": "the Ladder game in progress, including the turn and the clocks",
       "written": "after each accepted move, removed when the game ends or game choice opens",
       "format": 18,
       "manager": "Forest saved-game",
       "retired": [
+        "cloudforest.game.v18.ladder",
         "cloudforest.game.v17.ladder",
         "cloudforest.game.v16.ladder"
       ]
     },
     {
-      "key": "cloudforest.game.v18.collect",
+      "key": "cloudforest.table-checkpoint.v18.collect",
       "product": "Cloud Forest",
       "holds": "the Collect game in progress, including the turn and the clocks",
       "written": "after each accepted move, removed when the game ends or game choice opens",
       "format": 18,
       "manager": "Forest saved-game",
       "retired": [
+        "cloudforest.game.v18.collect",
         "cloudforest.game.v17.collect",
         "cloudforest.game.v15.collect"
       ]
     },
     {
-      "key": "cloudforest.game.v18.flash",
+      "key": "cloudforest.table-checkpoint.v18.flash",
       "product": "Cloud Forest",
       "holds": "the Flash cards game in progress, including the turn and the clocks",
       "written": "after each accepted move, removed when the game ends or game choice opens",
       "format": 18,
       "manager": "Forest saved-game",
-      "retired": ["cloudforest.game.v15.flash"]
+      "retired": ["cloudforest.game.v18.flash", "cloudforest.game.v15.flash"]
     },
     {
-      "key": "cloudforest.game.current",
+      "key": "cloudforest.current-table-key",
       "product": "Cloud Forest",
       "holds": "the key of the one game in progress",
       "written": "a snapshot is first committed, removed with the snapshot",
       "format": null,
-      "manager": "Forest saved-game"
+      "manager": "Forest saved-game",
+      "retired": ["cloudforest.game.current"]
     },
     {
       "key": "cloudforest.settings.v7",

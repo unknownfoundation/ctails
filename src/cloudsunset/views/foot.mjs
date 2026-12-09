@@ -7,8 +7,8 @@ import { renderLeavingMark } from './register/entry-sources.mjs';
 import { ABOUT_WORDS, usedWordKeys, renderWord } from '../build/locales.mjs';
 
 const renderFootScene = () => `<div class="close-scene" aria-hidden="true">
-    <div class="close-sun"></div>
-    <div class="close-ground"><span class="close-ray ray-long"></span><span class="close-ray ray-middle"></span><span class="close-ray ray-short"></span></div>
+    <div class="foot-sun"></div>
+    <div class="foot-ground"><span class="foot-ray ray-long"></span><span class="foot-ray ray-middle"></span><span class="foot-ray ray-short"></span></div>
     ${drawing('heron-asleep')}
   </div>`;
 

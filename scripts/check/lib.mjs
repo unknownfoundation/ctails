@@ -8,7 +8,7 @@ import { readApps } from '../build/places.mjs';
 import { isAuthoredSource, openSourceFiles } from '../repository/source-files.mjs';
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', '__pycache__', '.cache', 'coverage']);
-const GENERATED_OUTPUT = /^(?:(?:src\/apps\/[^/]+\/)?dist|reports)$/;
+const GENERATED_OUTPUT = /^(?:dist|reports)$/;
 let sourcePopulation;
 
 const argRoot = process.argv.find((a) => a.startsWith('--root='));
@@ -115,14 +115,15 @@ export function report(check, findings, reads) {
   process.exit(code);
 }
 
-// A full check includes the published copies alongside the standalone builds.
+// A full check includes the root landing page as well as the products.
 export function findBuiltDocuments(findings) {
-  const folders = APPS.map(site => join(ROOT, 'src/apps', site, 'dist'));
-  const assembled = join(ROOT, 'dist');
-  if (!only && existsSync(assembled)) folders.push(assembled);
-  return folders.flatMap(folder => {
+  const folders = APPS.map(site => join(ROOT, 'dist', site));
+  const pages = folders.flatMap(folder => {
     const pages = walk(folder, name => name.endsWith('.html'));
     if (!pages.length) findings.push(`${rel(folder)}: no built page (build the site)`);
     return pages;
   });
+  const home = join(ROOT, 'dist/index.html');
+  if (!only && existsSync(home)) pages.push(home);
+  return pages;
 }

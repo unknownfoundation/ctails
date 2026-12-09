@@ -8,7 +8,7 @@ import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
 
 const build = process.env.FOREST_TEST_BUILD ? join(process.env.FOREST_TEST_BUILD,'cloudforest') :
-  fileURLToPath(new URL('../../../src/apps/cloudforest/dist/cloudforest',import.meta.url));
+  fileURLToPath(new URL('../../../dist/cloudforest',import.meta.url));
 const read = file => readFileSync(join(build,file),'utf8');
 const script = read('board.js');
 const sheets = read('table.css');
@@ -74,7 +74,7 @@ describe('The Forest web search in built files',()=>{
       $:selector=>selector==='.pause-art'?art:speech});
     wake();
     assert.equal(timers[0].delay,3000);
-    assert.equal(data.pauseOwlLookMs,timers[0].delay);
+    assert.equal(data.pauseOwlLookMilliseconds,timers[0].delay);
     assert.equal(art.dataset.owlMood,'wake');
     timers[0].callback();
     assert.equal(art.dataset.owlMood,undefined);

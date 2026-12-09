@@ -25,7 +25,7 @@ const shows = (value, key, text, set = SET) => `<b data-closed-set="${set}" data
 const run = (body, words = MAP) => judge({ site: 'soup', pages: [{ path: 'p.html', tree: parse(`<body>${body}</body>`) }], context, words });
 const findingsOf = (body, words) => run(body, words).findings;
 const treeWithRecords = (page, files = {}) => makeTree({ 'data/cloudsoup/schemas/closed-sets.schema.json': { type: 'array', minItems: 1 },
-  'data/cloudsoup/closed-sets.json': SETS, 'src/apps/cloudsoup/dist/cloudsoup/index.html': page, 'src/cloudsoup/build.json': {}, ...files });
+  'data/cloudsoup/closed-sets.json': SETS, 'dist/cloudsoup/index.html': page, 'src/cloudsoup/build.json': {}, ...files });
 
 describe('closed-words judge', () => {
   it('passes a value shown by its word with every value of the set mapped, and counts it', () => {
@@ -121,15 +121,15 @@ describe('closed-words check', () => {
     'scripts/check/closed-words/sites.json': ['cloudsoup'],
     'scripts/check/closed-words/words.json': MAP,
     'src/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
-    'src/cloudsoup/build.json': { parts: { out: 'later', files: [{ name: 'sizes', source: 'input.js' }] } },
-    'src/apps/cloudsoup/dist/later/sizes.js':
+    'src/cloudsoup/build.json': { parts: { out: 'cloudsoup/later', files: [{ name: 'sizes', source: 'input.js' }] } },
+    'dist/cloudsoup/later/sizes.js':
       `window.FamilyParts.register("sizes", ${JSON.stringify(shows('small', 'size.small', label))});`,
   }), ['--check=closed-words']);
 
   it('N136 names the part that uses a sibling’s word while the page shows the same value correctly', () => {
     const planted = check('Large');
     assert.equal(planted.code, 1);
-    const diagnostic = planted.lines.filter(line => line.startsWith('closed-words: src/'));
+    const diagnostic = planted.lines.filter(line => line.startsWith('closed-words: dist/'));
     assert.equal(diagnostic.length, 1);
     assert.match(diagnostic[0], /later\/sizes\.js.*shows "Large" for "small".*its word size\.small is "Small"/);
     assert.ok(planted.lines.some(line => /^closed-words:.*1 pages read, 1 parts read, 2 shown values read, 1 finding$/.test(line)));
@@ -146,8 +146,8 @@ describe('closed-words check', () => {
       'scripts/check/closed-words/sites.json': ['cloudsoup'],
       'scripts/check/closed-words/words.json': MAP,
       'src/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
-      'src/cloudsoup/build.json': { parts: { out: 'later', files: [{ name: 'sizes', source: 'input.js' }] } },
-      'src/apps/cloudsoup/dist/later/sizes.js': 'window.FamilyParts.register("sizes", "<i>large</i>");',
+      'src/cloudsoup/build.json': { parts: { out: 'cloudsoup/later', files: [{ name: 'sizes', source: 'input.js' }] } },
+      'dist/cloudsoup/later/sizes.js': 'window.FamilyParts.register("sizes", "<i>large</i>");',
     });
     const result = runCheck('closed-words', root);
     assert.equal(result.code, 1);
@@ -161,9 +161,9 @@ describe('closed-words check', () => {
       'scripts/check/closed-words/sites.json': ['cloudsoup'],
       'scripts/check/closed-words/words.json': MAP,
       'src/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
-      'src/cloudsoup/build.json': { parts: { out: 'later', files } },
-      'src/apps/cloudsoup/dist/later/broken.js': 'window.FamilyParts.register("decoy", "<p>Small</p>");',
-      'src/apps/cloudsoup/dist/later/sound.js': `window.FamilyParts.register("sound", ${JSON.stringify(shows('large', 'size.large', 'Large'))});`,
+      'src/cloudsoup/build.json': { parts: { out: 'cloudsoup/later', files } },
+      'dist/cloudsoup/later/broken.js': 'window.FamilyParts.register("decoy", "<p>Small</p>");',
+      'dist/cloudsoup/later/sound.js': `window.FamilyParts.register("sound", ${JSON.stringify(shows('large', 'size.large', 'Large'))});`,
     });
     const result = runCheck('closed-words', root);
     assert.equal(result.code, 1);

@@ -200,7 +200,7 @@ describe('rules check', () => {
       assert.equal(result.code, 1, copy);
       assert.deepEqual(result.lines.slice(0, -1), [secondFinding(copy)]);
     }
-    const built = runCheck('rules', tree({ 'data/soup/content/rule-sections.json': SECTIONS, 'src/apps/soup/dist/soup/rule-sections.json': SECTIONS }));
+    const built = runCheck('rules', tree({ 'data/soup/content/rule-sections.json': SECTIONS, 'dist/soup/rule-sections.json': SECTIONS }));
     assert.equal(built.code, 0, built.lines.join('\n'));
   });
 

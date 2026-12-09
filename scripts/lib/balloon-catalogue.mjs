@@ -17,8 +17,8 @@ export function checkBalloonCatalogue(app, page) {
     const areas = JSON.parse(gunzipSync(Buffer.from(atob(areaIds), 'latin1')).toString('utf8'));
     if (!areas || typeof areas !== 'object' || Array.isArray(areas)) throw new Error('expected an area map');
     const catalogue = read('catalogue.json');
-    const { twoAnswersEnabled } = JSON.parse(sources.read(join(app, 'config/quiz-rules.json'), 'utf8'));
-    if (typeof twoAnswersEnabled !== 'boolean') throw new Error('twoAnswersEnabled must be true or false');
+    const { shouldOfferTwoAnswerQuestions } = JSON.parse(sources.read(join(app, 'config/quiz-rules.json'), 'utf8'));
+    if (typeof shouldOfferTwoAnswerQuestions !== 'boolean') throw new Error('shouldOfferTwoAnswerQuestions must be true or false');
     const entries = Object.entries(areas);
     if (entries.length !== catalogue.areas.length) throw new Error('area count differs from the converted catalogue');
     let questions = 0;
@@ -26,7 +26,7 @@ export function checkBalloonCatalogue(app, page) {
       const [id, ids] = entries[index];
       if (id !== area) throw new Error(`area ${index + 1} is ${id}, expected ${area}`);
       const expected = read(`areas/${area}.json`).questions.filter(question =>
-        twoAnswersEnabled || question.choices.filter(choice => choice.is_right).length === 1);
+        shouldOfferTwoAnswerQuestions || question.choices.filter(choice => choice.is_right).length === 1);
       if (!Array.isArray(ids) || ids.length !== expected.length) throw new Error(`${area}: question count differs`);
       for (const [position, question] of expected.entries()) {
         if (typeof ids[position] !== 'string' || ids[position] !== question.id) {

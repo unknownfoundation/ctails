@@ -294,7 +294,7 @@ describe('The built Forest table in a browser',()=>{
         await setupPress('#start',"document.querySelector('main').dataset.screen==='play'");
         await waitFor("Boolean(document.querySelector('main[data-screen=play] #table:not([data-opening-deal],[data-moving])'))");
         const position=()=>page.js(`(() => {
-          const saved=JSON.parse(localStorage.getItem(localStorage.getItem('cloudforest.game.current')));
+          const saved=JSON.parse(localStorage.getItem(localStorage.getItem('cloudforest.current-table-key')));
           return {id:saved.tableId,zones:saved.zones,turn:saved.turnSeat,completed:saved.completedTurns,phase:saved.phase};
         })()`);
         if (way==='podium') {
@@ -367,7 +367,7 @@ describe('The built Forest table in a browser',()=>{
         if (exitWay==='back') await waitFor('location.href==='+JSON.stringify(previous));
         else {
           await waitFor("document.querySelector('main')?.dataset.screen==='setup'");
-          assert.equal(await page.js("localStorage.getItem('cloudforest.game.current')"),null);
+          assert.equal(await page.js("localStorage.getItem('cloudforest.current-table-key')"),null);
           if (way==='ended') {
             await page.js('history.back()');
             await waitFor('location.href==='+JSON.stringify(previous));
@@ -393,7 +393,7 @@ describe('The built Forest table in a browser',()=>{
       const playing = "document.querySelector('main[data-screen=play] #table:not([data-opening-deal],[data-moving])')?.dataset.engine==='ladder'";
       for (let i=0;i<160 && !await page.js(playing);i++) await sleep(30);
       assert.ok(await page.js(playing));
-      const saved = () => page.js("JSON.parse(localStorage.getItem(localStorage.getItem('cloudforest.game.current')))");
+      const saved = () => page.js("JSON.parse(localStorage.getItem(localStorage.getItem('cloudforest.current-table-key')))");
       const first = await saved();
       assert.equal(first.game,'ladder');
       await enter('#over',0,"document.querySelector('#leave')?.open");
@@ -418,14 +418,14 @@ describe('The built Forest table in a browser',()=>{
       await enter('#over',0,"document.querySelector('#leave')?.open");
       assert.ok(await page.press("document.querySelector('#leave .btn-leave')"));
       for (let i=0;i<100 && !await page.js("document.querySelector('main').dataset.screen==='setup'");i++) await sleep(30);
-      assert.equal(await page.js("localStorage.getItem('cloudforest.game.current')"),null);
+      assert.equal(await page.js("localStorage.getItem('cloudforest.current-table-key')"),null);
       assert.equal(await page.js("document.querySelector('main').dataset.screen"),'setup');
       await startLadder();
       for (let i=0;i<400 && !await page.js(playing);i++) await sleep(30);
       await enter('#pause',0,"document.querySelector('#cover').checkVisibility()");
       assert.ok(await page.press("document.querySelector('#cover [data-paused-tool=end]')"));
       for (let i=0;i<100 && !await page.js("document.querySelector('main').dataset.screen==='setup'");i++) await sleep(30);
-      assert.equal(await page.js("localStorage.getItem('cloudforest.game.current')"),null);
+      assert.equal(await page.js("localStorage.getItem('cloudforest.current-table-key')"),null);
       assert.equal(await page.js("document.querySelector('main').dataset.screen"),'setup');
       assert.deepEqual(page.errors(),[]);
     });
@@ -759,7 +759,7 @@ describe('The built Forest table in a browser',()=>{
         if(!location.search) {
           const key=${JSON.stringify(snapshotKey(checkpoint.game))};
           localStorage.setItem(key,${JSON.stringify(JSON.stringify(checkpoint))});
-          localStorage.setItem('cloudforest.game.current',key);
+          localStorage.setItem('cloudforest.current-table-key',key);
         }
         const before=Element.prototype.before;
         Element.prototype.before=function(...nodes){

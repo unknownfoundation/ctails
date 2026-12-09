@@ -23,9 +23,9 @@ const budgets = readWeightBudgets(ROOT);
 let pagesRead = 0, heldPages = 0, partsRead = 0;
 
 for (const site of APPS) {
-  const dist = join(ROOT, 'src/apps', site, 'dist');
+  const dist = join(ROOT, 'dist');
   const dependencies = new Map();
-  const pages = walk(dist, name => name.endsWith('.html'));
+  const pages = walk(join(dist, site), name => name.endsWith('.html'));
   pagesRead += pages.length;
   if (held.has(site)) heldPages += pages.length;
   const manifest = join(ROOT, 'src', site, 'build.json');

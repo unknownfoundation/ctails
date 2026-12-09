@@ -5,7 +5,7 @@ import { renderLabelledWord } from '../../build/locales.mjs';
 import { buildRelativeAddress, buildCardPagePath } from '../../build/paths.mjs';
 import { resolveAreaCycle, groupCycleById } from '../../build/plate-cycles.mjs';
 import { selectFirstDefinition, selectGroupDescription, wholeServiceStatus } from '../../reference/area-services.mjs';
-import { ICON_ROW } from '../../config/icon-sizes.mjs';
+import { ICON_ROW_PX } from '../../config/icon-sizes.mjs';
 import { renderServiceIcon, renderServiceStatus } from './service-icon.mjs';
 
 function renderFormerNames(card, { tag, attrs }) {
@@ -20,7 +20,7 @@ function renderServiceRow(card, area, pagePath, { isSearchResult = false, defini
   const formerNames = renderFormerNames(card, { attrs: ' class="ov-former"' });
   const statusMarkup = renderServiceStatus(card, wholeServiceStatus(card));
   const definitionMarkup = definition ? renderField(definition, { attrs: ' class="ov-def"' }) : '';
-  const content = `${renderServiceIcon(card, ICON_ROW, pagePath)}<a class="ov-name" href="${escapeHtmlValue(buildRelativeAddress(pagePath, buildCardPagePath(area.id, card.id)))}">${renderField(card.shortName, { attrs: ' class="ov-nm"' })}${statusMarkup ? ' ' + statusMarkup : ''}</a>${definitionMarkup}${formerNames}`;
+  const content = `${renderServiceIcon(card, ICON_ROW_PX, pagePath)}<a class="ov-name" href="${escapeHtmlValue(buildRelativeAddress(pagePath, buildCardPagePath(area.id, card.id)))}">${renderField(card.shortName, { attrs: ' class="ov-nm"' })}${statusMarkup ? ' ' + statusMarkup : ''}</a>${definitionMarkup}${formerNames}`;
   if (!isSearchResult) return `<li class="ov-svc">${content}</li>`;
   return `<li class="pr pr-row"><div class="ov-svc pr-face">${content}</div></li>`;
 }
@@ -31,7 +31,7 @@ function renderOverview(area, pagePath) {
     const groupLine = selectGroupDescription(group);
     const description = groupLine ? renderField(groupLine, { tag: 'p', attrs: ' class="group-question"' }) : '';
     return `<section class="ov-grp" data-group="${escapeHtmlValue(group.id)}" data-cycle="${groupCycleById.get(group.id)}" aria-labelledby="${headId}">${renderField(group.name, { tag: 'h3', attrs: ` id="${headId}" tabindex="-1"` })}${description}
-<ul class="ov-svcs">${group.services.map((card) => renderServiceRow(card, area, pagePath)).join('')}</ul></section>`;
+<ul class="overview-services">${group.services.map((card) => renderServiceRow(card, area, pagePath)).join('')}</ul></section>`;
   }).join('\n');
   const id = makeDomId(area.id);
   return `<section class="overview" id="${id}" aria-labelledby="${id}--name">

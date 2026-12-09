@@ -38,7 +38,7 @@ export function makeTree(files = {}) {
 // The source reader and its dependencies must be copied from the same tree.
 export function copySourceFiles(root, { timestamp } = {}) {
   for (const path of ['scripts/repository/source-files.mjs',
-    'scripts/verify/build-distributions.mjs', 'scripts/build/places.mjs']) {
+    'scripts/build/places.mjs']) {
     const destination = join(root, path);
     mkdirSync(dirname(destination), { recursive: true });
     copyFileSync(new URL('../../../' + path, import.meta.url), destination);

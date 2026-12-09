@@ -26,7 +26,7 @@ function addressTree(product, states, addressWork = {}) {
   ].map(path => [path, readFileSync(resolveSourcePath(path), 'utf8')]));
   Object.assign(files, {
     ['src/' + product + '/pages.json']: { pages: { [page]: {} }, states: states.map(state => ({ page, state })) },
-    ['src/apps/' + product + '/dist/' + page]: '<h1>Example</h1>',
+    ['dist/' + page]: '<h1>Example</h1>',
     'scripts/build/node-version.mjs': '',
     'scripts/check/lib.mjs': 'export const read = () => ""; export const walk = () => [];',
     'scripts/check/window-shadow-token.mjs': 'export const readWindowShadowTokens = () => ({ findings: [] });',
@@ -34,7 +34,7 @@ function addressTree(product, states, addressWork = {}) {
     'scripts/check/texts/records.mjs': 'export const recordReader = () => () => null;',
     'scripts/check/pseudo-locale/build.mjs': `
       import { join } from 'node:path';
-      export const openPseudoBuild = ({ root, site }) => ({ root, dist: join(root, 'src/apps', site, 'dist'), close() {} });
+      export const openPseudoBuild = ({ root, site }) => ({ root, dist: join(root, 'dist'), close() {} });
     `,
     'tests/lib/browser.mjs': `
       export let activeView;
@@ -155,7 +155,7 @@ function fixture() {
     { page: kept, state: '', plays: 'arrival' },
   ];
   files['src/example/pages.json'] = { states, pages: { [kept]: {}, [skipped]: {} } };
-  for (const page of [kept, skipped]) files['src/apps/example/dist/' + page] = '<p>page</p>';
+  for (const page of [kept, skipped]) files['dist/' + page] = '<p>page</p>';
   for (const runner of ['presses', 'motion']) {
     files[`tests/${runner}/example.json`] = states.map((state, i) => ({ ...state, name: 'scene ' + i, steps: [{ key: 'Enter' }] }));
   }
@@ -179,7 +179,7 @@ describe('sharded runner entry points', () => {
     it(`${runner} assigns the filtered addresses to consecutive ports and totals actual work`, () => {
       const root = fixture();
       const result = run(root, runner, ['--shards=3', '--port=9200', '--views=360', '--at=0', '--sound',
-        `--design=${join(root, 'src/apps/example/dist')}`, `--only=${join(root, 'changed.txt')}`]);
+        `--design=${join(root, 'dist')}`, `--only=${join(root, 'changed.txt')}`]);
       assert.equal(result.status, 0, result.stderr + result.stdout);
       const visits = result.stdout.split('\n').filter((line) => line.includes('visit '));
       assert.deepEqual([...new Set(visits)].sort(), [

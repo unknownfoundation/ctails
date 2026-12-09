@@ -13,7 +13,7 @@ const products = APPS.filter(site => PUBLIC_PRODUCTS.includes(site));
 let pagesRead = 0;
 let stylesheetsRead = 0;
 if (!products.length) {
-  findings.push(only ? `src/apps/${only}/dist: no product build to inspect` : 'src/apps: no public product build to inspect');
+  findings.push(only ? `dist/${only}: no product build to inspect` : 'dist: no public product build to inspect');
 }
 for (const site of products) {
   const { assets, pages } = readDist(site);

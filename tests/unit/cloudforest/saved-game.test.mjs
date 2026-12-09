@@ -20,11 +20,11 @@ describe('saved game',()=>{
       const store=storeFixture(),notices=[];
       const key='cloudforest.game.v'+version+'.'+game;
       store.setItem(key,JSON.stringify({...base,game,v:version}));
-      store.setItem('cloudforest.game.current',key);
+      store.setItem('cloudforest.current-table-key',key);
       const keeper=savedGame({store,exclusive:operation=>operation(),lost:id=>notices.push(id)});
       assert.equal(keeper.restore().table,null);
       assert.equal(store.getItem(key),null);
-      assert.equal(store.getItem('cloudforest.game.current'),null);
+      assert.equal(store.getItem('cloudforest.current-table-key'),null);
       keeper.restore();
       assert.deepEqual(notices,[game]);
     });
@@ -34,10 +34,10 @@ describe('saved game',()=>{
       const store=storeFixture();
       const oldKey='cloudforest.game.v15.'+game;
       store.setItem(oldKey,JSON.stringify({...base,game,v:15}));
-      store.setItem('cloudforest.game.current',oldKey);
+      store.setItem('cloudforest.current-table-key',oldKey);
       assert.deepEqual(fixture(store).restore(),{table:null,events:[]});
       const key=storeSnapshot(store,{...base,game,v:18});
-      assert.equal(key,'cloudforest.game.v18.'+game);
+      assert.equal(key,'cloudforest.table-checkpoint.v18.'+game);
       assert.equal(fixture(store).restore().table?.game,game);
     });
   }
@@ -114,14 +114,14 @@ describe('saved game',()=>{
     assert.equal(b.restore().table.runningSince,null);
     await a.commit(next,{table:{...next,revision:2},events:[{type:'abandoned'}]});
     assert.equal((await b.commit(base,{table:next,events:[]})).events[0].type,'newerTableFound');
-    assert.equal(raw.getItem('cloudforest.game.current'),null);
+    assert.equal(raw.getItem('cloudforest.current-table-key'),null);
   });
   it('FR.10 retires corrupt current saves silently',()=>{
     const raw=storeFixture(),saved=fixture(raw);
     for(const text of ['{','{}']) {
       const key=storeSnapshot(raw,text,'last-card');
       assert.deepEqual(saved.restore(),{table:null,events:[]});
-      assert.equal(raw.getItem('cloudforest.game.current'),null);
+      assert.equal(raw.getItem('cloudforest.current-table-key'),null);
       assert.equal(raw.getItem(key),null);
     }
   });
@@ -157,14 +157,14 @@ describe('The saved table at opening',()=>{
     ['other Forest data',t=>{t.fingerprint='other';},'lost'],
     ['other format',t=>{t.v--;},'lost'],
     ['corrupt head',(_,store,key)=>store.setItem(key,'{'),'lost'],
-    ['no pointer',(_,store)=>store.removeItem('cloudforest.game.current'),'empty'],
+    ['no pointer',(_,store)=>store.removeItem('cloudforest.current-table-key'),'empty'],
     ['unavailable storage',(_,store)=>{store.getItem=()=>{throw Error('disabled');};},'unavailable']
   ]) it(label+' opens '+outcome,async()=>{
-    const store=storeFixture(),key='cloudforest.game.v18.last-card';
+    const store=storeFixture(),key='cloudforest.table-checkpoint.v18.last-card';
     const {engine,table}=lastCardTable();
     const fingerprint=table.fingerprint;
     let lost=0,unavailable=0;
-    store.setItem('cloudforest.game.current',key);
+    store.setItem('cloudforest.current-table-key',key);
     store.setItem(key,JSON.stringify(table));
     edit(table,store,key);
     if(['other Forest data','other format'].includes(label)) store.setItem(key,JSON.stringify(table));
@@ -182,4 +182,16 @@ describe('The saved table at opening',()=>{
       assert.equal(lost,1);
     }
   });
+});
+
+it('prunes a retired checkpoint without reading the old game',()=>{
+  const store=storeFixture();
+  const oldPointer='cloudforest.game.current';
+  const retired='cloudforest.game.v18.last-card';
+  store.setItem(oldPointer,retired);
+  store.setItem(retired,JSON.stringify(base));
+  assert.equal(fixture(store).peek(),null);
+  assert.deepEqual(fixture(store).restore(),{table:null,events:[]});
+  assert.equal(store.getItem(oldPointer),null);
+  assert.equal(store.getItem(retired),null);
 });

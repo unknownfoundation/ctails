@@ -12,7 +12,7 @@ describe('Deferred table rules',()=>{
   for(const id of ['last-card','ladder']) it(id+' opens, answers and ranks through the page factory',()=>{
     const app=new URL('../../../src/cloudforest/',import.meta.url);
     const window={};
-    runInNewContext(readFileSync(new URL('../apps/cloudforest/dist/cloudforest/board-views.js',app),'utf8'),{window,URL});
+    runInNewContext(readFileSync(new URL('../../dist/cloudforest/board-views.js',app),'utf8'),{window,URL});
     const rules=window.ForestBoards.scheduled({GAME,clockwiseSeat,handZone,prepareRankedGame});
     const rule=rules[id];
     assert.equal(rule?.id,id);

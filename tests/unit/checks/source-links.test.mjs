@@ -11,8 +11,8 @@ import { renderWebSearch } from '../../../src/shared/views/sources/web-search-li
 import { renderSectionSources } from '../../../src/shared/views/sources/source-links.mjs';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const PAGE = 'src/apps/cloudballoon/dist/cloudballoon/index.html';
-const SCRIPT = 'src/apps/cloudballoon/dist/cloudballoon/page.js';
+const PAGE = 'dist/cloudballoon/index.html';
+const SCRIPT = 'dist/cloudballoon/page.js';
 const EXCEPTIONS = 'scripts/check/source-links/allowed.json';
 const aws = 'https://docs.aws.amazon.com/storage/';
 const away = '../cloudsoup/storage/index.html';
@@ -157,7 +157,7 @@ describe('source links check', () => {
   });
 
   it('resolves a nested script link against the document that writes it', () => {
-    const script = 'src/apps/cloudballoon/dist/cloudballoon/parts/paint.js';
+    const script = 'dist/cloudballoon/parts/paint.js';
     const result = run({ [PAGE]: approved + '<script src="parts/paint.js"></script>',
       [script]: 'node.innerHTML = `<a href="../cloudsoup/index.html">Soup</a>`;' });
     assert.equal(result.code, 1, result.last);
@@ -208,9 +208,9 @@ describe('source links check', () => {
   });
 
   it('reads script-written anchors beside a declared loader registration', () => {
-    const script = 'src/apps/cloudsoup/dist/cloudsoup/parts/search-index.js';
+    const script = 'dist/cloudsoup/parts/search-index.js';
     const result = run({ 'src/cloudsoup/build.json': { parts: { out: 'cloudsoup/parts', files: [{ name: 'search-index' }] } },
-      'src/apps/cloudsoup/dist/cloudsoup/index.html': approved,
+      'dist/cloudsoup/index.html': approved,
       [script]: 'window.FamilyParts.register("search-index",{"areas":[],"uncovered":[{"html":"<p>Item</p>"}]});\n' +
         'if (typeof document !== "undefined") document.body.innerHTML = `<a href="https://example.org/">Guide</a>`;' });
     assert.equal(result.code, 1, result.last);
@@ -260,7 +260,7 @@ describe('source links check', () => {
       [PAGE]: '<a href="index.html">Home</a>',
       'src/cloudballoon/build.json': {},
       'src/cloudsunset/build.json': {},
-      'src/apps/cloudsunset/dist/cloudsunset/index.html': '<a href="index.html">Home</a>',
+      'dist/cloudsunset/index.html': '<a href="index.html">Home</a>',
     });
     for (const [check, scope] of [
       ['source-links/source-links', []],

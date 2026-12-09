@@ -1,5 +1,5 @@
 {
-  "twoAnswersEnabled": true,
+  "shouldOfferTwoAnswerQuestions": true,
   "length": [20, 40, 60],
   "climb": {
     "right": 1,

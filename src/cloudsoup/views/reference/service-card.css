@@ -1,5 +1,5 @@
 .retire, .lead { max-width: var(--measure); }
-.cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+.card-columns { display: grid; grid-template-columns: minmax(0, 1fr); }
 .col-main { min-width: 0; container-type: inline-size; display: grid; align-content: start; }
 .col-main, .head, .pic, .pic-text { grid-template-columns: minmax(0, 1fr); }
 .col-main { gap: var(--section-gap); }
@@ -33,7 +33,7 @@
   max-inline-size: var(--sheet-max); padding-inline: var(--gutter); margin-block-end: var(--gap-lead-section); }
 .soup-bar #next { margin-inline-start: auto; }
 .step { min-inline-size: 0; max-inline-size: 100%; }
-.step-l, .step-n { overflow-wrap: anywhere; }
+.step-label, .step-name { overflow-wrap: anywhere; }
 @media (--q-wide) {
   .soup-bar { padding-inline: var(--gutter-wide); }
 }
@@ -42,11 +42,11 @@
    names as a button's words */
 a.step, a.step:hover { color: var(--ink); text-decoration: none; }
 .step > span { flex: 1 1 auto; display: grid; justify-items: center; gap: var(--s-1); line-height: var(--lh-head); }
-.step-l { position: relative; display: block; padding-inline: calc(var(--icon-s) + var(--s-2)); font-weight: var(--w-strong); }
-.step-l > svg { position: absolute; inset-block-start: 50%; translate: 0 -50%; }
-.step-l > svg:first-child { inset-inline-start: 0; }
-.step-l > svg:last-child { inset-inline-end: 0; }
-.step-n { font-family: var(--face-display); font-weight: var(--w-head); font-size: var(--t-2); }
+.step-label { position: relative; display: block; padding-inline: calc(var(--icon-s) + var(--s-2)); font-weight: var(--w-strong); }
+.step-label > svg { position: absolute; inset-block-start: 50%; translate: 0 -50%; }
+.step-label > svg:first-child { inset-inline-start: 0; }
+.step-label > svg:last-child { inset-inline-end: 0; }
+.step-name { font-family: var(--face-display); font-weight: var(--w-head); font-size: var(--t-2); }
 .head { display: grid; gap: var(--gap-title-lead); color: var(--ink); }
 .svc-head { padding-top: var(--s-2); }
 .plate { position: relative; display: flex; align-items: center; gap: var(--s-3);
@@ -73,7 +73,7 @@ a.step, a.step:hover { color: var(--ink); text-decoration: none; }
 .retire { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--s-2); padding: var(--s-2) var(--s-4); border-inline-start: var(--s-1) solid var(--cyc, var(--yellow)); width: fit-content; max-width: 100%; }
 .retire-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
 .retire-dates { line-height: var(--lh-wrap); }
-.retire-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--control-gap); inline-size: 100%; }
+.retirement-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--control-gap); inline-size: 100%; }
 .lead { font-size: var(--t-2); font-weight: var(--w-text); line-height: var(--lh-wrap); }
 @container (min-width: 56em) {
   .svc-head { grid-template-columns: minmax(0, 1fr) var(--bowl-w); column-gap: var(--s-6); }
@@ -105,7 +105,7 @@ a.step, a.step:hover { color: var(--ink); text-decoration: none; }
 .retire .part-what { max-width: var(--measure); line-height: var(--lh-wrap); }
 /* where to move: the page's arrow, then the data's words, wrapping beside the arrow and never under it */
 .retire .repl { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--s-2); }
-.retire .repl > .to-arrow { margin: var(--s-1) 0 0; }
+.retire .repl > .target-arrow { margin: var(--s-1) 0 0; }
 @container (max-width: 29rem) {
   /* Let the state and replacement use the width under their drawings. */
   .retire.is-part > :is(.st, .repl) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--s-1); }
@@ -126,7 +126,7 @@ a.step, a.step:hover { color: var(--ink); text-decoration: none; }
 .fig-tile > span:empty { position: absolute; inset-block-start: 0; }
 .fig-val, .fig-of { font: var(--w-text) var(--t-1)/var(--lh-text) var(--face); overflow-wrap: anywhere; }
 
-.step-l .to-arrow { margin: 0; }
+.step-label .target-arrow { margin: 0; }
 
 @container (min-width: 56em) {
   .bowl { display: block; grid-column: 2; width: var(--bowl-w); height: var(--bowl-h); overflow: visible; }

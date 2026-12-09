@@ -29,7 +29,7 @@ it('9.29 the key check refuses an additional reader or writer, including a modul
     const run = () => spawnSync(process.execPath,[check,'--root='+root],{encoding:'utf8'});
     for (const [file,source] of [
       ['second-reader.mjs',"window.localStorage.getItem('cloudforest.settings.v7');"],
-      ['second-writer.js',"const current = 'cloudforest.game.current'; origin.localStorage.setItem(current,'bad');"],
+      ['second-writer.js',"const current = 'cloudforest.current-table-key'; origin.localStorage.setItem(current,'bad');"],
       ['answer-reader.mjs',"store['getItem']('cloudballoon.answered.storage');"],
     ]) {
       const plant = join(root,'src/cloudforest',file);

@@ -2,13 +2,12 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { roots } from '../lib/roots.mjs';
+import { referenceBuildRoot } from '../lib/build-reference.mjs';
 import { settleSunsetFrame } from './sunset-settle.mjs';
 
 const PNG_WIDTH_OFFSET = 16, PNG_HEIGHT_OFFSET = 20;
 
-export function pairFramePaths(base,candidate) {
-  const rootPairs = new Map();
+export function pairFramePaths(base,candidate,baseReview=base,candidateReview=candidate) {
   return (side,frame) => {
     const site = frame.address.split('/')[0];
     const url = new URL(frame.address,'https://frames.invalid/');
@@ -16,11 +15,7 @@ export function pairFramePaths(base,candidate) {
     const page = url.pathname.slice(1);
     let path;
     if (frame.mode === 'ordinary') path = pathToFileURL(join(side === 'base' ? base : candidate,'dist',page)).href;
-    else {
-      if (!rootPairs.has(site)) rootPairs.set(site,roots(site,['--against='+base,'--root='+candidate]));
-      const pair = rootPairs.get(site);
-      path = (side === 'base' ? pair.a : pair.b).url(page,'');
-    }
+    else path = pathToFileURL(join(side === 'base' ? referenceBuildRoot(baseReview,site) : join(candidateReview,'dist'),page)).href;
     if (!existsSync(fileURLToPath(path))) throw Error('missing page '+path);
     return path + url.search + url.hash;
   };

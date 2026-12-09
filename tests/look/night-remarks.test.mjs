@@ -49,7 +49,7 @@ function readPause() {
   return {
     lantern: { width: lantern.width, left: lantern.left, right: lantern.right, bottom: lantern.bottom },
     tableLantern: document.querySelector('.heap .lantern').getBoundingClientRect().width,
-    owl: { width: owl.width, left: owl.left, right: owl.right, bottom: owl.bottom, branchTop: cover.querySelector('.pause-owl .o-branch').getBoundingClientRect().top },
+    owl: { width: owl.width, left: owl.left, right: owl.right, bottom: owl.bottom, branchTop: cover.querySelector('.pause-owl .owl-branch').getBoundingClientRect().top },
     groupCentre: (lantern.left + owl.right) / 2,
     controls: [...cover.querySelectorAll('.pause-actions > *')].map(readControl),
     tool: readControl(document.querySelector('#rules-open')),

@@ -18,10 +18,10 @@ import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const app = 'src/cloudballoon';
 const scratch = mkdtempSync(join(tmpdir(), 'balloon-pages-'));
-const page = join(scratch, 'src/apps/cloudballoon/dist/cloudballoon');
+const page = join(scratch, 'dist/cloudballoon');
 const read = path => readFileSync(path, 'utf8');
 const json = path => JSON.parse(read(path));
-const built = name => read(join(root, 'src/apps/cloudballoon/dist/cloudballoon', name));
+const built = name => read(join(root, 'dist/cloudballoon', name));
 function build() {
   return spawnSync(process.execPath, [openSourceFiles(scratch).locate(join(app, 'build.mjs'))], { encoding: 'utf8' });
 }
@@ -79,7 +79,7 @@ it('BM.04 D11 a topic without service artwork draws its letter tile', t => {
   });
   const run = build();
   assert.equal(run.status, 0, run.stderr);
-  const page = builtDocument(read(join(scratch, 'src/apps/cloudballoon/dist/cloudballoon', 'index.html')));
+  const page = builtDocument(read(join(scratch, 'dist/cloudballoon', 'index.html')));
   const tile = page.querySelector('#home .qz[data-area=cost] .svc-icon.letter-tile');
   assert.ok(tile, 'Cost has a frame for its fallback artwork');
   assert.deepEqual(tile.children.map(child => child.localName), ['svg']);
@@ -131,7 +131,7 @@ it('RR.06 R006 a quiz below the first offer shows the time choices without a que
   const setupWords = [...walk(dialog)].filter(node => node.type === 'text').map(node => node.text).join(' ');
   assert.doesNotMatch(setupWords, counts);
   assert.match(page.select('#home .qz[data-area=cost] .qz-count').textContent.trim(), /^\d+ questions$/);
-  assert.equal(page.set.querySelector('fieldset.set-len').hidden, true);
+  assert.equal(page.set.querySelector('fieldset.setup-length').hidden, true);
   assert.equal(page.set.querySelectorAll('input[name=time]').length, 3);
 });
 
@@ -290,7 +290,7 @@ for (const { state } of states) {
       assert.equal(typeof page.notice()?.retry === 'function', params.get('load') === 'failed');
       const short = (params.get('area') === 'cost' || params.get('steps') === '12');
       if (short) {
-        assert.equal(page.select('fieldset.set-len').hidden, true);
+        assert.equal(page.select('fieldset.setup-length').hidden, true);
         assert.equal(page.document.querySelectorAll('input[name=len]').length, 0);
         assert.equal(page.select('.set-pool-length'), null);
         return;
@@ -462,7 +462,7 @@ for (const fixtureCount of [1, 5, 19, 20, 21, 60]) {
     const eligible = [20, 40, 60].filter(length => length <= fixtureCount);
     const expected = eligible.at(-1) ?? fixtureCount;
     if (fixtureCount < 20) {
-      assert.equal(single.select('fieldset.set-len').hidden, true);
+      assert.equal(single.select('fieldset.setup-length').hidden, true);
       assert.equal(single.select('.set-pool-length'), null);
     } else {
       assert.deepEqual(lengthChoices(single), [20, 40, 60].map(length =>

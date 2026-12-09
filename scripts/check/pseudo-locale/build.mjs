@@ -11,7 +11,6 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
   const scratch = realpathSync(mkdtempSync(join(resolveScratchParent(root), 'pseudo-locale-')));
   const close = () => rmSync(scratch, { recursive: true, force: true });
   try {
-    const originalDist = join(root, 'src/apps', site, 'dist');
     const sources = openSourceFiles(root);
     const apps = readApps(root, undefined, sources);
     function copySourceFolder(folder) {
@@ -22,8 +21,7 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
       mkdirSync(join(scratch, folder), { recursive: true });
       for (const entry of sources.entries(folder)) {
         const logical = join(folder, entry.name);
-        if (join(root, logical) === originalDist) continue;
-        if (entry.isDirectory() && !apps.some(app => logical === join('src/apps', app, 'dist'))) {
+        if (entry.isDirectory()) {
           copySourceFolder(logical);
         } else {
           const physical = sources.resolvePhysicalFile(logical);
@@ -35,11 +33,6 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
     }
     for (const folder of ['src/family', 'src/shared', ...apps.map(app => join('src', app)), 'data']) {
       if (sources.hasDirectory(folder)) copySourceFolder(folder);
-    }
-    for (const app of apps) if (app !== site && sources.hasDirectory(join('src/apps', app, 'dist'))) {
-      const folder = join('src/apps', app, 'dist');
-      mkdirSync(dirname(join(scratch, folder)), { recursive: true });
-      cpSync(join(root, folder), join(scratch, folder), { recursive: true });
     }
     for (const input of ['scripts', 'package.json', 'LICENSE', 'LICENSE-CONTENT']) {
       cpSync(join(root, input), join(scratch, input), { recursive: true, dereference: true });
@@ -73,8 +66,8 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
       throw new Error(`pseudo build exited ${build.status ?? build.signal} after substituting ${files} locale files: ${reason}`);
     }
     const app = join(scratch, 'src', site);
-    const dist = join(scratch, 'src/apps', site, 'dist');
-    if (!existsSync(dist)) throw new Error('the build wrote no dist');
+    const dist = join(scratch, 'dist');
+    if (!existsSync(join(dist, site))) throw new Error('the build wrote no dist');
     sources.recordRead(join('src', site, 'build.json'));
     return { root: scratch, dist, build: JSON.parse(copiedSources.readFile(join(app, 'build.json'), 'utf8')), close };
   } catch (error) {

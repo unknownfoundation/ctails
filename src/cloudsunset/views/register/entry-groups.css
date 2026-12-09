@@ -9,7 +9,7 @@
 /* the gaps are equal everywhere, the foot's too: the last group ends as far from the foot as two groups' rows stand
    from each other (one group's space below and the next one's above) */
 .sec:last-of-type { padding-block-end: calc(var(--sec-pad) * 2); }
-.sec-gone { --field: var(--field-gone); --row-bg: var(--row-gone); }
+.group-section-shut-down { --field: var(--field-gone); --row-bg: var(--row-gone); }
 .sec-body { display: grid; gap: var(--section-gap); }
 .sec > * { max-width: var(--page-max); margin-inline: auto; }
 .sec-head {
@@ -46,7 +46,7 @@
 .plate-words { font-weight: var(--text-w); }
 /* a group's lead words are strong and its date plain on every plate; a section's quiet heading is strong whole */
 .plate-strong, h2.gplate.is-quiet .plate-words { font-weight: var(--label-w); }
-.sec-gone .gplate.is-quiet, .gplate.is-night { background: var(--plate-night); }
+.group-section-shut-down .gplate.is-quiet, .gplate.is-night { background: var(--plate-night); }
 .sub[data-soon] > .gplate { background: var(--soon); color: var(--ink-dark); }
 /* a hidden "Ended by" line pushes nothing: the first year starts where every group's first block starts */
 .sub > .gplate { margin-bottom: var(--heading-gap); }

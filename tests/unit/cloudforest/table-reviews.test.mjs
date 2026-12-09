@@ -4,16 +4,16 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { gunzipSync } from 'node:zlib';
 import { existsSync, readFileSync } from 'node:fs';
-import { reviewTables } from '../../../src/cloudforest/build/table-reviews.mjs';
+import { buildReviewTables } from '../../../src/cloudforest/build/table-reviews.mjs';
 import { buildReviewPosition as reviewPosition } from '../../../src/cloudforest/build/review-position.mjs';
 import { flashGame as flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
 import { buildFlashReviewPosition as flashReview } from '../../../src/cloudforest/build/flash-review.mjs';
-import { boardReviews } from '../../../src/cloudforest/build/board-review-parts.mjs';
+import { buildBoardReviewParts } from '../../../src/cloudforest/build/board-review-parts.mjs';
 import { forest, ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
 
 describe('Table reviews on the generated deck', () => {
   const registry = resolveSourceUrl('src/cloudforest/pages.json');
-  const groups = reviewTables(JSON.parse(readFileSync(registry,'utf8')).states);
+  const groups = buildReviewTables(JSON.parse(readFileSync(registry,'utf8')).states);
   function position(game,address) {
     const {positions,fields}=JSON.parse(gunzipSync(Buffer.from(groups['review-'+game],'base64')));
     assert.ok(Object.hasOwn(positions,address),address);
@@ -22,7 +22,7 @@ describe('Table reviews on the generated deck', () => {
 
   it('the short solo end addresses build a one-seat Ladder and Flash podium', () => {
     const rows = JSON.parse(readFileSync(registry,'utf8')).states;
-    const {'review-flash':flashPart} = boardReviews(rows.filter(({state}) =>
+    const {'review-flash':flashPart} = buildBoardReviewParts(rows.filter(({state}) =>
       state === '?screen=end&game=flash&seats=1'));
     const flashKey = 'game=flash&screen=end&seats=1';
     assert.ok(Object.hasOwn(flashPart.positions,flashKey),flashKey);
@@ -74,7 +74,7 @@ describe('Table reviews on the generated deck', () => {
 
   it('RV.03 projects a Flash question with the longest clue among matching opening faces', () => {
     const page='cloudforest/index.html';
-    const {'review-flash':{positions,fields}}=boardReviews([{page,state:'?game=flash&state=question'}]);
+    const {'review-flash':{positions,fields}}=buildBoardReviewParts([{page,state:'?game=flash&state=question'}]);
     const row=positions['game=flash&state=question'];
     const q=fields.question[row.question];
     assert.ok(q?.id,'the registered question projects an open question');
@@ -137,7 +137,7 @@ describe('Seats in both review builders',()=>{
     it('AF.09 '+ids.length+' occupied seats keep their physical IDs, slots and portraits',()=>{
       const params=new URLSearchParams({seats:String(ids.length)});
       const address='?'+params;
-      const {'review-last-card':packed}=ids.length===1 ? {} : reviewTables([{page:'cloudforest/index.html',state:address}]);
+      const {'review-last-card':packed}=ids.length===1 ? {} : buildReviewTables([{page:'cloudforest/index.html',state:address}]);
       const {positions,fields}=packed ? JSON.parse(gunzipSync(Buffer.from(packed,'base64'))) : {};
       const lastCardSeats=ids.length===1 ? null : fields.seats[positions[address].seats];
       const flashSeats=reviewPosition(flash,params).table.seats;

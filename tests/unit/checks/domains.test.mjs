@@ -1,5 +1,5 @@
 // Unit tests of the domains check (scripts/check/domains.mjs), on made trees. Claims, from its header:
-//   1. Two apps that keep to their folders, and a built page that loads only files of its own dist/, end green on
+//   1. Two apps that keep to their folders, and a built page that loads only its product or shared files, end green on
 //      `N files read, N built pages read, 0 findings`.
 //   2. A tree with no app file and no built page ends red with the reason for each unit read 0 times.
 //   3. An app's file that names another app's folder is a finding naming the other app.
@@ -11,25 +11,25 @@ import { makeTree, runCheck, removeTrees } from './tree.mjs';
 const tree = (changes = {}) => makeTree({
   'src/soup/x.mjs': '// soup\nexport const a = 1;\n',
   'src/balloon/x.mjs': '// balloon\nexport const b = 1;\n',
-  'src/apps/soup/dist/soup/index.html': '<link rel="stylesheet" href="../soup.css"><a href="../../balloon/index.html">go</a>',
+  'dist/soup/index.html': '<link rel="stylesheet" href="soup.css"><a href="../balloon/index.html">go</a>',
   ...changes,
 });
 
 describe('domains check', () => {
   after(removeTrees);
 
-  const page = 'src/apps/soup/dist/soup/index.html';
-  const card = '<a href="../../../balloon/dist/balloon/card.html">Card</a>';
+  const page = 'dist/soup/index.html';
+  const card = '<a href="../balloon/card.html">Card</a>';
   const check = resource => runCheck('all', tree({
     [page]: card + `<script src="${resource}"></script>`,
   }), ['--check=domains']);
-  const sibling = '../../../balloon/dist/balloon/card.js';
+  const sibling = '../balloon/card.js';
 
   it('N139 allows a sibling card link while rejecting a resource loaded from the same sibling', () => {
     const planted = check(sibling);
     assert.equal(planted.code, 1);
-    assert.deepEqual(planted.lines.filter(line => line.startsWith('domains: src/')), [
-      `domains: ${page}: loads ${sibling}, outside its dist/`,
+    assert.deepEqual(planted.lines.filter(line => line.startsWith('domains: dist/')), [
+      `domains: ${page}: loads ${sibling}, outside its product and shared resources`,
     ]);
     assert.ok(planted.lines.includes('domains: 2 files read, 1 built pages read, 1 finding'));
   });
@@ -64,8 +64,8 @@ describe('domains check', () => {
     assert.deepEqual(runCheck('domains', root).lines.slice(0, -1), ['domains: src/soup/x.mjs:2: reaches balloon']);
   });
 
-  it('finds a built page that loads a file outside its dist/', () => {
-    const result = runCheck('domains', tree({ 'src/apps/soup/dist/soup/index.html': '<script src="../../../elsewhere/a.js"></script>' }));
-    assert.ok(result.lines.includes('domains: src/apps/soup/dist/soup/index.html: loads ../../../elsewhere/a.js, outside its dist/'));
+  it('finds a built page that loads a file outside its product and shared resources', () => {
+    const result = runCheck('domains', tree({ 'dist/soup/index.html': '<script src="../../../elsewhere/a.js"></script>' }));
+    assert.ok(result.lines.includes('domains: dist/soup/index.html: loads ../../../elsewhere/a.js, outside its product and shared resources'));
   });
 });

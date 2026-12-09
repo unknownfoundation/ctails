@@ -9,7 +9,7 @@ import { E } from '../../../scripts/build/escape.mjs';
 import { use } from '../build/drawings.mjs';
 import { renderReadingSheet } from '../../shared/views/windows/sheet.mjs';
 import { renderNamedSourceLink } from '../../shared/views/sources/source-links.mjs';
-import { OUT_TAB } from './face.mjs';
+import { NEW_TAB_ATTRIBUTES } from './face.mjs';
 import { renderAboutBody } from '../../shared/views/windows/about.mjs';
 
 const PRODUCT = 'cloudforest';
@@ -17,7 +17,7 @@ const CREDITS_SOURCE = 'https://game-icons.net/';
 const CREDITS_LICENCE = 'https://creativecommons.org/licenses/by/3.0/';
 
 const wordSpan = key => `<span data-label="${key}">${T(key)}</span>`;
-const outLink = (address, name) => `<a href="${E(address)}"${OUT_TAB}>${name}${use('mk-out', 'out')} <span class="vh" data-label="common.newTab">${T('common.newTab')}</span></a>`;
+const outLink = (address, name) => `<a href="${E(address)}"${NEW_TAB_ATTRIBUTES}>${name}${use('mk-out', 'out')} <span class="vh" data-label="common.newTab">${T('common.newTab')}</span></a>`;
 const awsLink = (address, label, key) => {
   return key && /(?:^|\.)amazon\.com$|(?:^|\.)amazonaws\.com$/.test(new URL(address).hostname)
     ? renderNamedSourceLink({source:{address,label:key,name:T(key)},word:T,escape:E}) : outLink(address,label);
@@ -32,7 +32,7 @@ export default () => renderReadingSheet({
     about:ABOUT,product:PRODUCT,label:wordSpan,facts:renderAwsDocumentation(attribution),
     privacy:p('about.parts.privacy.cloudforest'),
     credits:renderAwsLicences(attribution) + renderBundledCredits(attribution) + `
-      <dl class="a-list">
+      <dl class="credits-list">
         ${credit('cardIcons', 'cardIconsBy', ' ' + outLink(CREDITS_LICENCE, wordSpan('about.credits.cardIconsLicence')), outLink(CREDITS_SOURCE, wordSpan('about.credits.cardIconsSource')) + ' ')}
         ${credit('marks', 'marksBy', ' ' + wordSpan('credits.ownLicence'))}
       </dl>`,

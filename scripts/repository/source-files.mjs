@@ -3,15 +3,18 @@ import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node
 import { isAbsolute, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT, readSourcePopulation } from '../build/places.mjs';
-import { isRelativePath } from '../verify/build-distributions.mjs';
 
 const sourcesByRoot = new Map();
 const CODE_ROLES = Object.freeze(['build', 'components', 'consts', 'features', 'lib', 'views', 'styles', 'managers',
   'adapters', 'interaction', 'sound', 'engine', 'chronology', 'reference', 'config']);
-const BUILT_OUTPUT = /^src\/apps\/[^/]+\/dist(?:\/|$)/;
+function isRelativePath(path) {
+  return typeof path === 'string' && Boolean(path) && path !== '.' && path !== '..' &&
+    path === posix.normalize(path) && !posix.isAbsolute(path) && !path.startsWith('../') &&
+    !path.endsWith('/') && !path.includes('\\') && !path.includes('\0');
+}
 
 export function isAuthoredSource(path) {
-  return (path.startsWith('src/') || path.startsWith('data/')) && !BUILT_OUTPUT.test(path);
+  return path.startsWith('src/') || path.startsWith('data/');
 }
 
 export function resolveSourceRoot(url, path) {

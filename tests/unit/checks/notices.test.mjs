@@ -120,7 +120,7 @@ function heldNoticeCheck(credit) {
     'scripts/check/notices/sites.json': ['cloudsoup'],
     'data/cloudsoup/schemas/index.schema.json': { type: 'object', required: ['aws'] },
     'data/cloudsoup/index.json': { aws: AWS },
-    'src/apps/cloudsoup/dist/cloudsoup/index.html': `<body>${FOUR}\n<img src="../family/icons/aws/Arch_Amazon-S3_64.svg">${credit}</body>`,
+    'dist/cloudsoup/index.html': `<body>${FOUR}\n<img src="../family/icons/aws/Arch_Amazon-S3_64.svg">${credit}</body>`,
   }));
 }
 
@@ -163,7 +163,7 @@ describe('notices check', () => {
 
   it('reads the index of a made site data by --dry and finds the address it does not hold', () => {
     const files = { ...LOCALES, 'data/cloudsoup/schemas/index.schema.json': { type: 'object', required: ['aws'] },
-      'data/cloudsoup/index.json': {aws: {}}, 'src/apps/cloudsoup/dist/cloudsoup/index.html': `<body>${FOUR}</body>` };
+      'data/cloudsoup/index.json': {aws: {}}, 'dist/cloudsoup/index.html': `<body>${FOUR}</body>` };
     const result = runCheck('notices', makeTree(files), ['cloudsoup', '--dry']);
     assert.equal(result.code, 1);
     assert.ok(result.lines.some((line) => line.includes('needs site.aws.trademark_guidelines, which the index of cloudsoup does not hold')));

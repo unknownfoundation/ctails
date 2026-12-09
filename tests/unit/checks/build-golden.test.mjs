@@ -1,4 +1,4 @@
-// The golden compares the bytes and paths of all five distributions.
+// The golden compares the bytes and paths of the complete root distribution.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { compareGolden, distributionRoots, saveGolden } from '../../../scripts/t
 function build(t) {
   const root = mkdtempSync(join(tmpdir(), 'build-golden-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const folder of Object.values(distributionRoots)) {
+  for (const folder of ['dist', ...['cloudsoup', 'cloudforest', 'cloudballoon', 'cloudsunset'].map(site => 'dist/' + site)]) {
     mkdirSync(join(root, folder), { recursive: true });
     writeFileSync(join(root, folder, '.index'), 'held');
   }
@@ -18,17 +18,17 @@ function build(t) {
 }
 
 describe('build golden', () => {
-  it('MV.11 compares relocated distributions by identity and finds exactly one changed file', t => {
+  it('MV.11 compares a relocated distribution by identity and finds exactly one changed file', t => {
     const root = build(t);
     const golden = saveGolden(root, 'accepted');
-    const movedRoots = { ...distributionRoots, cloudsunset: 'relocated/cloudsunset/dist' };
-    mkdirSync(join(root, 'relocated/cloudsunset'), { recursive: true });
-    renameSync(join(root, distributionRoots.cloudsunset), join(root, movedRoots.cloudsunset));
+    const movedRoots = { site: 'relocated/dist' };
+    mkdirSync(join(root, 'relocated'), { recursive: true });
+    renameSync(join(root, distributionRoots.site), join(root, movedRoots.site));
 
-    assert.ok(golden.files.some(file => file.distribution === 'cloudsunset' && file.path === '.index'));
+    assert.ok(golden.files.some(file => file.distribution === 'site' && file.path === 'cloudsunset/.index'));
     assert.deepEqual(compareGolden(root, golden, movedRoots), []);
-    writeFileSync(join(root, movedRoots.cloudsunset, '.index'), 'Held');
-    assert.deepEqual(compareGolden(root, golden, movedRoots), [{ path: 'cloudsunset/.index', change: 'changed' }]);
+    writeFileSync(join(root, movedRoots.site, 'cloudsunset/.index'), 'Held');
+    assert.deepEqual(compareGolden(root, golden, movedRoots), [{ path: 'site/cloudsunset/.index', change: 'changed' }]);
   });
 
   it('CB.10 compares a second build, then names added, changed and removed paths', t => {
@@ -43,11 +43,11 @@ describe('build golden', () => {
     writeFileSync(join(candidate, 'dist/.index'), 'Held');
     assert.deepEqual(compareGolden(candidate, golden), [{ path: 'site/.index', change: 'changed' }]);
     writeFileSync(join(candidate, 'dist/added'), 'added');
-    rmSync(join(candidate, 'src/apps/cloudsunset/dist/.index'));
+    rmSync(join(candidate, 'dist/cloudsunset/.index'));
     assert.deepEqual(compareGolden(candidate, golden), [
-      { path: 'cloudsunset/.index', change: 'removed' },
       { path: 'site/.index', change: 'changed' },
       { path: 'site/added', change: 'added' },
+      { path: 'site/cloudsunset/.index', change: 'removed' },
     ]);
   });
 
@@ -91,8 +91,8 @@ describe('build golden', () => {
     writeFileSync(join(site, 'package.json'), JSON.stringify({ scripts: { build: 'node build.mjs' } }));
     writeFileSync(join(site, 'build.mjs'), `
       import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-      for (const folder of ['dist', 'src/apps/cloudballoon/dist', 'src/apps/cloudforest/dist', 'src/apps/cloudsoup/dist',
-        'src/apps/cloudsunset/dist']) {
+      for (const folder of ['dist', 'dist/cloudballoon', 'dist/cloudforest', 'dist/cloudsoup',
+        'dist/cloudsunset']) {
         mkdirSync(folder, { recursive: true });
         writeFileSync(folder + '/index.html', readFileSync('index.html'));
       }
@@ -141,8 +141,8 @@ function comparisonRepository(t) {
     return result.stdout.trim();
   };
   git('init', '--quiet');
-  const files = Object.fromEntries(['dist', 'src/apps/cloudballoon/dist', 'src/apps/cloudforest/dist',
-    'src/apps/cloudsoup/dist', 'src/apps/cloudsunset/dist'].map(path => [path + '/index.html', 'Held']));
+  const files = Object.fromEntries(['dist', 'dist/cloudballoon', 'dist/cloudforest',
+    'dist/cloudsoup', 'dist/cloudsunset'].map(path => [path + '/index.html', 'Held']));
   const writeDelivery = (revisionName, deliveredFiles = files, fails = false) => {
     writeFileSync(join(repository, 'delivery.json'), JSON.stringify({ revisionName, files: deliveredFiles, fails }));
   };
@@ -188,9 +188,9 @@ describe('comparing committed builds', () => {
 
   it('added and removed delivered files are both named', t => {
     const { files, commit, compare } = comparisonRepository(t);
-    const base = commit('Base', { ...files, 'src/apps/cloudsunset/dist/removed.html': 'Removed' });
+    const base = commit('Base', { ...files, 'dist/cloudsunset/removed.html': 'Removed' });
     const candidate = commit('Candidate', { ...files, 'dist/added.html': 'Added' });
-    assertComparison(compare(base, candidate), base, candidate, ['added: site/added.html', 'removed: cloudsunset/removed.html']);
+    assertComparison(compare(base, candidate), base, candidate, ['added: site/added.html', 'removed: site/cloudsunset/removed.html']);
   });
 
   it('a missing revision is named whether it is the base or candidate', t => {
@@ -590,18 +590,18 @@ describe('comparison scratch placement', () => {
 });
 
 describe('missing delivered members', () => {
-  it('names every removed file even when the candidate omits an entire distribution', t => {
+  it('names every removed file even when the candidate omits an entire product directory', t => {
     const { files, commit, compare } = comparisonRepository(t);
-    const held = { ...files, 'src/apps/cloudsunset/dist/other.html': 'Held', 'dist/other.html': 'Held' };
+    const held = { ...files, 'dist/cloudsunset/other.html': 'Held', 'dist/other.html': 'Held' };
     const base = commit('Base', held);
     const equal = commit('Equal', held);
     const delivered = { ...files };
-    delete delivered['src/apps/cloudsunset/dist/index.html'];
+    delete delivered['dist/cloudsunset/index.html'];
     const candidate = commit('Candidate', delivered);
 
     assertComparison(compare(base, equal), base, equal, []);
     assertComparison(compare(base, candidate), base, candidate, [
-      'removed: site/other.html', 'removed: cloudsunset/index.html', 'removed: cloudsunset/other.html',
+      'removed: site/other.html', 'removed: site/cloudsunset/index.html', 'removed: site/cloudsunset/other.html',
     ]);
   });
 });

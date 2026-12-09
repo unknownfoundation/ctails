@@ -33,20 +33,20 @@ describe('the source population of repository checks', () => {
     const marker = ['TO', 'DO'].join('') + '\n';
     const paths = [
       'tracked.md', 'untracked.md', 'forced/tracked.md', 'private-notes/guide.md', 'local-notes.md', 'excluded/guide.md',
-      'dist/guide.md', 'reports/guide.md', 'src/apps/cloudsoup/dist/guide.md',
+      'dist/guide.md', 'reports/guide.md', 'dist/cloudsoup/guide.md',
     ];
     const root = repository(t, {
       ...Object.fromEntries(paths.map(path => [path, marker])),
       'src/shared/config/robots-agents.json': '{"allowed": []}',
       'dist/index.html': '<html><head></head><body></body></html>',
-      'src/apps/cloudsoup/dist/cloudsoup/index.html': '<html><head></head><body></body></html>',
+      'dist/cloudsoup/index.html': '<html><head></head><body></body></html>',
     }, ['tracked.md', 'forced/tracked.md', 'src/shared/config/robots-agents.json']);
 
     const built = runCheck('robots', root);
     assert.equal(built.code, 1, built.stderr);
     assert.deepEqual(built.lines, [
+      'robots: dist/cloudsoup/index.html: missing robots meta in the head',
       'robots: dist/index.html: missing robots meta in the head',
-      'robots: src/apps/cloudsoup/dist/cloudsoup/index.html: missing robots meta in the head',
       'robots: 2 built pages read, 0 robots metas read, 2 findings',
     ]);
     const mentions = runCheck('mentions', root);

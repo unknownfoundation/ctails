@@ -22,17 +22,17 @@ it('reads a Git build tree at the site root and fails for an unbuilt reference',
   const root = mkdtempSync(join(tmpdir(), 'page-reference-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   write(root, 'src/fixture/pages.json', '{}');
-  write(root, 'src/apps/fixture/dist/index.html', '<p>Before</p>');
+  write(root, 'dist/fixture/index.html', '<p>Before</p>');
   const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' });
   git('init', '-q');
   git('add', '.');
   const reference = git('write-tree').trim();
-  write(root, 'src/apps/fixture/dist/index.html', '<p>After</p>');
+  write(root, 'dist/fixture/index.html', '<p>After</p>');
   const run = against => spawnSync(process.execPath, [SCRIPT, 'fixture', '--root=' + root, '--against=' + against],
     { encoding: 'utf8' });
   const good = run(reference);
   assert.equal(good.status, 0, good.stderr);
-  assert.equal(good.stdout, 'index.html\n');
+  assert.equal(good.stdout, 'fixture/index.html\n');
   const missing = run(join(root, 'unknown'));
   assert.equal(missing.status, 2);
   assert.match(missing.stderr, /reference|revision/i);
@@ -42,9 +42,9 @@ it('reads only the local Git build tree when the site is inside a larger checkou
   const root = mkdtempSync(join(tmpdir(), 'page-reference-scope-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const site = join(root, 'products/site');
-  write(root, 'src/apps/fixture/dist/index.html', '<p>Other build</p>');
+  write(root, 'dist/fixture/index.html', '<p>Other build</p>');
   write(site, 'src/fixture/pages.json', '{}');
-  write(site, 'src/apps/fixture/dist/index.html', '<p>Local build</p>');
+  write(site, 'dist/fixture/index.html', '<p>Local build</p>');
   const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' });
   git('init', '-q');
   git('add', '.');
@@ -65,10 +65,10 @@ it('every comparison uses a prepared reference and refuses a source-only revisio
   git('init', '-q');
   git('add', '.');
   const source = git('write-tree').trim();
-  write(root, 'src/apps/cloudsoup/dist/index.html', '<p>Before</p>');
+  write(root, 'dist/cloudsoup/index.html', '<p>Before</p>');
   git('add', '.');
   const built = git('write-tree').trim();
-  write(root, 'src/apps/cloudsoup/dist/index.html', '<p>After</p>');
+  write(root, 'dist/cloudsoup/index.html', '<p>After</p>');
 
   const output = join(reportFixture(t, 'addresses'), 'changed.txt');
   const base = new URL('../../', import.meta.url);
@@ -89,7 +89,7 @@ it('every comparison uses a prepared reference and refuses a source-only revisio
   try {
     assert.equal(readFileSync(opened.a.path('index.html'), 'utf8'), '<p>Before</p>');
   } finally { opened.done(); }
-  assert.equal(readFileSync(output, 'utf8'), 'index.html\n');
+  assert.equal(readFileSync(output, 'utf8'), 'cloudsoup/index.html\n');
 });
 
 it('N013 selects both published pages that consume a changed deferred image', t => {
@@ -97,7 +97,7 @@ it('N013 selects both published pages that consume a changed deferred image', t 
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const reference = join(root, 'reference');
   const candidate = join(root, 'candidate');
-  const dist = 'src/apps/cloudsoup/dist/';
+  const dist = 'dist/';
   const consumers = ['cloudsoup/areas/storage/index.html', 'cloudsoup/services/object-storage/index.html'];
   const image = 'cloudsoup/icons/storage.svg';
   for (const tree of [reference, candidate]) {

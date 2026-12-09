@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { forest, ruleBook } from '../../src/cloudforest/build/page-data.mjs';
 import { buildReviewTable as frozenTable } from '../../src/cloudforest/build/table-reviews.mjs';
-import { collectReviewPosition } from '../../src/cloudforest/build/collect-review.mjs';
+import { buildCollectReviewPosition } from '../../src/cloudforest/build/collect-review.mjs';
 import { collectGame as collect } from '../../src/cloudforest/engine/games/game-collect.mjs';
 import { lastCardGame } from '../../src/cloudforest/engine/games/game-last-card.mjs';
 import { createTableEngine as tableEngine } from '../../src/cloudforest/engine/table.mjs';
@@ -12,7 +12,7 @@ const LAST_CARD_ORDER = ['queen', 'number', 'ace', 'jack', 'joker', 'king'];
 const MOVE_LIMIT = 1000;
 const GAMES = new Map([
   ['last-card', [lastCardGame, params => frozenTable('last-card', params)]],
-  ['collect', [collect, collectReviewPosition]],
+  ['collect', [collect, buildCollectReviewPosition]],
 ]);
 const QUESTIONS = new Map(forest.cards.map(card => [card.id, card]));
 

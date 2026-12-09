@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { resolveSourcePath } from '../../lib/roots.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 
-const built = fileURLToPath(new URL('../../../src/apps/cloudforest/dist/cloudforest/', import.meta.url));
+const built = fileURLToPath(new URL('../../../dist/cloudforest/', import.meta.url));
 const site = fileURLToPath(new URL('../../../', import.meta.url));
 const read = file => readFileSync(join(built,file),'utf8');
 

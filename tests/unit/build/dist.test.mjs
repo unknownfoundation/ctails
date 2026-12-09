@@ -22,5 +22,5 @@ it('an existing app without a build reaches the missing distribution error, not 
   assert.match(unknown.stderr, /usage: node scripts\/build\/dist\.mjs/);
   const existing = spawnSync(process.execPath, [builder, 'demo'], { encoding: 'utf8' });
   assert.equal(existing.status, 1, existing.stderr);
-  assert.match(existing.stderr, /ENOENT.*demo\/dist/);
+  assert.match(existing.stderr, /ENOENT.*dist\/demo/);
 });

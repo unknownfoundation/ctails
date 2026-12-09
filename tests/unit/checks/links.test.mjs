@@ -13,8 +13,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
-const SUNSET = 'src/apps/cloudsunset/dist/cloudsunset/index.html';
-const SOUP = 'src/apps/cloudsoup/dist/cloudsoup/storage/index.html';
+const SUNSET = 'dist/cloudsunset/index.html';
+const SOUP = 'dist/cloudsoup/storage/index.html';
 const SOUP_PAGE = '<html><body><article id="amazon-ebs">Block storage</article></body></html>';
 const page = (links) => `<html><body>${links.map((href) => `<a href="${href}">x</a>`).join('')}</body></html>`;
 
@@ -62,15 +62,15 @@ describe('links check', () => {
     assert.equal(missing.stderr.trim(), 'links: --assembled needs a folder');
   });
 
-  it('finds a missing product in the assembled site even when the app build has the page', () => {
+  it('finds a missing product in an export even when the root build has the page', () => {
     const bar = '<nav><a href="../cloudsoup/index.html">Cloud Soup</a></nav>';
     const root = makeTree({
-      [SUNSET]: bar, 'src/apps/cloudsoup/dist/cloudsoup/index.html': SOUP_PAGE,
-      'dist/cloudsunset/index.html': bar, 'dist/index.html': page(['cloudsunset/index.html']),
+      [SUNSET]: bar, 'dist/cloudsoup/index.html': SOUP_PAGE,
+      'export/cloudsunset/index.html': bar, 'export/index.html': page(['cloudsunset/index.html']),
     });
-    const result = runCheck('links', root, [`--assembled=${root}/dist`]);
+    const result = runCheck('links', root, [`--assembled=${root}/export`]);
     assert.equal(result.code, 1, result.lines.join('\n'));
-    assert.ok(result.lines.some((line) => line.includes('dist/cloudsunset/index.html: links to ../cloudsoup/index.html')));
+    assert.ok(result.lines.some((line) => line.includes('export/cloudsunset/index.html: links to ../cloudsoup/index.html')));
     assert.equal(result.last, 'links: 2 built pages read, 2 links to pages read, 1 finding');
   });
 
@@ -83,7 +83,7 @@ describe('links check', () => {
   it('finds a link to a page no site builds, with its page and its link', () => {
     const result = runCheck('links', makeTree({ [SUNSET]: page(['../cloudsoup/compute/index.html#aws-amplify']), [SOUP]: SOUP_PAGE }));
     assert.equal(result.code, 1);
-    assert.ok(result.lines.includes('links: src/apps/cloudsunset/dist/cloudsunset/index.html: links to ../cloudsoup/compute/index.html#aws-amplify, a page no site builds (cloudsoup/compute/index.html)'));
+    assert.ok(result.lines.includes('links: dist/cloudsunset/index.html: links to ../cloudsoup/compute/index.html#aws-amplify, a page no site builds (cloudsoup/compute/index.html)'));
   });
 
   it('finds a link whose anchor names no element of the page it leads to', () => {
@@ -98,7 +98,7 @@ describe('links check', () => {
   });
 
   it('passes a link to a page of its own site, and a link with a query', () => {
-    const files = { 'src/apps/cloudforest/dist/cloudforest/index.html': page(['deck.html?game=last-card', 'index.html']), 'src/apps/cloudforest/dist/cloudforest/deck.html': '<html><body></body></html>' };
+    const files = { 'dist/cloudforest/index.html': page(['deck.html?game=last-card', 'index.html']), 'dist/cloudforest/deck.html': '<html><body></body></html>' };
     const result = runCheck('links', makeTree(files));
     assert.equal(result.code, 0, result.lines.join('\n'));
     assert.match(result.last, /2 links to pages read, 0 findings$/);

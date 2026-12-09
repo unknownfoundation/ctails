@@ -12,13 +12,13 @@
 .choice:is([data-state="right"], [data-state="answer"], [data-state="wrong"]) .choice-mark { background: currentColor; }
 .choice:is([data-state="right"], [data-state="answer"], [data-state="wrong"]) > .choice-face > .choice-mark::after { display: none; }
 .choice:is([data-state="right"], [data-state="answer"], [data-state="wrong"]) .choice-sign { display: block; }
-.choice:is([data-state="right"], [data-state="answer"]) .sign-right, .choice[data-state="wrong"] .sign-wrong { display: inline; }
+.choice:is([data-state="right"], [data-state="answer"]) .choice-sign-right, .choice[data-state="wrong"] .choice-sign-wrong { display: inline; }
 
 /* The note can wrap with the words while the mark aligns to the whole face. */
 .choice-words { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: center;
   min-inline-size: 0; gap: var(--s-1) var(--s-3); }
-.choice-note:has(.note-w:empty) { display: none; }
-.choice-words:has(.note-w:not(:empty)) .choice-text { flex-basis: 100%; }
+.choice-note:has(.choice-note-words:empty) { display: none; }
+.choice-words:has(.choice-note-words:not(:empty)) .choice-text { flex-basis: 100%; }
 .choice.is-sentence .choice-face { padding-block: var(--s-3); }
 .choice.is-sentence .choice-text { flex: 1 1 calc(var(--s-8) * 2); line-height: var(--lh-wrap); }
 

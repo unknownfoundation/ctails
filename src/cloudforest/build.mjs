@@ -16,8 +16,8 @@ import { readCardSuit, suitWord, cardChoiceLabel, JOKER_KIND_ID } from './engine
 import { CONFIG, SOUNDS } from './build/config.mjs';
 import { pages, parts } from './build/page.mjs';
 import { endReviews } from './build/end-reviews.mjs';
-import { reviewTables } from './build/table-reviews.mjs';
-import { boardReviews } from './build/board-review-parts.mjs';
+import { buildReviewTables } from './build/table-reviews.mjs';
+import { buildBoardReviewParts } from './build/board-review-parts.mjs';
 import * as states from './engine/states.mjs';
 import { GAME_FLASH } from './engine/games.mjs';
 import { ANSWERS_ALOUD } from './engine/seats.mjs';
@@ -26,9 +26,9 @@ import { resolveAceReasonWordKey } from './engine/deck/ace-reason.mjs';
 import { GAME } from './engine/offer.mjs';
 import { focusAfterTableAction } from './managers/table/table-focus.mjs';
 import { boardView } from './views/table/board-view.mjs';
-import { collectBoard } from './views/table/collect-board.mjs';
+import { renderCollectBoard } from './views/table/collect-board.mjs';
 import { lastCardBoard } from './views/table/last-card-board.mjs';
-import { ladderBoard } from './views/table/ladder-board.mjs';
+import { renderLadderBoard } from './views/table/ladder-board.mjs';
 import { flashBoard } from './views/table/flash-board.mjs';
 import { checkPage, figuresInWords, wordsShown } from '../../scripts/build/page-checks.mjs';
 import { soundScript, soundsPlayed } from '../../scripts/build/sound.mjs';
@@ -52,8 +52,8 @@ function buildPageParts() {
   const contents = parts();
   const reviewStates = JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP, 'pages.json'))).states;
   const addresses=[...reviewStates,...(REVIEW_ADDRESSES?endReviews.map(({state})=>({page:'cloudforest/index.html',state})):[])];
-  Object.assign(contents, reviewTables(addresses));
-  const flashPositions=boardReviews(addresses.filter(row=>new URLSearchParams(row.state).get('game')===GAME.flash))['review-flash'];
+  Object.assign(contents, buildReviewTables(addresses));
+  const flashPositions=buildBoardReviewParts(addresses.filter(row=>new URLSearchParams(row.state).get('game')===GAME.flash))['review-flash'];
   contents['review-flash']=gzipSync(JSON.stringify(flashPositions),{level:constants.Z_BEST_COMPRESSION}).toString('base64');
   return contents;
 }
@@ -124,7 +124,7 @@ if (!problems) {
   if (!REVIEW_ADDRESSES) rmSync(join(PAGE_DIR,REVIEW_CASES_FILE),{force:true});
   writeDeferredIcons(contents,manifest);
   // The classic view script can load from a file URL. These same render functions run in the page-entry tests.
-  const views = {'last-card':lastCardBoard,collect:collectBoard,ladder:ladderBoard,flash:flashBoard};
+  const views = {'last-card':lastCardBoard,collect:renderCollectBoard,ladder:renderLadderBoard,flash:flashBoard};
   const browserViews = Object.entries(views).map(([id,render]) => JSON.stringify(id) + ':' + render.toString()).join(',\n');
   const bindings = Object.entries({...states,ANSWERS_ALOUD,GAME_FLASH,GAME,JOKER_KIND_ID,NUMBER_KIND}).map(([key,value]) => 'const '+key+'='+JSON.stringify(value)+';').join('\n');
   const readBrowserModuleBodies = paths => paths.map(path =>

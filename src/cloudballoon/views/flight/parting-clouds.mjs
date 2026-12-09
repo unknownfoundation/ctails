@@ -7,7 +7,7 @@ const renderPartingClouds = () => `  <div class="parting" aria-hidden="true">
     ${drawing('cloud-mirrored', { class: 'parting-cloud parting-cloud-left' })}
     ${drawing('cloud', { class: 'parting-cloud parting-cloud-right' })}
   </div>
-  <div class="parting parting-b" aria-hidden="true">
+  <div class="parting parting-desktop" aria-hidden="true">
     ${drawing('cloud', { class: 'desktop-parting-cloud desktop-parting-cloud-low' })}
     ${drawing('cloud', { class: 'desktop-parting-cloud desktop-parting-cloud-tall' })}
   </div>`;

@@ -315,7 +315,7 @@ describe('Cloud Forest rules pages', () => {
             await waitForRulesReturn(page,"Boolean(document.querySelector('#question-window[open]')?.checkVisibility())",'an answer is timed');
           }
           await pressRulesLink(page, link, 'ladder');
-          const save=()=>page.js("JSON.parse(localStorage.getItem(localStorage.getItem('cloudforest.game.current')))");
+          const save=()=>page.js("JSON.parse(localStorage.getItem(localStorage.getItem('cloudforest.current-table-key')))");
           const held=await save();
           assert.ok(held.covers.includes('pause'));
           await sleep(2200);

@@ -32,8 +32,8 @@ export function renderGameChoice(book = ruleBook) {
   <header class="screen-head">
     ${renderLargeMasthead()}
   </header>
-  <div class="screen-in">
-  <h2 class="choose-h" id="setup-h" tabindex="-1" data-label="setup.stepGame">${T('setup.stepGame')}</h2>
+  <div class="screen-inner">
+  <h2 class="choose-heading" id="setup-h" tabindex="-1" data-label="setup.stepGame">${T('setup.stepGame')}</h2>
   <noscript><p>${T('site.scripts')}</p></noscript>
   <form class="s-form" id="s-form" action="index.html">
     <ul class="games">

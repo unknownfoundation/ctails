@@ -88,10 +88,10 @@ describe('Forest game catalogue and identities', () => {
   it('6.13 registers the versioned save key and current pointer', () => {
     const keys = json('src/shared/storage-keys.json').keys;
     for (const [key,format] of [
-      ['cloudforest.game.v18.last-card',18],['cloudforest.game.v18.ladder',18],
-      ['cloudforest.game.v18.collect',18],['cloudforest.game.v18.flash',18],['cloudforest.settings.v7',7],
+      ['cloudforest.table-checkpoint.v18.last-card',18],['cloudforest.table-checkpoint.v18.ladder',18],
+      ['cloudforest.table-checkpoint.v18.collect',18],['cloudforest.table-checkpoint.v18.flash',18],['cloudforest.settings.v7',7],
     ]) assert.equal(keys.find(row => row.key === key)?.format, format,key);
-    assert.ok(keys.some(row => row.key === 'cloudforest.game.current'));
+    assert.ok(keys.some(row => row.key === 'cloudforest.current-table-key'));
   });
 
   it('6.14 and 6.20 resolve the recorded offers to the site game identities', () => {

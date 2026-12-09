@@ -50,7 +50,7 @@ export function resolveParts(root, site, parts) {
   const areas = rows.filter(row => row.id !== omit && (!populated || row[populated].length));
   const files = areas.map(({ id }) => {
     const name = prefix + id;
-    return { name, source: join('src/apps', site, 'dist', parts.out, name + '.js') };
+    return { name, source: join('dist', parts.out, name + '.js') };
   });
   return { ...parts, files: [...(parts.files ?? []), ...files] };
 }
@@ -127,14 +127,14 @@ export const renderListScript = (list) => `window.FamilyParts.declare(${JSON.str
 
 // Writes the parts and their list under dist/<out>/ when nothing is wrong; answers the list, the files it wrote (paths
 // in dist/) and the problems, and writes nothing where there is one.
-export function writeParts({ root, dist, parts, pages }) {
+export function writeParts({ root, dist, parts, pages, site = basename(dirname(dist)) }) {
   const read = (source) => {
     const sources = openSourceFiles(root);
     return sources.exists(source) ? sources.read(source, 'utf8') : null;
   };
   const budgets = readWeightBudgets(root);
   const { list, texts, problems } = listParts({ parts, read, budgets });
-  problems.push(...weighFirstLoads(pages, basename(dirname(dist)), budgets));
+  problems.push(...weighFirstLoads(pages, site, budgets));
   if (problems.length) return { list, files: [], problems };
   mkdirSync(join(dist, parts.out), { recursive: true });
   const written = [...list.map(({ file }) => file), LIST_JSON, LIST_SCRIPT];

@@ -82,7 +82,7 @@
     owlSleep = window.setTimeout(() => {
       closePauseOwl();
       if (mood === 'wake') schedulePausePeek();
-    },mood === 'wake' ? DATA.pauseOwlLookMs : ms('--pause-lid-open') + ms('--pause-peek-hold'));
+    },mood === 'wake' ? DATA.pauseOwlLookMilliseconds : ms('--pause-lid-open') + ms('--pause-peek-hold'));
   }
 
   onKey('wakePauseOwl', event => {

@@ -6,7 +6,7 @@ import { renderSourceNamedByField, renderSunsetSource } from '../../build/source
 import { drawing } from '../../build/drawings.mjs';
 import { prepareCardHeading } from '../../reference/card-heading.mjs';
 import { LINE_PICTURE } from '../../reference/record-kinds.mjs';
-import { ICON_HEAD } from '../../config/icon-sizes.mjs';
+import { ICON_HEAD_PX } from '../../config/icon-sizes.mjs';
 import { renderKindMark, renderServiceIcon, renderStatusMark } from './service-icon.mjs';
 import { renderStatementLine } from './statement-lines.mjs';
 import { renderDetailSection } from './section.mjs';
@@ -71,7 +71,7 @@ function renderRetirementNote({ note, name: partName, dates, source }) {
   const description = renderField(note.summary, { attrs: ' class="part-what"' });
   const summary = `<span class="retire-summary">${renderStatusMark(note.status)}${renderReplacement(note)}</span>`;
   const foot = renderNoteDates(dates) + renderRetirementLinks(source);
-  return `<p class="retire">${name}${description}${summary}${foot ? `<span class="retire-foot">${foot}</span>` : ''}</p>`;
+  return `<p class="retire">${name}${description}${summary}${foot ? `<span class="retirement-foot">${foot}</span>` : ''}</p>`;
 }
 
 function renderCardHeading(card, { area, at: pagePath, group }) {
@@ -84,7 +84,7 @@ function renderCardHeading(card, { area, at: pagePath, group }) {
   const description = hasIdenticalName ? '' : ` aria-describedby="${shortId}"`;
   const alias = hasIdenticalName ? '' : renderField(card.shortName, { attrs: ` id="${shortId}" class="vh"` });
   const formerNames = renderFormerNames(card, { tag: 'p', attrs: ' class="former-name"' });
-  return `<header class="head svc-head"><div class="masthead"><div class="title-row"><div class="plate">${renderServiceIcon(card, ICON_HEAD, pagePath)}<h1 id="${makeDomId(card.id, NAME)}" tabindex="-1"${description}>${name}</h1>${alias}</div></div>${renderField(group.name, { tag: 'h2', attrs: ' class="soup-tabs"' })}</div>${prepareRetirementNotes(card).map(renderRetirementNote).join('')}<div class="card-mascot">${renderBowl(card)}${renderCheckedDate(card.checkedOn)}</div>
+  return `<header class="head svc-head"><div class="masthead"><div class="title-row"><div class="plate">${renderServiceIcon(card, ICON_HEAD_PX, pagePath)}<h1 id="${makeDomId(card.id, NAME)}" tabindex="-1"${description}>${name}</h1>${alias}</div></div>${renderField(group.name, { tag: 'h2', attrs: ' class="soup-tabs"' })}</div>${prepareRetirementNotes(card).map(renderRetirementNote).join('')}<div class="card-mascot">${renderBowl(card)}${renderCheckedDate(card.checkedOn)}</div>
 <div class="defs">${renderKindMark('what')}${definitionsMarkup}${formerNames}</div>${renderPicture(card, pagePath)}</header>`;
 }
 
@@ -146,7 +146,7 @@ function renderServiceCard(card, area, pagePath, group) {
     ? `<nav class="marks" aria-labelledby="${nameId}"><ul>${present.map(({ kind, id, label }) => `<li><a data-kind="${kind}" href="#${id}">${renderKindMark(kind)}${renderLabelledWord(label)}</a></li>`).join('')}</ul></nav>` : '';
   const panels = otherPanels.map(entry => renderPanel(entry, card, pagePath));
   return attachStatementTargets(`<article class="soup-svc${present.length ? '' : ' brief'}" id="${makeDomId(card.id)}" data-group="${escapeHtmlValue(card.group)}" data-cycle="${groupCycleById.get(card.group)}" aria-labelledby="${nameId}">
-${marks}<div class="cols"><div class="col-main">${renderCardHeading(card, { area, at: pagePath, group: serviceGroup })}${renderPartNotes(card)}
+${marks}<div class="card-columns"><div class="col-main">${renderCardHeading(card, { area, at: pagePath, group: serviceGroup })}${renderPartNotes(card)}
 ${renderUseSections(card, pagePath, choosing)}${panels.join('')}${renderNumbers(card)}${costPanel}${renderSourceList(pagesStoodOn, card.id, { pricing: card.pricingPage, costId })}</div></div></article>`);
 }
 

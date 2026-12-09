@@ -10,11 +10,11 @@
   color: var(--l-ink);
 }
 .no-js button { display: none; }
-.a-list { display: grid; gap: var(--list-gap) var(--control-gap); }
-.a-list dt, .a-list a { font-weight: var(--label-w); }
-.a-list a .out { vertical-align: var(--icon-drop); }
+.credits-list { display: grid; gap: var(--list-gap) var(--control-gap); }
+.credits-list dt, .credits-list a { font-weight: var(--label-w); }
+.credits-list a .out { vertical-align: var(--icon-drop); }
 @scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
-  .a-list { grid-template-columns: auto minmax(0, 1fr); }
+  .credits-list { grid-template-columns: auto minmax(0, 1fr); }
 }
 .sheet { max-inline-size: var(--sheet-max); margin-inline: auto; padding: 0 var(--gutter) var(--s-7); }
 .sheet-head .title, .sheet-head .tools { position: static; margin: 0; min-block-size: 0; }

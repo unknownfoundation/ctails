@@ -12,4 +12,4 @@
 .fill-night { fill: var(--night-1); }
 .fill-shade { fill: var(--night-3); }
 .fill-row { fill: var(--row); }
-.s-cut { stroke: var(--row); }
+.stroke-row { stroke: var(--row); }

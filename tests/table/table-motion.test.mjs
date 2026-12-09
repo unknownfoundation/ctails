@@ -111,7 +111,7 @@ function pileFlight(id){
 }
 const resumeButton="document.querySelector('#cover [data-go=resume]')";
 const drawButton="document.querySelector('#draw-card')";
-const snapshot="JSON.parse(localStorage.getItem(localStorage.getItem('cloudforest.game.current')))";
+const snapshot="JSON.parse(localStorage.getItem(localStorage.getItem('cloudforest.current-table-key')))";
 
 describe('The Forest table in motion',()=>{
   let page;

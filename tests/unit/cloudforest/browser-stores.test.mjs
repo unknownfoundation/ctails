@@ -18,13 +18,13 @@ import { bindReadingSheet } from '../../../src/shared/interaction/reading-sheet.
 import { makeDeck, startBoardGame } from './board-game-position.mjs';
 import { makeSeats, storeFixture, storeSnapshot, storedSnapshot } from './fixtures.mjs';
 
-const current = 'cloudforest.game.current';
+const current = 'cloudforest.current-table-key';
 const settingsKey = 'cloudforest.settings.v7';
 const answerKey = 'cloudforest.answered.one';
 const soundKey = 'sound';
-const flashKey = 'cloudforest.game.v18.flash';
-const ladderKey = 'cloudforest.game.v18.ladder';
-const lastCardKey = 'cloudforest.game.v18.last-card';
+const flashKey = 'cloudforest.table-checkpoint.v18.flash';
+const ladderKey = 'cloudforest.table-checkpoint.v18.ladder';
+const lastCardKey = 'cloudforest.table-checkpoint.v18.last-card';
 const cards = makeDeck(100);
 const ids = cards.map(card => card.id);
 const seats = makeSeats(2);
@@ -207,9 +207,9 @@ async function paintConflict({table,events}) {
 describe('Browser stores at a Forest table', () => {
   it('F06 accepts a current Flash snapshot with a one-character table ID',()=>{
     const table={game:'flash',v:18,tableId:'x',revision:0,phase:'choose',seats,areas:['one'],answerMs:120000};
-    assert.equal(isSnapshot(table,'cloudforest.game.v18.flash'),true);
-    assert.equal(isSnapshot({...table,v:8},'cloudforest.game.v18.flash'),false);
-    assert.equal(isSnapshot({...table,tableId:''},'cloudforest.game.v18.flash'),false);
+    assert.equal(isSnapshot(table,'cloudforest.table-checkpoint.v18.flash'),true);
+    assert.equal(isSnapshot({...table,v:8},'cloudforest.table-checkpoint.v18.flash'),false);
+    assert.equal(isSnapshot({...table,tableId:''},'cloudforest.table-checkpoint.v18.flash'),false);
   });
   it('F06 an absent checkpoint differs from a saved position in either order',()=>{
     const table={game:'flash',tableId:'x',revision:0};
@@ -748,7 +748,7 @@ describe('Browser stores at a Forest table', () => {
     await finish(play,()=>{
       const snapshot=storedSnapshot(store);
       const keys=Array.from({length:store.length},(_,index)=>store.key(index));
-      assert.equal(keys.filter(key=>key.startsWith('cloudforest.game.v')).length,snapshot ? 1 : 0);
+      assert.equal(keys.filter(key=>key.startsWith('cloudforest.table-checkpoint.v')).length,snapshot ? 1 : 0);
       assert.equal(keys.filter(key=>key===settingsKey).length,1);
       const answered=JSON.parse(store.getItem(answerKey)).ids;
       assert.equal(new Set(answered).size,answered.length);

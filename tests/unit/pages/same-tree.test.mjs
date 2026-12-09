@@ -26,10 +26,10 @@ describe('same tree', () => {
   });
   it('RP.01 RP.02 confines both address list commands to the addresses report kind', t => {
     const before = makeTree({
-      'src/fixture/pages.json': '{}', 'src/apps/fixture/dist/index.html': '<p>Before</p>',
+      'src/fixture/pages.json': '{}', 'dist/fixture/index.html': '<p>Before</p>',
     });
     const after = makeTree({
-      'src/fixture/pages.json': '{}', 'src/apps/fixture/dist/index.html': '<p>After</p>',
+      'src/fixture/pages.json': '{}', 'dist/fixture/index.html': '<p>After</p>',
     });
     const name = 'address-probe-' + basename(after) + '.txt';
     for (const command of [changedPages, tool]) {
@@ -39,7 +39,7 @@ describe('same tree', () => {
         '--root=' + after, '--list=' + output], { cwd: site, encoding: 'utf8' });
       const accepted = run('reports/addresses/' + name);
       assert.equal(accepted.status, 0, accepted.stderr);
-      assert.equal(readFileSync(expected, 'utf8'), 'index.html\n');
+      assert.equal(readFileSync(expected, 'utf8'), 'fixture/index.html\n');
       rmSync(expected);
       for (const output of ['reports/' + name, ['test', 'results'].join('-') + '/' + name, join(after, name)]) {
         const file = resolve(site, output);
@@ -60,15 +60,15 @@ describe('same tree', () => {
   });
   it('writes sorted, runner-ready paths for changed, new and gone pages, including whole sites', t => {
     const before = makeTree({
-      'src/apps/a/dist/a/same.html': '<p a="1" b="2">&amp;</p>',
-      'src/apps/a/dist/a/changed.html': '<p><br></p>',
-      'src/apps/old/dist/old/index.html': '<p>gone</p>',
+      'dist/a/same.html': '<p a="1" b="2">&amp;</p>',
+      'dist/a/changed.html': '<p><br></p>',
+      'dist/old/index.html': '<p>gone</p>',
     });
     const after = makeTree({
-      'src/apps/a/dist/a/same.html': '<!--same--><p b="2" a="1">&#38;</p>',
-      'src/apps/a/dist/a/changed.html': '<p></p><br>',
-      'src/apps/new/dist/new/index.html': '<p>added</p>',
-      'src/apps/new/dist/new/style.css': '*{}',
+      'dist/a/same.html': '<!--same--><p b="2" a="1">&#38;</p>',
+      'dist/a/changed.html': '<p></p><br>',
+      'dist/new/index.html': '<p>added</p>',
+      'dist/new/style.css': '*{}',
     });
     const output = join(reportFixture(t, 'addresses'), 'changed.txt');
     function list(against, site = 'all') {
@@ -90,12 +90,12 @@ describe('same tree', () => {
     assert.equal(existsSync(output), false);
   });
   it('compares each build when two sites contain the same relative HTML path', t => {
-    const before = makeTree({ 'src/apps/a/dist/index.html': 'before', 'src/apps/b/dist/index.html': 'stable' });
-    const after = makeTree({ 'src/apps/a/dist/index.html': 'after', 'src/apps/b/dist/index.html': 'stable' });
+    const before = makeTree({ 'dist/a/index.html': 'before', 'dist/b/index.html': 'stable' });
+    const after = makeTree({ 'dist/a/index.html': 'after', 'dist/b/index.html': 'stable' });
     const output = join(reportFixture(t, 'addresses'), 'changed.txt');
     const run = spawnSync(process.execPath, [tool, `--against=${before}`, `--root=${after}`, `--list=${output}`], { encoding: 'utf8' });
     assert.equal(run.status, 0, run.stderr);
     assert.match(run.stdout, /2 pages checked, 1 changed, 0 new, 0 gone, 1 listed/);
-    assert.equal(readFileSync(output, 'utf8'), 'index.html\n');
+    assert.equal(readFileSync(output, 'utf8'), 'a/index.html\n');
   });
 });

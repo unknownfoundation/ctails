@@ -9,10 +9,8 @@ import { archive, buildArchive, PRODUCTS, runSite } from './archive.mjs';
 import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 
 function snapshot(root) {
-  return new Map(PRODUCTS.flatMap(site => {
-    const folder = join(root, 'src/apps', site, 'dist');
-    return builtFiles(folder).map(path => [site + '/' + path, readFileSync(join(folder, path))]);
-  }));
+  return new Map(builtFiles(join(root, 'dist')).filter(path => path !== '.ctales-build.json')
+    .map(path => [path, readFileSync(join(root, 'dist', path))]));
 }
 
 function buildProducts(root) {

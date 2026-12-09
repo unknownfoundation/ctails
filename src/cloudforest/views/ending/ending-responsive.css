@@ -1,5 +1,5 @@
 @scope (:root[data-screen-class="phone"]) {
-  .end .screen-in { gap: var(--s-2); }
+  .end .screen-inner { gap: var(--s-2); }
   .end-heading { gap: var(--s-2); }
   .end-heading .mh-small { display: none; }
   .end-winner { font-size: var(--t-4); }

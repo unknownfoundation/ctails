@@ -91,7 +91,7 @@ test('the range exception applies only between months in period tiles and group 
   const start = '<time datetime="2027-03">Mar</time>';
   const end = '<time datetime="2027-04">Apr 2027</time>';
   assert.deepEqual(uses(`<p>${start}${range.text}${end}</p><span class="sub-when">${range.text}</span>`), [false, false]);
-  const actual = uses(read('src/apps/cloudsunset/dist/cloudsunset/index.html'));
+  const actual = uses(read('dist/cloudsunset/index.html'));
   assert.ok(actual.length > 0);
   assert.ok(actual.every(Boolean));
 });

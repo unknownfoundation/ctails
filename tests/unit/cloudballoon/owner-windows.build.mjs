@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
 import { parse, walk } from '../../../scripts/check/html.mjs';
 
-const dir=new URL('../../../src/apps/cloudballoon/dist/cloudballoon/',import.meta.url);
+const dir=new URL('../../../dist/cloudballoon/',import.meta.url);
 const html=readFileSync(new URL('index.html',dir),'utf8');
 const css=readFileSync(new URL('cloudballoon.css',dir),'utf8');
 const has = (node,name) => node.attributes?.class?.split(' ').includes(name);

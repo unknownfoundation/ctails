@@ -1,5 +1,5 @@
 // Prepare the same comparison model for type rows and adjacent services.
-import { sectionColumns } from './section-columns.mjs';
+import { resolveSectionColumns } from './section-columns.mjs';
 
 const MEASURED = ['number', 'range'];
 const FLAG = 'flag';
@@ -33,5 +33,5 @@ export function prepareComparisonTable(table, { rowPrefix, items, reportProblem 
     });
     return { row, type, rowId, cells };
   });
-  return { rows, figureColumnsByIndex, columnCount: table.columns.length + 1, tracks: sectionColumns('table', rows.length) };
+  return { rows, figureColumnsByIndex, columnCount: table.columns.length + 1, tracks: resolveSectionColumns('table', rows.length) };
 }

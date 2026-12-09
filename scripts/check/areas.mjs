@@ -43,7 +43,7 @@ for (const q of quizzes) {
 }
 
 // Each toggle shows the area name. Its attributes carry the initial counts.
-const page = join(ROOT, 'src/apps', 'cloudforest', 'dist', 'cloudforest', 'index.html');
+const page = join(ROOT, 'dist', 'cloudforest', 'index.html');
 const toggles = [];
 if (pathExists(page)) {
   for (const node of walk(parse(read(page)))) {

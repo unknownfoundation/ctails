@@ -11,19 +11,19 @@
 .parted .parting-cloud-left { animation: parting-cloud-left var(--dur-part) var(--e-in-out) both; }
 .parted .parting-cloud-right { animation: parting-cloud-right var(--dur-part) var(--e-in-out) both; }
 
-.entering .parting-b { display: none; }   /* the second pair is a desktop's (below) */
+.entering .parting-desktop { display: none; }   /* the second pair is a desktop's (below) */
 @media (min-width: 64rem) {
   /* a desktop's entrance: two clouds in the sky beside the panel and behind it, both standing from the panel's right
      edge, their feet under the window's foot; the taller goes to the right, the lower sinks, from the first moment, and
      the aerostat rises with them. The panel is never covered. The band's pair above is a phone's */
   .entering .parting { display: none; }
-  .entering .parting-b { display: block; z-index: 40; }
+  .entering .parting-desktop { display: block; z-index: 40; }
   .desktop-parting-cloud { position: absolute; bottom: var(--part2-foot); left: calc(var(--page-edge) + var(--card-w) + var(--s-4)); width: auto; aspect-ratio: 49 / 33; overflow: visible; --part-out: var(--part2-out); }
   .desktop-parting-cloud-low { height: var(--part2-low); }
   .desktop-parting-cloud-tall { height: var(--part2-tall); }
-  .parted .desktop-parting-cloud-low { animation: part-sink var(--dur-part) var(--e-in-out) both; }
+  .parted .desktop-parting-cloud-low { animation: parting-cloud-sink var(--dur-part) var(--e-in-out) both; }
   .parted .desktop-parting-cloud-tall { animation: parting-cloud-right var(--dur-part) var(--e-in-out) both; }
 }
 @keyframes parting-cloud-left { 60% { opacity: 1; } to { transform: translateX(calc(-1 * var(--part-out))); opacity: 0; } }
 @keyframes parting-cloud-right { 60% { opacity: 1; } to { transform: translateX(var(--part-out)); opacity: 0; } }
-@keyframes part-sink { 60% { opacity: 1; } to { transform: translateY(var(--part2-sink)); opacity: 0; } }
+@keyframes parting-cloud-sink { 60% { opacity: 1; } to { transform: translateY(var(--part2-sink)); opacity: 0; } }

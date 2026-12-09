@@ -125,24 +125,15 @@ npm run browser:shards -- <addresses|frames|presses|motion|geometry> <site> --sh
 
 ## Two-Tree Comparisons
 
-Use the Forest engine command on source trees and the page-profile and CSS commands on prepared ordinary and review builds. [Testing](testing.md#forest-engine-comparison) describes their proofs and exit codes; see also [Paired Page Profiles](testing.md#paired-page-profiles). See also [Delivered CSS Comparison](testing.md#delivered-css-comparison). Supply absolute paths for the trees, census and receipts.
+Use the page-profile command on prepared ordinary and review builds. [Paired Page Profiles](testing.md#paired-page-profiles) describes its proof and exit codes. Supply absolute paths for the trees, census and receipts.
 
 ```text
-node scripts/verify/compare-css.mjs --base=<folder> --candidate=<folder> --mode=ordinary|review --receipt=<file>
-node scripts/verify/compare-forest.mjs --base=<folder> --candidate=<folder> [--partition=<number|qualification-number>] [--size=<count>]
-node tests/frames/compare-profiles.mjs --list --base=<folder> [--receipt=<file>] [--save-census=<file>]
-node tests/frames/compare-profiles.mjs --base=<folder> --candidate=<folder> --receipt=<file> [--census=<file>] [--ids=<list>] [--shards=<count>] [--port=<port>] [--check-paths] [--fingerprint]
-node tests/frames/compare-profiles.mjs --base=<folder> --first=<file> --second=<file> --receipt=<file> [--census=<file>] [--ids=<list>]
+node tests/frames/compare-profiles.mjs --list --base=<folder> [--base-review=<folder>] [--receipt=<file>] [--save-census=<file>]
+node tests/frames/compare-profiles.mjs --base=<folder> --base-review=<folder> --candidate=<folder> --candidate-review=<folder> --receipt=<file> [--census=<file>] [--ids=<list>] [--shards=<count>] [--port=<port>] [--check-paths] [--fingerprint]
+node tests/frames/compare-profiles.mjs --base=<folder> --base-review=<folder> --first=<file> --second=<file> --receipt=<file> [--census=<file>] [--ids=<list>]
 ```
 
-The CSS command reports consistent binding renames and attribute-order-only files; helper extractions on style-bearing lines remain flagged. It requires the pinned Node runtime for its bundled Acorn parser and exits `3` with a diagnostic if the parser is unavailable.
-
-| Key | Meaning |
-| --- | --- |
-| `renames` | Accepted binding pairs on script entries. |
-| `attributeOrderOnly` | Distribution and path of files differing only in attribute order. |
-
-The Forest command writes JSON to standard output and its count line to standard error. The page-profile command accepts up to eight browser slots and writes its observations to the named receipt.
+The page-profile command accepts up to eight browser slots and writes its observations to the named receipt.
 
 ## Review and Measurement
 

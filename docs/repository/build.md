@@ -6,7 +6,7 @@ Build runners require a package manifest in the source tree being built; they do
 
 ## Build a Product
 
-Choose a product and use its configuration guide to find its settings. Open the listed page from the product’s `dist/` folder under `src/<site>/`. Use the [assembled site](#assemble-and-serve) to follow the bar between products.
+Choose a product and use its configuration guide to find its settings. Open the listed page under the root `dist/` directory. The product writes its own directory and the shared family files it uses. Use the [assembled site](#assemble-and-serve) to follow the bar between products.
 
 
 | Command | Home Page | Settings |
@@ -38,7 +38,7 @@ Open an app's manifest when changing what the build includes. The style list dec
 
 ## Assemble and Serve
 
-The full build assembles the four public products in `dist/`. Each product keeps its own directory. Assembly collects the family files from all four builds into one directory. Where builds supply the same path, their bytes must match. Assembly checks registered pages, declared outputs, local dependencies, part indexes and the quiz catalogue.
+The full build creates the four public products directly in `dist/`. Each product keeps its own directory and shares one family directory. The final assembly validates registered pages, declared outputs, local dependencies, part indexes and the quiz catalogue, then writes the landing page, crawler rules and build inventory. It does not copy product files. A failed full build restores the previous output.
 
 ```sh
 npm run build
@@ -54,7 +54,7 @@ If the default port is occupied, pass zero to let the server choose an available
 npm run serve -- --port=0
 ```
 
-To assemble existing app builds into a scratch folder, use an empty folder or a previous assembly. A previous assembly must carry its build inventory, and the destination must sit outside the product builds. An older inventory with the same file hashes is accepted. If assembly refuses a destination because its inventory is absent, unreadable or inconsistent with its files, move the folder aside or remove it before building again.
+To export existing app builds into a scratch folder, use an empty folder or a previous assembly. A previous assembly must carry its build inventory, and the destination must sit outside the build and source folders. An older inventory with the same file hashes is accepted. If assembly refuses a destination because its inventory is absent, unreadable or inconsistent with its files, move the folder aside or remove it before building again. Rebuilding one product in a complete publication marks its inventory stale because shared files may have become obsolete; run the full build before assembling or exporting it.
 
 Only one assembly can use a destination at a time. Assembly holds a lock file beside the destination (for example, `dist.assembly-lock` for `dist`). A second assembly exits without replacing the destination. Wait for the active assembly to finish; if an interrupted assembly left a lock, remove the lock at the exact path printed in the error only after confirming that no assembly is running.
 
@@ -83,7 +83,7 @@ A regular build opens public addresses and accepts a date query on Cloud Sunset.
 
 ## The Build Golden
 
-Once the owner accepts a commit, save the index of the assembled distribution and all four product distributions. The save command builds the accepted sources and stores each distribution’s identity, member paths and SHA-256 digests in the build-golden folder of the local reports folder, which git ignores. The strict comparison names added, removed or changed files and fails if the golden is absent or the built files differ.
+Once the owner accepts a commit, save the index of the root distribution. The save command builds the accepted sources and stores member paths and SHA-256 digests in the build-golden folder of the local reports folder, which git ignores. The strict comparison names added, removed or changed files and fails if the golden is absent or the built files differ.
 
 ```text
 npm run build:golden -- save
@@ -97,7 +97,7 @@ To compare two committed revisions, build each from its own sources rather than 
 node scripts/test/build-golden.mjs compare --base=HEAD^ --candidate=HEAD --scratch=<absolute-folder>
 ```
 
-The comparison names added, removed or changed delivered files and exits with status 1 if any differ or either revision cannot be read or built; invalid options give status 2. The base must contain all five distributions; a missing or empty candidate distribution contributes no files, so each missing file is named removed. Every delivered byte contributes to the file digest; the comparison makes no substitutions and forgives no differences.
+The comparison names added, removed or changed delivered files and exits with status 1 if any differ or either revision cannot be read or built; invalid options give status 2. The base must contain the root distribution; a missing or empty candidate distribution contributes no files, so each missing file is named removed. Every delivered byte contributes to the file digest; the comparison makes no substitutions and forgives no differences.
 
 To compare a working tree with a committed revision, give its absolute folder instead of the candidate revision. The same scratch rule applies to the candidate's repository. The comparison builds a copy of the present tracked files and unignored untracked files in scratch, skips deleted files and ignores distributions excluded by Git. It leaves the candidate's files outside scratch, index and HEAD unchanged. Each call builds the working tree afresh; the base revision's saved manifest is reused only for unchanged build inputs. The difference count names the working tree. A folder that is not a Git working tree, a missing package manifest, a failed candidate build or an inadmissible scratch location gives status 1.
 

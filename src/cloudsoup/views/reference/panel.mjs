@@ -11,7 +11,7 @@ import { renderNamedItems } from './named-items.mjs';
 import { renderLegacyId, renderStatementLine, renderTargetLink } from './statement-lines.mjs';
 import { renderComparisonTable } from './comparison-table.mjs';
 import { renderDetailSection } from './section.mjs';
-import { sectionColumns } from '../../reference/section-columns.mjs';
+import { resolveSectionColumns } from '../../reference/section-columns.mjs';
 
 const renderHeading = name => name.word ? renderLabelledWord(name.word) : renderField(name);
 const readHeadingText = name => name.word ? readRawWord(name.word) : name.text;
@@ -24,14 +24,14 @@ function renderSectionSearch(kind, card, name, items, parentName) {
 }
 
 function renderUseList(section, pagePath) {
-  return `<ul class="uses" data-wide-columns="${sectionColumns('items', section.lines.length)}">${section.lines.map(record => renderStatementLine(record, { at: pagePath, className: 'use', tag: 'li', sectionName: section.name })).join('')}</ul>`;
+  return `<ul class="uses" data-wide-columns="${resolveSectionColumns('items', section.lines.length)}">${section.lines.map(record => renderStatementLine(record, { at: pagePath, className: 'use', tag: 'li', sectionName: section.name })).join('')}</ul>`;
 }
 
 const renderDefaultValue = value => `<p class="dflt">${renderLabelledWord('panel.default', { attrs: ' class="lab"' })} ${renderField(value)}</p>`;
 
 function renderSettings(section, pagePath, partHeading) {
   const choiceHeading = partHeading === 'h4' ? 'h5' : 'h6';
-  return `<ul class="settings" data-wide-columns="${sectionColumns('items', section.items.length)}">${section.items.map(setting => {
+  return `<ul class="settings" data-wide-columns="${resolveSectionColumns('items', section.items.length)}">${section.items.map(setting => {
     const value = setting.default ? renderDefaultValue(setting.default) : '';
     const lines = setting.lines.map(record => renderStatementLine(record, {
       at: pagePath, className: record.kind === LINE_DEFINITION ? 'def' : 'more-ln',

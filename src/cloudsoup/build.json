@@ -94,6 +94,6 @@
   "dist": { "files": ["family/features/loader.js"] },
   "parts": {
     "out": "cloudsoup/parts",
-    "files": [{ "name": "search-index", "source": "src/apps/cloudsoup/dist/cloudsoup/parts/search-index.js" }]
+    "files": [{ "name": "search-index", "source": "dist/cloudsoup/parts/search-index.js" }]
   }
 }

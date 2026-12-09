@@ -1,6 +1,6 @@
 // Test builds opt in explicitly so preview URLs cannot activate fixtures in a published build.
-export const REVIEW_MODE_VARIABLE = 'SITE_REVIEW_ADDRESSES';
-export const REVIEW_MODE_ENABLED = '1';
+const REVIEW_MODE_VARIABLE = 'SITE_REVIEW_ADDRESSES';
+const REVIEW_MODE_ENABLED = '1';
 export const REVIEW_CASES_FILE = 'review-cases.html';
 export const REVIEW_ADDRESSES = reviewAddressesEnabled(process.env);
 

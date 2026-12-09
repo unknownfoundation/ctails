@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { areas as AREAS, bundledAssets as ASSETS, siteIdentity as SITE, cardById as byId } from '../../../src/cloudsoup/build/read-reference.mjs';
-import { NAME_ORDER } from '../../../src/cloudsoup/build/search-index.mjs';
+import { NAME_COLLATOR } from '../../../src/cloudsoup/build/search-index.mjs';
 import { NOT_SHOWN } from './unshown.mjs';
 import { matchSearchResults as searchResults } from '../../../src/cloudsoup/managers/search/search-results.mjs';
 import { DIST, built, texts, excuse, cardArticle, cardFields } from './page-records.mjs';
@@ -43,7 +43,7 @@ function missingOf(area, readPage = built) {
 describe('the built pages against their adapter', () => {
   it('ships no Terms page or local link to that address',()=>{
     const terms='cloudsoup/terms/index.html';
-    assert.equal(existsSync(new URL(terms,new URL('../../../src/apps/cloudsoup/dist/',import.meta.url))),false);
+    assert.equal(existsSync(new URL(terms,new URL('../../../dist/',import.meta.url))),false);
     assert.equal(Object.hasOwn(registry.pages,terms),false);
     for (const path of Object.keys(registry.pages)) {
       for (const node of walk(parse(built(path)))) {
@@ -145,7 +145,7 @@ describe('the integrated pages', () => {
     const { content } = readPart({ name: 'search-index', text: readFileSync(DIST + 'cloudsoup/parts/search-index.js', 'utf8') });
     assert.deepEqual(content.areas.map(area => area.id), AREAS.map(area => area.id));
     for (const [i, area] of AREAS.entries()) {
-      const cards = [...area.services].sort((a, b) => NAME_ORDER.compare(a.name.text, b.name.text));
+      const cards = [...area.services].sort((a, b) => NAME_COLLATOR.compare(a.name.text, b.name.text));
       assert.equal(content.areas[i].cards.length, cards.length);
       for (const [j, card] of cards.entries()) {
         const hit = content.areas[i].cards[j];
@@ -201,7 +201,7 @@ describe('the integrated pages', () => {
     assert.equal(group['aria-labelledby'], headingId);
   });
   it('uses one English name collator for the card order and search index', () => {
-    assert.ok(NAME_ORDER instanceof Intl.Collator);
+    assert.ok(NAME_COLLATOR instanceof Intl.Collator);
     const search = readFileSync(resolveSourceUrl('src/cloudsoup/views/reference/search.mjs'), 'utf8');
     assert.doesNotMatch(search, /new Intl\.Collator/);
   });

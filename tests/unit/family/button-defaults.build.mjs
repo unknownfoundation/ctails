@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { parse, walk } from '../../../scripts/check/html.mjs';
 
 const soup = process.env.FAMILY_DEFAULTS_SOUP ? pathToFileURL(process.env.FAMILY_DEFAULTS_SOUP + '/')
-  : new URL('../../../src/apps/cloudsoup/dist/cloudsoup/', import.meta.url);
+  : new URL('../../../dist/cloudsoup/', import.meta.url);
 const read = name => readFileSync(new URL(name, soup), 'utf8');
 const css = read('cloudsoup.css');
 const RULE = /([^{}]+)\{([^{}]+)\}/g;

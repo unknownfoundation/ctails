@@ -11,5 +11,5 @@
 
 .family-sheet-reading { --source-link-leading: var(--lh-inline-link); }
 
-#about:modal { animation: c-rise var(--d-3) var(--e-out) both; }
-#about:modal::backdrop { animation: c-fade var(--d-3) var(--e-out) both; }
+#about:modal { animation: rise-in var(--d-3) var(--e-out) both; }
+#about:modal::backdrop { animation: fade-in var(--d-3) var(--e-out) both; }

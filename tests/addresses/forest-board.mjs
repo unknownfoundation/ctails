@@ -98,7 +98,7 @@ export function forestBoardMeasures(address, board) {
       picks.every(pick=>pick.disabled===!pick.querySelector('[data-playable]')), {picks:picks.length,faded:faded.length});
     const hedgehog = find('.c-hedgehog');
     const cloud = hedgehog.querySelector('.hog-cloud');
-    const hog = hedgehog.querySelector('.hog-drawing');
+    const hog = hedgehog.querySelector('.hedgehog-drawing');
     const cloudOffset = cloud && hog ? centreX(box(cloud))-centreX(box(hog)) : null;
     check('T.03', cloudOffset !== null && near(cloudOffset,0) && !hedgehog.querySelector('.c-ground') &&
       getComputedStyle(hog).filter.includes('drop-shadow'), cloudOffset);

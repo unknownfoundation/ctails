@@ -5,7 +5,7 @@ import { buildRankFactsFromBands as ranksFromBands } from '../../../src/cloudfor
 import { readForest } from '../../../src/cloudforest/build/content.mjs';
 import { buildPrintedCard as printedCard } from '../../../src/cloudforest/build/page-data.mjs';
 import { card as paintCard } from '../../../src/cloudforest/views/table/card.mjs';
-import { areaCards } from '../../../src/cloudforest/build/game-data.mjs';
+import { buildAreaCardRecords } from '../../../src/cloudforest/build/game-data.mjs';
 
 const DECK = readForest();
 const BANDS = [
@@ -37,10 +37,10 @@ describe('Cloud Forest source ranks', () => {
 
   it('the prepared card and area-part record carry one rank and one print treatment', () => {
     const rows = DECK.parts[0].cards;
-    for (const record of [...rows,...areaCards(rows)]) {
+    for (const record of [...rows,...buildAreaCardRecords(rows)]) {
       for (const field of ['toldRank','toldSuit','faceBand']) assert.equal(Object.hasOwn(record,field),false,field);
     }
-    const printed = areaCards(rows)[0];
+    const printed = buildAreaCardRecords(rows)[0];
     assert.equal(printed.band,rows[0].band);
     assert.equal(printed.print,printedCard(printed.id).print);
   });

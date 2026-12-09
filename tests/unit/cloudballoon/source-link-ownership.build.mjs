@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-const BUILT_STYLESHEET = '../../../src/apps/cloudballoon/dist/cloudballoon/cloudballoon.css';
+const BUILT_STYLESHEET = '../../../dist/cloudballoon/cloudballoon.css';
 const RULE_ABOUT_SOURCE_LINK = /([^{}]*\.source-link(?![-\w])[^{}]*)\{[^{}]*\}/g;
 // a selector that names the link after an ancestor, as a rule for the link inside the end report's missed list would
 const LINK_INSIDE_AN_ANCESTOR = /[\w\])-]\s+\.source-link(?![-\w])/;

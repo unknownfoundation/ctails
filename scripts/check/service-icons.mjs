@@ -23,10 +23,10 @@ const findings = [];
 const sourceIcons = new Map(walk(SOURCE, svg).map(path => [join(ICONS, relative(SOURCE, path)), path]));
 const embedded = new Set();
 const referencedSources = new Set();
-const publicPartReferences = new Set();
 let pagesRead = 0;
 let builtIcons = 0;
 let symbolsRead = 0;
+const allReferences = new Set();
 
 function inspectMarkup({ path, tree }, recordIcon, usedSymbols, choiceIcons) {
   const symbols = [];
@@ -81,14 +81,13 @@ function inspectPages(dist, pages, parts, site, extra = []) {
     for (const part of parts) inspectMarkup(part, url => recordIcon(url, home, runtimeReferences), usedSymbols, site === 'cloudforest');
     for (const at of runtimeReferences) {
       referenced.add(at);
-      publicPartReferences.add(at);
     }
   }
   return { referenced, usedSymbols };
 }
 
-function inspectFiles(dist, referenced) {
-  const built = walk(join(dist, ICONS), svg);
+function inspectFiles(dist, referenced, all = true) {
+  const built = walk(join(dist, ICONS), svg).filter(path => all || referenced.has(relative(dist, path)));
   builtIcons += built.length;
   for (const path of built) {
     const at = relative(dist, path);
@@ -105,13 +104,13 @@ function inspectFiles(dist, referenced) {
 
 for (const site of APPS) {
   const app = join(ROOT, 'src', site);
-  const dist = join(ROOT, 'src/apps', site, 'dist');
+  const dist = join(ROOT, 'dist');
   const { pages, assets } = readDist(site);
   const hasBuild = pathExists(join(app, 'build.json'));
   if (!pages.length && (only || hasBuild)) findings.push(`${site}: no built page`);
   const parts = hasBuild ? readParts(site, assets, partMarkup, realContext(site), findings).documents : [];
   const { referenced, usedSymbols } = inspectPages(dist, pages, parts, site);
-  inspectFiles(dist, referenced);
+  for (const at of referenced) allReferences.add(at);
   for (const file of walk(join(app, 'assets'), markup)) {
     for (const { name, attributes, line } of elements(parse(read(file)))) {
       if (name !== 'symbol' || !AWS_SYMBOL.test(attributes.id ?? '')) continue;
@@ -121,14 +120,8 @@ for (const site of APPS) {
   }
 }
 
+inspectFiles(join(ROOT, 'dist'), allReferences, !only);
 if (!only) {
-  const dist = join(ROOT, 'dist');
-  if (pathExists(dist)) {
-    const pages = walk(dist, name => name.endsWith('.html')).map(file => ({ path: rel(file), tree: parse(read(file)) }));
-    if (!pages.length) findings.push('dist: no assembled page');
-    const { referenced } = inspectPages(dist, pages, [], null, publicPartReferences);
-    inspectFiles(dist, referenced);
-  }
   const hashes = pathExists(PACKAGE_MANIFEST) ? JSON.parse(read(PACKAGE_MANIFEST))?.files : null;
   if ([...sourceIcons.keys()].some(at => at.startsWith(join(ICONS, 'aws') + sep)) &&
       (!hashes || typeof hashes !== 'object' || Array.isArray(hashes))) {

@@ -50,7 +50,7 @@ const treeWithRecords = (pageText, words = { a: { b: 'Title' } }, more = {}) => 
   'data/cloudsoup/cards/storage.json': [{ name: { ref: 'cloudsoup/areas/storage.json#services[id=service-one].name', text: 'One' },
     definitions: [{ claim: { ref: FIELD, text: 'One is a store' } }] }],
   'data/cloudsoup/search/uncovered.json': [],
-  'src/apps/cloudsoup/dist/cloudsoup/index.html': pageText,
+  'dist/cloudsoup/index.html': pageText,
   'src/cloudsoup/build.json': {},
   'src/cloudsoup/locales/a.json': words.a,
   'scripts/check/texts/allowed.json': [soupRow],
@@ -626,8 +626,8 @@ describe('texts check', () => {
     const root = treeWithRecords('<b data-label="a.b">Title</b>', undefined, {
       'scripts/check/texts/sites.json': ['cloudsoup'],
       'scripts/check/texts/allowed.json': [],
-      'src/cloudsoup/build.json': { parts: { out: 'later', files } },
-      'src/apps/cloudsoup/dist/later/rows.js': 'window.FamilyParts.register("rows", {cards:[{html:"<p>Fixture word</p>"}]});',
+      'src/cloudsoup/build.json': { parts: { out: 'cloudsoup/later', files } },
+      'dist/cloudsoup/later/rows.js': 'window.FamilyParts.register("rows", {cards:[{html:"<p>Fixture word</p>"}]});',
       'input/absent.js': 'window.FamilyParts.register("absent", "<p>Source only</p>");',
     });
     const result = runCheck('texts', root);
@@ -642,10 +642,10 @@ describe('texts check', () => {
     const separator = '<i class="sep">·</i>';
     const root = treeWithRecords('<b data-label="a.b">Title</b>', undefined, {
       'scripts/check/texts/sites.json': ['cloudsoup'],
-      'scripts/check/texts/allowed.json': [{ ...soupRow, files: ['later/rows.js'] }],
-      'src/cloudsoup/build.json': { parts: { out: 'later', files } },
-      'src/apps/cloudsoup/dist/later/rows.js': `window.FamilyParts.register("rows", ${JSON.stringify([separator, separator])});`,
-      'src/apps/cloudsoup/dist/later/other.js': `window.FamilyParts.register("other", ${JSON.stringify([separator])});`,
+      'scripts/check/texts/allowed.json': [{ ...soupRow, files: ['cloudsoup/later/rows.js'] }],
+      'src/cloudsoup/build.json': { parts: { out: 'cloudsoup/later', files } },
+      'dist/cloudsoup/later/rows.js': `window.FamilyParts.register("rows", ${JSON.stringify([separator, separator])});`,
+      'dist/cloudsoup/later/other.js': `window.FamilyParts.register("other", ${JSON.stringify([separator])});`,
     });
     const result = runCheck('texts', root);
     assert.equal(result.code, 1, result.stderr);
@@ -665,12 +665,12 @@ describe('texts check', () => {
     };
     const files = Object.keys(data).map(name => ({ name, source: name + '.js' }));
     const root = makeTree({
-      'src/cloudforest/build.json': { parts: { out: 'parts', files } },
-      'src/apps/cloudforest/dist/index.html': '<p data-label="a.b">Title</p>',
+      'src/cloudforest/build.json': { parts: { out: 'cloudforest/parts', files } },
+      'dist/cloudforest/index.html': '<p data-label="a.b">Title</p>',
       'src/cloudforest/locales/a.json': { b: 'Title' },
       'scripts/check/texts/allowed.json': [],
       ...Object.fromEntries(Object.entries(data).map(([name, value]) =>
-        ['src/apps/cloudforest/dist/parts/' + name + '.js', `window.FamilyParts.register(${JSON.stringify(name)}, ${JSON.stringify(value)});`])),
+        ['dist/cloudforest/parts/' + name + '.js', `window.FamilyParts.register(${JSON.stringify(name)}, ${JSON.stringify(value)});`])),
     });
     const result = runCheck('texts', root, ['cloudforest', '--dry']);
     assert.equal(result.code, 1);
@@ -687,11 +687,11 @@ describe('texts check', () => {
     const root = makeTree({
       'scripts/check/texts/sites.json': ['cloudballoon'],
       'scripts/check/texts/allowed.json': [],
-      'src/cloudballoon/build.json': { parts: { out: 'parts', files: [{ name: 'sample', source: 'sample.js' }] } },
+      'src/cloudballoon/build.json': { parts: { out: 'cloudballoon/parts', files: [{ name: 'sample', source: 'sample.js' }] } },
       'src/cloudballoon/locales/kind.json': { what: 'What' },
       'src/cloudballoon/locales/common.json': { newTab: 'New tab' },
-      'src/apps/cloudballoon/dist/index.html': '<p data-label="kind.what">What</p>',
-      'src/apps/cloudballoon/dist/parts/sample.js': `window.FamilyParts.register("sample", "${content}");`,
+      'dist/cloudballoon/index.html': '<p data-label="kind.what">What</p>',
+      'dist/cloudballoon/parts/sample.js': `window.FamilyParts.register("sample", "${content}");`,
     });
     const result = runCheck('texts', root);
     assert.equal(result.code, 1);
@@ -723,8 +723,8 @@ describe('texts check', () => {
         'LICENSE': 'Code licence',
         'LICENSE-CONTENT': 'Content licence',
         'scripts/build/build.mjs': `import { mkdirSync, writeFileSync } from 'node:fs';
-          mkdirSync('src/apps/cloudsoup/dist', { recursive: true });
-          writeFileSync('src/apps/cloudsoup/dist/index.html', ${JSON.stringify(pageText)});`,
+          mkdirSync('dist/cloudsoup', { recursive: true });
+          writeFileSync('dist/cloudsoup/index.html', ${JSON.stringify(pageText)});`,
       });
       const result = runCheck('texts', tree, ['cloudsoup', '--dry']);
       assert.equal(result.code, want ? 1 : 0, result.lines.join('\n'));
@@ -772,7 +772,7 @@ describe('texts check', () => {
     const other = 'cloudsoup/other/index.html';
     const result = runCheck('texts', treeWithRecords(body + '<i class="sep">·</i>', undefined, {
       'scripts/check/texts/allowed.json': [{ ...soupRow, files: [...soupRow.files, other] }],
-      [`src/apps/cloudsoup/dist/${other}`]: body + '<p>·</p>',
+      [`dist/cloudsoup/${other}`]: body + '<p>·</p>',
     }), ['cloudsoup', '--dry']);
     assert.equal(result.code, 1);
     assert.ok(result.lines.some(line => line.includes(`${other}: <i.sep> uses no allowed text "·"`)));
@@ -785,7 +785,7 @@ describe('texts check', () => {
       'scripts/check/texts/allowed.json': [{ site: 'cloudforest', files: ['cloudforest/index.html'], element: 'a.ft-maker', text: '⁠', why: 'keeps the leaving mark beside its link' }],
       'src/cloudforest/build.json': {},
       'src/cloudforest/locales/score.json': { between: ' · ' },
-      'src/apps/cloudforest/dist/cloudforest/index.html': '<body><span data-label="score.between"> · </span><i>·</i><a class="ft-maker">&#8288;</a></body>',
+      'dist/cloudforest/index.html': '<body><span data-label="score.between"> · </span><i>·</i><a class="ft-maker">&#8288;</a></body>',
     });
     const result = runCheck('texts', root, ['cloudforest', '--dry']);
     assert.equal(result.code, 1, result.lines.join('\n'));
@@ -823,7 +823,7 @@ describe('texts check', () => {
 
   it('ends red where the pages of a held site hold no visible text', () => {
     const result = runCheck('texts', makeTree({
-      'src/apps/cloudsoup/dist/cloudsoup/index.html': '<html><body></body></html>',
+      'dist/cloudsoup/index.html': '<html><body></body></html>',
       'scripts/check/texts/allowed.json': [soupRow],
     }), ['cloudsoup', '--dry']);
     assert.equal(result.code, 1);

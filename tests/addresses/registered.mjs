@@ -8,8 +8,8 @@ export function forestStateLabels(root) {
     [name,JSON.parse(openSourceFiles(root).read(join('src/cloudforest/locales',name+'.json'),'utf8'))]));
 }
 
-export function registeredAddresses(product, root) {
-  const { pages, states } = registry(product, root);
+export function registeredAddresses(product, root, historical = false) {
+  const { pages, states } = registry(product, root, historical);
   if (!Object.keys(pages).length || !states.length) throw new Error(product + ': empty page registry');
   const addresses = new Map(Object.keys(pages).map(page => [page, { page, state: '' }]));
   const declarations = new Map();

@@ -9,7 +9,7 @@ import {selectTableWords as tableWords} from '../../../src/cloudforest/build/scr
 
 const app = new URL('../../../src/cloudforest/',import.meta.url);
 const read = path => readFileSync(resolveSourceUrl(new URL(path,app)),'utf8');
-const built = file => read('../apps/cloudforest/dist/cloudforest/'+file);
+const built = file => read('../../dist/cloudforest/'+file);
 const feature = name => (name==='play-question' ? ['managers/table/table-control-routing.js', 'managers/table/question-window.js'] : name==='play-table' ? ['managers/table/table-opening.js', 'managers/table/table-session-actions.js', 'managers/table/table-painting.js', 'managers/table/table-leaving.js'] : [name]).map(part=>read(part)).join('\n');
 const index = pages()['index.html'];
 const words = {...JSON.parse(index.match(/id="words">([^<]+)/)[1]),...tableWords()};

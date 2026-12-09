@@ -83,8 +83,8 @@ describe('The deck games at the table',()=>{
   for(const [id,oldVersion] of [['last-card',16],['ladder',16],['collect',15]]){
     it(id+' retires the previous snapshot and prunes its orphan beside a valid v17 save',()=>{
       const match=game(id,2,5);
-      const store=storeFixture(), pointer='cloudforest.game.current';
-      const retired='cloudforest.game.v'+oldVersion+'.'+id, current='cloudforest.game.v18.'+id;
+      const store=storeFixture(), pointer='cloudforest.current-table-key';
+      const retired='cloudforest.game.v'+oldVersion+'.'+id, current='cloudforest.table-checkpoint.v18.'+id;
       const body=JSON.stringify({...match.table,v:oldVersion});
       store.setItem(retired,body);
       store.setItem(pointer,retired);

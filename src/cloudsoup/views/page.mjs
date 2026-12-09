@@ -35,7 +35,7 @@ function renderStepLabel(view, page, word) {
 function renderStepsBar(page) {
   const { at: pagePath, steps } = page;
   const link = (view, { id, word, before = '', after = '' }) => (view
-    ? `<a class="btn btn-quiet step" id="${id}" href="${escapeHtmlValue(buildRelativeAddress(pagePath, buildCardPagePath(view.area.id, view.card.id)))}"><span><span class="step-l">${before}${renderStepLabel(view, page, word)}${after}</span> <span class="step-n">${renderField(view.card.shortName)}</span></span></a>`
+    ? `<a class="btn btn-quiet step" id="${id}" href="${escapeHtmlValue(buildRelativeAddress(pagePath, buildCardPagePath(view.area.id, view.card.id)))}"><span><span class="step-label">${before}${renderStepLabel(view, page, word)}${after}</span> <span class="step-name">${renderField(view.card.shortName)}</span></span></a>`
     : '');
   return `<nav class="soup-bar" id="bar" aria-label="${renderWord('steps.navigation')}" hidden>
 ${link(steps.previous, { id: 'prev', word: 'steps.previous', before: drawing('arrow-previous') })}
@@ -45,7 +45,7 @@ ${link(steps.next, { id: 'next', word: 'steps.next', after: drawing('arrow-next'
 
 const renderPhoneHead = () => `<header class="topbar" id="topbar" hidden>
 <button class="pr areas-button" id="services" type="button" aria-label="${renderWord('areas.heading')}" data-label-aria="areas.heading" aria-expanded="false" aria-controls="side"><span class="pr-face">${renderLabelledWord('areas.heading')}</span></button>
-<div class="top-mast"></div>
+<div class="phone-head-masthead"></div>
 <button class="icon-btn pr" id="search-open" type="button" aria-label="${renderWord('search.label')}" data-label-aria="search.label" aria-expanded="false" aria-controls="search"><span class="pr-face">${drawing('magnifier')}</span></button>
 </header>`;
 

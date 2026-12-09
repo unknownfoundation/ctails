@@ -37,7 +37,7 @@
   var view = $(REFERENCE_VIEW, main);
   var narrow = window.matchMedia(getComputedStyle(d.documentElement).getPropertyValue('--q-narrow').trim());
 
-  var mastheadElement = $('#mast'), sideMastheadSlot = $('.side-top'), phoneMastheadSlot = $('.top-mast'), slot = $('.search-slot'), app = $('.app');
+  var mastheadElement = $('#mast'), sideMastheadSlot = $('.side-column-top'), phoneMastheadSlot = $('.phone-head-masthead'), slot = $('.search-slot'), app = $('.app');
   var hasSelection = function () { var s = window.getSelection && window.getSelection(); return !!(s && s.toString()); };
 
   // the element of the view an anchor names: a thing inside the view; none for no anchor, the view itself or a thing

@@ -6,7 +6,7 @@
     "flash"
   ],
   "firstGame": "last-card",
-  "pauseOwlLookMs": 3000,
+  "pauseOwlLookMilliseconds": 3000,
   "timer": {
     "choices": [
       60,

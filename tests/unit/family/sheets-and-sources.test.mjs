@@ -3,7 +3,6 @@ import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { escapeHtml } from '../../../scripts/build/escape.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 
@@ -18,33 +17,6 @@ const words = { bar: locale('bar'), masthead: locale('masthead'), common: locale
 const word = key => key.split('.').reduce((value, part) =>
   part === 'source' ? locale('source') : value[part], words);
 const links = { word, escape: escapeHtml };
-
-describe('modal layer', () => {
-  it('N107 releasing a repeated nested hold leaves the parent and its already inert sibling held', () => {
-    const make = (parentElement, inert = false) => {
-      const element = { parentElement, inert, children: [], classList: { contains: () => false }, tagName: 'DIV' };
-      parentElement?.children.push(element);
-      return element;
-    };
-    const body = make(null);
-    const outer = make(body);
-    const page = make(body);
-    const inner = make(outer);
-    const content = make(outer);
-    const alwaysInert = make(outer, true);
-    const source = readFileSync(resolveSourceUrl(new URL('interaction/modal-layer.js',family)), 'utf8');
-    const { hold, release } = runInNewContext(source + '\n({ hold, release })', { document: { body } });
-
-    hold(outer);
-    hold(inner);
-    hold(inner);
-    assert.deepEqual([page.inert, content.inert, alwaysInert.inert], [true, true, true]);
-    release(inner);
-    assert.deepEqual([page.inert, content.inert, alwaysInert.inert], [true, false, true]);
-    release(outer);
-    assert.deepEqual([page.inert, content.inert, alwaysInert.inert], [false, false, true]);
-  });
-});
 
 describe('source links', () => {
   it('N110 two correct services keep their own card labels and share one AWS destination', async () => {

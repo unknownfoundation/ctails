@@ -19,7 +19,7 @@ async function readStops() {
   const initial = dial.value;
   const next = document.querySelector('.next');
   const following = [...next.parentElement.children].filter(element =>
-    element.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_PRECEDING && !element.matches('.sky-bg'));
+    element.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_PRECEDING && !element.matches('.sky-background'));
   following.push(document.querySelector('#finder'));
   const box = element => {
     const { left, top, width, height } = element.getBoundingClientRect();

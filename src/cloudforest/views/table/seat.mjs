@@ -1,10 +1,10 @@
 // The plate keeps the player’s list beside the rest of their standing.
 import { E } from '../../../../scripts/build/escape.mjs';
-import { T, figureMark } from '../../build/locales.mjs';
+import { T, renderFigureMark } from '../../build/locales.mjs';
 import { use } from '../../build/drawings.mjs';
 import { PORTRAITS } from '../../build/paths.mjs';
 import { SEATS, findPlayer, resolvePlayerWordKey, findTableCard, assembleCard } from '../../build/content.mjs';
-import { handFace } from '../../build/page-data.mjs';
+import { buildHandFace } from '../../build/page-data.mjs';
 import { card } from './card.mjs';
 import { markedPlace } from './score.mjs';
 
@@ -22,7 +22,7 @@ function plate(s, p) {
   const name = `<b id="n${p}" data-label="${resolvePlayerWordKey(me)}">${T(resolvePlayerWordKey(me))}</b>`;
   const animal = `<span class="vh" data-label="seat.portrait" data-label-fill='{"animal":{"label":"${animalKey}"}}'>${T('seat.portrait', {animal:T(animalKey)})}</span>`;
   return `    <div class="plate">
-      <span class="portraits">${portrait(me.animal)}<span class="pl${first}" hidden aria-hidden="true" data-sample ${figureMark(place)}>${place}</span></span>
+      <span class="portraits">${portrait(me.animal)}<span class="pl${first}" hidden aria-hidden="true" data-sample ${renderFigureMark(place)}>${place}</span></span>
       <div class="who" data-sample>${T('seat.withPortrait',{name, portrait:animal})}</div>
       <div class="stand" data-sample><p class="pts"><span class="place${first}" data-places="${E(JSON.stringify(s.place))}">${markedPlace(place)}</span><span class="score" id="rung-${p}"></span><span class="answer-counts"></span><span class="hand-count" id="hand-count-${p}"></span></p></div>
       <ul class="collect-aim plate-bar" aria-label="${T('collect.aim')}" hidden></ul>
@@ -32,7 +32,7 @@ function plate(s, p) {
 }
 
 function handItem(h, turn) {
-  const written = findTableCard(h.card), c = handFace(h, written) ?? assembleCard(written);
+  const written = findTableCard(h.card), c = buildHandFace(h, written) ?? assembleCard(written);
   const attrs = (h.state ? ` class="${h.state}"` : '') + (h.play ? ` data-card="${h.play}"` : '');
   const face = card(c, { playable: turn && h.playable });
   const inner = turn ? `<button class="pick" type="button">${face}${h.playable ? `<span class="vh" data-label="card.playable">${T('card.playable')}</span>` : ''}</button>` : face;

@@ -1,7 +1,7 @@
 /* a forced-colours screen: the sun, the foot's sun and rays and the dial's knob drawn in the text's colour; the
    rows, tiles, chips, panel, field and dialog edged */
 @media (forced-colors: active) {
-  .sun-disc, .close-sun, .close-ray, .knob { forced-color-adjust: none; background: CanvasText; }
+  .sun-disc, .foot-sun, .foot-ray, .knob { forced-color-adjust: none; background: CanvasText; }
   .row, .cell, .next-sheet, .find input, #about { border: var(--ring-gap) solid CanvasText; }
   .row-knob .plus::before, .row-knob .plus::after,
   .group-knob::before, .group-knob::after { forced-color-adjust: none; background: CanvasText; }

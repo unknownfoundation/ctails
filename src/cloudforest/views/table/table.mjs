@@ -6,9 +6,9 @@ import { SEATS } from '../../build/content.mjs';
 import { renderSmallMasthead } from '../masthead.mjs';
 import { resolveRulesFileName } from '../rules/rules.mjs';
 import seats from './seat.mjs';
-import pile, { suitChoice } from './pile.mjs';
+import pile, { renderSuitChoice } from './pile.mjs';
 import { renderAnnouncer } from '../announcer.mjs';
-import pause, { endGameIcon } from './pause.mjs';
+import pause, { renderEndGameIcon } from './pause.mjs';
 import creatures, { renderTableOwl } from './creatures.mjs';
 
 const firstGameId = CONFIG.firstGame;
@@ -49,16 +49,16 @@ const renderTableHeading = () => `  <header class="title">
     ${renderTableOwl()}
   </div>
   <div class="tools">
-    <button class="btn tool wood" type="button" id="pause"><span>${use('i-pause', 'ic-pause')}${use('i-play', 'ic-play')}<span class="tool-word w-pause" data-label="tool.pause">${T('tool.pause')}</span><span class="tool-word w-play" data-label="act.resume">${T('act.resume')}</span></span></button>
+    <button class="btn tool wood" type="button" id="pause"><span>${use('i-pause', 'ic-pause')}${use('i-play', 'ic-play')}<span class="tool-word tool-word-pause" data-label="tool.pause">${T('tool.pause')}</span><span class="tool-word w-play" data-label="act.resume">${T('act.resume')}</span></span></button>
     <a class="btn tool wood" id="rules-open" href="${resolveRulesFileName(firstGameId)}"><span>${use('i-rules')}<span class="tool-word" data-label="tool.rules">${T('tool.rules')}</span></span></a>
-    <button class="btn tool wood" type="button" id="over" aria-haspopup="dialog"><span>${endGameIcon()}<span class="tool-word" data-label="tool.end">${T('tool.end')}</span></span></button>
+    <button class="btn tool wood" type="button" id="over" aria-haspopup="dialog"><span>${renderEndGameIcon()}<span class="tool-word" data-label="tool.end">${T('tool.end')}</span></span></button>
   </div>
 
 `;
 
 export { default as buildQuestionPart } from './question.mjs';
 export function buildTablePart() {
-  return { board: renderTableScenery() + renderTableHeading() + `<div class="centre">${pile()}</div>` + seats() + suitChoice() + renderAnnouncer(),
+  return { board: renderTableScenery() + renderTableHeading() + `<div class="centre">${pile()}</div>` + seats() + renderSuitChoice() + renderAnnouncer(),
     cover: pause() + creatures() };
 }
 

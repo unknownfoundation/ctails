@@ -7,12 +7,12 @@ import { selectFirstDefinition } from '../reference/area-services.mjs';
 
 import { renderServiceRow } from '../views/reference/overview.mjs';
 import { renderUncoveredService } from '../views/reference/search.mjs';
-export const NAME_ORDER = new Intl.Collator('en');
+export const NAME_COLLATOR = new Intl.Collator('en');
 
 export function buildSearchIndex(searchAreas = areas, uncovered = uncoveredEntries) {
   const groups = searchAreas.map(area => ({
     id: area.id, headingId: makeDomId('results-' + area.id), name: { text: area.name.text, ref: area.name.ref }, cycle: resolveAreaCycle(area.id),
-    cards: [...area.services].sort((a, b) => NAME_ORDER.compare(a.name.text, b.name.text)).map(card => ({
+    cards: [...area.services].sort((a, b) => NAME_COLLATOR.compare(a.name.text, b.name.text)).map(card => ({
       status: card.notes[0]?.status.value ?? null,
       names: [card.name.text, card.shortName.text, ...card.formerNames.map(name => name.text)].join(' ').toLowerCase(),
       definition: (selectFirstDefinition(card)?.claim?.text ?? '').toLowerCase(),

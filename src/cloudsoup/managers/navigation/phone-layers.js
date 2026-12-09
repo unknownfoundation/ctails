@@ -48,7 +48,7 @@
     root.style.setProperty('--top-h', topbar.offsetHeight + 'px');
     root.classList.add('drawer-open');
     if (isInstant) root.classList.add('still');
-    side.classList.add('open'); root.classList.add('layer-open');
+    side.classList.add('open'); root.classList.add('has-open-layer');
     drawer.setAttribute('role', 'dialog');
     drawer.setAttribute('aria-modal', 'true');
     drawer.setAttribute('data-window-open', '');
@@ -67,7 +67,7 @@
     drawer.removeAttribute('aria-modal');
     drawer.removeAttribute('data-window-open');
     drawer.removeAttribute('aria-labelledby');
-    root.classList.remove('drawer-open'); root.classList.remove('layer-open');
+    root.classList.remove('drawer-open'); root.classList.remove('has-open-layer');
     releasePhoneLayer();
     servB.setAttribute('aria-expanded', 'false');
     if (shouldReturnFocus) servB.focus();
@@ -80,7 +80,7 @@
     if (drawerOpen) closeDrawer(false);
     searchOpen = true;
     search.setAttribute('data-window-open', '');
-    search.classList.add('open'); root.classList.add('layer-open');
+    search.classList.add('open'); root.classList.add('has-open-layer');
     holdPhoneLayer(search);
     searchOpenB.setAttribute('aria-expanded', 'true');
     find.focus();
@@ -89,7 +89,7 @@
     if (!searchOpen) return;
     searchOpen = false;
     search.removeAttribute('data-window-open');
-    search.classList.remove('open'); root.classList.remove('layer-open');
+    search.classList.remove('open'); root.classList.remove('has-open-layer');
     releasePhoneLayer();
     searchOpenB.setAttribute('aria-expanded', 'false');
     dismissSearchResults();

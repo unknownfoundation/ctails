@@ -51,7 +51,7 @@ const DEFAULT_DECKS=JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/co
 const FLASH_WORTH={low:100,middle:200,court:300,ace:300};
 const FLASH_BOARD_CARDS=20;
 const site=new URL('../../../src/cloudforest/',import.meta.url);
-const dist=new URL('../apps/cloudforest/dist/cloudforest/',site);
+const dist=new URL('../../dist/cloudforest/',site);
 const read=(name,base=dist)=>readFileSync(base===site ? resolveSourceUrl(new URL(name,base)) : new URL(name,base),'utf8');
 function part(name) {
   let data;
@@ -458,7 +458,7 @@ describe('Forest table controls on the generated deck',()=>{
     let supplyHistory;
     const ready = new Promise(resolve=>{ supplyHistory=resolve; });
     const restored = mountBoard(ladder,'aloud',store,undefined,now,()=>ready);
-    assert.equal(store.getItem('cloudforest.game.current'),null);
+    assert.equal(store.getItem('cloudforest.current-table-key'),null);
 
     const other = mountBoard(ladder,'aloud',store,history,now);
     await other.start();

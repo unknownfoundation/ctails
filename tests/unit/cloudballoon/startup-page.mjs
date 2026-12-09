@@ -88,7 +88,7 @@ export async function openArea(page, id) {
 }
 
 export function lengthChoices(page) {
-  const lengths = page.set.querySelector('fieldset.set-len');
+  const lengths = page.set.querySelector('fieldset.setup-length');
   assert.equal(lengths.hidden, false, 'length fieldset is visible');
   return lengths.querySelectorAll('input[name="len"]').map(radio => [Number(radio.value), radio.disabled, radio.checked]);
 }

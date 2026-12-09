@@ -7,18 +7,18 @@
 .js:not(.inks-ready) .main .masthead .plate > h2[data-ink]::before { opacity: 1; transform: var(--reg-c-from); }
 
 /* The overprinted inks settle without hiding content or making the reader wait. */
-.inked .masthead .plate::before { animation: reg-a var(--dur-register) var(--e-settle) both; }
-.inked .masthead .plate > h2[data-ink]::before { animation: reg-c var(--dur-register) var(--e-settle) both; }
-.inked .bowl .reg-a, .inked .bowl .reg-b { transform-box: fill-box; }
-.inked .bowl .reg-a { animation: reg-bowl-a var(--dur-register) var(--e-settle) both; }
-.inked .bowl .reg-b { animation: reg-bowl-b var(--dur-register) var(--e-settle) both; }
+.inked .masthead .plate::before { animation: register-a var(--dur-register) var(--e-settle) both; }
+.inked .masthead .plate > h2[data-ink]::before { animation: register-c var(--dur-register) var(--e-settle) both; }
+.inked .bowl .register-a, .inked .bowl .register-b { transform-box: fill-box; }
+.inked .bowl .register-a { animation: register-bowl-a var(--dur-register) var(--e-settle) both; }
+.inked .bowl .register-b { animation: register-bowl-b var(--dur-register) var(--e-settle) both; }
 
 /* The initials retain their places while the name unfolds. */
-.inked .dr { animation: name-word var(--dur-name) var(--e-out) var(--delay-name) both; }
+.inked .dr { animation: name-word-grow var(--dur-name) var(--e-out) var(--delay-name) both; }
 
-@keyframes reg-a { from { opacity: 1; transform: var(--reg-a-from); } 85% { opacity: 1; } to { opacity: 0; transform: none; } }
-@keyframes reg-b { from { opacity: 1; transform: var(--reg-b-from); } 85% { opacity: 1; } to { opacity: 0; transform: none; } }
-@keyframes reg-c { from { opacity: 1; transform: var(--reg-c-from); } 85% { opacity: 1; } to { opacity: 0; transform: none; } }
-@keyframes reg-bowl-a { from { transform: var(--reg-bowl-a-from); } to { transform: none; } }
-@keyframes reg-bowl-b { from { transform: var(--reg-bowl-b-from); } to { transform: none; } }
-@keyframes name-word { from { opacity: 0; transform: translateX(var(--name-shift)); } to { opacity: 1; transform: none; } }
+@keyframes register-a { from { opacity: 1; transform: var(--reg-a-from); } 85% { opacity: 1; } to { opacity: 0; transform: none; } }
+@keyframes register-b { from { opacity: 1; transform: var(--reg-b-from); } 85% { opacity: 1; } to { opacity: 0; transform: none; } }
+@keyframes register-c { from { opacity: 1; transform: var(--reg-c-from); } 85% { opacity: 1; } to { opacity: 0; transform: none; } }
+@keyframes register-bowl-a { from { transform: var(--reg-bowl-a-from); } to { transform: none; } }
+@keyframes register-bowl-b { from { transform: var(--reg-bowl-b-from); } to { transform: none; } }
+@keyframes name-word-grow { from { opacity: 0; transform: translateX(var(--name-shift)); } to { opacity: 1; transform: none; } }

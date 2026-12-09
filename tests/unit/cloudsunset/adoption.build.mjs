@@ -11,9 +11,9 @@ import { renderEntryCard as renderCard } from '../../../src/cloudsunset/views/re
 const app = new URL('../../../src/cloudsunset/', import.meta.url);
 const read = path => readFileSync(resolveSourceUrl(new URL(path,app)), 'utf8');
 const elements = node => [...walk(node)].filter(child => child.type === 'element');
-const html = read('../apps/cloudsunset/dist/cloudsunset/index.html');
+const html = read('../../dist/cloudsunset/index.html');
 const page = parse(html);
-const css = read('../apps/cloudsunset/dist/cloudsunset/cloudsunset.css');
+const css = read('../../dist/cloudsunset/cloudsunset.css');
 const all = elements(page);
 const byId = id => all.find(node => node.attributes.id === id);
 const links = node => elements(node).filter(child => child.name === 'a' && !Object.hasOwn(child.attributes, 'data-web-search'));
@@ -304,7 +304,7 @@ describe('Cloud Sunset family adoption', () => {
 
   it('defines every stylesheet custom property read without a fallback', () => {
     const stylesheet = css.replace(/\/\*[^]*?\*\//g, '');
-    const script = read('../apps/cloudsunset/dist/cloudsunset/sunset.js');
+    const script = read('../../dist/cloudsunset/sunset.js');
     const definitions = new Set([
       ...stylesheet.matchAll(/(--[\w-]+)\s*:/g),
       ...all.flatMap(node => [...(node.attributes.style ?? '').matchAll(/(--[\w-]+)\s*:/g)]),

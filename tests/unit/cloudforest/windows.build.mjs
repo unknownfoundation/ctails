@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-const page = readFileSync(new URL('../../../src/apps/cloudforest/dist/cloudforest/index.html',import.meta.url),'utf8');
+const page = readFileSync(new URL('../../../dist/cloudforest/index.html',import.meta.url),'utf8');
 
 describe('Forest opening windows', () => {
   it('includes a reading sheet that starts open for the site’s About text', () => {

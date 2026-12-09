@@ -27,7 +27,7 @@
 .ty-def { display: grid; gap: var(--gap-line-line); margin-block-start: var(--s-1); }
 .cmp .n { font-variant-numeric: tabular-nums lining-nums; font-weight: var(--w-strong); }
 .yes-no .cell-value { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 var(--s-1); }
-.yn { width: var(--s-5); height: var(--s-5); fill: none; stroke: var(--ink); stroke-width: var(--line-3); stroke-linecap: round; stroke-linejoin: round; }
+.flag-mark { width: var(--s-5); height: var(--s-5); fill: none; stroke: var(--ink); stroke-width: var(--line-3); stroke-linecap: round; stroke-linejoin: round; }
 /* The qualifier has its own line and can wrap without moving a figure to a second line. */
 .cond { display: block; color: var(--ink-soft); font-size: var(--card-body-size); line-height: var(--lh-wrap); white-space: normal; font-weight: var(--w-text); overflow-wrap: anywhere; }
 .cmp .cond { margin-block-start: var(--s-1); border-inline-start: var(--line-3) solid var(--cyc); padding-inline-start: var(--s-3); }
