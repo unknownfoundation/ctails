@@ -1,6 +1,6 @@
 // Index the reference cards for the family and reconcile their local records.
 import { buildAddress } from '../../../src/family/lib/addresses.mjs';
-import { cardPage, SUNSET_PAGE } from '../../../src/cloudsoup/build/paths.mjs';
+import { buildCardPagePath, SUNSET_PAGE } from '../../../src/cloudsoup/build/paths.mjs';
 import { visitRecords } from './relations.mjs';
 
 const PRODUCT = 'cloudsoup';
@@ -129,7 +129,7 @@ function checkCard(reader, soup, sunset, entry) {
   const source = serviceRef(area, card.id);
   const groups = soup.areas.get(area)?.groups;
   if (groups) expect(groups.some(group => group.id === card.group), path + '.group', card.group + ' is no group of ' + area);
-  if (soup.pages) expect(Object.hasOwn(soup.pages, cardPage(area, card.id)), path + '.id', 'service must have its own registered page');
+  if (soup.pages) expect(Object.hasOwn(soup.pages, buildCardPagePath(area, card.id)), path + '.id', 'service must have its own registered page');
   for (const [field, exportField] of Object.entries({name:'name', shortName:'short_name', checkedOn:'checked_on', pricingPage:'pricing_page'})) {
     if (card[field]) equal(card[field].ref, source + '.' + exportField, path + '.' + field + '.ref', 'card field must name this service');
   }
@@ -149,7 +149,7 @@ function checkCard(reader, soup, sunset, entry) {
           at + '.id', 'retirement must name this service');
       }
       const hasDestination = sunset.landingRegistered ?? note.entry !== null;
-      const href = hasDestination ? buildAddress({ page: SUNSET_PAGE, from: cardPage(area, card.id), anchor: note.id }) : null;
+      const href = hasDestination ? buildAddress({ page: SUNSET_PAGE, from: buildCardPagePath(area, card.id), anchor: note.id }) : null;
       equal(note.entry, href, at + '.entry', 'retirement link must point to its own registered Sunset entry ' + note.id);
     }
   }

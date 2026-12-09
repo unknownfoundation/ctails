@@ -43,7 +43,7 @@
 .choice[data-state="right"]::before, .choice[data-state="answer"]::before, .choice[data-state="wrong"]::before, .choice[data-state="locked"]::before { opacity: 0; }
 .choice[data-state="right"] .choice-face, .choice[data-state="answer"] .choice-face, .choice[data-state="wrong"] .choice-face, .choice[data-state="locked"] .choice-face { transform: translateY(var(--family-press-depth)); }
 .choice[data-state="locked"] .choice-face { color: var(--l-soft); font-weight: var(--text-w); }
-/* A choice that cannot be pressed because the picks are made looks as an option that cannot be chosen does: flat, muted,
+/* A choice that cannot be pressed because the picks are made looks as an unavailable choice does: flat, muted,
    in a quiet solid outline, its words struck through; its name says why. */
 .choice.is-capped { cursor: not-allowed; }
 .choice.is-capped::before { opacity: 0; }

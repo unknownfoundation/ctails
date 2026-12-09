@@ -133,7 +133,7 @@ function fixture() {
   const files = {};
   for (const path of [wrapper, 'tests/lib/selection.mjs', 'tests/lib/build-reference.mjs', 'tests/lib/roots.mjs', 'tests/lib/pixels.mjs',
     'tests/lib/review-index.mjs', 'scripts/look/page.mjs', 'scripts/test/report-run.mjs', 'scripts/build/places.mjs',
-    ...runners.map((runner) => `tests/${runner}/run.mjs`), 'tests/frames/same.mjs', 'tests/frames/states.mjs',
+    ...runners.map((runner) => `tests/${runner}/run.mjs`), 'tests/frames/same.mjs', 'tests/frames/states.mjs', 'tests/frames/sunset-settle.mjs',
     ...['balloon', 'judge', 'measure', 'sunset'].map((name) => `tests/geometry/${name}.mjs`)]) {
     files[path] = readFileSync(resolveSourcePath(path), 'utf8');
   }

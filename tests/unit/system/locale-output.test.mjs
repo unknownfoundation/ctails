@@ -41,14 +41,14 @@ test('the sheets follow the control, product, calendar and motion locales', asyn
   syncBuiltinESMExports();
   t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
   const { page } = await import('../../../src/apps/system/components/sheet/page/page.mjs');
-  const { soundsPage } = await import('../../../src/apps/system/components/sounds/page/page.mjs');
+  const { renderSoundsSection: soundsPage } = await import('../../../src/apps/system/components/sounds/page/page.mjs');
   const sheet = page();
   for (const text of ['NotePath', 'AuditPath', 'SampleAttr', 'ExpandedAttr', 'Open the Forest ending', 'SharedScript', 'OwnScript', '25 clock 0', 'Block chip', 'Act now', 'Pick these two', 'Was renamed', '31 Third 2027', 'Turn minus 6 degrees', 'minus 14', 'minus 48', 'minus 2']) {
     assert.ok(sheet.includes(text), text);
   }
   for (const ordinal of ['1-first', '2-second']) assert.ok(sheet.includes('<span class="vh">' + ordinal + '</span>'), ordinal);
   const { SOUNDS } = await import('../../../src/apps/system/build/content.mjs');
-  const { T } = await import('../../../src/apps/system/build/locales.mjs');
+  const { renderWord: T } = await import('../../../src/apps/system/build/locales.mjs');
   const markup = soundsPage();
   const elements = [...walk(parse(markup))].filter(node => node.type === 'element');
   const buttons = elements.filter(node => node.name === 'button' && node.attributes['data-sound']);
@@ -69,7 +69,7 @@ test('the sheets follow the control, product, calendar and motion locales', asyn
 });
 
 test('missing sheet and product words fail with their keys', async () => {
-  const { T, raw, productWord } = await import('../../../src/apps/system/build/locales.mjs');
+  const { renderWord: T, readRawWord: raw, productWordText: productWord } = await import('../../../src/apps/system/build/locales.mjs');
   for (const read of [T, raw, (key) => productWord('cloudforest', key)]) {
     assert.throws(() => read('missing.sheet'), /missing\.sheet/);
   }
@@ -77,7 +77,7 @@ test('missing sheet and product words fail with their keys', async () => {
 
 test('both sheets name the shared licences and credit the Foundation in their About footer', async () => {
   const { page } = await import('../../../src/apps/system/components/sheet/page/page.mjs');
-  const { soundsPage } = await import('../../../src/apps/system/components/sounds/page/page.mjs');
+  const { renderSoundsSection: soundsPage } = await import('../../../src/apps/system/components/sounds/page/page.mjs');
   for (const render of [page, soundsPage]) {
     const footer = [...walk(parse(render()))].find(node => node.name === 'footer' && node.attributes.id === 'about');
     assert.ok(footer);

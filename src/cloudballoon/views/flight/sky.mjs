@@ -3,17 +3,17 @@
 // the start; at the end it rises out through the top and the flag with the count of right answers stays. A press on the
 // aerostat lights its burner; at rest the flame is not drawn.
 import { drawing } from '../../build/drawings.mjs';
-import { sun } from './sun.mjs';
+import { renderSun } from './sun.mjs';
 
 const LAYERS = ['layer-back', 'layer-middle', 'layer-front'];
 
-const layer = (id) => `    <div class="layer ${id}" aria-hidden="true">${drawing('layer', { layer: id })}</div>`;
+const renderFlightLayer = (id) => `    <div class="layer ${id}" aria-hidden="true">${drawing('layer', { layer: id })}</div>`;
 
-const sky = () => `  <div class="sky">
+const renderSky = () => `  <div class="sky">
     <div class="band band-high" aria-hidden="true"></div>
     <div class="band band-low" aria-hidden="true"></div>
-    ${sun()}
-${LAYERS.map(layer).join('\n')}
+    ${renderSun()}
+${LAYERS.map(renderFlightLayer).join('\n')}
 
     <div class="gauge">
       <div class="flyer m-climb" aria-hidden="true">
@@ -29,4 +29,4 @@ ${LAYERS.map(layer).join('\n')}
     </div>
   </div>`;
 
-export { sky };
+export { renderSky };

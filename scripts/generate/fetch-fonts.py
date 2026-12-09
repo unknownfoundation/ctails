@@ -1,14 +1,14 @@
 """Fetch the Latin files of a few open-licensed (SIL OFL) font families once, so no page loads a font host.
 
 Run: python3 -I -B scripts/generate/fetch-fonts.py   Writes <family>/*.woff2 and fonts.css into the family's
-src/family/assets/fonts/. A page links fonts.css by a relative path; nothing on it asks another host for a font.
+src/shared/assets/fonts/. A page links fonts.css by a relative path; nothing on it asks another host for a font.
 """
 import re
 import sys
 import urllib.request
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[2] / "src" / "family" / "assets" / "fonts"
+HERE = Path(__file__).resolve().parents[2] / "src" / "shared" / "assets" / "fonts"
 BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 LATIN_MARKER = "/* latin */"
 FAMILIES = {

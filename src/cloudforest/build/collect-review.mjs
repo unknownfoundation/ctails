@@ -1,14 +1,14 @@
-// EDGE INJECT NAME COMMENT SHAPE MODULE DEAD
+// The review advances Collect through the same legal moves as the live table.
 import {STATE_QUESTION,VERDICT_RIGHT,VERDICT_WRONG} from '../../apps/cloudforest/consts/states.mjs';
-import {collect} from '../engine/games/game-collect.mjs';
-import {COVER_STATES,reviewPosition} from './review-position.mjs';
+import {collectGame} from '../engine/games/game-collect.mjs';
+import {COVER_STATES,buildReviewPosition} from './review-position.mjs';
 
 const COLLECT_REVIEW_SEED=11;
 const MUST_TAKE='must-take';
 const REVIEW_JOKER='joker';
 
 // A review plays a card the mover can spare: one that is neither a service of its list nor a joker, else the first.
-function spareCard(table,plays) {
+export function spareCard(table,plays) {
   const list=table.collect.aims[table.turnSeat];
   return plays.find(({id})=>!list.includes(table.cardPlaces[id].service) && table.cardPlaces[id].kind!==REVIEW_JOKER) ?? plays[0];
 }
@@ -16,7 +16,7 @@ function spareCard(table,plays) {
 export function collectReviewPosition(params) {
   const state=params.get('state') ?? 'ready';
   const screen=params.get('screen');
-  const position=reviewPosition(collect,params,{seed:COLLECT_REVIEW_SEED});
+  const position=buildReviewPosition(collectGame,params,{seed:COLLECT_REVIEW_SEED});
   if (screen!=='end' && state==='ready') return position.table;
   while (!position.table.endReason) {
     const play=spareCard(position.table,position.actions('play'));

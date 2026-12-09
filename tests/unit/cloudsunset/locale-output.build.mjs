@@ -32,9 +32,9 @@ test('the register and the moved dial use the same translated months, date order
   });
   syncBuiltinESMExports();
   t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
-  const { dmy, monthRange } = await import('../../../src/apps/cloudsunset/build/dates.mjs');
-  const { page } = await import('../../../src/apps/cloudsunset/components/page/page.mjs');
-  const { stand } = await import('../../../src/apps/cloudsunset/build/standing.mjs');
+  const { formatDayMonthYear: dmy, renderMonthRange: monthRange } = await import('../../../src/cloudsunset/views/register/date-text.mjs');
+  const { renderPage: page } = await import('../../../src/cloudsunset/views/page.mjs');
+  const { buildRegisterModel: stand } = await import('../../../src/cloudsunset/build/register-model.mjs');
   const day = '2027-03-31';
   const html = page(day, stand(day));
   const visible = (markup) => markup.replace(/<[^>]+>/g, '');
@@ -45,7 +45,8 @@ test('the register and the moved dial use the same translated months, date order
   assert.match(html, /class="sep"[^>]*>DOT</);
   assert.match(html, /class="row-arrow"[^>]*>ARROW</);
   const payload = html.match(/id="sunset-words">([^<]+)</)[1];
-  const core = read(resolveSourceUrl('src/apps/cloudsunset/features/core.js'), 'utf8');
+  const core = ['src/apps/cloudsunset/lib/chronology/calendar.mjs', 'src/apps/cloudsunset/lib/chronology/urgency.mjs', 'src/apps/cloudsunset/features/core.js']
+    .map(path => read(resolveSourceUrl(path), 'utf8').replace(/^export /gm, '')).join('\n');
   const document = {
     getElementById: () => ({ textContent: payload, closest: () => ({}) }),
     querySelectorAll: () => [], createElement: () => ({ setAttribute() {} }), body: { prepend() {} },
@@ -63,7 +64,7 @@ test('the register and the moved dial use the same translated months, date order
 });
 
 test('a missing register word fails by key', async () => {
-  const { raw, word } = await import('../../../src/cloudsunset/build/locales.mjs');
+  const { readRawWord: raw, renderWord: word } = await import('../../../src/cloudsunset/build/locales.mjs');
   for (const read of [raw, word]) assert.throws(() => read('missing.register'), /missing\.register/);
 });
 

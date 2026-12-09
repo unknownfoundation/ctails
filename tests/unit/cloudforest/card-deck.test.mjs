@@ -5,7 +5,7 @@ import {game} from './sheet-table.mjs';
 
 describe('The physical deck',()=>{
   for(const limit of [1,2,3]) it(limit+' decks count the live deck, including a one-card deck',async()=>{
-    const {decksLeft}=await import('../../../src/cloudforest/engine/deck/card-deck.mjs');
+    const {countDecksLeft: decksLeft}=await import('../../../src/cloudforest/engine/deck/card-deck.mjs');
     const {table}=game('ladder',1,5);
     table.rules.game.deckRebuildLimit=limit;
     for(let laid=0;laid<limit;laid++){

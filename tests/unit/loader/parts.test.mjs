@@ -15,6 +15,7 @@ import { listParts, weighFirstLoads, writeParts, readPart, renderListScript } fr
 import { firstLoad } from '../../../scripts/lib/first-load.mjs';
 
 const FIVE_HUNDRED_KILOBYTES = 512000;
+const TEST_BUDGETS = Object.freeze({ default: FIVE_HUNDRED_KILOBYTES, sites: {} });
 const SHA256_OF_ARRAY_1_2_3 = 'a615eeaee21de5179de080de8c3052c8da901138406ba71c38c032845f7d54f4';
 const REGISTER_HEAD = "window.FamilyParts.register('big', '";
 const REGISTER_TAIL = "');";
@@ -32,90 +33,90 @@ const pageOf = (page, bytes) => ({ page, bytes });
 describe('the list of parts', () => {
   it('a part is listed with its name, its file, its bytes and the SHA-256 of its content\'s JSON', () => {
     const text = registerText('compute', CONTENT_OF_THREE);
-    const { list, problems } = listParts({ parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': text }) });
+    const { list, problems } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': text }) });
     assert.deepEqual(problems, []);
     assert.deepEqual(list, [{ name: 'compute', file: 'compute.js', bytes: Buffer.byteLength(text), checksum: SHA256_OF_ARRAY_1_2_3 }]);
   });
 
   it('the bytes of a part are counted in UTF-8, as the file holds them', () => {
     const text = registerText('compute', 'Ж');
-    const { list } = listParts({ parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': text }) });
+    const { list } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': text }) });
     assert.equal(list[0].bytes, text.length + 1);
   });
 
   it('the parts are listed in the order of their names, whatever the order they are given in', () => {
     const sources = { 'b.js': registerText('storage', 1), 'a.js': registerText('compute', 2) };
-    const { list } = listParts({ parts: partsOf(['storage', 'b.js'], ['compute', 'a.js']), read: readFrom(sources) });
+    const { list } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['storage', 'b.js'], ['compute', 'a.js']), read: readFrom(sources) });
     assert.deepEqual(list.map(({ name }) => name), ['compute', 'storage']);
   });
 
   it('a part listed twice is a problem, and the part beside it is still listed', () => {
     const sources = { 'a.js': registerText('compute', 1), 'b.js': registerText('storage', 2) };
-    const { list, problems } = listParts({ parts: partsOf(['compute', 'a.js'], ['storage', 'b.js'], ['compute', 'a.js']), read: readFrom(sources) });
+    const { list, problems } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'a.js'], ['storage', 'b.js'], ['compute', 'a.js']), read: readFrom(sources) });
     assert.deepEqual(problems, ['part compute: listed twice']);
     assert.deepEqual(list.map(({ name }) => name), ['compute', 'storage']);
   });
 
   it('one file listed under two names is a problem', () => {
-    const { problems } = listParts({ parts: partsOf(['compute', 'a.js'], ['storage', 'a.js']), read: readFrom({ 'a.js': registerText('compute', 1) }) });
+    const { problems } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'a.js'], ['storage', 'a.js']), read: readFrom({ 'a.js': registerText('compute', 1) }) });
     assert.deepEqual(problems, ['part storage: the file a.js is listed under another name']);
   });
 
   it('a part whose file is missing is a problem naming the file', () => {
-    const { list, problems } = listParts({ parts: partsOf(['compute', 'gone.js']), read: readFrom({}) });
+    const { list, problems } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'gone.js']), read: readFrom({}) });
     assert.deepEqual(problems, ['part compute: no file gone.js']);
     assert.deepEqual(list, []);
   });
 
   it('a name that is not kebab-case is a problem', () => {
     for (const name of ['Compute', 'a b', 'a--b', '', undefined]) {
-      const { problems } = listParts({ parts: partsOf([name, 'a.js']), read: readFrom({ 'a.js': registerText('compute', 1) }) });
+      const { problems } = listParts({ budgets: TEST_BUDGETS, parts: partsOf([name, 'a.js']), read: readFrom({ 'a.js': registerText('compute', 1) }) });
       assert.deepEqual(problems, [`parts: the name ${JSON.stringify(name)} is not kebab-case`], `name ${String(name)}`);
     }
   });
 
   it('a part with no source is a problem', () => {
-    const { problems } = listParts({ parts: { out: 'parts', files: [{ name: 'compute' }] }, read: readFrom({}) });
+    const { problems } = listParts({ budgets: TEST_BUDGETS, parts: { out: 'parts', files: [{ name: 'compute' }] }, read: readFrom({}) });
     assert.deepEqual(problems, ['part compute: it has no source']);
   });
 
   it('a script that registers nothing is a problem', () => {
-    const { problems } = listParts({ parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': '// empty\n' }) });
+    const { problems } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': '// empty\n' }) });
     assert.deepEqual(problems, ['part compute: its script registers nothing']);
   });
 
   it('a script that registers two contents is a problem', () => {
     const text = registerText('compute', 1) + registerText('compute', 2);
-    const { problems } = listParts({ parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': text }) });
+    const { problems } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': text }) });
     assert.deepEqual(problems, ['part compute: its script registers 2 contents, not one']);
   });
 
   it('a script that registers another name is a problem naming it', () => {
-    const { problems } = listParts({ parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': registerText('storage', 1) }) });
+    const { problems } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': registerText('storage', 1) }) });
     assert.deepEqual(problems, ['part compute: its script registers the name storage']);
   });
 
   it('a script that throws is a problem naming the error', () => {
-    const { problems } = listParts({ parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': "throw new Error('broken');" }) });
+    const { problems } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': "throw new Error('broken');" }) });
     assert.deepEqual(problems, ['part compute: its script throws: broken']);
   });
 
   it('a script that reaches for the page is a problem, not a crash of the build', () => {
-    const { problems } = listParts({ parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': 'document.title = "x";' }) });
+    const { problems } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': 'document.title = "x";' }) });
     assert.equal(problems.length, 1);
     assert.match(problems[0], /^part compute: its script throws: /);
   });
 
   it('a content with no JSON form is a problem', () => {
-    const { problems } = listParts({ parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': "window.FamilyParts.register('compute', () => 1);" }) });
+    const { problems } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': "window.FamilyParts.register('compute', () => 1);" }) });
     assert.deepEqual(problems, ['part compute: its content has no JSON form']);
   });
 
   it('a build.json whose parts hold no files, no out or an out that leaves dist is a problem', () => {
     const read = readFrom({});
     const bad = [{ out: 'parts', files: [] }, { files: [] }, { out: '/parts', files: [{ name: 'a', source: 'a.js' }] }, { out: 'parts/', files: [{ name: 'a', source: 'a.js' }] }, { out: '../parts', files: [{ name: 'a', source: 'a.js' }] }];
-    for (const parts of bad) assert.ok(listParts({ parts, read }).problems.length >= 1, JSON.stringify(parts));
-    assert.deepEqual(listParts({ parts: null, read }).problems, ['parts: build.json gives no object']);
+    for (const parts of bad) assert.ok(listParts({ budgets: TEST_BUDGETS, parts, read }).problems.length >= 1, JSON.stringify(parts));
+    assert.deepEqual(listParts({ budgets: TEST_BUDGETS, parts: null, read }).problems, ['parts: build.json gives no object']);
   });
 
   it('readPart gives the content of a script that registers its own name once', () => {
@@ -145,24 +146,24 @@ describe('the budget of a first load', () => {
 
   it('a page one byte below 500 KB and on it passes, and one byte above is over', () => {
     for (const [bytes, over] of [[FIVE_HUNDRED_KILOBYTES - 1, false], [FIVE_HUNDRED_KILOBYTES, false], [FIVE_HUNDRED_KILOBYTES + 1, true]]) {
-      const problems = weighFirstLoads([pageOf(PAGE, bytes)]);
+      const problems = weighFirstLoads([pageOf(PAGE, bytes)], undefined, TEST_BUDGETS);
       assert.deepEqual(problems, over ? [`${PAGE}: its first load is ${bytes} bytes without the fonts, over the budget of ${FIVE_HUNDRED_KILOBYTES}`] : [], `${bytes} bytes`);
     }
   });
 
   it('the page\'s own bytes are in its first load', () => {
-    const problems = weighFirstLoads([pageOf(PAGE, FIVE_HUNDRED_KILOBYTES + 1)]);
+    const problems = weighFirstLoads([pageOf(PAGE, FIVE_HUNDRED_KILOBYTES + 1)], undefined, TEST_BUDGETS);
     assert.equal(problems.length, 1);
   });
 
   it('each page is weighed by itself, and only the heavy one is named', () => {
-    const problems = weighFirstLoads([pageOf('a/index.html', PAGE_BYTES), pageOf('a/two.html', FIVE_HUNDRED_KILOBYTES + 1)]);
+    const problems = weighFirstLoads([pageOf('a/index.html', PAGE_BYTES), pageOf('a/two.html', FIVE_HUNDRED_KILOBYTES + 1)], undefined, TEST_BUDGETS);
     assert.equal(problems.length, 1);
     assert.match(problems[0], /^a\/two\.html: /);
   });
 
   it('no page at all weighs nothing, and is no problem', () => {
-    assert.deepEqual(weighFirstLoads([]), []);
+    assert.deepEqual(weighFirstLoads([], undefined, TEST_BUDGETS), []);
   });
 });
 
@@ -286,7 +287,7 @@ describe('the parts written into dist', () => {
   });
 
   it('the checksum a list holds is the SHA-256 of the JSON text of the content, as another tool computes it', () => {
-    const { list } = listParts({ parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': registerText('compute', { q: [1, 2] }) }) });
+    const { list } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': registerText('compute', { q: [1, 2] }) }) });
     assert.equal(list[0].checksum, createHash('sha256').update('{"q":[1,2]}').digest('hex'));
   });
 });

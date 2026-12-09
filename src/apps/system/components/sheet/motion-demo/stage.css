@@ -1,0 +1,19 @@
+.motion-list { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 64rem) { .motion-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 84rem) { .motion-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.mo { display: grid; gap: var(--s-3); align-content: start; padding: var(--s-4); border-radius: var(--r-3); background: var(--ground); color: var(--ink); }
+.mo > * { margin: 0; }
+.mo h4 { font-family: var(--face-head); font-weight: var(--w-head); font-size: var(--t-3); line-height: var(--lh-tight); }
+.mo .spec { font-weight: 700; }
+.stage-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+.stage-pair > div { display: grid; align-content: start; gap: var(--s-2); }
+.stage-cap { margin: 0; }
+.stage { position: relative; container: stage / inline-size; display: grid; place-items: center; overflow: hidden;
+  block-size: calc(var(--s-8) * 2); border-radius: var(--r-2); background: var(--surface); perspective: calc(var(--s-8) * 10); }
+.stage-cap { display: flex; align-items: center; gap: var(--s-2); font-weight: 700; }
+.stage-cap .mk { inline-size: var(--sign); block-size: var(--sign); }
+.mover { inline-size: var(--s-7); block-size: var(--s-7); border-radius: var(--r-2); background: var(--obj-2);
+  transform: var(--_rest, none); opacity: var(--_rest-o, 1); transition: transform var(--_d) var(--_e), opacity var(--_d) var(--_e); }
+.stage.is-start .mover { transform: var(--_from); opacity: var(--_from-o, 1); }
+.stage.no { --_d: var(--d-snap); }
+.tempo-world .stage.no { --_d: var(--d-2); --_e: var(--e-out); --_from: var(--_near); --_from-o: var(--_near-o, 1); }

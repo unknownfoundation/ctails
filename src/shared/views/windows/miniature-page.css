@@ -1,0 +1,7 @@
+.mini { position: relative; container: mini / inline-size; overflow: hidden; border-radius: var(--r-3); background: var(--ground);
+  color: var(--ink); min-block-size: calc(var(--s-8) * 7); }
+.mini-head { display: flex; align-items: center; justify-content: space-between; padding: var(--s-3) var(--panel-padding); }
+.mini-name { font: var(--type-section); }
+.mini-body { display: grid; padding: 0 var(--panel-padding) var(--panel-padding); }
+.mini-line { block-size: var(--s-6); border-radius: var(--r-2); background: var(--surface); }
+.mini-line.short { inline-size: 60%; }

@@ -51,8 +51,7 @@
 
 :is(.btn, .pr):is(:focus-visible, .is-focus) { outline: var(--line) solid var(--button-focus, var(--l-focus));
   outline-offset: var(--ring-gap); }
-/* An action not yet available, and an option that cannot be chosen, are flat, muted and drawn in a quiet solid outline;
-   the option's value is struck through, the action's words are not. Neither takes a press. */
+/* Keep the action label readable. A struck value identifies a choice that is unavailable. */
 :is(.btn:is(:disabled, [aria-disabled=true]), .pr:has(> input:disabled)) { cursor: not-allowed; }
 :is(.btn:is(:disabled, [aria-disabled=true]), .pr:has(> input:disabled))::before { opacity: 0; }
 :is(.btn:is(:disabled, [aria-disabled=true]) > span, .pr:has(> input:disabled) > .pr-face) {

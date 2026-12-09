@@ -12,7 +12,7 @@ it('RR.01 the System ceremony links to the Forest review only in a review build'
     delete env.SITE_REVIEW_ADDRESSES;
     if (review) env.SITE_REVIEW_ADDRESSES = '1';
     const result = spawnSync(process.execPath, ['--input-type=module', '--eval',
-      `import { gameEnd } from ${JSON.stringify(module.href)}; console.log(gameEnd());`], { encoding: 'utf8', env });
+      `import { renderGameEnd as gameEnd } from ${JSON.stringify(module.href)}; console.log(gameEnd());`], { encoding: 'utf8', env });
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual([...walk(parse(result.stdout))].filter(node => node.name === 'a')
       .map(node => node.attributes.href), expected);

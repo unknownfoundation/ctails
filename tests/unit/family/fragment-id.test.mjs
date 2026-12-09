@@ -1,7 +1,7 @@
 // Published fragments keep the browser's fragment encoding and decode only once.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { fragmentId } from '../../../src/family/lib/fragment-id.mjs';
+import { readFragmentId as fragmentId } from '../../../src/family/lib/fragment-id.mjs';
 
 describe('fragment IDs', () => {
   it('AS.01 decodes a valid hash once and preserves a literal plus', () => {

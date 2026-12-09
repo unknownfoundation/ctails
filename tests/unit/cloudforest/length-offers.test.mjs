@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
-import { defaultOfferCount, isOfferReady, selectedOffer } from '../../../src/cloudforest/engine/offer.mjs';
+import { findDefaultOfferCount as defaultOfferCount, isOfferReady, selectedOffer } from '../../../src/cloudforest/engine/offer.mjs';
 import { card } from './fixtures.mjs';
 
 it('CS.06 Ladder offers every height at four seats with a single question',()=>{

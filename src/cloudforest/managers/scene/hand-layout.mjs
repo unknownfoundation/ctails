@@ -1,0 +1,141 @@
+// The corners keep their printed marks visible when hands overlap.
+import {RIGHT, convertDegreesToRadians, buildRectangle, rightEdge, bottomEdge, barkDistanceSquared} from './table-geometry.mjs';
+import {laidTiltShare} from './laid-tilt.mjs';
+
+// The nominal strip grows with the face. The row can need more space for its measured marks.
+export function calculateLeastHandStep(config,cardWidth) {
+  return cardWidth*config.leastStepShare;
+}
+
+// The hand in turn grows around the same edge or centre as a waiting hand.
+export function layRow(config,scene,seat,count,isTurn,markStep=0) {
+  return fitRow(config,seat,count,scene.waitingWidth*(isTurn ? config.turnCardShare : 1),markStep);
+}
+
+// A hand lies at the resting step, closes towards the least step past its lane, and then scrolls at the least step, so a
+// card drawn into a full hand neither resizes nor spreads the others.
+function fitRow(config,seat,count,cardWidth,markStep) {
+  const [start,end]=seat.lane,available=Math.max(0,end-start);
+  const gaps=Math.max(0,count-1);
+  const height=cardWidth*config.cardHeightShare;
+  // Collect sizes its waiting icons from the nominal strip, so fitting the measured icons cannot resize them.
+  const exposedWidth=calculateLeastHandStep(config,cardWidth);
+  const leastStep=Math.max(exposedWidth,markStep);
+  const restingStep=Math.max(cardWidth*config.waitingStepShare,leastStep);
+  const fittingStep=gaps?(available-cardWidth)/gaps:0;
+  const isScrolling=gaps>0 && fittingStep<leastStep;
+  const step=!gaps?0:isScrolling?leastStep:Math.min(fittingStep,restingStep);
+  const width=isScrolling?available:count?cardWidth+gaps*step:0;
+  const x=seat.side==='left'?start:seat.side===RIGHT?end-width:seat.anchor.x-width/2;
+  const y=seat.at==='foot'?seat.outerLine-height:seat.outerLine;
+  return {x,y,width,height,cardWidth,step,exposedWidth,isScrolling};
+}
+
+// A side hand grows inward. Its edge card stays straight while the other cards keep their own turn.
+function calculateHandCardPose(tilt,{id,outer}) {
+  const share=outer?0:laidTiltShare(id);
+  return {rotate:tilt.turn*share,dx:share*tilt.shiftAcross,dy:share*tilt.shift};
+}
+
+// Compare the painted mark with the next card's leading edge at the mark's height.
+// The service icon also keeps clear of the full horizontal reach of the next face.
+function measureMarkIntrusion(row,mark,held,covering) {
+  const angle=convertDegreesToRadians(held.rotate),cos=Math.cos(angle),sin=Math.sin(angle);
+  const nextAngle=convertDegreesToRadians(covering.rotate),slope=Math.tan(nextAngle);
+  const halfWidth=row.cardWidth/2,halfHeight=row.height/2;
+  const left=row.step+covering.dx+halfWidth*(1-1/Math.cos(nextAngle));
+  let intrusion=-Infinity;
+  for (const x of [mark.x-halfWidth,rightEdge(mark)-halfWidth]) {
+    for (const y of [mark.y-halfHeight,bottomEdge(mark)-halfHeight]) {
+      const markX=halfWidth+held.dx+x*cos-y*sin;
+      const markY=held.dy+x*sin+y*cos;
+      const edge=mark.isCaption ? row.step+covering.dx+halfWidth*(1-Math.cos(nextAngle))-halfHeight*Math.abs(Math.sin(nextAngle))
+        : left-(markY-covering.dy)*slope;
+      intrusion=Math.max(intrusion,markX-edge);
+    }
+  }
+  return intrusion;
+}
+
+function easeCoveringCards(row,poses,marks) {
+  let extraStep=0;
+  for (let index=1;index<poses.length;index++) {
+    const covering=poses[index],held=poses[index-1],tabs=marks[index-1];
+    const intrusion=pose=>Math.max(...tabs.map(mark=>measureMarkIntrusion(row,mark,held,pose)));
+    if (intrusion(covering)<=0) continue;
+    const poseAt=share=>({rotate:covering.rotate*share,dx:covering.dx*share,dy:covering.dy*share});
+    const flat=intrusion(poseAt(0));
+    if (flat>0) {
+      extraStep=Math.max(extraStep,Math.min(flat,intrusion(covering)));
+      continue;
+    }
+    let clear=0,covered=1;
+    while (covered-clear>Math.sqrt(Number.EPSILON)) {
+      const share=(clear+covered)/2;
+      if (intrusion(poseAt(share))<=0) clear=share;
+      else covered=share;
+    }
+    poses[index]=poseAt(clear);
+  }
+  return extraStep;
+}
+
+function measurePaintedHand(row,poses) {
+  let left=Infinity,top=Infinity,end=-Infinity,foot=-Infinity;
+  for (const [index,pose] of poses.entries()) {
+    const theta=convertDegreesToRadians(pose.rotate);
+    const across=(Math.abs(Math.cos(theta))*row.cardWidth+Math.abs(Math.sin(theta))*row.height)/2;
+    const down=(Math.abs(Math.sin(theta))*row.cardWidth+Math.abs(Math.cos(theta))*row.height)/2;
+    const x=row.x+index*row.step+row.cardWidth/2+pose.dx;
+    const y=row.y+row.height/2+pose.dy;
+    left=Math.min(left,x-across);end=Math.max(end,x+across);
+    top=Math.min(top,y-down);foot=Math.max(foot,y+down);
+  }
+  return buildRectangle(left,top,end-left,foot-top);
+}
+
+export function isHandOnBark(bark,seat) {
+  const {row,count}=seat;
+  if (!count) return true;
+  const isInsideBark=(x,y)=>barkDistanceSquared(bark,x,y)<=1+Number.EPSILON;
+  if (row.isScrolling || !row.poses) return [row.x,rightEdge(row)].every(x=>[row.y,bottomEdge(row)].every(y=>isInsideBark(x,y)));
+  return row.poses.every((pose,index)=>{
+    const angle=convertDegreesToRadians(pose.rotate),cos=Math.cos(angle),sin=Math.sin(angle);
+    const x=row.x+index*row.step+row.cardWidth/2+pose.dx,y=row.y+row.height/2+pose.dy;
+    return [-1,1].every(sx=>[-1,1].every(sy=>isInsideBark(x+(sx*row.cardWidth*cos-sy*row.height*sin)/2,
+      y+(sx*row.cardWidth*sin+sy*row.height*cos)/2)));
+  });
+}
+
+
+export function placeHands(config,table,{turn,counts,hands,marks},shouldReserveTilt=false) {
+  const seats=table.seats.map(seat=>{
+    const isTurn=turn===seat.index,count=counts[seat.index]??0;
+    if (!seat.lane) return {...seat,isTurn};
+    const tabs=marks?.[seat.index];
+    let row=layRow(config,table,seat,count,isTurn,tabs && Math.max(0,...tabs.slice(0,-1).flat().map(rightEdge)));
+    if (shouldReserveTilt && count>1 && !row.isScrolling) {
+      const {across,down}=table.tilt;
+      const endReach=Math.max(0,across-row.step);
+      const left=seat.side===RIGHT?across:endReach,right=seat.side===RIGHT?endReach:across;
+      row.painted=buildRectangle(row.x-left,row.y-down,row.width+left+right,row.height+2*down);
+    }
+    if (hands) {
+      const outer=seat.side===RIGHT?count-1:0;
+      const published=hands[seat.index].map((id,index)=>calculateHandCardPose(config.cardTilt,{id,outer:index===outer}));
+      row.poses=published;
+      if (tabs) {
+        row.poses=published.slice();
+        const extra=easeCoveringCards(row,row.poses,tabs);
+        if (extra>0) {
+          row=layRow(config,table,seat,count,isTurn,row.step+extra);
+          row.poses=published;
+          easeCoveringCards(row,row.poses,tabs);
+        }
+      }
+      if (count && !row.isScrolling) row.painted=measurePaintedHand(row,row.poses);
+    }
+    return {...seat,count,isTurn,row};
+  });
+  return {...table,seats};
+}

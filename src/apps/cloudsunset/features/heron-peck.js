@@ -4,7 +4,7 @@
   bird.addEventListener("animationend", (event) => {
     if (event.animationName === "peck-tilt") stopPeck();
   });
-  const watchHeron = observeHeronPeck({
+  const updateHeronVisibility = observeHeronPeck({
     forced: params.has(PARAM.peck),
     awake: () => !bird.classList.contains("is-off") && !bird.classList.contains("is-peck") && !root.hasAttribute("data-dark"),
     schedule: (peck, delay) => window.setTimeout(peck, delay),
@@ -13,8 +13,8 @@
   });
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(entries => {
-      for (const entry of entries) watchHeron(entry.isIntersecting);
+      for (const entry of entries) updateHeronVisibility(entry.isIntersecting);
     }).observe(bird);
   } else {
-    watchHeron(true);
+    updateHeronVisibility(true);
   }

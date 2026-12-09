@@ -11,7 +11,7 @@ import {runInNewContext} from 'node:vm';
 import {parse,walk} from '../../../scripts/check/html.mjs';
 
 const site = new URL('../../../src/apps/cloudforest/',import.meta.url);
-const feature = name => readFileSync(resolveSourceUrl(new URL('features/'+name+'.js',site)),'utf8');
+const feature = name => (name==='presses' ? ['managers/table/card-names', 'presses', 'managers/scene/creature-motion'] : [name]).map(part=>readFileSync(resolveSourceUrl(new URL('features/'+part+'.js',site)),'utf8')).join('\n');
 const translations = {
   site:{tabTitle:'{site} / {title}'},
   review:{questionMark:'¿',animals:{raccoon:'masked',fox:'brush'},sign:{gain:'↑'}},
@@ -126,7 +126,7 @@ describe('Forest renders the locale in page templates and during play', () => {
   it('formats each named source, Flash verdict and points with their slots in locale order', async () => {
     const {boardView} = await import('../../../src/cloudforest/views/table/board-view.mjs');
     const {flashBoard} = await import('../../../src/cloudforest/views/table/flash-board.mjs');
-    const {E} = await import('../../../src/apps/cloudforest/build/html.mjs');
+    const {E} = await import('../../../scripts/build/escape.mjs');
     const card={id:'card',kind:'what',area:'one',band:'low',face:'<span class="card"><b class="rk">2</b></span>',right:['answer'],choiceLabels:{answer:'Yes'},page:{prompt:{ask:'Ask',clue:'Clue'},answer:'Yes',explanation:'From the card.',service:'Amazon S3',soup:['../s3/'],soupNames:['Amazon S3'],
       sources:['https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html']}};
     const table={seats:[{id:'1',animals:['fox']}],turnSeat:'1',game:'flash',asked:[card.id],zones:{laid:[card.id]},flash:{questions:[card.id],slots:{[card.id]:card.id}},rules:{game:{points:{low:10}}},question:{id:card.id,slotId:card.id,judged:true,revealed:true,picks:[],mode:'aloud'},

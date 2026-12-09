@@ -2,9 +2,9 @@
   const STORAGE_EVENT = 'storage';
   let catalogue, preference, historyManager;
   const rows = $$('.qz');
-  const rowOf = id => rows.find(button => button.dataset.area === id);
-  const defaultRow = rowOf($(D_SET).dataset.area) || rows[0];
-  let row = rowOf(params.get(PARAM.area)) || defaultRow;
+  const findQuizRow = id => rows.find(button => button.dataset.area === id);
+  const defaultRow = findQuizRow($(D_SET).dataset.area) || rows[0];
+  let row = findQuizRow(params.get(PARAM.area)) || defaultRow;
   function initializeQuizVisit(loaded, requestedLength) {
     catalogue = loaded;
     preference = lengthPreference(RULES, requestedLength);

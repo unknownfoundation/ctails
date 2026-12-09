@@ -3,11 +3,11 @@
 // rules, config/rules/quiz.json, are read by rules.mjs alone.
 import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 import { join } from 'node:path';
-import { SOURCE_ROOT, APP } from './paths.mjs';
+import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from './paths.mjs';
 
-const read = (...path) => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP, 'config', ...path), 'utf8'));
-const CONFIG = read('site.json');
-const SOUNDS = read('sounds.json');
-const REVIEW = read('review.json');
+const readProductConfiguration = (...path) => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(SITE_SOURCE_FOLDER, 'config', ...path), 'utf8'));
+const SITE_CONFIG = readProductConfiguration('site.json');
+const SOUND_CONFIG = readProductConfiguration('sounds.json');
+const REVIEW_CONFIG = readProductConfiguration('review.json');
 
-export { CONFIG, REVIEW, SOUNDS };
+export { SITE_CONFIG, REVIEW_CONFIG, SOUND_CONFIG };

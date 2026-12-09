@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { gunzipSync } from 'node:zlib';
 import { existsSync, readFileSync } from 'node:fs';
 import { reviewTables } from '../../../src/cloudforest/build/table-reviews.mjs';
-import { reviewPosition } from '../../../src/cloudforest/build/review-position.mjs';
-import { flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
-import { flashReview } from '../../../src/cloudforest/build/flash-review.mjs';
+import { buildReviewPosition as reviewPosition } from '../../../src/cloudforest/build/review-position.mjs';
+import { flashGame as flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import { buildFlashReviewPosition as flashReview } from '../../../src/cloudforest/build/flash-review.mjs';
 import { boardReviews } from '../../../src/cloudforest/build/board-review-parts.mjs';
 import { forest, ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
 

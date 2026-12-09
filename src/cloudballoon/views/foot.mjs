@@ -5,9 +5,9 @@ import { foot as familyFoot, sceneOf } from '../../../scripts/build/foot.mjs';
 import { ABOUT, L, T, used } from '../build/locales.mjs';
 import { drawing } from '../build/drawings.mjs';
 
-const foot = (buildStamp) => familyFoot({ ...buildStamp,
+const renderFoot = (buildStamp) => familyFoot({ ...buildStamp,
   ABOUT, used, scene: sceneOf(drawing('foot-scene')), newTab: T('common.newTab'),
   aboutClass: ' about-open', aboutAttrs: ' aria-haspopup="dialog" disabled',
 }).replace('&#8288;', () => L('link.wordJoiner'));
 
-export { foot };
+export { renderFoot };

@@ -3,23 +3,23 @@
   // press while they are up does nothing; the logo stays a picture, not a control.
   // The same plays once when the page opens on the overview, as every site's logo does at --logo-start, as well as at
   // a press.
-  var home = $('.mh-home'), bowl = home && $('.mh-logo', home);
+  var areaMasthead = $('.mh-home'), bowlLogo = areaMasthead && $('.mh-logo', areaMasthead);
   function raiseBowlLetters() {
-    if (!bowl.offsetWidth || $('.soup-bits', home)) return;
-    var box = document.createElement('span');
-    box.className = 'soup-bits'; box.setAttribute('aria-hidden', 'true');
-    box.style.left = bowl.offsetLeft + 'px'; box.style.top = bowl.offsetTop + 'px';
-    box.style.width = bowl.offsetWidth + 'px'; box.style.height = bowl.offsetHeight + 'px';
-    home.dataset.soup.split(' ').forEach(function (name) {
+    if (!bowlLogo.offsetWidth || $('.soup-bits', areaMasthead)) return;
+    var letterContainer = document.createElement('span');
+    letterContainer.className = 'soup-bits'; letterContainer.setAttribute('aria-hidden', 'true');
+    letterContainer.style.left = bowlLogo.offsetLeft + 'px'; letterContainer.style.top = bowlLogo.offsetTop + 'px';
+    letterContainer.style.width = bowlLogo.offsetWidth + 'px'; letterContainer.style.height = bowlLogo.offsetHeight + 'px';
+    areaMasthead.dataset.bowlNames.split(' ').forEach(function (name) {
       var letter = document.createElement('b');
       letter.textContent = name;
-      box.appendChild(letter);
+      letterContainer.appendChild(letter);
     });
-    home.appendChild(box);
-    box.lastChild.addEventListener('animationend', function () { box.remove(); });
+    areaMasthead.appendChild(letterContainer);
+    letterContainer.lastChild.addEventListener('animationend', function () { letterContainer.remove(); });
   }
-  if (bowl && home.dataset.soup) {
-    bowl.addEventListener('click', raiseBowlLetters);
+  if (bowlLogo && areaMasthead.dataset.bowlNames) {
+    bowlLogo.addEventListener('click', raiseBowlLetters);
     var logoStart = css('--logo-start');
     var MS_PER_SECOND = 1000;
     window.setTimeout(raiseBowlLetters, parseFloat(logoStart) * (logoStart.endsWith('ms') ? 1 : MS_PER_SECOND));

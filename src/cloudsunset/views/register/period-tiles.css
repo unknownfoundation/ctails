@@ -43,7 +43,7 @@
   .cell.is-gone { grid-column: auto; }
   .cell.is-gone > .cell-facts { flex-direction: column; align-items: center; gap: var(--s-1); }
 }
-@media (min-width: 64rem) {
+@media (--q-register-wide) {
   .ends-bar { grid-area: bar; }
   .soon-key { grid-area: key; }
   .cell-press { min-block-size: calc(var(--cell-h) + var(--button-shadow-depth)); }

@@ -1,15 +1,15 @@
 // Exercise count-only setup, the released minute snapshot and the answer timer.
 import { resolveSourceUrl } from '../../lib/roots.mjs';
-import {tableEngine} from '../../../src/cloudforest/engine/table.mjs';
+import {createTableEngine as tableEngine} from '../../../src/cloudforest/engine/table.mjs';
 import {selectedOffer} from '../../../src/cloudforest/engine/offer.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
 import { settings } from '../../../src/cloudforest/adapters/table-settings.mjs';
-import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import { seeded } from '../../../src/shared/adapters/random.mjs';
-import tableSetup from '../../../src/cloudforest/views/setup/table-setup.mjs';
+import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
+import { renderTableSetup as tableSetup } from '../../../src/cloudforest/views/setup/table-setup.mjs';
 import { card, makeSeats, storeFixture } from './fixtures.mjs';
 
 const APP = new URL('../../../src/apps/cloudforest/', import.meta.url);

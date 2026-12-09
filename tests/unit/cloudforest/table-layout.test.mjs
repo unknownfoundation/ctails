@@ -6,7 +6,9 @@
 import {combinations} from '../../lib/combinations.mjs';
 import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
-import {findSeatsKey,layoutTable,leastHandStep} from '../../../src/apps/cloudforest/features/table-layout.mjs';
+import {buildSeatCountKey as findSeatsKey} from '../../../src/cloudforest/managers/scene/table-geometry.mjs';
+import {layoutTable} from '../../../src/cloudforest/managers/scene/table-layout.mjs';
+import {calculateLeastHandStep as leastHandStep} from '../../../src/cloudforest/managers/scene/hand-layout.mjs';
 
 import {TABLE_LAYOUT as config} from '../../../src/cloudforest/build/config.mjs';
 

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const presses = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/presses.js'), 'utf8');
+const presses = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/managers/scene/creature-motion.js'), 'utf8');
 
 function creatureTable({ motion = true, soundOn = true } = {}) {
   class DrawingAnimation {

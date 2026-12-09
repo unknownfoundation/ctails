@@ -1,0 +1,25 @@
+:root { color-scheme: light; }
+/* the page */
+* { box-sizing: border-box; }
+html { background: var(--c-sky-ground); }
+body { margin: 0; background: var(--c-sky-ground); color: var(--ink); font: var(--type-body); }
+/* a selection is always seen: its colour is never the ground of what is selected; on the summit's yellow card the
+   navy with white */
+::selection { background: var(--c-yellow); color: var(--c-ink); }
+[data-state="summit"] .end-card ::selection { background: var(--c-ink); color: var(--c-on-ink); }
+a { color: var(--l-link); }
+:focus-visible { outline: var(--line) solid var(--l-focus); outline-offset: var(--ring-gap); }
+h1, h2, h3 { text-wrap: balance; }
+/* the skip link waits clipped in its place (no negative offset), and shows on keyboard focus */
+.skip { position: absolute; z-index: 60; left: var(--s-4); top: var(--s-4); min-block-size: var(--target); align-content: center; padding: var(--s-2) var(--s-4); background: var(--surface); border-radius: var(--r-1); }
+.skip:not(:focus-visible) { clip-path: inset(50%); }
+/* focus for the keyboard only: what a script focuses, and a person cannot tab to, draws no ring */
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
+/* the button a dialog hands the focus back to draws no ring when the dialog was shut by a pointer (the dialogs' feature) */
+[data-quiet-focus]:focus-visible { outline: none; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.gap { font-style: italic; }
+/* a choice's and a row's words can be selected though each is a button */
+.choice-text, .qz > .pr-face { -webkit-user-select: text; user-select: text; }
+.world[data-state="summit"] { flex-grow: 0; }
+.world[data-state="summit"] ~ .ft { margin-block-start: 0; }

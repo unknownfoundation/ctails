@@ -1,16 +1,16 @@
 // Text marked as a source address must match the link it names.
-import { sourceAddressLabel } from '../../../src/shared/views/sources/source-links.mjs';
+import { buildSourceAddressLabel } from '../../../src/shared/lib/source-address-label.mjs';
 
 const ADDRESS_PATH_MARK = 'data-address-path';
 
 function sourceLabelOf(node) {
   const href = node.attributes.href ?? '';
-  if (node.attributes[ADDRESS_PATH_MARK] === 'full') return sourceAddressLabel(href) === null ? null : href;
+  if (node.attributes[ADDRESS_PATH_MARK] === 'full') return buildSourceAddressLabel(href) === null ? null : href;
   const list = node.parent?.parent;
   const rest = list?.name === 'ol' ? list.children.flatMap(item => (item.children ?? [])
     .filter(child => child.name === 'a' && Object.hasOwn(child.attributes, ADDRESS_PATH_MARK))
     .map(child => child.attributes.href)) : [];
-  return sourceAddressLabel(href, rest);
+  return buildSourceAddressLabel(href, rest);
 }
 
 function findAddressPathProblem(node, seen) {

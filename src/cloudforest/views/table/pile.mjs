@@ -1,27 +1,27 @@
-// EDGE INVENT INJECT NAME COMMENT FLOW SHAPE ERROR ESCAPE MODULE DEAD
+// The heap uses the same configured measurements as the document head so its spacing stays aligned.
 import { suitWord } from '../../engine/deck/deck-vocabulary.mjs';
 import { T } from '../../build/locales.mjs';
 import { drawing, use } from '../../build/drawings.mjs';
-import { TABLE_LAYOUT } from '../../build/config.mjs';
+import { DECK } from '../../build/config.mjs';
+import { HEAP_DIMENSIONS_STYLE, DECK_BACK_COUNT } from '../../build/table-dimensions.mjs';
 import { suitShape } from './card.mjs';
 
-// the backs of the deck's stack
-const STACK = 3;
 const back = '<span class="cb"></span>';
 const suitButton = (s) => `        <button class="btn" type="button" data-suit="${s}" aria-label="${T(suitWord(s))}"><span>${suitShape(s)}</span></button>`;
 
-const SUIT_KEYS = ['cone','acorn','mushroom','leaf'];
+// The suit chooser puts the leaf last and keeps the deck order for the other suits.
+const SUITS_IN_CONTROL_ORDER = DECK.playSuits.toSorted((first, second) => Number(first === 'leaf') - Number(second === 'leaf'));
 
 export const suitChoice = () => `  <div class="family-sheet name-suit" role="group" aria-labelledby="ns-h">
     <h2 id="ns-h"></h2>
     <div class="suits family-sheet-actions family-sheet-foot">
-${SUIT_KEYS.map(suitButton).join('\n')}
+${SUITS_IN_CONTROL_ORDER.map(suitButton).join('\n')}
     </div>
   </div>
 `;
 
-export default () => `  <div class="heap" style="--deck-arrow-size:${TABLE_LAYOUT.centre.deckArrow.size}px;--deck-arrow-travel:${TABLE_LAYOUT.centre.deckArrow.travel}px;--deck-arrow-gap:${TABLE_LAYOUT.air}px;--stacked-heap-gap:${TABLE_LAYOUT.centre.stackedGap}px">
-    <div class="deck"><div class="stack">${back.repeat(STACK)}<span class="deck-arrow" hidden aria-hidden="true">${use('deck-arrow','',' viewBox="0 0 24 24"')}</span><span class="pl count-badge deck-left" aria-hidden="true" hidden></span><button id="draw-card" type="button" aria-label="${T('heap.draw')}" hidden></button></div><p class="lbl" data-label="heap.deck">${T('heap.deck')}</p></div>
+export default () => `  <div class="heap" style="${HEAP_DIMENSIONS_STYLE}">
+    <div class="deck"><div class="stack">${back.repeat(DECK_BACK_COUNT)}<span class="deck-arrow" hidden aria-hidden="true">${use('deck-arrow','',' viewBox="0 0 24 24"')}</span><span class="pl count-badge deck-left" aria-hidden="true" hidden></span><button id="draw-card" type="button" aria-label="${T('heap.draw')}" hidden></button></div><p class="lbl" data-label="heap.deck">${T('heap.deck')}</p></div>
     <div class="pile">
       <div class="pile-stack">
         <span class="top-card"></span>

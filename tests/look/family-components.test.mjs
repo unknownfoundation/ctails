@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, it } from 'node:test';
-import { ratio } from '../../src/apps/system/build/palettes.mjs';
+import { calculateContrastRatio as ratio } from '../../scripts/build/palette-contrast.mjs';
 import { bindReadingSheet } from '../../src/shared/interaction/reading-sheet.mjs';
 import { renderAboutBody } from '../../src/shared/views/windows/about.mjs';
 import { renderConfirmationSheet, renderReadingSheet } from '../../src/shared/views/windows/sheet.mjs';

@@ -1,5 +1,5 @@
 // A card or a worked example can omit the reason for its rank.
-export function aceReasonWord(card) {
+export function resolveAceReasonWordKey(card) {
   switch (card.ace_reason) {
     case 'figure': return 'card.aceReason.figure';
     case 'deep-explain-line': return 'card.aceReason.deepExplainLine';

@@ -4,46 +4,52 @@ import { join } from 'node:path';
 import { validate } from '../../../scripts/lib/schema.mjs';
 import { requireServiceIconAsset } from '../../../scripts/build/service-icon.mjs';
 import { ROOT } from '../../../scripts/build/places.mjs';
-import { SOURCE_ROOT, APP } from './paths.mjs';
+import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from './paths.mjs';
 import { CONFIG } from './config.mjs';
 
-const DATA = join(APP, 'data');
+const DATA = join(SITE_SOURCE_FOLDER, 'data');
 const schemas = new Map();
-const json = name => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(DATA, name), 'utf8'));
-const read = (kind, path) => {
-  if (!schemas.has(kind)) schemas.set(kind, json('schemas/' + kind + '.schema.json'));
-  const value = json(path);
+const readJson = name => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(DATA, name), 'utf8'));
+const readCheckedRecord = (kind, path) => {
+  if (!schemas.has(kind)) schemas.set(kind, readJson('schemas/' + kind + '.schema.json'));
+  const value = readJson(path);
   const findings = validate(schemas.get(kind), value, { root: path });
   if (findings.length) throw new Error(findings.join('\n'));
   return value;
 };
-const { areas, site: SITE, aws: AWS, assets: ASSETS } = read('index', 'index.json');
-const UNCOVERED = read('uncovered', 'search/uncovered.json');
+const { areas: areaIds, site: siteIdentity, aws: awsAddresses, assets: bundledAssets } = readCheckedRecord('index', 'index.json');
+const uncoveredEntries = readCheckedRecord('uncovered', 'search/uncovered.json');
 // A group that holds no card is left out of the area tiles; it is set aside and named, so the
 // data side hears of it instead of the site drawing "0 services".
 const groupsHoldingCards = groups => ({
   shown: groups.filter(group => group.services.length), empty: groups.filter(group => !group.services.length),
 });
 const EMPTY_GROUPS = [];
-const AREAS = areas.map(id => {
-  const area = read('area', 'areas/' + id + '.json');
-  const services = read('cards', 'cards/' + id + '.json');
-  const groups = area.groups.map(group => ({ ...group, services: [] }));
+const areas = areaIds.map(readReferenceArea);
+const areaById = new Map(areas.map(area => [area.id, area]));
+const cardById = new Map(areas.flatMap(area => area.services.map(card => [card.id, card])));
+const groupById = new Map(areas.flatMap(area => area.groups.map(group => [group.id, group])));
+const homeArea = areaById.get(CONFIG.area);
+if (!homeArea) throw new Error('config/site.json: unknown area ' + CONFIG.area);
+
+function groupReferenceServices(groupRecords, services) {
+  const groups = groupRecords.map(group => ({ ...group, services: [] }));
   const byGroup = new Map(groups.map(group => [group.id, group]));
+  for (const card of services) byGroup.get(card.group).services.push(card);
+  return groupsHoldingCards(groups);
+}
+
+function readReferenceArea(id) {
+  const area = readCheckedRecord('area', 'areas/' + id + '.json');
+  const services = readCheckedRecord('cards', 'cards/' + id + '.json');
+  const knownGroups = new Set(area.groups.map(group => group.id));
   for (const card of services) {
     if (card.icon !== null) requireServiceIconAsset(ROOT, card.icon, card.id);
-    const group = byGroup.get(card.group);
-    if (!group) throw new Error('cards/' + id + '.json: ' + card.id + ' names unknown group ' + card.group);
-    group.services.push(card);
+    if (!knownGroups.has(card.group)) throw new Error('cards/' + id + '.json: ' + card.id + ' names unknown group ' + card.group);
   }
-  const { shown, empty } = groupsHoldingCards(groups);
+  const { shown, empty } = groupReferenceServices(area.groups, services);
   EMPTY_GROUPS.push(...empty.map(group => id + '/' + group.id));
   return { ...area, groups: shown, services };
-});
-const areaById = new Map(AREAS.map(area => [area.id, area]));
-const byId = new Map(AREAS.flatMap(area => area.services.map(card => [card.id, card])));
-const groupOf = new Map(AREAS.flatMap(area => area.groups.map(group => [group.id, group])));
-const HOME_AREA = areaById.get(CONFIG.area);
-if (!HOME_AREA) throw new Error('config/site.json: unknown area ' + CONFIG.area);
+}
 
-export { AREAS, ASSETS, AWS, EMPTY_GROUPS, HOME_AREA, SITE, UNCOVERED, areaById, byId, groupOf, groupsHoldingCards };
+export { areas, bundledAssets, awsAddresses, EMPTY_GROUPS, homeArea, siteIdentity, uncoveredEntries, areaById, cardById, groupById, groupsHoldingCards };

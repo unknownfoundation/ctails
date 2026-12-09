@@ -1,7 +1,7 @@
 // Walk legal turns to the first occurrence of the requested resting position.
 import {STATE_QUESTION,VERDICT_RIGHT,VERDICT_WRONG} from '../../apps/cloudforest/consts/states.mjs';
-import {JOKER_KIND_ID} from '../engine/deck/deck-vocabulary.mjs';
-import {reviewPosition} from './review-position.mjs';
+import {spareCard} from './collect-review.mjs';
+import {buildReviewPosition} from './review-position.mjs';
 
 const REVIEW_SEEDS=64;
 const REVIEW_PRESSES=1000;
@@ -33,7 +33,7 @@ function reviewPress(position,state){
     case 'ready': {
       // Collect plays a card it can spare
       const plays=position.actions('play');
-      return position.move('play',plays.find(({id})=>!t.collect.aims[t.turnSeat].includes(t.cardPlaces[id].service) && t.cardPlaces[id].kind!==JOKER_KIND_ID)??plays[0]);
+      return position.move('play',spareCard(t,plays));
     }
     case 'judged': return position.move('next');
     case 'remove': return position.move('remove');
@@ -46,7 +46,7 @@ function reviewPress(position,state){
 export function cycleReview(rule,params,cards){
   const state=params.get('state');
   for(let seed=0;seed<REVIEW_SEEDS;seed++){
-    const position=reviewPosition(rule,params,{seed,cards});
+    const position=buildReviewPosition(rule,params,{seed,cards});
     let before=position.table.rebuilds;
     for(let press=0;press<REVIEW_PRESSES&&!position.table.endReason;press++){
       const table=position.table;

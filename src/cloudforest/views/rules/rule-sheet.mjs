@@ -1,4 +1,3 @@
-// EDGE INVENT INJECT NAME COMMENT FLOW SHAPE ERROR ESCAPE MODULE DEAD
 // The compact sections are the rule sheet's only source of structure.
 const LAST_CARD_RULE_ID='last-card';
 const NUMERIC_LINES = Object.freeze({
@@ -55,11 +54,11 @@ const NUMERIC_LINES = Object.freeze({
   }
 });
 
-export function ruleSheetProblems(words) {
+export function findRuleSheetProblems(words) {
   return words === undefined ? [] : ['locales/rules.json#sheet: the rules use compact sections only'];
 }
 
-export function numericRuleLine(game,path) {
+export function buildNumericRuleLine(game,path) {
   if (!Object.hasOwn(NUMERIC_LINES,game)) return null;
   const lines=NUMERIC_LINES[game];
   return Object.hasOwn(lines,path) ? lines[path] : null;

@@ -108,7 +108,7 @@ describe('foot', () => {
   it('renders a specimen without a build line in a shell with publish values', () => {
     const renderer = resolveSourceUrl('src/apps/cloudballoon/components/foot/foot.mjs');
     const markup = execFileSync(process.execPath, ['--input-type=module', '-e',
-      `import { foot } from ${JSON.stringify(renderer.href)}; process.stdout.write(foot());`], {
+      `import { renderFoot as foot } from ${JSON.stringify(renderer.href)}; process.stdout.write(foot());`], {
       encoding: 'utf8', env: { ...process.env, SITE_BUILD_DATE: 'publish-date', SITE_BUILD_COMMIT: 'revision' },
     });
     assert.ok(markup.includes('ft-maker'));

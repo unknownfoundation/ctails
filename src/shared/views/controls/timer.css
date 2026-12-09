@@ -19,4 +19,3 @@
 .timer[data-signal="10"] .bar { block-size: var(--bar-h-late); }
 .timer[data-signal="10"] .bar-fill { background: var(--bar-late); }
 .timer[data-signal="10"] .timer-fig { font-size: var(--t-5); }
-.counter { display: inline-flex; align-items: center; margin: 0; font-weight: var(--label-w); font-variant-numeric: tabular-nums; }

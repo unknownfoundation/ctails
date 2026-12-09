@@ -27,6 +27,7 @@ function plant(dir, runner) {
   copy('tests/' + runner + '/run.mjs');
   if (runner === 'frames') {
     copy('tests/frames/same.mjs');
+    copy('tests/frames/sunset-settle.mjs');
     copy('tests/frames/states.mjs');
   }
   copy('tests/lib/roots.mjs');

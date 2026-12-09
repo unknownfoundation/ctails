@@ -1,5 +1,4 @@
-/* the screens: the panel stands above the parting clouds, in sight and pressable from the first frame */
-/* with scripts off About is read in the page's flow, so it stands above the fixed sky as the screens do */
+/* The panel stays pressable above the entrance clouds. Without scripts, About shares its stacking level above the fixed sky. */
 main, .no-js #d-about { position: relative; z-index: 41; }
 main { --main-gutter: var(--gutter); --card-inset: var(--panel-padding);
   flex: 1 0 auto; padding: var(--heading-gap) var(--main-gutter) var(--section-gap); }
@@ -13,11 +12,8 @@ main:focus { outline: 0; }
 html:not(.controls-ready) .fam-sound { visibility: hidden; }
 .js [data-state="home"] #home, .js [data-state="end"] #end, .js [data-state="summit"] #end,
 .js [data-state="question"] .question.is-current, .js [data-state="right"] .question.is-current, .js [data-state="wrong"] .question.is-current { display: block; }
-.landing .question.is-current { position: relative; animation: land var(--dur-open) var(--e-settle) both; }
+
 @media (min-width: 64rem) {
   main { --main-gutter: var(--page-edge); --card-inset: var(--s-6); padding-block-start: var(--s-4); }
   .card.c-card { margin-inline: 0; padding-block: var(--s-5) var(--s-6); }
 }
-
-.world[data-state="summit"] { flex-grow: 0; }
-.world[data-state="summit"] ~ .ft { margin-block-start: 0; }

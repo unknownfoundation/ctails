@@ -1,5 +1,4 @@
   // The pile is the point of origin for the throw and its suit choice.
-  const NOTE_DURATION_TOKEN = '--snd-note';
   function openSuitChoice() {
     focusPlay($(SUITS_BUTTON,table));
     fromPile($(SUIT_WINDOW,table));
@@ -12,7 +11,7 @@
       var tb = table.getBoundingClientRect(), w = px('--cw-pile');
       from = { left: tb.left + tb.width / 2 - w / 2, top: Math.max(tb.top, 0) + Math.min(tb.height, window.innerHeight) / 2 - w * DATA.layout.cardHeightShare / 2, width: w, height: w * DATA.layout.cardHeightShare };
     }
-    var x = from.left + from.width / 2 - (to.left + to.width / 2), y = from.top + from.height / 2 - (to.top + to.height / 2), s = from.width / (to.width || 1);
+    const {x,y,s}=delta(from,to);
     return animate(el, [
       { transform: 'translate(' + x + 'px,' + y + 'px) scale(' + s + ') rotate(' + tok('--open-tilt') + ')', opacity: 0 },
       { transform: 'none', opacity: 1 }

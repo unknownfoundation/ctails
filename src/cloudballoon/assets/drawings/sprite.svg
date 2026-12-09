@@ -5,8 +5,8 @@
     {{choiceSigns}}
     <clipPath id="env-clip"><use href="#env"/></clipPath>
     <mask id="env-shade" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="260">
-      <rect class="mk-on" width="200" height="260"/>
-      <use class="mk-off" href="#env" transform="translate(-18 0)"/>
+      <rect class="mask-on" width="200" height="260"/>
+      <use class="mask-off" href="#env" transform="translate(-18 0)"/>
     </mask>
     <g id="aero-top">
       <use href="#env" class="fill-yellow"/>

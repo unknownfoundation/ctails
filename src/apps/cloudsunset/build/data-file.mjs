@@ -4,15 +4,15 @@ import { openSourceFiles } from '../../../../scripts/repository/source-files.mjs
 import { basename, join } from 'node:path';
 import { validate } from '../../../../scripts/lib/schema.mjs';
 
-export function readJson(file) {
+export function readJsonFile(file) {
   return JSON.parse(openSourceFiles(SOURCE_ROOT).read(file, 'utf8'));
 }
 
-export function schemaFile(file) {
+export function resolveSchemaFile(file) {
   return join('schemas', basename(file, '.json') + '.schema.json');
 }
 
-export function checkData(file, value, schema) {
+export function checkDataAgainstSchema(file, value, schema) {
   const findings = validate(schema, value, { root: file });
   if (findings.length) throw new Error(findings.join('\n'));
   return value;

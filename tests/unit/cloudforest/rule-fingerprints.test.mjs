@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
-import { rules } from '../../../src/cloudforest/build/rules.mjs';
+import { findGameRules as rules } from '../../../src/cloudforest/build/rules.mjs';
 import { CONFIG } from '../../../src/cloudforest/build/config.mjs';
 import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
-import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import { tableEngine } from '../../../src/cloudforest/engine/table.mjs';
-import { seeded } from '../../../src/shared/adapters/random.mjs';
+import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { createTableEngine as tableEngine } from '../../../src/cloudforest/engine/table.mjs';
+import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 import { card, makeSeats, storeFixture, storeSnapshot } from './fixtures.mjs';
 
 const AREAS = ['one'];

@@ -10,9 +10,9 @@ import {forestBuildIndex,forestIndex,forestOrigin} from './table-page.mjs';
 import {podiumMoves} from './podium-moves.mjs';
 import {pressNext} from './live-table.mjs';
 import {sleep,viewsOf} from '../lib/browser.mjs';
-import {ladderReview} from '../../src/cloudforest/build/ladder-review.mjs';
+import {buildLadderReviewPosition as ladderReview} from '../../src/cloudforest/build/ladder-review.mjs';
 import {snapshotKey} from '../../src/apps/cloudforest/lib/table-snapshot.mjs';
-import {flashReview} from '../../src/cloudforest/build/flash-review.mjs';
+import {buildFlashReviewPosition as flashReview} from '../../src/cloudforest/build/flash-review.mjs';
 import {forest, ruleBook} from '../../src/cloudforest/build/page-data.mjs';
 
 const app = new URL('../../src/apps/cloudforest/',import.meta.url);

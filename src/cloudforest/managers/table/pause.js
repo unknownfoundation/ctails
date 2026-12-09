@@ -214,6 +214,17 @@
     if (playing?.table && !playing.table.endReason) return resumePlaying();
   }
 
+  function projectPauseCover(t) {
+    const returnedFromRules = Boolean(t.tableId && window.history.state?.[RULES_DEPARTURE] === t.tableId);
+    const {covers} = t;
+    const covered = covers.length > 0;
+    // The confirmation is a view of an ordinary engine pause, never a distinct saved position.
+    const confirmation = confirmingEnd && covers.length === 1 && covers[0] === 'pause' && !lostTable;
+    // A rules return is not a tab departure while its lifecycle events settle.
+    const reason = returnedFromRules ? COVER_PAUSED : covers.includes('sleep') ? COVER_SLEPT :
+      covers.includes('away') ? 'away' : backCover || COVER_PAUSED;
+    return {returnedFromRules,covered,confirmation,reason};
+  }
   async function paintPlayCover(t,action) {
     if (action === 'visible') backCover = 'back';
     if (action === 'wake') backCover = COVER_SLEPT;
@@ -221,15 +232,8 @@
       backCover = null;
       clearRulesDeparture();
     }
-    const returnedFromRules = Boolean(t.tableId && window.history.state?.[RULES_DEPARTURE] === t.tableId);
-    const {covers} = t;
-    const covered = covers.length > 0;
-    // The confirmation is a view of an ordinary engine pause, never a distinct saved position.
-    const confirmation = confirmingEnd && covers.length === 1 && covers[0] === 'pause' && !lostTable;
+    const {returnedFromRules,covered,confirmation,reason}=projectPauseCover(t);
     if (!confirmation) closeEndConfirmation();
-    // A rules return is not a tab departure while its lifecycle events settle.
-    const reason = returnedFromRules ? COVER_PAUSED : covers.includes('sleep') ? COVER_SLEPT :
-      covers.includes('away') ? 'away' : backCover || COVER_PAUSED;
     $(PAUSE_END,pauseCover).disabled = lostTable || !playing.actions().some(({type})=>type===ABANDON);
     table.dataset.cover = confirmation ? 'abandon' : covered ? reason : '';
     pausedIs(covered);

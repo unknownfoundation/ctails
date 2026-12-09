@@ -6,7 +6,7 @@ import {parse,textOf,walk} from '../../../scripts/check/html.mjs';
 import {AREA_CAPTION} from '../../../src/apps/cloudforest/consts/captions.mjs';
 import {card,cardCaption} from '../../../src/cloudforest/views/table/card.mjs';
 import {areaCards} from '../../../src/apps/cloudforest/components/shared/game-data/game-data.mjs';
-import {forest,printedCard} from '../../../src/cloudforest/build/page-data.mjs';
+import {forest,buildPrintedCard as printedCard} from '../../../src/cloudforest/build/page-data.mjs';
 import {boardView} from '../../../src/cloudforest/views/table/board-view.mjs';
 import {lastCardBoard} from '../../../src/cloudforest/views/table/last-card-board.mjs';
 import {siteWord} from '../../../src/cloudforest/build/locales.mjs';

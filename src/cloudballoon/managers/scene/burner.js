@@ -2,36 +2,45 @@
   // Each press of one burn carries it a step higher than the last (the step and the tempos are the --puff-* tokens);
   // the flame goes out --puff-hold after the last press, or when the aerostat is out of sight, and it sinks back to its
   // score position. A press on the way down lifts it again.
-  function prepareBurner(aero) {
-    const lift = aero.parentElement, num = (name) => parseFloat(css.getPropertyValue(name));
+  function calculateFallShare(height, maximumShare) {
+    return Math.min(Math.max(height, 1), maximumShare);
+  }
+  function calculateBurnLift(from, height, step, streak, growth) {
+    return from + height * step * (1 + streak * growth);
+  }
+  function isAboveVisibleEdge(bottom, edge) {
+    return bottom < Math.max(0, edge);
+  }
+  function prepareBurner(aerostat) {
+    const lift = aerostat.parentElement, readTokenNumber = (name) => parseFloat(css.getPropertyValue(name));
     let streak = 0, hold = 0;
-    const at = () => { const t = getComputedStyle(aero).translate.split(' '); return t.length > 1 ? -parseFloat(t[1]) : 0; };   // px above its place now
-    const move = (up, duration, ease) => {
+    const readLiftHeight = () => { const translation = getComputedStyle(aerostat).translate.split(' '); return translation.length > 1 ? -parseFloat(translation[1]) : 0; };   // px above its place now
+    const move = (height, duration, ease) => {
       lift.style.setProperty('--up-duration', duration); lift.style.setProperty('--up-ease', `var(${ease})`);
-      lift.style.setProperty('--up', `${up.toFixed(1)}px`);
+      lift.style.setProperty('--up', `${height.toFixed(1)}px`);
     };
     // out of sight: above the window, or above the sky's own edge where the sky cuts what leaves it (a phone)
-    const gone = () => {
-      const sky = aero.closest('.sky'), cut = sky && getComputedStyle(sky).overflowY !== 'visible';
-      return aero.getBoundingClientRect().bottom < Math.max(0, cut ? sky.getBoundingClientRect().top : 0);
+    const isOutOfSight = () => {
+      const sky = aerostat.closest('.sky'), clipsOverflow = Boolean(sky && getComputedStyle(sky).overflowY !== 'visible');
+      return isAboveVisibleEdge(aerostat.getBoundingClientRect().bottom, clipsOverflow ? sky.getBoundingClientRect().top : 0);
     };
-    const down = () => {
+    const returnToScore = () => {
       clearTimeout(hold); streak = 0;
-      aero.classList.remove('is-puff');
-      const fall = at() / aero.getBoundingClientRect().height;
-      const share = Math.min(Math.max(fall, 1), num('--puff-fall-most'));
+      aerostat.classList.remove('is-puff');
+      const fall = readLiftHeight() / aerostat.getBoundingClientRect().height;
+      const share = calculateFallShare(fall, readTokenNumber('--puff-fall-most'));
       move(0, `calc(var(--puff-fall) * ${share})`, '--e-in-out');
     };
-    aero.addEventListener('transitionend', (e) => {
+    aerostat.addEventListener('transitionend', (e) => {
       if (e.propertyName !== 'translate') return;
-      if (aero.classList.contains('is-puff')) { if (gone()) down(); } else if (at() === 0) lift.classList.remove('is-up');   // home again
+      if (aerostat.classList.contains('is-puff')) { if (isOutOfSight()) returnToScore(); } else if (readLiftHeight() === 0) lift.classList.remove('is-up');   // home again
     });
     return function burn(height) {
-      const from = at();
+      const from = readLiftHeight();
       lift.classList.add('is-up');
-      move(from + height * num('--puff-step') * (1 + streak * num('--puff-grow')), 'var(--puff-rise)', '--e-out');
+      move(calculateBurnLift(from, height, readTokenNumber('--puff-step'), streak, readTokenNumber('--puff-grow')), 'var(--puff-rise)', '--e-out');
       streak += 1;
-      aero.classList.add('is-puff'); sound.play('puff');
-      clearTimeout(hold); hold = setTimeout(down, ms('--puff-hold'));
+      aerostat.classList.add('is-puff'); sound.play('puff');
+      clearTimeout(hold); hold = setTimeout(returnToScore, ms('--puff-hold'));
     };
   }

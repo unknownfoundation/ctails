@@ -124,6 +124,27 @@ npm run browser:shards -- <addresses|frames|presses|motion|geometry> <site> --sh
 
 <!-- End Browser Commands -->
 
+## Two-Tree Comparisons
+
+Use the Forest engine command on source trees and the page-profile and CSS commands on prepared ordinary and review builds. [Testing](testing.md#forest-engine-comparison) describes their proofs and exit codes; see also [Paired Page Profiles](testing.md#paired-page-profiles). See also [Delivered CSS Comparison](testing.md#delivered-css-comparison). Supply absolute paths for the trees, census and receipts.
+
+```text
+node scripts/verify/compare-css.mjs --base=<folder> --candidate=<folder> --mode=ordinary|review --receipt=<file>
+node scripts/verify/compare-forest.mjs --base=<folder> --candidate=<folder> [--partition=<number|qualification-number>] [--size=<count>]
+node tests/frames/compare-profiles.mjs --list --base=<folder> [--receipt=<file>] [--save-census=<file>]
+node tests/frames/compare-profiles.mjs --base=<folder> --candidate=<folder> --receipt=<file> [--census=<file>] [--ids=<list>] [--shards=<count>] [--port=<port>] [--check-paths] [--fingerprint]
+node tests/frames/compare-profiles.mjs --base=<folder> --first=<file> --second=<file> --receipt=<file> [--census=<file>] [--ids=<list>]
+```
+
+The CSS command reports consistent binding renames and attribute-order-only files; helper extractions on style-bearing lines remain flagged. It requires the pinned Node runtime for its bundled Acorn parser and exits `3` with a diagnostic if the parser is unavailable.
+
+| Key | Meaning |
+| --- | --- |
+| `renames` | Accepted binding pairs on script entries. |
+| `attributeOrderOnly` | Distribution and path of files differing only in attribute order. |
+
+The Forest command writes JSON to standard output and its count line to standard error. The page-profile command accepts up to eight browser slots and writes its observations to the named receipt.
+
 ## Review and Measurement
 
 Use `reports/frames/` for browser captures, markup and comparison reviews, and `reports/addresses/` for saved page lists. Save the rendered journal under `reports/changes/`. [Review Tools](testing.md#review-tools) explains how to inspect comparisons, and the [Change Journal](changes.md) guide describes how to record visible changes.
@@ -164,7 +185,7 @@ Generate reference files after editing their inputs. Normal builds use the check
 npm run generate:docs -- <all|product|family|repository>
 npm run generate:fonts
 npm run generate:schema -- <content file.json>
-npm run generate:wordmarks -- <family folder>
+npm run generate:wordmarks -- <shared folder>
 ```
 
 <!-- End Generate Commands -->
@@ -176,4 +197,4 @@ npm run generate:wordmarks -- <family folder>
 | Command headers and selection rules | `npm run generate:docs -- repository` | Command syntax here and the selection and check tables in [Testing](testing.md). | `npm run check -- docs` |
 | A content JSON file | `npm run generate:schema -- <file>` | A neighbouring schema with observed keys and value types. | `npm run check -- schemas` validates records. Review the schema against what the page accepts. |
 | The family’s font sources | `npm run generate:fonts` | Local WOFF2 files and the font stylesheet. | Update the separately maintained [font notices](../../src/family/assets/fonts/ofl.txt) when changing the font set. Build the affected products and run the asset and local resource checks. |
-| Family fonts and product names. Requires FontTools and Brotli. | `npm run generate:wordmarks -- family` | Outlined wordmarks for the product links in the bar. | Compare the affected builds and frames. |
+| Family fonts and product names. Requires FontTools and Brotli. | `npm run generate:wordmarks -- src/shared` | Outlined wordmarks for the product links in the bar. | Compare the affected builds and frames. |

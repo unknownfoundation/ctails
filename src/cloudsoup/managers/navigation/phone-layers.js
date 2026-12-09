@@ -1,44 +1,29 @@
   // The phone head and its navigation share one modal boundary while the drawer is open.
+  var drawerOpen = false, searchOpen = false;
   var drawer = $('#drawer');
   var behind = [$('.skip'), main, bar, search, foot, ...topbar.children, side].filter(Boolean);
   function holdPhoneLayer(layer) {
-    behind.forEach(el => { el.inert = el !== layer && (layer !== drawer || (el !== servB && el !== side)); });
+    behind.forEach(element => { element.inert = element !== layer && (layer !== drawer || (element !== servB && element !== side)); });
   }
   function releasePhoneLayer() {
-    behind.forEach(el => { el.inert = false; });
+    behind.forEach(element => { element.inert = false; });
     side.inert = narrow.matches && !drawerOpen;
   }
-  function trap(e, layer) {
-    if (e.key !== 'Tab') return;
+  function trap(keyEvent, layer) {
+    if (keyEvent.key !== 'Tab') return;
     const stops = $$('a[href], button:not([disabled]), input, summary', layer)
-      .filter(el => !el.closest(INERT) && el.getClientRects().length > 0);
+      .filter(element => !element.closest(INERT) && element.getClientRects().length > 0);
     stops.push(...familyNotices.controls());
     const first = stops[0], last = stops[stops.length - 1];
     if (!first) return;
-    if (!stops.includes(d.activeElement) || (e.shiftKey && d.activeElement === first) ||
-        (!e.shiftKey && d.activeElement === last)) {
-      e.preventDefault();
-      (e.shiftKey ? last : first).focus();
+    if (!stops.includes(d.activeElement) || (keyEvent.shiftKey && d.activeElement === first) ||
+        (!keyEvent.shiftKey && d.activeElement === last)) {
+      keyEvent.preventDefault();
+      (keyEvent.shiftKey ? last : first).focus();
     }
   }
 
-  // the results: under the field in the phone's search view; in the main column, in the cards' place, on a desktop
-  function placeDrop() {
-    if (narrow.matches) { if (drop.parentNode !== search) search.appendChild(drop); }
-    else if (drop.parentNode !== main) main.insertBefore(drop, main.firstChild);
-  }
-  // the masthead and the field: at the head of the side column on a desktop, the field under the masthead; on a phone
-  // the masthead heads the page, the menu's and the search's buttons at its right, and the field is the search view's
-  function placeHead() {
-    if (narrow.matches) {
-      if (mast.parentNode !== mastTop) mastTop.appendChild(mast);
-      if (search.parentNode !== app) app.insertBefore(search, drawer);
-    } else {
-      if (mast.parentNode !== mastSide) mastSide.insertBefore(mast, mastSide.firstChild);
-      if (search.parentNode !== slot) slot.appendChild(search);
-    }
-  }
-  function setDrawerMode() {
+  function updateResponsiveLayout() {
     if (narrow.matches) {
       side.inert = !drawerOpen;
     } else {
@@ -46,16 +31,23 @@
       if (searchOpen) closeSearch(false);
       side.inert = false;
     }
-    placeHead();
-    placeDrop();
+    placeMasthead();
+    placeSearchResults();
   }
-  function openDrawer(instant) {
+  function focusCurrentDrawerLink() {
+    var here = $('a.go[aria-current="page"]', side) || $('.aa.is-current > .go-aa', side);
+    if (here) {
+      here.scrollIntoView({ block: 'nearest' });
+      focusWithoutRing(here);
+    } else servB.focus();
+  }
+  function openDrawer(isInstant) {
     if (!narrow.matches || drawerOpen) return;
     if (searchOpen) closeSearch(false);
     drawerOpen = true;
     root.style.setProperty('--top-h', topbar.offsetHeight + 'px');
     root.classList.add('drawer-open');
-    if (instant) root.classList.add('still');
+    if (isInstant) root.classList.add('still');
     side.classList.add('open'); root.classList.add('layer-open');
     drawer.setAttribute('role', 'dialog');
     drawer.setAttribute('aria-modal', 'true');
@@ -64,14 +56,10 @@
     holdPhoneLayer(drawer);
     servB.setAttribute('aria-expanded', 'true');
     side.scrollTop = 0;
-    var here = $('a.go[aria-current="page"]', side) || $('.aa.is-current > .go-aa', side);
-    if (here) {
-      here.scrollIntoView({ block: 'nearest' });
-      focusQuiet(here);
-    } else servB.focus();
-    if (instant) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { root.classList.remove('still'); }); });
+    focusCurrentDrawerLink();
+    if (isInstant) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { root.classList.remove('still'); }); });
   }
-  function closeDrawer(returnFocus) {
+  function closeDrawer(shouldReturnFocus) {
     if (!drawerOpen) return;
     drawerOpen = false;
     side.classList.remove('open');
@@ -82,7 +70,28 @@
     root.classList.remove('drawer-open'); root.classList.remove('layer-open');
     releasePhoneLayer();
     servB.setAttribute('aria-expanded', 'false');
-    if (returnFocus) servB.focus();
+    if (shouldReturnFocus) servB.focus();
   }
   servB.addEventListener('click', function () { if (drawerOpen) closeDrawer(true); else openDrawer(false); });
 
+
+  function openSearch() {
+    if (!narrow.matches) { find.focus(); return; }
+    if (drawerOpen) closeDrawer(false);
+    searchOpen = true;
+    search.setAttribute('data-window-open', '');
+    search.classList.add('open'); root.classList.add('layer-open');
+    holdPhoneLayer(search);
+    searchOpenB.setAttribute('aria-expanded', 'true');
+    find.focus();
+  }
+  function closeSearch(shouldReturnFocus) {
+    if (!searchOpen) return;
+    searchOpen = false;
+    search.removeAttribute('data-window-open');
+    search.classList.remove('open'); root.classList.remove('layer-open');
+    releasePhoneLayer();
+    searchOpenB.setAttribute('aria-expanded', 'false');
+    dismissSearchResults();
+    if (shouldReturnFocus) searchOpenB.focus();
+  }

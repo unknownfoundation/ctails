@@ -1,12 +1,11 @@
-// EDGE INVENT INJECT NAME COMMENT FLOW SHAPE ERROR ESCAPE MODULE DEAD
 // Supply the ending shell. The accepted table supplies every result written into it.
 import { T } from '../../../../../cloudforest/build/locales.mjs';
-import { mastheadHome } from '../../../../../cloudforest/views/masthead.mjs';
+import { renderHomeMasthead } from '../../../../../cloudforest/views/masthead.mjs';
 
 export default () => `<section class="screen end" id="end" aria-labelledby="end-h" hidden>
   <div class="screen-in">
     <header class="end-heading">
-      ${mastheadHome()}
+      ${renderHomeMasthead()}
       <h1 id="end-h" tabindex="-1"><span class="end-winner"></span><span class="end-game-line"><span class="end-game"></span><span class="end-time"></span><span class="end-turns"></span></span></h1>
       <p class="end-owl"></p>
     </header>

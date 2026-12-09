@@ -5,6 +5,7 @@
 // are outside the alias scan. The preference scan also reads SVG, HTML, JSON and Markdown.
 //   node scripts/check/motion-tokens.mjs [<site>] [--root=<folder>]
 import { join } from 'node:path';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { APPS, ROOT, read, rel, report, walk } from './lib.mjs';
 
 const FAMILY_SCOPE = Symbol('family');
@@ -106,10 +107,32 @@ for (const file of sources) {
     // The browser test selects the preference to observe both sides of the lantern rule.
     preferenceSource = preferenceSource.replace("{ name: 'prefers-reduced-motion', value }", '');
   }
+  if (path === 'tests/frames/compare-profiles.mjs') {
+    // The frames comparison selects the preference to capture each profile.
+    preferenceSource = preferenceSource.replace("['forced-colors','prefers-reduced-motion','prefers-color-scheme'].includes(row.feature)", '');
+  }
+  if (path === 'tests/frames/media-boundaries.mjs') {
+    // The frames comparison finds the preference query in delivered CSS to choose its profiles.
+    preferenceSource = preferenceSource.replace("['forced-colors', 'prefers-reduced-motion', 'prefers-color-scheme']", '');
+  }
+  if (path === 'tests/frames/declared-sample.mjs') {
+    // The frames comparison finds the preference query in delivered CSS to choose its profiles.
+    preferenceSource = preferenceSource.replace("row.feature === 'prefers-reduced-motion'", '')
+      .replace("include(setup ?? home,PHONE_WIDTH,'reduced motion',{reduced:true});", '');
+  }
+  if (path === 'tests/frames/profile-capture.mjs') {
+    // The frames comparison confirms the motion profile it selected.
+    preferenceSource = preferenceSource.replace("matchMedia('(prefers-reduced-motion:reduce)').matches", '')
+      .replace("{name:'prefers-reduced-motion',value:frame.reduced?'reduce':'no-preference'}", '');
+  }
+  if (path === 'tests/unit/frames/compare-profiles.test.mjs') {
+    // The frames comparison selects the preference to capture each profile.
+    preferenceSource = preferenceSource.replace('@media (prefers-reduced-motion: reduce) {}', '');
+  }
   if (path !== 'scripts/check/motion-tokens.mjs' && PREFERENCE.test(preferenceSource)) {
     findings.push(`FR.06 ${path}: reads or describes a system motion preference`);
   }
-  if (file.endsWith('.tokens.json')) {
+  if (openSourceFiles(ROOT).isTokenFile(file)) {
     for (const { tokens = [] } of JSON.parse(source).items) {
       for (const { name, $value: value } of tokens) {
         if (!name) continue;

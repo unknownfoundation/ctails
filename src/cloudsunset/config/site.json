@@ -1,9 +1,9 @@
 {
-  "product": "cloudsunset",
+  "productId": "cloudsunset",
   "windowMonths": 24,
   "nearDays": 60,
   "midDays": 180,
-  "nextShown": 3,
+  "nextToGoCount": 3,
   "nightShare": 0.3,
   "namesWithFigures": [
     "Amazon Linux 2",

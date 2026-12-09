@@ -11,7 +11,9 @@ import { reviewQuerySource } from './review-addresses.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FAMILY = join(ROOT, 'src/family');
-const ENGINE = join(FAMILY, 'features', 'sound.js');
+const PREFERENCE = join(FAMILY, 'features', 'sound.js');
+const PLAYER = join(FAMILY, 'features', 'sound-player.js');
+const SYNTHESIS = join(FAMILY, 'features', 'sound/sound-synthesis.js');
 // the family's press: the address a page loads it by in dist/, and what it is made of
 export const PRESS = {
   at: 'family/sound/press.js',
@@ -32,7 +34,7 @@ function read(f) { return openSourceFiles().read(f, 'utf8'); }
 export function soundScript({ title, settings, api, then = '' }) {
   return [`// ${title}, built sound; nobody edits it by hand.`, '(() => {', "'use strict';",
     `const SETTINGS = ${JSON.stringify(settings)};`, `const API = '${api}';`, `const SOUND_QUERY = ${reviewQuerySource(process.env)};`,
-    `${withoutLineComments(read(ENGINE) + then)}})();`, ''].join('\n');
+    `${withoutLineComments(read(PLAYER) + read(SYNTHESIS) + read(PREFERENCE) + then)}})();`, ''].join('\n');
 }
 
 export function familyPress() {
@@ -46,7 +48,7 @@ export function familyPress() {
 
 // every sound the scripts of a folder play, by its name or by a constant that holds it, is one the settings hold
 export function soundsPlayed(folder, settings, warn, root = ROOT) {
-  const scripts = openSourceFiles(root).list(folder).filter((file) => file.endsWith('.js')).map((file) => [basename(file), openSourceFiles(root).read(file, 'utf8')]);
+  const scripts = openSourceFiles(root).listRoleFiles(folder).filter(file => file.endsWith('.js')).map((file) => [basename(file), openSourceFiles(root).read(file, 'utf8')]);
   const held = new Map(scripts.flatMap(([, t]) => [...t.matchAll(HELD)].map((m) => [m[1], m[2]])));
   for (const [n, t] of scripts) for (const [, call] of t.matchAll(PLAYED)) {
     const names = [...[...call.matchAll(WHOLE)].map((m) => m[1]), ...[...call.matchAll(CONSTANT)].map((m) => held.get(m[1])).filter(Boolean)];

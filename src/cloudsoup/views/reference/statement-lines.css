@@ -1,3 +1,4 @@
+.ours { max-width: var(--measure); }
 .ln { display: grid; min-width: 0; gap: var(--s-2); color: var(--ink); }
 .sit, .use .claim { display: block; }
 .head .def .ours { font-weight: var(--w-strong); font-size: var(--t-1); line-height: var(--lh-wrap); }

@@ -45,7 +45,7 @@ input[type="range"]::-webkit-slider-thumb {
 input[type="range"]::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border: 0; border-radius: var(--r-round); background: var(--coral); }
 input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 var(--ring-gap) var(--focus-under), 0 0 0 calc(var(--ring-gap) + var(--line)) var(--focus); }
 input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 var(--ring-gap) var(--focus-under), 0 0 0 calc(var(--ring-gap) + var(--line)) var(--focus); }
-@media (min-width: 64rem) {
+@media (--q-register-wide) {
   .dial { display: contents; }
   .dial input[type="range"] {
     grid-area: ruler; z-index: 3; align-self: stretch; height: auto;
@@ -81,4 +81,10 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 var(--ri
   .dial-slide { display: none; }
   .dial-word { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; color: var(--ink-soft); font-weight: var(--text-w); }
   .dial-label { font-size: var(--t-2); }
+}
+
+@media (max-width: 63.99rem) {
+  /* Reserve the fixed dial's space while keeping the document as the native keyboard scrollport. */
+  html.has-dial { scroll-padding-block: var(--s-4) calc(var(--foot-h) + var(--s-4)); }
+  .has-dial body { padding-block-end: var(--foot-h); }
 }

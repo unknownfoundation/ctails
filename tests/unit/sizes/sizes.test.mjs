@@ -1,7 +1,7 @@
 // A pool below the first length offer can support only a whole-pool round.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { offeredSizes, SIZE_KIND } from '../../../src/shared/adapters/offered-sizes.mjs';
+import { calculateOfferedSizes as offeredSizes, SIZE_KIND } from '../../../src/shared/adapters/offered-sizes.mjs';
 
 const QUIZ = { least: 20, most: 100, step: 20 };
 const QUIZ_LEAST = 20;

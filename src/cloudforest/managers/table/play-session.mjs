@@ -42,21 +42,29 @@ export function playSession({engine,keeper,preferences,history,areaOf,now,openin
     });
   }
 
-  function dispatch(action,token,requiresRevision) {
+  function applyAcceptedEvents(events) {
+    for (const event of events) {
+      if (event.type==='verdict' && event.seatOutcomes.some(row=>row.outcome===RIGHT)) {
+        history?.add(areaOf(event.id),event.id);
+      }
+      if (event.type==='abandoned') preferences?.reset(position.tableId);
+    }
+  }
+
+  function isCurrentPress(action,token,isRevisionRequired) {
+    if (!token || token.tableId!==position?.tableId) return false;
+    return !isRevisionRequired || token.revision===position.revision ||
+      ANSWER_PRESSES.has(action.type) && token.revision>=actionRevision && token.revision<position.revision;
+  }
+
+  function dispatch(action,token,isRevisionRequired) {
     if(action.type==='clock' && position?.question && !position.question.revealed && answerStartsAt===undefined) return Promise.resolve();
     const instant=now();
     return run(async ()=>{
-      if (!token || token.tableId!==position?.tableId) return;
-      if (requiresRevision && token.revision!==position.revision &&
-          !(ANSWER_PRESSES.has(action.type) && token.revision>=actionRevision && token.revision<position.revision)) return;
+      if (!isCurrentPress(action,token,isRevisionRequired)) return;
       const result=await keeper.commit(position,()=>{
         const next=engine.step(position,{...action,tableId:position.tableId,revision:position.revision,now:instant},answerStartsAt ?? instant);
-        for (const event of next.events) {
-          if (event.type==='verdict' && event.seatOutcomes.some(row=>row.outcome===RIGHT)) {
-            history?.add(areaOf(event.id),event.id);
-          }
-          if (event.type==='abandoned') preferences?.reset(position.tableId);
-        }
+        applyAcceptedEvents(next.events);
         return next;
       });
       if (result.table===position) return;
@@ -68,19 +76,19 @@ export function playSession({engine,keeper,preferences,history,areaOf,now,openin
     return dispatch(action,token,true);
   }
 
-  function visibility(hidden) {
+  function applyVisibility(hidden) {
     // An external edge applies to the table even if a queued move has advanced it.
     return dispatch({type:hidden?'hide':'visible'},position,false);
   }
 
-  function home() {
+  function returnHome() {
     return run(()=>keeper.home(position?.endReason ? null : position,()=>preferences?.reset(position?.tableId)));
   }
 
-  function questionShown(shown) {
+  function recordQuestionShown(shown) {
     if(position?.tableId===shown.tableId && position.question?.id===shown.question?.id &&
         position.question && !position.question.revealed && !position.covers.length) answerStartsAt ??= now();
   }
 
-  return {questionShown,start,restore,send,visibility,home,get table() {return position;},actions:()=>engine.legalActions(position)};
+  return {questionShown:recordQuestionShown,start,restore,send,visibility:applyVisibility,home:returnHome,get table() {return position;},actions:function listActions(){return engine.legalActions(position);}};
 }

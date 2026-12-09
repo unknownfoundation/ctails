@@ -6,8 +6,8 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { effectiveRules } from '../../../src/cloudforest/build/rules.mjs';
-import { shortSheet } from '../../../src/cloudforest/views/rules/rules.mjs';
+import { buildEffectiveRules as effectiveRules } from '../../../src/cloudforest/build/rules.mjs';
+import { renderRulesSheet as shortSheet } from '../../../src/cloudforest/views/rules/rules.mjs';
 import exported from '../../../src/apps/cloudforest/data/rules/book.json' with {type:'json'};
 
 const app = new URL('../../../src/apps/cloudforest/',import.meta.url);

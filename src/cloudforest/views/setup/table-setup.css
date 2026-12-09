@@ -38,10 +38,7 @@ dialog.set:modal { display: flex; flex-direction: column; overflow: hidden; --sh
 .set:not([data-ways]) .grp.way { display: none; }
 .set :is(.len, .decks-choice, .caption-setting) [hidden], .set :is(.len, .decks-choice, .caption-setting)[hidden] { display: none; }
 
-/* ---------- 3 · "Set the table" on the real data (F-6, F-11, F-13, F-14, F-22) ---------- */
-/* The field is a two-line box, as a name's plate is, so on a
-   phone the drawn name wraps in it and is never cut; where one line holds it (40rem and wider) it keeps one line's
-   height. Enter moves on and never adds a line (the code's) */
+/* The name wraps on a phone; on wider screens it keeps the minimum control target. */
 textarea.name-in { resize: none; overflow: hidden; block-size: calc(var(--lh-tight) * var(--t-2) * 2 + var(--s-2) * 2); padding-block: var(--s-2); }
 @scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
   textarea.name-in { block-size: var(--target); padding-block: calc((var(--target) - var(--lh-tight) * var(--t-2)) / 2); }
@@ -61,7 +58,7 @@ textarea.name-in { resize: none; overflow: hidden; block-size: calc(var(--lh-tig
   @media (max-height: 50rem) {
     /* Keep the Areas heading with its first row on Ladder's longer settings page. */
     .set[data-game="ladder"][data-page="2"] { --window-row-gap: var(--s-2); }
-    /* the foot keeps its height on every page (the owners' 71 px foot) */
+    /* The footer keeps its height on every page. */
     .set[data-game="ladder"][data-page="2"] > .set-foot { --window-row-gap: var(--s-3); }
     .set[data-game="ladder"] [data-page-of="2"] { row-gap: var(--s-1); }
   }
@@ -123,13 +120,7 @@ textarea.name-in { resize: none; overflow: hidden; block-size: calc(var(--lh-tig
 .portrait-owner:not(:empty) { position: absolute; inset: 0 0 auto auto; display: grid; place-items: center;
   inline-size: var(--s-5); block-size: var(--s-5); border-radius: var(--r-round); background: var(--paper); color: var(--paper-ink); }
 
-/* A player may enter a name of their own besides the random one: the
-   name is a field in the shape and tones the name's plate had: the dialog's quiet paper tone, --r-2 on every corner, the
-   plate's height, the name in the heading face at 18 (a phone does not zoom under 16). It is not raised: no block, no
-   underline; an inner line of 2 in the paper's edge (3.09:1 on the field, 3.90:1 on the dialog) runs all round, so it
-   reads as a field among the raised buttons. Empty at first: the drawn name is its placeholder, in the dialog's soft
-   ink (5.53:1). Focus: the line takes the dialog's ink, 3, no other ring; the caret the same ink. At its right end,
-   centred, s-2 from the edge, the portrait's own mark (one manner for "draw another"). It takes the row beside the portrait. */
+/* The quiet field must remain distinct from raised controls, with a visible edge and stronger focus contrast. */
 .name-field { position: relative; display: flex; align-items: center; justify-self: stretch; min-block-size: var(--target); border-radius: var(--r-2);
   background: var(--paper-d); box-shadow: inset 0 0 0 calc(var(--family-hair) * 2) var(--paper-edge); }
 .name-field:has(.name-in:focus-visible), .name-field.is-focus { box-shadow: inset 0 0 0 var(--line) var(--paper-ink); }

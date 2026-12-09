@@ -6,29 +6,29 @@ import { renderConfirmationSheet, renderReadingSheet } from '../../../src/shared
 import { renderWebSearch } from '../../../src/shared/views/sources/web-search-link.mjs';
 import { renderNamedSourceLink, renderSourceLinks, renderSourceMark } from '../../../src/shared/views/sources/source-links.mjs';
 import { renderSearch } from '../../../src/cloudsunset/views/register/search.mjs';
-import { word } from '../../../src/cloudsoup/build/locales.mjs';
+import { readRawWord } from '../../../src/cloudsoup/build/locales.mjs';
 import { L as balloonLabel } from '../../../src/cloudballoon/build/locales.mjs';
-import { foot as soupFoot } from '../../../src/cloudsoup/views/foot.mjs';
-import { foot as balloonFoot } from '../../../src/cloudballoon/views/foot.mjs';
+import { renderFoot as soupFoot } from '../../../src/cloudsoup/views/foot.mjs';
+import { renderFoot as balloonFoot } from '../../../src/cloudballoon/views/foot.mjs';
 import { foot as forestFoot } from '../../../src/cloudforest/views/foot.mjs';
 import { renderFoot as sunsetFoot } from '../../../src/cloudsunset/views/foot.mjs';
-import { areaMasthead, cardMasthead } from '../../../src/cloudsoup/views/masthead.mjs';
-import { mastheadLarge as balloonLarge, mastheadSmall as balloonSmall } from '../../../src/cloudballoon/views/masthead.mjs';
+import { renderAreaMasthead, renderCardMasthead } from '../../../src/cloudsoup/views/masthead.mjs';
+import { renderLargeMasthead as balloonLarge, renderSmallMasthead as balloonSmall } from '../../../src/cloudballoon/views/masthead.mjs';
 import { mastheadLarge as forestLarge, mastheadSmall as forestSmall } from '../../../src/cloudforest/views/masthead.mjs';
 import { renderMasthead as sunsetMasthead } from '../../../src/cloudsunset/views/masthead.mjs';
 import { button } from '../../../src/apps/system/components/base/button/button.mjs';
-import { chip } from '../../../src/apps/system/components/base/chip/chip.mjs';
-import { noticePart } from '../../../src/apps/system/components/base/notice/notice.mjs';
-import { jumps } from '../../../src/apps/system/components/set/jumps/jumps.mjs';
+import { renderChip } from '../../../src/apps/system/components/base/chip/chip.mjs';
+import { renderNoticeSection } from '../../../src/apps/system/components/base/notice/notice.mjs';
+import { renderJumps } from '../../../src/apps/system/components/set/jumps/jumps.mjs';
 import { player } from '../../../src/apps/system/components/set/player/player.mjs';
-import { timers } from '../../../src/apps/system/components/set/timer/timer.mjs';
-import { verdicts } from '../../../src/apps/system/components/set/verdict/verdict.mjs';
-import { shapes } from '../../../src/apps/system/components/set/shapes/shapes.mjs';
-import { rowOf } from '../../../src/apps/system/components/set/row/row.mjs';
-import { choices } from '../../../src/apps/system/components/set/choice/choice.mjs';
+import { renderTimers } from '../../../src/apps/system/components/set/timer/timer.mjs';
+import { renderVerdicts } from '../../../src/apps/system/components/set/verdict/verdict.mjs';
+import { renderShapes } from '../../../src/apps/system/components/set/shapes/shapes.mjs';
+import { renderRow } from '../../../src/apps/system/components/set/row/row.mjs';
+import { renderChoices } from '../../../src/apps/system/components/set/choice/choice.mjs';
 import { SAMPLES } from '../../../src/apps/system/build/content.mjs';
-import { byId, areaById } from '../../../src/cloudsoup/build/read-reference.mjs';
-import { mainAddress, statementAddresses } from '../../../src/cloudsoup/build/sources.mjs';
+import { cardById, areaById } from '../../../src/cloudsoup/build/read-reference.mjs';
+import { findMainAddress, listStatementAddresses } from '../../../src/cloudsoup/build/sources.mjs';
 
 const ACTION_FLOOR = 44;
 const COMPACT_LINK_FLOOR = 32;
@@ -37,13 +37,13 @@ const WINDOW_FRAME_HEIGHT = 360;
 const interaction = ['rest', 'hover', 'pressed', 'focus'];
 const buttons = [...interaction, 'disabled'];
 const page = site => `${site}/index.html`;
-const sources = { word, escape };
-const label = key => escape(word(key));
-const sample = byId.get('amazon-aurora');
+const sources = { word: readRawWord, escape };
+const label = key => escape(readRawWord(key));
+const sample = cardById.get('amazon-aurora');
 const area = areaById.get('databases');
-const address = mainAddress(statementAddresses(sample.definitions));
+const address = findMainAddress(listStatementAddresses(sample.definitions));
 const evidence = { address, name: sample.name.text };
-const webSearch = { subject: { type: 'section', kind: 'comps', service: sample.name.text, subHeading: word('panel.parts') } };
+const webSearch = { subject: { type: 'section', kind: 'comps', service: sample.name.text, subHeading: readRawWord('panel.parts') } };
 const target = (selector, token, floor, value) => ({ selector, token, floor, value });
 const states = (names, draw) => Object.fromEntries(names.map(name => [name, product => draw(name, product)]));
 
@@ -78,7 +78,7 @@ function windowSpecimen(draw, height = WINDOW_FRAME_HEIGHT) {
 }
 
 const mastheads = {
-  cloudsoup: { large: () => areaMasthead(page('cloudsoup'), area.bowlNames), small: () => cardMasthead(page('cloudsoup'), area) },
+  cloudsoup: { large: () => renderAreaMasthead(page('cloudsoup'), area.bowlNames), small: () => renderCardMasthead(page('cloudsoup'), area) },
   cloudballoon: { large: balloonLarge, small: balloonSmall },
   cloudforest: { large: forestLarge, small: forestSmall },
   cloudsunset: { large: sunsetMasthead },
@@ -117,33 +117,33 @@ const familySpecimens = {
     stateSelector: '#q', control: target('#q', '--target', ACTION_FLOOR),
   })),
   'src/apps/system/components/base/chip/chip.mjs': states([...buttons, 'selected'], state => ({
-    markup: chip(SAMPLES.chips[0], '', state === 'selected' ? ' aria-pressed="true"' : state === 'disabled' ? ' aria-disabled="true"' : ''),
+    markup: renderChip(SAMPLES.chips[0], '', state === 'selected' ? ' aria-pressed="true"' : state === 'disabled' ? ' aria-disabled="true"' : ''),
     style: 'system', stateSelector: '.chip', control: target('.chip', '--target', ACTION_FLOOR),
   })),
   'src/apps/system/components/set/choice/choice.mjs': {
-    judged: () => ({ markup: choices(null, { seats: true }), style: 'system', width: 'both' }),
+    judged: () => ({ markup: renderChoices(null, { seats: true }), style: 'system', width: 'both' }),
   },
   'src/apps/system/components/set/jumps/jumps.mjs': {
-    selected: () => ({ markup: jumps({ id: 'cloudforest' }), style: 'system', width: 'both' }),
+    selected: () => ({ markup: renderJumps({ id: 'cloudforest' }), style: 'system', width: 'both' }),
   },
   'src/apps/system/components/set/shapes/shapes.mjs': {
-    kinds: () => ({ markup: shapes(), style: 'system', width: 'both' }),
+    kinds: () => ({ markup: renderShapes(), style: 'system', width: 'both' }),
   },
   'src/apps/system/components/set/row/row.mjs': states(['rest', 'hover', 'focus', 'open'], state => ({
-    markup: `<ul class="rows">${rowOf(false)('ebs', { open: state === 'open' })}</ul>`, style: 'system', base: page('system'),
+    markup: `<ul class="rows">${renderRow(false)('ebs', { open: state === 'open' })}</ul>`, style: 'system', base: page('system'),
     stateSelector: state === 'hover' ? '.row' : '.row-head', width: 'both',
   })),
   'src/apps/system/components/base/notice/notice.mjs': {
-    shown: () => ({ markup: noticePart(), style: 'system', width: 'both' }),
+    shown: () => ({ markup: renderNoticeSection(), style: 'system', width: 'both' }),
   },
   'src/apps/system/components/set/player/player.mjs': {
     seats: () => ({ markup: player({ id: 'cloudforest' }, { seats: true }), style: 'system', base: page('system'), width: 'both' }),
   },
   'src/apps/system/components/set/timer/timer.mjs': {
-    running: () => ({ markup: timers({ id: 'cloudforest' }, { seats: true }), style: 'system', base: page('system'), width: 'both' }),
+    running: () => ({ markup: renderTimers({ id: 'cloudforest' }, { seats: true }), style: 'system', base: page('system'), width: 'both' }),
   },
   'src/apps/system/components/set/verdict/verdict.mjs': {
-    answered: product => ({ markup: verdicts({ id: product }, { seats: product === 'cloudforest' }), style: 'system', base: page('system'), width: 'both' }),
+    answered: product => ({ markup: renderVerdicts({ id: product }, { seats: product === 'cloudforest' }), style: 'system', base: page('system'), width: 'both' }),
   },
   'src/apps/cloudsoup/components/masthead/masthead.mjs': { large: product => masthead(product, 'large'), small: product => masthead(product, 'small') },
   'src/apps/cloudballoon/components/masthead/masthead.mjs': { large: product => masthead(product, 'large'), small: product => masthead(product, 'small') },

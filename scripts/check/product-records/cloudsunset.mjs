@@ -2,7 +2,7 @@
 import { openSourceFiles } from '../../repository/source-files.mjs';
 import { join } from 'node:path';
 import { buildAddress } from '../../../src/family/lib/addresses.mjs';
-import { cardPage, SUNSET_PAGE } from '../../../src/cloudsoup/build/paths.mjs';
+import { buildCardPagePath, SUNSET_PAGE } from '../../../src/cloudsoup/build/paths.mjs';
 import { SERVICE_ICON_FILE } from '../../build/service-icon.mjs';
 import { isObject } from './relations.mjs';
 import { serviceRef } from './cloudsoup.mjs';
@@ -55,7 +55,7 @@ function checkRetirement(judge, soup, item, path, positions) {
       expect(soup.services.has(record.version_service), path + '.record.version_service', 'no Soup service for ' + record.version_service);
     }
     const card = record.card?.area ? soup.card(record.card.area, record.card.service) : undefined;
-    const page = card && cardPage(card.area, card.card.id);
+    const page = card && buildCardPagePath(card.area, card.card.id);
     const expectedAddress = page && soup.pages && Object.hasOwn(soup.pages, page) ? buildAddress({ page, from: SUNSET_PAGE }) : null;
     equal(item.card, expectedAddress, path + '.card', 'address must lead to the card of ' + id);
     if (record.card?.area) {

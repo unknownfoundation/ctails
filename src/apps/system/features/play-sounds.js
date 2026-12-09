@@ -15,162 +15,108 @@
     var LEVEL = '[data-level]';
     var PLAYING = 'is-playing';
     var SOUND_STATE = 'data-sounds';
-    var DB_PER_DECADE = 20;          // a level in dB: 20 log10 of the amplitude
-    var DRAWING_W = 128, DRAWING_H = 32;   // the drawing's own units (its viewBox)
-    var BAR_SHARE = 0.7;             // a bar's share of its column
-    var MS_PER_SECOND = 1000;
     var WORD_SLOT = /\{(\w+)\}/g;    // a {slot} of a word the page carries
 
-    var d = document, root = d.documentElement;
-    var holder = d.getElementById(DATA);
-    if (!holder) return;
-    var data = JSON.parse(holder.textContent), M = data.measure, words = data.words;
-    var Real = window.AudioContext || window.webkitAudioContext;
-    var Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    var hasSpeaker = Boolean(Real || window.webkitAudioContext);
-    var lengths = {};                // "key" → seconds, for the tile's lit time
+    var rootElement = document.documentElement;
+    var dataElement = document.getElementById(DATA);
+    if (!dataElement) return;
+    var soundPage = JSON.parse(dataElement.textContent), measurement = soundPage.measure, words = soundPage.words;
+    var SpeakerContext = window.AudioContext || window.webkitAudioContext;
+    var OfflineContext = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    var hasSpeaker = Boolean(SpeakerContext || window.webkitAudioContext);
+    var timing = createSoundTiming(measurement);
     var playable = new Map();
 
-    function $$(sel, el) { return Array.prototype.slice.call((el || d).querySelectorAll(sel)); }
-    function say(word, vars) { return word.replace(WORD_SLOT, function (m, k) { return k in vars ? vars[k] : m; }); }
-    function setTokens(p) { Object.keys(p.tokens).forEach(function (k) { root.style.setProperty(k, p.tokens[k]); }); }
-    function load(src, loaded, failed) {
-      var s = d.createElement('script');
-      s.src = src; s.onload = loaded; s.onerror = failed;
-      d.head.appendChild(s);
+    function queryAllSoundElements(selector, element) { return Array.prototype.slice.call((element || document).querySelectorAll(selector)); }
+    function renderSoundWord(word, fields) { return word.replace(WORD_SLOT, function (match, key) { return key in fields ? fields[key] : match; }); }
+    function applySoundTokens(product) { Object.keys(product.tokens).forEach(function (key) { rootElement.style.setProperty(key, product.tokens[key]); }); }
+    function loadSoundScript(source, loaded, failed) {
+      var script = document.createElement('script');
+      script.src = source; script.onload = loaded; script.onerror = failed;
+      document.head.appendChild(script);
     }
-    function soundApi(p) {
-      var api = window[p.api];
-      return typeof api?.[p.method || 'play'] === 'function' ? api : null;
+    function readSoundApi(product) {
+      var api = window[product.api];
+      return typeof api?.[product.method || 'play'] === 'function' ? api : null;
     }
-    function db(v) { return v > 0 ? DB_PER_DECADE * Math.log10(v) : -Infinity; }
-    function minus(n) { return n.startsWith('-') ? say(words.negative, { value: n.slice(1) }) : n; }
+    function formatSignedSoundLevel(level) { return level.startsWith('-') ? renderSoundWord(words.negative, { value: level.slice(1) }) : level; }
     // the products in groups that share one script, in the page's order
-    var scripts = [];
-    data.products.forEach(function (p) {
-      var g = scripts.filter(function (s) { return s.script === p.script; })[0];
-      if (g) g.products.push(p); else scripts.push({ script: p.script, products: [p] });
+    var scriptGroups = [];
+    soundPage.products.forEach(function (product) {
+      var group = scriptGroups.filter(function (candidate) { return candidate.script === product.script; })[0];
+      if (group) group.products.push(product); else scriptGroups.push({ script: product.script, products: [product] });
     });
 
     // ---------- one sound's samples → its level, its length, its drawing ----------
-    function read(x, from, to) {
-      var i, first = -1, last = -1;
-      for (i = from; i < to; i++) if (Math.abs(x[i]) > M.silence) { if (first < 0) first = i; last = i; }
-      if (first < 0) return null;
-      var win = Math.round(M.rate * M.window), hop = Math.round(M.rate * M.hop), loud = 0;
-      for (i = first; i <= last; i += hop) {
-        var sum = 0, end = Math.min(i + win, to);
-        for (var j = i; j < end; j++) sum += x[j] * x[j];
-        loud = Math.max(loud, Math.sqrt(sum / win));
-      }
-      var len = (last - first + 1) / M.rate, span = Math.max(M.span, len), per = span * M.rate / M.bars, bars = [];
-      for (var c = 0; c < M.bars; c++) {
-        var p = 0, a0 = first + Math.round(c * per), a1 = Math.min(first + Math.round((c + 1) * per), to);
-        for (i = a0; i < a1; i++) p = Math.max(p, Math.abs(x[i]));
-        bars.push(Math.max(0, Math.min(1, (db(p) - M.floor) / -M.floor)));
-      }
-      return { level: db(loud), len: len, bars: bars };
-    }
-    function show(key, m, silent) {
-      var line = d.querySelector('[data-level="' + key + '"]');
-      if (!line) return;
-      if (!m) {
-        if (silent) line.textContent = words.silent;
+    function renderMeasurementLine(line, measured, isSilent) {
+      if (!measured) {
+        if (isSilent) line.textContent = words.silent;
         return;
       }
-      lengths[key] = m.len;
-      line.textContent = say(words.level, { level: minus(m.level.toFixed(0)), length: m.len.toFixed(2) });
-      var w = DRAWING_W / M.bars, path = '';
-      m.bars.forEach(function (h, i) { if (h > 0) path += 'M' + (i * w).toFixed(2) + ' ' + DRAWING_H + 'v' + (-h * DRAWING_H).toFixed(2) + 'h' + (w * BAR_SHARE).toFixed(2) + 'V' + DRAWING_H + 'z'; });
-      line.closest(ROW).querySelector(DRAWING).setAttribute('d', path);
-    }
-    function offline(count) {
-      var c = new Off(1, M.rate * M.slot * count, M.rate), at = 0;
-      Object.defineProperty(c, 'currentTime', { get: function () { return at; } });   // each sound is laid at its own slot
-      c.resume = function () { return Promise.resolve(); };
-      c.slot = function (i) { at = i * M.slot; };
-      return c;
+      line.textContent = renderSoundWord(words.level, { level: formatSignedSoundLevel(measured.level.toFixed(0)), length: measured.durationSeconds.toFixed(2) });
+      line.closest(ROW).querySelector(DRAWING).setAttribute('d', buildSoundEnvelope(measured.bars, measurement.bars));
     }
 
-    // ---------- a script's sounds, measured through the script itself ----------
-    function measure(g, then) {
-      var p = g.products[0];
-      var ids = $$(PLAY + '[data-of="' + p.id + '"]').map(function (b) { return b.dataset.sound; });
-      if (!Off || !ids.length) { then(); return; }
-      var c = offline(ids.length);
-      window.AudioContext = function () { return c; };
-      load(g.script, function () {
-        var api = soundApi(p);
-        setTokens(p);
-        if (api) ids.forEach(function (id, i) { c.slot(i); if (p.method) api[p.method](); else api.play(id); });
-        window.AudioContext = Real;
-        c.startRendering().then(function (buf) {
-          var x = buf.getChannelData(0);
-          ids.forEach(function (id, i) {
-            var m = read(x, i * M.slot * M.rate, (i + 1) * M.slot * M.rate);
-            g.products.forEach(function (q) { show(q.id + ':' + id, m, q.silent?.includes(id)); });
+    function presentMeasurement(key, measured, isSilent) {
+      const line = document.querySelector('[data-level="' + key + '"]');
+      if (!line) return;
+      if (measured) timing.remember(key, measured.durationSeconds);
+      renderMeasurementLine(line, measured, isSilent);
+    }
+
+    function measureGroup(group, then) {
+      const product = group.products[0];
+      const ids = queryAllSoundElements(PLAY + '[data-of="' + product.id + '"]').map(button => button.dataset.sound);
+      if (!OfflineContext || !ids.length) { then(); return; }
+      measureOfflineSounds({ OfflineContext, SpeakerContext, measurement, script: group.script, product, ids,
+        loadSoundScript, readSoundApi, applySoundTokens, then,
+        reportSamples(samples) {
+          ids.forEach((id, index) => {
+            const measured = measureSamples(samples, index * measurement.slot * measurement.rate,
+              (index + 1) * measurement.slot * measurement.rate, measurement);
+            group.products.forEach(member => presentMeasurement(member.id + ':' + id, measured, member.silent?.includes(id)));
           });
-          then();
-        }, then);
-      }, function () {
-        window.AudioContext = Real;
-        then();
+        },
       });
     }
 
-    // ---------- the page ----------
-    function lit(b, key) {
-      var row = b.closest(ROW);
-      row.classList.add(PLAYING);
-      window.clearTimeout(row.t);
-      row.t = window.setTimeout(function () { row.classList.remove(PLAYING); }, ((lengths[key] || M.unmeasured) + M.tap) * MS_PER_SECOND);
+    // The view draws the lit state; the sound key owns its timing.
+    function lightTile(button, key) {
+      const row = button.closest(ROW);
+      timing.light(key, () => row.classList.add(PLAYING), () => row.classList.remove(PLAYING));
     }
     // A tile's press is taken at the window, before the page: the family's press script listens at the page for every
     // button and would add its own soft press to each tile's sound. A tile plays its one sound alone.
-    window.addEventListener('click', function (e) {
-      var b = e.target instanceof Element ? e.target.closest(PLAY) : null;
-      if (!b) return;
-      e.stopPropagation();
-      var sound = playable.get(b.dataset.of);
+    window.addEventListener('click', function (event) {
+      var button = event.target instanceof Element ? event.target.closest(PLAY) : null;
+      if (!button) return;
+      event.stopPropagation();
+      var sound = playable.get(button.dataset.of);
       if (!sound || sound.api.isOn?.() === false) return;
-      var { product: p, api } = sound;
-      setTokens(p);
-      if (p.method) api[p.method](); else api.play(b.dataset.sound);
-      lit(b, p.id + ':' + b.dataset.sound);
+      var { product, api } = sound;
+      applySoundTokens(product);
+      if (product.method) api[product.method](); else api.play(button.dataset.sound);
+      lightTile(button, product.id + ':' + button.dataset.sound);
     }, true);
 
     // measure each script in turn, then load each script afresh for the speaker
-    var todo = scripts.slice();
-    function liveProduct(p, api) {
-      if (hasSpeaker && api) playable.set(p.id, { product: p, api });
+    var pendingMeasurements = scriptGroups.slice();
+    function registerPlayableProduct(product, api) {
+      if (hasSpeaker && api) playable.set(product.id, { product, api });
       if (hasSpeaker && api && api.isOn?.() !== false) return;
-      $$(PLAY + '[data-of="' + p.id + '"]').forEach(function (b) {
-        b.disabled = !hasSpeaker || !api;
-        var row = b.closest(ROW);
+      queryAllSoundElements(PLAY + '[data-of="' + product.id + '"]').forEach(function (button) {
+        button.disabled = !hasSpeaker || !api;
+        var row = button.closest(ROW);
         row.querySelector(LEVEL).textContent = words.unavailable;
-        if (b.disabled) row.querySelector(DRAWING).removeAttribute('d');
+        if (button.disabled) row.querySelector(DRAWING).removeAttribute('d');
       });
     }
-    function next() {
-      var g = todo.shift();
-      if (g) { measure(g, next); return; }
-      var live = scripts.slice();
-      (function one() {
-        var group = live.shift();
-        if (!group) {
-          root.setAttribute(SOUND_STATE, playable.size === data.products.length ? 'ready' : playable.size ? 'partial' : 'failed');
-          return;
-        }
-        // An offline API keeps its offline context. A load must provide its own fresh speaker API.
-        group.products.forEach(function (p) { window[p.api] = undefined; });
-        load(group.script, function () {
-          group.products.forEach(function (p) { liveProduct(p, soundApi(p)); });
-          one();
-        }, function () {
-          group.products.forEach(function (p) { liveProduct(p, null); });
-          one();
-        });
-      })();
+    function measureNextSoundGroup() {
+      const group = pendingMeasurements.shift();
+      if (group) { measureGroup(group, measureNextSoundGroup); return; }
+      loadSpeakerGroups(scriptGroups, loadSoundScript, readSoundApi, registerPlayableProduct, () => {
+        rootElement.setAttribute(SOUND_STATE, playable.size === soundPage.products.length ? 'ready' : playable.size ? 'partial' : 'failed');
+      });
     }
-    next();
+    measureNextSoundGroup();
   })();

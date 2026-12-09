@@ -1,65 +1,66 @@
 // Each tab reads the last completed write before appending its own answer.
-import { compareStoredProgress } from '../../shared/adapters/stored-progress.mjs';
+import { compareStoredProgress } from '../../shared/adapters/stored-progress-record.mjs';
+import { retainAnsweredIds, migrateAnsweredIds } from '../engine/answer-history-migration.mjs';
 
-const PREFIX = 'cloudballoon.answered.';
+const ANSWERED_PROGRESS_KEY_PREFIX = 'cloudballoon.answered.';
 const VERSION = 2;
 const PREVIOUS_VERSION = 1;
 
-export function answers({ areas, fingerprint, store, notice, unavailable }) {
+export function createAnswerHistory({ areas, fingerprint, store, notice, unavailable }) {
   const current = new Map(Object.entries(areas).map(([area, ids]) => [area, new Set(ids)]));
   const memory = new Map();
   const format = {
     version: VERSION, previousVersion: PREVIOUS_VERSION, fingerprint,
     valid: record => Array.isArray(record.ids) && record.ids.every(id => typeof id === 'string'),
   };
-  let durable = true, lossReported = false;
+  let isDurable = true, hasReportedLoss = false;
 
   function access(operation) {
-    if (!durable) return;
+    if (!isDurable) return;
     try { return operation(); }
     catch (error) {
       if (!['Error', 'SecurityError', 'QuotaExceededError'].includes(error.name)) throw error;
-      durable = false;
+      isDurable = false;
       unavailable?.();
     }
   }
 
-  function storedAreas() {
+  function readStoredAreas() {
     const saved = new Set(current.keys());
     const length = access(() => store.length);
-    for (let index = 0; index < length && durable; index++) {
+    for (let index = 0; index < length && isDurable; index++) {
       const key = access(() => store.key(index));
-      if (key?.startsWith(PREFIX)) saved.add(key.slice(PREFIX.length));
+      if (key?.startsWith(ANSWERED_PROGRESS_KEY_PREFIX)) saved.add(key.slice(ANSWERED_PROGRESS_KEY_PREFIX.length));
     }
     return saved;
   }
 
   function clearProgress() {
     memory.clear();
-    for (const area of storedAreas()) access(() => store.removeItem(PREFIX + area));
-    if (durable && !lossReported) {
-      lossReported = true;
+    for (const area of readStoredAreas()) access(() => store.removeItem(ANSWERED_PROGRESS_KEY_PREFIX + area));
+    if (isDurable && !hasReportedLoss) {
+      hasReportedLoss = true;
       notice?.();
     }
   }
 
   function write(area, ids) {
     const value = JSON.stringify({ v: VERSION, fingerprint, ids });
-    access(() => store.setItem(PREFIX + area, value));
+    access(() => store.setItem(ANSWERED_PROGRESS_KEY_PREFIX + area, value));
   }
 
   function compare(area) {
-    const raw = access(() => store.getItem(PREFIX + area));
-    return durable ? compareStoredProgress(raw, format) : null;
+    const raw = access(() => store.getItem(ANSWERED_PROGRESS_KEY_PREFIX + area));
+    return isDurable ? compareStoredProgress(raw, format) : null;
   }
 
   function keep(area, ids) {
-    memory.set(area, [...new Set(ids.filter(id => current.get(area).has(id)))]);
+    memory.set(area, retainAnsweredIds(ids, current.get(area)));
   }
 
   function refresh() {
     const moved = new Set(), previous = new Set();
-    for (const area of storedAreas()) {
+    for (const area of readStoredAreas()) {
       const progress = compare(area);
       if (!progress) return;
       if (progress.state === 'missing') { memory.delete(area); continue; }
@@ -76,17 +77,16 @@ export function answers({ areas, fingerprint, store, notice, unavailable }) {
     }
     // Read every old group before a write can remove the only copy of a surviving answer.
     for (const [area, available] of current) {
-      const ids = new Set(memory.get(area)), before = ids.size;
-      for (const id of moved) if (available.has(id)) ids.add(id);
-      if (previous.has(area) || ids.size > before) {
-        memory.set(area, [...ids]);
-        write(area, [...ids]);
+      const ids = migrateAnsweredIds(available, memory.get(area), moved, previous.has(area));
+      if (ids) {
+        memory.set(area, ids);
+        write(area, ids);
       }
     }
-    for (const area of previous) if (!current.has(area)) access(() => store.removeItem(PREFIX + area));
+    for (const area of previous) if (!current.has(area)) access(() => store.removeItem(ANSWERED_PROGRESS_KEY_PREFIX + area));
   }
 
-  function answered(area) {
+  function readAnsweredIds(area) {
     if (!current.has(area)) throw new Error('Unknown answered area ' + area);
     const progress = compare(area);
     if (progress?.state === 'changed') refresh();
@@ -98,14 +98,14 @@ export function answers({ areas, fingerprint, store, notice, unavailable }) {
 
   function add(area, id) {
     if (!current.get(area)?.has(id)) throw new Error('Unknown question ' + id + ' in ' + area);
-    const ids = answered(area).filter(previous => previous !== id);
+    const ids = readAnsweredIds(area).filter(previous => previous !== id);
     ids.push(id);
     memory.set(area, ids);
     write(area, ids);
   }
 
   refresh();
-  return { answered, add, refresh };
+  return { answered: readAnsweredIds, add, refresh };
 }
 
 export function browserAnswers({ catalogue, origin, notice, unavailable }) {
@@ -117,5 +117,5 @@ export function browserAnswers({ catalogue, origin, notice, unavailable }) {
     setItem: (key, value) => origin.localStorage.setItem(key, value),
     removeItem: key => origin.localStorage.removeItem(key),
   };
-  return answers({ ...catalogue, store, notice, unavailable });
+  return createAnswerHistory({ ...catalogue, store, notice, unavailable });
 }

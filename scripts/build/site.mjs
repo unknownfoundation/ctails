@@ -127,10 +127,26 @@ export function assembleSite(root, output) {
       throw new Error(`output overlaps a product build: ${output}`);
     }
   }
+  mkdirSync(dirname(out), { recursive: true });
+  const lock = `${out}.assembly-lock`;
+  try {
+    // Keep the lock beside the output so it remains held while the output is renamed away.
+    writeFileSync(lock, '', { flag: 'wx' });
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    throw new Error(`assembly into ${out} is locked; wait for the current assembly, or remove ${lock} only if no assembly is running`, { cause: error });
+  }
+  try {
+    return assembleOutput(root, out, output);
+  } finally {
+    rmSync(lock);
+  }
+}
+
+function assembleOutput(root, out, output) {
   if (lstatSync(out, { throwIfNoEntry: false })) checkDestination(out, output);
   const { sources, shared } = collect(resolve(root));
   const agents = readRobotsAgents(root);
-  mkdirSync(dirname(out), { recursive: true });
   const work = mkdtempSync(join(dirname(out), '.site-'));
   const next = join(work, 'next');
   const previous = join(work, 'previous');

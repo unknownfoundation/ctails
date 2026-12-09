@@ -1,9 +1,8 @@
-  // ---------- the large logo: its aerostat rises once when the page opens (the masthead's motion) and again at a press on the logo ----------
-  // A press while it moves does nothing; the logo stays a picture, not a control.
-  const mhAero = $('.mh-large .mh-aero');
-  if (mhAero) {
-    mhAero.addEventListener('animationend', () => { mhAero.classList.add('is-up'); mhAero.classList.remove('is-again'); });
-    mhAero.closest('svg').addEventListener('click', () => {
-      if (mhAero.classList.contains('is-up') && !mhAero.classList.contains('is-again')) mhAero.classList.add('is-again');
+  // The logo stays a picture and a press during its flight cannot restart it.
+  const mastheadAerostat = $('.mh-large .mh-aero');
+  if (mastheadAerostat) {
+    mastheadAerostat.addEventListener('animationend', () => { mastheadAerostat.classList.add('is-up'); mastheadAerostat.classList.remove('is-again'); });
+    mastheadAerostat.closest('svg').addEventListener('click', () => {
+      if (mastheadAerostat.classList.contains('is-up') && !mastheadAerostat.classList.contains('is-again')) mastheadAerostat.classList.add('is-again');
     });
   }

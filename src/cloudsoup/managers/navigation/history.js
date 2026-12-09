@@ -16,36 +16,36 @@
   }
 
   // ---------- links to targets on this page ----------
-  d.addEventListener('click', function (e) {
-    var link = e.target.closest(LINK);
-    if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  d.addEventListener('click', function (clickEvent) {
+    var link = clickEvent.target.closest(LINK);
+    if (!link || clickEvent.defaultPrevented || clickEvent.button !== 0 || clickEvent.metaKey || clickEvent.ctrlKey || clickEvent.shiftKey || clickEvent.altKey) return;
     if (link.classList.contains('skip')) return;
     var href = link.getAttribute('href');
     var isLocal = href.startsWith('#');
-    var fromSidebar = side.contains(link);
-    var isCurrentPage = fromSidebar && link.getAttribute('aria-current') === 'page';
-    var target = isLocal ? resolve(href) : isCurrentPage ? $(VIEW_NAME, view) : null;
+    var isFromSideColumn = side.contains(link);
+    var isCurrentPage = isFromSideColumn && link.getAttribute('aria-current') === 'page';
+    var target = isLocal ? resolveViewFragment(href) : isCurrentPage ? $(VIEW_NAME, view) : null;
     if (!target) return;
     closeDrawer(false);
     if (searchOpen) closeSearch(false);
     if (link.closest(RESULTS)) clearSearch();
-    if (isRow(target)) setRow(target, true, true);
-    if (fromSidebar) {
+    if (isRow(target)) setRowOpen(target, true, true);
+    if (isFromSideColumn) {
       // The default fragment jump or a reload would compete with bringing the heading into view.
-      e.preventDefault();
-      opening = false;
+      clickEvent.preventDefault();
+      isOpeningPage = false;
       var fragment = isLocal ? href : '';
       if (fragment !== location.hash) history.pushState(null, '', fragment || new URL('', location.href));
-      bring(target, { behavior: 'smooth' });
-      jumpFocus(target);
-      followMarks();
+      revealPageTarget(target, { behavior: 'smooth' });
+      focusTargetHeading(target);
+      updateCurrentPanel();
       return;
     }
-    if (location.hash === href) { bring(target); jumpFocus(target); followMarks(); }
+    if (location.hash === href) { revealPageTarget(target); focusTargetHeading(target); updateCurrentPanel(); }
   });
   window.addEventListener('hashchange', function () {
-    var target = resolve(location.hash);
+    var target = resolveViewFragment(location.hash);
     if (!target) return;
-    if (isRow(target)) setRow(target, true, false);
-    bring(target); jumpFocus(target); followMarks();
+    if (isRow(target)) setRowOpen(target, true, false);
+    revealPageTarget(target); focusTargetHeading(target); updateCurrentPanel();
   });

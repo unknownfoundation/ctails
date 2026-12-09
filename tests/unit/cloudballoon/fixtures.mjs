@@ -13,7 +13,7 @@ export const rules = {
 // The offered minute choices with the first choice as a fixture default.
 export const offeredRules = { ...rules, time: { choices: [60, 120, 180], chosen: 60 } };
 // The family timer is a lexical part of the browser bundle. Inject that same function at the clock seam.
-const timePart = resolveSourceUrl('src/family/features/time.js');
+const timePart = resolveSourceUrl('src/family/features/adapters/countdown-signal.js');
 export const signalAt = runInNewContext(readFileSync(timePart, 'utf8') + '\nsignalAt');
 export const wrappedSelectionSource = readFileSync(resolveSourceUrl('src/family/features/wrapped-selection.js'), 'utf8');
 export function question(id, changes = {}) {

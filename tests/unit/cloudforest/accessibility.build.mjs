@@ -5,12 +5,12 @@ import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {pages} from '../../../src/apps/cloudforest/components/shared/page/page.mjs';
-import {tableWords} from '../../../src/cloudforest/build/script-words.mjs';
+import {selectTableWords as tableWords} from '../../../src/cloudforest/build/script-words.mjs';
 
 const app = new URL('../../../src/apps/cloudforest/',import.meta.url);
 const read = path => readFileSync(resolveSourceUrl(new URL(path,app)),'utf8');
 const built = file => read('dist/cloudforest/'+file);
-const feature = name => read('features/'+name+'.js');
+const feature = name => (name==='play-question' ? ['managers/table/table-control-routing','play-question'] : name==='play-table' ? ['managers/table/table-opening','managers/table/table-session-actions','managers/table/table-painting','managers/table/table-leaving'] : [name]).map(part=>read('features/'+part+'.js')).join('\n');
 const index = pages()['index.html'];
 const words = {...JSON.parse(index.match(/id="words">([^<]+)/)[1]),...tableWords()};
 const word = (key,slots={}) => words[key].one.replace(/\{(\w+)\}/g,(_,k)=>slots[k]);

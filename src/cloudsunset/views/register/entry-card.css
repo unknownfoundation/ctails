@@ -1,4 +1,3 @@
-/* the open card: cut into the row, down to the dusk */
 .card {
   --l-well: var(--row);
   display: grid; gap: var(--control-gap); margin: 0 var(--s-2) var(--s-2); padding: var(--s-3) var(--s-3) var(--s-2);
@@ -15,7 +14,10 @@
 }
 .card-note { color: var(--ink); }
 /* Keep the entry facts in the first column and start follow-up reading in the second. */
-@media (min-width: 64rem) {
+@media (--q-register-wide) {
+  /* an open entry: its card in two columns: no hole beside it */
+  .rows > li:has(> .row.is-open) .card { display: block; columns: 2; column-gap: var(--s-6); }
+  .rows > li:has(> .row.is-open) .card > * { break-inside: avoid; margin-bottom: var(--s-3); }
   .rows > li:has(> .row.is-open) .card > :not(.card-note, .source-links) + :is(.card-note, .source-links) {
     break-before: column;
   }
@@ -25,7 +27,7 @@
   .card > .source-links { margin-block-start: calc((var(--target) - var(--s-6)) / 2); }
 }
 
-.card, .family-sheet-reading { --source-link-leading: var(--lh-inline-link); }
+.card { --source-link-leading: var(--lh-inline-link); }
 .card .source-links { align-items: flex-start; }
 .card .source-links > li { display: grid; justify-items: start; }
 /* Four citations can share a column at its full width with a narrower horizontal inset. */

@@ -1,18 +1,4 @@
-// EDGE INVENT INJECT NAME COMMENT FLOW SHAPE ERROR ESCAPE MODULE DEAD
-  // ---------- taps on the board ----------
-  // the cards of the player to move: a lifted card is played; a lowered one refuses and stays.
-  // With touch the first tap lifts the card to a readable size and the second plays it.
-  function cardOf(row) { return $(CARD,row); }
-  function cardName(card) {
-    if (card.matches('.collect-face,.last-card-face')) return card.getAttribute('aria-label');
-    const rank = $(CARD_RANK, card).textContent.trim();
-    const caption = $(CARD_CAPTION, card)?.textContent.trim();
-    return spokenCardName(rank,card.dataset.kind,caption);
-  }
-  function spokenCardName(rank,kind,caption) {
-    const card = word('announce.card',{rank,kind:word('kind.'+kind)});
-    return word('announce.cardCaption',{card,caption});
-  }
+// A lifted hand card stays readable until the next press.
   function lowerLiftedCards() {
     $$(LIFTED_CARDS,table).forEach(card => card.classList.remove('picked'));
   }
@@ -37,27 +23,6 @@
   d.addEventListener('click', function (e) {
     if (!e.target.closest(PICK)) lowerLiftedCards();
   });
-  function poke(creature) {
-    if (creature.classList.contains('act')) return false;
-    creature.classList.add('act');
-    const drawing = $(creature.classList.contains('c-hedgehog') ? '.h-ball' : '.c-body', creature);
-    const movement = drawing.getAnimations().find(animation => animation instanceof CSSAnimation);
-    const finish = () => creature.classList.remove('act');
-    if (movement) movement.finished.then(finish, finish);
-    else finish();
-    return true;
-  }
-  function bindCreatures() {
-    $$(CRITTER, table).forEach(function (creature) {
-      creature.addEventListener('click', function () {
-        if (!poke(creature)) return;
-        if (creature.classList.contains('c-owl')) showTableSpeech();
-        else if (soundOn) play('critter');
-      });
-    });
-  }
-
-
   onFamilyMainAction(() => {
     if (end?.classList.contains('end-animated')) return finishEndCeremony;
     if (main.dataset.screen === 'end') return document.getElementById(END_AGAIN);

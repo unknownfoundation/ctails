@@ -1,3 +1,5 @@
+.sky-stage .sun-disc { pointer-events: auto; }
+
 .sky-stage { grid-row: 3; grid-column: 1 / -1; height: var(--stage-h); overflow: hidden; }
 .axis { position: absolute; top: 0; bottom: 0; left: var(--axis-l); right: var(--axis-r); }
 .carrier { position: absolute; inset: 0; transform: translateX(calc(var(--now-t) * 100%)); }
@@ -24,7 +26,7 @@
   left: calc(var(--cloud-left) + var(--cloud-w) * 12 / 50); width: calc(var(--cloud-w) * 37 / 50);
   background: var(--coral);
 }
-@media (min-width: 64rem) {
+@media (--q-register-wide) {
   .sky-stage { grid-area: stage; }
 }
 

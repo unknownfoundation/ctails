@@ -36,7 +36,7 @@ const EXCEPTIONS = [
     reason: 'Pause, Rules, End game and Back to games display glyphs only at phone width and keep their square targets.',
   },
   {
-    file: 'src/apps/cloudforest/components/table/pile/pile.css',
+    file: 'src/apps/cloudforest/components/views/table/suit-window.css',
     selector: '.suits button',
     media: '',
     value: '0',

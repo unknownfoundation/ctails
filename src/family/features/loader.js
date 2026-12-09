@@ -47,7 +47,7 @@
   const mixRound = (word, [rotateA, rotateB, rotateC]) => rotateRight(word, rotateA) ^ rotateRight(word, rotateB) ^ rotateRight(word, rotateC);
 
   // the SHA-256 of a text, as lowercase hex; by hand because crypto.subtle is absent from a page on a plain-http host
-  function sha256Hex(text) {
+  function calculateSha256Hex(text) {
     const bytes = new TextEncoder().encode(text);
     const paddedLength = Math.ceil((bytes.length + SHA256_PADDING_BYTES) / SHA256_BLOCK_BYTES) * SHA256_BLOCK_BYTES;
     const padded = new Uint8Array(paddedLength);
@@ -79,7 +79,7 @@
     return hash.map((word) => word.toString(HEX_RADIX).padStart(HEX_WORD_WIDTH, '0')).join('');
   }
 
-  const partChecksum = (content) => sha256Hex(JSON.stringify(content));
+  const calculatePartChecksum = (content) => calculateSha256Hex(JSON.stringify(content));
 
   function createPartLoader({ base, document }) {
     const entries = new Map();
@@ -118,16 +118,16 @@
       return listLoad;
     }
 
-    const finish = (entry, change) => {
+    const finishPartLoad = (entry, change) => {
       Object.assign(entry, change);
       announce(entry.name);
       return entry.state === PART_STATE.ready
         ? { state: PART_STATE.ready, name: entry.name, content: entry.content }
         : { state: PART_STATE.failed, name: entry.name, reason: entry.reason };
     };
-    const fail = (entry, reason) => finish(entry, { state: PART_STATE.failed, reason, content: null });
+    const fail = (entry, reason) => finishPartLoad(entry, { state: PART_STATE.failed, reason, content: null });
 
-    async function run(entry) {
+    async function loadAndVerifyPart(entry) {
       const { name } = entry;
       const list = await loadList();
       if (list.reason) return fail(entry, `${name}: ${list.reason}`);
@@ -140,20 +140,20 @@
       if (!partsRegistered.has(name)) return fail(entry, `${name}: its script registered nothing under that name`);
       const content = partsRegistered.get(name);
       partsRegistered.delete(name);
-      const checksum = partChecksum(content);
+      const checksum = calculatePartChecksum(content);
       if (checksum !== item.checksum) return fail(entry, `${name}: its checksum ${checksum} is not the list's ${item.checksum}`);
-      return finish(entry, { state: PART_STATE.ready, reason: null, content });
+      return finishPartLoad(entry, { state: PART_STATE.ready, reason: null, content });
     }
 
-    function begin(name) {
+    function startPartLoad(name) {
       const entry = { name, state: PART_STATE.loading, reason: null, content: null, promise: null };
       entries.set(name, entry);
       announce(name);
-      entry.promise = run(entry).catch((err) => fail(entry, `${name}: ${err.message}`));
+      entry.promise = loadAndVerifyPart(entry).catch((err) => fail(entry, `${name}: ${err.message}`));
       return entry.promise;
     }
-    const load = (name) => (entries.has(name) ? entries.get(name).promise : begin(name));
-    const retry = (name) => (entries.has(name) && entries.get(name).state !== PART_STATE.failed ? entries.get(name).promise : begin(name));
+    const load = (name) => (entries.has(name) ? entries.get(name).promise : startPartLoad(name));
+    const retry = (name) => (entries.has(name) && entries.get(name).state !== PART_STATE.failed ? entries.get(name).promise : startPartLoad(name));
 
     return { base, load, retry, stateOf, subscribe };
   }
@@ -165,7 +165,7 @@
       partsRegistered.set(name, content);
     },
     declare(items) { partsDeclared = items; },
-    checksumOf: partChecksum,
+    checksumOf: calculatePartChecksum,
     start({ base }) {
       if (typeof base !== 'string' || (base !== '' && !base.endsWith('/'))) throw new Error('FamilyParts.start: base is the parts folder, ending in "/"');
       if (partLoader && partLoader.base !== base) throw new Error(`FamilyParts.start: started at ${partLoader.base}, not ${base}`);

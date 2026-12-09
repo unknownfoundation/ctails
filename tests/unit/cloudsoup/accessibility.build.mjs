@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { parse, walk, lineage, textOf } from '../../../scripts/check/html.mjs';
-import { searchIndex } from '../../../src/cloudsoup/views/reference/search.mjs';
+import { buildSearchIndex as searchIndex } from '../../../src/cloudsoup/build/search-index.mjs';
 
 const read = path => readFileSync(resolveSourceUrl('src/apps/cloudsoup/' + path), 'utf8');
 const nodes = path => [...walk(parse(read('dist/cloudsoup/' + path + 'index.html')))];

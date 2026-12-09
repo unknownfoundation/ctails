@@ -1,14 +1,15 @@
 // Fix quiz readings and outcomes in the same card and report the quiz renders.
-import { question } from '../../../src/cloudballoon/views/quiz/question.mjs';
-import { endReport } from '../../../src/apps/cloudballoon/components/end-report/end-report.mjs';
-import { dialogs } from '../../../src/apps/cloudballoon/components/dialogs/dialogs.mjs';
-import { pool, reviewCases, SERVICES } from '../../../src/apps/cloudballoon/build/content.mjs';
+import { renderQuestion } from '../../../src/cloudballoon/views/quiz/question.mjs';
+import { endReport } from '../../../src/cloudballoon/views/quiz/end-report.mjs';
+import { dialogs } from '../../../src/cloudballoon/views/dialogs.mjs';
+import { QUESTION_POOL as pool, REVIEW_CASES_BY_STATE as reviewCases, SERVICES_BY_CARD_KEY as SERVICES } from '../../../src/cloudballoon/build/read-catalogue.mjs';
 import { drawing } from '../../../src/cloudballoon/build/drawings.mjs';
-import { evidence } from '../../../src/apps/cloudballoon/lib/evidence.mjs';
-import { E } from '../../../src/apps/cloudballoon/build/html.mjs';
+import { evidence } from '../../../src/cloudballoon/managers/session/evidence.mjs';
+import { escapeHtml as E } from '../../build/escape.mjs';
 import { say } from '../../../src/cloudballoon/build/locales.mjs';
-import { questionView } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
-import { RULES } from '../../../src/cloudballoon/build/quiz-rules.mjs';
+import { questionView } from '../../../src/cloudballoon/views/quiz/question-view.mjs';
+import { SECONDS_PER_MINUTE } from '../../build/clock-figure.mjs';
+import { QUIZ_RULES } from '../../../src/cloudballoon/build/quiz-rules.mjs';
 import { choiceFace } from '../../../src/shared/views/controls/choice-face.mjs';
 import { QUIZ_VERDICT_GLYPHS } from '../../../src/shared/views/controls/verdict-heading.mjs';
 import { renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
@@ -18,7 +19,6 @@ const choiceStates = [...buttons, 'picked', 'pick-two'];
 const verdicts = ['right', 'wrong', 'late'];
 const readings = ['clock', 'clock-warning', 'clock-final', 'clock-expired'];
 const finishes = ['report', 'summit', 'finish-hover', 'finish-pressed', 'finish-focus', 'finish-disabled'];
-const ONE_MINUTE = 60;
 const WARNING_SIGNAL = '30';
 const WINDOW_HEIGHT = 420;
 const CARD_HEIGHT = { 1440: 650, 360: 740 };
@@ -32,15 +32,15 @@ const sample = name => {
 };
 
 function clockPatches(state) {
-  const duration = RULES.time.chosen;
-  const signals = RULES.signals.filter(signal => signal.at < duration).toSorted((a, b) => b.at - a.at);
+  const duration = QUIZ_RULES.time.chosen;
+  const signals = QUIZ_RULES.signals.filter(signal => signal.at < duration).toSorted((a, b) => b.at - a.at);
   const signal = state === 'clock-warning' ? signals.find(({ signal }) => signal === WARNING_SIGNAL) : state === 'clock-final' ? signals.at(-1) : null;
   const expired = state === 'clock-expired';
   const seconds = expired ? 0 : signal?.at ?? duration;
   return [
     { selector: '.timer', attrs: { 'data-signal': expired ? 'up' : signal?.signal ?? 'none', style: `--left:${seconds / duration}` } },
     { selector: '.timer-fig', text: say('timer.clock', {
-      minutes: Math.floor(seconds / ONE_MINUTE), seconds: String(seconds % ONE_MINUTE).padStart(2, '0'),
+      minutes: Math.floor(seconds / SECONDS_PER_MINUTE), seconds: String(seconds % SECONDS_PER_MINUTE).padStart(2, '0'),
     }) },
   ];
 }
@@ -96,7 +96,7 @@ function questionSpecimen(state) {
   const measure = judged ? target('.question-result .verdict-say', null, VERDICT_HEADING_FLOOR)
     : readings.includes(state) ? target('.timer-top', '--target', ACTION_FLOOR) : target(choiceSelector, '--target', ACTION_FLOOR);
   return {
-    markup: shell(`<ol class="questions">${question(record, 0)}</ol>`, judged && state !== 'right' ? 'wrong' : judged ? 'right' : 'question'),
+    markup: shell(`<ol class="questions">${renderQuestion(record, 0)}</ol>`, judged && state !== 'right' ? 'wrong' : judged ? 'right' : 'question'),
     rootClass: 'js', full: true, width: 'both', height: CARD_HEIGHT, patches, measure,
     reveal: judged ? '.question-result, .next' : null,
     stateSelector: capped ? unpicked : buttons.includes(state) ? '.choices li:first-child .choice' : null,

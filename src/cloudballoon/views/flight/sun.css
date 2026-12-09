@@ -4,3 +4,6 @@
 .pass { opacity: 0; transform-box: view-box; }
 .sun-right .rays { animation: rays-turn var(--dur-sun) var(--e-in-out); }
 .sun-wrong .pass { animation: pass var(--dur-sun) var(--e-in-out); }
+@keyframes rays-turn { from { transform: rotate(0deg) scale(var(--ray-rest)); }
+  45% { transform: rotate(calc(var(--ray-turn) / 2)) scale(1); } to { transform: rotate(var(--ray-turn)) scale(var(--ray-rest)); } }
+@keyframes pass { from { transform: translateX(var(--pass-from)); opacity: 0; } 15%, 85% { opacity: 1; } to { transform: translateX(var(--pass-to)); opacity: 0; } }

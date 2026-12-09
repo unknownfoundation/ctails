@@ -3,7 +3,7 @@ import { T, wordSpan } from '../../build/locales.mjs';
 import { drawing, use } from '../../build/drawings.mjs';
 
 import { CONFIG } from '../../build/config.mjs';
-import { rulesFile } from '../rules/rules.mjs';
+import { resolveRulesFileName } from '../rules/rules.mjs';
 
 export const endGameIcon = () => use('i-exit');
 
@@ -19,7 +19,7 @@ export default () => `<div class="cover" id="cover">
     <p class="cover-owl"><span class="pause-pointer">${wordSpan('cover.tap')}</span><span class="pause-keyboard">${wordSpan('cover.keyboard')}</span></p>
     <div class="pause-actions">
       <button class="btn tool wood" type="button" data-paused-tool="end"><span>${endGameIcon()}<span class="tool-word" data-label="tool.end">${T('tool.end')}</span></span></button>
-      <a class="btn tool wood" data-paused-tool="rules" href="${rulesFile(CONFIG.firstGame)}"><span>${use('i-rules')}<span class="tool-word" data-label="tool.rules">${T('tool.rules')}</span></span></a>
+      <a class="btn tool wood" data-paused-tool="rules" href="${resolveRulesFileName(CONFIG.firstGame)}"><span>${use('i-rules')}<span class="tool-word" data-label="tool.rules">${T('tool.rules')}</span></span></a>
       <button class="btn tool wood" type="button" data-go="resume"><span>${use('i-play')}<span class="tool-word" data-label="act.resume">${T('act.resume')}</span></span></button>
     </div>
     <p class="pause-reason" data-label="cover.slept" hidden>${T('cover.slept')}</p>

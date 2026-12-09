@@ -1,16 +1,15 @@
-// Run the asset generators in a scratch family with local inputs.
-import { resolveSourcePath } from '../../lib/roots.mjs';
+// Run the asset generators in a scratch source tree with local inputs.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 import { makeTree, removeTrees } from '../checks/tree.mjs';
 
 const fetchFonts = 'scripts/generate/fetch-fonts.py';
 const wordmarks = 'scripts/generate/wordmarks.py';
-const fontFolder = 'src/family/assets/fonts';
-const markSheet = 'src/family/components/bar/wordmarks.css';
+const fontFolder = 'src/shared/assets/fonts';
+const markSheet = 'src/shared/views/navigation/wordmarks.css';
 const markFonts = [
   'besley/besley-normal-2.woff2', 'fredoka/fredoka-normal-1.woff2',
   'fraunces/fraunces-normal-2.woff2', 'outfit/outfit-normal-1.woff2',
@@ -57,7 +56,7 @@ def draw_fixture(path, axes, text):
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M0 0 L{mark} 10"/></svg>'
     return svg, len(text) / 2, 1.25, -0.30, 0.25
 
-runpy.run_path(sys.argv[1])['write_wordmarks'](Path('src/family'), draw_fixture)
+runpy.run_path(sys.argv[1])['write_wordmarks'](Path('src/shared'), draw_fixture)
 `,
 ].join('\n');
 
@@ -94,7 +93,7 @@ describe('asset generators', () => {
     for (const font of markFonts) {
       const path = `${fontFolder}/${font}`;
       mkdirSync(dirname(join(root, path)), { recursive: true });
-      copyFileSync(resolveSourcePath(path), join(root, path));
+      copyFileSync(new URL('../../../' + path, import.meta.url), join(root, path));
     }
     const dependencies = spawnSync('python3', ['-I', '-B', '-c', 'import brotli, fontTools'], { encoding: 'utf8' });
     if (dependencies.error) throw dependencies.error;
@@ -104,7 +103,7 @@ describe('asset generators', () => {
       t.diagnostic('FontTools or Brotli is absent. This run uses a local drawing double.');
     }
     const generate = () => {
-      const args = real ? [wordmarks, 'src/family'] : ['-c', wordmarkDrawing, wordmarks];
+      const args = real ? [wordmarks, 'src/shared'] : ['-c', wordmarkDrawing, wordmarks];
       const result = spawnSync('python3', ['-I', '-B', ...args], { cwd: root, encoding: 'utf8' });
       assert.equal(result.status, 0, result.stderr);
       assert.deepEqual(result.stdout.trim().split('\n').map(line => line.split(' ')[0]), ['soup', 'balloon', 'forest', 'sunset']);
@@ -112,6 +111,7 @@ describe('asset generators', () => {
     };
     const first = generate();
     assert.equal(generate(), first);
+    assert.equal(existsSync(join(root, 'src/shared/components')), false);
     const marks = [...first.matchAll(/^\.fam-(\w+) \{ ([^}]*)\}/gm)];
     assert.deepEqual(marks.map(([, name]) => name), ['soup', 'balloon', 'forest', 'sunset']);
     for (const [, name, rule] of marks) {
@@ -131,6 +131,7 @@ describe('asset generators', () => {
     const result = fetch(root, 'complete');
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout.trim(), '6 families, 6 files, fonts.css written with 6 faces');
+    assert.equal(existsSync(join(root, 'src/family')), false);
     const {'fonts.css': css, 'ofl.txt': licence, ...faces} = heldFonts(root);
     const familyNames = {
       'atkinson-hyperlegible': 'Atkinson Hyperlegible',

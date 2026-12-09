@@ -2,23 +2,23 @@
   // stays inside it; with none open, Esc in the search field clears it ----------
   // Results move between columns. Change only the Tab transitions crossing the result group,
   // leaving Clear, Close and every sidebar link reachable in both directions.
-  function tabSearchResults(e) {
-    if (e.key !== 'Tab' || !find.value.trim()) return false;
+  function handleSearchResultTab(keyEvent) {
+    if (keyEvent.key !== 'Tab' || !find.value.trim()) return false;
     var links = $$(LINK, drop);
     if (!links.length) return false;
     var stops = $$('a[href], button, input, summary, [tabindex="0"]', searchOpen ? search : d)
-      .filter(el => el.tabIndex >= 0 && !el.disabled && !el.closest(INERT) && el.getClientRects().length);
+      .filter(element => element.tabIndex >= 0 && !element.disabled && !element.closest(INERT) && element.getClientRects().length);
     if (searchOpen) stops.push(...familyNotices.controls());
-    var ordered = stops.filter(el => !drop.contains(el));
+    var ordered = stops.filter(element => !drop.contains(element));
     ordered.splice(ordered.indexOf(find) + 1, 0, ...links);
-    var at = ordered.indexOf(d.activeElement);
-    if (at < 0) return false;
-    var step = e.shiftKey ? -1 : 1;
-    var next = at + step;
+    var focusIndex = ordered.indexOf(d.activeElement);
+    if (focusIndex < 0) return false;
+    var direction = keyEvent.shiftKey ? -1 : 1;
+    var next = focusIndex + direction;
     if (searchOpen) next = (next + ordered.length) % ordered.length;
     var target = ordered[next];
-    if (!target || target === stops[stops.indexOf(d.activeElement) + step]) return false;
-    e.preventDefault(); target.focus(); return true;
+    if (!target || target === stops[stops.indexOf(d.activeElement) + direction]) return false;
+    keyEvent.preventDefault(); target.focus(); return true;
   }
 
   onFamilyLayer(function () {
@@ -31,5 +31,5 @@
   onKeyboardFocus(function (event) {
     if (about.open) return;
     if (drawerOpen) { trap(event, drawer); return; }
-    if (!tabSearchResults(event) && searchOpen) trap(event, search);
+    if (!handleSearchResultTab(event) && searchOpen) trap(event, search);
   });

@@ -4,8 +4,8 @@ import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
-import { lengthPreference } from '../../../src/apps/cloudballoon/lib/quiz-time.mjs';
-import { start } from '../../../src/apps/cloudballoon/lib/quiz.mjs';
+import { lengthPreference } from '../../../src/cloudballoon/engine/answer-clock.mjs';
+import { start } from '../../../src/cloudballoon/engine/sitting.mjs';
 import { say } from '../../../src/cloudballoon/build/locales.mjs';
 import { offeredRules as rules, question, signalAt } from './fixtures.mjs';
 
@@ -17,7 +17,14 @@ it('Set the quiz renders the three time radios and carries their selection into 
     });
     return elements.get(selector);
   }
-  const code = readFileSync(resolveSourceUrl('src/apps/cloudballoon/features/set-quiz.js'), 'utf8');
+  const code = [
+    'src/apps/cloudballoon/lib/engine/quiz-availability.mjs',
+    'src/apps/cloudballoon/lib/quiz-setup.mjs',
+    'src/apps/cloudballoon/components/views/quiz/setup-options.js',
+    'src/apps/cloudballoon/features/managers/session/start-sitting.js',
+    'src/apps/cloudballoon/features/question-part-loader.js',
+    'src/apps/cloudballoon/features/set-quiz.js',
+  ].map(path => readFileSync(resolveSourceUrl(path), 'utf8').replace(/^export /gm, '')).join('\n');
   const questionForDraw = question('one');
   const scope = element('row');
   scope.dataset = { area: 'A', name: 'Area A' };

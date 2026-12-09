@@ -1,3 +1,18 @@
+.empty-head { font-family: var(--face-display); font-weight: var(--w-head); font-size: var(--t-3); line-height: var(--lh-head); }
+.art-shelf { fill: var(--blue); }
+.art-body { fill: var(--yellow); }
+.art-shell { fill: var(--blue); mix-blend-mode: multiply; }
+.art-cut { stroke: var(--tint); fill: none; }
+.art-dot { fill: var(--tint); }
+.art-eye { fill: var(--ink); }
+
+.cnt { display: inline-grid; place-items: center; min-width: var(--s-6); height: var(--s-6); padding: 0 var(--s-2); border-radius: var(--r-pill); background: var(--tint); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
+
+/* Search groups its rows by area. */
+.res-area { display: grid; gap: var(--heading-gap); }
+.res-head { display: flex; align-items: center; gap: var(--control-gap); margin: 0; padding: 0 var(--control-gap); font: var(--type-subheading); }
+.res-head .ra-n { margin: 0; font: inherit; flex: 1 1 auto; min-width: 0; }
+
 .find { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
 .find-l { grid-column: 1 / -1; }
 .res-areas { display: grid; gap: var(--s-4); }
@@ -32,6 +47,7 @@
 .drop { display: grid; gap: var(--s-2); background: var(--paper); }
 .found { color: var(--ink-soft); font-weight: var(--w-strong); padding: 0 var(--s-3); }
 .results { display: grid; gap: var(--list-gap); }
+/* A square icon's tile would stand out past a pill's round end. */
 .results > .pr { --button-radius: var(--r-row); --button-face-display: grid; --press-padding: var(--list-gap) var(--control-gap); }
 .results .ov-svc { column-gap: var(--control-gap); }
 .results .ov-svc > .well { grid-row: span 4; }

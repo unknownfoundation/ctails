@@ -1,7 +1,7 @@
 // The list at the foot of a card names each page it stands on once, by its full address.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { sourceList } from '../../../src/cloudsoup/views/reference/source-list.mjs';
+import { renderSourceList as sourceList } from '../../../src/cloudsoup/views/reference/source-list.mjs';
 import { collapse, parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { findAddressPathProblem } from '../../../scripts/check/texts/address-path.mjs';
 

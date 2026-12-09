@@ -137,7 +137,12 @@ function isPartDependency(file, specifier, dependency) {
   const app = `src/apps/${site}/`;
   const fromFeature = file.startsWith(app + 'features/');
   const fromComponent = file.startsWith(app + 'components/');
-  return fromFeature && dependency==='src/family/features/stored-progress.mjs' ||
+  const progressRecord = 'src/family/features/adapters/stored-progress-record.mjs';
+  const progressReader = 'src/family/features/stored-progress.mjs';
+  return fromFeature && (dependency === progressReader || dependency === progressRecord) ||
+    file === progressReader && dependency === progressRecord ||
+    file === 'src/family/components/source-links/source-links.mjs' &&
+      ['src/family/lib/source-addresses.mjs', 'src/family/lib/source-policy.mjs'].includes(dependency) ||
     (fromFeature || fromComponent) && dependency.startsWith(app + 'lib/') ||
     fromComponent && (dependency.startsWith(app + 'components/') ||
       dependency === 'src/family/components/source-links/web-search-link.mjs');

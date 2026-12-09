@@ -1,0 +1,37 @@
+// Prepare the same comparison model for type rows and adjacent services.
+import { sectionColumns } from './section-columns.mjs';
+
+const MEASURED = ['number', 'range'];
+const FLAG = 'flag';
+
+// Rows align numerically only when a measured column has an actual magnitude to compare.
+function classifyFigureColumns(table) {
+  return table.columns.map((column, index) => Boolean(column.unit) && MEASURED.includes(column.kind) &&
+    table.rows.some(row => Number.isFinite(row.cells[index]?.maximum)));
+}
+
+function classifyComparisonCell(value, column, hasFigures) {
+  if (value === null) return 'nil';
+  if (column.kind === FLAG && value.flag !== null) return 'yes-no';
+  return hasFigures && Number.isFinite(value.maximum) ? 'num' : 'txt';
+}
+
+export function prepareComparisonTable(table, { rowPrefix, items, reportProblem }) {
+  const detailsById = new Map(items?.map(item => [item.id, item]));
+  for (const item of detailsById.values()) {
+    if (!table.rows.some(row => row.type === item.id)) reportProblem(`the kind ${item.id} has no row in its table`);
+  }
+  const figureColumnsByIndex = classifyFigureColumns(table);
+  // Service identifiers also name the article. Its comparison rows need table-scoped addresses.
+  const rows = table.rows.map(row => {
+    const type = detailsById.get(row.type);
+    if (items && !type) reportProblem('no type ' + row.type);
+    const rowId = rowPrefix + row.type;
+    const cells = row.cells.map((value, index) => {
+      const column = table.columns[index];
+      return { value, column, kind: classifyComparisonCell(value, column, figureColumnsByIndex[index]), pointer: rowId + ':' + column.attribute };
+    });
+    return { row, type, rowId, cells };
+  });
+  return { rows, figureColumnsByIndex, columnCount: table.columns.length + 1, tracks: sectionColumns('table', rows.length) };
+}

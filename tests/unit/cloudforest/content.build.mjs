@@ -1,8 +1,8 @@
 // Cloud Forest contract cases for content.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readForest, SEATS, asked, played, tableCard, wholeCard } from '../../../src/cloudforest/build/content.mjs';
-import tableSetup from '../../../src/cloudforest/views/setup/table-setup.mjs';
+import { readForest, SEATS, findAskedSeat as asked, findPlayedCard as played, findTableCard as tableCard, assembleCard as wholeCard } from '../../../src/cloudforest/build/content.mjs';
+import { renderTableSetup as tableSetup } from '../../../src/cloudforest/views/setup/table-setup.mjs';
 import { parse, walk } from '../../../scripts/check/html.mjs';
 describe('Forest content', () => {
   it('the sample table names its areas, asks the next seat and joins a played card to its rank and service', () => {

@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import {validate} from '../../../scripts/build/schema.mjs';
 import {runInNewContext} from 'node:vm';
 import {screenClassOf} from '../../../src/cloudforest/managers/scene/screen-class.mjs';
-import {tableHead} from '../../../src/cloudforest/views/document-head.mjs';
+import {renderTableDocumentHead as tableHead} from '../../../src/cloudforest/views/document-head.mjs';
 
 it('sets the class before styles on the table, and updates it across every boundary',()=>{
   for (const head of [tableHead()]) {

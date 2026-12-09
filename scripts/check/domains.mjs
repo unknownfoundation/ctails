@@ -20,7 +20,7 @@ for (const a of APPS) {
     read(f).split('\n').forEach((l, i) => {
       // A template interpolation stands for a path segment. A relative address may reach a page, never a source or asset.
       const paths = l.replace(/\$\{[^{}]*\}/g, 'segment');
-      for (const o of others) if (new RegExp(`(src/apps/${o}/|['"\x60/(]\\.\\./(\\.\\./)*${o}/(?!index\\.html|[\\w/-]*\\.html))`).test(paths)) findings.push(`${rel(f)}:${i + 1}: reaches ${o}`);
+      for (const o of others) if (new RegExp(`(src/(?:apps/)?${o}/|['"\x60/(]\\.\\./(\\.\\./)*${o}/(?!index\\.html|[\\w/-]*\\.html))`).test(paths)) findings.push(`${rel(f)}:${i + 1}: reaches ${o}`);
     });
   }
   const DIST = join(A, 'dist');

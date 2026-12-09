@@ -1,7 +1,7 @@
 """Draw the bar's four names as outlines: for each product "Cloud" in its face's light weight and the product's word
-in its heavy weight, each drawn as an SVG and written as a data: address into components/bar/wordmarks.css, with the
-widths (in em) the bar's style (components/bar/bar.css) reads.
-Run with a Python that has fontTools and brotli:  python wordmarks.py <family folder>"""
+in its heavy weight, each drawn as an SVG and written as a data: address into views/navigation/wordmarks.css, with the
+widths (in em) the bar's style (views/navigation/site-bar.css) reads.
+Run with a Python that has fontTools and brotli:  python wordmarks.py <shared folder>"""
 import re
 import sys
 from collections.abc import Callable
@@ -77,7 +77,7 @@ def drawing_address(svg: str) -> str:
 
 
 def write_wordmarks(
-    family: Path,
+    shared: Path,
     draw_word: Callable[[Path, dict[str, int], str], tuple[str, float, float, float, float]] = draw,
 ) -> None:
     """Keep the outlines with their dimensions so the bar can read them from a local page."""
@@ -87,7 +87,7 @@ def write_wordmarks(
         "   Sizes are in em of the name's size: the two words' widths, the line's height, its descent, a space. */"
     ]
     for product, (file, light, heavy, word) in FACES.items():
-        font = family / "assets" / "fonts" / file
+        font = shared / "assets" / "fonts" / file
         cloud, cloud_width, height, descent, space = draw_word(font, light, "Cloud")
         name, name_width, _, _, _ = draw_word(font, heavy, word)
         css.append(
@@ -96,7 +96,7 @@ def write_wordmarks(
             f'  --wm-cloud: url("{drawing_address(cloud)}");\n  --wm-word: url("{drawing_address(name)}"); }}'
         )
         print(product, len(cloud), len(name))
-    (family / "components" / "bar" / "wordmarks.css").write_text("\n".join(css) + "\n", encoding="utf-8")
+    (shared / "views" / "navigation" / "wordmarks.css").write_text("\n".join(css) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

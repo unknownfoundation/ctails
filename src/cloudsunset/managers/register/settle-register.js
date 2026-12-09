@@ -22,9 +22,8 @@
     fill(versionsAhead, ahead);
     versionsNone.toggleAttribute("data-notime", ahead.length > 0);
     for (const sub of versionYears) fill(sub, versionsByGroup.get(sub.sec.id));
-    if (!ahead.length) return;
-    const firstEnd = registerRows.get(ahead[0]).end;
-    const lastEnd = registerRows.get(ahead.at(-1)).end;
+    const { count, firstEnd, lastEnd } = summarizeAheadVersions(ahead.map(id => registerRows.get(id).end));
+    if (!count) return;
     versionsAhead.sec.querySelector(SUB_WHEN).textContent = monthRange(firstEnd, lastEnd);
     versionsAhead.sec.dataset.soon = soonOn(index, firstEnd);
   }
@@ -34,7 +33,7 @@
     const previousGroup = addressed?.closest(SUB_GROUP);
     const active = document.activeElement;
     const keepFocus = addressed && active && addressed.contains(active);
-    const { entriesByGroup, versionsByGroup } = registerOnDay({
+    const { entriesByGroup, versionsByGroup } = resolveRegisterOnDay({
       entries: entryRecords, versions: versionRecords, periods: groups,
       checkedDay: checkedIndex, day: index, nextLimit: words.next,
     });

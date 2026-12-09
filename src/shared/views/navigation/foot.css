@@ -1,20 +1,5 @@
-/* The foot: one design in four dresses. A small piece of the product's own scene, then one row centred on the page's
-   axis: the product's small logo · "Unofficial, not affiliated with Amazon Web Services" · "No cookies, no
-   analytics" · "Made by the Unknown Foundation" (a link, a new tab) · the product's own links, where it has any, dressed
-   as the maker's link (they stay inside the product) · "About this page", a quiet button drawn by the press component.
-   The words are src/family/locales/about.json's "foot".
-   The row follows the foot's own width (a container query): one row where the words fit in one line (from 72rem);
-   between 48rem and 72rem two centred lines; under 48rem a centred stack.
-   On a short page the foot stands at the window's foot: give the page's outer box .ft-page (a column the window's
-   height) and the foot follows the content with its top pushed down.
-
-   A product dresses it through these properties (tokens/components.tokens.json holds the four dresses):
-     --ft-bg  the ground      --ft-ink  its words      --ft-link  the maker's link     --ft-focus  the ring
-     --ft-btn / --ft-btn-ink / --ft-btn-edge  the quiet button (face, words, block), one colour in every state: a
-       pointer lifts the face, a press sinks it onto the block, no tone changes
-     --ft-scene-bg  the ground behind the scene, where it is not the foot's own
-     --ft-scene-room  the room above the scene's drawing: where the foot is a block with a top edge, the drawing stands
-       the words' step (--s-5) below that edge, its drawing's own room counted; a landscape foot, with no edge, adds none */
+/* The footer can occupy a narrower column than the page, so its own width determines when the links wrap.
+   The scene has its own clearance because each product draws a different lower edge. */
 
 .ft-page { display: flex; flex-direction: column; min-block-size: 100svh; }
 .ft-page > .ft { margin-block-start: auto; }
@@ -38,7 +23,6 @@
   vertical-align: var(--icon-drop-out); fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .ft-maker:hover, .ft-link:hover { text-decoration-thickness: var(--line); }
 .ft-maker:focus-visible, .ft-link:focus-visible { outline: var(--line) solid var(--ft-focus); outline-offset: var(--ring-gap); border-radius: var(--r-1); }
-.ft-says { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); overflow: hidden; clip-path: inset(50%); white-space: pre; }
 .ft-about-li { margin-block-start: var(--s-1); }
 .ft-about { --pr-face: var(--ft-btn); --pr-ink: var(--ft-btn-ink); --pr-edge: var(--ft-btn-edge);
   --pr-face-hover: var(--ft-btn); --pr-ink-hover: var(--ft-btn-ink);

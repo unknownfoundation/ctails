@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
-import { renderRows } from '../../../src/apps/cloudsunset/components/entry-row/entry-row.mjs';
+import { renderRows } from '../../../src/cloudsunset/views/register/entry-row.mjs';
 
 const CHECKED_ON = '2026-11-22';
 const NONE_LINE = 'AWS names no replacement';

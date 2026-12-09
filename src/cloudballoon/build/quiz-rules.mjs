@@ -1,19 +1,14 @@
 // Cloud Balloon's quiz settings for the templates and the page script.
 import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 import { join } from 'node:path';
-import { SOURCE_ROOT, APP } from './paths.mjs';
-import { warn } from '../../apps/cloudballoon/build/problems.mjs';
+import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from './paths.mjs';
+import { warn } from '../../../scripts/build/problems.mjs';
+import { SECONDS_PER_MINUTE } from '../../../scripts/build/clock-figure.mjs';
+import { freezeRecord } from '../engine/freeze-record.mjs';
 
-// every key the rules file may hold (config.md says what each holds); a key not here is a problem of the build
 const KEYS = ['climb', 'length', 'signals', 'time', 'twoAnswersEnabled'];
-const SECONDS_PER_MINUTE = 60;
 
-// a rule is read, never changed: a template that writes into one fails at once
-const frozen = (v) => {
-  if (v && typeof v === 'object') { Object.values(v).forEach(frozen); Object.freeze(v); }
-  return v;
-};
-const QUIZ_RULES = frozen(JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP, 'config', 'rules', 'quiz.json'), 'utf8')));
+const QUIZ_RULES = freezeRecord(JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(SITE_SOURCE_FOLDER, 'config', 'rules', 'quiz.json'), 'utf8')));
 for (const k of Object.keys(QUIZ_RULES)) if (!KEYS.includes(k)) warn(`config/rules/quiz.json holds "${k}", which no rule names`);
 if (typeof QUIZ_RULES.twoAnswersEnabled !== 'boolean') throw new Error('config/rules/quiz.json: twoAnswersEnabled must be true or false');
 const lengths = QUIZ_RULES.length;
@@ -21,8 +16,6 @@ if (!Array.isArray(lengths) || !lengths.length || !lengths.every((size, index) =
   Number.isSafeInteger(size) && size > (lengths[index - 1] ?? 0))) {
   throw new Error('config/rules/quiz.json: length must list positive integers in ascending order');
 }
-
-const RULES = QUIZ_RULES;
 
 // a new visit starts on a time the setup offers, so a rules file whose start is not among the choices cannot be built
 function requireOfferedStartTime(time) {
@@ -40,4 +33,4 @@ function requireWholeMinuteChoices(time) {
 }
 requireWholeMinuteChoices(QUIZ_RULES.time);
 
-export { QUIZ_RULES, RULES, requireOfferedStartTime, requireWholeMinuteChoices };
+export { QUIZ_RULES, requireOfferedStartTime, requireWholeMinuteChoices };

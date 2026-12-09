@@ -132,6 +132,53 @@ describe('the assembled site', () => {
     });
   });
 
+  it('refuses the CLI assembly while the destination is locked, leaving the published files and siblings intact', () => {
+    const { root, out } = fixture();
+    copyBuild(root);
+    const first = runBuild(root, 'site');
+    assert.equal(first.status, 0, first.stderr);
+    const lock = `${out}.assembly-lock`;
+    writeFileSync(lock, '', { flag: 'wx' });
+    const siblings = readdirSync(root).sort();
+    const published = () => Object.fromEntries(readdirSync(out, { recursive: true, withFileTypes: true })
+      .filter(entry => entry.isFile()).map(entry => {
+        const file = join(entry.parentPath, entry.name);
+        return [relative(out, file), readFileSync(file)];
+      }));
+    const before = published();
+    writeFileSync(join(root, 'src/apps/cloudsoup/dist/cloudsoup/index.html'), 'new home');
+
+    const second = runBuild(root, 'site', `--out=${out}`);
+    assert.equal(second.status, 1, second.stdout + second.stderr);
+    assert.equal(second.stdout, '');
+    assert.match(second.stderr, /^site: .*assembly.*locked/);
+    assert.ok(second.stderr.includes(out));
+    assert.ok(second.stderr.includes(lock));
+    assert.deepEqual(readdirSync(root).sort(), siblings);
+    assert.equal(readFileSync(lock, 'utf8'), '');
+    assert.deepEqual(published(), before);
+  });
+
+  it('names the exact stale lock and allows assembly after the developer removes it', () => {
+    const { root, out } = fixture();
+    const lock = `${out}.assembly-lock`;
+    writeFileSync(lock, '', { flag: 'wx' });
+
+    assert.throws(() => assembleSite(root, out), error => {
+      assert.ok(error.message.includes(`remove ${lock}`));
+      assert.match(error.message, /only if no assembly is running/);
+      return true;
+    });
+    assert.equal(existsSync(out), false);
+    assert.ok(existsSync(lock));
+    assert.equal(readdirSync(root).some(name => name.startsWith('.site-')), false);
+
+    unlinkSync(lock);
+    assert.match(assembleSite(root, out), /^site: 4 products, \d+ family files, \d+ files total$/);
+    assert.equal(readFileSync(join(out, 'cloudsoup/index.html'), 'utf8'), 'cloudsoup');
+    assert.equal(existsSync(lock), false);
+  });
+
   it('refuses to replace unrelated files even with an older build record', () => {
     const { root, out } = fixture();
     assembleSite(root, out);

@@ -1,5 +1,7 @@
 // Source fields the page may omit, with the condition and reason for each exception.
-import { AREA_BRIEF, COST_WORD, FORM_ELSE, LINE_DEFINITION, LINE_PICTURE, LINE_PURPOSE, SECTION_OF_KIND } from '../../../src/cloudsoup/reference/record-kinds.mjs';
+import { AREA_BRIEF } from '../../../src/cloudsoup/reference/area-services.mjs';
+import { COST_WORD, LINE_DEFINITION, LINE_PICTURE, LINE_PURPOSE, SECTION_OF_KIND } from '../../../src/cloudsoup/reference/record-kinds.mjs';
+import { FORM_ELSE } from '../../../src/cloudsoup/reference/card-sections.mjs';
 
 // What the adapter hands the templates and the page shows no element of, each with its reason: a text at a path of the
 // adapted area (`path`, the form `$.groups[0].services[1].panels.rules[2].lines[3].heading`), of a row of one of

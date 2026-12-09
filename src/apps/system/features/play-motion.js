@@ -23,6 +23,7 @@
     }
     stages.forEach((stage) => {
       stage.classList.add(SNAP, AT_START);
+      // Commit the starting position before enabling its return transition.
       void stage.offsetWidth;
       stage.classList.remove(SNAP);
     });

@@ -1,5 +1,5 @@
 // Check the built reference's menu, card source placement and comparison row headings.
-import { isAwsHost } from '../../../src/shared/views/sources/source-links.mjs';
+import { isAwsHost } from '../../../src/shared/lib/source-addresses.mjs';
 import { lineage, textOf, walk } from '../html.mjs';
 
 const hasClass = (node, name) => node?.attributes?.class?.split(/\s+/).includes(name);

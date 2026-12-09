@@ -1,5 +1,5 @@
 // The physical card stays the same before and after its question is bound.
-import { areaCardCaption } from './area-card-caption.mjs';
+import { renderAreaCardCaption } from './area-card-caption.mjs';
 const JOKER_FACE='joker';
 const RANK_ART = {jack:'fox-head',queen:'boar',king:'wolf-howl',ace:'oak'};
 
@@ -10,7 +10,7 @@ function lastCardSign(kind,{again=false,count,word,escape,mark=()=>''}) {
   return '<span class="effect-figure" data-effect="'+escape(kind)+'" aria-hidden="true"'+mark(key,count)+'>'+
     escape(word(key,{count}))+'</span>';
 }
-export function lastCardCopyNumbers(places) {
+export function numberLastCardCopies(places) {
   // The place order survives a draw, a move and a restore, and returned places are appended.
   const counts = new Map();
   const copies = new Map();
@@ -29,7 +29,7 @@ function faceIdentity(place, copyNumber, word, suitWord) {
   return copyNumber > 1 ? word('card.faceCopy', { name, count: copyNumber }) : name;
 }
 
-export function lastCardFace(place,{rule,copyNumber,followMark,areaName,word,suitWord,escape,mark=()=>'',markRank=()=>'',showEffects=true,again=false,decorative=false}) {
+export function renderLastCardFace(place,{rule,copyNumber,followMark,areaName,word,suitWord,escape,mark=()=>'',markRank=()=>'',showEffects=true,again=false,decorative=false}) {
   const {id,rank,kind,suit,artId,caption}=place;
   const joker=kind===JOKER_FACE;
   const key='card.effect.'+(kind==='ace' && again ? 'aceAgain' : kind);
@@ -54,7 +54,7 @@ export function lastCardFace(place,{rule,copyNumber,followMark,areaName,word,sui
   const pileName=followMark ? word('heap.follow',{card:spokenName,suit:word(suitWord(followMark))}) : spokenName;
   const nameAttributes=decorative ? '' : ' role="img" aria-label="'+escape(pileName)+'"';
   const description=!decorative && hasEffect ? ' aria-description="'+escape(word(key,{count:effect},effect))+'"'+mark(key,effect) : '';
-  const area=areaName ? areaCardCaption({area:caption,name:areaName,escape}) : '';
+  const area=areaName ? renderAreaCardCaption({area:caption,name:areaName,escape}) : '';
   const cardId=decorative ? '' : ' data-id="'+escape(id)+'"';
   return '<span class="card last-card-face"'+cardId+' data-kind="'+escape(kind)+'" data-suit="'+
     escape(suit ?? JOKER_FACE)+'"'+nameAttributes+description+

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
 import {CONFIG} from '../../../src/cloudforest/build/config.mjs';
 import {forest} from '../../../src/cloudforest/build/page-data.mjs';
-import {shortSheet} from '../../../src/cloudforest/views/rules/rules.mjs';
-import {effectiveRules} from '../../../src/cloudforest/build/rules.mjs';
-import {numericRuleLine,ruleSheetProblems} from '../../../src/cloudforest/views/rules/rule-sheet.mjs';
-import gameCards from '../../../src/cloudforest/views/rules/game-cards.mjs';
+import {renderRulesSheet as shortSheet} from '../../../src/cloudforest/views/rules/rules.mjs';
+import {buildEffectiveRules as effectiveRules} from '../../../src/cloudforest/build/rules.mjs';
+import {buildNumericRuleLine as numericRuleLine,findRuleSheetProblems as ruleSheetProblems} from '../../../src/cloudforest/views/rules/rule-sheet.mjs';
+import { renderGameCards as gameCards } from '../../../src/cloudforest/views/rules/game-cards.mjs';
 
 describe('Forest rule sheets',()=>{
   it('FN.06 every game reads in the same three sections, and teaches the game, not the site', () => {

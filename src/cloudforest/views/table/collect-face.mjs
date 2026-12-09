@@ -1,4 +1,4 @@
-// INVENT NAME COMMENT SHAPE ESCAPE MODULE DEAD
+// Collect keeps the full service name with the face even when only its icon is visible.
 export const COLLECT_JOKER_KIND='joker';
 export function collectFace(place,{service,word,suitWord,escape,markRank=()=>''}) {
   const {id,kind,rank,suit,artId}=place;

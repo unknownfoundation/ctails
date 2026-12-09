@@ -27,6 +27,7 @@ import { say, where } from '../lib/pixels.mjs';
 import { recordFrames, reviewIndex } from '../lib/review-index.mjs';
 import { RUN_FAILED, flag as flagOf, knownAs, pageAndRest } from '../lib/roots.mjs';
 import { runnerSelector } from '../lib/selection.mjs';
+import { settleSunsetFrame } from './sunset-settle.mjs';
 import { frameStates } from './states.mjs';
 
 const SUNSET_SETTLE_LIMIT = 2000;
@@ -59,32 +60,6 @@ for (const s of states) for (const r of [rootA, rootB]) { const at = addressIn(r
 
 let differ = 0, unsteady = 0, broken = 0, compared = 0, slow = 0, failed = false;
 let page = null;
-
-async function settleSunsetFrame(limit) {
-  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
-  await document.fonts.ready;
-  const deadline = performance.now() + limit;
-  let settledFrames = 0;
-  while (settledFrames < 2 && performance.now() < deadline) {
-    await frame();
-    const root = document.documentElement;
-    const ready = root.classList.contains('is-live') && root.classList.contains('is-entered');
-    const moving = document.getAnimations().some(animation => animation.playState === 'running' &&
-      Number.isFinite(animation.effect.getComputedTiming().endTime));
-    // Finishing the entrance can start the date walk on the following frame.
-    settledFrames = ready && !moving ? settledFrames + 1 : 0;
-  }
-  if (settledFrames < 2) return false;
-
-  // The registered arrival aligns the open row to its scroll margin. Opening the card moves
-  // that margin's content after the initial scroll, so align the same row once layout is final.
-  const target = location.hash ? document.querySelector('.row.is-open') : null;
-  if (location.hash && !target) return false;
-  target?.scrollIntoView({ block: 'start', behavior: 'instant' });
-  await frame();
-  await frame();
-  return true;
-}
 
 // the frames of one state from one root at one view: the page loaded anew, its faces in, at rest
 async function take(root, { state: s, width, height, wait = s.wait || WAIT }) {

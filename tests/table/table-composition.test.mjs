@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {openPage} from '../../scripts/look/page.mjs';
 import {openTable,setHandCount,setSeatInTurn,tableWithSeats} from './table-page.mjs';
 import {TABLE_LAYOUT} from '../../src/cloudforest/build/config.mjs';
-import {deckArrowBox} from '../../src/apps/cloudforest/features/table-layout.mjs';
+import {calculateDeckArrowBox as deckArrowBox} from '../../src/cloudforest/managers/scene/table-layout.mjs';
 import {startGame,pressNext} from './live-table.mjs';
 
 describe('The playing table composition',()=>{

@@ -4,45 +4,42 @@
 // data-label-fill naming the source of each (docs/repository/testing.md, the marks).
 import { join } from 'node:path';
 import { wordsOf, form } from '../../../scripts/build/words.mjs';
-import { SOURCE_ROOT, APP } from './paths.mjs';
-import { E } from '../../../scripts/build/escape.mjs';
+import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from './paths.mjs';
+import { escapeHtmlValue } from '../../../scripts/build/escape.mjs';
 
 const SLOT = /\{(\w+)\}/g;
-// the slot a count fills
 const COUNT = 'count';
 
-const { ABOUT, used, find, ownWords } = wordsOf(join(APP, 'locales'), SOURCE_ROOT);
+const { ABOUT: ABOUT_WORDS, used: usedWordKeys, find, ownWords: readOwnWords } = wordsOf(join(SITE_SOURCE_FOLDER, 'locales'), SOURCE_ROOT);
 
-// The word of a key, escaped, its slots filled from `fill` (which may hold markup) and {count} from the count; `many`
-// where a count other than 1 is given. A key that names no word is a build error.
-function word(key, count) {
+// A missing interface word stops the build before a reader can see its untranslated key.
+function readRawWord(key, count) {
   const found = find(key);
   if (found === undefined) throw new Error('no word ' + key);
-  used.add(key);
+  usedWordKeys.add(key);
   return form(found, count);
 }
 
-function T(key, { count, fill = {} } = {}) {
+function renderWord(key, { count, fill = {} } = {}) {
   const slots = count === undefined || COUNT in fill ? fill : { ...fill, [COUNT]: String(count) };
-  return E(word(key, count)).replace(SLOT, (m, name) => (name in slots ? String(slots[name]) : m));
+  return escapeHtmlValue(readRawWord(key, count)).replace(SLOT, (matchedSlot, name) => (name in slots ? String(slots[name]) : matchedSlot));
 }
 
 // the attribute that names the source of each slot of a word: { slot: { field | label | supplement: ref } }, the count
 // a bare number or its field
-function fillMark(sources, count) {
+function renderSlotSourceAttribute(sources, count) {
   const all = count === undefined || COUNT in sources ? sources : { ...sources, [COUNT]: count };
-  return Object.keys(all).length ? ` data-label-fill="${E(JSON.stringify(all))}"` : '';
+  return Object.keys(all).length ? ` data-label-fill="${escapeHtmlValue(JSON.stringify(all))}"` : '';
 }
 
-// An element that shows one word, naming its key and the sources of its slots.
-function L(key, { tag = 'span', attrs = '', count, fill = {}, sources = {} } = {}) {
-  return `<${tag} data-label="${key}"${fillMark(sources, count)}${attrs}>${T(key, { count, fill })}</${tag}>`;
+function renderLabelledWord(key, { tag = 'span', attrs: attributes = '', count, fill = {}, sources = {} } = {}) {
+  return `<${tag} data-label="${key}"${renderSlotSourceAttribute(sources, count)}${attributes}>${renderWord(key, { count, fill })}</${tag}>`;
 }
 
 // Lists may contain marked-up fields or links. Keep their order and punctuation in the locale.
-function listOf([first = '', ...rest]) {
-  return rest.reduce((list, item) => T('format.list', { fill: { list, item, comma: L('format.comma') } }), first);
+function formatWordList([first = '', ...rest]) {
+  return rest.reduce((list, memberMarkup) => renderWord('format.list', { fill: { list, item: memberMarkup, comma: renderLabelledWord('format.comma') } }), first);
 }
-const paired = (first, second) => T('format.pair', { fill: { first, second, mark: L('page.separator', { attrs: ' class="sep"' }) } });
+const formatWordPair = (first, second) => renderWord('format.pair', { fill: { first, second, mark: renderLabelledWord('page.separator', { attrs: ' class="sep"' }) } });
 
-export { T, L, listOf, paired, ABOUT, ownWords, used, word };
+export { renderWord, renderLabelledWord, formatWordList, formatWordPair, ABOUT_WORDS, readOwnWords, usedWordKeys, readRawWord };

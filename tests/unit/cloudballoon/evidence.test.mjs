@@ -2,7 +2,7 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { question } from './fixtures.mjs';
-import { evidence } from '../../../src/apps/cloudballoon/lib/evidence.mjs';
+import { evidence } from '../../../src/cloudballoon/managers/session/evidence.mjs';
 
 it('32. Every choice shows its evidence and only picked wrong choices show their difference', () => {
   const record = question('q');

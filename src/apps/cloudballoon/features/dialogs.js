@@ -10,7 +10,7 @@
   }
   function hideDialog() {
     if (dialog === set) {
-      request++;
+      requestNumber++;
       familyNotices.withdraw(openSet);
       familyNotices.withdraw(startVisit);
     }
@@ -24,14 +24,14 @@
     if (target.matches('.verdict-say')) target.scrollIntoView({ block: 'nearest' });
   }
   function closeDialog(back = true) {
-    if (!dialog || dialog.id === 'd-away' && away) return;
+    if (!dialog || dialog.id === 'd-away' && isAway) return;
     const from = dialogFrom;
     hideDialog();
     if (back) returnFromDialog(from);
     syncClock();
   }
   function resumeAfterReturn() {
-    away = false;
+    isAway = false;
     closeDialog();
   }
   $('[data-do="resume"]').addEventListener('click', resumeAfterReturn);

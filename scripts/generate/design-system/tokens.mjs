@@ -2,8 +2,8 @@
 import { openSourceFiles } from '../../repository/source-files.mjs';
 import { escapeHtml as escape } from '../../build/escape.mjs';
 import { PUBLIC_PRODUCTS } from '../../build/places.mjs';
-import { ratio, formatContrast } from '../../../src/apps/system/build/palettes.mjs';
-import { word } from '../../../src/cloudsoup/build/locales.mjs';
+import { calculateContrastRatio, formatContrast } from '../../build/palette-contrast.mjs';
+import { readRawWord } from '../../../src/cloudsoup/build/locales.mjs';
 import { code, row, table } from './source.mjs';
 
 const scale = 'src/family/tokens/scale.tokens.json';
@@ -18,7 +18,7 @@ const readTokens = (root, path) => JSON.parse(openSourceFiles(root).readFile(pat
 const select = (registry, match) => registry.flatMap(block => block.tokens.filter(token => token.name && match(token.name)).map(token => ({ ...token, selector: block.selector, media: block.media })));
 const names = (...wanted) => name => wanted.includes(name);
 const productSelector = site => `[data-product="${site}"]`;
-const title = site => `${word('masthead.cloud')} ${word('bar.products.' + site)}`;
+const title = site => `${readRawWord('masthead.cloud')} ${readRawWord('bar.products.' + site)}`;
 
 const pair = (ink, ground, floor = TEXT_CONTRAST) => ({ ink, ground, floor });
 const palettePairs = [
@@ -79,7 +79,7 @@ function colourTable(tokens, context, products, pairs) {
     const uses = pairs.filter(({ ink, ground }) => ink === name || (ground === name && !shown.has(ink))).map(pairing => {
       const ink = resolveToken(values, pairing.ink);
       const ground = resolveToken(values, pairing.ground);
-      const measured = ratio(ink, ground);
+      const measured = calculateContrastRatio(ink, ground);
       if (!Number.isFinite(measured) || measured < pairing.floor) {
         throw new Error(`${product} ${pairing.ink} on ${pairing.ground}: ${measured.toFixed(2)}:1 is below ${pairing.floor}:1`);
       }
@@ -129,7 +129,7 @@ function typeTable(context) {
         ['font-family', face], ['font-weight', weight], ['font-size', step.name], ['line-height', leading],
       ].map(([property, name]) => `${property}:${resolveToken(values, name)}`).join(';');
       rows.push(row([code(step.name), escape(title(product)),
-        `<span data-type-step="${step.name}" style="${escape(css)}">${escape(word(words[i]))}</span>`,
+        `<span data-type-step="${step.name}" style="${escape(css)}">${escape(readRawWord(words[i]))}</span>`,
         ...[face, weight, step.name, leading].map(name => `${code(name)} ${escape(name === step.name ? `${pixels(resolveToken(values, name))} px` : resolveToken(values, name))}`),
       ], ` data-token="${step.name}"`));
     }

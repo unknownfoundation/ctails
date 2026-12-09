@@ -14,13 +14,3 @@
 
 .snd-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--snd-tile-min)), 1fr)); gap: var(--s-3); margin: 0; padding: 0;
   list-style: none; background: none; }
-.snd-row { display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--s-3); min-inline-size: 0; padding: var(--s-4); border-radius: var(--r-3);
-  background: var(--l-well); color: var(--l-ink); }
-.snd-play { justify-self: start; max-inline-size: 100%; }
-.snd-play b { overflow-wrap: anywhere; }
-.snd-env { inline-size: 100%; block-size: var(--s-7); border-block-end: var(--line) solid var(--l-soft); fill: var(--l-soft); }
-.snd-row.is-playing .snd-env { fill: var(--l-ink); }
-.snd-when, .snd-db { margin: 0; }
-.snd-db { display: flex; flex-wrap: wrap; gap: var(--s-2); color: var(--l-soft); font-weight: 700;
-  font-variant-numeric: tabular-nums; }
-.snd-db code { font-family: inherit; font-weight: 400; }

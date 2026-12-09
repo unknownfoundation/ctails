@@ -4,22 +4,22 @@
   // before the parts that open a layer ----------
   const DIM = 'dim';
   const UNHELD = /^(SCRIPT|STYLE|svg)$/i;
-  const holds = [];
+  const heldLayers = [];
   function hold(layer) {
-    if (holds.some((h) => h.layer === layer)) return;
-    const took = [];
-    for (let el = layer; el && el.parentElement && el !== document.body; el = el.parentElement) {
-      for (const s of el.parentElement.children) {
-        if (s === el || s.inert || s.classList.contains(DIM) || UNHELD.test(s.tagName)) continue;
-        s.inert = true; took.push(s);
+    if (heldLayers.some((heldLayer) => heldLayer.layer === layer)) return;
+    const inertSiblings = [];
+    for (let element = layer; element && element.parentElement && element !== document.body; element = element.parentElement) {
+      for (const sibling of element.parentElement.children) {
+        if (sibling === element || sibling.inert || sibling.classList.contains(DIM) || UNHELD.test(sibling.tagName)) continue;
+        sibling.inert = true; inertSiblings.push(sibling);
       }
     }
-    holds.push({ layer, took });
+    heldLayers.push({ layer, took: inertSiblings });
   }
   function release(layer) {
-    for (let i = holds.length - 1; i >= 0; i--) {
-      if (holds[i].layer !== layer) continue;
-      holds[i].took.forEach((s) => { s.inert = false; });
-      holds.splice(i, 1); return;
+    for (let i = heldLayers.length - 1; i >= 0; i--) {
+      if (heldLayers[i].layer !== layer) continue;
+      heldLayers[i].took.forEach((sibling) => { sibling.inert = false; });
+      heldLayers.splice(i, 1); return;
     }
   }

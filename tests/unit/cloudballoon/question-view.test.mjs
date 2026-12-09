@@ -5,8 +5,8 @@ import { choiceFace } from '../../../src/shared/views/controls/choice-face.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync} from 'node:fs';
-import { factLines, questionView } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
-import { E } from '../../../src/apps/cloudballoon/build/html.mjs';
+import { factLines, questionView } from '../../../src/cloudballoon/views/quiz/question-view.mjs';
+import { escapeHtml as E } from '../../../scripts/build/escape.mjs';
 import { say } from '../../../src/cloudballoon/build/locales.mjs';
 import { question } from './fixtures.mjs';
 

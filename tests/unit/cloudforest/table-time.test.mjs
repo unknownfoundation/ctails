@@ -2,10 +2,10 @@
 import { describe,it } from 'node:test';
 import assert from 'node:assert/strict';
 import { initialTime, settleTime, changeCover, restoreTime,CHECKPOINT_MS } from '../../../src/apps/cloudforest/lib/table-time.mjs';
-import { collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import { collectGame as collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
 import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
-import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import { flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { flashGame as flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
 import { startBoardGame } from './board-game-position.mjs';
 import { CONFIG } from '../../../src/cloudforest/build/config.mjs';
 const clock=()=>({...initialTime(1000),answerLeftMs:180000,question:{id:'q'},signalSeconds:[60,30,10],rules:{shared:{timer:CONFIG.timer}}});

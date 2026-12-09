@@ -1,7 +1,7 @@
 // Physical faces distinguish same-rank cards and keep their names across caption settings.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { lastCardCopyNumbers, lastCardFace } from '../../../src/cloudforest/views/table/last-card-face.mjs';
+import { numberLastCardCopies as lastCardCopyNumbers, renderLastCardFace as lastCardFace } from '../../../src/cloudforest/views/table/last-card-face.mjs';
 import { suitWord } from '../../../src/cloudforest/engine/deck/deck-vocabulary.mjs';
 
 const rule = { kingDrawCount: 2 };

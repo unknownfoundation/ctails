@@ -58,6 +58,9 @@
     arrow.toggleAttribute('data-bobs',shown && !skipCardFlight());
   }
 
+  function selectShuffleCards(recycled,prior) {
+    return [...recycled.filter(id=>!prior.includes(id)),...prior.filter(id=>recycled.includes(id))].slice(-SHUFFLE_LAYERS);
+  }
   async function shufflePile({at,cards,position=playing.table}={}){
     const deck=$(FRONT_STACK,table);
     const pile=$(PILE_STACK,table);
@@ -76,9 +79,7 @@
     const x=origin.x-to.x+(origin.width-to.width)/2,y=origin.y-to.y+(origin.height-to.height)/2;
     const layers=[];
     const animations=[];
-    const recycled=cards ?? position.zones.deck;
-    const prior=previousView?.zones.pile ?? [];
-    const gathered=[...recycled.filter(id=>!prior.includes(id)),...prior.filter(id=>recycled.includes(id))].slice(-SHUFFLE_LAYERS);
+    const gathered=selectShuffleCards(cards ?? position.zones.deck,previousView?.zones.pile ?? []);
     const count=gathered.length;
     for(let i=0;i<count;i++){
       const layer=playElement('span','cb shuffle-card');

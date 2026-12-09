@@ -1,4 +1,3 @@
-// EDGE INVENT INJECT NAME COMMENT FLOW SHAPE ERROR ESCAPE MODULE DEAD
 // Forest's prepared deck, rule inputs and written review records.
 import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 import {PUBLIC_PRODUCTS} from '../../../scripts/build/places.mjs';
@@ -8,15 +7,16 @@ import { join } from 'node:path';
 import { SOURCE_ROOT, APP } from './paths.mjs';
 import { validate } from '../../../scripts/build/schema.mjs';
 import { CONFIG, DECK } from './config.mjs';
-import { ranksFromBands } from '../engine/deck/deck-vocabulary.mjs';
-import { warn } from '../../apps/cloudforest/build/problems.mjs';
+import { buildRankFactsFromBands } from '../engine/deck/deck-vocabulary.mjs';
+import { warn } from '../../../scripts/build/problems.mjs';
 
 const QUESTION_NOUN = 'question';
 const SERVICE_NOUN = 'service';
 const readData = name => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP, 'data', name + '.json'), 'utf8'));
 const fieldOrder = readData('display/fields');
-const read = name => data('review/' + name);
-export const aboutCredits = data('about/credits');
+const exportedRuleBook = readData('rules/book');
+const read = name => readOrderedRecord('review/' + name);
+export const aboutCredits = readOrderedRecord('about/credits');
 export const serviceNameWithoutPrefix = name => name.replace(/^(?:Amazon|AWS) /, '');
 const SERVICES = read('services');
 const CARDS = read('cards');
@@ -25,23 +25,23 @@ const { animals: ANIMALS, players: PLAYERS, typing: TYPING } = read('players');
 const SEATS = read('seats');
 const owlLocale = JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP,'locales','owl.json'),'utf8'));
 const { table: tableLines, pause: pauseLines, detail, receipt, ...gameLines } = owlLocale;
-export const OWL_BOARD_LINES = Object.freeze(owlVariants({table:tableLines,pause:pauseLines},1));
-export const OWL_VARIANTS = Object.freeze(owlVariants(gameLines,CONFIG.owl.minimumVariants));
+export const OWL_BOARD_LINES = Object.freeze(buildOwlVariants({table:tableLines,pause:pauseLines},1));
+export const OWL_VARIANTS = Object.freeze(buildOwlVariants(gameLines,CONFIG.owl.minimumVariants));
 const RULE_SECTIONS = JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP, 'content', 'rule-sections.json'), 'utf8'));
 
-const byId = (list, what) => { const m = new Map(list.map((x) => [x.id, x])); return (id) => m.get(id) || (warn(`no ${what} ${id}`), {}); };
-const service = byId(SERVICES, SERVICE_NOUN);
-const player = byId(PLAYERS, 'player');
-const question = byId(QUESTIONS, QUESTION_NOUN);
-const tableCard = byId(CARDS.table, 'card');
+const createIdLookup = (list, what) => { const recordsById = new Map(list.map((record) => [record.id, record])); return (id) => recordsById.get(id) || (warn(`no ${what} ${id}`), {}); };
+const findService = createIdLookup(SERVICES, SERVICE_NOUN);
+const findPlayer = createIdLookup(PLAYERS, 'player');
+const findQuestion = createIdLookup(QUESTIONS, QUESTION_NOUN);
+const findTableCard = createIdLookup(CARDS.table, 'card');
 const prints = new Map(DECK.ranks.map(({rank,print}) => [rank,print]));
-export const rankOf = ranksFromBands(readData('rules/book').rank_bands);
-export const playerWord = p => 'review.players.' + PLAYERS.indexOf(p);
+export const rankFactsByRank = buildRankFactsFromBands(exportedRuleBook.rank_bands);
+export const resolvePlayerWordKey = playerRecord => 'review.players.' + PLAYERS.indexOf(playerRecord);
 
-function owlVariants(record,minimum,prefix='') {
+function buildOwlVariants(record,minimum,prefix='') {
   return Object.fromEntries(Object.entries(record).flatMap(([key,value])=>{
     const path=prefix+key;
-    if (!Array.isArray(value)) return Object.entries(owlVariants(value,minimum,path+'.'));
+    if (!Array.isArray(value)) return Object.entries(buildOwlVariants(value,minimum,path+'.'));
     if (value.length<minimum || new Set(value).size!==value.length ||
         value.some(line=>typeof line!=='string' || !line.trim())) throw new Error('locales/owl.json: '+path);
     return [[path,Object.freeze(value)]];
@@ -66,8 +66,8 @@ export function readReviewCases() {
   return catalogue;
 }
 
-function data(name) {
-  const value = readData(name);
+function readOrderedRecord(name) {
+  const value = name === 'rules/book' ? structuredClone(exportedRuleBook) : readData(name);
   for (const {file, path, fields} of fieldOrder) {
     if (file !== name) continue;
     const parent = path.slice(0, -1).reduce((record, key) => record[key], value);
@@ -82,21 +82,21 @@ function data(name) {
 }
 
 // a card of a hand by the hook it is played by (its data-card)
-const played = (play) => (SEATS.flatMap((s) => s.hand).find((h) => h.play === play) || (warn(`no card played as ${play}`), {})).card;
+const findPlayedCard = (play) => (SEATS.flatMap((seat) => seat.hand).find((heldCard) => heldCard.play === play) || (warn(`no card played as ${play}`), {})).card;
 // the seat after the one in turn: the one a played card asks
-const asked = () => SEATS[1];
+const findAskedSeat = () => SEATS[1];
 
 // a card whole: its own facts, its rank's creature and band, its service
-function wholeCard(c) {
-  const r = rankOf.get(c.rank) || (warn(`no rank ${c.rank}`), {});
-  return { ...c, ...r, print:prints.get(c.rank), svc: service(c.service) };
+function assembleCard(card) {
+  const rankFacts = rankFactsByRank.get(card.rank) || (warn(`no rank ${card.rank}`), {});
+  return { ...card, ...rankFacts, print:prints.get(card.rank), svc: findService(card.service) };
 }
 
-const seated = (i) => player(SEATS[i].player);
+const findSeatedPlayer = (i) => findPlayer(SEATS[i].player);
 
-function immutable(value) {
+function freezeRecord(value) {
   if (value && typeof value === 'object') {
-    for (const child of Object.values(value)) immutable(child);
+    for (const child of Object.values(value)) freezeRecord(child);
     Object.freeze(value);
   }
   return value;
@@ -104,39 +104,40 @@ function immutable(value) {
 
 // A saved game is refused when its fingerprint differs. The export's own fingerprint moves with every site's data, so
 // a save carries one made of the records the game itself reads: an update that leaves them alone keeps every save.
-function gameFingerprint(records) {
+function calculateGameFingerprint(records) {
   const hash = createHash('sha256');
   for (const [name, record] of records) hash.update(name + '\n' + JSON.stringify(record) + '\n');
   return hash.digest('hex');
 }
 
-// Forest stores the deal order and catalogue order separately. Parts share the dealt cards.
-export function readForest(readExported=data) {
-  const gameRecords = [];
-  const readRecord = name => {
-    const record = readExported(name);
-    gameRecords.push([name, structuredClone(record)]);
-    return record;
-  };
+function indexDeckPages(records) {
   const pages = Object.create(null);
-  for (const {id, ...page} of readRecord('deck/pages')) {
-    for (const field of ['prompt','answer','wrong_choices','quote','rests_on','thread']) immutable(page[field]);
+  for (const {id, ...page} of records) {
+    for (const field of ['prompt','answer','wrong_choices','quote','rests_on','thread']) freezeRecord(page[field]);
     pages[id] = page;
   }
-  const cards=immutable(readRecord('deck/cards').map(card=>{
+  return pages;
+}
+
+function prepareDealtCards(records, pages) {
+  return freezeRecord(records.map(card=>{
     const service=pages[card.id]?.service;
     if (service?.id!==card.service) throw new Error('deck/pages.json: service differs for card '+card.id);
     return service.icon ? {...card,hasServiceIcon:true} : card;
   }));
-  const areas = readRecord('deck/areas');
+}
+
+function prepareAreaDecks(areas, cards) {
   const byCard = new Map(cards.map(card => [card.id, card]));
-  const parts = areas.filter(area => area.cards.length).map(({id, cards:ids}) => ({
+  return areas.filter(area => area.cards.length).map(({id, cards:ids}) => ({
     id, cards:ids.map(key => {
       if (!byCard.has(key)) throw new Error('Missing Forest card ' + key + ' in area ' + id);
       return byCard.get(key);
     })
   }));
-  const nameSuggestions = immutable(readRecord('setup/names'));
+}
+
+function validateNameSuggestions(nameSuggestions) {
   const names=Object.freeze(nameSuggestions.map(({name})=>name));
   const {minimumSuggestions,maximumSuggestions,maximumWords,maximumCharacters} = CONFIG.seatNames;
   if (names.length<minimumSuggestions || names.length>maximumSuggestions ||
@@ -146,11 +147,28 @@ export function readForest(readExported=data) {
         [...name].length>maximumCharacters || name.split(/\s+/).length>maximumWords)) {
     throw new Error('setup/names.json: name suggestions exceed configured limits');
   }
-  const places = readRecord('deck/places'), review = readRecord('deck/review');
-  const asks = immutable(readRecord('setup/asks')), book = readRecord('rules/book');
-  const fingerprint = gameFingerprint(gameRecords);
-  return {fingerprint, parts, cards, pages, areaNames:Object.fromEntries(areas.map(({id, name}) => [id, name])),
-    places, review, names, nameSuggestions, nameLimit:maximumCharacters, asks, rules:immutable({...book, fingerprint})};
+  return names;
 }
 
-export { CARDS, ANIMALS, TYPING, SEATS, SERVICES, RULE_SECTIONS, seated, service, player, question, tableCard, wholeCard, played, asked };
+// Forest stores the deal order and catalogue order separately. Parts share the dealt cards.
+export function readForest(readExported=readOrderedRecord) {
+  const gameRecords = [];
+  const readRecord = name => {
+    const record = readExported(name);
+    gameRecords.push([name, structuredClone(record)]);
+    return record;
+  };
+  const pages = indexDeckPages(readRecord('deck/pages'));
+  const cards = prepareDealtCards(readRecord('deck/cards'), pages);
+  const areas = readRecord('deck/areas');
+  const parts = prepareAreaDecks(areas, cards);
+  const nameSuggestions = freezeRecord(readRecord('setup/names'));
+  const names = validateNameSuggestions(nameSuggestions);
+  const places = readRecord('deck/places'), review = readRecord('deck/review');
+  const asks = freezeRecord(readRecord('setup/asks')), book = readRecord('rules/book');
+  const fingerprint = calculateGameFingerprint(gameRecords);
+  return {fingerprint, parts, cards, pages, areaNames:Object.fromEntries(areas.map(({id, name}) => [id, name])),
+    places, review, names, nameSuggestions, nameLimit:CONFIG.seatNames.maximumCharacters, asks, rules:freezeRecord({...book, fingerprint})};
+}
+
+export { CARDS, ANIMALS, TYPING, SEATS, SERVICES, RULE_SECTIONS, findSeatedPlayer, findService, findPlayer, findQuestion, findTableCard, assembleCard, findPlayedCard, findAskedSeat };

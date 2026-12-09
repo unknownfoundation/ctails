@@ -1,7 +1,9 @@
 // The cycle owns moves between zones, owed presses and the order in which turns close.
+import {isDeckSupplyDue} from './deck/card-deck.mjs';
 import {OPEN_QUESTION_PHASE,RIGHT_VERDICT} from './questions/question-ledger.mjs';
-import {bindQuestion,decksLeft,ensureDeck,dealRankedDeck} from './deck/card-deck.mjs';
-import {handZone} from './hands.mjs';
+import {countDecksLeft,ensureDeck,dealRankedDeck} from './deck/card-deck.mjs';
+import {bindQuestion} from './questions/question-ledger.mjs';
+import {handZone,orderSeatsFromStarter} from './hands.mjs';
 
 export function cycleActions(table,rule,access) {
   const seat=table.turnSeat;
@@ -22,10 +24,7 @@ export function cycleActions(table,rule,access) {
 }
 
 function supplyDue(table,rule,play) {
-  if(table.zones.deck.length || table.endReason) return;
-  if(table.collect || table.phase==='owing' || table.phase==='choose' && !table.zones[handZone(table.turnSeat)].some(id=>rule.fits(table,id))) {
-    ensureDeck(table,rule,play);
-  }
+  if(!table.endReason && isDeckSupplyDue(table,rule)) ensureDeck(table,rule,play);
 }
 
 function openCycleTurn(table,rule,play){
@@ -56,8 +55,7 @@ function checkFinishers(table,rule,play) {
     return;
   }
   const seats=table.seats.map(({id})=>id);
-  const first=seats.indexOf(table.starter);
-  const order=[...seats.slice(first),...seats.slice(0,first)];
+  const order=orderSeatsFromStarter(seats,table.starter);
   const toPlay=order.slice(order.indexOf(table.turnSeat)+1).filter(id=>!winners.includes(id));
   round=table.finishingRound={reached:[...winners],toPlay};
   play.emit('roundFinishing',structuredClone(round));
@@ -84,7 +82,7 @@ function closeCycleTurn(table,rule,play,next){
 }
 
 function emptyDeckEvent(table,play) {
-  if(!table.zones.deck.length) play.emit('deckEmptied',{decksLeft:decksLeft(table)});
+  if(!table.zones.deck.length) play.emit('deckEmptied',{decksLeft:countDecksLeft(table)});
 }
 
 function takeOne(table,rule,play){
@@ -103,52 +101,17 @@ function takeOne(table,rule,play){
   supplyDue(table,rule,play);
 }
 
-function acceptFollow(table,step){
-  table.lastCard.followSuit=step.suit;
-  table.lastCard.followCard=step.card;
-}
-
 function applyVerdict(table,action,rule){
   const row=action.rows[0];
-  const steps=rule[row.outcome===RIGHT_VERDICT?'hit':'miss'](table,row.placeId,row.seat);
-  for(const step of steps){
-    if(step.kind==='follow') acceptFollow(table,step);
-    if(step.kind==='rung'){
-      table.ladder.rungs[row.seat]+=step.delta;
-      row.delta=step.delta;
-    }
-  }
+  rule.applyVerdict?.(table,row);
   table.phase='judged';
 }
 
 function continueCycle(table,rule,play){
   const row=table.results.at(-1);
-  const steps=rule[row.outcome===RIGHT_VERDICT?'hit':'miss'](table,row.placeId,row.seat);
   table.question=null;
-  let next;
-  for(const step of steps){
-    switch(step.kind){
-      case 'rung': case 'follow': break;
-      case 'discard':
-        play.move(step.card,'deck','pile');
-        play.emit('discarded',{id:step.card});
-        emptyDeckEvent(table,play);
-        break;
-      // Collect: the card answered right leaves the hand for the pile
-      case 'giveUp':
-        play.move(step.card,handZone(step.seat),'pile');
-        play.emit('shed',{id:step.card,seat:step.seat,count:table.zones[handZone(step.seat)].length});
-        break;
-      case 'owe': table.owed[step.seat].push({reason:step.reason,count:step.count}); break;
-      case 'nextSeat': next=step.seat; break;
-      case 'reverse': table.lastCard.direction*=-1; break;
-      case 'choice':
-        table.phase={drop:'remove',suit:'suit'}[step.of];
-        if(step.of==='drop') table.lastCard.pending.dropsLeft=step.count;
-        return;
-      default: throw new Error('Unknown answer step '+step.kind);
-    }
-  }
+  const {next,awaitsChoice}=rule.acknowledgeVerdict?.(table,row,play) ?? {};
+  if(awaitsChoice) return;
   if(table.owed[table.turnSeat].length){
     table.phase='owing';
     return supplyDue(table,rule,play);
@@ -176,19 +139,9 @@ export function stepCycle(table,action,rule,play){
     }
     case 'verdict': return applyVerdict(table,action,rule);
     case 'next': return continueCycle(table,rule,play);
-    case 'nameSuit':
-      acceptFollow(table,rule.resolve(table,'suit',action.suit)[0]);
-      play.emit('suitNamed',{seat,suit:action.suit});
-      return closeCycleTurn(table,rule,play);
-    case 'remove': {
-      const drop=rule.resolve(table,'drop',id)[0];
-      play.move(drop.card,handZone(seat),'pile',{index:table.zones.pile.length-1});
-      delete table.cardQuestions[id];
-      const count=table.zones[handZone(seat)].length;
-      play.emit('shed',{id,seat,count});
-      if(--table.lastCard.pending.dropsLeft && count) return;
-      return closeCycleTurn(table,rule,play);
-    }
+    case 'nameSuit': case 'remove':
+      if(rule.chooseAfterVerdict(table,action,play)) return closeCycleTurn(table,rule,play);
+      return;
     default: throw new Error('Unknown table action '+action.type);
   }
 }

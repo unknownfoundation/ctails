@@ -1,5 +1,5 @@
 // The address may contain a malformed escape, even when the rest of the page can open.
-export function fragmentId(hash) {
+export function readFragmentId(hash) {
   try {
     return decodeURIComponent(hash.replace(/^#/, '')) || null;
   } catch (error) {

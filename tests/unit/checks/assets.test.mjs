@@ -8,6 +8,8 @@
 //      folder row that names no supplement is a finding.
 import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { fixtureGit, makeTree, runCheck, removeTrees } from './tree.mjs';
 
 const REGISTRY = { licence: 'CC BY-SA 4.0', files: { 'mark.svg': { is: 'a mark', usedBy: ['bar'] } } };
@@ -60,6 +62,28 @@ describe('assets check', () => {
   it('ends green on a registry that matches its folder and its code, naming the rows and files read', () => {
     const result = runCheck('assets', appTree());
     assert.equal(result.code, 0);
+    assert.equal(result.last, 'assets: 1 registry rows read, 1 asset files read, 0 findings');
+  });
+
+  it('rejects an owner with an empty source folder', () => {
+    const root = appTree({ 'src/apps/soup/assets/assets.json': { ...REGISTRY, files: { 'mark.svg': { is: 'a mark', usedBy: ['page'] } } } });
+    mkdirSync(join(root, 'src/apps/soup/components/page'));
+    const result = runCheck('assets', root);
+    assert.deepEqual(result.lines, [
+      'assets: src/apps/soup/assets/assets.json: mark.svg is used by "page", which is no component or module',
+      'assets: 1 registry rows read, 1 asset files read, 1 finding',
+    ]);
+    assert.equal(result.code, 1);
+  });
+
+  it('accepts an owner whose module lives in the new source layout', () => {
+    const root = makeTree({
+      'src/cloudsunset/assets/assets.json': { ...REGISTRY, files: { 'mark.svg': { is: 'a mark', usedBy: ['views/page'] } } },
+      'src/cloudsunset/assets/mark.svg': SVG,
+      'src/cloudsunset/views/page.mjs': "drawing('mark');\n",
+    });
+    const result = runCheck('assets', root);
+    assert.equal(result.code, 0, result.lines.join('\n'));
     assert.equal(result.last, 'assets: 1 registry rows read, 1 asset files read, 0 findings');
   });
 

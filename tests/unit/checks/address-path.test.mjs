@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ADDRESS_PATH_MARK, findAddressPathProblem } from '../../../scripts/check/texts/address-path.mjs';
 
-import { sourceAddressLabel } from '../../../src/shared/views/sources/source-links.mjs';
+import { buildSourceAddressLabel as sourceAddressLabel } from '../../../src/shared/lib/source-address-label.mjs';
 
 const ADDRESS = 'https://docs.aws.amazon.com/efs/latest/ug/features.html';
 const PATH = 'docs.aws.amazon.com/…/features.html';

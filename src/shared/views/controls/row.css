@@ -1,9 +1,7 @@
 /* ---------- 5. a row that opens to a card ---------- */
 .rows { display: grid; gap: var(--list-gap); margin: 0; padding: 0; list-style: none; }
 .row { border-radius: var(--r-2); background: var(--l-well); color: var(--l-ink); }
-/* the row is `div.row > .row-head + card`; the head and its button are each product's own (Cloud Soup: the name is
-   the button, `button.row-btn[aria-expanded]`; Cloud Sunset: a round knob, `button.row-knob[aria-expanded]`), and the
-   row is open while it holds `.is-open` */
+/* Each product supplies its own opener. The open row has the same visual state in both lists. */
 .row .row-name { font-weight: var(--label-w); font-size: var(--t-2); line-height: var(--lh-wrap); }
 .row .row-line { display: block; color: var(--l-soft); font-weight: var(--text-w); font-size: var(--t-1); }
 .row .plus { position: relative; inline-size: var(--s-6); block-size: var(--s-6); border-radius: var(--r-round); background: var(--l-bg); }

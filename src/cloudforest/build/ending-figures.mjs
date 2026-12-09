@@ -10,13 +10,13 @@ const CLOSE = '</defs>';
 const SHARED_PARTS = new Set(['w-in','w-bite','w-trunk','w-arms','w-arms-up','w-star']);
 const FIGURE_PART = /^    <\w+ id="([^"]+)"/;
 
-export function endingFigures() {
+export function readEndingFigures() {
   const svg = openSourceFiles().read(SOURCE, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
   const lines = svg.slice(svg.indexOf(OPEN) + OPEN.length, svg.indexOf(CLOSE)).split('\n');
-  let included = false;
+  let isIncluded = false;
   return lines.filter(line => {
     const part = FIGURE_PART.exec(line)?.[1];
-    if (part) included = SHARED_PARTS.has(part) || ANIMALS.some(animal => part.startsWith('w-'+animal+'-'));
-    return included && line.trim();
+    if (part) isIncluded = SHARED_PARTS.has(part) || ANIMALS.some(animal => part.startsWith('w-'+animal+'-'));
+    return isIncluded && line.trim();
   }).join('\n');
 }

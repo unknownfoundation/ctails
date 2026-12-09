@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { pathExists, APPS, ROOT, rel, read, walk, report, walkAppCode } from './lib.mjs';
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { decodedLiteral, lexemes } from './interface-words/lexemes.mjs';
-import {numericRuleLine,ruleSheetProblems} from '../../src/cloudforest/views/rules/rule-sheet.mjs';
+import {buildNumericRuleLine as numericRuleLine,findRuleSheetProblems as ruleSheetProblems} from '../../src/cloudforest/views/rules/rule-sheet.mjs';
 
 const RULE_READER = 'build/rules.mjs';
 const RULE_SECTIONS_FILE = 'rule-sections.json';

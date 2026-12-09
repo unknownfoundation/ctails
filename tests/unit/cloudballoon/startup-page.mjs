@@ -6,11 +6,20 @@ import { builtDocument } from '../tests-lib/built-document.mjs';
 import { withNoticeBinding } from '../tests-lib/notice-binding.mjs';
 import { storeOf } from './fixtures.mjs';
 
+// Loading every area can take longer under a concurrent unit-suite workload.
+const AREA_LOAD_TIMEOUT_MS = 30_000;
+
 export function openQuizPage({ search, html, bundle, loadPart, savedAnswers = {}, delay = false, seed = 0 }) {
   const document = builtDocument(html);
   let rejectDecode;
+  let nextDecode;
   function readResponse(stream) {
     const response = new Response(stream);
+    if (nextDecode) {
+      const decode = nextDecode;
+      nextDecode = null;
+      return { json: () => decode(response) };
+    }
     if (!delay) return response;
     delay = false;
     return { json: () => new Promise((_, reject) => { rejectDecode = reject; }) };
@@ -56,6 +65,7 @@ export function openQuizPage({ search, html, bundle, loadPart, savedAnswers = {}
   const set = select('#d-set');
   return { document, select, set, start: set.querySelector('[data-do="start"]'), ready, logged, requests, storage, notifyStorage,
     notice: () => notice,
+    decodeNext: decode => { nextDecode = decode; },
     retryNotice: async () => {
       const message = notice;
       await message.retry();
@@ -67,9 +77,14 @@ export function openQuizPage({ search, html, bundle, loadPart, savedAnswers = {}
 export async function openArea(page, id) {
   const row = page.document.querySelectorAll('.qz').find(button => button.dataset.area === id);
   assert.ok(row, 'home offers ' + id);
+  const loggedBefore = page.logged.length;
+  const deadline = performance.now() + AREA_LOAD_TIMEOUT_MS;
   await row.click();
-  for (let attempt = 0; page.start.disabled && attempt < 2000; attempt++) await setImmediate();
-  assert.equal(page.start.disabled, false, 'Setup loaded ' + id + ': ' + page.logged.join(', '));
+  while (page.start.disabled && page.logged.length === loggedBefore &&
+    page.notice()?.label !== 'notice.questions' && performance.now() < deadline) await setImmediate();
+  assert.equal(page.start.disabled, false, 'Setup loaded ' + id + ': Start is ' +
+    (page.start.disabled ? 'disabled' : 'enabled') + '; logged errors: ' + (page.logged.join(', ') || 'none') +
+    (page.notice()?.label === 'notice.questions' ? '; ' + page.notice().words : ''));
 }
 
 export function lengthChoices(page) {

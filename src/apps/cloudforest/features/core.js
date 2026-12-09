@@ -1,7 +1,4 @@
-// EDGE INVENT INJECT NAME COMMENT FLOW SHAPE ERROR ESCAPE MODULE DEAD
-  // The ids of the page's contract, named once: the states and verdicts, the covers, the games, the ways a table is
-  // played, the places round the table, and the creatures. The page's markup and address carry them.
-  // the hooks more than one part of the script queries: the script is one bundle, and its core holds what the parts share
+  // The joined browser parts share their selectors and page-state vocabulary here.
   var CRITTER = '.critter';
   var HEAP = '.heap';
   var TURN_LIGHT = '.turn-light';

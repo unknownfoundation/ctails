@@ -3,17 +3,17 @@
 // scene of the sun set and the heron asleep: the half sun and its light on the ground are shapes of foot.css.
 import { foot as familyFoot } from '../../../scripts/build/foot.mjs';
 import { drawing } from '../build/drawings.mjs';
-import { outMark } from './register/entry-sources.mjs';
-import { ABOUT, used, word } from '../build/locales.mjs';
+import { renderLeavingMark } from './register/entry-sources.mjs';
+import { ABOUT_WORDS, usedWordKeys, renderWord } from '../build/locales.mjs';
 
-const scene = () => `<div class="close-scene" aria-hidden="true">
+const renderFootScene = () => `<div class="close-scene" aria-hidden="true">
     <div class="close-sun"></div>
     <div class="close-ground"><span class="close-ray ray-long"></span><span class="close-ray ray-middle"></span><span class="close-ray ray-short"></span></div>
     ${drawing('heron-asleep')}
   </div>`;
 
 const renderFoot = (buildStamp) => familyFoot({ ...buildStamp,
-  ABOUT, used, scene: scene(), newTab: word('common.newTab'), cls: ' site-foot', attrs: ' id="foot"', mark: outMark(),
+  ABOUT: ABOUT_WORDS, used: usedWordKeys, scene: renderFootScene(), newTab: renderWord('common.newTab'), cls: ' site-foot', attrs: ' id="foot"', mark: renderLeavingMark(),
   aboutClass: ' about-open', aboutAttrs: ' aria-haspopup="dialog" aria-controls="about"',
 });
 

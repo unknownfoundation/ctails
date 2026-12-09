@@ -3,8 +3,8 @@
 import { clockText } from '../texts/judge.mjs';
 import { ADDRESS_PATH_MARK, findAddressPathProblem, sourceLabelOf } from '../texts/address-path.mjs';
 import { parse, walk, isCode, collapse, textOf } from '../html.mjs';
-import { initial } from '../../../src/cloudsoup/views/reference/letter-tile-initial.mjs';
-import { letterOf } from '../../../src/cloudsunset/build/icons.mjs';
+import { resolveLetterTileInitial } from '../../../src/cloudsoup/views/reference/letter-tile-initial.mjs';
+import { resolveServiceInitial as letterOf } from '../../../src/cloudsunset/build/icons.mjs';
 
 const ATTRIBUTES = ['aria-label', 'title', 'alt', 'placeholder'];
 const MARKED = /⟦\p{L}+⟧/gu;
@@ -39,7 +39,7 @@ function sourceTexts(node, context, site) {
   };
   if (attrs['data-initial-field']) {
     const name = source({ field: attrs['data-initial-field'] });
-    return [site === 'cloudsunset' ? letterOf(name) : initial(name)].filter(Boolean);
+    return [site === 'cloudsunset' ? letterOf(name) : resolveLetterTileInitial(name)].filter(Boolean);
   }
   if (attrs['data-unfold-field']) {
     const record = context.resolve?.(attrs['data-unfold-field']);

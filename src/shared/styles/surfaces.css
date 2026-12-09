@@ -21,5 +21,5 @@
 }
 
 .vh { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fam-says, .ft-says { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); overflow: hidden; clip-path: inset(50%); white-space: pre; }
 .soft { color: var(--l-soft); }
-.mk { inline-size: var(--family-verdict-mark); block-size: var(--family-verdict-mark); flex: none; fill: currentColor; }

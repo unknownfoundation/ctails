@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
 import {cards,game} from './sheet-table.mjs';
-import {ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import {sceneOf} from '../../../src/cloudforest/managers/table/table-scene.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {buildScene as sceneOf} from '../../../src/cloudforest/managers/table/table-scene.mjs';
 import {shared} from './sheet-table.mjs';
-import {collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import {collectGame as collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
 import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
 
 const scoreboards=[
@@ -19,7 +19,7 @@ describe('End matrix',()=>{
   for(const rule of [lastCardGame,ladder,collect]) for(const end of ['early','decks']){
     for(const count of rule===ladder?[1,2,3,4]:[2,3,4]) for(const [outcome,places] of scoreboards[count]){
       it([rule.id,end,count,outcome].join(' '),async()=>{
-        const {scriptedEnd}=await import('../../../src/cloudforest/build/scripted-end.mjs');
+        const {buildScriptedEnd: scriptedEnd}=await import('../../../src/cloudforest/build/scripted-end.mjs');
         const {table}=game(rule.id,count,5);
         const ended=scriptedEnd(table,rule,{cards,end,outcome});
         const order=rule===collect && end==='decks' && outcome==='shared-first-2' && count===4?[0,2,1,3]:table.seats.map((_,i)=>i);
@@ -37,7 +37,7 @@ describe('End matrix',()=>{
 });
 
 it('refuses an unreachable sharing before scripting scores',async()=>{
-  const {scriptedEnd}=await import('../../../src/cloudforest/build/scripted-end.mjs');
+  const {buildScriptedEnd: scriptedEnd}=await import('../../../src/cloudforest/build/scripted-end.mjs');
   const {table}=game('collect',2,5);
   assert.throws(()=>scriptedEnd(table,collect,{cards,end:'decks',outcome:'shared-first-2'}),/unreachable/i);
 });

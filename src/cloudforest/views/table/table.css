@@ -32,12 +32,7 @@
 .moss use { filter: drop-shadow(var(--s-1) var(--s-1) 0 var(--shade-wood)); }
 .moss .m-back { fill: var(--green-d); }
 .moss .m-front { fill: var(--green); }
-/* the table's light lies on the bark, so it is an ellipse as flat as the bark's own rings (the stump's stretch for older hands, the approved shape in Last card),
-   one flat step of the table's one light colour (--turn-light-color, the lantern's too) with a crisp edge; no blur, no gradient, no step inside
-   it. The pool under the open hand is sized to its row, reaching about half a card beyond it where the table has room (features/table-layout.mjs),
-   and --lx and --ly are the centre of that row in the table's own pixels. The lantern's own glow is the only other light (pile.css). */
-/* a pool of light, the seat in turn's or one where a press is wanted; it goes out and comes on at once, never fading or
-   travelling (features/seats.js places it) */
+/* The single-layer light shares the lantern's colour and changes seats without a fade or travel. */
 :is(.turn-light, .action-light) { position: absolute; z-index: -1; inset: 0 auto auto 0; inline-size: var(--turn-light-w, 0px); block-size: var(--turn-light-h, 0px);
   border-radius: var(--r-ellipse); background: var(--turn-light-color); pointer-events: none;
   translate: calc(var(--lx, 0px) - var(--turn-light-w, 0px) / 2) calc(var(--ly, 0px) - var(--turn-light-h, 0px) / 2); }
@@ -56,8 +51,7 @@
 .pine path { stroke-width: 8; stroke-linejoin: round; }
 .low-cloud { fill: var(--cloud); }
 .star { fill: var(--gold); }
-/* the head: the small masthead (the logo and "Cloud Forest" on one line) beside the game, its round under the
-   game ("Round 3 of 10"); Pause, Rules and End game, always in sight */
+/* The title and tools keep their room while the table changes. */
 .title { grid-area: head; align-self: center; justify-self: start; z-index: 35; display: grid; grid-template-columns: auto auto; column-gap: var(--s-4);
   align-items: center; margin-inline-start: var(--gutter); min-block-size: var(--head-h); }
 .table > .title { margin-inline-start: 0; min-block-size: 0; padding-block-start: var(--s-1); }
@@ -117,8 +111,7 @@
   .grove-r { inset-inline-end: 0; inline-size: calc(var(--s-8) * 3 - var(--s-4)); }
   .title:where(:not(.table > *)) { position: absolute; inset-block-start: var(--s-4); inset-inline-start: var(--gutter); margin: 0; }
   .title:where(:not(.table > *)) h1 { font-size: var(--t-5); }
-  /* the table's own head stands as the earlier build's: the logo over the game's name over its deal or round line, from the table's top
-     left and out of the grid's flow, so the head's row keeps the height the tools and the middle stand by */
+  /* The wide title leaves the grid's reserved head row for the tools and middle. */
   .table > .title { grid-area: auto; position: absolute; inset-block-start: var(--s-4); inset-inline-start: var(--gutter); grid-template-columns: auto; min-block-size: 0; padding-block-start: 0; }
   .table > .title .mh { grid-row: auto; }
   /* the tools stand at the title's top, clear of the family bar above, where the layout's head reserves them */

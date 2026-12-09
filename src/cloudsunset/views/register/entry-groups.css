@@ -1,3 +1,10 @@
+/* How soon, one scale for the rows, Next to go, the tiles and the plates: near, mid, far (the settings nearDays and
+   midDays), each told in words by the key under the tiles. A row and its card in Next to go carry the same step. */
+[data-soon="near"] { --soon: var(--near); --soon-text: var(--near-text); }
+[data-soon="mid"] { --soon: var(--mid); --soon-text: var(--mid-text); }
+[data-soon="far"] { --soon: var(--far); --soon-text: var(--far-text); }
+.days-left { font-weight: var(--label-w); color: var(--soon-text, var(--ink)); }
+
 .sec { --field: var(--ground); --row-bg: var(--row); --sec-pad: var(--s-5); background: var(--field); padding: var(--sec-pad) var(--gutter); }
 /* the gaps are equal everywhere, the foot's too: the last group ends as far from the foot as two groups' rows stand
    from each other (one group's space below and the next one's above) */
@@ -23,7 +30,7 @@
 }
 .sec-lists li { display: grid; max-inline-size: 100%; }
 .sec-lists .source-link { white-space: nowrap; }
-@media (min-width: 64rem) {
+@media (--q-register-wide) {
   /* the versions keep the rail of every other section, so their list starts where the others' do; the schedules stack
      in it one to a row */
   .sec-versions .sec-lists ul { grid-template-columns: minmax(0, 1fr); }
@@ -62,24 +69,9 @@
   background: var(--row-gone); border-radius: var(--r-2);
 }
 .year > summary::-webkit-details-marker { display: none; }
-/* a plate that opens stands on an edge, as a button does; the plates that only name a group lie flat */
-/* and answers as a button does: it lifts under the pointer and sinks onto its edge when pressed */
-.year > summary, .gone-by > summary { box-shadow: 0 var(--btn-off) 0 var(--violet); transition: transform var(--d-1) var(--e-out); }
-.year > summary:hover, .gone-by > summary:hover { transform: translateY(var(--family-hover-lift)); }
-.year > summary:active, .gone-by > summary:active { transform: translateY(var(--btn-off)); box-shadow: 0 0 0 var(--violet); }
 .year-label { display: inline-flex; align-items: center; gap: var(--s-3); }
 .year[open] > summary { margin-bottom: var(--heading-gap); }
-.group-knob {
-  flex: none; position: relative; inline-size: var(--group-knob); block-size: var(--group-knob);
-  border-radius: var(--r-round); background: var(--inset);
-}
-.group-knob::before, .group-knob::after {
-  content: ""; position: absolute; left: 50%; top: 50%; width: var(--bar-plus); height: var(--stroke);
-  margin: calc(var(--stroke) / -2) 0 0 calc(var(--bar-plus) / -2); border-radius: var(--r-round); background: var(--ink);
-}
-.group-knob::after { transform: rotate(var(--knob-turn)); }
-details[open] > summary .group-knob::after { transform: rotate(0deg); }
-@media (min-width: 64rem) {
+@media (--q-register-wide) {
   .sec { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); column-gap: var(--s-5); align-items: start; --sec-pad: var(--s-6); }
   .sec > * { max-width: none; margin-inline: 0; }
   .sec-head { position: sticky; top: var(--s-4); grid-template-columns: minmax(0, 1fr); row-gap: var(--s-2); margin: 0; }
@@ -93,3 +85,27 @@ details[open] > summary .group-knob::after { transform: rotate(0deg); }
 /* the still forms of the played drawings */
 .play-dusk, .play-under { opacity: 0; }
 .play-turn { transform-box: view-box; transform-origin: var(--turn-origin); }
+
+/* A group's drawing plays its state once when it comes into view, then stands still in its form */
+.sec-drawing.is-armed:not(.is-play) .play-sink { transform: translateY(var(--play-rise)); }
+.sec-drawing.is-armed:not(.is-play) :is(.play-glow, .play-drop) { opacity: 0; }
+.sec-drawing.is-armed:not(.is-play) .play-slide { transform: translateX(var(--play-slide)); }
+.sec-drawing.is-armed:not(.is-play) :is(.play-dusk, .play-under) { opacity: 1; }
+.sec-drawing.is-armed:not(.is-play) .play-turn { transform: scaleY(-1); }
+.sec-drawing.is-play .play-sink { animation: play-sink var(--d-6) var(--e-in-out) both; }
+.sec-drawing.is-play .play-glow { animation: play-show var(--d-6) var(--e-in-out) both; }
+.sec-drawing.is-play .play-slide { animation: play-slide var(--d-6) var(--e-in-out) both; }
+.sec-drawing.is-play .play-dusk { animation: play-hide var(--d-6) var(--e-in-out) both; }
+.sec-drawing.is-play .play-under { animation: play-under var(--d-6) var(--e-in-out) both; }
+.sec-drawing.is-play .play-turn { animation: play-turn var(--d-6) var(--e-in-out) both; }
+.sec-drawing.is-play .play-drop { animation: play-drop var(--d-4) var(--e-settle) both; }
+/* the versions' squares go down in turn: the second waits half the drawing's spare time, the third all of it */
+.sec-drawing.is-play .play-delay-half { animation-delay: calc((var(--d-6) - var(--d-4)) / 2); }
+.sec-drawing.is-play .play-delay-whole { animation-delay: calc(var(--d-6) - var(--d-4)); }
+@keyframes play-sink { from { transform: translateY(var(--play-rise)); } to { transform: none; } }
+@keyframes play-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes play-hide { from { opacity: 1; } to { opacity: 0; } }
+@keyframes play-slide { from { transform: translateX(var(--play-slide)); } to { transform: none; } }
+@keyframes play-under { from { opacity: 1; transform: none; } 70% { opacity: 1; } to { opacity: 0; transform: translateY(var(--play-under)); } }
+@keyframes play-turn { from { transform: scaleY(-1); } to { transform: none; } }
+@keyframes play-drop { from { opacity: 0; transform: translateY(var(--play-drop)); } to { opacity: 1; transform: none; } }

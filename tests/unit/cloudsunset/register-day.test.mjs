@@ -1,7 +1,7 @@
 // A selected day moves dated records within the register and leaves undated records in place.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { registerOnDay } from '../../../src/cloudsunset/chronology/register-day.mjs';
+import { resolveRegisterOnDay as registerOnDay } from '../../../src/cloudsunset/chronology/register-day.mjs';
 
 const periods = [
   { id: 'ends-first', first: 10, last: 20 },

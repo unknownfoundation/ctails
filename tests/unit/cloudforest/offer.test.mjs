@@ -1,19 +1,19 @@
 // Offers follow the configured setup and selected deck.
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
-import {catalogueOffer,defaultOfferCount,isOfferReady,selectedOffer} from '../../../src/cloudforest/engine/offer.mjs';
-import {independentCount} from '../../../src/cloudforest/engine/questions/evidence-supply.mjs';
-import {effectiveRules} from '../../../src/cloudforest/build/rules.mjs';
+import {buildCatalogueOffer as catalogueOffer,findDefaultOfferCount as defaultOfferCount,isOfferReady,selectedOffer} from '../../../src/cloudforest/engine/offer.mjs';
+import {countIndependentStock as independentCount} from '../../../src/cloudforest/engine/questions/evidence-supply.mjs';
+import {buildEffectiveRules as effectiveRules} from '../../../src/cloudforest/build/rules.mjs';
 import {readForest} from '../../../src/cloudforest/build/content.mjs';
 import {card,makeSeats} from './fixtures.mjs';
 import {forest} from '../../../src/cloudforest/build/page-data.mjs';
 import {areaCards} from '../../../src/apps/cloudforest/components/shared/game-data/game-data.mjs';
-import {collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
-import {flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
-import {ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {collectGame as collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
 import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
-import {tableEngine} from '../../../src/cloudforest/engine/table.mjs';
-import {seeded} from '../../../src/shared/adapters/random.mjs';
+import {createTableEngine as tableEngine} from '../../../src/cloudforest/engine/table.mjs';
+import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 
 const deck=readForest();
 const {shared,games}=effectiveRules(deck.rules);

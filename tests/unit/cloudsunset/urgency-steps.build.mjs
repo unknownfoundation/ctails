@@ -5,7 +5,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { SOON_STEPS, periodSoonOn, soonOn } from '../../../src/apps/cloudsunset/build/dates.mjs';
+import { SOON_STEPS } from '../../../src/cloudsunset/chronology/urgency.mjs';
+import { resolvePeriodSoon as periodSoonOn, resolveSoonStep as soonOn } from '../../../src/cloudsunset/build/register-model.mjs';
 
 const SETTINGS = resolveSourceUrl('src/apps/cloudsunset/config/site.json');
 // the scale's limits: an end is near up to nearDays days away, mid up to midDays, far beyond

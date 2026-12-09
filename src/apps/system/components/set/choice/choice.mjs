@@ -1,53 +1,45 @@
 // A choice of an answer in each state, and the question's card in its four moments: one pick, four judged, pick two
 // with one picked, pick two with both. Cloud Balloon heads its card with the counter and judges one pick on the tap;
 // Cloud Forest heads it with the asker and has every pick confirmed.
-import { E } from '../../../build/html.mjs';
-import { T } from '../../../build/locales.mjs';
-import { sampleRef, SAMPLES, service } from '../../../build/content.mjs';
-import { yes, no, sign } from '../../sheet/marks/marks.mjs';
-import { fig } from '../../sheet/dresses/dresses.mjs';
-import { svc } from '../../base/service/service.mjs';
+import { escapeHtmlValue } from '../../../build/html.mjs';
+import { renderWord } from '../../../build/locales.mjs';
+import { sampleRef, SAMPLES } from '../../../build/content.mjs';
+import { prepareChoiceGallery } from '../../../build/choice-specimens.mjs';
+import { renderYesMark, renderNoMark, renderSign } from '../../sheet/marks/marks.mjs';
+import { renderFigure } from '../../sheet/dresses/dresses.mjs';
+import { renderServiceSpecimen } from '../../base/service/service.mjs';
 
-const REST = 'rest';
-const PICKED = 'picked';
-const RIGHT = 'right';
-const WRONG = 'wrong';
-const ANSWER = 'answer';
-const LOCKED = 'locked';
-const PRESSED = [PICKED, RIGHT, WRONG];
-const JUDGED = [RIGHT, WRONG, ANSWER, LOCKED];
 const KIND = 'when';
-const PICK = 2;       // pick two
 
-function sampleChoice(seats, { serviceId, state = REST, extra = '', pickNote = T('choice.picked') }) {
-  const sample = service(serviceId);
-  const note = { [PICKED]: `<span class="choice-note">${pickNote}</span>`, [RIGHT]: seats && `<span class="choice-note">${T('choice.yourPick')} ${yes()}</span>`,
-    [WRONG]: seats && `<span class="choice-note">${T('choice.yourPick')} ${no()}</span>`, [ANSWER]: seats && `<span class="choice-note">${T('choice.answer')} ${yes()}</span>` }[state] || '';
-  const disabled = JUDGED.includes(state) ? ' aria-disabled="true"' : '';
-  return `<button class="choice${extra ? ' ' + extra : ''}" type="button" data-state="${state}" aria-pressed="${PRESSED.includes(state)}"${disabled}><span class="choice-face">${seats ? svc(sample, false, 'small') : ''}<span class="choice-text" data-editorial="${sampleRef(sample, 'name')}">${E(sample.name)}</span>${note}</span></button>`;
+function renderSampleChoice(hasSeats, { sample, state, extra, note, isPressed, isUnavailable }) {
+  const mark = note?.mark === 'yes' ? ' ' + renderYesMark() : note?.mark === 'no' ? ' ' + renderNoMark() : '';
+  const noteMarkup = note ? `<span class="choice-note">${note.words}${mark}</span>` : '';
+  const disabled = isUnavailable ? ' aria-disabled="true"' : '';
+  return `<button class="choice${extra ? ' ' + extra : ''}" type="button" data-state="${state}" aria-pressed="${isPressed}"${disabled}><span class="choice-face">${hasSeats ? renderServiceSpecimen(sample, false, 'small') : ''}<span class="choice-text" data-editorial="${sampleRef(sample, 'name')}">${escapeHtmlValue(sample.name)}</span>${noteMarkup}</span></button>`;
 }
-const order = (n) => T('choice.order', { n, m: PICK });
 
 // the card's head: Cloud Balloon's counter, or Cloud Forest's "{name}'s question"; then the kind's shape and its words
-function head(seats, at) {
-  const q = SAMPLES.question;
-  const who = seats ? `<span class="asker" data-editorial="samples.json#asker.name">${T('choice.asker', { name: E(SAMPLES.asker.name) })}</span>` : `<span class="counter">${T('counter.question', { n: at, m: q.of })}</span>`;
-  return `<p class="card-head">${who} <span class="svc">${sign(KIND)}${T('kind.' + KIND)}</span></p>`;
+function renderQuestionHeading(hasSeats, at) {
+  const question = SAMPLES.question;
+  const who = hasSeats ? `<span class="asker" data-editorial="samples.json#asker.name">${renderWord('choice.asker', { name: escapeHtmlValue(SAMPLES.asker.name) })}</span>` : `<span class="counter">${renderWord('counter.question', { n: at, m: question.of })}</span>`;
+  return `<p class="card-head">${who} <span class="svc">${renderSign(KIND)}${renderWord('kind.' + KIND)}</span></p>`;
 }
 
-function choices(_product, { seats }) {
-  const choice = (serviceId, options = {}) => sampleChoice(seats, { serviceId, ...options });
-  const q = SAMPLES.question, stem = E(service('ebs').uses[0]);
-  const each = [[T('choice.rest'), choice('ebs')], [T('choice.hover'), choice('efs', { extra: 'is-hover' })], [T('choice.press'), choice('s3', { extra: 'is-down' })], [T('choice.focus'), choice('s3', { extra: 'is-focus' })],
-    ...(seats ? [[T('choice.pickedState'), choice('efs', { state: PICKED })]] : []),
-    [T('choice.right'), choice('ebs', { state: RIGHT })], [T('choice.wrong'), choice('efs', { state: WRONG })], [T(seats ? 'choice.answerShownForest' : 'choice.answerShownBalloon'), choice('ebs', { state: ANSWER })], [T('choice.locked'), choice('s3', { state: LOCKED })]];
-  const confirm = (attrs = '') => `<button class="btn btn-wide" type="button"${attrs}><span>${T('common.confirm')}</span></button>`;
-  const picked = (n) => `<p class="rule-line" role="status">${T('choice.pickTwo')} <span class="count">${T('question.picked', { n, m: PICK })}</span></p>`;
-  return `<div class="c-card">${fig(T('choice.each'), `<ul class="choices">${each.map(([c, h]) => `<li>${fig(c, h)}</li>`).join('')}</ul>`)}</div>
-    <div class="c-card">${head(seats, q.at)}<p class="stem" data-editorial="samples.json#services.ebs.uses[0]">${stem}</p><p class="rule-line">${T(seats ? 'choice.pickOneConfirm' : 'choice.pickOne')}</p><ul class="choices"><li>${choice('ebs')}</li><li>${choice('efs', { state: seats ? PICKED : REST })}</li><li>${choice('s3')}</li></ul>${seats ? confirm() : `<p class="soft">${T('choice.onTap')}</p>`}</div>
-    <div class="c-card">${head(seats, q.at)}<p class="stem" data-editorial="samples.json#services.ebs.uses[0]">${stem}</p><p class="rule-line">${T('choice.withVerdict')}</p><ul class="choices"><li>${choice('ebs', { state: ANSWER })}</li><li>${choice('efs', { state: WRONG })}</li><li>${choice('s3', { state: LOCKED })}</li><li>${choice('fsx', { state: LOCKED })}</li></ul></div>
-    <div class="c-card">${head(seats, q.next)}<p class="stem">${T(SAMPLES.pickTwo.stem)}</p>${picked(1)}<ul class="choices"><li>${choice('ebs')}</li><li>${choice('efs', { state: PICKED, pickNote: order(1) })}</li><li>${choice('s3')}</li><li>${choice('fsx')}</li></ul>${confirm(' aria-disabled="true"')}</div>
-    <div class="c-card">${head(seats, q.next)}${picked(PICK)}<ul class="choices"><li>${choice('ebs')}</li><li>${choice('efs', { state: PICKED, pickNote: order(1) })}</li><li>${choice('s3')}</li><li>${choice('fsx', { state: PICKED, pickNote: order(PICK) })}</li></ul>${confirm()}</div>`;
+function renderChoices(_product, { seats: hasSeats }) {
+  const { each, stem, question, one, judged, partial, complete } = prepareChoiceGallery(hasSeats);
+  const renderChoice = choice => renderSampleChoice(hasSeats, choice);
+  const renderChoiceList = choices => `<ul class="choices">${choices.map(choice => `<li>${renderChoice(choice)}</li>`).join('')}</ul>`;
+  const renderConfirmButton = (attributes = '') => `<button class="btn btn-wide" type="button"${attributes}><span>${renderWord('common.confirm')}</span></button>`;
+  const renderPickedCount = count => `<p class="rule-line" role="status">${renderWord('choice.pickTwo')} <span class="count">${count}</span></p>`;
+  const renderStateGallery = () => `<div class="c-card">${renderFigure(renderWord('choice.each'), `<ul class="choices">${each.map(([caption, choice]) => `<li>${renderFigure(caption, renderChoice(choice))}</li>`).join('')}</ul>`)}</div>`;
+  const renderOnePick = () => `<div class="c-card">${renderQuestionHeading(hasSeats, question.at)}<p class="stem" data-editorial="samples.json#services.ebs.uses[0]">${escapeHtmlValue(stem)}</p><p class="rule-line">${one.rule}</p>${renderChoiceList(one.choices)}${one.canConfirm ? renderConfirmButton() : `<p class="soft">${renderWord('choice.onTap')}</p>`}</div>`;
+  const renderJudged = () => `<div class="c-card">${renderQuestionHeading(hasSeats, question.at)}<p class="stem" data-editorial="samples.json#services.ebs.uses[0]">${escapeHtmlValue(stem)}</p><p class="rule-line">${renderWord('choice.withVerdict')}</p>${renderChoiceList(judged.choices)}</div>`;
+  const renderPair = (scenario, showStem) => `<div class="c-card">${renderQuestionHeading(hasSeats, question.next)}${showStem ? `<p class="stem">${renderWord(SAMPLES.pickTwo.stem)}</p>` : ''}${renderPickedCount(scenario.count)}${renderChoiceList(scenario.choices)}${renderConfirmButton(scenario.canConfirm ? '' : ' aria-disabled="true"')}</div>`;
+  return `${renderStateGallery()}
+    ${renderOnePick()}
+    ${renderJudged()}
+    ${renderPair(partial, true)}
+    ${renderPair(complete, false)}`;
 }
 
-export { choices };
+export { renderChoices };

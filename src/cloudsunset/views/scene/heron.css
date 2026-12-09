@@ -1,3 +1,10 @@
+/* A peck carries the heron's neck and head outside its own box. */
+.hero-heron, .close-heron { overflow: visible; }
+/* The hero heron pecks twice before flying on the third press; the foot heron flies on its first. Both stay away until reload. */
+:is(.hero-heron, .close-heron).is-off .heron-fill > :not(.heron-fly) { opacity: 0; transition: none; }
+:is(.hero-heron, .close-heron).is-off .heron-fly { opacity: 1; }
+:is(.hero-heron, .close-heron).is-gone { visibility: hidden; }
+
 /* The heron, the family's bird whole (assets/drawings/heron.svg, heron-asleep.svg): awake at the end of the line,
    asleep at the foot and once nothing is left, in flight when pressed away. */
 .hero-heron { position: absolute; z-index: 1; bottom: 0; right: calc(var(--heron-r) + var(--heron-in)); height: var(--heron-w); width: auto; display: block; }
@@ -13,3 +20,16 @@
 /* as long as the standing bird is tall, and in the lighter band of the foot's sky, where its dark reads */
 .heron-fly { opacity: 0; transform-box: view-box; transform-origin: var(--fly-origin); transform: translateY(var(--fly-drop)) scale(1.5); }
 .h-wing { transform-box: view-box; transform-origin: var(--wing-root); }
+
+/* The heron tilts and reaches down to the line (d-4) and comes back (d-4): one peck a trigger, then it rests. */
+/* the foot's heron leaves: the world's tempo twice over, so the flight is watched; eight beats of the wing in it */
+.close-heron.is-off { animation: fly-off calc(var(--d-7) * 2) var(--e-in-out) forwards; }
+.hero-heron.is-off { animation: fly-up calc(var(--d-7) * 2) var(--e-in-out) forwards; }
+:is(.hero-heron, .close-heron).is-off .h-wing { animation: wing-beat var(--d-4) var(--e-in-out) 8 alternate; }
+.is-peck .h-tilt { animation: peck-tilt calc(var(--d-4) * 2) var(--e-in-out) 1; }
+.is-peck .h-reach { animation: peck-reach calc(var(--d-4) * 2) var(--e-in-out) 1; }
+@keyframes fly-off { to { transform: translate(var(--fly-away), calc(var(--s-2) * -1)); } }
+@keyframes fly-up { to { transform: translate(var(--fly-away), calc(var(--heron-w) * -1.5)); } }
+@keyframes wing-beat { to { transform: scaleY(-0.7); } }
+@keyframes peck-tilt { 50% { transform: rotate(var(--peck-tilt)); } }
+@keyframes peck-reach { 50% { transform: rotate(var(--peck-reach)); } }

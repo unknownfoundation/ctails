@@ -27,7 +27,7 @@
   .hero-title { padding-block: var(--s-4); }
   .head-lines, .lede { margin-top: var(--control-gap); }
 }
-@media (min-width: 64rem) {
+@media (--q-register-wide) {
   .hero {
     grid-template-columns: var(--gutter) minmax(0, 1fr) var(--s-7) minmax(0, var(--upcoming-column-width)) var(--gutter);
     grid-template-rows: auto var(--stage-h) auto auto auto auto;

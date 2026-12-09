@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { storeOf } from './fixtures.mjs';
-const subject = () => import('../../../src/cloudballoon/adapters/answer-history.mjs');
+const subject = () => import('../../../src/cloudballoon/adapters/answer-history.mjs').then(({ createAnswerHistory, browserAnswers }) => ({ answers: createAnswerHistory, browserAnswers }));
 const key = 'cloudballoon.answered.';
 const value = ids => JSON.stringify({v:2,fingerprint:'current',ids});
 const areas = {A:['a','b','c'],B:['d']};

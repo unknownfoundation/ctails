@@ -7,15 +7,15 @@
     const subject = {
       type: 'entry', kind: row.closest('#version-deadlines') ? VERSION_ENTRY : 'entry',
       service: row.querySelector(ROW_NAME).textContent,
-      replacement: move ? 'named' : none ? 'none-named' : 'not-recorded',
-      destination: move ? row.querySelector('.row-arrow').textContent + ' ' + move.textContent : none?.textContent,
+      ...resolveSearchReplacement(move ? REPLACEMENT_NAMED : none ? REPLACEMENT_NONE : REPLACEMENT_NOT_RECORDED,
+        move?.textContent, move ? row.querySelector('.row-arrow').textContent : '', none?.textContent, undefined),
     };
     return { link, subject, finish: indexOf(row.dataset.end), when: row.querySelector('.row-when') };
   });
 
   function updateRetirementQuestions(day) {
     for (const { link, subject, finish, when } of retirementQuestions) {
-      const moment = finish <= day ? 'shut-down' : 'end-date-set';
+      const moment = resolveDatedEntryGroup(finish, day);
       const state = when.querySelector('.date-label').textContent + ' ' + when.querySelector('time').textContent;
       const { href } = buildWebSearch({ ...subject, moment, state }, key => words.webSearch[key]);
       if (link.getAttribute("href") !== href) link.setAttribute("href", href);

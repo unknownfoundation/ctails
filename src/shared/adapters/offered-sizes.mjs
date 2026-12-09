@@ -14,7 +14,7 @@ const isWholeSizeNumber = (value) => Number.isInteger(value) && value >= 0;
 //   none  the pool is below the least: nothing is offered and the thing runs on the whole pool; sizes is empty
 //   line  one size fits (the pool is from the least to below the next step): it is said as a line; sizes holds it
 //   list  two or more sizes fit: sizes holds them, up to the pool and the most
-export function offeredSizes(poolSize, bounds) {
+export function calculateOfferedSizes(poolSize, bounds) {
   if (!isWholeSizeNumber(poolSize)) throw new Error(`offeredSizes: the pool size ${String(poolSize)} is not a whole number from 0`);
   const { least: siteLeast, most, step, dataLeast = null } = bounds;
   if (dataLeast !== null && !isWholeSizeNumber(dataLeast)) throw new Error(`offeredSizes: the data's least ${String(dataLeast)} is not a whole number from 0`);

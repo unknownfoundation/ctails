@@ -9,7 +9,7 @@
 //   8. A seed replays the same draws in every build: the first draws of a few seeds are pinned.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { seeded } from '../../../src/shared/adapters/random.mjs';
+import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 
 const SEEDS = [0, 1, 42, 2024, 4294967295];
 const SEED_LIMIT = 4294967296;

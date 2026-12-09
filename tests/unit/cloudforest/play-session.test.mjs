@@ -1,5 +1,5 @@
 // Play and reload a table through the page's session.
-import {tableEngine} from '../../../src/cloudforest/engine/table.mjs';
+import {createTableEngine as tableEngine} from '../../../src/cloudforest/engine/table.mjs';
 import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
 import {playSession} from '../../../src/cloudforest/managers/table/play-session.mjs';
@@ -9,10 +9,10 @@ import {savedGame} from '../../../src/cloudforest/adapters/checkpoint-store.mjs'
 import {answers} from '../../../src/cloudforest/adapters/answer-history.mjs';
 import {makeSeats,storeFixture} from './fixtures.mjs';
 import {settings} from '../../../src/cloudforest/adapters/table-settings.mjs';
-import {ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import {flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
 import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
-import {seeded} from '../../../src/shared/adapters/random.mjs';
+import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 import {makeDeck} from './board-game-position.mjs';
 import {ANSWER_MS as FLASH_ANSWER_MS, BOARD_SIZE, START_MS, availableAction, makeCards, makeKeeper, makeTable} from './flash-table-fixture.mjs';
 

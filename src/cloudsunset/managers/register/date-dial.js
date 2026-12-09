@@ -3,11 +3,11 @@
   // press without a move is a jump to that day, which the sun travels slowly; a press on the sun while it travels
   // takes it where it is. Back goes back to the day of the check.
   const DRAG_MIN_PX = 3;   // a pointer moved further than this while down is a drag
-  let pending = false;
+  let isFrameScheduled = false;
   input.addEventListener("input", () => {
-    if (pending) return;
-    pending = true;
-    requestAnimationFrame(() => { pending = false; show(Number(input.value)); });
+    if (isFrameScheduled) return;
+    isFrameScheduled = true;
+    requestAnimationFrame(() => { isFrameScheduled = false; show(Number(input.value)); });
   });
   input.addEventListener("change", () => settleList(Number(input.value)));
   let downX = null;

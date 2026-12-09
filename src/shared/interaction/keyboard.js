@@ -9,7 +9,7 @@
   function onFamilyLayer(close) { closePageLayer = close; }
   function onFamilyMainAction(find) { pageMainAction = find; }
 
-  function topKeyWindow() {
+  function findTopKeyWindow() {
     return document.activeElement?.closest('dialog:modal') ?? [...document.querySelectorAll('dialog:modal')].at(-1);
   }
 
@@ -19,7 +19,7 @@
 
   const familyKeyActions = {
     closeTopLayer(event) {
-      const dialog = topKeyWindow();
+      const dialog = findTopKeyWindow();
       if (dialog?.requestClose && dialog.contains(document.activeElement)) {
         event.preventDefault();
         dialog.requestClose();
@@ -30,7 +30,7 @@
     pressMainAction(event) {
       if (event.repeat || event.shiftKey ||
           event.target.closest?.('input,textarea,select,[contenteditable],a[href],button,summary')) return;
-      const dialog = topKeyWindow();
+      const dialog = findTopKeyWindow();
       // A modal owns Space even when its main action is temporarily unavailable.
       const action = dialog ? findFamilyMainAction(dialog) : pageMainAction?.();
       if (typeof action === 'function') {

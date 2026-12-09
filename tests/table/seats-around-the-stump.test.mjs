@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import {after,before,describe,it} from 'node:test';
 import {openPage} from '../../scripts/look/page.mjs';
-import {layoutTable} from '../../src/apps/cloudforest/features/table-layout.mjs';
+import {layoutTable} from '../../src/cloudforest/managers/scene/table-layout.mjs';
 import {openTable,setHandCount,setSeatInTurn,tableWithSeats,SEAT_NUMBERS} from './table-page.mjs';
 
 import {TABLE_LAYOUT} from '../../src/cloudforest/build/config.mjs';

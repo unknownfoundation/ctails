@@ -1,0 +1,2 @@
+.c-panel { padding: var(--panel-padding); border-radius: var(--r-3) var(--r-3) 0 var(--r-3); box-shadow: var(--s-2) var(--s-2) 0 var(--shadow); }
+.c-panel > * { margin: 0; }

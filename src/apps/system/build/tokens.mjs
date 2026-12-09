@@ -5,11 +5,10 @@ import { openSourceFiles } from '../../../../scripts/repository/source-files.mjs
 import { join } from 'node:path';
 import { APP, FAMILY_SRC, SOURCE_ROOT, sourceOf } from './paths.mjs';
 import { warn } from './problems.mjs';
+import { PX_PER_REM, MS_PER_SECOND } from './unit-conversions.mjs';
 
 const FAMILY_FILES = [join(FAMILY_SRC, 'tokens', 'scale.tokens.json'), join(FAMILY_SRC, 'tokens', 'components.tokens.json')];
 const ROOT_BLOCK = ':root';
-const MS_PER_SECOND = 1000;
-const PX_PER_REM = 16;
 const REFERENCE = /^var\((--[\w-]+)\)$/;
 
 const VALUES = new Map([...readRootTokens(FAMILY_FILES), ...readRootTokens([join(APP, 'system.tokens.json')], SOURCE_ROOT)]);
@@ -25,7 +24,7 @@ function readRootTokens(files, root) {
   return values;
 }
 
-function productTokens(product) {
+function readProductTokens(product) {
   if (!PRODUCT_VALUES.has(product)) {
     const source = join(sourceOf(product), product + '.tokens.json');
     PRODUCT_VALUES.set(product, readRootTokens([source]));
@@ -34,23 +33,23 @@ function productTokens(product) {
 }
 
 // a token's value, a reference to another token followed to its value
-function value(name, product) {
-  const token = (product ? productTokens(product).get(name) : undefined) ?? VALUES.get(name);
+function resolveTokenValue(name, product) {
+  const token = (product ? readProductTokens(product).get(name) : undefined) ?? VALUES.get(name);
   if (token === undefined) { warn('no token ' + name); return '0'; }
-  const ref = REFERENCE.exec(token);
-  return ref ? value(ref[1], product) : token;
+  const reference = REFERENCE.exec(token);
+  return reference ? resolveTokenValue(reference[1], product) : token;
 }
 // a duration token in milliseconds (120), in seconds (1.4)
-const ms = (name, product) => {
-  const duration = value(name, product);
+const readTokenMilliseconds = (name, product) => {
+  const duration = resolveTokenValue(name, product);
   return parseFloat(duration) * (duration.endsWith('ms') ? 1 : MS_PER_SECOND);
 };
-const seconds = (name, product) => ms(name, product) / MS_PER_SECOND;
+const readTokenSeconds = (name, product) => readTokenMilliseconds(name, product) / MS_PER_SECOND;
 // a length token in pixels; a width in characters (13 for 13ch); an angle as the sheet writes it (−6°)
-const px = (name, product) => {
-  const length = value(name, product);
+const readTokenPixels = (name, product) => {
+  const length = resolveTokenValue(name, product);
   return parseFloat(length) * (length.endsWith('rem') ? PX_PER_REM : 1);
 };
-const count = (name, product) => parseFloat(value(name, product));
+const readTokenCount = (name, product) => parseFloat(resolveTokenValue(name, product));
 
-export { ms, seconds, px, count };
+export { readTokenMilliseconds, readTokenSeconds, readTokenPixels, readTokenCount };

@@ -53,7 +53,7 @@ const element = (name, attributes, parent, line) => ({ type: 'element', name, at
 
 // Reads one page. Returns the root (an element named `#document`), whose descendants are `{ type: 'element', name,
 // attributes (an object, names in lower case), children, parent, line }` and `{ type: 'text', text, parent, line }`.
-export function parse(html) {
+export function parse(html, visitScript, visitAttributes) {
   const root = element('#document', {}, null, 1);
   let open = root;
   let at = 0;
@@ -76,33 +76,50 @@ export function parse(html) {
   const readTag = (from) => {
     let i = from;
     const attributes = {};
-    let selfClosing = false;
+    const ranges = visitAttributes && [];
+    const keys = visitAttributes && new Set();
+    let complete = true;
+    function finish(end, selfClosing) {
+      if (complete && ranges?.length > 1) visitAttributes(ranges, from, end);
+      return { attributes, selfClosing, end };
+    }
     while (i < html.length) {
       while (/\s/.test(html[i] ?? '')) i++;
-      if (html[i] === '>') return { attributes, selfClosing, end: i + 1 };
-      if (html[i] === '/' && html[i + 1] === '>') return { attributes, selfClosing: true, end: i + 2 };
-      if (html[i] === '/') { i++; continue; }
+      if (html[i] === '>') return finish(i + 1, false);
+      if (html[i] === '/' && html[i + 1] === '>') return finish(i + 2, true);
+      if (html[i] === '/') { complete = false; i++; continue; }
       const name = ATTRIBUTE_NAME.exec(html.slice(i))?.[0];
-      if (!name) { i++; continue; }
+      if (!name) { complete = false; i++; continue; }
+      const start = i;
       i += name.length;
+      let end = i;
       while (/\s/.test(html[i] ?? '')) i++;
       let value = '';
       if (html[i] === '=') {
         i++;
         while (/\s/.test(html[i] ?? '')) i++;
+        let valueStart;
         if (html[i] === '"' || html[i] === "'") {
+          valueStart = i + 1;
           const close = html.indexOf(html[i], i + 1);
           const stop = close < 0 ? html.length : close;
           value = html.slice(i + 1, stop);
           i = stop + 1;
         } else {
+          valueStart = i;
           value = UNQUOTED_VALUE.exec(html.slice(i))?.[0] ?? '';
           i += value.length;
         }
+        end = i;
+        if (visitScript && /^on/i.test(name)) visitScript(valueStart, valueStart + value.length, decode(value));
       }
-      attributes[name.toLowerCase()] = decode(value);
+      const key = name.toLowerCase();
+      if (keys?.has(key)) complete = false;
+      keys?.add(key);
+      ranges?.push({ key, start, end });
+      attributes[key] = decode(value);
     }
-    return { attributes, selfClosing, end: html.length };
+    return { attributes, selfClosing: false, end: html.length };
   };
 
   while (at < html.length) {
@@ -113,6 +130,11 @@ export function parse(html) {
       const raw = html.slice(at, textEnd);
       advance(textEnd);
       addText(raw, true, startLine);
+      continue;
+    }
+    if (visitAttributes && html.startsWith('<![CDATA[', at)) {
+      const close = html.indexOf(']]>', at + '<![CDATA['.length);
+      advance(close < 0 ? html.length : close + ']]>'.length);
       continue;
     }
     if (html.startsWith(COMMENT_OPEN, at)) {
@@ -151,12 +173,18 @@ export function parse(html) {
     }
     const node = element(lower, attributes, open, startLine);
     open.children.push(node);
-    if (VOID.has(lower) || selfClosing) continue;
-    if (CODE.has(lower) || PLAIN_TEXT.has(lower)) {
+    // HTML ignores the self-closing slash on raw-text elements. Foreign elements can close themselves.
+    const extraRawText = visitAttributes && /^(?:iframe|noscript|noembed|noframes|plaintext|xmp)$/.test(lower);
+    const rawText = CODE.has(lower) || PLAIN_TEXT.has(lower) || extraRawText;
+    if (VOID.has(lower) || (selfClosing && (!visitAttributes || !rawText ||
+        [...lineage(open)].some(parent => parent.name === 'svg' || parent.name === 'math')))) continue;
+    if (visitAttributes && lower === 'plaintext') { advance(html.length); continue; }
+    if (rawText) {
       const close = html.slice(at).search(new RegExp(`</${lower}\\s*>`, 'i'));
       const stop = close < 0 ? html.length : at + close;
       const bodyLine = line;
       const body = html.slice(at, stop);
+      if (lower === 'script' && !Object.hasOwn(attributes, 'src')) visitScript?.(at, stop, body);
       advance(stop);
       if (body !== '') node.children.push({ type: 'text', text: CODE.has(lower) ? body : decode(body), parent: node, line: bodyLine });
       const closeTag = /^<\/[^>]*>/.exec(html.slice(at))?.[0];

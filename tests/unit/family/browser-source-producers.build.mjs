@@ -5,10 +5,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
-import { verdictAnswerLinks } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
+import { verdictAnswerLinks } from '../../../src/cloudballoon/views/quiz/question-view.mjs';
 import { familyWord } from '../../../scripts/build/words.mjs';
-import { sourcePageAddress, renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
-import { sourceTopic } from '../../../src/cloudforest/engine/questions/source-topic.mjs';
+import { resolveSourcePageAddress as sourcePageAddress } from '../../../src/shared/lib/source-addresses.mjs';
+import { renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
+import { resolveSourceTopic as sourceTopic } from '../../../src/cloudforest/engine/questions/source-topic.mjs';
 import { escapeHtml } from '../../../scripts/build/escape.mjs';
 import { readPart } from '../../../scripts/build/parts.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
@@ -23,6 +24,7 @@ const siteEvidence = {
 };
 
 const rendererPath = resolveSourceUrl('src/family/components/source-links/source-links.mjs');
+const rendererSources = ['src/family/lib/source-addresses.mjs', 'src/family/lib/source-policy.mjs'].map(resolveSourceUrl).concat(rendererPath);
 const SOURCE_WORDS = ['source.cloudSoup', 'source.awsPage', 'common.newTab', 'masthead.cloud', 'bar.products.cloudsoup', 'source.aws'];
 
 function registered(site, name) {
@@ -137,13 +139,13 @@ describe('browser source producers', () => {
 
   for (const site of sites) {
     it('gives a shipped ' + site + ' answer the same source row from static and browser words', async () => {
-      const { answerSourceWords, renderSourceLinks } = await import(rendererPath);
+      const { listAnswerSourceWordKeys: answerSourceWords, renderSourceLinks } = await import(rendererPath);
       const { word } = realContext(site);
       const record = readAnswerSources(site, word);
       const keys = answerSourceWords();
       assert.deepEqual(new Set(keys), new Set(SOURCE_WORDS));
       const payload = JSON.stringify(Object.fromEntries(keys.map(key => [key, site === 'cloudforest' ? { one: word(key) } : word(key)])));
-      const browserCode = readFileSync(rendererPath, 'utf8').replace(/^import [^\n]*\n/gm, '').replace(/^export /gm, '') + `
+      const browserCode = rendererSources.map(path => readFileSync(path, 'utf8').replace(/^import [^\n]*\n/gm, '').replace(/^export /gm, '')).join('\n') + `
         const payload = JSON.parse(scriptWords);
         renderSourceLinks({ ...record, word: key => payload[key]?.one ?? payload[key], escape });
       `;

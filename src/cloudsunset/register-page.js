@@ -7,18 +7,18 @@
   dial.hidden = false;
   show(Number(input.value));
   settleList(Number(input.value));
-  const searched = params.get(PARAM.q);
-  if (searched) { q.value = searched; filter(searched); }
+  const addressedSearch = params.get(PARAM.q);
+  if (addressedSearch) { q.value = addressedSearch; filter(addressedSearch); }
   function finishOpening() {
-    if (searched && q.value === searched) finder.scrollIntoView({ block: "start" });
+    if (addressedSearch && q.value === addressedSearch) finder.scrollIntoView({ block: "start" });
     openFromHash();
     root.classList.add("is-live");
   }
   live = true;
   // The address lands after the browser's own fragment scroll and after fonts have set the row heights.
-  const land = () => requestAnimationFrame(() => requestAnimationFrame(finishOpening));
+  const scheduleOpening = () => requestAnimationFrame(() => requestAnimationFrame(finishOpening));
   function landAfterFonts() {
-    document.fonts.ready.then(land).catch(error => { console.error("Could not settle the register fonts", error); land(); });
+    document.fonts.ready.then(scheduleOpening).catch(error => { console.error("Could not settle the register fonts", error); scheduleOpening(); });
   }
   if (document.readyState === "complete") landAfterFonts();
   else window.addEventListener("load", landAfterFonts, { once: true });

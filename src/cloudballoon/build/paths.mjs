@@ -4,12 +4,12 @@ import { join } from 'node:path';
 import { resolveSourceRoot } from '../../../scripts/repository/source-files.mjs';
 
 const SOURCE_ROOT = resolveSourceRoot(import.meta.url, 'src/apps/cloudballoon/build/paths.mjs');
-const APP = join(SOURCE_ROOT, 'src/apps/cloudballoon');
-const PAGE = 'cloudballoon';                                          // the page's folder under dist/
-const PAGE_DIR = join(APP, 'dist', PAGE);
-const FAMILY = '../family/';                                          // the family's files, addressed from the page
-const ICONS = FAMILY + 'icons/';
-const LOGO = FAMILY + 'logos/cloud-balloon.svg';
-const HOME = 'index.html';
+const SITE_SOURCE_FOLDER = join(SOURCE_ROOT, 'src/apps/cloudballoon');
+const PRODUCT_ID = 'cloudballoon';                                          // the page's folder under dist/
+const OUTPUT_FOLDER = join(SITE_SOURCE_FOLDER, 'dist', PRODUCT_ID);
+const SHARED_ADDRESS = '../family/';                                          // the family's files, addressed from the page
+const ICON_ADDRESS = SHARED_ADDRESS + 'icons/';
+const LOGO_ADDRESS = SHARED_ADDRESS + 'logos/cloud-balloon.svg';
+const HOME_ADDRESS = 'index.html';
 
-export { SOURCE_ROOT, APP, PAGE, PAGE_DIR, FAMILY, ICONS, LOGO, HOME };
+export { SOURCE_ROOT, SITE_SOURCE_FOLDER, PRODUCT_ID, OUTPUT_FOLDER, SHARED_ADDRESS, ICON_ADDRESS, LOGO_ADDRESS, HOME_ADDRESS };

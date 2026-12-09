@@ -2,8 +2,7 @@
 [data-product="cloudballoon"] .choices { --right: var(--verdict-right); --right-ink: var(--verdict-right-ink); --wrong: var(--verdict-wrong); --wrong-ink: var(--verdict-wrong-ink); }
 .choice .svc-icon { padding: var(--s-1); }
 .choice .svc-icon img { width: var(--icon); height: var(--icon); }
-/* the right answer not picked is green from edge to edge as every row is: the family's stripe at its start, in the
-   colour of the card behind it, made it look to start further in */
+/* The unpicked right answer needs the full width of its verdict colour. */
 [data-product="cloudballoon"] .choice[data-state="answer"] .choice-face::after { --_stripe: none; }
 /* A verdict is never told by colour alone: the mark of a row that was right, or is the right answer, holds a tick, and the
    mark of a row that was wrong a cross, in the ground of the row, on the filled mark. They stand in the middle of the mark,

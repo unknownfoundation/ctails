@@ -3,17 +3,17 @@
 // [needs copy: …] inside a word drawn as a gap.
 import { join } from 'node:path';
 import { wordsOf, form } from '../../../scripts/build/words.mjs';
-import { SOURCE_ROOT, APP } from './paths.mjs';
-import { E } from '../../apps/cloudballoon/build/html.mjs';
-import { labels } from '../../apps/cloudballoon/build/content.mjs';
+import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from './paths.mjs';
+import { escapeHtml as E } from '../../../scripts/build/escape.mjs';
+import { CATALOGUE_LABELS } from './read-catalogue.mjs';
 
 const SLOT = /\{(\w+)\}/g;
 const GAP_MARK = /\[[^\[\]]+: [^\[\]]+\]/g;
 
-const { ABOUT, used, find: localeWord, ownWords } = wordsOf(join(APP, 'locales'), SOURCE_ROOT);
+const { ABOUT, used, find: localeWord, ownWords } = wordsOf(join(SITE_SOURCE_FOLDER, 'locales'), SOURCE_ROOT);
 const PAGE_KEYS = { 'next-question': 'question.next' };
 const supplied = new Map();
-for (const label of labels) {
+for (const label of CATALOGUE_LABELS) {
   if (!Object.hasOwn(PAGE_KEYS, label.key)) throw new Error('Unmapped Balloon label ' + label.key);
   const key = PAGE_KEYS[label.key];
   if (supplied.has(key)) throw new Error('Duplicate Balloon label ' + label.key);
@@ -21,7 +21,6 @@ for (const label of labels) {
 }
 const find = key => supplied.get(key)?.word ?? localeWord(key);
 
-// the word of a key as it stands, its slots filled, not escaped
 function say(key, vars = {}) {
   const w = find(key);
   if (w === undefined) throw new Error('Missing quiz word ' + key);
@@ -31,8 +30,7 @@ function say(key, vars = {}) {
 
 const gapped = (s) => E(s).replace(GAP_MARK, '<span class="gap">$&</span>');
 
-// T() gives a word as the page writes it; L() gives it in its own element, which names its key. Every element that
-// shows a word carries data-label="<key>".
+// Escaping precedes gap markup so translated text cannot introduce elements of its own.
 function T(key, vars) {
   return gapped(say(key, vars));
 }
@@ -45,7 +43,6 @@ function L(key, vars = {}, tag = 'span', attrs = '') {
   return `<${tag}${attrs} data-label="${key}">${T(key, vars)}</${tag}>`;
 }
 
-// the words the page's script writes, as it reads them: each key with its word as the file holds it
 const scriptWords = (keys) => Object.fromEntries(keys.map((k) => { say(k); return [k, find(k)]; }));
 
 function counted(key, count, cls = '') {

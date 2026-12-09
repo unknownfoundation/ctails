@@ -55,7 +55,7 @@
       line.append(mark);
     }
   }
-  function paintTableOwl(t,actions,action,focused) {
+  function projectOwlPrompt(t,actions) {
     const names=boardNames(t);
     const actor=tableScene.owl.fields.seat;
     const suit=t.lastCard?.followSuit;
@@ -108,6 +108,10 @@
     if (t.game===GAME.collect && t.phase==='ready') detail=word('owl.detail.source');
     const prompt=tableScene.owl;
     const fields={name:names[actor],answerer:names[t.question?.seats[0] ?? actor],detail,flashScore};
+    return {prompt,fields,suit,actor,joker};
+  }
+  function paintTableOwl(t,actions,action) {
+    const {prompt,fields,suit,actor,joker}=projectOwlPrompt(t,actions);
     const line=owlText(prompt,fields);
     const tablePrompt=$(TABLE_OWL,table);
     tablePrompt.textContent=line;

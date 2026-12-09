@@ -4,7 +4,7 @@ import { describe,it } from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
 import {startBoardGame} from './board-game-position.mjs';
 import {lastCardTable} from './sheet-table.mjs';
 import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';

@@ -1,3 +1,5 @@
+.list { padding: 0 var(--s-5) var(--s-6); }
+
 .cyc-mark { display: inline-block; flex: none; inline-size: var(--s-3); block-size: var(--s-3); border-radius: var(--r-round);
   background: var(--cyc); }
 
@@ -59,3 +61,6 @@
   .side-top .mh-large .mh-name { font-size: var(--t-4); }
 }
 .side .list, .js .side { scrollbar-color: var(--scroll-thumb) transparent; }
+
+.js .side { transition: transform var(--dur-open) var(--e-out); }
+.still .side { transition: none; }

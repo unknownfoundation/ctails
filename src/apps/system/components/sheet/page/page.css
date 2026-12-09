@@ -12,7 +12,7 @@ img, svg { display: block; max-inline-size: 100%; }
 @media (min-width: 48rem) { .sh-top h1 { font-size: var(--t-7); } }
 .sh-top p, .sh-part > header p, .sh-note { max-inline-size: var(--measure); margin: 0; }
 .sh-lead { font-size: var(--t-2); }
-.sh-top a, .sh-part a.sh-link, .sh-note a { color: var(--sh-focus); font-weight: 700; text-decoration-thickness: var(--line); text-underline-offset: var(--s-1); }
+.sh-top a, .sh-part a.sh-link, .sh-note a, .sh-part > header a { color: var(--sh-focus); font-weight: 700; text-decoration-thickness: var(--line); text-underline-offset: var(--s-1); }
 .sh-top .jumps a { color: var(--sh-ink); }
 :where(.sh-top, .sh-part > header, .sh-note, .sh-foot, .sh-sub, .product) a:focus-visible { outline: var(--line) solid var(--sh-focus); outline-offset: var(--ring-gap); }
 .sh-top { --l-focus: var(--sh-focus); --l-link: var(--sh-ink); --l-well: var(--sh-card); --l-ink: var(--sh-ink); }
@@ -36,5 +36,3 @@ img, svg { display: block; max-inline-size: 100%; }
 .sh-foot { padding-block: var(--s-6) var(--s-8); border-block-start: var(--line) solid var(--sh-rule); }
 .sh-foot p { margin: 0 0 var(--s-2); max-inline-size: var(--measure); }
 .sh-foot a { color: var(--sh-focus); font-weight: 700; }
-.sh-part > header a { color: var(--sh-focus); font-weight: 700; text-decoration-thickness: var(--line); text-underline-offset: var(--s-1); }
-#b-sound > p { margin: 0; max-inline-size: var(--measure); }

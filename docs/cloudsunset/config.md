@@ -11,9 +11,9 @@ The register’s check day supplies the window’s starting reference. Dated ent
 | `windowMonths` | Sets how many months the dial reaches back from the register’s check day. |
 | `nearDays` | Sets the inclusive upper limit for the nearest future step. The selected day and earlier dates take the settled step. |
 | `midDays` | Sets the inclusive upper limit for the middle step after the near band. Dates beyond the middle band take the far step. |
-| `nextShown` | Caps “Next to go”, which starts with the soonest end after the selected day. |
+| `nextToGoCount` | Caps “Next to go”, which starts with the soonest end after the selected day. |
 | `nightShare` | Sets the fraction of dated entries still ahead below which the sky darkens. With none ahead the sky is fully dark. |
-| `product` | Names the output folder and the product marker the page uses to select its About text. |
+| `productId` | Names the output folder and the product marker the page uses to select its About text. |
 | `namesWithFigures` | Allows digits in the listed names when the build checks locale text. |
 
 The register index’s check day sets the default opening day. For a visual review, use the day parameter in [States](states.md) to read the same register at a different day. The dial window stays anchored to the check day. See the [weight check](../repository/testing.md#the-checks) for the first-load limit.

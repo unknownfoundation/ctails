@@ -40,7 +40,7 @@ html:not(.js) .row .row-knob { display: none; }
 .row.is-open { box-shadow: var(--shadow-off) var(--shadow-off) 0 var(--coral); border-radius: var(--r-2) var(--r-2) 0 var(--r-2); }
 /* wide: one list, one column, rows of one height: the icon, the name, the day with its days, where to move in
      full, the plus; the columns line up from row to row, nothing is cut with "…" */
-@media (min-width: 64rem) {
+@media (--q-register-wide) {
   /* the name and "Move to" take equal columns, the date's column between them one fixed width, so the three
      starts stand on the same three lines in every row of every group (--s-5 between the columns) */
   .row-head {
@@ -50,7 +50,10 @@ html:not(.js) .row .row-knob { display: none; }
   .row-main, .row-meta { display: contents; }
   .row-move:empty { display: block; }
   .row-icon { align-self: center; }
-  /* an open entry: its card in two columns: no hole beside it */
-  .rows > li:has(> .row.is-open) .card { display: block; columns: 2; column-gap: var(--s-6); }
-  .rows > li:has(> .row.is-open) .card > * { break-inside: avoid; margin-bottom: var(--s-3); }
+
 }
+
+/* the rows after an entry that opens or closes slide from where they stood to their new place (the script
+   measures the distance into --flip) */
+.rows > li { transition: transform var(--d-3) var(--e-out); }
+.rows > li.is-flip { transform: translateY(var(--flip)); transition: none; }

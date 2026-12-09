@@ -8,7 +8,6 @@ import { APPS, ROOT, read, rel, report, walk } from './lib.mjs';
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { decodedLiteral, lexemes } from './interface-words/lexemes.mjs';
 
-const FOLDERS = ['lib', 'features', 'components', 'consts', 'build'];
 const IMPORTS = {
   lib: new Set(['lib', 'consts']),
   features: new Set(['lib', 'features', 'components', 'consts']),
@@ -146,7 +145,7 @@ function* crossings(tokens, file, folder, parent) {
 const domains = [join(ROOT, 'src/family'), ...APPS.map(app => join(ROOT, 'src/apps', app))];
 const findings = new Set();
 let filesRead = 0;
-for (const domain of domains) for (const folder of FOLDERS) {
+for (const domain of domains) for (const folder of openSourceFiles(ROOT).codeRoles) {
   for (const path of walk(join(domain, folder), name => SCRIPT.test(name))) {
     const file = rel(path);
     filesRead++;

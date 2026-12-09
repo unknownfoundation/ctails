@@ -1,24 +1,24 @@
 // Freeze a table's presentation around the production deck, board and answer window.
-import { lastCardFace } from '../../../src/cloudforest/views/table/last-card-face.mjs';
+import { renderLastCardFace } from '../../../src/cloudforest/views/table/last-card-face.mjs';
 import { areaCards } from '../../../src/apps/cloudforest/components/shared/game-data/game-data.mjs';
 import pile from '../../../src/cloudforest/views/table/pile.mjs';
 import question from '../../../src/cloudforest/views/table/question.mjs';
 import { lastCardBoard } from '../../../src/cloudforest/views/table/last-card-board.mjs';
 import { boardView } from '../../../src/cloudforest/views/table/board-view.mjs';
-import { frozenTable } from '../../../src/cloudforest/build/table-reviews.mjs';
+import { buildReviewTable } from '../../../src/cloudforest/build/table-reviews.mjs';
 import { tablePart } from '../../../src/cloudforest/views/table/table.mjs';
-import { layoutTable } from '../../../src/apps/cloudforest/features/table-layout.mjs';
-import { cardPlace } from '../../../src/cloudforest/engine/deck/card-places.mjs';
+import {layoutTable} from '../../../src/cloudforest/managers/scene/table-layout.mjs';
+import { createCardPlace as cardPlace } from '../../../src/cloudforest/engine/deck/card-places.mjs';
 import { TABLE_LAYOUT } from '../../../src/cloudforest/build/config.mjs';
-import { OWL_VARIANTS, SEATS, player, playerWord } from '../../../src/cloudforest/build/content.mjs';
+import { OWL_VARIANTS, SEATS, findPlayer, resolvePlayerWordKey } from '../../../src/cloudforest/build/content.mjs';
 import { suitWord } from '../../../src/cloudforest/engine/deck/deck-vocabulary.mjs';
 import { drawing } from '../../../src/cloudforest/build/drawings.mjs';
 import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
 import { find, siteWord } from '../../../src/cloudforest/build/locales.mjs';
 import { areaNames, forest, ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
-import { tableEngine } from '../../../src/cloudforest/engine/table.mjs';
+import { createTableEngine as tableEngine } from '../../../src/cloudforest/engine/table.mjs';
 import { GAME } from '../../../src/cloudforest/engine/offer.mjs';
-import { seeded } from '../../../src/shared/adapters/random.mjs';
+import { createSeededRandom } from '../../../src/shared/adapters/random.mjs';
 import { escapeHtml as escape } from '../../build/escape.mjs';
 import { ACTION_FLOOR, buttons, states, target } from './family-specimens.mjs';
 
@@ -33,7 +33,7 @@ const game = GAME.lastCard;
 const deck = ruleBook.shared.deck;
 const rule = ruleBook.games[game];
 const caption = forest.cards[0].area;
-const seatNames = Object.fromEntries(SEATS.map((seat, index) => [String(index + 1), siteWord(playerWord(player(seat.player)))]));
+const seatNames = Object.fromEntries(SEATS.map((seat, index) => [String(index + 1), siteWord(resolvePlayerWordKey(findPlayer(seat.player)))]));
 const cardKinds = { face: 'number', joker: 'joker', special: 'queen' };
 const sprite = drawing('sprite');
 const board = tablePart();
@@ -50,7 +50,7 @@ const box = (name, { x, y, width, height }) => ({
 });
 
 function physicalFace(place) {
-  return lastCardFace(place, { deck, rule, areaName: areaNames[place.caption], word, suitWord, escape });
+  return renderLastCardFace(place, { deck, rule, areaName: areaNames[place.caption], word, suitWord, escape });
 }
 
 function sampleFace(state, artId) {
@@ -129,10 +129,10 @@ function boardSpecimen(state) {
 
 function questionSpecimen(state) {
   const answered = state === 'answer-open';
-  const table = frozenTable(game, new URLSearchParams({ state: answered ? 'right' : 'played', seats: String(SEATS.length) }));
+  const table = buildReviewTable(game, new URLSearchParams({ state: answered ? 'right' : 'played', seats: String(SEATS.length) }));
   const areas = forest.parts.map(({ id }) => id);
   const engine = tableEngine({ cards: forest.cards, areaOrder: areas, game: lastCardGame, rule,
-    shared: ruleBook.shared, seeded, fingerprint: forest.fingerprint });
+    shared: ruleBook.shared, seeded: createSeededRandom, fingerprint: forest.fingerprint });
   const [record] = areaCards([forest.cards.find(card => card.id === table.question.id)]);
   const cards = new Map([[record.id, record]]);
   const { question: view } = boardView({ table, actions: engine.legalActions(table), cards, names: seatNames,

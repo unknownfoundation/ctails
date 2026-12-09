@@ -1,6 +1,6 @@
 // Drive the live table and verify each accepted transition before choosing another action.
 import { isDeepStrictEqual } from 'node:util';
-import { seeded } from '../../src/shared/adapters/random.mjs';
+import { createSeededRandom } from '../../src/shared/adapters/random.mjs';
 import { clockwiseSeat, handZone } from '../../src/cloudforest/engine/hands.mjs';
 import { restoreTime } from '../../src/apps/cloudforest/lib/table-time.mjs';
 import { forestPlayer } from './forest-run-player.mjs';
@@ -10,9 +10,9 @@ const SEED_RANGE = 0x100000000;
 const MINIMUM_STEPS_PER_TURN = 3;
 
 function streams(seed,index,timeoutEvery) {
-  const split=seeded((seed+index)>>>0);
+  const split=createSeededRandom((seed+index)>>>0);
   const next=()=>Math.floor(split()*SEED_RANGE);
-  return {gameSeed:next(),choices:seeded(next()),answers:seeded(next()),timeouts:next()%timeoutEvery};
+  return {gameSeed:next(),choices:createSeededRandom(next()),answers:createSeededRandom(next()),timeouts:next()%timeoutEvery};
 }
 
 function expectedNext(table,before) {

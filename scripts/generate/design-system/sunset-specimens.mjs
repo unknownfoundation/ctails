@@ -1,19 +1,19 @@
 // Open the register's own rows, finder, period tiles and dial at fixed records and days.
-import { renderRows } from '../../../src/apps/cloudsunset/components/entry-row/entry-row.mjs';
+import { renderRows } from '../../../src/cloudsunset/views/register/entry-row.mjs';
 import { renderHero } from '../../../src/cloudsunset/views/scene/hero.mjs';
-import { entryIcons } from '../../../src/apps/cloudsunset/components/page/page.mjs';
-import { endingTileGroups, renderSoonKey, renderTiles } from '../../../src/cloudsunset/views/register/period-tiles.mjs';
+import { renderSoonKey, renderTiles } from '../../../src/cloudsunset/views/register/period-tiles.mjs';
 import { renderSearch } from '../../../src/cloudsunset/views/register/search.mjs';
-import { CHECKED, ENTRIES, RENAMES } from '../../../src/apps/cloudsunset/build/content.mjs';
-import { dmy, frac } from '../../../src/apps/cloudsunset/build/dates.mjs';
+import { CHECKED_DAY as CHECKED, ENTRIES, RENAMES } from '../../../src/apps/cloudsunset/build/content.mjs';
+import { formatDayMonthYear as dmy } from '../../../src/cloudsunset/views/register/date-text.mjs';
+import { calculateLinePosition as frac } from '../../../src/cloudsunset/build/register-model.mjs';
 import { drawing } from '../../../src/cloudsunset/build/drawings.mjs';
-import { word } from '../../../src/cloudsunset/build/locales.mjs';
-import { stand } from '../../../src/apps/cloudsunset/build/standing.mjs';
+import { renderWord as word } from '../../../src/cloudsunset/build/locales.mjs';
+import { buildRegisterModel as stand } from '../../../src/cloudsunset/build/register-model.mjs';
 import { ACTION_FLOOR, COMPACT_LINK_FLOOR, interaction, states, target } from './family-specimens.mjs';
 
 const sprite = drawing('sprite');
-const icons = entryIcons();
 const standing = stand(CHECKED);
+const { icons } = standing;
 const ahead = ENTRIES.find(item => item.card && item.record.ends > CHECKED);
 const ended = ENTRIES.find(item => item.id === 'qldb');
 const renamed = RENAMES[0];
@@ -75,12 +75,12 @@ function search(state) {
 }
 
 function tiles(state) {
-  const markup = renderTiles(standing.groups, standing.counts, standing.goneCount, CHECKED) + renderSoonKey();
+  const markup = renderTiles(standing.periodTiles, standing.goneCount, CHECKED) + renderSoonKey();
   return {
     markup, rootClass: 'js', width: 'both', reveal: '.cell-press',
     stateSelector: state === 'tile-rest' ? null : firstTile,
     measure: target('.cell-press', '--target', ACTION_FLOOR),
-    patches: endingTileGroups(standing.groups, CHECKED).map(({ id }) => {
+    patches: standing.periodTiles.map(({ id }) => {
       const cell = `.cell[data-group="${id}"]`;
       return { selector: cell + ' .cell-press .cell-facts', prepend: cell + ' > .cell-facts' };
     }).concat({ selector: '.cell[data-group] > .cell-facts', attrs: { hidden: '' } }),

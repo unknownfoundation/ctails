@@ -1,0 +1,4 @@
+.quote { display: grid; gap: var(--s-2); margin: 0; padding: var(--s-3) var(--panel-padding); border-radius: var(--r-2); background: var(--l-well); }
+.quote p { margin: 0; font-family: var(--face-quote); font-style: italic; font-size: var(--t-2); line-height: var(--lh-text); }
+.quote footer { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); align-items: baseline; }
+.quote .who { font-weight: var(--label-w); font-style: normal; }

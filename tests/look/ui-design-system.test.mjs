@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { browser } from '../lib/browser.mjs';
-import { ratio } from '../../src/apps/system/build/palettes.mjs';
+import { calculateContrastRatio as ratio } from '../../scripts/build/palette-contrast.mjs';
 import { DESKTOP, PHONE, PORT } from './built-address.mjs';
 
 const PAGES = ['family', 'cloudsoup'];

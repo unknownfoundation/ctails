@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { offeredRules, rules, signalAt } from './fixtures.mjs';
 
-const subject = () => import('../../../src/apps/cloudballoon/lib/quiz-time.mjs');
+const subject = () => import('../../../src/cloudballoon/engine/answer-clock.mjs');
 describe('The question clock and Setup', () => {
   it('exports only time selection, clock state and signal operations', async () => {
     assert.deepEqual(Object.keys(await subject()).sort(),
@@ -48,13 +48,13 @@ describe('The question clock and Setup', () => {
     assert.throws(() => durationMs(90, offeredRules), /time/i);
   });
   it('The page publishes the three question durations and no way to add time to a question', async () => {
-    const { RULES } = await import('../../../src/cloudballoon/build/quiz-rules.mjs');
+    const { QUIZ_RULES: RULES } = await import('../../../src/cloudballoon/build/quiz-rules.mjs');
     assert.deepEqual(RULES.time, { choices: [60,120,180], chosen: 120 });
     assert.ok(Object.isFrozen(RULES.time.choices));
   });
   it('25. A fresh setup has two minutes chosen, and a chosen time of the visit still wins', async () => {
     const { lengthPreference } = await subject();
-    const { RULES } = await import('../../../src/cloudballoon/build/quiz-rules.mjs');
+    const { QUIZ_RULES: RULES } = await import('../../../src/cloudballoon/build/quiz-rules.mjs');
     assert.equal(RULES.time.chosen, 120);
     const fresh = lengthPreference(RULES);
     assert.equal(fresh.open(8).durationMs, 120000);
@@ -64,7 +64,7 @@ describe('The question clock and Setup', () => {
   });
   it('26. Thirty seconds is no choice: a visit cannot select it and the page offers one, two and three minutes', async () => {
     const { lengthPreference } = await subject();
-    const { RULES } = await import('../../../src/cloudballoon/build/quiz-rules.mjs');
+    const { QUIZ_RULES: RULES } = await import('../../../src/cloudballoon/build/quiz-rules.mjs');
     const visit = lengthPreference(RULES);
     const opened = visit.open(8);
     assert.throws(() => visit.selectTime(30), /time/i);

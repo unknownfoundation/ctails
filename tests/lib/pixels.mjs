@@ -76,6 +76,14 @@ export function where(pngA, pngB) {
   return measure(a, b);
 }
 
+// Equal viewports can use different PNG compression across browser processes.
+export function framePixelDigest(png) {
+  const {width,height,bpp,rows}=decode(png);
+  const hash=createHash('sha256').update(JSON.stringify([width,height,bpp]));
+  for (const row of rows) hash.update(row);
+  return hash.digest('hex');
+}
+
 // An 8-bit grayscale PNG. White means a changed pixel, black an unchanged one.
 function maskPng(width, height, scanlines) {
   function chunk(type, bytes) {

@@ -1,7 +1,7 @@
 // The shared question shell and the timed reading configured by Forest.
 import { T, countMark } from '../../build/locales.mjs';
 import { ruleBook } from '../../build/page-data.mjs';
-import { clockReading, MINUTE } from '../../build/figures.mjs';
+import { renderClockReading, MINUTE } from '../../build/figures.mjs';
 
 function timeBar(timer) {
   const words = timer.signals.map(s => {
@@ -10,8 +10,8 @@ function timeBar(timer) {
     const count = minute ? s / MINUTE : s;
     return `<span class="s${s}" ${countMark(key, count)}>${T(key, { count })}</span>`;
   }).join('');
-  const figures = timer.signals.map((s, i) => clockReading(s, {className: 's' + s, setting: `cloudforest/config#shared.timer.signals[${i}]`})).join('');
-  return `<div class="t-bar" role="timer"><span class="t-word" aria-live="polite"><span class="s0" data-label="timer.toAnswer">${T('timer.toAnswer')}</span>${words}</span><span class="t-fig">${clockReading(timer.chosen, {className:'s0', setting: 'cloudforest/config#shared.timer.chosen'})}${figures}</span></div>`;
+  const figures = timer.signals.map((s, i) => renderClockReading(s, {className: 's' + s, setting: `cloudforest/config#shared.timer.signals[${i}]`})).join('');
+  return `<div class="t-bar" role="timer"><span class="t-word" aria-live="polite"><span class="s0" data-label="timer.toAnswer">${T('timer.toAnswer')}</span>${words}</span><span class="t-fig">${renderClockReading(timer.chosen, {className:'s0', setting: 'cloudforest/config#shared.timer.chosen'})}${figures}</span></div>`;
 }
 
 export default (book = ruleBook) => ({

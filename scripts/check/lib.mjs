@@ -7,8 +7,6 @@ import { fileURLToPath } from 'node:url';
 import { readApps } from '../build/places.mjs';
 import { isAuthoredSource, openSourceFiles } from '../repository/source-files.mjs';
 
-const APP_CODE_FOLDERS = ['build', 'components', 'consts', 'features', 'lib'];
-
 const SKIP_DIRS = new Set(['.git', 'node_modules', '__pycache__', '.cache', 'coverage']);
 const GENERATED_OUTPUT = /^(?:(?:src\/apps\/[^/]+\/)?dist|reports)$/;
 let sourcePopulation;
@@ -87,7 +85,7 @@ export function walkAppCode(app, pick) {
     .map(entry => join(app, entry.name))
     .filter(path => (!population || population.files.has(rel(path))) && pick(basename(path), path));
   for (const file of entryFiles) SOURCES.recordRead(file);
-  return [...entryFiles, ...APP_CODE_FOLDERS.flatMap(folder => walk(join(app, folder), pick))].sort();
+  return [...entryFiles, ...SOURCES.codeRoles.flatMap(folder => walk(join(app, folder), pick))].sort();
 }
 
 // the string constants a source folder names once (`const UPPER_SNAKE = '…'`, `var UPPER_SNAKE = '…'`, exported or not),
@@ -112,7 +110,7 @@ export function summarize(check, findings, reads, scope, sourceFiles) {
 
 // prints the summary and exits with its code
 export function report(check, findings, reads) {
-  const { lines, code } = summarize(check, findings, reads, only, SOURCES.countReads());
+  const { lines, code } = summarize(check, Array.from(findings, SOURCES.showPhysicalSources), reads, only, SOURCES.countReads());
   for (const line of lines) console.log(line);
   process.exit(code);
 }

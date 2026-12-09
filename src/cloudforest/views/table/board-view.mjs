@@ -2,7 +2,7 @@
 import {VERDICT_WRONG} from '../../../apps/cloudforest/consts/states.mjs';
 import {GAME_FLASH} from '../../../apps/cloudforest/consts/games.mjs';
 import {ANSWERS_ALOUD} from '../../../apps/cloudforest/consts/seats.mjs';
-import {cardSuit,cardChoiceLabel} from '../../engine/deck/deck-vocabulary.mjs';
+import {readCardSuit,cardChoiceLabel} from '../../engine/deck/deck-vocabulary.mjs';
 import {renderWebSearch} from '../../../shared/views/sources/web-search-link.mjs';
 import {renderSourceLinks} from '../../../shared/views/sources/source-links.mjs';
 import {answerSourceRow} from '../../engine/questions/source-topic.mjs';
@@ -88,7 +88,7 @@ export function boardView({table:t,actions,cards,names,word,knowsWord,escape,ren
           'data-verdict-pick="' + escape(action.outcome) + '"');
       });
     const verdictPrompt=marks.length && controls===undefined ? '<p class="hint" data-label="verdict.ask">'+words('verdict.ask')+'</p>' : '';
-    return {card:c.id,hiddenFace,suit:hiddenFace ? null : physical ? (physical.suit ?? BOARD_JOKER) : cardSuit(c),band:c.print,phase:c.id+':'+t.phase,
+    return {card:c.id,hiddenFace,suit:hiddenFace ? null : physical ? (physical.suit ?? BOARD_JOKER) : readCardSuit(c),band:c.print,phase:c.id+':'+t.phase,
       timed:!q.revealed && t.answerLeftMs>0,revealed:q.revealed,header,body:body+instructions+verdictPrompt,
       actions:controls ?? (q.judged ? next() : q.revealed ? marks.join('') :
         button(spoken?'show':'confirm',words(spoken?'setup.aloud':'common.choose'),spoken?'btn show-ans':'btn confirm','data-label="'+(spoken?'setup.aloud':'common.choose')+'"'))};

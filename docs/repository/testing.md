@@ -328,6 +328,36 @@ For a move that must preserve bytes, require the expected file count to be posit
 
 Motion captures timed frames. Timer-driven drawing, speech from a screen reader, feel on a phone and perceived sound quality require their own observation.
 
+### Forest Engine Comparison
+
+Compare two source trees with Node.js 24, using the live sessions, saved games, legal actions and durable stores from each tree. Both sides receive the same seeded player actions and elapsed time. The whole population crosses the rule settings and covers feasible pairs of player and context choices, admission refusals and tracked transitions for every game and seat count. The JSON receipt records the population, seeds, reached transitions and any difference. This proves sampled engine behaviour, not rendering or concurrent tabs.
+
+Use the [comparison command](commands.md#two-tree-comparisons) with absolute source paths. The summary on standard error gives cells, finished games, transitions and elapsed minutes. A whole comparison takes about one to two minutes on twelve workers, with a fifteen-minute budget. `--partition=2 --size=8` selects row indices 16–23; `--partition=qualification-0 --size=8` selects from the shorter single-value coverage list. Neither is a whole-population proof.
+
+Exit `0` means all selected rows matched, `1` means a difference, `2` means incomplete evidence (including missing tracked transitions in the whole population), and `3` means invalid input.
+
+### Delivered CSS Comparison
+
+Compare two prepared built trees in the same mode with the [CSS comparison command](commands.md#two-tree-comparisons). Prepare ordinary and review trees separately using these build commands:
+
+```sh
+npm run build
+SITE_REVIEW_ADDRESSES=1 npm run build
+```
+
+Supply absolute tree paths and a receipt outside both trees.
+
+The comparator counts stylesheets, inline and embedded CSS, script writes and both sides of media and container conditions. It preserves declaration text, enclosing blocks and cascade order, except for inter-rule whitespace and comments and adjacent disjoint plain type selectors in passive or inspected delivery contexts. Changed JavaScript lines, inline scripts and event values are judged by style-related tokens, computed writes and newly spelled quoted literals; consistent binding renames must agree at every declaration and use, with no collision or changed style signal. Reordering unique attributes in a tag or static markup literal preserves the original spelling of each attribute and the bytes between slots; other markup bytes retain their significance. Script write counts must agree. Helper extractions on style-bearing lines remain flagged. Equal receipts establish agreement under these rules, not runtime equivalence.
+
+Exit `0` means equal, `1` means different, `2` means incomplete (including unenumerated generated stylesheets), and `3` means invalid input. The receipt identifies the distributions, population and condition census, changed files and counts, and changed script lines with style signals. Changed executable sections require the Acorn parser bundled in pinned Node 24.22.1, exposed only in the parser subprocess. If unavailable, the command exits `3` and names the cause.
+
+| Key | Meaning |
+| --- | --- |
+| `renames` | Optional accepted binding pairs on script entries, including changed files. |
+| `scriptsChangedWithoutStyle` | Scripts whose changed lines pass the style inspection. |
+| `changed` | Flagged changes, with any accepted renames alongside the remaining differences. |
+| `attributeOrderOnly` | Distribution and path of each file that differs only in attribute order. |
+
 ### Browser Runs
 
 Frames, presses and motion compare two roots. Give a prepared site root with distributions in `src/apps/` or a revision with built files to `--against`. Use `--design` for a supplied design. A registered counterpart can replace the page path, query or fragment when running against a design.
@@ -353,6 +383,14 @@ npm run browser:frames -- cloudsoup --all --against="$REFERENCE" --only=reports/
 ```
 
 Exit `0` means the page comparison finishes, including when its list is empty. Exit `2` means a build or reference cannot be read. An empty selection reports zero work. Read the comparison counts before relying on the result.
+
+### Paired Page Profiles
+
+Compare two prepared trees with ordinary assembled builds in `dist/` and review builds in `src/apps/<site>/dist/`. The base supplies the registered addresses, Forest review links and delivered CSS census. The sample includes phone and desktop widths, light and dark themes, dimension-query neighbours, pointer and scrollbar profiles, colour and motion preferences, a local calendar zone and ordinary-build probes. The comparator measures pixels, visible text, element order, focus and page extents at the registered arrival. Container-query viewport neighbours do not prove the actual container crossing. Use the original frames runner for scroll sweeps.
+
+Use the [comparison command](commands.md#two-tree-comparisons) to list and save the sample and census before capture. With `--ids` select explicit frame IDs; with `--check-paths` pair the prepared paths without opening Chrome. For replay comparisons, capture two independent self runs with `--fingerprint` and pass their receipts as `--first` and `--second`. A whole admission of five paired comparisons of 2,464 frames each, the existing Soup frame sample and focused probes is estimated at 80–110 minutes with eight browser slots; the real duration depends on the machine.
+
+Exit `0` means the selected work matched, `1` means different, `2` means incomplete (including absent captures), and `3` means invalid input. Inspect the receipt's compared and population counts; a path-only or list run proves no browser captures. Differing frames retain both PNGs and document observations beside the receipt.
 
 ### Press Selection and Shards
 

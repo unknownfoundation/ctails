@@ -7,13 +7,14 @@ import { drawing } from '../build/drawings.mjs';
 
 const ABOUT_PAGE = 'index.html#about';
 
-function foot(asLink, buildStamp) {
-  const face = `<span class="pr-face" data-label="about.title">${T('about.title')}</span>`;
-  const about = asLink
-    ? `<a class="pr ft-about" href="${ABOUT_PAGE}">${face}</a>`
-    : `<button class="pr ft-about" type="button" data-opens="about" aria-haspopup="dialog">${face}</button>`;
+function renderFoot({isAboutLink, buildStamp}) {
+  const aboutLabel = `<span class="pr-face" data-label="about.title">${T('about.title')}</span>`;
+  const about = isAboutLink
+    ? `<a class="pr ft-about" href="${ABOUT_PAGE}">${aboutLabel}</a>`
+    : `<button class="pr ft-about" type="button" data-opens="about" aria-haspopup="dialog">${aboutLabel}</button>`;
   return familyFoot({ ...buildStamp, page:'cloudforest/index.html', ABOUT, used, scene: sceneOf(drawing('foot-scene')), newTab: T('common.newTab'), about })
     .replaceAll('&#8288;', () => wordSpan('link.wordJoiner')) + '\n';
 }
 
-export { foot };
+export const foot = (isAboutLink, buildStamp) => renderFoot({isAboutLink, buildStamp});
+export { renderFoot };

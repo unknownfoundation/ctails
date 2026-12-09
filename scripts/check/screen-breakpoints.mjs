@@ -5,10 +5,11 @@
 // Literal media queries and direct viewport comparisons are checked. Aliases and assembled strings are not evaluated.
 //   node scripts/check/screen-breakpoints.mjs [<site>] [--root=<folder>]
 import {join} from 'node:path';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { pathExists, ROOT, read, rel, report, walkAppCode } from './lib.mjs';
 
 const forest=join(ROOT,'src/apps/cloudforest');
-const sources=walkAppCode(forest,name=>/\.(?:css|m?js|tokens\.json)$/.test(name));
+const sources=walkAppCode(forest,(name,path)=>/\.(?:css|m?js)$/.test(name) || openSourceFiles(ROOT).isTokenFile(path));
 sources.push(...[join(forest,'build.mjs')].filter(pathExists));
 const findings=[];
 const query=/\(\s*(?:(?:min-|max-)?(?:device-)?width\s*(?::|[<>=)]|\s*\))|[^(){};]*[<>=]\s*(?:device-)?width\b)/i;

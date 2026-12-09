@@ -3,22 +3,21 @@ import { T } from '../../build/locales.mjs';
 import { drawing, use } from '../../build/drawings.mjs';
 import { CONFIG } from '../../build/config.mjs';
 import { SEATS } from '../../build/content.mjs';
-import { mastheadSmall } from '../masthead.mjs';
-import { rulesFile } from '../rules/rules.mjs';
+import { renderSmallMasthead } from '../masthead.mjs';
+import { resolveRulesFileName } from '../rules/rules.mjs';
 import seats from '../../../apps/cloudforest/components/table/seat/seat.mjs';
 import pile, { suitChoice } from './pile.mjs';
-import announcer from '../announcer.mjs';
-import questions from './question.mjs';
+import { renderAnnouncer } from '../announcer.mjs';
 import pause, { endGameIcon } from './pause.mjs';
-import creatures, { tableOwl } from './creatures.mjs';
+import creatures, { renderTableOwl } from './creatures.mjs';
 
-const g = CONFIG.firstGame;
+const firstGameId = CONFIG.firstGame;
 
-export const shell = () => `<main id="main" data-screen="setup" data-seats="${SEATS.length}">
-<div class="opening-table" role="status">${mastheadSmall()}</div>
+export const renderTableShell = () => `<main id="main" data-screen="setup" data-seats="${SEATS.length}">
+<div class="opening-table" role="status">${renderSmallMasthead()}</div>
 <section class="table" id="table" data-state="choose" data-signal="0" data-verdict="" data-cover="" data-seats="${SEATS.length}" ></section>\n`;
 
-const head = () => `  ${drawing('stump')}
+const renderTableScenery = () => `  ${drawing('stump')}
   <div class="turn-light" aria-hidden="true"></div>
   <div class="action-lights" aria-hidden="true"></div>
   <svg class="table-shade" aria-hidden="true">
@@ -35,9 +34,11 @@ const head = () => `  ${drawing('stump')}
   ${drawing('grove-left')}
   ${drawing('grove-right')}
 
-  <header class="title">
-    ${mastheadSmall()}
-    <h1 id="h1" tabindex="-1" data-label="game.${g}">${T('game.' + g)}</h1>
+`;
+
+const renderTableHeading = () => `  <header class="title">
+    ${renderSmallMasthead()}
+    <h1 id="h1" tabindex="-1" data-label="game.${firstGameId}">${T('game.' + firstGameId)}</h1>
     <p class="clock"><span class="game-clock"><span class="vh" data-label="clock.elapsed">${T('clock.elapsed')}</span><time class="game-elapsed"></time></span><span class="decks-left" hidden><span class="decks-portrait" aria-hidden="true"><span class="cb"></span><span class="decks-count"></span></span><span class="vh decks-words"></span></span><span class="c-fig" hidden></span></p>
   </header>
   <div class="table-owl">
@@ -45,18 +46,20 @@ const head = () => `  ${drawing('stump')}
       <p class="owl-line" aria-hidden="true"></p>
       <p class="owl-prompt" role="status"></p>
     </div>
-    ${tableOwl()}
+    ${renderTableOwl()}
   </div>
   <div class="tools">
     <button class="btn tool wood" type="button" id="pause"><span>${use('i-pause', 'ic-pause')}${use('i-play', 'ic-play')}<span class="tool-word w-pause" data-label="tool.pause">${T('tool.pause')}</span><span class="tool-word w-play" data-label="act.resume">${T('act.resume')}</span></span></button>
-    <a class="btn tool wood" id="rules-open" href="${rulesFile(g)}"><span>${use('i-rules')}<span class="tool-word" data-label="tool.rules">${T('tool.rules')}</span></span></a>
+    <a class="btn tool wood" id="rules-open" href="${resolveRulesFileName(firstGameId)}"><span>${use('i-rules')}<span class="tool-word" data-label="tool.rules">${T('tool.rules')}</span></span></a>
     <button class="btn tool wood" type="button" id="over" aria-haspopup="dialog"><span>${endGameIcon()}<span class="tool-word" data-label="tool.end">${T('tool.end')}</span></span></button>
   </div>
 
 `;
 
-export const questionPart = questions;
-export function tablePart() {
-  return { board: head() + `<div class="centre">${pile()}</div>` + seats() + suitChoice() + announcer(),
+export { default as buildQuestionPart } from './question.mjs';
+export function buildTablePart() {
+  return { board: renderTableScenery() + renderTableHeading() + `<div class="centre">${pile()}</div>` + seats() + suitChoice() + renderAnnouncer(),
     cover: pause() + creatures() };
 }
+
+export { buildTablePart as tablePart };

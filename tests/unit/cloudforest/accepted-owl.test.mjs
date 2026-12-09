@@ -1,6 +1,6 @@
 // The accepted words and seeded choices of the Forest owl.
 import { resolveSourceUrl } from '../../lib/roots.mjs';
-import {shortOwlKey} from '../../../src/cloudforest/managers/table/table-scene.mjs';
+import {findShortOwlKey as shortOwlKey} from '../../../src/cloudforest/managers/table/table-scene.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';

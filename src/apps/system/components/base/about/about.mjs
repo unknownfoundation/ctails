@@ -1,21 +1,21 @@
 // The two System sheets credit the Foundation and shared assets in the same place.
-import { T } from '../../../build/locales.mjs';
-import { ABOUT_LINKS } from '../../../build/config.mjs';
-import { E } from '../../../../../../scripts/build/escape.mjs';
-import { maker } from '../../../../../shared/views/windows/maker-link.mjs';
+import { renderWord } from '../../../build/locales.mjs';
+import { aboutLinks } from '../../../build/config.mjs';
+import { escapeHtmlValue } from '../../../../../../scripts/build/escape.mjs';
+import { renderMakerLink } from '../../../../../shared/views/windows/maker-link.mjs';
 
-export function aboutFoot({ serviceIcons = false } = {}) {
-  const link = (address, name) => `<a href="${E(address)}" target="_blank" rel="noopener">${name}<span class="vh"> ${T('common.newTab')}</span></a>`;
-  const icons = serviceIcons ? `<p>${T('about.serviceArtwork', {
-    icons: link(ABOUT_LINKS.architectureIcons, T('credits.architectureIcons')),
-    terms: link(ABOUT_LINKS.awsSiteTerms, T('attribution.siteTerms')),
+export function renderAboutFoot({ serviceIcons: hasServiceIcons = false } = {}) {
+  const renderNewTabLink = (address, name) => `<a href="${escapeHtmlValue(address)}" target="_blank" rel="noopener">${name}<span class="vh"> ${renderWord('common.newTab')}</span></a>`;
+  const icons = hasServiceIcons ? `<p>${renderWord('about.serviceArtwork', {
+    icons: renderNewTabLink(aboutLinks.architectureIcons, renderWord('credits.architectureIcons')),
+    terms: renderNewTabLink(aboutLinks.awsSiteTerms, renderWord('attribution.siteTerms')),
   })}</p>\n  ` : '';
   return `<footer class="sh-wrap sh-foot" id="about">
-  <h2>${T('about.foot.button')}</h2>
-  <p>${T('credits.codeLicence')}</p>
-  <p>${T('about.parts.unofficial.text')}</p>
-  <p>${T('credits.textLicence')} ${link(ABOUT_LINKS.documentationLicence, T('credits.ownLicence'))}.</p>
-  <p>${T('about.fonts')} ${link(ABOUT_LINKS.fontsLicence, T('credits.facesLicence'))}.</p>
-  ${icons}${maker(T('about.foot.makerAddress'), T, link)}
+  <h2>${renderWord('about.foot.button')}</h2>
+  <p>${renderWord('credits.codeLicence')}</p>
+  <p>${renderWord('about.parts.unofficial.text')}</p>
+  <p>${renderWord('credits.textLicence')} ${renderNewTabLink(aboutLinks.documentationLicence, renderWord('credits.ownLicence'))}.</p>
+  <p>${renderWord('about.fonts')} ${renderNewTabLink(aboutLinks.fontsLicence, renderWord('credits.facesLicence'))}.</p>
+  ${icons}${renderMakerLink(renderWord('about.foot.makerAddress'), renderWord, renderNewTabLink)}
 </footer>`;
 }

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { setImmediate } from 'node:timers/promises';
 import { gzipSync } from 'node:zlib';
 import { renderListScript } from '../../../scripts/build/parts.mjs';
 import { page as renderPage } from '../../../src/apps/cloudballoon/components/page/page.mjs';
@@ -70,6 +71,46 @@ function madePage(search, { catalogue = JSON.stringify(envelope), delay = false,
     },
   });
 }
+
+it('openArea waits for Start through a slow area decode', async () => {
+  const page = madePage('');
+  await page.ready;
+  let turns = 0;
+  let disabledWhileDecoding;
+  let decoded;
+  page.decodeNext(response => {
+    disabledWhileDecoding = page.start.disabled;
+    decoded = (async () => {
+      while (turns < 2500) {
+        await setImmediate();
+        turns++;
+      }
+      return response.json();
+    })();
+    return decoded;
+  });
+  try {
+    await openArea(page, 'storage');
+    assert.equal(disabledWhileDecoding, true);
+    assert.equal(turns, 2500);
+    assert.equal(page.start.disabled, false);
+    assert.deepEqual(page.logged, []);
+  } finally {
+    await decoded;
+  }
+});
+
+it('openArea promptly reports an area decode failure', { timeout: 10000 }, async () => {
+  const page = madePage('');
+  await page.ready;
+  page.decodeNext(() => Promise.reject(new Error('planted decode failure')));
+  await assert.rejects(openArea(page, 'storage'), {
+    message: /Setup loaded storage: Start is disabled; logged errors: planted decode failure/,
+  });
+  assert.equal(page.start.disabled, true);
+  assert.equal(page.notice().words, 'The questions didn’t load.');
+  assert.deepEqual(page.logged, ['planted decode failure']);
+});
 
 it('a delayed decode failure opens Setup with Retry before a requested dialog', async () => {
   const page = madePage('?dialog=about', { delay: true });

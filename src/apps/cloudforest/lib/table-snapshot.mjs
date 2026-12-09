@@ -1,4 +1,4 @@
-// A pointer selects the only recoverable checkpoint. Compare and replace it under one origin-wide lock.
+// A pointer selects the only recoverable checkpoint.
 import { GAME } from '../../../cloudforest/engine/offer.mjs';
 
 export const CURRENT_GAME_KEY = 'cloudforest.game.current';

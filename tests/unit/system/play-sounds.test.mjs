@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const script = readFileSync(resolveSourceUrl('src/apps/system/features/play-sounds.js'), 'utf8');
+const script = ["src/apps/system/features/sound-measurement.mjs", "src/apps/system/features/sound-envelope.mjs", "src/apps/system/features/sound-contexts.mjs", "src/apps/system/features/sound-timing.mjs", "src/apps/system/features/play-sounds.js"].map(path => readFileSync(resolveSourceUrl(path), 'utf8').replace(/^export /gm, '')).join('\n');
 
 function soundTiles(products) {
   const tiles = products.flatMap(({ id }) => {

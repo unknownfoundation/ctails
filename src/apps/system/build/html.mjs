@@ -1,14 +1,14 @@
 // The sheets escape markup and write calendar dates with the family's locale.
-import { E } from '../../../../scripts/build/escape.mjs';
-import { T } from './locales.mjs';
+import { escapeHtmlValue } from '../../../../scripts/build/escape.mjs';
+import { renderWord } from './locales.mjs';
 
 const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-function dmy(iso) {
+function formatDayMonthYear(iso) {
   const [year, month, day] = iso.split('-').map(Number);
-  return T('date.day', { day, month: T(`month.${MONTH_KEYS[month - 1]}`), year });
+  return renderWord('date.day', { day, month: renderWord(`month.${MONTH_KEYS[month - 1]}`), year });
 }
-const time = (iso) => `<time datetime="${E(iso)}">${dmy(iso)}</time>`;
+const renderTimeElement = (iso) => `<time datetime="${escapeHtmlValue(iso)}">${formatDayMonthYear(iso)}</time>`;
 
-const signed = value => value.startsWith('−') ? T('number.negative', { value: E(value.slice(1)) }) : E(value);
+const formatSignedFigure = value => value.startsWith('−') ? renderWord('number.negative', { value: escapeHtmlValue(value.slice(1)) }) : escapeHtmlValue(value);
 
-export { E, dmy, signed, time };
+export { escapeHtmlValue, formatDayMonthYear, formatSignedFigure, renderTimeElement };

@@ -3,11 +3,11 @@
     // Wait for the typefaces before starting the entrance. The head would otherwise jump from rest back to its first frame.
     var ink = function () { view.classList.add('inked'); root.classList.add('inks-ready'); };
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(ink, ink); else ink();
-    $$(TFRAME, view).forEach(fitTable);
+    $$(COMPARISON_FRAME, view).forEach(fitTable);
     if (target) {
-      if (isRow(target)) setRow(target, true, false);
-      if (!returning) bring(target);
-      jumpFocus(target);
+      if (isRow(target)) setRowOpen(target, true, false);
+      if (!isReturning) revealPageTarget(target);
+      focusTargetHeading(target);
     }
-    followMarks();
+    updateCurrentPanel();
   }

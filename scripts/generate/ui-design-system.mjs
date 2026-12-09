@@ -5,12 +5,12 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { escapeHtml as escape } from '../build/escape.mjs';
-import { word } from '../../src/cloudsoup/build/locales.mjs';
+import { readRawWord } from '../../src/cloudsoup/build/locales.mjs';
 import { PUBLIC_PRODUCTS, ROOT } from '../build/places.mjs';
 import { code, parseSource, prose, rule, table } from './design-system/source.mjs';
 import { renderTokens, tokenContext } from './design-system/tokens.mjs';
 import { controlMinimum } from './design-system/control-targets.mjs';
-import { raw as systemWord } from '../../src/apps/system/build/locales.mjs';
+import { readRawWord as systemWord } from '../../src/apps/system/build/locales.mjs';
 import { BUTTON_FAMILIES } from '../../src/apps/system/components/base/button/button-families.mjs';
 import { specimenStyles } from './design-system/specimen-styles.mjs';
 import { embeddedAssets } from './design-system/assets.mjs';
@@ -36,7 +36,7 @@ const CONTROL_WIDTH = 320;
 const CONTROL_FRAME_HEIGHT = 96;
 const widths = { both: [DESKTOP_WIDTH, PHONE_WIDTH], desktop: [DESKTOP_WIDTH], phone: [PHONE_WIDTH], control: [CONTROL_WIDTH] };
 const jsonText = value => JSON.stringify(value).replaceAll('<', '\\u003c');
-const productName = product => `${word('masthead.cloud')} ${word('bar.products.' + product)}`;
+const productName = product => `${readRawWord('masthead.cloud')} ${readRawWord('bar.products.' + product)}`;
 const sourceOf = site => documentPath(site) + '.source.md';
 function specimen({ root, site, assets, specimens, context }, argument) {
   const [reference, label] = argument.split(' | ');
@@ -82,7 +82,7 @@ function buttonFamilyTable(product) {
   const names = BUTTON_FAMILIES[product];
   if (!names) throw new Error('Unknown button family ' + product);
   return `<div class="table-wrap"><table data-button-family><thead><tr><th scope="col">${escape(productName(product))}</th></tr></thead><tbody>
-${names.map(name => `<tr><th scope="row">${escape(systemWord(name))}</th></tr>`).join('\n')}
+${Object.values(names).map(name => `<tr><th scope="row">${escape(systemWord(name))}</th></tr>`).join('\n')}
 </tbody></table></div>`;
 }
 

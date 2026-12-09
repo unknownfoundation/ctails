@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
 const features = new URL('../../../src/apps/cloudforest/features/', import.meta.url);
-const scripts = ['pause', 'dialogs', 'play-table', 'play-question'].map(name =>
+const scripts = ['pause', 'dialogs', 'managers/table/table-opening','managers/table/table-session-actions','managers/table/table-painting','managers/table/table-leaving', 'managers/table/table-control-routing','play-question'].map(name =>
   readFileSync(resolveSourceUrl(new URL(name + '.js',features)), 'utf8')).join('\n');
 
 function element(dataset = {}) {
@@ -105,7 +105,7 @@ describe('Forest pause controls', () => {
       table.querySelectorAll=()=>mounted;
       d.getElementById=id=>id==='draw-card'?null:pause;
       const scene={moves:[],cues:[],focus:'first'};
-      const paint=runInNewContext(['focus','play-table'].map(name=>
+      const paint=runInNewContext(['focus','managers/table/table-opening','managers/table/table-session-actions','managers/table/table-painting','managers/table/table-leaving'].map(name=>
         readFileSync(resolveSourceUrl(new URL(name+'.js',features)),'utf8')).join('\n')+`
         readScene=()=>scene;
         ({rememberTableFocus,paintPlaying})`,{

@@ -80,8 +80,6 @@ body:has(:modal, [data-window-open], dialog[open]:not(.family-sheet-reading)) {
   outline-offset: calc(var(--line) * -1); border-radius: var(--r-2); }
 .fam-btn:focus-visible, .fam-btn.is-focus { outline: var(--line) solid var(--fam-focus, currentColor); outline-offset: 0; }
 
-.fam-says { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); overflow: hidden; clip-path: inset(50%); white-space: pre; }
-
 .fam-project { align-items: center; padding-inline: var(--s-2); }
 .fam-title { font-weight: var(--label-w); white-space: nowrap; }
 

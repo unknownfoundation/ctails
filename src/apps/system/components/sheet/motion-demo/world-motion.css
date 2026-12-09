@@ -1,0 +1,28 @@
+.mv-press { --_d: var(--d-1); --_e: var(--e-out); --_from: translateY(var(--press)); }
+.mv-press .mover { block-size: var(--s-6); inline-size: var(--s-8); }
+.mv-open { --_d: var(--d-3); --_e: var(--e-settle); --_from: translateY(var(--s-6)); --_from-o: 0; }
+.mv-open .mover { align-self: end; inline-size: 80%; block-size: var(--s-8); border-radius: var(--r-3) var(--r-3) 0 0; background: var(--raised); }
+.mv-arrive { --_d: var(--d-4); --_e: var(--e-settle); --_from: translateY(calc(var(--s-8) * -1.75)) rotate(var(--stamp-tilt)); --_from-o: 0;
+  --_near: translateY(calc(var(--s-2) * -1)); --_rest: rotate(var(--stamp-tilt)); }
+.mv-arrive .mover { inline-size: var(--s-7); block-size: var(--s-8); background: var(--raised); box-shadow: var(--s-1) var(--s-1) 0 var(--shadow); }
+.mv-turn { --_d: var(--d-4); --_e: var(--e-in-out); --_rest: rotateY(var(--turn)); --_from: rotateY(0deg); --_near: rotateY(var(--turn-near)); }
+.mv-turn .mover { position: relative; inline-size: var(--s-8); block-size: calc(var(--s-8) + var(--s-5)); background: none; transform-style: preserve-3d; }
+.mv-turn .mover > i { position: absolute; inset: 0; border-radius: var(--r-2); backface-visibility: hidden; background: var(--obj-2); }
+.mv-turn .mover > i + i { background: var(--raised); transform: rotateY(var(--turn)); }
+.mv-cross { --_d: var(--d-5); --_e: var(--e-in-out); --_rest: translateX(calc(100cqw - var(--s-7) - var(--s-5))); --_from: translateX(0);
+  --_near: translateX(calc(100cqw - var(--s-7) - var(--s-5) - var(--s-3))); }
+.mv-cross .mover { position: absolute; inset-inline-start: var(--s-3); border-radius: var(--r-round); }
+.mv-scene { --_d: var(--d-6); --_e: var(--e-in-out); --_rest-o: var(--night-to); --_from-o: 0; --_from: none; --_near: none; --_near-o: calc(var(--night-to) - 0.1); }
+.mv-scene .mover { position: absolute; inset: 0; inline-size: auto; block-size: auto; border-radius: 0; background: var(--dim); }
+.mv-enter { --_d: var(--d-7); --_e: var(--e-out); --_from: translateY(calc(var(--s-8) * -2.5)); --_near: translateY(calc(var(--s-2) * -1)); }
+.mv-enter .mover { position: absolute; inline-size: var(--s-8); block-size: var(--s-8); border-radius: var(--r-round); inset-block-end: calc(33% - var(--s-6)); }
+.bands { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(3, 1fr); }
+.bands i { display: block; }
+.bands i:nth-child(1) { background: var(--obj-1); } .bands i:nth-child(2) { background: var(--obj-3); } .bands i:nth-child(3) { background: var(--ground); }
+.mv-enter .stage::after { content: ""; position: absolute; inset: 66.6% 0 0; background: var(--ground); }
+.mv-state .stage { padding: var(--s-3); }
+.mv-state .yes .chip > span { transition: transform var(--d-2) var(--e-out); }
+.mv-state .no .chip > span, .mv-state .no .chip > span::after { transition: none; }
+.mv-state .stage.is-start .chip > span { transform: none; color: var(--l-ink); }
+.mv-state .stage.is-start .chip > span::after { opacity: 0; }
+.mv-state .stage.is-start .chip .n { background: var(--l-bg); color: var(--l-ink); }

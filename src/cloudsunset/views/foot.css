@@ -21,9 +21,8 @@
 .close-ray.ray-short { width: calc(var(--close-sun) * 0.14); }
 .close-heron { position: absolute; right: var(--heron-r); bottom: var(--s-6); height: var(--heron-w); width: auto; display: block; }
 .close-heron .heron-asleep { opacity: 1; }
-/* the foot's words: the family's foot (src/family/components/foot), one row centred on the page's axis; nothing of
-   it is drawn here but the leaving mark's size inside the maker's link */
-.ft-maker .out-mark { margin-inline-start: var(--s-1); }
+/* Keep the leaving mark beside the maker's name, and preserve a full touch target without adding list padding on a phone. */
+.ft-maker .leaving-mark { margin-inline-start: var(--s-1); }
 @media (max-width: 63.99rem) {
   .ft-maker-li { padding-block: 0; }
   .ft-maker { display: inline-flex; align-items: center; min-height: var(--target); }

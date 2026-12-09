@@ -1,0 +1,3 @@
+.notice-specimens { display: grid; gap: var(--control-gap); }
+
+.notice-specimens .notice-specimen { inline-size: min(var(--notice-width), 100%); }

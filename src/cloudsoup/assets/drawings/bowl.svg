@@ -1,7 +1,7 @@
 <svg class="bowl" viewBox="220 60 420 340" aria-hidden="true" focusable="false">
 <defs><path id="fc" d="M19 47H56V34H49.75A15 15 0 1 0 21.26 25.24A11 11 0 1 0 19 47Z"/></defs>
-<rect class="pb" x="232" y="384" width="396" height="12" rx="6"/>
-<g class="reg-a"><g class="py" transform="translate(-5 0)"><rect x="560" y="74" width="16" height="200" rx="8" transform="rotate(22 568 174)"/><circle cx="606" cy="80" r="12"/><path d="M354 272H614A130 108 0 0 1 354 272Z"/><rect x="342" y="256" width="284" height="20" rx="10"/><use href="#fc" transform="translate(372 74) scale(3.6)"/></g></g><g class="reg-b ov"><g class="pb" transform="translate(11 9)"><rect x="560" y="74" width="16" height="200" rx="8" transform="rotate(22 568 174)"/><circle cx="606" cy="80" r="12"/><path d="M354 272H614A130 108 0 0 1 354 272Z"/><rect x="342" y="256" width="284" height="20" rx="10"/><use href="#fc" transform="translate(372 74) scale(3.6)"/></g></g>
-<g class="pk bowl-l">{{inBowl}}</g>
+<rect class="print-blue" x="232" y="384" width="396" height="12" rx="6"/>
+<g class="reg-a"><g class="print-yellow" transform="translate(-5 0)"><rect x="560" y="74" width="16" height="200" rx="8" transform="rotate(22 568 174)"/><circle cx="606" cy="80" r="12"/><path d="M354 272H614A130 108 0 0 1 354 272Z"/><rect x="342" y="256" width="284" height="20" rx="10"/><use href="#fc" transform="translate(372 74) scale(3.6)"/></g></g><g class="reg-b overprint"><g class="print-blue" transform="translate(11 9)"><rect x="560" y="74" width="16" height="200" rx="8" transform="rotate(22 568 174)"/><circle cx="606" cy="80" r="12"/><path d="M354 272H614A130 108 0 0 1 354 272Z"/><rect x="342" y="256" width="284" height="20" rx="10"/><use href="#fc" transform="translate(372 74) scale(3.6)"/></g></g>
+<g class="print-knockout bowl-l">{{inBowl}}</g>
 {{escaped}}
 </svg>

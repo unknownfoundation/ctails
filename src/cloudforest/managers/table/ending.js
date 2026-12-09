@@ -18,13 +18,6 @@
   const RING_OUT = 40, RING_IN = 22, STAR_OFFSET = 16;
   const FIREFLIES = {y1:130,x2:122,y2:116,y3:88,x4:128,y4:76};
   const THREE_WINNERS = 3, FOUR_WINNERS = 4;
-  // Beats use tenths of a second so CSS and the sound cue share the same family duration.
-  const TWO_PLACES_AWARDS = [0,14,32,44];
-  const THREE_PLACES_AWARDS = [0,10,20,36,46];
-  const FOUR_PLACES_AWARDS = [0,9,19,28,42,50];
-  const AWARD_TIMINGS = [null,null,TWO_PLACES_AWARDS,THREE_PLACES_AWARDS,FOUR_PLACES_AWARDS];
-  const SHARED_SECOND_AWARDS = [0,9,19,36,48];
-  const SOLO_AWARDS_WAVE = 8;
   let endDrawings, awardFinish, awardCheer;
 
   function fillDrawing(name, slots) {
@@ -118,7 +111,7 @@
     const item = playElement('li','end-miss');
     Object.assign(item.dataset,{card:miss.id,seat:miss.seat});
     const heading = playElement('header','end-miss-head');
-    const suit = cardSuit(card);
+    const suit = readCardSuit(card);
     const rank = playElement('span','end-rank',card.rank);
     rank.dataset.suit = suit;
     rank.insertAdjacentHTML('beforeend','<svg class="sign" aria-hidden="true"><use href="#s-'+suit+'"></use></svg>');
@@ -143,44 +136,8 @@
     awardFinish = awardCheer = undefined;
   }
 
-  function endAwardTiming(groups) {
-    // When a place is shared, its seats take their cue together.
-    const sharedSecond = groups.length===THREE_WINNERS && groups[1].seats.length===2 && groups[2].place===FOUR_WINNERS;
-    if (sharedSecond) return SHARED_SECOND_AWARDS;
-    if (groups.length>1) return AWARD_TIMINGS[groups.length];
-    const finish = DATA.shared.awards.durationMs / ms('--award-unit');
-    return [0,finish-SOLO_AWARDS_WAVE,finish];
-  }
-
-  function startEndCeremony(timing, placeCount, hasWinner) {
-    const [allAt, finish] = timing.slice(placeCount);
-    end.style.setProperty('--award-all-at',allAt);
-    end.style.setProperty('--award-all-length',finish-allAt);
-    const unit = ms('--award-unit');
-    const duration = narrow.matches ? ms('--winner-moment') : finish * unit;
-    const cheerAt = narrow.matches ? 0 : timing[placeCount-1] * unit;
-    void end.offsetWidth;
-    end.classList.add('end-animated');
-    awardFinish = window.setTimeout(finishEndCeremony,duration);
-    if (hasWinner) awardCheer = window.setTimeout(()=>{
-      if (main.dataset.screen==='end') play('win');
-    },cheerAt);
-  }
-
-  async function showPlayReport(tablePosition, animateEnd = true, retrying = false) {
-    const names = Object.fromEntries(tablePosition.seats.map(row => [row.id,playName(row.id)]));
-    const result = readEnding(tablePosition,names);
-    if (!result) return;
-    if (!end) {
-      try { await loadEnd(); }
-      catch (error) {
-        if (retrying) throw error;
-        const retry = () => showPlayReport(tablePosition, animateEnd, true);
-        showPartError(error, showPlayReport, retry);
-        return;
-      }
-    }
-    const {groups,unit,winners,heading,misses,awardColumns,activeMs,completedTurns} = result;
+  function paintEndReport(tablePosition,result,animateEnd) {
+    const {groups,unit,heading,misses,awardColumns,activeMs,completedTurns} = result;
     $('.end-time',end).textContent=word('end.activeTime',{time:tableClock(activeMs)});
     const turns=$('.end-turns',end);
     if (turns) turns.textContent=word('end.turns',{count:completedTurns},completedTurns);
@@ -197,12 +154,28 @@
     places.toggleAttribute('data-one-winner',leaders.length===1);
     places.style.setProperty('--award-columns',awardColumns);
     places.replaceChildren(...groups.map((group,index) => {
-      const beatIndex = groups.length - index - 1;
-      const beat = timing && {at:timing[beatIndex],length:timing[beatIndex+1]-timing[beatIndex]};
+      const beat=selectAwardBeat(timing,groups.length-index-1);
       return paintEndGroup(group,unit,group.split,beat,group.slots);
     }));
     $('.end-misses',end).hidden = misses.length === 0;
     $('.missed',end).replaceChildren(...misses.map(paintEndMiss));
+    return timing;
+  }
+
+  async function showPlayReport(tablePosition, animateEnd = true, retrying = false) {
+    const names = Object.fromEntries(tablePosition.seats.map(row => [row.id,playName(row.id)]));
+    const result = readEnding(tablePosition,names);
+    if (!result) return;
+    if (!end) {
+      try { await loadEnd(); }
+      catch (error) {
+        if (retrying) throw error;
+        const retry = () => showPlayReport(tablePosition, animateEnd, true);
+        showPartError(error, showPlayReport, retry);
+        return;
+      }
+    }
+    const timing=paintEndReport(tablePosition,result,animateEnd);
     d.getElementById(END_AGAIN).onclick = event => { event.preventDefault(); replayPosition().catch(error => showPartError(error, replayPosition, replayPosition)); };
     d.getElementById(END_OTHER).onclick = event => { event.preventDefault(); returnToGameChoice().catch(showGameProblem); };
     end.hidden = false;
@@ -211,7 +184,7 @@
     end.dataset.seats = tablePosition.seats.length;
     finishEndCeremony();
     main.dataset.screen = 'end';
-    if (timing) startEndCeremony(timing,groups.length,winners.length>0);
+    if (timing) startEndCeremony(timing,result.groups.length,result.winners.length>0);
     window.scrollTo({top:0,behavior:'instant'});
     focusPlay(d.getElementById(END_HEADING));
   }

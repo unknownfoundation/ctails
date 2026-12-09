@@ -1,7 +1,9 @@
-// Preview and settle the same rule effect without changing the hand or stock.
+// The preview needs the effect count that the game applies after a verdict.
+import {JOKER_KIND_ID,NUMBER_KIND} from '../deck/deck-vocabulary.mjs';
+import {handZone} from '../hands.mjs';
 export const LAST_CARD_QUEEN='queen';
-export const LAST_CARD_JOKER='joker';
-export const LAST_CARD_NUMBER='number';
+export const LAST_CARD_JOKER=JOKER_KIND_ID;
+export const LAST_CARD_NUMBER=NUMBER_KIND;
 const LAST_CARD_RIGHT='right';
 
 export function pendingCardEffect({kind,outcome,remaining,rule}) {
@@ -14,6 +16,6 @@ export function pendingCardEffect({kind,outcome,remaining,rule}) {
 export function questionCardEffect(table,outcome) {
   const question=table.question;
   const {kind}=table.cardPlaces[question.placeId];
-  const remaining=table.zones['hand:'+question.seats[0]].length;
+  const remaining=table.zones[handZone(question.seats[0])].length;
   return pendingCardEffect({kind,outcome,remaining,rule:table.rules.game});
 }

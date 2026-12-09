@@ -13,11 +13,7 @@
     overscroll-behavior-x: contain; padding-block-end: var(--s-2); }
   .dresses.shared > .dress { scroll-snap-align: start; }
 }
-@media (max-width: 51.99rem) {
-  .motion-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-block-end: var(--s-2); }
-  .motion-list > .mo { flex: 0 0 88%; min-inline-size: 0; scroll-snap-align: start; }
-}
-.dresses.shared:focus-visible, .motion-list:focus-visible { outline: var(--line) solid var(--sh-focus); outline-offset: var(--ring-gap); }
+.dresses.shared:focus-visible { outline: var(--line) solid var(--sh-focus); outline-offset: var(--ring-gap); }
 .short-mini { min-block-size: 0; }
 .states { display: flex; flex-wrap: nowrap; gap: var(--s-3); margin: 0; padding: var(--s-2) var(--s-1); list-style: none; overflow-x: auto; }
 .states > li { display: grid; justify-items: start; gap: var(--s-2); flex: none; }
@@ -30,7 +26,3 @@
 .st { display: grid; align-content: start; gap: var(--s-2); margin: 0; min-inline-size: 0; }
 .st > figcaption, .cap { color: var(--l-soft); font-weight: 700; }
 .st-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
-
-.notice-specimens { display: grid; gap: var(--control-gap); }
-
-.notice-specimens .notice-specimen { inline-size: min(var(--notice-width), 100%); }

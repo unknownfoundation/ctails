@@ -4,16 +4,16 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { AREAS, ASSETS, SITE, byId } from '../../../src/cloudsoup/build/read-reference.mjs';
-import { NAME_ORDER } from '../../../src/cloudsoup/reference/record-kinds.mjs';
+import { areas as AREAS, bundledAssets as ASSETS, siteIdentity as SITE, cardById as byId } from '../../../src/cloudsoup/build/read-reference.mjs';
+import { NAME_ORDER } from '../../../src/cloudsoup/build/search-index.mjs';
 import { NOT_SHOWN } from './unshown.mjs';
-import { searchResults } from '../../../src/cloudsoup/managers/search/search-results.mjs';
+import { matchSearchResults as searchResults } from '../../../src/cloudsoup/managers/search/search-results.mjs';
 import { DIST, built, texts, excuse, cardArticle, cardFields } from './page-records.mjs';
 import { readPart } from '../../../scripts/build/parts.mjs';
 import { E } from '../../../scripts/build/escape.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { makeDomId } from '../../../src/family/lib/addresses.mjs';
-import { briefArea } from '../../../src/cloudsoup/views/reference/brief-and-empty-areas.mjs';
+import { renderBriefArea as briefArea } from '../../../src/cloudsoup/views/reference/brief-and-empty-areas.mjs';
 
 const FIELD = (ref) => `data-field="${E(ref)}"`;
 const registry = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudsoup/pages.json')));
@@ -191,7 +191,8 @@ describe('the integrated pages', () => {
     find.form = element();
     const page = { d: { createElement: element }, $: element, found: element(), find,
       drop: element(), clearB: element(), searchOpenB: element(), closeB: element() };
-    const script = readFileSync(resolveSourceUrl('src/apps/cloudsoup/features/search.js'), 'utf8');
+    const script = ['src/apps/cloudsoup/components/views/reference/search-result-group.js', 'src/apps/cloudsoup/features/search.js']
+      .map(path => readFileSync(resolveSourceUrl(path), 'utf8')).join('\n');
     runInNewContext(script, page);
     const id = 'area/a:b';
     const headingId = makeDomId('results-' + id);

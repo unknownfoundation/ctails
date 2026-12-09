@@ -1,7 +1,6 @@
 .card .field { gap: normal; box-shadow: none; }
 .card:has(.caption) .field { margin-block-end: var(--card-caption-gap); }
-/* the card's rows: the corner's room, the field (the picture and the kind's words) and the caption; a name that wraps
-   to more lines takes its room from the field, whose picture shrinks first, so nothing lies over the name or the kind */
+/* The field and caption keep separate room so the picture cannot overlap the name. */
 .card { position: relative; display: flex; flex-direction: column; min-block-size: 0;
   inline-size: var(--cw, var(--default-card-width)); aspect-ratio: 1 / var(--card-height-share); border-radius: var(--r-2); container-type: inline-size;
   background: var(--c); color: var(--suit-ink); text-align: start; box-shadow: var(--card-shadow, var(--shadow-lying)); --c: var(--what); --cf: var(--what-f); }
@@ -10,9 +9,7 @@
 [data-suit="which"] { --c: var(--which); --cf: var(--which-f); }
 [data-suit="how"] { --c: var(--how); --cf: var(--how-f); }
 .rk { font: 700 var(--t-3)/var(--lh-tight) var(--display); }
-/* The suits are coloured so that they stand out: a card's corner is a small cream tab (the paper,
-   --r-mark) holding the rank in the dark ink and the suit's sign in its suit's colour (the card's body), as tall as
-   the rank's capitals. Each sign on the tab: what 4.34:1, when 3.22:1, which 4.83:1, how 3.97:1. */
+/* The cream corner keeps the rank and suit sign legible against the card's colour. */
 .card .corner { position: absolute; inset-inline-start: var(--card-index-inset); inset-block-start: var(--card-index-inset); z-index: 1; display: flex; align-items: center; gap: var(--s-1);
   padding: 0 calc(var(--s-1) / 2); border-radius: var(--r-mark); background: var(--paper); color: var(--paper-ink); font: 700 var(--t-3)/var(--lh-tight) var(--display); }
 .card .corner .rk { font: inherit; }
@@ -36,8 +33,7 @@
 /* the area's name stands alone on its caption, centred under the picture */
 .card .caption[data-caption="area"] { justify-content: center; padding-inline: var(--s-1); text-align: center; }
 .caption-text { min-inline-size: 0; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* a card's words grow with the card: the kind's label and the caption are a share of the card's width (never under the least size a word keeps),
-   and the corner's height and sign are the label's size times a share more, so the larger step of a hand reads larger; sized here, in one place */
+/* The label and corner scale together with the card, subject to the label's minimum size. */
 .table .card { --card-label-size: max(var(--table-card-name-size), calc(var(--cw, var(--default-card-width)) * var(--card-label-share)));
   --corner-size: calc(var(--card-label-size) * var(--card-corner-scale)); }
 .table .card .corner { font-size: var(--corner-size); }

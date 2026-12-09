@@ -1,4 +1,4 @@
-  // The native reading sheet returns to the footer, or to the bar when opened by address.
+  // The native reading sheet returns to the foot, or to the bar when opened by address.
   const about = document.getElementById("about");
   const aboutOpen = document.querySelector(".about-open");
   const pageStart = document.querySelector(".fam-item");

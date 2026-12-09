@@ -1,15 +1,15 @@
 // Forest browser actions trigger a scheduled score. The audio nodes record calls without a speaker.
 import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { CONFIG as sharedConfig, DECK } from '../../../src/cloudforest/build/config.mjs';
-import {tableEngine} from '../../../src/cloudforest/engine/table.mjs';
+import {createTableEngine as tableEngine} from '../../../src/cloudforest/engine/table.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { soundScript } from '../../../scripts/build/sound.mjs';
 import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
-import { seeded } from '../../../src/shared/adapters/random.mjs';
-import { rules } from '../../../src/cloudforest/build/rules.mjs';
+import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
+import { findGameRules as rules } from '../../../src/cloudforest/build/rules.mjs';
 import {dealFlights} from './deal-flights.mjs';
 import { card, makeSeats } from './fixtures.mjs';
 

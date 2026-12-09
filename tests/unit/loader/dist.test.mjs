@@ -24,6 +24,7 @@ const pageOf = (head) => `<!doctype html><html><head>${head}</head><body></body>
 function makeRepository({ sharedFile, withParts = true }) {
   const root = mkdtempSync(join(tmpdir(), 'dist-test-'));
   cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+  writeFileSync(join(root, 'scripts/check/weight/budgets.json'), JSON.stringify({ default: FIVE_HUNDRED_KILOBYTES, sites: {} }));
   writeFixtureMap(root);
   mkdirSync(join(root, 'src/apps', 'a'), { recursive: true });
   mkdirSync(join(root, 'src/apps', 'a', 'dist', 'a'), { recursive: true });
@@ -131,8 +132,8 @@ describe('the budget of a first load, as the build holds it', () => {
     const root = makeRepository({ sharedFile: '../family/fonts/face.woff2' });
     t.after(() => rmSync(root, { recursive: true }));
     const family = join(root, 'src/family');
-    for (const path of ['features/sound.js', 'features/press-sound.js', 'config/sounds.json']) {
-      mkdirSync(join(family, path.split('/')[0]), { recursive: true });
+    for (const path of ['features/sound.js', 'features/sound-player.js', 'features/sound/sound-synthesis.js', 'features/press-sound.js', 'config/sounds.json']) {
+      mkdirSync(join(family, path.slice(0, path.lastIndexOf('/'))), { recursive: true });
       copyFileSync(resolveSourceUrl('src/family/' + path), join(family, path));
     }
     const dist = join(root, 'src/apps/a/dist');

@@ -5,21 +5,22 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { E as existingBuildEscape } from '../../../scripts/build/escape.mjs';
-import { E } from '../../../src/apps/cloudballoon/build/html.mjs';
-import { explanationMark, questionSource, questionView } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
-import { reportView } from '../../../src/apps/cloudballoon/components/end-report/report-view.mjs';
+import { escapeHtml as E } from '../../../scripts/build/escape.mjs';
+import { explanationMark, questionView } from '../../../src/cloudballoon/views/quiz/question-view.mjs';
+import { questionSource } from '../../../src/cloudballoon/managers/session/evidence.mjs';
+import { reportView } from '../../../src/cloudballoon/views/quiz/report-view.mjs';
 import { say } from '../../../src/cloudballoon/build/locales.mjs';
-import { pool, SERVICES } from '../../../src/apps/cloudballoon/build/content.mjs';
+import { QUESTION_POOL as pool, SERVICES_BY_CARD_KEY as SERVICES } from '../../../src/cloudballoon/build/read-catalogue.mjs';
 import { parse, textOf } from '../../../scripts/check/html.mjs';
 import { choiceFace } from '../../../src/shared/views/controls/choice-face.mjs';
 import { renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
-import { controls, start, step } from '../../../src/apps/cloudballoon/lib/quiz.mjs';
-import { answers } from '../../../src/cloudballoon/adapters/answer-history.mjs';
+import { controls, start, step } from '../../../src/cloudballoon/engine/sitting.mjs';
+import { createAnswerHistory as answers } from '../../../src/cloudballoon/adapters/answer-history.mjs';
 import { question, rules, signalAt, storeOf, wrappedSelectionSource } from './fixtures.mjs';
 
 const src = new URL('../../../src/apps/cloudballoon/', import.meta.url);
 const source = path => readFileSync(resolveSourceUrl(new URL(path,src)), 'utf8');
-const questionScript = source('features/question.js');
+const questionScript = ['features/managers/scene/score-flight.js', 'features/managers/session/question-controls.js', 'features/managers/session/verdict-presentation.js', 'features/managers/session/report-presentation.js', 'features/question.js'].map(source).join('\n');
 function feature(choices = []) {
   const element = { outerHTML: '', addEventListener() {}, replaceChildren() {}, getAttribute() { return 'q1-progress question-time'; }, setAttribute() {} };
   const context = {
@@ -226,7 +227,7 @@ it('Home names the empty areas in one sentence from one template, without a comm
 });
 
 it('ordinary review uses its configured length and a drawn example uses the area’s first offer', () => {
-  const start = source('features/start.js');
+  const start = source('features/managers/session/review-sitting.js');
   const chooseLength = start.slice(start.indexOf('  function openReview()'), start.indexOf('    const position ='));
   const context = {
     params: new URLSearchParams(),

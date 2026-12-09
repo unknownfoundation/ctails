@@ -1,18 +1,18 @@
 // A link to a card in Cloud Soup, at rest, hovered and focused; Cloud Sunset's names its entry's card.
-import { T } from '../../../build/locales.mjs';
-import { service, entry } from '../../../build/content.mjs';
-import { fig } from '../../sheet/dresses/dresses.mjs';
-import { cardLink } from '../../base/service/service.mjs';
+import { renderWord } from '../../../build/locales.mjs';
+import { findSampleService, findSampleEntry } from '../../../build/sample-selection.mjs';
+import { renderFigure } from '../../sheet/dresses/dresses.mjs';
+import { renderCardLink } from '../../base/source-link/source-link.mjs';
 
 const SERVICE = 'ebs';
 const ENTRY = 'workmail';
 const CLASSES = ['', ' is-hover', ' is-focus'];
 
-function cardLinks(p, { entries }) {
-  const record = entries ? entry(ENTRY) : service(SERVICE);
-  const words = [T('state.rest'), T('state.hover'), T('state.focus')];
+function renderCardLinks(product, { entries: hasEntries }) {
+  const record = hasEntries ? findSampleEntry(ENTRY) : findSampleService(SERVICE);
+  const words = [renderWord('state.rest'), renderWord('state.hover'), renderWord('state.focus')];
   return `
-    ${fig(T('cardlink.caption'), `<ul class="rows">${CLASSES.map((c, i) => `<li>${cardLink(record, c)} <span class="soft">${words[i]}</span></li>`).join('')}</ul>`, 'full')}`;
+    ${renderFigure(renderWord('cardlink.caption'), `<ul class="rows">${CLASSES.map((stateClass, stateIndex) => `<li>${renderCardLink(record, stateClass)} <span class="soft">${words[stateIndex]}</span></li>`).join('')}</ul>`, 'full')}`;
 }
 
-export { cardLinks };
+export { renderCardLinks };

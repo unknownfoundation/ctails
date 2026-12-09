@@ -3,7 +3,7 @@ import { openSourceFiles } from '../../repository/source-files.mjs';
 import { createContext, runInContext, runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
 import { WEB_SEARCH_ENABLED } from '../../../src/shared/views/sources/web-search-config.mjs';
-import { sourcePageAddress } from '../../../src/shared/views/sources/source-links.mjs';
+import { resolveSourcePageAddress } from '../../../src/shared/lib/source-addresses.mjs';
 import { escapeHtml } from '../../build/escape.mjs';
 import { readPart } from '../../build/parts.mjs';
 import { parse, textOf, walk } from '../html.mjs';
@@ -13,14 +13,16 @@ const TIMEOUT = 1000;
 const LINES = /\n/g;
 const OUTSIDE_ADDRESS = /^https?:\/\//i;
 const SOURCE_COMMENTS = /^\/\/[^\n]*\n/gm;
-const sourceDeclarations = name => {
-  return openSourceFiles().readFile('src/family/components/source-links/' + name + '.mjs', 'utf8')
+const sourceDeclarations = (name, folder = 'components/source-links') => {
+  return openSourceFiles().readFile('src/family/' + folder + '/' + name + '.mjs', 'utf8')
     .replace(/^import [^\n]*\n/gm, '').replace(/^export /gm, '').trim();
 };
+const SOURCE_MODELS = ['source-addresses', 'source-policy'].map(name => sourceDeclarations(name, 'lib'));
 const SOURCE_DECLARATIONS = sourceDeclarations('source-links');
 const WEB_SEARCH_LINK = sourceDeclarations('web-search-link').replace(SOURCE_COMMENTS, '').trim();
 const WEB_SEARCH_DECLARATIONS = ['web-search-config', 'web-search', 'web-search-link'].map(name =>
   sourceDeclarations(name).replace(SOURCE_COMMENTS, '').trim());
+const SHARED_MODELS = SOURCE_MODELS.map(declarations => declarations.replace(SOURCE_COMMENTS, '').trim());
 const SHARED_SOURCE = SOURCE_DECLARATIONS.replace(SOURCE_COMMENTS, '').trim();
 const BALLOON_SOURCE = SOURCE_DECLARATIONS.replace(/^\/\/[^\n]*\n/, '');
 // The answer evidence is drawn once the card's answer is revealed; the view reads only these fields of the table for it.
@@ -55,15 +57,16 @@ function wordPayload(page, id) {
 function familySourceBundle(text) {
   if (!text.includes('const SOURCE_MARK =')) return '';
   const withoutComments = text.replace(SOURCE_COMMENTS, '');
-  if (!withoutComments.includes(SHARED_SOURCE)) throw new Error('browser bundle differs from the family source renderer');
-  if (!withoutComments.includes('function renderWebSearch(')) return SHARED_SOURCE;
+  if (![...SHARED_MODELS, SHARED_SOURCE].every(declarations => withoutComments.includes(declarations))) throw new Error('browser bundle differs from the family source renderer');
+  if (!withoutComments.includes('function renderWebSearch(')) return [...SHARED_MODELS, SHARED_SOURCE].join('\n');
   if (!WEB_SEARCH_DECLARATIONS.every(declarations => withoutComments.includes(declarations))) throw new Error('browser bundle differs from the family web search generator');
-  return [...WEB_SEARCH_DECLARATIONS, SHARED_SOURCE].join('\n');
+  return [...WEB_SEARCH_DECLARATIONS, ...SHARED_MODELS, SHARED_SOURCE].join('\n');
 }
 
 export function withoutFamilySource(text) {
   const blank = source => source.replace(/[^\n]/g, ' ');
-  return text.replace(SOURCE_DECLARATIONS, blank).replace(BALLOON_SOURCE, blank).replace(SHARED_SOURCE, blank).replace(WEB_SEARCH_LINK, blank);
+  return [...SOURCE_MODELS, ...SHARED_MODELS, SOURCE_DECLARATIONS, BALLOON_SOURCE, SHARED_SOURCE, WEB_SEARCH_LINK]
+    .reduce((remaining, declarations) => remaining.replace(declarations, blank), text);
 }
 
 function watchFamilySource(text) {
@@ -117,7 +120,7 @@ function checkWebSearchVerdict(links, id, place) {
 // whichever branch drew it.
 function findRenderedLinkFault({ link, factPages, cardAddress }) {
   const { href } = link.attributes;
-  if (OUTSIDE_ADDRESS.test(href)) return factPages.some(page => sourcePageAddress(page) === href) ? null : href + ' leads to a page the thread does not record';
+  if (OUTSIDE_ADDRESS.test(href)) return factPages.some(page => resolveSourcePageAddress(page) === href) ? null : href + ' leads to a page the thread does not record';
   return href === cardAddress ? null : href + ' leads to a card its fact does not stand on';
 }
 
@@ -131,7 +134,7 @@ function isMarkedEvidence(link) {
 function balloonSources({ assets, pages, page }) {
   const output = readOutput(assets, 'balloon.js');
   const entry = readDeclaration(output.text, 'answerLinks');
-  const declarations = ['questionSource', 'cardKey', 'linkSources', 'verdictReasonField'].map(name => readDeclaration(output.text, name).text);
+  const declarations = ['questionSource', 'cardKey', 'resolveLinkSources', 'verdictReasonField', 'prepareAnswerLinks', 'prepareVerdictAnswerLinks'].map(name => readDeclaration(output.text, name).text);
   const say = readDeclaration(output.text, 'say', { arrow: true });
   const WORDS = wordPayload(readOutput(pages, page), 'script-words');
   const run = [watchFamilySource(familySourceBundle(output.text)), ...declarations, say.text, entry.text,
@@ -149,10 +152,10 @@ function balloonSources({ assets, pages, page }) {
           const expected = [];
           const explanation = verdictReasonField(choice);
           if (choice[explanation]?.pointer) {
-            const { card, awsPage } = linkSources({ question, index, explanation, services });
+            const { card, awsPage } = resolveLinkSources({ question, index, explanation, services });
             for (const source of [card, awsPage]) {
               if (!source) continue;
-              expected.push(sourcePageAddress(source.address));
+              expected.push(resolveSourcePageAddress(source.address));
             }
           }
           return { html: draw.get(index) ?? '', expected };
@@ -163,7 +166,7 @@ function balloonSources({ assets, pages, page }) {
     });
     ({ verdicts, evidence: questions.flatMap(question => question.choices.flatMap((choice, index) =>
       ['statement', 'difference'].filter(kind => choice[kind]?.text).map(explanation =>
-        ({ question, index, explanation, sources: linkSources({ question, index, explanation, services }),
+        ({ question, index, explanation, sources: resolveLinkSources({ question, index, explanation, services }),
           html: answerLinks({ question, index, explanation, services,
           word: say, render: renderSourceLinks, escape }) })))) })`].join('\n');
   const anchors = [];
@@ -191,7 +194,7 @@ function balloonSources({ assets, pages, page }) {
         if (fault) throw new Error(question.id + ': ' + fault + ' (fact ' + pointer + ')');
       }
       // A choice that repeats the right answer's links may carry fewer, and each is reached from the verdict as a whole.
-      const wanted = [cardAddress, sourcePageAddress(sources.awsPage.address)].filter(Boolean);
+      const wanted = [cardAddress, resolveSourcePageAddress(sources.awsPage.address)].filter(Boolean);
       const leading = links.filter(isMarkedEvidence).map(link => link.attributes.href);
       if (choice.is_right && explanation === 'statement' && new Set(leading).size !== wanted.length) {
         throw new Error(question.id + ': the right answer ' + choice.id + ' must carry its evidence links');
@@ -261,7 +264,7 @@ function forestSources(input) {
   if (!card) throw new Error('Forest storage deck has no answer evidence');
   const shared = familySourceBundle(output.text);
   const entry = readDeclaration(output.text, 'answerLinks');
-  const declarations = ['word', 'knowsWord', 'sourceTopic', 'playElement']
+  const declarations = ['word', 'knowsWord', 'resolveSourceTopic', 'playElement']
     .map(name => readDeclaration(output.text, name).text);
   const adapter = readDeclaration(output.text, shared ? 'answerSourceRow' : 'cardSources', { required: !shared });
   const calls = [];

@@ -2,9 +2,9 @@
 export function bindReadingSheet({ dialog, trigger, onOpen = () => {}, onClose = () => {}, restoreFocus = opener => opener.focus() }) {
   const heading = dialog.querySelector('h2');
   const close = dialog.querySelector('[data-do="close"]');
-  let startupClose = dialog.open;
+  let isStartupClosePending = dialog.open;
   let opener = trigger;
-  if (startupClose) dialog.close();
+  if (isStartupClosePending) dialog.close();
 
   function open(from = trigger) {
     if (dialog.open) return;
@@ -23,7 +23,7 @@ export function bindReadingSheet({ dialog, trigger, onOpen = () => {}, onClose =
   });
   dialog.addEventListener('close', () => {
     // The close event from startup can arrive after a direct address opens the modal again.
-    if (startupClose) { startupClose = false; return; }
+    if (isStartupClosePending) { isStartupClosePending = false; return; }
     if (dialog.open) return;
     onClose();
     restoreFocus(opener);

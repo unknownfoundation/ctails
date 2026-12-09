@@ -1,9 +1,8 @@
-  // ---------- the entrance, on a plain visit only: two clouds part once the page has loaded, then the sun opens its rays once ----------
-  // The entrance ends with its last cloud: on a desktop the second pair's.
+  // The last visible cloud ends the entrance, including the second pair on desktop.
   if (!frozen && !dialogAt) {
     world.classList.add('entering');
-    const part = () => requestAnimationFrame(() => world.classList.add('parted'));
-    if (document.readyState === 'complete') part(); else window.addEventListener('load', part, { once: true });
-    const last = getComputedStyle($('.parting-b')).display === 'none' ? $('.part-r') : $('.part2-r');
-    last.addEventListener('animationend', () => { world.classList.remove('entering', 'parted'); sunSays(true); }, { once: true });
+    const partClouds = () => requestAnimationFrame(() => world.classList.add('parted'));
+    if (document.readyState === 'complete') partClouds(); else window.addEventListener('load', partClouds, { once: true });
+    const lastCloud = getComputedStyle($('.parting-b')).display === 'none' ? $('.parting-cloud-right') : $('.desktop-parting-cloud-tall');
+    lastCloud.addEventListener('animationend', () => { world.classList.remove('entering', 'parted'); animateSunVerdict(true); }, { once: true });
   }

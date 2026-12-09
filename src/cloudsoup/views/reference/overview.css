@@ -1,26 +1,18 @@
+.group-question { max-width: var(--measure); }
+.ov-grp .well { background: var(--backing-on-plate); }
+
 .overview { max-width: var(--overview-max); }
 .overview [id] { scroll-margin-top: 0; }
 /* a service's row its tile, its one link (its name, its status under it); in the results its line too */
 .ov-svc { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; min-height: var(--target); }
 .ov-svc > .well { grid-row: span 2; align-self: start; }
 .ov-svc > :not(.well) { grid-column: 2; justify-self: start; }
-.soup-bits { position: absolute; pointer-events: none; }
-.soup-bits b { position: absolute; inset-block-start: 40%; inset-inline-start: 44%; opacity: 0; font: var(--w-head) var(--t-2)/1 var(--face-head); color: var(--blue);
-  white-space: nowrap; }
-/* the three start along the bowl's rim (37 to 79 % of the logo's width) */
-.soup-bits b:nth-child(2) { inset-inline-start: 60%; }
-.soup-bits b:nth-child(3) { inset-inline-start: 74%; }
-.soup-bits b { animation: soup-bit var(--d-6) var(--e-in-out) both; }
-.soup-bits b:nth-child(2) { animation-delay: var(--d-3); }
-.soup-bits b:nth-child(3) { animation-delay: calc(var(--d-3) * 2); }
-.step-l .to-arrow { margin: 0; }
 /* The phone plate leaves room for an area name at the sheet’s compact heading size. */
 .ov-head .plate h2 { overflow-wrap: normal; hyphens: manual; }
 @media (width < 30rem) {
   .overview .ov-head .plate { padding-inline: var(--s-4); }
   .overview .ov-head .plate h2 { font-size: var(--t-5); }
 }
-.bowl { display: none; }
 .to-arrow { display: inline-block; width: var(--s-5); height: var(--s-3); margin-right: var(--s-2); fill: none; stroke: currentColor; stroke-width: var(--line-2); stroke-linecap: round; stroke-linejoin: round; }
 .ov-head { padding-top: var(--s-5); }
 /* Balance the columns above a trailing square. The square itself starts at the left gutter. */
@@ -63,10 +55,19 @@
 .ov-svc:has(.ov-name:focus-visible) { outline: var(--focus-w) solid var(--button-ring); outline-offset: var(--focus-off);
   box-shadow: 0 0 0 var(--focus-off) var(--paper); border-radius: var(--r-row); }
 .to-arrow.after { margin: 0 0 0 var(--s-2); }
-@container (min-width: 56em) {
-  .bowl { display: block; grid-column: 2; width: var(--bowl-w); height: var(--bowl-h); overflow: visible; }
-}
 @media (--q-wide) {
   .ov-head .plate h2 { font-size: var(--t-7); }
   .ov-head { padding-top: var(--s-6); }
 }
+
+/* the groups' tiles are the same sheet of print: no tile moves, since there are many; each has the plate's blue print under it, the plate's step up and left, and all come into
+   register with the head, in one move. A flat shadow is that print: it lies under the tile and is nothing at rest. */
+.js:not(.inks-ready) .main .overview .ov-grp { box-shadow: var(--reg-tile-from); }
+
+.inked .ov-grp { animation: reg-tile var(--dur-register) var(--e-settle) both; }
+
+/* A group already in sight answers its sidebar selection without moving the page. */
+.ov-grp.is-found { animation: found var(--dur-open) var(--e-settle); }
+@keyframes found { 40% { transform: translateY(calc(var(--s-2) * -1)); } }
+
+@keyframes reg-tile { from { box-shadow: var(--reg-tile-from); } to { box-shadow: 0 0 0 var(--blue); } }

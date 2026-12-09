@@ -2,7 +2,7 @@
    rows, tiles, chips, panel, field and dialog edged */
 @media (forced-colors: active) {
   .sun-disc, .close-sun, .close-ray, .knob { forced-color-adjust: none; background: CanvasText; }
-  .row, .cell, .sheet, .find input, #about { border: var(--ring-gap) solid CanvasText; }
+  .row, .cell, .next-sheet, .find input, #about { border: var(--ring-gap) solid CanvasText; }
   .row-knob .plus::before, .row-knob .plus::after,
   .group-knob::before, .group-knob::after { forced-color-adjust: none; background: CanvasText; }
   .btn, .ft-about, .row-knob, .group-knob, .fam-btn, summary { border: var(--family-hair) solid ButtonText; }

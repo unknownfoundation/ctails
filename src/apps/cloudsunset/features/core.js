@@ -13,11 +13,10 @@
   const SEC_DRAWING = ".sec-drawing";
   const SUN_DISC = ".sun-disc";
   const SUB_WHEN = ".sub-when";
-  const DAY = 86400000;
   const words = JSON.parse(document.getElementById("sunset-words").textContent);
-  const start = Date.parse(words.start + "T00:00:00Z");
+  const start = readIsoDayTime(words.start);
   const span = words.span;
-  const indexOf = (iso) => Math.round((Date.parse(iso + "T00:00:00Z") - start) / DAY);
+  const indexOf = (iso) => Math.round((readIsoDayTime(iso) - start) / DAY_MS);
   const checkedIndex = indexOf(words.checkedOn);
   // the label of the first period from a day: from that day while the period is still ahead of it, else the period's
   // own label as the build wrote it, so a period already passed never reads backwards
@@ -36,28 +35,23 @@
     row.dataset.name ??= row.querySelector(ROW_NAME).textContent.toLowerCase();
   }
 
-  const ISO_DAY_LENGTH = 10;   // a day's ISO form, YYYY-MM-DD
-  const isoOf = (index) => new Date(start + index * DAY).toISOString().slice(0, ISO_DAY_LENGTH);
+  const isoOf = (index) => formatUtcDayIndex(start / DAY_MS + index);
   const fillWord = (pattern, slots) => pattern.replace(/\{(\w+)\}/g, (_, key) => slots[key]);
   const dateParts = (index) => {
-    const date = new Date(start + index * DAY);
+    const date = new Date(start + index * DAY_MS);
     return { day: date.getUTCDate(), monthIndex: date.getUTCMonth(), month: words.months[date.getUTCMonth()], year: date.getUTCFullYear() };
   };
   const format = (index) => fillWord(words.day, dateParts(index));
-  // how soon an end is on a day: the rule of lib/dates.mjs, for the day the dial shows. A period's step is the one of
-  // the soonest day an entry can end in it; the first period reaches back to the day shown
-  const soonOn = (index, end) => {
-    const left = end - index;
-    return left <= 0 ? "set" : left <= words.near ? "near" : left <= words.mid ? "mid" : "far";
-  };
-  const periodSoonOn = (g, index) => (g.last <= index ? "set" : soonOn(index, g.i === 0 ? index + 1 : Math.max(g.first, index + 1)));
+  // The first period reaches back to the day on the dial, so its first possible end is tomorrow.
+  const soonOn = (index, end) => resolveUrgency(end - index, words.near, words.mid);
+  const periodSoonOn = (group, index) => resolveUrgency(daysUntilPeriod(index, group.first, group.last, group.i === 0), words.near, words.mid);
   const daysWords = (left) => (left <= 0 ? "" : fillWord(left === 1 ? words.inOneDay : words.inDays, { count: left }));
-  const inGroup = (e, g) => e <= g.last && (g.i === 0 || e >= g.first);
   const monthRange = (a, b) => {
     const from = dateParts(a), to = dateParts(b);
     const last = fillWord(words.monthYear, to);
-    if (from.year === to.year && from.monthIndex === to.monthIndex) return last;
-    const first = from.year === to.year ? from.month : fillWord(words.monthYear, from);
+    const shape = resolveMonthRangeShape(from.year, from.monthIndex, to.year, to.monthIndex);
+    if (shape === "same-month") return last;
+    const first = shape === "same-year" ? from.month : fillWord(words.monthYear, from);
     return fillWord(words.range, { first, last });
   };
   // the one line a screen reader hears when a press moves the day: out of sight, said politely, after the page opens;

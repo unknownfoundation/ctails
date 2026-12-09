@@ -1,8 +1,8 @@
 // Made stock pins the reported plays and checkpoints at their original seeds.
 import assert from 'node:assert/strict';
 import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
-import { tableEngine } from '../../../src/cloudforest/engine/table.mjs';
-import { seeded } from '../../../src/shared/adapters/random.mjs';
+import { createTableEngine as tableEngine } from '../../../src/cloudforest/engine/table.mjs';
+import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 
 const OPENING_HAND_SIZE = 6;
 export const HAND_LIMIT = 12;

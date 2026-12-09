@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { it } from 'node:test';
 import { resolveSourcePath } from '../../lib/roots.mjs';
-import { switchKey } from '../../../src/apps/system/build/sounds.mjs';
+import { readSoundSwitchKey as switchKey } from '../../../src/apps/system/build/sounds.mjs';
 
 it('a missing family sound source warns and gives an empty switch key', t => {
   const sound = resolveSourcePath('src/family/features/sound.js');

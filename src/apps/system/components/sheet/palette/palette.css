@@ -10,6 +10,7 @@
 .matrix caption { text-align: start; font-weight: 700; padding-block-end: var(--s-2); }
 .matrix th, .matrix td { padding: var(--s-1) var(--s-1); text-align: start; vertical-align: middle; }
 .matrix thead th { color: var(--ink-soft); }
+.more .matrix tbody tr:nth-child(odd) { background: var(--ground); }
 .matrix tbody tr:nth-child(odd) { background: var(--surface); }
 .matrix td.r { text-align: end; white-space: nowrap; }
 .matrix .pair { display: flex; align-items: center; gap: var(--s-2); }

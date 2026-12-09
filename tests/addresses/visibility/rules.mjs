@@ -1,7 +1,7 @@
 // EDGE INVENT INJECT NAME COMMENT FLOW SHAPE ERROR ESCAPE MODULE DEAD
 // Judge the rendered-state observations without a browser, one verdict per rule and element.
 import { PUBLIC_PRODUCTS } from '../../../scripts/build/places.mjs';
-import { sourceAddressLabel } from '../../../src/shared/views/sources/source-links.mjs';
+import { buildSourceAddressLabel as sourceAddressLabel } from '../../../src/shared/lib/source-address-label.mjs';
 import { findAppearanceFindings } from './appearance.mjs';
 import { findSpacingFindings } from './spacing.mjs';
 

@@ -31,9 +31,14 @@ const textFlag = (name) => {
 // the registry of pages of a site as it stood at a tag or a commit, or in a copy of the repository
 function registryBefore(before, site) {
   if (existsSync(before)) return registry(site, resolve(before));
-  const shown = spawnSync('git', ['-C', ROOT, 'show', `${before}:src/apps/${site}/pages.json`], { encoding: 'utf8' });
-  if (shown.status !== 0) throw new JournalError(`--before ${before}: no pages.json of ${site} there: ${String(shown.stderr).trim()}`);
-  return JSON.parse(shown.stdout);
+  const errors = [];
+  for (const path of [`src/${site}/pages.json`, `src/apps/${site}/pages.json`]) {
+    const shown = spawnSync('git', ['-C', ROOT, 'show', `${before}:${path}`], { encoding: 'utf8' });
+    if (shown.status === 0) return JSON.parse(shown.stdout);
+    if (shown.error) throw new JournalError(`--before ${before}: ${shown.error.message}`, { cause: shown.error });
+    errors.push(String(shown.stderr).trim());
+  }
+  throw new JournalError(`--before ${before}: no pages.json of ${site} there: ${errors.join('; ')}`);
 }
 
 // The frames of a row as { '<side>/<width>': png }, every one taken before any is returned.

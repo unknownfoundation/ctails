@@ -1,8 +1,7 @@
   // Only the slider moves with width:
   // wide it comes before the date's plate, as the sun's line is the thing the plate sits under; on a phone the plate
   // comes first, as in the bar.
-  const wideHero = matchMedia("(min-width: 64rem)");
-  const finder = document.getElementById("finder");
+  const wideHero = matchMedia(getComputedStyle(root).getPropertyValue("--q-register-wide").trim());
   const orderHero = () => {
     const focused = document.activeElement;
     if (wideHero.matches) dial.prepend(input);

@@ -1,4 +1,3 @@
-/* INVENT NAME COMMENT DEAD */
 .seat { position: relative; z-index: 2; display: grid; align-content: start; gap: var(--s-1); min-inline-size: 0; }
 .seat[data-at="left"] { grid-area: o1; }
 .seat[data-at="top"] { grid-area: o2; }

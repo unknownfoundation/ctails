@@ -1,5 +1,6 @@
 // An opening spends an opportunity. Its verdict belongs to the answering seat.
 import { BANDS } from '../deck/deck-vocabulary.mjs';
+// Keeping the previous complete pass alongside the current one preserves the last use of every question.
 const RETAINED_QUESTION_PASSES=2;
 export const RIGHT_VERDICT='right';
 export const OPEN_QUESTION_PHASE='question';
@@ -19,7 +20,7 @@ export function admitQuestions(questions,attempts=[]) {
     attempts:structuredClone(attempts),discarded:0};
 }
 
-function attemptsByQuestion(attempts) {
+function groupAttemptsByQuestion(attempts) {
   const byQuestion=new Map();
   for (const attempt of attempts) {
     const prior=byQuestion.get(attempt.questionId) ?? [];
@@ -30,25 +31,25 @@ function attemptsByQuestion(attempts) {
 }
 
 // Each pass spends every question once before any question can return.
-function nextQuestions(ledger) {
-  const asked=attemptsByQuestion(ledger.attempts);
+function findNextQuestions(ledger) {
+  const asked=groupAttemptsByQuestion(ledger.attempts);
   const questions=Object.values(ledger.questions);
   const count=question=>asked.get(question.id)?.length ?? 0;
   const minimum=Math.min(...questions.map(count));
   return questions.filter(question=>count(question)===minimum);
 }
 
-export function questionCandidates(ledger,place,{bands,accepts}) {
+export function findQuestionCandidates(ledger,place,{bands,accepts:isAccepted}) {
   if (ledger.attempts.at(-1)?.outcome===null) return [];
-  const fits=question=>accepts ? accepts(question,place) : question.area===place.caption;
-  const available=nextQuestions(ledger).filter(fits);
-  return nearestBandQuestions(available,place,bands);
+  const isEligible=question=>isAccepted ? isAccepted(question,place) : question.area===place.caption;
+  const available=findNextQuestions(ledger).filter(isEligible);
+  return findNearestBandQuestions(available,place,bands);
 }
 
-export function nearestBandQuestions(available,place,bands) {
+function findNearestBandQuestions(available,place,bands) {
   const configured=bands[place.type];
-  const printedNumber=place.printedBand && configured.every(band=>band==='low' || band==='middle');
-  const requested=printedNumber && configured.includes(place.printedBand) ? place.printedBand :
+  const isPrintedNumberRule=place.printedBand && configured.every(band=>band==='low' || band==='middle');
+  const requested=isPrintedNumberRule && configured.includes(place.printedBand) ? place.printedBand :
     BANDS.findLast(band=>configured.includes(band));
   const requestedIndex=BANDS.indexOf(requested);
   const nearestBands=[...BANDS.slice(0,requestedIndex+1).reverse(),...BANDS.slice(requestedIndex+1)];
@@ -59,15 +60,29 @@ export function nearestBandQuestions(available,place,bands) {
   return [];
 }
 
+export function bindQuestion(table,id,random) {
+  const {ledger,cardQuestions,previouslyAnswered}=table;
+  const questions=Object.values(ledger.questions);
+  const uses=new Map(questions.map(({id})=>[id,0]));
+  for(const attempt of ledger.attempts) uses.set(attempt.questionId,uses.get(attempt.questionId)+1);
+  for(const bound of Object.values(cardQuestions)) uses.set(bound,uses.get(bound)+1);
+  const minimum=Math.min(...uses.values());
+  const available=questions.filter(question=>uses.get(question.id)===minimum);
+  const nearest=findNearestBandQuestions(available,table.cardPlaces[id],table.rules.game.answerBandsByType);
+  const unansweredQuestions=nearest.filter(question=>!previouslyAnswered.includes(question.id));
+  const pool=unansweredQuestions.length?unansweredQuestions:nearest;
+  cardQuestions[id]=pool[Math.floor(random()*pool.length)].id;
+}
+
 export function openQuestionAttempt(ledger,place,options) {
   const {seat,random,choices,answered=new Set()}=options;
-  const candidates=options.candidates ?? questionCandidates(ledger,place,options);
+  const candidates=options.candidates ?? findQuestionCandidates(ledger,place,options);
   if (!candidates.length) return null;
-  const fresh=!(ledger.discarded>0) && !ledger.attempts.some(attempt=>attempt.questionId===candidates[0].id);
-  const unfamiliar=fresh ? candidates.filter(question=>!answered.has(question.id)) : [];
+  const isFresh=!(ledger.discarded>0) && !ledger.attempts.some(attempt=>attempt.questionId===candidates[0].id);
+  const unfamiliar=isFresh ? candidates.filter(question=>!answered.has(question.id)) : [];
   const pool=unfamiliar.length ? unfamiliar : candidates;
   const lastAsked=new Map(ledger.attempts.map(({questionId},index)=>[questionId,index]));
-  const question=fresh ? pool[Math.floor(random()*pool.length)] :
+  const question=isFresh ? pool[Math.floor(random()*pool.length)] :
     pool.reduce((oldest,question)=>lastAsked.get(question.id)<lastAsked.get(oldest.id) ? question : oldest);
   const attempt={questionId:question.id,placeId:place.id,seat,choices:choices?.(question,random) ?? [],outcome:null};
   const passSize=Object.keys(ledger.questions).length;
@@ -82,7 +97,7 @@ export function recordQuestionVerdict(ledger,outcome) {
   return {...ledger,attempts:[...ledger.attempts.slice(0,-1),{...attempt,outcome}]};
 }
 
-export function verifyQuestionLedger(ledger,fail,{boundAtDraw=false}={}) {
+export function verifyQuestionLedger(ledger,fail,{boundAtDraw:isBoundAtDraw=false}={}) {
   try { admitQuestions(Object.values(ledger.questions)); }
   catch (error) { fail('question evidence','independent questions',error.message); }
   const counts=new Map(Object.keys(ledger.questions).map(id=>[id,0]));
@@ -96,7 +111,7 @@ export function verifyQuestionLedger(ledger,fail,{boundAtDraw=false}={}) {
   for (const [index,attempt] of ledger.attempts.entries()) {
     const {questionId,outcome}=attempt;
     if (!counts.has(questionId)) fail('question supply','a selected question',questionId);
-    if (!boundAtDraw && counts.get(questionId)!==pass) fail('fresh-first','each question once per pass',questionId);
+    if (!isBoundAtDraw && counts.get(questionId)!==pass) fail('fresh-first','each question once per pass',questionId);
     if (outcome===null ? index!==ledger.attempts.length-1 : !VERDICTS.includes(outcome)) {
       fail('verdict','ordered accepted verdict',questionId);
     }

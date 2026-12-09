@@ -5,7 +5,6 @@
 import { openSourceFiles } from '../../../../scripts/repository/source-files.mjs';
 import { join } from 'node:path';
 import { SOURCE_ROOT, APP } from './paths.mjs';
-import { warn } from './problems.mjs';
 
 const read = (name) => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP, 'content', name), 'utf8'));
 const PRODUCTS = read('products.json');
@@ -32,15 +31,4 @@ function sampleRef(record, field) {
   return 'samples.json#' + path + '.' + field;
 }
 
-const product = (id) => PRODUCTS.find((p) => p.id === id) || (warn('no product ' + id), PRODUCTS[0]);
-const motion = (id) => MOTIONS.find((m) => m.id === id) || (warn('no motion ' + id), MOTIONS[0]);
-const service = (id) => SAMPLES.services[id] || (warn('no sample service ' + id), Object.values(SAMPLES.services)[0]);
-const entry = (id) => SAMPLES.entries[id] || (warn('no sample entry ' + id), Object.values(SAMPLES.entries)[0]);
-// the products that have a part (a row of the table of who has what), in the bar's order
-function has(part) {
-  const row = PARTS.find((r) => r.id === part);
-  if (!row) { warn('no part ' + part); return []; }
-  return PRODUCTS.filter((p) => row.has[p.id] !== false);
-}
-
-export { sampleRef, PRODUCTS, PARTS, ROLES, PAIRS, MOTIONS, FIGURES, SAMPLES, SOUNDS, product, motion, service, entry, has };
+export { sampleRef, PRODUCTS, PARTS, ROLES, PAIRS, MOTIONS, FIGURES, SAMPLES, SOUNDS };

@@ -18,11 +18,11 @@ function isViewOf(view, { kind, id }) {
 }
 
 // Service reading order passes through consecutive cards without stopping on an overview.
-function stepsOf(views, key) {
+function resolveSteps(views, key) {
   const cards = views.filter(view => view.kind === VIEW_CARD);
-  const at = cards.findIndex((view) => isViewOf(view, key));
-  if (at < 0) throw new Error(`steps: the site's order holds no view ${key.kind} ${key.id ?? ''}`);
-  return Object.freeze({ previous: cards[at - 1] ?? null, next: cards[at + 1] ?? null });
+  const cardIndex = cards.findIndex((view) => isViewOf(view, key));
+  if (cardIndex < 0) throw new Error(`steps: the site's order holds no view ${key.kind} ${key.id ?? ''}`);
+  return Object.freeze({ previous: cards[cardIndex - 1] ?? null, next: cards[cardIndex + 1] ?? null });
 }
 
-export { orderViews, stepsOf };
+export { orderViews, resolveSteps };

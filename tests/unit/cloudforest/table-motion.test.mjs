@@ -29,7 +29,7 @@ describe('Table motion',()=>{
   it('resizing a paused flight and continuing releases the next move and its press gate',async()=>{
     const table=motionElement(),window=new EventTarget();
     const accepted=[];
-    const manager=runInNewContext(read('table-motion.mjs')+read('play-table.js')+`
+    const manager=runInNewContext(read('table-motion.mjs')+['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(read).join('\n')+`
       readScene=()=>({moves:[],cues:[]});
       paintPosition=()=>{};
       playing={table:{},actions:()=>[{type:'draw'}],send:async action=>accepted.push(action.type)};
@@ -103,7 +103,7 @@ describe('Table motion',()=>{
     window.ForestBoards={focusAfterTableAction:noop};
     // The browser settles each finite animation. Wall-clock timers do not receive that finish.
     window.setTimeout=noop;
-    const view=runInNewContext(['entrance.js','table-motion.mjs','play-table.js','play-question.js','board-play.js'].map(read).join('\n')+`
+    const view=runInNewContext(['entrance.js','table-motion.mjs','managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js','managers/table/table-control-routing.js','play-question.js','board-play.js'].map(read).join('\n')+`
       playing=session;
       questionWindow=sheet;
       readScene=(t,events)=>tableSceneFor(t,playing.actions(),events);

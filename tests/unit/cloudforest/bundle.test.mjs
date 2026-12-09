@@ -9,9 +9,9 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
-import { flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
-import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import { collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import { flashGame as flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { collectGame as collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
 import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
 import { copySourceFiles } from '../checks/tree.mjs';
 
@@ -51,7 +51,9 @@ it('The page builder keeps the scheduled games and table layout out of the openi
   for (const name of ['game-last-card','game-ladder','game-flash']) {
     assert.ok(!parts.includes('src/apps/cloudforest/lib/'+name+'.mjs'));
   }
-  assert.ok(!parts.includes('src/apps/cloudforest/features/table-layout.mjs'));
+  for (const deferred of JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/build.json'))).scripts.deferredLayoutParts) {
+    assert.ok(!parts.some(part=>resolveSourceUrl(part).href===resolveSourceUrl(deferred).href),deferred);
+  }
   const result = build();
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /, 0 faults\s*$/);

@@ -30,7 +30,7 @@ function flashPressScene(isNarrow=true,withheld=null) {
   });
   const noop=()=>{};
   const actions=rows.map(row=>({type:'choose',id:row.dataset.card}));
-  runInNewContext(read('play-question.js')+read('presses.js')+read('board-play.js'),{
+  runInNewContext((read('managers/table/table-control-routing.js')+read('play-question.js'))+read('presses.js')+read('board-play.js'),{
     handPress,tableScene:{controls:actions.filter(a=>a.id!==withheld).map(action=>({target:action.id,action}))},playing:{table:{},actions:()=>actions},main:{dataset:{screen:'play'}},table:{dataset:{}},
     d:{addEventListener:(type,listener)=>{if (type==='click') clicked.push(listener);}},
     onFamilyLayer: handler => keys.set('Escape', handler), onFamilyMainAction: noop, questionWindow: null,narrow:{matches:isNarrow},CRITTER:'.critter',PICK:'.pick',

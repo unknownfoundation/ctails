@@ -1,11 +1,21 @@
 // One record keeps typed names and the current table's setup, including through the result.
-import { GAME, GAME_LAST_CARD, defaultOfferCount } from '../engine/offer.mjs';
+import { GAME, GAME_LAST_CARD, findDefaultOfferCount } from '../engine/offer.mjs';
 const SETTINGS_KEY = 'cloudforest.settings.v7';
 const SETTINGS_VERSION = 7;
 const isTextList = value => Array.isArray(value) && value.every(entry => typeof entry==='string');
 
 export function seatName(value,limit) {
   return [...value.trim()].slice(0,limit).join('');
+}
+
+function buildOpeningSettings({game,rule,areas,offer,shared}) {
+  if (game!==rule.id) throw new Error('Unknown settings game '+game);
+  const value=findDefaultOfferCount(rule,offer);
+  return {game,areas:[...areas],way:rule.ways[0],answerSeconds:shared.timer.chosen,
+    ...(rule.deckChoices && {decks:rule.deckRebuildLimit}),
+    ...(rule.listKits && {services:rule.defaultListEntries}),
+    ...(game===GAME.ladder ? {height:value ?? null,captionShown:rule.captionShown} :
+      (game===GAME_LAST_CARD || game===GAME.flash) ? {captionShown:rule.captionShown} : {})};
 }
 
 export function settings({store,origin,notice,maximumCharacters,maximumSeats}) {
@@ -77,15 +87,7 @@ export function settings({store,origin,notice,maximumCharacters,maximumSeats}) {
 
   const newTable = defaults=>({...defaults,names:read().names});
 
-  function draft({game,rule,areas,offer,shared}) {
-    if (game!==rule.id) throw new Error('Unknown settings game '+game);
-    const value=defaultOfferCount(rule,offer);
-    return newTable({game,areas:[...areas],way:rule.ways[0],answerSeconds:shared.timer.chosen,
-      ...(rule.deckChoices && {decks:rule.deckRebuildLimit}),
-      ...(rule.listKits && {services:rule.defaultListEntries}),
-      ...(game===GAME.ladder ? {height:value ?? null,captionShown:rule.captionShown} :
-        (game===GAME_LAST_CARD || game===GAME.flash) ? {captionShown:rule.captionShown} : {})});
-  }
+  const draft = options=>newTable(buildOpeningSettings(options));
 
   function forTable(id) {
     const {table}=read();

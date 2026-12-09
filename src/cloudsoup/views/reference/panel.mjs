@@ -1,156 +1,116 @@
 // Sections keep their record addresses as the reader moves from use to construction and choice.
 import { renderWebSearch } from '../../../shared/views/sources/web-search-link.mjs';
-import { E, field, makeDomId } from '../../build/field-markup.mjs';
-import { L, listOf, word } from '../../build/locales.mjs';
+import { escapeHtmlValue, renderField, makeDomId } from '../../build/field-markup.mjs';
+import { renderLabelledWord, formatWordList, readRawWord } from '../../build/locales.mjs';
 import { CONFIG } from '../../build/config.mjs';
-import { comparisonAddresses, statementAddresses } from '../../build/sources.mjs';
-import { FORM_COMPS, FORM_ELSE, FORM_RULES, FORM_SETTINGS, FORM_TYPES, FORM_USE, KIND_CHOOSE, KIND_COST, KIND_PARTS, LINE_DEFINITION, SECTION_LIMITS } from '../../reference/record-kinds.mjs';
-import { mark } from './service-icon.mjs';
-import { legacyId, line, pairs, targetLink } from './statement-lines.mjs';
-import { comparisonTable } from './comparison-table.mjs';
-import { detailSection, sectionColumns } from './section.mjs';
+import { groupPanelSections, preparePartsSection, prepareSectionHeading, prepareStatementSection, resolveOwningComponent, buildSectionId, selectLeadingUses } from '../../reference/card-sections.mjs';
+import { FORM_COMPONENTS, FORM_RULES, FORM_SETTINGS, FORM_TYPES, FORM_USE } from '../../reference/card-sections.mjs';
+import { LINE_DEFINITION } from '../../reference/record-kinds.mjs';
+import { renderKindMark } from './service-icon.mjs';
+import { renderNamedItems } from './named-items.mjs';
+import { renderLegacyId, renderStatementLine, renderTargetLink } from './statement-lines.mjs';
+import { renderComparisonTable } from './comparison-table.mjs';
+import { renderDetailSection } from './section.mjs';
+import { sectionColumns } from '../../reference/section-columns.mjs';
 
-const { kinds: KINDS, panelId: PANEL_ID, panelLabel: PANEL_LABEL } = CONFIG;
-const sectionId = (card, id) => makeDomId(card.id, id);
-const headingMarkup = name => name.word ? L(name.word) : field(name);
-const headingText = name => name.word ? word(name.word) : name.text;
+const renderHeading = name => name.word ? renderLabelledWord(name.word) : renderField(name);
+const readHeadingText = name => name.word ? readRawWord(name.word) : name.text;
 
-function sectionSearch(kind, card, name, items, parentName) {
-  return renderWebSearch({ subject: { type: 'section', kind, service: card.name.text, subHeading: headingText(name),
-    parent: parentName && headingText(parentName), items },
+function renderSectionSearch(kind, card, name, items, parentName) {
+  return renderWebSearch({ subject: { type: 'section', kind, service: card.name.text, subHeading: readHeadingText(name),
+    parent: parentName && readHeadingText(parentName), items },
     nameRef: parentName?.ref ?? name.ref,
-    nameSubject: { subHeading: headingText(parentName ?? name) }, word, escape: E, mark: true });
+    nameSubject: { subHeading: readHeadingText(parentName ?? name) }, word: readRawWord, escape: escapeHtmlValue, mark: true });
 }
 
-function recordAddresses(record) {
-  if (record.lines) return statementAddresses(record.lines);
-  const statements = record.items.flatMap(item => [...item.lines, ...(item.options ?? []).flatMap(option => option.lines)]);
-  return [...statementAddresses(statements), ...(record.table ? comparisonAddresses(record.table) : [])];
+function renderUseList(section, pagePath) {
+  return `<ul class="uses" data-wide-columns="${sectionColumns('items', section.lines.length)}">${section.lines.map(record => renderStatementLine(record, { at: pagePath, className: 'use', tag: 'li', sectionName: section.name })).join('')}</ul>`;
 }
 
-function useList(section, at) {
-  return `<ul class="uses" data-wide-columns="${sectionColumns('items', section.lines.length)}">${section.lines.map(record => line(record, { at, cls: 'use', tag: 'li', sectionName: section.name })).join('')}</ul>`;
-}
+const renderDefaultValue = value => `<p class="dflt">${renderLabelledWord('panel.default', { attrs: ' class="lab"' })} ${renderField(value)}</p>`;
 
-const defaultValue = value => `<p class="dflt">${L('panel.default', { attrs: ' class="lab"' })} ${field(value)}</p>`;
-
-function settings(section, at, partHeading) {
-  const optionHeading = partHeading === 'h4' ? 'h5' : 'h6';
+function renderSettings(section, pagePath, partHeading) {
+  const choiceHeading = partHeading === 'h4' ? 'h5' : 'h6';
   return `<ul class="settings" data-wide-columns="${sectionColumns('items', section.items.length)}">${section.items.map(setting => {
-    const value = setting.default ? defaultValue(setting.default) : '';
-    const lines = setting.lines.map(record => line(record, {
-      at, cls: record.kind === LINE_DEFINITION ? 'def' : 'more-ln',
+    const value = setting.default ? renderDefaultValue(setting.default) : '';
+    const lines = setting.lines.map(record => renderStatementLine(record, {
+      at: pagePath, className: record.kind === LINE_DEFINITION ? 'def' : 'more-ln',
     })).join('');
-    const options = setting.options.length ? `<ul class="pairs opts">${pairs(setting.options, { at, heading: optionHeading })}</ul>` : '';
-    return `<li class="setting" id="${makeDomId(setting.id)}">${field(setting.name, { tag: partHeading, attrs: ` class="set-name"${legacyId(setting)}` })}<div class="item-lines">${value}${lines}${options}</div></li>`;
+    const choicesMarkup = setting.options.length ? `<ul class="pairs opts">${renderNamedItems(setting.options, { at: pagePath, heading: choiceHeading })}</ul>` : '';
+    return `<li class="setting" id="${makeDomId(setting.id)}">${renderField(setting.name, { tag: partHeading, attrs: ` class="set-name"${renderLegacyId(setting)}` })}<div class="item-lines">${value}${lines}${choicesMarkup}</div></li>`;
   }).join('')}</ul>`;
 }
 
-function limitsLinks(card) {
-  return card.panels.parts.filter(section => section.form === FORM_TYPES && section.table)
-    .map(section => field(section.name));
+function renderStatements(record, card, pagePath) {
+  const { names, tracks } = prepareStatementSection(record, card);
+  const links = names.map(name => renderField(name));
+  const see = links.length ? `<p class="see">${formatWordList(links)}</p>` : '';
+  return `<div class="lines" data-wide-columns="${tracks}">${record.lines.map(statement => renderStatementLine(statement, { at: pagePath, sectionName: record.name })).join('')}${see}</div>`;
 }
 
-function statements(record, card, at) {
-  const links = record.id === SECTION_LIMITS ? limitsLinks(card) : [];
-  const see = links.length ? `<p class="see">${listOf(links)}</p>` : '';
-  return `<div class="lines" data-wide-columns="${sectionColumns('prose', record.lines.length + Number(Boolean(see)))}">${record.lines.map(statement => line(statement, { at, sectionName: record.name })).join('')}${see}</div>`;
+function renderPartsList(record, { headId, at: pagePath, afterPart, partHeading, isNested }) {
+  const { name, items } = record;
+  const { selected, table, tracks } = preparePartsSection(record, isNested);
+  const list = table ? renderComparisonTable(table, { name, headId, items }) + items.map(afterPart).join('')
+    : `<ul class="pairs${record.form === FORM_TYPES ? ' type-defs' : ''}" data-wide-columns="${tracks}">${renderNamedItems(items, { at: pagePath, after: afterPart, heading: partHeading })}</ul>`;
+  return (selected ? renderDefaultValue(selected.name) : '') + list;
 }
 
-function partsList(record, { headId, at, afterPart, partHeading, isNested }) {
-  const { name, items, table, defaultType } = record;
-  const selected = defaultType ? items.find(item => item.id === defaultType) : null;
-  if (defaultType && !selected) throw new Error(`section ${record.id} names unknown default type ${defaultType}`);
-  const list = table ? comparisonTable(table, { name, headId, items }) + items.map(afterPart).join('')
-    : `<ul class="pairs${record.form === FORM_TYPES ? ' type-defs' : ''}" data-wide-columns="${sectionColumns(isNested ? 'nested' : 'items', items.length)}">${pairs(items, { at, after: afterPart, heading: partHeading })}</ul>`;
-  return (selected ? defaultValue(selected.name) : '') + list;
-}
-
-function sectionContent(record, card, { headId, at, afterPart, partHeading, isNested }) {
+function renderSectionContent(record, card, { headId, at: pagePath, afterPart, partHeading, isNested }) {
   switch (record.form) {
-    case FORM_USE: return useList(record, at);
-    case FORM_COMPS:
-    case FORM_TYPES: return partsList(record, { headId, at, afterPart, partHeading, isNested });
-    case FORM_SETTINGS: return settings(record, at, partHeading);
-    case FORM_RULES: return statements(record, card, at);
+    case FORM_USE: return renderUseList(record, pagePath);
+    case FORM_COMPONENTS:
+    case FORM_TYPES: return renderPartsList(record, { headId, at: pagePath, afterPart, partHeading, isNested });
+    case FORM_SETTINGS: return renderSettings(record, pagePath, partHeading);
+    case FORM_RULES: return renderStatements(record, card, pagePath);
     default: throw new Error(`panel: the section ${record.id} of ${card.id} has the form ${record.form}, which the page does not draw`);
   }
 }
 
-function componentLink(section, card, at) {
-  if (!section.component || section.form !== FORM_TYPES) return '';
-  const component = card.panels.parts.filter(candidate => candidate.form === FORM_COMPS)
-    .flatMap(candidate => candidate.items).find(part => part.id === section.component);
-  if (!component) throw new Error(`panel: ${card.id}/${section.id} names unknown component ${section.component}`);
-  return `<p class="component-link">${targetLink({ part: component.id, name: component.name }, at)}</p>`;
+function renderComponentLink(section, card, pagePath) {
+  const component = resolveOwningComponent(section, card);
+  if (!component) return '';
+  return `<p class="component-link">${renderTargetLink({ part: component.id, name: component.name }, pagePath)}</p>`;
 }
 
-function section(record, card, { at, kind, owned = [], isNested = false, parentName, aliases = [] }) {
-  const id = sectionId(card, record.id);
-  const isUse = record.form === FORM_USE;
+function renderCardSection(record, card, { at: pagePath, kind, owned = [], isNested = false, parentName, aliases = [] }) {
+  const { id, isUse, heading, partHeading, searchKind, subjects, sectionsByComponent } = prepareSectionHeading(record, card, isNested, owned);
   const afterPart = part => {
-    const sections = owned.filter(candidate => candidate.component === part.id);
-    return sections.length ? `<div class="component-sections">${sections.map(candidate => section(candidate, card, { at, kind, isNested: true, parentName: part.name })).join('')}</div>` : '';
+    const sections = sectionsByComponent.get(part.id) ?? [];
+    return sections.length ? `<div class="component-sections">${sections.map(candidate => renderCardSection(candidate, card, { at: pagePath, kind, isNested: true, parentName: part.name })).join('')}</div>` : '';
   };
-  const content = sectionContent(record, card, { headId: id + '--h', at, afterPart, partHeading: isNested ? 'h6' : 'h4', isNested });
-  const items = record.table?.rows.map(row => row.name.text) ?? record.items?.map(item => item.name.text) ??
-    record.lines.flatMap(line => line.target?.name ? [line.target.name.text] :
-      line.kind === 'cost-vs' ? [line.claim.text] : []);
-  return detailSection({
-    id, aliases, afterBody: sectionSearch(record.form === FORM_RULES ? record.id : record.form, card, record.name, items, parentName),
-    title: headingMarkup(record.name), heading: isUse ? 'h2' : isNested ? 'h5' : 'h3',
+  const content = renderSectionContent(record, card, { headId: id + '--h', at: pagePath, afterPart, partHeading, isNested });
+  return renderDetailSection({
+    id, aliases, afterBody: renderSectionSearch(searchKind, card, record.name, subjects, parentName),
+    title: renderHeading(record.name), heading,
     attrs: ` class="sec${isUse ? ' use-section' : ''}" data-form="${record.form}"`,
-    body: componentLink(record, card, at) + content,
+    body: renderComponentLink(record, card, pagePath) + content,
   });
 }
 
-function useRecords(card) {
-  return card.panels.choose.filter(record => record.form === FORM_USE);
-}
-
 // A use section leads the card, before the kinds.
-function useSections(card, at, choosing) {
-  const uses = useRecords(card);
-  const oldChoosing = sectionId(card, PANEL_ID.choose);
-  return uses.map((record, index) => section(record, card, {
-    at,
-    aliases: index === 0 && !choosing ? [oldChoosing, oldChoosing + '--h'] : [],
+function renderUseSections(card, pagePath, choosing) {
+  return selectLeadingUses(card, choosing, CONFIG.panelId.choose).map(({ record, aliases }) => renderCardSection(record, card, {
+    at: pagePath, aliases,
   })).join('');
 }
 
-function servicePanels(card, group) {
-  const comparison = group?.table?.rows.some(row => row.type === card.id) ? group : null;
-  const partGroups = card.panels.parts;
-  const choosing = [...card.panels.choose.filter(record => record.form !== FORM_USE && record.form !== FORM_ELSE), ...partGroups.filter(record => record.form === FORM_TYPES)];
-  return KINDS.map(kind => ({
-    kind, id: sectionId(card, PANEL_ID[kind]), label: PANEL_LABEL[kind],
-    records: kind === KIND_CHOOSE ? choosing : kind === KIND_PARTS ? partGroups.filter(record => record.form !== FORM_TYPES) : card.panels[kind],
-    comparison: kind === KIND_CHOOSE ? comparison : null,
-    pricing: kind === KIND_COST ? card.pricingPage : null,
-  })).filter(entry => entry.records.length || entry.comparison || entry.pricing);
-}
-
-// The addresses a panel stands on: its records, and its group's comparison where it holds one.
-function panelAddresses({ records, comparison }) {
-  return [...records.flatMap(recordAddresses), ...(comparison ? comparisonAddresses(comparison.table) : [])];
-}
-
-function groupComparison(group, card) {
+function renderGroupComparison(group, card) {
   const anchor = group.id + '-comparison';
-  const id = sectionId(card, anchor);
-  const body = comparisonTable(group.table, { name: group.name, headId: id + '--h', rowPrefix: anchor + '/', currentRow: card.id });
-  return detailSection({ id, title: field(group.name), body,
-    afterBody: sectionSearch('comparison', card, group.name, group.table.rows.map(row => row.name.text)), attrs: ' class="sec group-comparison"' });
+  const id = buildSectionId(card, anchor);
+  const body = renderComparisonTable(group.table, { name: group.name, headId: id + '--h', rowPrefix: anchor + '/', currentRow: card.id });
+  return renderDetailSection({ id, title: renderField(group.name), body,
+    afterBody: renderSectionSearch('comparison', card, group.name, group.table.rows.map(row => row.name.text)), attrs: ' class="sec group-comparison"' });
 }
 
-function panel(entry, card, at) {
+function renderPanel(entry, card, pagePath) {
   const { kind, id, label, records, comparison } = entry;
-  const owned = kind === KIND_PARTS ? records.filter(record => record.component) : [];
+  const { owned, independent } = groupPanelSections(kind, records);
   const headId = id + '--h';
-  const sections = records.filter(record => !owned.includes(record)).map(record => section(record, card, { at, kind, owned }));
-  const groupTable = comparison ? groupComparison(comparison, card) : '';
-  return `<section class="panel" data-kind="${kind}" id="${id}" aria-labelledby="${headId}"><div class="kind-head"><h2 id="${headId}" tabindex="-1">${mark(kind)}${L(label)}</h2></div>
+  const sections = independent.map(record => renderCardSection(record, card, { at: pagePath, kind, owned }));
+  const groupTable = comparison ? renderGroupComparison(comparison, card) : '';
+  return `<section class="panel" data-kind="${kind}" id="${id}" aria-labelledby="${headId}"><div class="kind-head"><h2 id="${headId}" tabindex="-1">${renderKindMark(kind)}${renderLabelledWord(label)}</h2></div>
 ${sections.join('\n')}${groupTable}</section>`;
 }
 
-export { panel, panelAddresses, recordAddresses, servicePanels, useRecords, useSections };
+export { renderPanel, renderUseSections };

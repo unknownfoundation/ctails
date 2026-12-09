@@ -27,6 +27,23 @@ const findings = [];
 let rowsRead = 0;
 let filesRead = 0;
 
+// Owner names are relative to a source role, without the module extension. Walked files witness each owner.
+function sourceOwners(src, code) {
+  const owners = new Set();
+  for (const file of code) {
+    const members = relative(src, file).split(sep);
+    if (members.length > 1) members.shift();
+    const member = members.join('/');
+    if (/\.m?js$/.test(member)) owners.add(member.replace(/\.m?js$/, ''));
+    members.pop();
+    while (members.length) {
+      owners.add(members.join('/'));
+      members.pop();
+    }
+  }
+  return owners;
+}
+
 // a folder row: the files of the folder are the ones the manifest the row names lists in its `files`, no more
 // and no fewer; the manifest is a path from the repository's root
 function checkFolder(where, folder, row, files) {
@@ -69,22 +86,20 @@ function check(dir, src, family = false) {
   // name in its data: "icon": "fsx" is icons/fsx.svg; in another site the same key names nothing
   const iconNames = new Set(sites.filter((a) => ICON_FIELD_TO_FILE.test(siteCode.get(a)))
     .flatMap((a) => [...siteData(a).matchAll(/"icon"\s*:\s*"([a-z0-9-]+)"/g)].map((m) => `icons/${m[1]}.svg`)));
-  const known = (n) => family ? sites.includes(n) :
-    pathExists(join(src, 'components', n)) ||
-    ['lib', 'build'].some(folder => pathExists(join(src, folder, n + '.mjs')));
+  const owners = family ? new Set(sites) : sourceOwners(src, code);
   // the drawings code names through a constant: drawing(CREATURE_HEDGEHOG) names what CREATURE_HEDGEHOG holds
   const held = constants(code.filter(path => /\.m?js$/.test(path)));
-  const drawn = new Set([...sources.matchAll(/drawing\(([A-Z][A-Z0-9_]*)\b/g)].map((m) => held.get(m[1])).filter(Boolean));
+  const drawn = new Set([...sources.matchAll(/(?:drawing|renderDrawing)\(([A-Z][A-Z0-9_]*)\b/g)].map((m) => held.get(m[1])).filter(Boolean));
   const folders = Object.keys(rows).filter((f) => f.endsWith(FOLDER_END));
   for (const f of files) if (!(f in rows) && !folders.some((folder) => f.startsWith(folder))) findings.push(`${where}: ${f} is not listed`);
   for (const [f, row] of Object.entries(rows)) {
     if (!f.endsWith(FOLDER_END) && !files.includes(f)) findings.push(`${where}: ${f} is listed, and there is no such file`);
     if (!row.is) findings.push(`${where}: ${f} does not say what it is`);
     if (!row.licence && !reg.licence) findings.push(`${where}: ${f} has no licence`);
-    for (const u of row.usedBy || []) if (!known(u)) findings.push(`${where}: ${f} is used by "${u}", which is no ${family ? 'site' : 'component or module'}`);
+    for (const u of row.usedBy || []) if (!owners.has(u)) findings.push(`${where}: ${f} is used by "${u}", which is no ${family ? 'site' : 'component or module'}`);
     if (f.endsWith(FOLDER_END)) { checkFolder(where, f, row, files); continue; }
     const name = basename(f).replace(/\.svg$/, '');
-    if (!sources.includes(basename(f)) && !sources.includes(`drawing('${name}'`) && !drawn.has(name) && !iconNames.has(f)) findings.push(`${where}: ${f} is named by no source`);
+    if (!sources.includes(basename(f)) && !sources.includes(`drawing('${name}'`) && !sources.includes(`renderDrawing('${name}'`) && !drawn.has(name) && !iconNames.has(f)) findings.push(`${where}: ${f} is named by no source`);
   }
 }
 

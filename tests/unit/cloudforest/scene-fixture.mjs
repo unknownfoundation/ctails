@@ -1,9 +1,9 @@
 // Exercise the table as it is presented to a player.
-import {sceneOf} from '../../../src/cloudforest/managers/table/table-scene.mjs';
+import {buildScene as sceneOf} from '../../../src/cloudforest/managers/table/table-scene.mjs';
 import {ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
-import {collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
-import {flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
-import {ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {collectGame as collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
 import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
 
 export function tableSceneFor(table,actions=[],events=[]){

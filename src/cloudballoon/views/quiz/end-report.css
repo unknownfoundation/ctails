@@ -1,4 +1,3 @@
-/* the end: the report */
 .verdict-h { margin: 0 0 var(--section-gap); font: var(--w-head) var(--fs-verdict)/var(--lh-tight) var(--face-head); }
 .verdict-h:focus { outline: 0; }
 .sub-h { margin: var(--section-gap) 0 var(--heading-gap); font: var(--type-section); }

@@ -1,6 +1,6 @@
 // Pick from visible legal actions. Only the answer oracle inspects the opened question's solution.
 import { handZone } from '../../src/cloudforest/engine/hands.mjs';
-import { collectProgress } from '../../src/cloudforest/engine/games/game-collect.mjs';
+import { calculateCollectProgress as collectProgress } from '../../src/cloudforest/engine/games/game-collect.mjs';
 
 const LAST_CARD_PREFERENCE = ['queen','jack','ace','joker','number','king'];
 const LADDER_WEIGHT = {simple:'numberWeight',middle:'courtWeight',hard:'aceWeight'};

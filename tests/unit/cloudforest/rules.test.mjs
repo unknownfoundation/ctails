@@ -5,12 +5,12 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { effectiveRules, rules, seatCounts } from '../../../src/cloudforest/build/rules.mjs';
+import { buildEffectiveRules as effectiveRules, findGameRules as rules, listSeatCounts as seatCounts } from '../../../src/cloudforest/build/rules.mjs';
 import { readForest } from '../../../src/cloudforest/build/content.mjs';
 import { T, used } from '../../../src/cloudforest/build/locales.mjs';
-import { flashPoints } from '../../../src/cloudforest/engine/games/game-flash.mjs';
-import { shortSheet } from '../../../src/cloudforest/views/rules/rules.mjs';
-import gameCards from '../../../src/cloudforest/views/rules/game-cards.mjs';
+import { calculateFlashPoints as flashPoints } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import { renderRulesSheet as shortSheet } from '../../../src/cloudforest/views/rules/rules.mjs';
+import { renderGameCards as gameCards } from '../../../src/cloudforest/views/rules/game-cards.mjs';
 const exported = readForest().rules;
 describe('effective rules', () => {
   it('F09 takes Flash scores from the rules file and refuses invalid score order, floor and quota', t => {

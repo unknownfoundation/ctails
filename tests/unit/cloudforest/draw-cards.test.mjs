@@ -1,7 +1,7 @@
 // Cloud Forest contract cases for draw-cards.
 import { describe,it } from 'node:test';
 import assert from 'node:assert/strict';
-import { seeded } from '../../../src/shared/adapters/random.mjs';
+import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 import { card } from './fixtures.mjs';
 import { randomAt, answeredIds, sampleChoices, exactPicks } from '../../../src/apps/cloudforest/lib/draw-cards.mjs';
 describe('draws', () => {

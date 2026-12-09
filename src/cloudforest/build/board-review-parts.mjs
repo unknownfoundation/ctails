@@ -1,9 +1,10 @@
 // Share repeated checkpoint fields across a game's gallery addresses.
 import {collectReviewPosition} from './collect-review.mjs';
-import {ladderReview} from './ladder-review.mjs';
-import {flashReview} from './flash-review.mjs';
+import {buildLadderReviewPosition} from './ladder-review.mjs';
+import {buildFlashReviewPosition} from './flash-review.mjs';
+import {packReviewPosition} from './table-reviews.mjs';
 
-const projections = {collect:collectReviewPosition,ladder:ladderReview,flash:flashReview};
+const projections = {collect:collectReviewPosition,ladder:buildLadderReviewPosition,flash:buildFlashReviewPosition};
 export function boardReviews(rows) {
   const parts = {};
   for (const [game,project] of Object.entries(projections)) {
@@ -14,13 +15,7 @@ export function boardReviews(rows) {
           !query.has('state') && query.get('screen') !== 'end') continue;
       const table = project(query);
       query.sort();
-      positions[query.toString()] = Object.fromEntries(Object.entries(table).map(([key,value]) => {
-        const values = fields[key] ??= [];
-        const text = JSON.stringify(value);
-        let i = values.findIndex(item => JSON.stringify(item) === text);
-        if (i === -1) i = values.push(value) - 1;
-        return [key,i];
-      }));
+      positions[query.toString()] = packReviewPosition(table,fields);
     }
     parts['review-' + game] = {fields,positions};
 

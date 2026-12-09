@@ -34,23 +34,6 @@
 :is(.lamp[aria-pressed="true"] .lantern, .m-light:not(.m-lit) .heap .lantern, .lantern.is-out) { --glass: var(--glass-out); }
 .lantern.is-out { --f1: var(--ff-off); --f2: var(--ff-off); --f3: var(--ff-off); --f4: var(--ff-off); --f5: var(--ff-off); --f6: var(--ff-off);
   --firefly-motion: none; --shade-fill: var(--shade-night); }
-.name-suit { position: fixed; z-index: var(--layer-sheet); inset: 0; display: none; place-items: center; margin: auto; block-size: fit-content;
-  --family-sheet-width: var(--suit-window-width); padding: var(--s-6) var(--s-4) var(--s-4);
-  border-radius: var(--sheet-corner); background: var(--paper); color: var(--paper-ink); box-shadow: var(--window-shadow-on-wood); }
-.table[data-engine="last-card"][data-state="suit"][data-cover=""] .name-suit { display: grid; }
-@scope (:root[data-screen-class="phone"]) {
-  .name-suit[data-window-open] { align-content: center; row-gap: var(--window-row-gap); }
-}
-.name-suit h2 { font: var(--type-subheading); text-align: center; text-wrap: balance; }
-.name-suit .suits { display: grid; padding-block-start: var(--s-2); border-block-start: var(--family-hair) solid var(--paper-ink); justify-content: center; grid-template-columns: repeat(4,minmax(0,var(--suit-key-size))); gap: var(--suit-key-gap); inline-size: 100%; }
-.suits button { min-inline-size: 0; block-size: var(--suit-key-size); --button-padding: 0;
-  --button-face: var(--c); --button-ink: var(--paper); --button-edge: var(--cf); }
-.suits button > span { block-size: 100%; min-block-size: 0; }
-.suits .sign { fill: currentColor; stroke: currentColor; inline-size: var(--s-5); block-size: var(--s-5); }
-@scope (:root[data-phone-dialog="narrow"]) {
-  .name-suit { --suit-key-gap: var(--s-2); padding-inline: var(--s-2); }
-}
-.name-suit :focus-visible { outline-color: var(--paper-ink); }
 @scope (:root:is([data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
   .heap { position: absolute; inset: 0; display: block; padding: 0; pointer-events: none;
     --cw-deck: var(--deck-w); --cw-pile: var(--pile-w); --lamp-w: var(--lantern-w); }

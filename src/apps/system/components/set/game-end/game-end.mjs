@@ -1,30 +1,28 @@
 // Cloud Forest's end of a game: four seats at rest on their stumps (the animals whole from the family, in the sprite),
 // the timing of the ceremony.
-import { REVIEW_ADDRESSES } from '../../../../../../scripts/build/review-addresses.mjs';
-import { T } from '../../../build/locales.mjs';
-import { seconds } from '../../../build/tokens.mjs';
-import { forestSettings } from '../../../build/config.mjs';
-import { drawing } from '../../../build/drawings.mjs';
-import { fig } from '../../sheet/dresses/dresses.mjs';
+import { renderWord } from '../../../build/locales.mjs';
+import { prepareCeremonySpecimen } from '../../../build/ceremony-specimen.mjs';
+import { renderDrawing } from '../../../build/drawings.mjs';
+import { renderFigure } from '../../sheet/dresses/dresses.mjs';
 
-// the ceremony's rules, in the order the sheet lists them
-const FOREST = 'cloudforest';
-const MS_PER_SECOND = 1000;
-const CEREMONY = ['order', 'length', 'actions', 'still'];
 export const GAME_END_LINK_WORD = 'end.link';
-const GAME_END = '../cloudforest/index.html?screen=end&amp;ceremony=1';
 
-function gameEnd() {
-  const timing = { phone: seconds('--winner-moment', FOREST), desktop: forestSettings.awards.durationMs / MS_PER_SECOND };
-  const seats = [drawing('podium-first', { label: T('end.seat.first') }), drawing('podium-second', { label: T('end.seat.second') }),
-    drawing('podium-third', { label: T('end.seat.third') }), drawing('podium-fourth', { label: T('end.seat.fourth') })].join('\n');
-  const ceremony = CEREMONY.map((k) => `<li>${T('end.ceremony.' + k, timing)}</li>`).join('');
+function renderGameEnd() {
+  const { timing, rules, seats: podium, reviewHref } = prepareCeremonySpecimen();
+  const drawSeat = {
+    first: () => renderDrawing('podium-first', { label: renderWord('end.seat.first') }),
+    second: () => renderDrawing('podium-second', { label: renderWord('end.seat.second') }),
+    third: () => renderDrawing('podium-third', { label: renderWord('end.seat.third') }),
+    fourth: () => renderDrawing('podium-fourth', { label: renderWord('end.seat.fourth') }),
+  };
+  const seats = podium.map(seat => drawSeat[seat]()).join('\n');
+  const ceremony = rules.map(key => `<li>${renderWord('end.ceremony.' + key, timing)}</li>`).join('');
   return `
-    <figure class="st full"><figcaption>${T('end.rest')}</figcaption><div class="fe-podium">
+    <figure class="st full"><figcaption>${renderWord('end.rest')}</figcaption><div class="fe-podium">
 ${seats}
 </div></figure>
-    ${fig(T('end.ceremony.caption'), `<ul class="fe-rules">${ceremony}</ul>`)}
-    ${REVIEW_ADDRESSES ? `<a class="a-card" href="${GAME_END}" target="_blank" rel="noopener">${T(GAME_END_LINK_WORD)}</a>` : ''}`;
+    ${renderFigure(renderWord('end.ceremony.caption'), `<ul class="fe-rules">${ceremony}</ul>`)}
+    ${reviewHref ? `<a class="a-card" href="${reviewHref}" target="_blank" rel="noopener">${renderWord(GAME_END_LINK_WORD)}</a>` : ''}`;
 }
 
-export { gameEnd };
+export { renderGameEnd };

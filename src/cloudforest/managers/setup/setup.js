@@ -37,6 +37,9 @@
     const selected=portraitChoices.querySelector('[aria-pressed="true"]');
     selected.focus();
   }
+  function listAvailableSeatNames(names,placeholder,taken) {
+    return names.filter(name=>name!==placeholder && !taken.includes(name));
+  }
   function cappedSeatName(name) {
     return seatName(name,DATA.shared.seatNames.maximumCharacters);
   }
@@ -47,7 +50,7 @@
     return setupPresentationRandom();
   }
   function paintSetupPrompt(key,detail='') {
-    setupPrompt=constellateOwl(setupPrompt,{key,variants:DATA.shared.owlVariants,random:drawSetupPresentation});
+    setupPrompt=chooseOwlPrompt(setupPrompt,{key,variants:DATA.shared.owlVariants,random:drawSetupPresentation});
     const target=$('.setup-owl',setEl);
     target.textContent=[DATA.shared.owlVariants[key][setupPrompt.index],detail].filter(Boolean).join(' ');
   }
@@ -205,7 +208,7 @@
     };
     var suggestName = function (input) {
       const taken=$$(NAME_IN,setEl).filter(field=>field!==input).map(nameOfRow);
-      const choices=pool.filter(name=>name!==input.placeholder && !taken.includes(name));
+      const choices=listAvailableSeatNames(pool,input.placeholder,taken);
       input.placeholder=choices[Math.floor(drawSetupPresentation()*choices.length)];
     };
     function draw(input) {

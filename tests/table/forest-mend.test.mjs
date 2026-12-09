@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {assertPauseActions,readPauseActions} from './pause-actions.mjs';
 import {after,before,describe,it} from 'node:test';
-import {sceneOf} from '../../src/cloudforest/managers/table/table-scene.mjs';
+import {buildScene as sceneOf} from '../../src/cloudforest/managers/table/table-scene.mjs';
 import {lastCardGame} from '../../src/cloudforest/engine/games/game-last-card.mjs';
 import {lastCardTable,shared} from '../unit/cloudforest/sheet-table.mjs';
 import {pixelsAt} from '../lib/pixels.mjs';

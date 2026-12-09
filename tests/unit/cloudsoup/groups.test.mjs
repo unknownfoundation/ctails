@@ -2,8 +2,8 @@
 // reader sets it aside and names it, so the data side hears of it.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { AREAS, groupsHoldingCards } from '../../../src/cloudsoup/build/read-reference.mjs';
-import { overview } from '../../../src/cloudsoup/views/reference/overview.mjs';
+import { areas as AREAS, groupsHoldingCards } from '../../../src/cloudsoup/build/read-reference.mjs';
+import { renderOverview as overview } from '../../../src/cloudsoup/views/reference/overview.mjs';
 import { parse, walk } from '../../../scripts/check/html.mjs';
 
 const group = (id, services = []) => ({ id, name: { text: id, ref: `made#${id}.name` }, question: null, services });

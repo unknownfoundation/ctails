@@ -21,15 +21,3 @@
 .chip[aria-disabled="true"] > span { color: var(--l-soft); transform: translateY(var(--family-press-depth)); outline: var(--family-hair) solid var(--l-soft);
   outline-offset: calc(var(--family-hair) * -1); text-decoration: line-through; }
 .chip[aria-pressed="true"] .n, .chip[aria-current] .n { background: var(--here-ink); color: var(--here); }
-.badge { display: inline-flex; align-items: center; gap: var(--s-2); min-block-size: var(--s-6); padding: 0 var(--s-3);
-  border-radius: var(--r-1); background: var(--l-well); color: var(--l-ink); font-weight: var(--label-w); }
-.badge svg { inline-size: var(--sign); block-size: var(--sign); fill: currentColor; }
-.badge[data-tone="right"] { background: var(--right); color: var(--right-ink); }
-.badge[data-tone="warn"] { background: var(--warn); color: var(--warn-ink); }
-/* The sample mark is quiet: the word in italic, in the ink of the text it marks, with no ground of its own, so it
-   never covers the words around it. It is the form the four products use. */
-/* Its place is fixed: the last line of the thing it marks, on a line of its own, in roman small capitals, so it is
-   never read as part of a quote's italic nor runs into the words it marks. It inherits full ink to keep the contrast of
-   the text it marks. */
-.tag { display: block; padding: 0; background: none; color: inherit; font-family: var(--face-text); font-size: var(--t-1);
-  font-style: normal; font-weight: var(--text-w); font-variant-caps: all-small-caps; letter-spacing: var(--tag-track); line-height: var(--lh-text); white-space: nowrap; }

@@ -3,7 +3,7 @@ import { resolveSourceUrl } from '../../lib/roots.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 import {game} from './sheet-table.mjs';
 import {startBoardGame} from './board-game-position.mjs';
-import {flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
@@ -12,7 +12,7 @@ import {parse,walk} from '../../../scripts/check/html.mjs';
 import {flashBoard} from '../../../src/cloudforest/views/table/flash-board.mjs';
 import {ladderBoard} from '../../../src/cloudforest/views/table/ladder-board.mjs';
 import {siteWord} from '../../../src/cloudforest/build/locales.mjs';
-import {tablePart} from '../../../src/cloudforest/views/table/table.mjs';
+import {buildTablePart as tablePart} from '../../../src/cloudforest/views/table/table.mjs';
 import {ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
 
 const features = new URL('../../../src/apps/cloudforest/features/',import.meta.url);
@@ -52,7 +52,7 @@ describe('The slots on the playing table',()=>{
   }
 
   it('paints each Ladder rung against its target as a seat climbs and drops, the figures on the plate and none on the bar',()=>{
-    const source=read('play-table.js');
+    const source=['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(read).join('\n');
     assert.match(source,/PLATE_RUNG_FIELD='rungOf'/);
     assert.match(source,/scoreLine\(score,playScore\(t,rank\),\{target:String\(t\.height\)\}\)/);
     for (const count of ruleBook.games.ladder.seats) for (const target of [5,10,15]) {
@@ -102,7 +102,7 @@ describe('The slots on the playing table',()=>{
     const caption={outerHTML:'<span class="caption">Area</span>'};
     const document={addEventListener() {}};
     const name={setAttribute(key,value){this[key]=value;}};
-    const paint=runInNewContext(read('play-question.js')+'\npaintTableCard',{d:document,showCardCaptions:true,$:selector=>selector==='.service-name' ? name : caption,CARD_CAPTION:'.caption',
+    const paint=runInNewContext((read('managers/table/table-control-routing.js')+read('play-question.js'))+'\npaintTableCard',{d:document,showCardCaptions:true,$:selector=>selector==='.service-name' ? name : caption,CARD_CAPTION:'.caption',
       SERVICE_NAME:'.service-name',SERVICE_CAPTION:'service',DATA:{captionKinds:{'last-card':'area',collect:'service'}}});
     const card={face:'<span class="card"><span class="caption">Area</span></span>',serviceCaption:'<span class="caption">Service</span>',page:{service:'Amazon Service'}};
     const slot={};
@@ -115,7 +115,7 @@ describe('The slots on the playing table',()=>{
 
   it('opens and closes a waiting hand through its plate button',()=>{
     const hand = {clientWidth:320,scrollWidth:520,toggleAttribute(key,value){this[key]=value;}};
-    const toggle=runInNewContext(read('seats.js')+'\ntoggleWaitingHand',{SEAT:'.seat',HAND:'.hand',$:()=>hand});
+    const toggle=runInNewContext(read('seats.js')+read('managers/scene/table-scenery.js')+'\ntoggleWaitingHand',{SEAT:'.seat',HAND:'.hand',$:()=>hand});
     const attributes=new Set();
     const seat={toggleAttribute(key){
       if (attributes.delete(key)) return false;

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { pages, parts } from '../../../src/apps/cloudforest/components/shared/page/page.mjs';
-import { forest, printedCard, printedRank, ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
+import { forest, buildPrintedCard as printedCard, printedRank, ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
 import { CARDS } from '../../../src/cloudforest/build/content.mjs';
 import { isOfferReady, selectedOffer } from '../../../src/cloudforest/engine/offer.mjs';
 import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';

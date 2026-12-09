@@ -415,7 +415,7 @@ it('a multi-answer list follows its own format inside the translated answer line
     words.line = '{answers} = {label}';
   });
   const source = path => pathToFileURL(openSourceFiles(scratch).locate(join(app, path))).href;
-  const { QUESTIONS } = await import(source('build/content.mjs'));
+  const { REVIEW_QUESTIONS: QUESTIONS } = await import(source('build/content.mjs'));
   const { question } = await import(source('components/question/question.mjs'));
   const item = structuredClone(QUESTIONS[0]);
   item.choices.forEach((choice, index) => { choice.is_right = true; choice.text = 'Item ' + (index + 1); });

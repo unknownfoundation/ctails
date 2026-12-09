@@ -8,3 +8,8 @@
 @media (max-width: 63.99rem) {
   .has-dial #about:modal { --sheet-limit: calc(100dvh - 2 * var(--foot-h)); }
 }
+
+.family-sheet-reading { --source-link-leading: var(--lh-inline-link); }
+
+#about:modal { animation: c-rise var(--d-3) var(--e-out) both; }
+#about:modal::backdrop { animation: c-fade var(--d-3) var(--e-out) both; }

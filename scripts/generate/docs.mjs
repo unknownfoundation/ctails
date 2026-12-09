@@ -164,10 +164,10 @@ async function registryDocs(site) {
     const reg = JSON.parse(openSourceFiles(ROOT).readFile(join(A, 'pages.json'), 'utf8'));
     let frameCoverage;
     if (site === 'cloudsoup') {
-      const { AREAS } = await import(openSourceFiles(ROOT).locate('src/apps/cloudsoup/build/content.mjs'));
+      const { areas } = await import(openSourceFiles(ROOT).locate('src/apps/cloudsoup/build/content.mjs'));
       const { pickSample } = await import('../../tests/frames/sample.mjs');
       const { sampledStates } = await import('../../tests/frames/states.mjs');
-      const sample = pickSample(AREAS, reg);
+      const sample = pickSample(areas, reg);
       const file = 'tests/frames/cloudsoup.sample.json';
       docs.push([file, JSON.stringify(sample, null, 2) + '\n']);
       frameCoverage = `The default run compares all ${sampledStates(reg, sample).length} states of the ${sample.length} pages in \`${file}\` at the runner's default widths. Use \`--all\` for all ${reg.states.length} registered states.`;

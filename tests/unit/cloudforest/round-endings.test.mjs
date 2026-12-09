@@ -1,7 +1,7 @@
 // RULE, SCOPE, ASSERT, DETERMINISM, RUN
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
 import { card } from './fixtures.mjs';
 import { startBoardGame } from './board-game-position.mjs';
 

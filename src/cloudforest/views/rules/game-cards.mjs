@@ -1,113 +1,101 @@
 // A game's rules page, its cards: the cards that game deals, drawn as its table draws them, row by row from the lowest to the
 // highest, each row in the four suits, with the rule line that says what the row does.
-import { E } from '../../../apps/cloudforest/build/html.mjs';
+import { E } from '../../../../scripts/build/escape.mjs';
 import { DECK } from '../../build/config.mjs';
-import { forest, printedCard, rankField, ruleBook } from '../../build/page-data.mjs';
+import { buildPrintedCard, rankField, ruleBook } from '../../build/page-data.mjs';
 import { T } from '../../build/locales.mjs';
-import { BANDS } from '../../engine/deck/deck-vocabulary.mjs';
-import { flashPoints } from '../../engine/games/game-flash.mjs';
+import { BANDS, NUMBER_KIND } from '../../engine/deck/deck-vocabulary.mjs';
+import { COURT_KINDS, EFFECT_KINDS, getExampleArea, getFlashCardExample } from '../../build/rule-examples.mjs';
+import { calculateFlashPoints } from '../../engine/games/game-flash.mjs';
 import { GAME } from '../../engine/offer.mjs';
-import { gameRuleSource } from './rule-fields.mjs';
+import { buildGameRuleSource } from './rule-fields.mjs';
 import { card } from '../table/card.mjs';
-import { collectCardFace, collectJokerFace, playFace } from './rule-pictures.mjs';
-import { gameRuleLine } from './rules.mjs';
+import { renderCollectCardFace, renderCollectJokerFace, renderPlayFace } from './rule-pictures.mjs';
+import { renderGameRuleLine } from './rules.mjs';
 
 const JOKER = 'joker';
-const DECK_NUMBER_KIND = Object.keys(DECK.rankKinds)[0];
 // a number card stands for its row at a height in the middle of the numbers
 const NUMBER_EXAMPLE_RANK = '7';
-// the court cards each have a row of their own, in the deck's order, though in some games they play alike
-const COURT_KINDS = ['jack', 'queen', 'king'];
-// Flash draws the question cards; each question kind is printed in the play suit it shares a sign with
-const FLASH_SUIT_OF = { cone:'what', leaf:'how', acorn:'when', mushroom:'which' };
 const CORNER_RANK = /<b class="rk"[^>]*>[^<]*<\/b>/;
 const COURT_ROW = 'court';
 const COLLECT_JOKER_LINE = 'rules.collect.knowing.joker';
-// the kinds whose effects Last card prints, in the deck's own order: every kind but the numbers and the jokers
-const EFFECT_KINDS = Object.keys(DECK.rankKinds).filter(kind => kind !== JOKER && kind !== DECK_NUMBER_KIND);
-
 const LINES = {
   simple: 'deck.simple', middle: 'deck.middle', hard: 'deck.hard',
 };
-const RANK_WORDS = { [DECK_NUMBER_KIND]: 'deck.rowNumbers', jack: 'deck.rowJack', queen: 'deck.rowQueen',
+const RANK_WORDS = { [NUMBER_KIND]: 'deck.rowNumbers', jack: 'deck.rowJack', queen: 'deck.rowQueen',
   king: 'deck.rowKing', ace: 'deck.rowAce', joker: 'deck.rowJokers' };
 
-// the cards' feet name the questions' areas as the table's cards do: an area a suit, in the areas' own order
-const EXAMPLE_AREAS = Object.entries(forest.areaNames).slice(0, DECK.playSuits.length).map(([id, name]) => ({ id, name }));
-const areaOf = index => EXAMPLE_AREAS[index % EXAMPLE_AREAS.length];
+const ROWS = { [GAME.lastCard]: renderLastCardRows, [GAME.ladder]: renderLadderRows, [GAME.collect]: renderCollectRows, [GAME.flash]: renderFlashRows };
+const renderWordLine = key => `<span data-label="${key}">${T(key)}</span>`;
 
-const ROWS = { [GAME.lastCard]: lastCardRows, [GAME.ladder]: ladderRows, [GAME.collect]: collectRows, [GAME.flash]: flashRows };
-const wordLine = key => `<span data-label="${key}">${T(key)}</span>`;
-
-function row(label, faces, line, { decorative = false } = {}) {
-  return `<li class="card-row"><span class="row-label">${label}</span><span class="row-line">${line}</span>` +
-    `<ul class="row-faces"${decorative ? ' aria-hidden="true"' : ''}>${faces.map(face => '<li>' + face + '</li>').join('')}</ul></li>`;
+function renderCardRow(label, faces, ruleMarkup, { decorative = false } = {}) {
+  return `<li class="card-row"><span class="row-label">${label}</span><span class="row-line">${ruleMarkup}</span>` +
+    `<ul class="row-faces"${decorative ? ' aria-hidden="true"' : ''}>${faces.map(faceMarkup => '<li>' + faceMarkup + '</li>').join('')}</ul></li>`;
 }
 
-function numbersLabel() {
+function renderNumberRangeLabel() {
   const [from, to] = [DECK.rankKinds.number[0], DECK.rankKinds.number.at(-1)];
   const fill = JSON.stringify({ from: { field: rankField(from) }, to: { field: rankField(to) } });
   return `<span data-label="${RANK_WORDS.number}" data-label-fill='${fill}'>${T(RANK_WORDS.number, { from, to })}</span>`;
 }
-function rankLabel(kind) {
-  return kind === DECK_NUMBER_KIND ? numbersLabel() : wordLine(RANK_WORDS[kind]);
+function renderRankLabel(kind) {
+  return kind === NUMBER_KIND ? renderNumberRangeLabel() : renderWordLine(RANK_WORDS[kind]);
 }
-function jokerFaces(draw) {
+function renderJokerFaces(draw) {
   return DECK.jokerPictureIds.map((artId, index) => draw(artId, index));
 }
 
-function lastCardRows(book) {
-  const line = key => gameRuleLine(GAME.lastCard, 'rules.last-card.' + key, book);
-  const face = (suit, index, kind) => playFace(book, suit, DECK.rankKinds[kind][0], kind, true, null, undefined, areaOf(index));
-  const joker = (artId, index) => playFace(book, JOKER, DECK.rankKinds.joker[0], JOKER, false, null, artId, areaOf(index));
+function renderLastCardRows(book) {
+  const renderRule = key => renderGameRuleLine(GAME.lastCard, 'rules.last-card.' + key, book);
+  const renderFace = (suit, index, kind) => renderPlayFace(book, suit, DECK.rankKinds[kind][0], {kind, shouldShowEffects:true, area:getExampleArea(index)});
+  const renderJoker = (artId, index) => renderPlayFace(book, JOKER, DECK.rankKinds.joker[0], {kind:JOKER, jokerPicture:artId, area:getExampleArea(index)});
   return [
-    row(rankLabel(DECK_NUMBER_KIND), DECK.playSuits.map((suit, index) => playFace(book, suit, NUMBER_EXAMPLE_RANK, undefined, false, null, undefined, areaOf(index))), wordLine(LINES.simple)),
-    ...EFFECT_KINDS.map(kind => row(rankLabel(kind), DECK.playSuits.map((suit, index) => face(suit, index, kind)), line(kind))),
-    row(rankLabel(JOKER), jokerFaces(joker), line(JOKER)),
+    renderCardRow(renderRankLabel(NUMBER_KIND), DECK.playSuits.map((suit, index) => renderPlayFace(book, suit, NUMBER_EXAMPLE_RANK, {area:getExampleArea(index)})), renderWordLine(LINES.simple)),
+    ...EFFECT_KINDS.map(kind => renderCardRow(renderRankLabel(kind), DECK.playSuits.map((suit, index) => renderFace(suit, index, kind)), renderRule(kind))),
+    renderCardRow(renderRankLabel(JOKER), renderJokerFaces(renderJoker), renderRule(JOKER)),
   ];
 }
 
-function ladderRows(book) {
-  const line = key => gameRuleLine(GAME.ladder, 'rules.ladder.' + key, book);
-  const face = (kind, rank) => DECK.playSuits.map((suit, index) => playFace(book, suit, rank, kind, false, null, undefined, areaOf(index)));
+function renderLadderRows(book) {
+  const renderRule = key => renderGameRuleLine(GAME.ladder, 'rules.ladder.' + key, book);
+  const renderFace = (kind, rank) => DECK.playSuits.map((suit, index) => renderPlayFace(book, suit, rank, {kind, area:getExampleArea(index)}));
   return [
-    row(rankLabel(DECK_NUMBER_KIND), face(DECK_NUMBER_KIND, NUMBER_EXAMPLE_RANK), line('number')),
-    ...COURT_KINDS.map(kind => row(rankLabel(kind), face(kind, DECK.rankKinds[kind][0]), line(COURT_ROW))),
-    row(rankLabel('ace'), face('ace', DECK.rankKinds.ace[0]), line('ace')),
+    renderCardRow(renderRankLabel(NUMBER_KIND), renderFace(NUMBER_KIND, NUMBER_EXAMPLE_RANK), renderRule('number')),
+    ...COURT_KINDS.map(kind => renderCardRow(renderRankLabel(kind), renderFace(kind, DECK.rankKinds[kind][0]), renderRule(COURT_ROW))),
+    renderCardRow(renderRankLabel('ace'), renderFace('ace', DECK.rankKinds.ace[0]), renderRule('ace')),
   ];
 }
 
-function collectRows(book) {
-  const face = collectCardFace;
-  const joker = artId => collectJokerFace(artId, book);
-  const pictureRow = (label, faces, line) => row(label, faces, line, { decorative: true });
+function renderCollectRows(book) {
+  const renderFace = renderCollectCardFace;
+  const renderJoker = artId => renderCollectJokerFace(artId, book);
+  const renderPictureRow = (label, faces, ruleMarkup) => renderCardRow(label, faces, ruleMarkup, { decorative: true });
   return [
-    pictureRow(rankLabel(DECK_NUMBER_KIND), DECK.playSuits.map(suit => face(suit, NUMBER_EXAMPLE_RANK, DECK_NUMBER_KIND)), wordLine(LINES.simple)),
-    ...COURT_KINDS.map(kind => pictureRow(rankLabel(kind), DECK.playSuits.map(suit => face(suit, DECK.rankKinds[kind][0], kind)), wordLine(LINES.middle))),
-    pictureRow(rankLabel('ace'), DECK.playSuits.map(suit => face(suit, DECK.rankKinds.ace[0], 'ace')), wordLine(LINES.hard)),
-    pictureRow(rankLabel(JOKER), jokerFaces(joker), gameRuleLine(GAME.collect, COLLECT_JOKER_LINE, book)),
+    renderPictureRow(renderRankLabel(NUMBER_KIND), DECK.playSuits.map(suit => renderFace(suit, NUMBER_EXAMPLE_RANK, NUMBER_KIND)), renderWordLine(LINES.simple)),
+    ...COURT_KINDS.map(kind => renderPictureRow(renderRankLabel(kind), DECK.playSuits.map(suit => renderFace(suit, DECK.rankKinds[kind][0], kind)), renderWordLine(LINES.middle))),
+    renderPictureRow(renderRankLabel('ace'), DECK.playSuits.map(suit => renderFace(suit, DECK.rankKinds.ace[0], 'ace')), renderWordLine(LINES.hard)),
+    renderPictureRow(renderRankLabel(JOKER), renderJokerFaces(renderJoker), renderGameRuleLine(GAME.collect, COLLECT_JOKER_LINE, book)),
   ];
 }
 
-function flashRows(book) {
+function renderFlashRows(book) {
   const rule = book.games[GAME.flash];
   const difficulty = { low: LINES.simple, middle: LINES.simple, [COURT_ROW]: LINES.middle, ace: LINES.hard };
   return BANDS.map(band => {
     const points = rule.pointsByPrintedBand[band];
-    const worthSetting = gameRuleSource(GAME.flash, 'pointsByPrintedBand.' + band).setting;
+    const worthSetting = buildGameRuleSource(GAME.flash, 'pointsByPrintedBand.' + band).setting;
     const faces = DECK.playSuits.map(suit => {
-      const record = forest.cards.find(entry => entry.band === band && entry.suit === FLASH_SUIT_OF[suit]);
-      if (!record) throw new Error('Flash: no ' + band + ' card in the ' + suit + ' suit');
-      return card(printedCard(record.id)).replace(/ data-id="[^"]*"/, '')
-        .replace(CORNER_RANK, `<b class="rk worth" data-label="deck.worth" data-label-fill='${JSON.stringify({ n: { setting: worthSetting } })}'>` + E(T('deck.worth', { n: flashPoints(record, rule) })) + '</b>');
+      const record = getFlashCardExample(band, suit);
+      return card(buildPrintedCard(record.id)).replace(/ data-id="[^"]*"/, '')
+        .replace(CORNER_RANK, `<b class="rk worth" data-label="deck.worth" data-label-fill='${JSON.stringify({ n: { setting: worthSetting } })}'>` + E(T('deck.worth', { n: calculateFlashPoints(record, rule) })) + '</b>');
     });
     const label = `<span data-label="score.points" data-label-fill='{"count":${points}}'>${T('score.points', { count: points }, points)}</span>`;
-    return row(label, faces, wordLine(difficulty[band]));
+    return renderCardRow(label, faces, renderWordLine(difficulty[band]));
   });
 }
 
 
-export default (game, book = ruleBook) => {
+export function renderGameCards(game, book = ruleBook) {
   const rows = ROWS[game];
   if (!rows) throw new Error('No card rows for the game ' + game);
   return `  <section class="plank game-cards" aria-labelledby="cards-h">
@@ -118,4 +106,4 @@ ${rows(book).join('\n')}
   </section>
 
 `;
-};
+}

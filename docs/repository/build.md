@@ -57,6 +57,8 @@ npm run serve -- --port=0
 
 To assemble existing app builds into a scratch folder, use an empty folder or a previous assembly. A previous assembly must carry its build inventory, and the destination must sit outside the product builds. An older inventory with the same file hashes is accepted. If assembly refuses a destination because its inventory is absent, unreadable or inconsistent with its files, move the folder aside or remove it before building again.
 
+Only one assembly can use a destination at a time. Assembly holds a lock file beside the destination (for example, `dist.assembly-lock` for `dist`). A second assembly exits without replacing the destination. Wait for the active assembly to finish; if an interrupted assembly left a lock, remove the lock at the exact path printed in the error only after confirming that no assembly is running.
+
 ```sh
 npm run build:assemble -- --out=../ctales-dist
 ```
@@ -64,7 +66,7 @@ npm run build:assemble -- --out=../ctales-dist
 The product build invokes one renderer before applying styles, scripts and resources. The renderers write the product's HTML and its build-owned parts.
 
 ```text
-node src/apps/cloudballoon/build.mjs
+node src/cloudballoon/build.mjs
 node src/apps/cloudforest/build.mjs
 node src/apps/cloudsoup/build.mjs
 node src/apps/cloudsunset/build.mjs

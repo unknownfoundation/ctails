@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import {tableSceneFor} from './scene-fixture.mjs';
-import {decksLeft} from '../../../src/cloudforest/engine/deck/card-deck.mjs';
+import {countDecksLeft as decksLeft} from '../../../src/cloudforest/engine/deck/card-deck.mjs';
 import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
 import { admitQuestions } from '../../../src/cloudforest/engine/questions/question-ledger.mjs';
 import { selectedOffer } from '../../../src/cloudforest/engine/offer.mjs';

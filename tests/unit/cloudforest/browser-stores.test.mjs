@@ -1,6 +1,6 @@
 // Exercise the browser storage table through accepted game actions.
 import { resolveSourceUrl } from '../../lib/roots.mjs';
-import {endPrompt} from '../../../src/cloudforest/managers/table/table-scene.mjs';
+import {buildEndPrompt as endPrompt} from '../../../src/cloudforest/managers/table/table-scene.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
@@ -12,8 +12,8 @@ import { settings } from '../../../src/cloudforest/adapters/table-settings.mjs';
 import { answers } from '../../../src/cloudforest/adapters/answer-history.mjs';
 import { playSession } from '../../../src/cloudforest/managers/table/play-session.mjs';
 import { isSnapshot,samePosition } from '../../../src/apps/cloudforest/lib/table-snapshot.mjs';
-import { flash, flashQuestionForSlot } from '../../../src/cloudforest/engine/games/game-flash.mjs';
-import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { flashGame as flash, findFlashQuestionForSlot as flashQuestionForSlot } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
 import { bindReadingSheet } from '../../../src/shared/interaction/reading-sheet.mjs';
 import { makeDeck, startBoardGame } from './board-game-position.mjs';
 import { makeSeats, storeFixture, storeSnapshot, storedSnapshot } from './fixtures.mjs';
@@ -40,13 +40,13 @@ const exclusive = operation => operation();
 const startInputs = {seed:9,tableId:'first-table',now:0};
 const defaults = {game:'flash',seats:makeSeats(1),areas:['one'],way:'aloud',answerSeconds:60,captionShown:true};
 const newKeeper = (store, validate=engine.validate) => savedGame({store,exclusive,validate});
-const playTableScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/play-table.js'),'utf8');
-const endScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/end.js'),'utf8');
+const playTableScript = ['src/apps/cloudforest/features/managers/table/table-opening.js','src/apps/cloudforest/features/managers/table/table-session-actions.js','src/apps/cloudforest/features/managers/table/table-painting.js','src/apps/cloudforest/features/managers/table/table-leaving.js'].map(path=>readFileSync(resolveSourceUrl(path),'utf8')).join('\n');
+const endScript = ['managers/scene/award-timing','end'].map(name=>readFileSync(resolveSourceUrl('src/apps/cloudforest/features/'+name+'.js'),'utf8')).join('\n');
 const setupScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/setup.js'),'utf8');
 const startScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/start.js'),'utf8');
 const addressScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/address.js'),'utf8');
 const dialogsScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/dialogs.js'),'utf8');
-const soundScript = readFileSync(resolveSourceUrl('src/family/features/sound.js'),'utf8');
+const soundScript = ['sound-player.js', 'sound/sound-synthesis.js', 'sound.js'].map(name => readFileSync(resolveSourceUrl('src/family/features/' + name), 'utf8')).join('\n');
 
 function visit(store=storeFixture(), tableEngine=engine, tableId=startInputs.tableId) {
   const keeper = newKeeper(store,tableEngine.validate);
@@ -115,13 +115,13 @@ async function openPlainForest(store) {
     const paintTable = paintPlaying;
     paintPlaying = (position, events) => position ? recordPosition(position) : paintTable(position, events);
   ` + startScript + '\n' + addressScript, {
-    GAME:{collect:'collect'}, GAME_LAST_CARD:'last-card', endPrompt,motionBusy:false,lastCardGame:null, collect:null, START:'start',
+    GAME:{collect:'collect'}, GAME_LAST_CARD:'last-card', endPrompt,motionBusy:false,lastCardGame:null, collectGame:null, START:'start',
     STORE_NOTICE:'store-notice', PARAM_SEATS:'seats', ANSWERS_ALOUD:'aloud',
     PARAM:{screen:'screen',state:'state',game:'game',rules:'rules',dialog:'dialog',turn:'turn',
       critter:'critter',step:'step',answers:'answers',notice:'notice'},
     address:new URLSearchParams(), URLSearchParams, location:{search:''}, reviewSetup:false, DATA:{games:['flash'],offers:{flash:{}},rulesPages:{flash:'rules-flash.html'}}, populatedAreas:['one'],
     RULES_OPEN:'rules-open', PAUSE_RULES:'[data-paused-tool="rules"]',
-    readScheduledGames:()=>({flash}), decks:new Map([['one',cards]]), tableEngine:()=>engine, playSession, seeded:ignorePageEffects,
+    readScheduledGames:()=>({flash}), decks:new Map([['one',cards]]), createTableEngine:()=>engine, playSession, seeded:ignorePageEffects,
     lostGame:null, checkpoints:keeper, preferences, history:undefined, loadAnswerIndex:ignorePageEffects, loadDecks:ignorePageEffects,
     loadTable:ignorePageEffects, loadBoardViews:ignorePageEffects, performance:{now:()=>0}, structuredClone,
     answerSecondsOf:milliseconds=>milliseconds/1000, ms:()=>1000,
@@ -164,7 +164,7 @@ function openReview(store, search='game=flash&state=choose', sound=null) {
     PARAM:{state:'state',screen:'screen',game:'game',card:'card',sound:'sound',notice:'notice',dialog:'dialog',ceremony:'ceremony',critter:'critter'},
     GAME:{collect:'collect'}, GAME_LAST_CARD:'last-card', STATE_LATE:'late', STATE_ROUND:'round', COVER_SLEPT:'slept',
     CREATURE_HEDGEHOG:'hedgehog', CREATURE_MUSHROOM:'mushroom',
-    endPrompt,motionBusy:false,lastCardGame:null, collect:null, readScheduledGames:()=>({flash}), tableEngine:()=>engine, playSession,
+    endPrompt,motionBusy:false,lastCardGame:null, collectGame:null, readScheduledGames:()=>({flash}), createTableEngine:()=>engine, playSession,
     decks:new Map([['one',cards]]), populatedAreas:['one'], DATA:{offers:{flash:{}},shared:{},rulesPages:{flash:'rules-flash.html'}},
     RULES_OPEN:'rules-open', PAUSE_RULES:'[data-paused-tool="rules"]',
     seeded:ignorePageEffects, part:()=>({fields,positions}), loadTable:ignorePageEffects, loadDecks:ignorePageEffects, loadBoardViews:ignorePageEffects,
@@ -195,7 +195,7 @@ async function paintConflict({table,events}) {
   const notice = {hidden:true}, covers = [];
   function ignorePresentation() {}
   const paint = runInNewContext(playTableScript + '\npaintPlaying',{
-    GAME:{collect:'collect'}, GAME_LAST_CARD:'last-card', endPrompt,motionBusy:false,lastCardGame:null, collect:null, TABS_NOTICE:'notice-tabs', COVER_PAUSED:'paused',
+    GAME:{collect:'collect'}, GAME_LAST_CARD:'last-card', endPrompt,motionBusy:false,lastCardGame:null, collectGame:null, TABS_NOTICE:'notice-tabs', COVER_PAUSED:'paused',
     d:{addEventListener:ignorePresentation,getElementById:id=>id==='notice-tabs' ? notice : null},
     window:{addEventListener:ignorePresentation,clearInterval:ignorePresentation}, narrow:{addEventListener:ignorePresentation},
     showTabsNotice:()=>{notice.hidden=false;}, closeQuestionWindow:ignorePresentation, coverGame:(on,reason)=>covers.push({on,reason}),
@@ -417,13 +417,13 @@ describe('Browser stores at a Forest table', () => {
       drawSetupPresentation = () => 0;
       tablePosition => {tableScene={endOwl:endPrompt(tablePosition,DATA.shared.owlVariants)}; return showPlayReport(tablePosition,false);};
     `].join('\n'),{
-      GAME:{collect:'collect'}, GAME_LAST_CARD:'last-card', endPrompt,motionBusy:false,lastCardGame:null, collect:null, preferences, finishedTable:play,
+      GAME:{collect:'collect'}, GAME_LAST_CARD:'last-card', endPrompt,motionBusy:false,lastCardGame:null, collectGame:null, preferences, finishedTable:play,
       END_AGAIN:'end-again', END_OTHER:'end-other', END_HEADING:'end-h', PARAM_SEATS:'seats',
       START:'start',SET_NEXT:'.set-next',RESUME_CONTROL:'.r-play', soundOn:false,
       DATA:{offers:{flash:{seats:[1,2,3,4],ways:['aloud']}},shared:{owlVariants:{'ended.board-empty':['Finished.']}}}, main, setup:null, about:null, table:{dataset:{}},
       end:{dataset:{},classList:{remove:ignorePresentation}}, readEnding,
       seats:seats.map(({id})=>({dataset:{p:id}})), nameOf:seat=>seat.dataset.p,
-      tableClock:ignorePresentation, constellateOwl:ignorePresentation, owlText:ignorePresentation, owlLineParts:()=>[], seeded:ignorePresentation,
+      tableClock:ignorePresentation, chooseOwlPrompt:ignorePresentation, owlText:ignorePresentation, owlLineParts:()=>[], seeded:ignorePresentation,
       OWL_SEED_OFFSET:0, focusPlay:ignorePresentation, word:key=>key, gameName:id=>id,
       d:{addEventListener:ignorePresentation,getElementById:id=>elements.get(id) ?? null},
       window:{addEventListener:ignorePresentation,scrollTo:ignorePresentation}, narrow:{addEventListener:ignorePresentation},

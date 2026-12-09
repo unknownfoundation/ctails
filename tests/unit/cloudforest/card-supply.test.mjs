@@ -1,13 +1,13 @@
 // Exercise Forest supply in all four engines with a deliberately short deck.
 import assert from 'node:assert/strict';
-import {bindQuestion} from '../../../src/cloudforest/engine/deck/card-deck.mjs';
+import {bindQuestion} from '../../../src/cloudforest/engine/questions/question-ledger.mjs';
 import { makeQuestions } from './last-card-table-fixture.mjs';
 import { describe, it } from 'node:test';
 import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
-import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import { collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
-import { flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
-import { admitQuestions, questionCandidates } from '../../../src/cloudforest/engine/questions/question-ledger.mjs';
+import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { collectGame as collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import { flashGame as flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import { admitQuestions, findQuestionCandidates as questionCandidates } from '../../../src/cloudforest/engine/questions/question-ledger.mjs';
 import { card } from './fixtures.mjs';
 import { offerFor, startBoardGame } from './board-game-position.mjs';
 

@@ -4,8 +4,8 @@ import { validate } from '../../lib/schema.mjs';
 import { ROOT, read } from '../lib.mjs';
 import { openSourceFiles } from '../../repository/source-files.mjs';
 import { follow } from '../refs.mjs';
-import { effectiveRules } from '../../../src/cloudforest/build/rules.mjs';
-import { ruleFields, ruleSource } from '../../../src/cloudforest/views/rules/rule-fields.mjs';
+import { buildEffectiveRules } from '../../../src/cloudforest/build/rules.mjs';
+import { buildRuleFields as ruleFields, buildRuleSource as ruleSource } from '../../../src/cloudforest/views/rules/rule-fields.mjs';
 
 const schemas = new Map();
 export function readRecord(site, file, kind = site === 'cloudforest' ? file : basename(file), root = ROOT) {
@@ -82,7 +82,7 @@ function forest(set, record, root) {
   const exported = record('cloudforest', 'rules/book');
   const config = join(root,'src/apps/cloudforest/config');
   const sources = openSourceFiles(root);
-  const book = effectiveRules(exported,{rulesFolder:join(config,'rules'),sharedConfig:JSON.parse(sources.readFile(join(config,'site.json'),'utf8')),sources});
+  const book = buildEffectiveRules(exported,{rulesFolder:join(config,'rules'),sharedConfig:JSON.parse(sources.readFile(join(config,'site.json'),'utf8')),sources});
   set(ruleSource('').setting, ruleFields(book));
   set('cloudforest/rules.json#', exported);
   const nameSources=[];

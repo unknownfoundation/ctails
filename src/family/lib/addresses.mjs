@@ -31,13 +31,13 @@ export function makeDomId(id, part = null) {
   if (part !== null && (typeof part !== 'string' || !DOM_ID_PART.test(part))) {
     throw refuseAddressArgument('makeDomId', 'part', 'must be lowercase words joined by single hyphens', part);
   }
-  let made = '';
+  let encodedId = '';
   for (const character of id) {
-    const keptHyphen = character === '-' && !made.endsWith('-');
-    if (DOM_ID_KEPT.test(character) || keptHyphen) made += character;
-    else made += `_${character.codePointAt(0).toString(16)}_`;
+    const isSingleHyphen = character === '-' && !encodedId.endsWith('-');
+    if (DOM_ID_KEPT.test(character) || isSingleHyphen) encodedId += character;
+    else encodedId += `_${character.codePointAt(0).toString(16)}_`;
   }
-  return part === null ? made : made + DOM_ID_PART_SEPARATOR + part;
+  return part === null ? encodedId : encodedId + DOM_ID_PART_SEPARATOR + part;
 }
 
 function checkAddressPagePath(functionName, argument, path) {
@@ -48,7 +48,7 @@ function checkAddressPagePath(functionName, argument, path) {
 }
 
 // the way from the page a link stands on to the page it names, both paths under the same root
-function relativeAddressPath(from, page) {
+function buildRelativeAddressPath(from, page) {
   const fromFolders = from.split('/').slice(0, -1);
   const pageSegments = page.split('/');
   let shared = 0;
@@ -60,8 +60,8 @@ function relativeAddressPath(from, page) {
 function writeAddressQuery(params) {
   const pairs = Object.entries(params).map(([name, value]) => {
     if (!ADDRESS_PARAMETER_NAME.test(name)) throw refuseAddressArgument('buildAddress', 'parameter name', 'must start with a letter and hold letters, figures, - and _', name);
-    const writable = typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value));
-    if (!writable) throw refuseAddressArgument('buildAddress', `parameter ${name}`, 'must be a string or a finite number', value);
+    const canWriteParameter = typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value));
+    if (!canWriteParameter) throw refuseAddressArgument('buildAddress', `parameter ${name}`, 'must be a string or a finite number', value);
     return `${name}=${encodeURIComponent(String(value))}`;
   });
   return pairs.length ? `?${pairs.join('&')}` : '';
@@ -76,7 +76,7 @@ export function buildAddress({ page, from = null, base = null, params = {}, anch
   let path;
   if (base === null) {
     checkAddressPagePath('buildAddress', 'from', from);
-    path = relativeAddressPath(from, page);
+    path = buildRelativeAddressPath(from, page);
   } else {
     path = `${base.replace(/\/+$/, '')}/${page}`;
   }

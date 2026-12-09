@@ -10,7 +10,7 @@
    flame lit and carries it higher, each step larger than the last, until it is out of sight; then, or when the flame
    goes out, it sinks back slowly, and a press on the way down lifts it again.
    The burner's feature gives .lift the class .is-up from the first press until it is home again, and sets on it --up
-   (how far above its place) and --up-ms / --up-ease (the move's tempo); without the class nothing here is applied, so
+   (how far above its place) and --up-duration / --up-ease (the move's tempo); without the class nothing here is applied, so
    a page nobody pressed is drawn as it stands. */
 .lift.is-up > .aero { translate: 0 calc(var(--up, 0px) * -1); transition: translate var(--up-duration, var(--puff-rise)) var(--up-ease, var(--e-out)); }
 .aero-flame { opacity: 0; transform: scale(.5, .3); transform-box: fill-box; transform-origin: 50% 100%;
@@ -22,3 +22,4 @@
   .gauge { inset: auto; right: calc(var(--page-edge) + var(--rail-gap)); top: var(--rail-top); width: var(--aero-w); height: var(--rail-len); container-type: normal; }
   .flyer { left: auto; right: 0; bottom: calc(var(--s-1) * -1); transform: translateY(calc(var(--h) / var(--steps) * var(--rail-len) * -1)); }
 }
+@keyframes flame { from { transform: scale(1, 1); } to { transform: scale(.85, 1.14); } }

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { pool, question } from './fixtures.mjs';
 
-import { seeded } from '../../../src/shared/adapters/random.mjs';
+import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 
 const subject = () => import('../../../src/cloudballoon/engine/draw-questions.mjs');
 const ids = result => result.questions.map(q => q.id);

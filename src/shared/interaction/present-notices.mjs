@@ -8,8 +8,8 @@ export function bindNotices(document) {
   const [retry, close, acknowledge] = plate.querySelectorAll('button');
   const [alert, status] = host.querySelectorAll('[role]');
   const modals = new Set();
-  let error = null, info = null, returnFocus = null, announcement = 0;
-  const current = () => error ?? info;
+  let error = null, informationNotice = null, returnFocus = null, announcement = 0;
+  const readCurrentNotice = () => error ?? informationNotice;
   const isOpen = () => plate.matches(':popover-open');
 
   function reserveRoom() {
@@ -21,11 +21,11 @@ export function bindNotices(document) {
   function placeHost() {
     const parent = [...modals].findLast(dialog => dialog.matches(':modal')) ?? document.body;
     if (host.parentElement === parent) return;
-    const open = isOpen();
+    const wasOpen = isOpen();
     const focused = document.activeElement;
-    if (open) plate.hidePopover();
+    if (wasOpen) plate.hidePopover();
     parent.append(host);
-    if (open) {
+    if (wasOpen) {
       plate.showPopover();
       if (plate.contains(focused)) focused.focus({ preventScroll: true });
     }
@@ -61,7 +61,7 @@ export function bindNotices(document) {
 
   plate.addEventListener('animationend', event => {
     if (event.target !== plate) return;
-    if (!current()) {
+    if (!readCurrentNotice()) {
       plate.hidePopover();
       root.style.removeProperty('--notice-room');
     }
@@ -70,7 +70,7 @@ export function bindNotices(document) {
   });
 
   function render() {
-    const message = current();
+    const message = readCurrentNotice();
     placeHost();
     announce(message);
     if (!message) {
@@ -86,12 +86,12 @@ export function bindNotices(document) {
     words.textContent = message.words;
     if (message.label) words.dataset.label = message.label;
     else delete words.dataset.label;
-    const hidesFocus = error ? document.activeElement === acknowledge : plate.contains(document.activeElement) &&
+    const shouldRestoreFocus = error ? document.activeElement === acknowledge : plate.contains(document.activeElement) &&
       document.activeElement !== acknowledge;
-    if (hidesFocus) restoreFocus();
+    if (shouldRestoreFocus) restoreFocus();
     retry.hidden = close.hidden = close.parentElement.hidden = !error;
     acknowledge.hidden = Boolean(error);
-    if (error?.pending) retry.setAttribute('aria-disabled', 'true');
+    if (error?.isRetryPending) retry.setAttribute('aria-disabled', 'true');
     else retry.removeAttribute('aria-disabled');
     if (!isOpen()) {
       plate.setAttribute('data-enter', '');
@@ -102,14 +102,14 @@ export function bindNotices(document) {
 
   function dismiss() {
     if (error) error = null;
-    else info = null;
+    else informationNotice = null;
     render();
   }
 
   retry.addEventListener('click', async () => {
     const message = error;
-    if (!message || message.pending) return;
-    message.pending = true;
+    if (!message || message.isRetryPending) return;
+    message.isRetryPending = true;
     retry.setAttribute('aria-disabled', 'true');
     try {
       await message.retry();
@@ -119,7 +119,7 @@ export function bindNotices(document) {
       if (error === message) announce(message);
     } finally {
       if (error === message) retry.removeAttribute('aria-disabled');
-      message.pending = false;
+      message.isRetryPending = false;
     }
   });
   close.addEventListener('click', dismiss);
@@ -128,24 +128,24 @@ export function bindNotices(document) {
   return {
     show(message) {
       if (message.retry) {
-        if (error?.pending && error.owner === message.owner && error.words === message.words) return;
-        error = { ...message, pending: false };
+        if (error?.isRetryPending && error.owner === message.owner && error.words === message.words) return;
+        error = { ...message, isRetryPending: false };
       } else {
-        if (info?.owner === message.owner && info.words === message.words) return;
-        info = message;
+        if (informationNotice?.owner === message.owner && informationNotice.words === message.words) return;
+        informationNotice = message;
         if (error) return;
       }
       render();
     },
     withdraw(owner) {
-      if (info && info.owner === owner) {
+      if (informationNotice && informationNotice.owner === owner) {
         if (!error) { dismiss(); return; }
-        info = null;
+        informationNotice = null;
       }
       if (error && error.owner === owner) dismiss();
     },
     controls() {
-      return current() ? [...plate.querySelectorAll('button:not([hidden])')] : [];
+      return readCurrentNotice() ? [...plate.querySelectorAll('button:not([hidden])')] : [];
     },
   };
 }

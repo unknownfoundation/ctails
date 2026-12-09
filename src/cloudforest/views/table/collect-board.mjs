@@ -1,4 +1,4 @@
-// INVENT NAME COMMENT SHAPE ESCAPE MODULE DEAD
+// A Collect question names the visible service rather than a separate sample label.
 import {COLLECT_JOKER_KIND} from './collect-face.mjs';
 
 // The question window names the card being asked: its service, or the joker, or an unmarked card, and how hard it asks.

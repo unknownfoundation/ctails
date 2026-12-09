@@ -20,7 +20,7 @@ it('a copied system renderer reads its local mapped tokens and the linked family
   copySourceFolder(join(app, 'build'), join(root, app, 'build'));
   symlinkSync(join(ROOT, 'scripts/build'), join(root, 'scripts/build'), 'dir');
   symlinkSync(join(ROOT, 'scripts/repository/source-files.mjs'), join(root, 'scripts/repository/source-files.mjs'));
-  const { px } = await import(pathToFileURL(join(root, app, 'build/tokens.mjs')).href);
+  const { readTokenPixels: px } = await import(pathToFileURL(join(root, app, 'build/tokens.mjs')).href);
   assert.equal(px('--fixture-length'), 32);
   assert.equal(px('--s-1'), 4);
 });

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { TABLE_LAYOUT } from '../../../src/cloudforest/build/config.mjs';
-import { layoutTable } from '../../../src/apps/cloudforest/features/table-layout.mjs';
+import {layoutTable} from '../../../src/cloudforest/managers/scene/table-layout.mjs';
 import { parse, walk } from '../../../scripts/check/html.mjs';
 
 const app=new URL('../../../src/apps/cloudforest/',import.meta.url);
@@ -50,7 +50,7 @@ it('OW.12 Ladder uses the owl’s table place, and on a wide screen its speech i
 });
 
 it('OW.13 every game can replay the timed speech by pressing the owl',()=>{
-  const presses=read('features/presses.js');
+  const presses=['features/managers/table/card-names.js','features/presses.js','features/managers/scene/creature-motion.js'].map(read).join('\n');
   assert.match(presses,/if \(creature\.classList\.contains\('c-owl'\)\) showTableSpeech\(\)/);
   const speech=read('features/owl-prompt.js');
   assert.match(speech,/speech\.animate\([^;]+fill:'forwards'/);
@@ -147,7 +147,7 @@ it('one moss cloud stands at the stump’s top-left and one, the front one, at t
 });
 
 it('Escape with nothing open over the table pauses it and from the pause plays on; another window keeps Escape',()=>{
-  const source=read('features/presses.js');
+  const source=['features/managers/table/card-names.js','features/presses.js','features/managers/scene/creature-motion.js'].map(read).join('\n');
   const start=source.indexOf('  function toggleTablePause(');
   const body=source.slice(start,source.indexOf('\n  }\n',start)+4);
   const sent=[];
@@ -167,7 +167,7 @@ it('Escape with nothing open over the table pauses it and from the pause plays o
 });
 
 it('RM.03 Escape pause and resume return focus to the same card after the hand repaints',()=>{
-  const presses=read('features/presses.js');
+  const presses=['features/managers/table/card-names.js','features/presses.js','features/managers/scene/creature-motion.js'].map(read).join('\n');
   const start=presses.indexOf('  function toggleTablePause(');
   const toggle=presses.slice(start,presses.indexOf('\n  }',start)+4);
   const secondId='second-card';
@@ -230,7 +230,7 @@ it('Flash’s kinds wear the suit of their colour: what a cone, how a leaf, when
 it('a joker’s corner is a star alone, on Last card and Collect, while its spoken name stays Joker',async()=>{
   const words=JSON.parse(read('locales/card.json'));
   assert.equal(words.jokerMark,'★');
-  const {lastCardFace}=await import(resolveSourceUrl(new URL('components/shared/card/last-card-face.mjs',app)));
+  const {renderLastCardFace:lastCardFace}=await import(resolveSourceUrl(new URL('components/shared/card/last-card-face.mjs',app)));
   const {collectFace}=await import(resolveSourceUrl(new URL('components/table/game-collect/collect-face.mjs',app)));
   const word=key=>({'card.jokerMark':'★','card.joker':'Joker'})[key] ?? key;
   const escape=text=>String(text);
@@ -313,7 +313,7 @@ it('S1.14 free-standing signs inherit their suit fill and white line',()=>{
   }
   assert.match(css,/\.suit-shape \{ fill: var\(--c\); stroke: var\(--paper\); \}/);
   assert.match(read('components/table/pile/pile.mjs'),/data-suit=.*suitShape/);
-  assert.match(read('features/end.js'),/rank.dataset.suit = suit;[\s\S]*?class="sign"/);
+  assert.match((read('features/managers/scene/award-timing.js')+read('features/end.js')),/rank.dataset.suit = suit;[\s\S]*?class="sign"/);
 });
 
 it('draws the moth and the firefly as the ladybird and the crow are drawn: in lines, with a gem of each of the four suits',()=>{

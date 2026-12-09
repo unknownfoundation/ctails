@@ -1,7 +1,7 @@
 // Links on built pages lead to AWS pages without a fragment.
 // The family contract covers anchor and area hrefs in built HTML. The markup reader skips comments and script text.
 //   node scripts/check/link-fragments.mjs [<site>] [--root=<folder>]
-import { sourcePageAddress } from '../../src/shared/views/sources/source-links.mjs';
+import { resolveSourcePageAddress } from '../../src/shared/lib/source-addresses.mjs';
 import { parse, walk } from './html.mjs';
 import { findBuiltDocuments, read, rel, report } from './lib.mjs';
 
@@ -15,7 +15,7 @@ for (const file of files) {
     if ((node.name !== 'a' && node.name !== 'area') || !Object.hasOwn(node.attributes, 'href')) continue;
     linksRead++;
     const { href } = node.attributes;
-    if (href !== sourcePageAddress(href)) findings.push(`${rel(file)}:${node.line}: AWS link has a fragment: ${href}`);
+    if (href !== resolveSourcePageAddress(href)) findings.push(`${rel(file)}:${node.line}: AWS link has a fragment: ${href}`);
   }
 }
 

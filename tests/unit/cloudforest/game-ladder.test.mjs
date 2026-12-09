@@ -1,11 +1,12 @@
 // RULE, SCOPE, FILE, ASSERT, TWIN, DOUBLE, DETERMINISM, HONEST, RUN
-import {bindQuestion,ensureDeck} from '../../../src/cloudforest/engine/deck/card-deck.mjs';
+import {ensureDeck} from '../../../src/cloudforest/engine/deck/card-deck.mjs';
+import {bindQuestion} from '../../../src/cloudforest/engine/questions/question-ledger.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { seeded } from '../../../src/shared/adapters/random.mjs';
-import { ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import { gameRuleSource } from '../../../src/cloudforest/views/rules/rule-fields.mjs';
-import gameCards from '../../../src/cloudforest/views/rules/game-cards.mjs';
+import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
+import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import { buildGameRuleSource as gameRuleSource } from '../../../src/cloudforest/views/rules/rule-fields.mjs';
+import { renderGameCards as gameCards } from '../../../src/cloudforest/views/rules/game-cards.mjs';
 import { card } from './fixtures.mjs';
 import { defaultLengthOf, makeDeck, offerFor, startBoardGame } from './board-game-position.mjs';
 

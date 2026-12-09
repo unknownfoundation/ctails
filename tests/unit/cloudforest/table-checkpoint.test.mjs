@@ -1,9 +1,9 @@
 // A fixed Flash board restores at the same position or retires an incompatible checkpoint.
 import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
-import {flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
-import {ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import {collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {collectGame as collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
 import {savedGame} from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
 import {CURRENT_GAME_KEY,isSnapshot,samePosition,snapshotKey} from '../../../src/apps/cloudforest/lib/table-snapshot.mjs';
 import {storeFixture} from './fixtures.mjs';

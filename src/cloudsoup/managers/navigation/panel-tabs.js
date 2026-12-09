@@ -1,42 +1,40 @@
   // ---------- the tabs: the panel being read is marked as the reader scrolls; a press moves to the panel ----------
-  // a panel is the one being read once its head has passed this share of the window under the tabs
-  var FOLLOW_SHARE = 0.25;
-  var ticking = false;
-  function followMarks() {
-    ticking = false;
-    var v = view;
-    var marks = $(MARKS, v);
+  var isUpdateScheduled = false;
+  function updateCurrentPanel() {
+    isUpdateScheduled = false;
+    var currentView = view;
+    var marks = $(MARKS, currentView);
     if (!marks) return;
     var top = marks.getBoundingClientRect().bottom;
-    var line = top + Math.max(px('--follow-min'), (window.innerHeight - top) * FOLLOW_SHARE);
-    var panels = $$(PANEL, v), here = null;
-    // a jump's target still in sight names its own panel (a short last section, "In the console", is not read as
-    // the panel that starts under it)
-    var id = fragmentId(location.hash);
-    var t = id ? d.getElementById(id) : null;
-    var tp = t && v.contains(t) ? t.closest(PANEL) : null;
-    if (tp) { var tr = t.getBoundingClientRect(); if (tr.top >= top - px('--s-1') && tr.top < window.innerHeight) here = tp; }
-    for (var i = 0; i < panels.length && !here; i++) {
-      var r = panels[i].getBoundingClientRect();
-      if (r.top <= line && r.bottom > line) { here = panels[i]; break; }
+    var line = panelReadingLine(top, window.innerHeight, px('--follow-min'));
+    var panels = $$(PANEL, currentView), currentPanel = null;
+    // A short fragment target keeps its panel selected while it remains visible under the tabs.
+    var id = readFragmentId(location.hash);
+    var target = id ? d.getElementById(id) : null;
+    var targetPanel = target && currentView.contains(target) ? target.closest(PANEL) : null;
+    var targetBounds = targetPanel && target.getBoundingClientRect();
+    function* measuredPanels() {
+      for (const panel of panels) yield { panel, bounds: panel.getBoundingClientRect() };
     }
-    if (!here && window.innerHeight + window.scrollY >= d.documentElement.scrollHeight - px('--s-1')) here = panels[panels.length - 1] || null;
-    $$('a', marks).forEach(function (a) {
-      if (here && a.getAttribute('href') === '#' + here.id) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    function lastPanelAtPageEnd() {
+      return window.innerHeight + window.scrollY >= d.documentElement.scrollHeight - px('--s-1') ? panels[panels.length - 1] || null : null;
+    }
+    currentPanel = selectReadingPanel(measuredPanels, line, targetPanel, targetBounds, top, window.innerHeight, targetPanel && px('--s-1'), lastPanelAtPageEnd);
+    $$('a', marks).forEach(function (panelLink) {
+      if (currentPanel && panelLink.getAttribute('href') === '#' + currentPanel.id) panelLink.setAttribute('aria-current', 'location'); else panelLink.removeAttribute('aria-current');
     });
   }
-  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; window.requestAnimationFrame(followMarks); } }, { passive: true });
-  window.addEventListener('resize', function () { followMarks(); fitTables(); });
+  window.addEventListener('scroll', function () { if (!isUpdateScheduled) { isUpdateScheduled = true; window.requestAnimationFrame(updateCurrentPanel); } }, { passive: true });
 
 
   // Only a Tab press should reveal a link covered by the menu. Switching back to a tab restores its focus too.
-  var movingByTab = false;
+  var isMovingByTab = false;
   onKeyboardFocus(function () {
-    movingByTab = true;
-    setTimeout(function () { movingByTab = false; }, 0);
+    isMovingByTab = true;
+    setTimeout(function () { isMovingByTab = false; }, 0);
   });
   main.addEventListener('focusin', function (event) {
-    if (!movingByTab) return;
+    if (!isMovingByTab) return;
     var marks = $(MARKS, view);
     if (!marks) return;
     if (marks.contains(event.target)) return;

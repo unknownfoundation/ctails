@@ -3,13 +3,13 @@
 // desktop's, two clouds in the sky beside the panel and behind it, the taller going right, the lower sinking.
 import { drawing } from '../../build/drawings.mjs';
 
-const partingClouds = () => `  <div class="parting" aria-hidden="true">
-    ${drawing('cloud-mirrored', { class: 'part part-l' })}
-    ${drawing('cloud', { class: 'part part-r' })}
+const renderPartingClouds = () => `  <div class="parting" aria-hidden="true">
+    ${drawing('cloud-mirrored', { class: 'parting-cloud parting-cloud-left' })}
+    ${drawing('cloud', { class: 'parting-cloud parting-cloud-right' })}
   </div>
   <div class="parting parting-b" aria-hidden="true">
-    ${drawing('cloud', { class: 'part2 part2-l' })}
-    ${drawing('cloud', { class: 'part2 part2-r' })}
+    ${drawing('cloud', { class: 'desktop-parting-cloud desktop-parting-cloud-low' })}
+    ${drawing('cloud', { class: 'desktop-parting-cloud desktop-parting-cloud-tall' })}
   </div>`;
 
-export { partingClouds };
+export { renderPartingClouds };

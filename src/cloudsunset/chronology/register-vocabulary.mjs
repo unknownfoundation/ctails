@@ -1,7 +1,7 @@
 // Register IDs and icon kinds select the views of each entry.
 
 // the product and its generated register files
-export const PRODUCT = 'cloudsunset';
+export const PRODUCT_ID = 'cloudsunset';
 export const REGISTER_FILE = 'register.json';
 // the icon kinds recorded in the register
 export const ICON_PACKAGE = 'package';
@@ -49,13 +49,13 @@ export const DAY_RENAMED = 'renamed';
 export const DAY_FIELD = Object.freeze({ [DAY_END]: FIELD_ENDS, [DAY_CLOSED]: FIELD_CLOSED, [DAY_ANNOUNCED]: FIELD_ANNOUNCED, [DAY_RENAMED]: FIELD_ANNOUNCED });
 
 // the state of an entry at a day, which is the id of the group it stands in
-export const STATE_AHEAD = 'end-date-set';
-export const STATE_UNDATED = 'no-new-customers';
-export const STATE_GONE = 'shut-down';
-export const STATE_RENAMED = 'renamed';
-export const STATE_WORDS = Object.freeze({
-  [STATE_AHEAD]: 'status.endDateSet', [STATE_GONE]: 'status.ended',
-  [STATE_RENAMED]: 'status.renamed', [STATE_UNDATED]: 'status.noNewCustomers',
+export const GROUP_AHEAD = 'end-date-set';
+export const GROUP_UNDATED = 'no-new-customers';
+export const GROUP_GONE = 'shut-down';
+export const GROUP_RENAMED = 'renamed';
+export const GROUP_WORDS = Object.freeze({
+  [GROUP_AHEAD]: 'status.endDateSet', [GROUP_GONE]: 'status.ended',
+  [GROUP_RENAMED]: 'status.renamed', [GROUP_UNDATED]: 'status.noNewCustomers',
 });
 export const GROUP_VERSIONS = 'version-deadlines';
 

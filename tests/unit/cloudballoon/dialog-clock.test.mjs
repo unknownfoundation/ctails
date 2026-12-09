@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
-import { start, step, controls } from '../../../src/apps/cloudballoon/lib/quiz.mjs';
+import { start, step, controls } from '../../../src/cloudballoon/engine/sitting.mjs';
 import { bindReadingSheet } from '../../../src/shared/interaction/reading-sheet.mjs';
 import { browserAnswers } from '../../../src/cloudballoon/adapters/answer-history.mjs';
 import { question, rules, signalAt, storeOf, wrappedSelectionSource } from './fixtures.mjs';
@@ -52,9 +52,11 @@ function page() {
   });
   function $(selector) { return element(selector); }
   const run = code => runInContext(code, context);
-  const features = ['quiz-rows', 'timer', 'question', 'dialogs', 'about', 'notice', 'leave-quiz'];
+  const features = ['quiz-rows', 'timer', 'managers/scene/score-flight', 'managers/session/question-controls', 'managers/session/verdict-presentation', 'managers/session/report-presentation', 'question', 'dialogs', 'about', 'notice', 'leave-quiz'];
   const featureSources = features.map(feature => readFileSync(resolveSourceUrl('src/apps/cloudballoon/features/' + feature + '.js'), 'utf8'));
-  run([wrappedSelectionSource, ...featureSources].join('\n'));
+  const clockSource = readFileSync(new URL('../../../scripts/build/clock-figure.mjs', import.meta.url), 'utf8').replace(/^export /gm, '');
+  const timerBarSource = readFileSync(new URL('../../../src/cloudballoon/views/quiz/timer-bar.js', import.meta.url), 'utf8');
+  run([wrappedSelectionSource, clockSource, ...featureSources, timerBarSource].join('\n'));
   run("initializeQuizVisit({ areas: { A: ['one', 'two'] }, rows: ['A'] }); sitting = session.state; liveCard = qs[0]; runClock()");
   return { run, announcements, notices, document, element, focus: () => focused,
     corruptAnswer() { storage.setItem('cloudballoon.answered.A', '{'); run('refreshHistory()'); },

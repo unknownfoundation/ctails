@@ -142,7 +142,7 @@ A corner is one of the family's radius steps, and the round step gives a pill. A
 | `--r-4` | no family part |
 | `--r-round` | a chip, a row of tabs and a tab, the switch, the bar's round buttons, the timer's bar |
 
-- A card and a panel take `--r-3` on three corners and none on the lower right (`components/card/card.css`, `components/sheet/sheet.css`).
+- A card and a panel take `--r-3` on three corners and none on the lower right (`components/card/card.css`, `components/views/controls/panel.css`).
 - A window takes `--sheet-corner` (`tokens/components.tokens.json`), which is `--r-3` on every corner. Cloud Forest's own tokens set it to `--r-3` with the lower right square, as its cards are cut.
 
 ### Lines

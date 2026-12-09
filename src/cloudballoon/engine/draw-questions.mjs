@@ -17,7 +17,7 @@ export function shuffleChoices(questions, random) {
   return Object.fromEntries(questions.map(question => [question.id, shuffle(question.choices.map(choice => choice.id), random)]));
 }
 
-function prepare(area, { history, previous, random }) {
+function prepareAreaHistory(area, { history, previous: previousSittingIds, random }) {
   const byId = new Map();
   for (const question of area.questions) {
     if (!BANDS.includes(question.band)) throw new Error(question.id + ': unknown band ' + question.band);
@@ -25,17 +25,18 @@ function prepare(area, { history, previous, random }) {
     byId.set(question.id, question);
   }
   const answered = new Set(history.filter(id => byId.has(id)));
-  const restarted = byId.size > 0 && answered.size === byId.size;
-  if (restarted) answered.clear();
-  const recent = new Set(previous.filter(id => byId.has(id)));
+  const hasRestarted = byId.size > 0 && answered.size === byId.size;
+  if (hasRestarted) answered.clear();
+  const recent = new Set(previousSittingIds.filter(id => byId.has(id)));
   const fresh = [...byId.keys()].filter(id => !answered.has(id) && !recent.has(id)).sort()
     .map(id => ({ question: byId.get(id), key: random() }));
-  const oldest = [...answered].filter(id => !recent.has(id)).map(id => byId.get(id));
-  const previousQuestions = [...recent].map(id => byId.get(id));
-  return { id: area.id, fresh, restarted, oldest, previousQuestions, seats: 0, quota: 0 };
+  const oldestQuestions = [...answered].filter(id => !recent.has(id)).map(id => byId.get(id));
+  // Only the preceding sitting is withheld until the other questions have been used.
+  const previousSittingQuestions = [...recent].map(id => byId.get(id));
+  return { id: area.id, fresh, hasRestarted, oldestQuestions, previousSittingQuestions, slots: 0, quota: 0 };
 }
 
-function byLayer(first, second) {
+function compareLayers(first, second) {
   const left = first.question, right = second.question;
   return BANDS.indexOf(left.band) - BANDS.indexOf(right.band)
     || DIFFICULTIES.indexOf(left.difficulty) - DIFFICULTIES.indexOf(right.difficulty)
@@ -46,7 +47,7 @@ function byLayer(first, second) {
 
 function sampleArea(area, length, random) {
   const count = Math.min(length, area.fresh.length);
-  const candidates = area.fresh.sort(byLayer);
+  const candidates = area.fresh.sort(compareLayers);
   const questions = [];
   if (count) {
     const stride = candidates.length / count;
@@ -55,47 +56,49 @@ function sampleArea(area, length, random) {
       questions.push(candidates[Math.floor((start + index) * stride)].question);
     }
   }
-  return questions.concat([...area.oldest, ...area.previousQuestions].slice(0, length - count));
+  return questions.concat([...area.oldestQuestions, ...area.previousSittingQuestions].slice(0, length - count));
 }
 
-// The first eligible area with the fewest seats wins. The caller supplies them in seeded tie order.
+// The first eligible area with the fewest slots wins. The caller supplies them in seeded tie order.
 function allocate(areas, length, available, award) {
   for (let slot = 0; slot < length; slot++) {
     let next = null;
     for (const area of areas) {
-      if (available(area) && (!next || area.seats < next.seats)) next = area;
+      if (available(area) && (!next || area.slots < next.slots)) next = area;
     }
     if (!next) break;
-    next.seats++;
+    next.slots++;
     award(next);
   }
 }
 
-const uses = (counts, id) => counts.get(id) ?? 0;
-const countUse = (counts, id) => counts.set(id, uses(counts, id) + 1);
-const busiestService = (counts, services) => Math.max(0, ...services.map(id => uses(counts, id)));
+const countUses = (counts, id) => counts.get(id) ?? 0;
+const countUse = (counts, id) => counts.set(id, countUses(counts, id) + 1);
+const countBusiestServiceUses = (counts, services) => Math.max(0, ...services.map(id => countUses(counts, id)));
 
 function compareCandidates(left, right, deficits, groups, services) {
   const first = left.question, second = right.question;
   return deficits.get(second.band) - deficits.get(first.band)
     || BANDS.indexOf(first.band) - BANDS.indexOf(second.band)
-    || uses(groups, first.group) - uses(groups, second.group)
-    || busiestService(services, first.services) - busiestService(services, second.services)
+    || countUses(groups, first.group) - countUses(groups, second.group)
+    || countBusiestServiceUses(services, first.services) - countBusiestServiceUses(services, second.services)
     || left.key - right.key || compareText(first.id, second.id);
 }
 
-function sampleAll(areas, length, areaKeys) {
-  const priority = [...areas].sort((left, right) => areaKeys.get(left.id) - areaKeys.get(right.id));
-  allocate(priority, length, area => area.quota < area.fresh.length, area => area.quota++);
+function calculateBandDeficits(areas, length) {
   // Scale every deficit by the same union size to keep exact ties exact.
   const deficits = new Map(BANDS.map(band => [band, 0]));
   let total = 0;
   for (const area of areas) {
-    for (const question of [...area.fresh.map(candidate => candidate.question), ...area.oldest, ...area.previousQuestions]) {
+    for (const question of [...area.fresh.map(candidate => candidate.question), ...area.oldestQuestions, ...area.previousSittingQuestions]) {
       deficits.set(question.band, deficits.get(question.band) + length);
       total++;
     }
   }
+  return { deficits, total };
+}
+
+function selectStratifiedQuestions(areas, deficits, total) {
   const groups = new Map(), services = new Map();
   const questions = [];
   while (true) {
@@ -112,13 +115,21 @@ function sampleAll(areas, length, areaKeys) {
     for (const service of new Set(question.services)) countUse(services, service);
     deficits.set(question.band, deficits.get(question.band) - total);
   }
-  allocate(priority, length - questions.length, area => area.oldest.length, area => questions.push(area.oldest.shift()));
-  allocate(priority, length - questions.length, area => area.previousQuestions.length,
-    area => questions.push(area.previousQuestions.shift()));
   return questions;
 }
 
-export function drawQuestions({ areas, scope, length, histories = {}, previous = [], areaOrder, seed, seeded, random = seeded(seed) }) {
+function sampleAll(areas, length, areaTieBreaks) {
+  const priority = [...areas].sort((left, right) => areaTieBreaks.get(left.id) - areaTieBreaks.get(right.id));
+  allocate(priority, length, area => area.quota < area.fresh.length, area => area.quota++);
+  const { deficits, total } = calculateBandDeficits(areas, length);
+  const questions = selectStratifiedQuestions(areas, deficits, total);
+  allocate(priority, length - questions.length, area => area.oldestQuestions.length, area => questions.push(area.oldestQuestions.shift()));
+  allocate(priority, length - questions.length, area => area.previousSittingQuestions.length,
+    area => questions.push(area.previousSittingQuestions.shift()));
+  return questions;
+}
+
+export function drawQuestions({ areas, scope, length, histories = {}, previous: previousSittingIds = [], areaOrder, seed, seeded, random = seeded(seed) }) {
   const byArea = new Map(areas.map(area => [area.id, area]));
   const requested = scope === 'all' ? areaOrder : [scope];
   const selected = requested.map(id => {
@@ -129,10 +140,10 @@ export function drawQuestions({ areas, scope, length, histories = {}, previous =
   const capacity = selected.reduce((sum, area) => sum + area.questions.length, 0);
   if (!Number.isInteger(length) || length < 0 || length > capacity) throw new Error('Invalid draw length ' + length);
   if (!length) return { questions: [], choiceOrders: {}, areasRestarted: [] };
-  const keys = new Map();
-  if (scope === 'all') for (const area of selected) keys.set(area.id, random());
-  const parts = selected.map(area => prepare(area, { history: histories[area.id] ?? [], previous, random }));
-  const membership = scope === 'all' ? sampleAll(parts, length, keys) : sampleArea(parts[0], length, random);
+  const areaTieBreaks = new Map();
+  if (scope === 'all') for (const area of selected) areaTieBreaks.set(area.id, random());
+  const parts = selected.map(area => prepareAreaHistory(area, { history: histories[area.id] ?? [], previous: previousSittingIds, random }));
+  const membership = scope === 'all' ? sampleAll(parts, length, areaTieBreaks) : sampleArea(parts[0], length, random);
   const questions = shuffle(membership, random);
-  return { questions, choiceOrders: shuffleChoices(questions, random), areasRestarted: parts.filter(area => area.restarted).map(area => area.id) };
+  return { questions, choiceOrders: shuffleChoices(questions, random), areasRestarted: parts.filter(area => area.hasRestarted).map(area => area.id) };
 }

@@ -1,17 +1,19 @@
 // A physical place can change hands without carrying the question last played there.
-import { handReceipts } from '../../../apps/cloudforest/lib/draw-cards.mjs';
 
-const JOKER_KIND='joker';
-const NUMBER_KIND='number';
+import {JOKER_KIND_ID,NUMBER_KIND} from './deck-vocabulary.mjs';
 const ACE_KIND='ace';
 const COURT_BAND='court';
 
-export function cardPlace(place,deck) {
+export function hasConservedPlaceCount(placed,physicalCount) {
+  return placed.length===physicalCount && new Set(placed).size===physicalCount;
+}
+
+export function createCardPlace(place,deck) {
   const kind = Object.entries(deck.rankKinds).find(([,ranks])=>ranks.includes(place.rank))?.[0];
   if (!kind) throw new Error('Unknown place rank: '+place.rank);
   const {suit,artId,...physical}=place;
   const type=deck.difficultyByKind[kind];
-  if (kind===JOKER_KIND) {
+  if (kind===JOKER_KIND_ID) {
     const picture=artId ?? deck.jokerPictureIds[0];
     if (!deck.jokerPictureIds.includes(picture)) throw new Error('Unknown joker picture: '+picture);
     return {...physical,kind,type,artId:picture};
@@ -23,20 +25,3 @@ export function cardPlace(place,deck) {
   return {...physical,kind,type,printedBand,...(suit!==undefined && {suit})};
 }
 
-// A skipped face remains in place for the next seat or the first draw.
-export function takeOpeningCard(stock, allows) {
-  const index=allows ? stock.findIndex(allows) : 0;
-  if (index<0 || index>=stock.length) throw new Error('Opening hand lacks eligible cards');
-  return stock.splice(index,1)[0];
-}
-
-export function dealOpeningHands({stock,seats,starter,handSize,allows}) {
-  const first=seats.indexOf(starter);
-  if (first<0 || stock.length<handSize*seats.length) throw new Error('Opening hands lack a starter or stock');
-  const order=[...seats.slice(first),...seats.slice(0,first)];
-  const deck=[...stock];
-  const receipts=handReceipts(order,handSize,()=>takeOpeningCard(deck,allows)).map(({id,seat})=>({placeId:id,seat}));
-  const hands=Object.fromEntries(seats.map(seat=>[seat,[]]));
-  for (const {placeId,seat} of receipts) hands[seat].push(placeId);
-  return {hands,receipts,stock:deck};
-}

@@ -1,23 +1,21 @@
 // List every source once, in the order in which the card first uses it.
-import { renderSourceAddress, sourcePageAddress } from '../../../shared/views/sources/source-links.mjs';
-import { E, makeDomId } from '../../build/field-markup.mjs';
-import { L, word } from '../../build/locales.mjs';
-import { pagesInOrder } from '../../build/sources.mjs';
-import { detailSection } from './section.mjs';
+import { renderSourceAddress } from '../../../shared/views/sources/source-address-link.mjs';
+import { escapeHtmlValue, makeDomId } from '../../build/field-markup.mjs';
+import { renderLabelledWord, readRawWord } from '../../build/locales.mjs';
+import { prepareSourceList } from '../../build/sources.mjs';
+import { renderDetailSection } from './section.mjs';
 
-function sourceList(addresses, owner, { pricing = null, costId = null } = {}) {
-  const pages = pagesInOrder(pricing ? [...addresses, pricing.text] : addresses);
+function renderSourceList(addresses, cardId, { pricing = null, costId = null } = {}) {
+  const pages = prepareSourceList(addresses, pricing, costId);
   if (!pages.length) return '';
-  const pricingPage = pricing && sourcePageAddress(pricing.text);
-  const rows = pages.map(address => {
-    const isPricing = pricingPage === sourcePageAddress(address);
-    const target = isPricing && costId ? ` id="${E(costId)}" data-kind="cost"` : '';
-    return `<li${target}>${renderSourceAddress({ address, full: true, word, escape: E, hrefRef: isPricing ? pricing.ref : null })}</li>`;
+  const rows = pages.map(({ address, costId: targetId, hrefRef }) => {
+    const target = targetId ? ` id="${escapeHtmlValue(targetId)}" data-kind="cost"` : '';
+    return `<li${target}>${renderSourceAddress({ address, isFullAddress: true, word: readRawWord, escape: escapeHtmlValue, hrefRef })}</li>`;
   });
-  return detailSection({
-    id: makeDomId(owner, 'sources'), title: L('source.pages'), heading: 'h2', attrs: ' class="sec source-list"',
+  return renderDetailSection({
+    id: makeDomId(cardId, 'sources'), title: renderLabelledWord('source.pages'), heading: 'h2', attrs: ' class="sec source-list"',
     body: `<ol role="list">${rows.join('')}</ol>`,
   });
 }
 
-export { sourceList };
+export { renderSourceList };

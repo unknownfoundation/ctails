@@ -1,5 +1,4 @@
-/* 1 the entrance, the world's tempo: the sun starts whole, high above the cloud, and sinks to its place behind it;
-     the bar fills and the counts rise and end with it. Nothing pressable waits: the cells are links from the start */
+/* The sun descends while the period counts rise; the script exposes the period buttons after the static facts. */
 :root:not(.is-entered) .sun-disc, .sun-disc.is-again { animation: sun-sink var(--d-7) var(--e-in-out) both; }
 /* is-again: a press on the sun plays its fall once more, the sun alone */
 /* the masthead's logo does the same in small (the family's rule: the cloud stands, the product's thing moves): its
@@ -13,56 +12,12 @@
 /* A drag keeps the sun close to the pointer. */
 .is-live.is-held .sun-carrier, .is-live.is-held .sun { transition: transform var(--d-1) var(--e-out); }
 .is-live .sky-bg::after, .is-live .heron-awake, .is-live .heron-asleep { transition: opacity var(--d-5) var(--e-in-out); }
-/* The heron tilts and reaches down to the line (d-4) and comes back (d-4): one peck a trigger, then it rests. */
-/* the foot's heron leaves: the world's tempo twice over, so the flight is watched; eight beats of the wing in it */
-.close-heron.is-off { animation: fly-off calc(var(--d-7) * 2) var(--e-in-out) forwards; }
-.hero-heron.is-off { animation: fly-up calc(var(--d-7) * 2) var(--e-in-out) forwards; }
-:is(.hero-heron, .close-heron).is-off .h-wing { animation: wing-beat var(--d-4) var(--e-in-out) 8 alternate; }
-.is-peck .h-tilt { animation: peck-tilt calc(var(--d-4) * 2) var(--e-in-out) 1; }
-.is-peck .h-reach { animation: peck-reach calc(var(--d-4) * 2) var(--e-in-out) 1; }
-/* 4 a group's drawing plays its state once when it comes into view, then stands still in its form */
-.sec-drawing.is-armed:not(.is-play) .play-sink { transform: translateY(var(--play-rise)); }
-.sec-drawing.is-armed:not(.is-play) :is(.play-glow, .play-drop) { opacity: 0; }
-.sec-drawing.is-armed:not(.is-play) .play-slide { transform: translateX(var(--play-slide)); }
-.sec-drawing.is-armed:not(.is-play) :is(.play-dusk, .play-under) { opacity: 1; }
-.sec-drawing.is-armed:not(.is-play) .play-turn { transform: scaleY(-1); }
-.sec-drawing.is-play .play-sink { animation: play-sink var(--d-6) var(--e-in-out) both; }
-.sec-drawing.is-play .play-glow { animation: play-show var(--d-6) var(--e-in-out) both; }
-.sec-drawing.is-play .play-slide { animation: play-slide var(--d-6) var(--e-in-out) both; }
-.sec-drawing.is-play .play-dusk { animation: play-hide var(--d-6) var(--e-in-out) both; }
-.sec-drawing.is-play .play-under { animation: play-under var(--d-6) var(--e-in-out) both; }
-.sec-drawing.is-play .play-turn { animation: play-turn var(--d-6) var(--e-in-out) both; }
-.sec-drawing.is-play .play-drop { animation: play-drop var(--d-4) var(--e-settle) both; }
-/* the versions' squares go down in turn: the second waits half the drawing's spare time, the third all of it */
-.sec-drawing.is-play .play-delay-half { animation-delay: calc((var(--d-6) - var(--d-4)) / 2); }
-.sec-drawing.is-play .play-delay-whole { animation-delay: calc(var(--d-6) - var(--d-4)); }
-/* 5 an entry opens: its card arrives from under the row, the plus turns to a minus */
-.group-knob::after { transition: transform var(--d-2) var(--e-out); }
+/* An entry opens: its card arrives from under the row, the plus turns to a minus */
 .row.is-open > .card, .gone-by[open] > .rows, .year[open] > .rows { animation: card-open var(--d-3) var(--e-out) both; }
-/* the rows after an entry that opens or closes slide from where they stood to their new place (the script
-   measures the distance into --flip) */
-.rows > li { transition: transform var(--d-3) var(--e-out); }
-.rows > li.is-flip { transform: translateY(var(--flip)); transition: none; }
-/* 6 a count that changed rises into place; 7 rows a search brings back arrive; the empty shelf arrives */
+/* A changed count rises into place. */
 .is-entered .is-recount { animation: recount var(--d-2) var(--e-out) both; }
-.is-finding main .rows > li, .find-empty { animation: row-in var(--d-2) var(--e-out) both; }
-#about:modal { animation: c-rise var(--d-3) var(--e-out) both; }
-#about:modal::backdrop { animation: c-fade var(--d-3) var(--e-out) both; }
-@keyframes fly-off { to { transform: translate(var(--fly-away), calc(var(--s-2) * -1)); } }
-@keyframes fly-up { to { transform: translate(var(--fly-away), calc(var(--heron-w) * -1.5)); } }
-@keyframes wing-beat { to { transform: scaleY(-0.7); } }
 @keyframes sun-sink { from { transform: translateY(calc(var(--enter-drop) * -1)); } to { transform: none; } }
 @keyframes mh-sun-sink { from { transform: translateY(var(--mh-sun-rise)); } to { transform: none; } }
 @keyframes count-rise { from { opacity: 0; transform: translateY(var(--s-2)); } to { opacity: 1; transform: none; } }
 @keyframes recount { from { opacity: 0.2; transform: translateY(var(--s-1)); } to { opacity: 1; transform: none; } }
 @keyframes card-open { from { opacity: 0; transform: translateY(calc(var(--s-2) * -1)); } to { opacity: 1; transform: none; } }
-@keyframes row-in { from { opacity: 0; transform: translateY(calc(var(--s-1) * -1)); } to { opacity: 1; transform: none; } }
-@keyframes peck-tilt { 50% { transform: rotate(var(--peck-tilt)); } }
-@keyframes peck-reach { 50% { transform: rotate(var(--peck-reach)); } }
-@keyframes play-sink { from { transform: translateY(var(--play-rise)); } to { transform: none; } }
-@keyframes play-show { from { opacity: 0; } to { opacity: 1; } }
-@keyframes play-hide { from { opacity: 1; } to { opacity: 0; } }
-@keyframes play-slide { from { transform: translateX(var(--play-slide)); } to { transform: none; } }
-@keyframes play-under { from { opacity: 1; transform: none; } 70% { opacity: 1; } to { opacity: 0; transform: translateY(var(--play-under)); } }
-@keyframes play-turn { from { transform: scaleY(-1); } to { transform: none; } }
-@keyframes play-drop { from { opacity: 0; transform: translateY(var(--play-drop)); } to { opacity: 1; transform: none; } }

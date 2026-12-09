@@ -5,11 +5,10 @@ import { bar as familyBar } from '../../../scripts/build/bar.mjs';
 import { T, used } from '../build/locales.mjs';
 import { PAGE } from '../build/paths.mjs';
 
-// `page` the body's own class, `skip` the skip link's word
-const bar = (page, skip) => `<body class="${page ? page + ' ' : ''}ft-page">
-<a class="skip" href="#main" data-label="${skip}">${T(skip)}</a>
+const renderBodyOpening = (pageClass, skipLabelKey) => `<body class="${pageClass ? pageClass + ' ' : ''}ft-page">
+<a class="skip" href="#main" data-label="${skipLabelKey}">${T(skipLabelKey)}</a>
 ${familyBar(PAGE, { banner: true, used })}
 
 `;
 
-export { bar };
+export { renderBodyOpening };

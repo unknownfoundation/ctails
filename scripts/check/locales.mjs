@@ -16,7 +16,7 @@ if (only && !ALL_APPS.includes(only)) {
 }
 
 const FAMILY = join(ROOT, 'src/family', 'locales');
-const KEY_IN_CODE = /\b[TL]\('([a-z]+(?:\.[A-Za-z0-9]+)+)'|data-label="([a-z]+(?:\.[A-Za-z0-9]+)+)"/g;
+const KEY_IN_CODE = /\b(?:[TL]|renderWord|renderLabelledWord)\('([a-z]+(?:\.[A-Za-z0-9]+)+)'|data-label="([a-z]+(?:\.[A-Za-z0-9]+)+)"/g;
 // the family's shared markup: an element, its attributes and its text; the marks of a word's key; a named attribute
 const TAG = /<([a-z][a-z0-9]*)\b([^>]*)>([^<]*)/g;
 const MARK = /\bdata-(?:label|word)="([^"]+)"/;
@@ -69,6 +69,8 @@ for (const a of APPS) {
   }
   for (const f of walkAppCode(join(ROOT, 'src/apps', a), (n) => /\.(m?js|html)$/.test(n))) {
     for (const m of read(f).matchAll(KEY_IN_CODE)) {
+      if (a !== 'system' && a !== 'cloudsoup' && m[0].startsWith('renderWord(')) continue;
+      if (a !== 'cloudsoup' && m[0].startsWith('renderLabelledWord(')) continue;
       const key = m[1] || m[2];
       keysRead++;
       if (!find(own, key) && !find(shared, key)) findings.push(`${rel(f)}: the key "${key}" names no word`);

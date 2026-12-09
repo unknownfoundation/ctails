@@ -20,8 +20,7 @@ html { background: var(--night-deep); }
 body { margin: 0; font: var(--t-1)/var(--lh-text) var(--text); color: var(--ink); background: var(--night); }
 ::selection { background: var(--gold); color: var(--gold-ink); }
 :focus-visible { outline: var(--focus-w) solid var(--ink); outline-offset: var(--focus-off); }
-/* C6: what a script focuses (a dialog's title, the game's name) and a person cannot tab to draws no ring; nor does an
-   opener the script hands the focus back to after a pointer closed its layer (board.js marks it data-quiet-focus) */
+/* Script-focused headings and focus returned after a pointer press draw no keyboard ring. */
 [tabindex="-1"]:focus, [data-quiet-focus]:focus-visible { outline: none; }
 a { color: inherit; text-underline-offset: var(--ul-off); text-decoration-thickness: var(--family-hair); }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -29,13 +28,12 @@ h1, h2, h3 { font-family: var(--display); line-height: var(--lh-tight); margin: 
 p, ol, ul, dl, dd, fieldset { margin: 0; }
 fieldset { padding: 0; border: 0; min-inline-size: 0; }
 .sprite { position: absolute; }
-.vh { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .gap { font-style: italic; }
 .skip { position: absolute; inset-inline-start: var(--s-2); inset-block-start: var(--s-2); z-index: 60; padding: var(--s-2) var(--s-3);
   background: var(--gold); color: var(--gold-ink); border-radius: var(--r-2); transform: translateY(-200%); }
 .skip:focus-visible { transform: none; }
 .skip { min-block-size: var(--target); }
-/* system.css's second part dresses its own sheet page (img, svg as blocks); the board keeps the browser's own */
+/* The table relies on the browser's inline image and SVG layout. */
 img, svg { display: revert; max-inline-size: revert; }
 .set-choices.row { border-radius: 0; background: none; color: inherit; }
 .verdict { gap: normal; align-items: normal; }
@@ -68,8 +66,7 @@ button.btn { text-align: center; }
 .set-kicker { font: 700 var(--t-1)/var(--lh-tight) var(--text); color: var(--paper-muted); }
 /* only the seats the game allows, each a plain switching button: one width, one row at every width */
 .set-choices.seats-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-/* "Answers", compact, with pictures: each button its small picture of the question's card
-   at the left (--pic-w), its name and its line at the right; a phone stacks them, the picture over the words */
+/* On a narrow screen the example picture stays above the label so it cannot crowd the words. */
 .set-choices.pics { --pic-w: var(--pic-w-wide); }
 .set-choices.pics b { align-self: end; font: 800 var(--t-3)/var(--lh-tight) var(--display); }
 .set-choices.pics b + span { align-self: start; font: 400 var(--t-1)/var(--lh-tight) var(--text); }
@@ -104,8 +101,6 @@ svg.out { flex: none; inline-size: var(--game-icon); block-size: var(--game-icon
 .g-sheet a { color: var(--paper-ink); }
 /* a game's sheet: its headings are the table's second level, under the game's name */
 .g-sheet :is(h2, h3) { margin-block-start: var(--s-3); font-size: var(--t-3); }
-/* the seats' colours (a placed part takes its seat's, with the seat's animal small at its corner): the four suits'
-   darker tones, since a placed part carries its name in the suit's ink (the suit's own tone fails 4.5:1 for three) */
 /* forced colours: every edge and focus stays */
 @media (forced-colors: active) {
   .card, .face, .choices .choice-item, .suits button, .set-choice > span, .critter, .tool, .rule, .panel, .leave, .rules { border: var(--family-hair) solid CanvasText; }

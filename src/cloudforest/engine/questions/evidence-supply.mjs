@@ -1,5 +1,5 @@
 // Card supply groups shared facts before counting or choosing compatible cards.
-function evidenceConflicts(cards) {
+function findEvidenceConflicts(cards) {
   const byPointer = new Map();
   const conflicts = cards.map(()=>new Set());
   for (const [index,card] of cards.entries()) {
@@ -16,7 +16,7 @@ function evidenceConflicts(cards) {
   return conflicts;
 }
 
-function* conflictComponents(conflicts) {
+function* findConflictComponents(conflicts) {
   const unseen = new Set(conflicts.keys());
   for (const first of unseen) {
     const component = [first];
@@ -33,8 +33,8 @@ function* conflictComponents(conflicts) {
 // game meets the questions its player has not answered before the answered ones.
 // Count the equally good solutions before choosing a branch so that a tie
 // deeper in one branch does not bias the choice of independent stock.
-export function independentStock(cards,random=null,{answered=new Set(),preferred}={}) {
-  const conflicts = evidenceConflicts(cards);
+function selectIndependentStock(cards,random=null,{answered=new Set(),preferred}={}) {
+  const conflicts = findEvidenceConflicts(cards);
   function solve(ids,memo) {
     if (!ids.length) return {size:0,unanswered:0,preferredCount:0,count:1};
     const key = ids.join(',');
@@ -55,7 +55,7 @@ export function independentStock(cards,random=null,{answered=new Set(),preferred
     return result;
   }
   const stock = [];
-  for (let ids of conflictComponents(conflicts)) {
+  for (let ids of findConflictComponents(conflicts)) {
     const memo = new Map();
     while (ids.length) {
       const {take,skip,count,compatible} = solve(ids,memo);
@@ -68,4 +68,8 @@ export function independentStock(cards,random=null,{answered=new Set(),preferred
   return stock;
 }
 
-export const independentCount = cards => independentStock(cards).length;
+export function independentQuestions(questions,random,answered,preferred) {
+  return selectIndependentStock(questions.toSorted((first,second)=>first.id.localeCompare(second.id)),random,{answered,preferred});
+}
+
+export const countIndependentStock = cards => selectIndependentStock(cards).length;

@@ -3,7 +3,8 @@ import {it} from 'node:test';
 import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
 import {combinations} from '../../lib/combinations.mjs';
-import {layoutTable,findLayoutProblems,deckArrowBox,leastHandStep} from '../../../src/apps/cloudforest/features/table-layout.mjs';
+import {layoutTable, findLayoutProblems, calculateDeckArrowBox as deckArrowBox} from '../../../src/cloudforest/managers/scene/table-layout.mjs';
+import {calculateLeastHandStep as leastHandStep} from '../../../src/cloudforest/managers/scene/hand-layout.mjs';
 
 import {TABLE_LAYOUT as config} from '../../../src/cloudforest/build/config.mjs';
 const games=['last-card','collect','ladder'];

@@ -2,10 +2,10 @@
 // The text stands in the page: without a script it is read in place; with one it is a dialog in the middle of the
 // window.
 import { used, ABOUT, T } from '../../../../../cloudforest/build/locales.mjs';
-import { maker } from '../../../../../shared/views/windows/maker-link.mjs';
-import { awsDocumentation, awsLicences, bundledCredits } from '../../../../../shared/views/windows/credits.mjs';
+import { renderMakerLink } from '../../../../../shared/views/windows/maker-link.mjs';
+import { renderAwsDocumentation, renderAwsLicences, renderBundledCredits } from '../../../../../shared/views/windows/credits.mjs';
 import { aboutCredits } from '../../../../../cloudforest/build/content.mjs';
-import { E } from '../../../build/html.mjs';
+import { E } from '../../../../../../scripts/build/escape.mjs';
 import { use } from '../../../../../cloudforest/build/drawings.mjs';
 import { renderReadingSheet } from '../../../../../shared/views/windows/sheet.mjs';
 import { renderNamedSourceLink } from '../../../../../shared/views/sources/source-links.mjs';
@@ -29,13 +29,13 @@ const credit = (term, line, rest, source = '') => `      <dt data-label="about.c
 export default () => renderReadingSheet({
   id:'about', heading:wordSpan('about.project'), close:wordSpan('common.close'), initiallyOpen:true,
   body:renderAboutBody({ used,
-    about:ABOUT,product:PRODUCT,label:wordSpan,facts:awsDocumentation(attribution),
+    about:ABOUT,product:PRODUCT,label:wordSpan,facts:renderAwsDocumentation(attribution),
     privacy:p('about.parts.privacy.cloudforest'),
-    credits:awsLicences(attribution) + bundledCredits(attribution) + `
+    credits:renderAwsLicences(attribution) + renderBundledCredits(attribution) + `
       <dl class="a-list">
         ${credit('cardIcons', 'cardIconsBy', ' ' + outLink(CREDITS_LICENCE, wordSpan('about.credits.cardIconsLicence')), outLink(CREDITS_SOURCE, wordSpan('about.credits.cardIconsSource')) + ' ')}
         ${credit('marks', 'marksBy', ' ' + wordSpan('credits.ownLicence'))}
       </dl>`,
-    maker:maker(ABOUT.foot.makerAddress, wordSpan, outLink),
+    maker:renderMakerLink(ABOUT.foot.makerAddress, wordSpan, outLink),
   })
 });

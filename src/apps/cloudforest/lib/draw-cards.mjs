@@ -48,6 +48,12 @@ export function exactPicks(picks,right) {
   return picks.length===right.length && right.every(id=>picks.includes(id));
 }
 
+export function doPicksMatchVerdict(way,row,card,rightVerdict) {
+  if (way!=='pick' || row.outcome==='late') return row.picks.length===0;
+  const {right}=card(row.id);
+  return row.picks.length===right.length && exactPicks(row.picks,right)===(row.outcome===rightVerdict);
+}
+
 export function drawStartingSeat(seats,random) {
   return seats[Math.floor(random()*seats.length)].id;
 }

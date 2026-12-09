@@ -4,7 +4,6 @@
 //
 //   const page = await browser(port, { settled: true, steady: true });
 //   await page.load(url, { width, height, wait }); const png = await page.frame(); await page.close();
-import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
 import { spawn } from 'node:child_process';
 import { accessSync, constants, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { delimiter, join, resolve } from 'node:path';
@@ -23,7 +22,7 @@ const BLANK_WAIT = 80;   // ms on a blank page between two loads, so nothing of 
 const FONTS_SETTLE = 120;   // ms after the faces are in
 const HOLD_SETTLE = 150;   // ms for the browser's word of the animations already started to come in
 const SCORE_DIGITS = 4;   // a moment of the score is written to this many decimals of a second
-const PHONE_BELOW = 500;   // a view narrower than this is a phone: touch, a mobile viewport
+export const PHONE_BELOW = 500;   // a view narrower than this is a phone: touch, a mobile viewport
 const QUIT_WAIT = 400;   // ms for the browser to end before its profile is taken away
 const END_STEP = 20;   // ms between two looks at whether the browser has ended
 const PAUSE_BYTES = 4;   // the one 32-bit cell a synchronous pause waits on
@@ -37,8 +36,9 @@ const KEY_CODES = { Escape: 27, Enter: 13, Tab: 9, ' ': 32 };   // the keys a sc
 // is noon (UTC) of the day Cloud Sunset's register was checked, read from its converted index, and the
 // browser's zone is UTC, so no machine's zone moves a day
 const CLOCK_NOON = 'T12:00:00Z', CLOCK_ZONE = 'UTC';
-const clockRecord = openSourceFiles().resolvePhysicalFile('src/apps/cloudsunset/data/register/index.json');
+const clockRecord = new URL('../../src/apps/cloudsunset/data/register/index.json', import.meta.url);
 const CLOCK_FROM = JSON.parse(readFileSync(clockRecord)).checkedOn + CLOCK_NOON;
+const RANDOM_SEED = 20261121, RANDOM_MULTIPLIER = 1103515245, RANDOM_INCREMENT = 12345, RANDOM_MODULUS = 2147483648;
 // Chrome's hide-scrollbars flag hides the paint but still reserves a classic stable gutter.
 // Keep the ordinary frame tests in their no-scrollbar layout; visible-scrollbar tests get the page unchanged.
 const NO_SCROLLBAR_ROOM = `(() => {
@@ -53,8 +53,8 @@ const NO_SCROLLBAR_ROOM = `(() => {
     observer.observe(document, {childList:true});
   }
 })();`;
-const STEADY = `(() => { let s = 20261121; Math.random = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
-  const Real = Date, start = Real.now(), from = Real.parse('${CLOCK_FROM}'), now = () => from + (Real.now() - start);
+const steadySource = fixedClock => `(() => { let s = ${RANDOM_SEED}; Math.random = () => { s = (s * ${RANDOM_MULTIPLIER} + ${RANDOM_INCREMENT}) % ${RANDOM_MODULUS}; return s / ${RANDOM_MODULUS}; };
+  const Real = Date, start = Real.now(), from = Real.parse('${CLOCK_FROM}'), now = () => from ${fixedClock ? '' : '+ (Real.now() - start)'};
   class Steady extends Real { constructor(...a) { if (a.length) super(...a); else super(now()); } static now() { return now(); } }
   window.Date = Steady; })();`;
 
@@ -152,7 +152,7 @@ async function openBrowserSocket(socket) {
   }
 }
 
-export async function browser(port, { settled = false, steady = false, score = false, watchConsole = false, softwareRaster = false, hideScrollbars = true,
+export async function browser(port, { settled = false, steady = false, fixedClock = false, score = false, watchConsole = false, softwareRaster = false, hideScrollbars = true,
   env = process.env, readTargets = readBrowserTargets, socketFor = address => new WebSocket(address) } = {}) {
   const executable = browserExecutable(env);
   const profile = mkdtempSync(join(resolveScratchParent(ROOT, env), 'tests-profile-'));
@@ -282,7 +282,7 @@ export async function browser(port, { settled = false, steady = false, score = f
     await send('Emulation.setFocusEmulationEnabled', { enabled: true });
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
     if (steady) {
-      await send('Page.addScriptToEvaluateOnNewDocument', { source: STEADY });
+      await send('Page.addScriptToEvaluateOnNewDocument', { source: steadySource(fixedClock) });
       await send('Emulation.setTimezoneOverride', { timezoneId: CLOCK_ZONE });
     }
     if (score) await send('Page.addScriptToEvaluateOnNewDocument', { source: SCORE });
@@ -294,12 +294,12 @@ export async function browser(port, { settled = false, steady = false, score = f
       errors: () => errors.slice(),
       clearErrors: () => { errors = []; },
       // Load with fresh storage so an earlier press cannot carry into this view. The navigation must stay on the requested origin.
-      async load(url, { width, height, wait, origin = 'file://' }) {
+      async load(url, { width, height, wait, touch = width < PHONE_BELOW, origin = 'file://' }) {
         errors = [];
         await this.restartAnimations();
         await send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
         await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < PHONE_BELOW });
-        await send('Emulation.setTouchEmulationEnabled', { enabled: width < PHONE_BELOW });
+        await send('Emulation.setTouchEmulationEnabled', { enabled: touch });
         await send('Page.navigate', { url: 'about:blank' });
         await sleep(BLANK_WAIT);
         await send('Page.navigate', { url });

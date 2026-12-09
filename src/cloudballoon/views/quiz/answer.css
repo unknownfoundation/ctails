@@ -18,4 +18,5 @@
 }
 .choice-say { margin: 0; font: var(--type-body); }
 .has-verdict .choices { gap: var(--section-gap); }
-a.btn { text-decoration: none; }
+.js .answer:not([open]) { display: none; }
+.choice-fact { margin: 0; font: var(--type-body); }

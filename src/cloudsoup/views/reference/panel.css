@@ -1,3 +1,10 @@
+.panel, .sec, .uses, .pairs, .pair, .settings, .setting, .item-lines, .lines { grid-template-columns: minmax(0, 1fr); }
+.uses, .settings, .pairs { display: grid; gap: var(--item-row-gap); }
+.pair, .setting, .item-lines { display: grid; min-width: 0; gap: var(--card-heading-gap); }
+.pair-nm, .set-name { font: var(--w-heavy) var(--t-2)/var(--heading-leading) var(--face-display); }
+.opts { padding-inline-start: var(--s-4); }
+.opts .pair-nm { font-size: var(--card-body-size); }
+
 /* The four kinds share their colours and glyphs between the pinned row and the section plates. */
 .mark { position: relative; flex: none; }
 .mark:not([data-kind="what"]) { display: grid; place-items: center; inline-size: var(--icon-s); block-size: var(--icon-s);

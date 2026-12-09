@@ -1,20 +1,16 @@
 // Source chips share the family renderer. Record names in their accessible labels carry their field marks.
 import { renderNamedSourceLink } from '../../../shared/views/sources/source-links.mjs';
 import { drawing } from '../../build/drawings.mjs';
-import { E } from '../../../apps/cloudsunset/build/escape.mjs';
-import { lab, raw } from '../../build/locales.mjs';
+import { E } from '../../../../scripts/build/escape.mjs';
+import { renderLabelledWord, readRawWord } from '../../build/locales.mjs';
 
-const sourceWords = { word: raw, escape: E };
-function markSourceName(markup, ref) {
-  return ref ? markup.replaceAll('<a class="source-link"', `<a class="source-link" data-field-aria="${E(ref)}"`) : markup;
+const sourceWords = { word: readRawWord, escape: E };
+const renderNamedSource = source => renderNamedSourceLink({ source: { ...source, nameRef: source.ref }, ...sourceWords });
+
+const renderLeavingMark = () => ` ${renderLabelledWord('common.newTab', { attrs: ' class="vh copy-spaces"' })}${drawing('leave')}`;
+
+function renderOutwardLink(href, inner) {
+  return `<a href="${E(href)}" target="_blank" rel="noopener">${inner}${renderLeavingMark()}</a>`;
 }
 
-const namedSource = source => markSourceName(renderNamedSourceLink({ source, ...sourceWords }), source.ref);
-
-const outMark = () => ` ${lab('common.newTab', { attrs: ' class="vh copy-spaces"' })}${drawing('leave')}`;
-
-function outLink(href, inner) {
-  return `<a href="${E(href)}" target="_blank" rel="noopener">${inner}${outMark()}</a>`;
-}
-
-export { namedSource, outLink, outMark };
+export { renderNamedSource, renderOutwardLink, renderLeavingMark };

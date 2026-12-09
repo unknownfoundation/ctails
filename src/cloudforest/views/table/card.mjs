@@ -1,10 +1,8 @@
-// EDGE INVENT INJECT NAME COMMENT FLOW SHAPE ERROR ESCAPE MODULE DEAD
-// A card of the deck: its corner (the rank and its suit's sign), its suit for a screen reader, the seal of a card with
-// an effect (Last card's ace, queen and king), its creature's picture and its caption.
-import { areaCardCaption } from './area-card-caption.mjs';
-import { E } from '../../../apps/cloudforest/build/html.mjs';
+// The plain deck face draws its rank, suit, creature and caption; effect faces have their own renderer.
+import { renderAreaCardCaption } from './area-card-caption.mjs';
+import { E } from '../../../../scripts/build/escape.mjs';
 import { T, wordSpan } from '../../build/locales.mjs';
-import { aceReasonWord } from '../../engine/deck/ace-reason.mjs';
+import { resolveAceReasonWordKey } from '../../engine/deck/ace-reason.mjs';
 import { use } from '../../build/drawings.mjs';
 import { ICONS } from '../../build/paths.mjs';
 import { areaNames, rankField } from '../../build/page-data.mjs';
@@ -18,7 +16,7 @@ function suitShape(suit) {
 }
 
 export function cardRank(card) {
-  const key = aceReasonWord(card);
+  const key = resolveAceReasonWordKey(card);
   const hint = key ? ` title="${T(key)}" aria-description="${T(key)}"` : '';
   return `<b class="rk" data-field="${rankField(card.rank)}"${hint}>${E(card.rank)}</b>`;
 }
@@ -31,7 +29,7 @@ export function cardCaption(c, { kind = AREA_CAPTION, names = areaNames } = {}) 
 function areaCaption(c, names) {
   const name = names[c.area];
   if (!c.area || !name) throw new Error('Forest card ' + c.id + ' has no area name: ' + c.area);
-  return areaCardCaption({area:c.area,name,escape:E});
+  return renderAreaCardCaption({area:c.area,name,escape:E});
 }
 
 // a card drawn small beside a rule line leaves its caption out: the words beside it say what it is

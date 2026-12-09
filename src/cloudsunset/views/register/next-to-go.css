@@ -1,5 +1,5 @@
 /* a sheet: flat, rounded, one corner left square, on a flat coral block down and right; its items cut into it */
-.sheet {
+.next-sheet {
   background: var(--row); border-radius: var(--r-3) var(--r-3) 0 var(--r-3);
   box-shadow: var(--shadow-off) var(--shadow-off) 0 var(--coral);
   padding: var(--panel-padding);
@@ -27,7 +27,7 @@
 }
 .next-none { color: var(--ink-soft); padding: var(--s-2) var(--s-3); }
 /* Both clearances are measured from the plate's body. */
-@media (min-width: 64rem) {
+@media (--q-register-wide) {
   .next { grid-area: next; align-self: center; margin: var(--head-clearance) var(--shadow-off) var(--head-clearance) 0; }
   /* The desktop plate keeps its opening height and leaves room for a wrapped name. */
   .next-list { --next-row-size: calc(2 * var(--s-6));

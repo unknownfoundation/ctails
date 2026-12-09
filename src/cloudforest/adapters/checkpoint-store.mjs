@@ -13,6 +13,7 @@ export function savedGameOpeningScript() {
 
 export function savedGame({store,origin,exclusive,notice,lost,fingerprint,validate}) {
   const access = () => store ?? origin.localStorage;
+  // Compare and replace the selected checkpoint under one origin-wide lock.
   const lock = exclusive ?? (operation => origin.navigator.locks ?
     origin.navigator.locks.request(CURRENT_GAME_KEY,operation) : operation());
   let memory=null, lastDurable=null, keepsPosition=true, reportedFailure=false;

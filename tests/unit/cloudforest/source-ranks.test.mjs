@@ -1,9 +1,9 @@
 // Exercise prepared ranks through printed faces.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ranksFromBands } from '../../../src/cloudforest/engine/deck/deck-vocabulary.mjs';
+import { buildRankFactsFromBands as ranksFromBands } from '../../../src/cloudforest/engine/deck/deck-vocabulary.mjs';
 import { readForest } from '../../../src/cloudforest/build/content.mjs';
-import { printedCard } from '../../../src/cloudforest/build/page-data.mjs';
+import { buildPrintedCard as printedCard } from '../../../src/cloudforest/build/page-data.mjs';
 import { card as paintCard } from '../../../src/cloudforest/views/table/card.mjs';
 import { areaCards } from '../../../src/apps/cloudforest/components/shared/game-data/game-data.mjs';
 

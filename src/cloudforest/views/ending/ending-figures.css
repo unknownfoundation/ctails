@@ -1,0 +1,14 @@
+.end-arms-down { opacity: 0; }
+.end-figure .ws-sh { fill: var(--night-deep); }
+.end-figure .ws-bark { fill: var(--bark); }
+.end-figure .ws-top { fill: var(--wood); }
+.end-figure .ws-ring { fill: none; stroke: var(--wood-d); stroke-width: 2.5; }
+.fur { fill: var(--fur); }
+.fur-s { fill: none; stroke: var(--fur); stroke-linecap: round; }
+.belly { fill: var(--belly); }
+.paw { fill: var(--paw); }
+.n { fill: var(--paper-ink); }
+.c { fill: var(--paper); }
+.n-s { fill: none; stroke: var(--paper-ink); stroke-linecap: round; }
+.c-s { fill: none; stroke: var(--paper); stroke-linecap: round; }
+.end-figure :is(.w-ff,.podium-star) { fill: var(--gold); }

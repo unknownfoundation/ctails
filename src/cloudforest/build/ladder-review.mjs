@@ -1,19 +1,19 @@
 // Registered Ladder scenes come from legal hands, turns and verdicts.
 import { VERDICT_RIGHT, VERDICT_WRONG } from '../../apps/cloudforest/consts/states.mjs';
-import {ladder} from '../engine/games/game-ladder.mjs';
-import {COVER_STATES,reviewPosition} from './review-position.mjs';
+import {ladderGame} from '../engine/games/game-ladder.mjs';
+import {COVER_STATES,buildReviewPosition} from './review-position.mjs';
 
 const HAND_SEED=3;
 
 const FULL_TABLE=4;
 const REVIEW_SEED_LIMIT=64;
 
-export function ladderReview(params) {
+export function buildLadderReviewPosition(params) {
   const state=params.get('state') ?? 'choose';
-  let position=reviewPosition(ladder,params,{seed:HAND_SEED});
+  let position=buildReviewPosition(ladderGame,params,{seed:HAND_SEED});
   if(state==='down' && position.table.seats.length===FULL_TABLE){
     for(let seed=0;seed<REVIEW_SEED_LIMIT && !position.actions('play').some(({id})=>position.table.cardPlaces[id].kind==='ace');seed++){
-      position=reviewPosition(ladder,params,{seed});
+      position=buildReviewPosition(ladderGame,params,{seed});
     }
   }
   const {move,answer}=position;
@@ -22,19 +22,19 @@ export function ladderReview(params) {
     if (!selected && kind) throw new Error('No '+kind+' in Ladder review '+params);
     move('play',selected ? {id:selected.id} : {});
   }
-  function turn(outcome,kind) {
+  function completeReviewTurn(outcome,kind) {
     pick(kind);
     answer(outcome);
     move('next');
   }
   if (params.get('screen')==='end') {
-    while (!position.table.endReason) turn(VERDICT_RIGHT);
+    while (!position.table.endReason) completeReviewTurn(VERDICT_RIGHT);
     return position.table;
   }
   if (state==='choose') return position.table;
   if (state==='down') {
-    turn(VERDICT_RIGHT,'number');
-    for (const seat of position.table.seats.slice(1)) turn(VERDICT_WRONG);
+    completeReviewTurn(VERDICT_RIGHT,'number');
+    for (const seat of position.table.seats.slice(1)) completeReviewTurn(VERDICT_WRONG);
   }
   const rungChange = state==='down' || state==='up';
   const clampedMiss = state==='down' && position.table.seats.length===FULL_TABLE;

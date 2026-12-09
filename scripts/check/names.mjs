@@ -9,6 +9,7 @@
 //
 //   node scripts/check/names.mjs [<site>] [--root=<folder>]
 import { basename, dirname, join } from 'node:path';
+import { openSourceFiles } from '../repository/source-files.mjs';
 import { pathExists, ROOT, APPS, only, rel, read, walk, report } from './lib.mjs';
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -130,10 +131,7 @@ for (const a of APPS) {
       banned(rel(f), 'config key', k);
     }
   }
-  classes(join(A, 'components'));
-  classes(join(A, 'features'));
-  classes(join(A, 'lib'));
-  classes(join(A, 'consts'));
+  for (const role of openSourceFiles(ROOT).codeRoles) if (role !== 'build') classes(join(A, role));
 }
 // the family's own classes, read when the whole tree is checked
 if (!only) classes(join(ROOT, 'src/family', 'components'));

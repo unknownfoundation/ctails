@@ -1,7 +1,7 @@
 // A verdict source belongs to the line its choice cites.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { linkSources } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
+import { resolveLinkSources as linkSources } from '../../../src/cloudballoon/managers/session/evidence.mjs';
 
 describe('linkSources', () => {
   const card = { area: 'storage', service: 'example' };

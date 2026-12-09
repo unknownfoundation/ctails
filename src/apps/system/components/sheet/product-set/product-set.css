@@ -20,4 +20,3 @@
 .more > summary { min-block-size: var(--target); padding: var(--s-3) var(--s-4); font-weight: 700; cursor: pointer; }
 .more > summary:focus-visible { outline: var(--line) solid var(--focus); outline-offset: var(--ring-gap); border-radius: var(--r-2); }
 .more > :not(summary) { margin: 0 var(--s-4) var(--s-4); }
-.more .matrix tbody tr:nth-child(odd) { background: var(--ground); }

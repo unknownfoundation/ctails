@@ -4,7 +4,7 @@ import {after,before,describe,it} from 'node:test';
 import {openPage} from '../../scripts/look/page.mjs';
 import {tableClock} from '../../src/apps/cloudforest/lib/table-time.mjs';
 import {forestOrigin,forestIndex,openTable,setHandCount,tableWithSeats} from './table-page.mjs';
-import {layoutTable} from '../../src/apps/cloudforest/features/table-layout.mjs';
+import {layoutTable} from '../../src/cloudforest/managers/scene/table-layout.mjs';
 import {pressNext,startGame} from './live-table.mjs';
 
 const PHONE = 360;

@@ -1,31 +1,29 @@
 // A service (AWS's icon on its backing, with its short name), a link to AWS's page, AWS's quoted line, and the link to
 // a service's card in Cloud Soup; the part of the base that shows the first three in each dress.
-import { E } from '../../../build/html.mjs';
-import { T } from '../../../build/locales.mjs';
+import { escapeHtmlValue } from '../../../build/html.mjs';
+import { renderWord } from '../../../build/locales.mjs';
 import { ICONS } from '../../../build/paths.mjs';
-import { sampleRef, PRODUCTS, SAMPLES, service, has } from '../../../build/content.mjs';
-import { out, onward } from '../../sheet/marks/marks.mjs';
-import { fig, states, dresses } from '../../sheet/dresses/dresses.mjs';
-import { sub } from '../../sheet/sections/sections.mjs';
+import { sampleRef, PRODUCTS } from '../../../build/content.mjs';
+import { findSampleService, listProductsWithPart } from '../../../build/sample-selection.mjs';
+import { renderAwsPageLink } from '../source-link/source-link.mjs';
+import { renderQuotedLine } from '../quotation/quotation.mjs';
+import { renderFigure, renderStates, renderDresses } from '../../sheet/dresses/dresses.mjs';
+import { renderSubsection } from '../../sheet/sections/sections.mjs';
 
 const QUOTE = 'quote';
 const SHOWN = ['ebs', 'efs'];
 
-const icon = (s) => `<img src="${ICONS}${s.icon}.svg" alt="" width="32" height="32">`;
+const renderServiceIcon = (serviceSample) => `<img src="${ICONS}${serviceSample.icon}.svg" alt="" width="32" height="32">`;
 // a service as a part draws it: its icon on the backing, its name where it is named
-const svc = (s, named = true, cls = '') => `<span class="svc ${cls}"><span class="svc-icon">${icon(s)}</span>${named ? `<span class="svc-name" data-editorial="${sampleRef(s, 'name')}">${E(s.name)}</span>` : ''}</span>`;
-const awsLink = (cls = 'a-aws', address = SAMPLES.quote.address) => `<a class="${cls}" href="${E(address)}" target="_blank" rel="noopener">${T('service.awsPage')}${out()}</a>`;
-const quote = () => `<blockquote class="quote" cite="${E(SAMPLES.quote.address)}"><p data-editorial="samples.json#quote.text">${T('service.quoted', { text: E(SAMPLES.quote.text) })}</p><footer><span class="who">${T('service.awsText')}</span>${awsLink()}</footer></blockquote>`;
-const cardLink = (record, cls = '') => `<a class="a-card${cls}" data-editorial="${sampleRef(record, 'name')}" href="${E(SAMPLES.card.address)}" target="_blank" rel="noopener">${T('cardlink.card', { name: E(record.name) })}${onward()}</a>`;
-
-function body(p) {
-  const quoted = has(QUOTE).includes(p);
+const renderServiceSpecimen = (serviceSample, shouldShowName = true, className = '') => `<span class="svc ${className}"><span class="svc-icon">${renderServiceIcon(serviceSample)}</span>${shouldShowName ? `<span class="svc-name" data-editorial="${sampleRef(serviceSample, 'name')}">${escapeHtmlValue(serviceSample.name)}</span>` : ''}</span>`;
+function renderServiceExamples(product) {
+  const hasQuoteSpecimen = listProductsWithPart(QUOTE).includes(product);
   return `
-  ${fig(T('service.service'), `<div class="st-row">${SHOWN.map((k) => svc(service(k))).join('')}</div>`)}
-  ${fig(T('service.toAws'), states([[T('state.rest'), awsLink()], [T('state.focus'), awsLink('a-aws is-focus a-card')]]))}${quoted ? `
-  ${fig(T('service.quotedLine'), quote())}` : ''}`;
+  ${renderFigure(renderWord('service.service'), `<div class="st-row">${SHOWN.map((serviceKey) => renderServiceSpecimen(findSampleService(serviceKey))).join('')}</div>`)}
+  ${renderFigure(renderWord('service.toAws'), renderStates([[renderWord('state.rest'), renderAwsPageLink()], [renderWord('state.focus'), renderAwsPageLink('a-aws is-focus a-card')]]))}${hasQuoteSpecimen ? `
+  ${renderFigure(renderWord('service.quotedLine'), renderQuotedLine())}` : ''}`;
 }
 
-const servicePart = () => sub('b-aws', T('service.heading'), T('service.lead'), dresses(PRODUCTS, body, { swipe: 'sheet.swipe.three', label: 'sheet.dresses.four' }));
+const renderServiceSection = () => renderSubsection('b-aws', renderWord('service.heading'), renderWord('service.lead'), renderDresses(PRODUCTS, renderServiceExamples, { swipe: 'sheet.swipe.three', label: 'sheet.dresses.four' }));
 
-export { svc, awsLink, quote, cardLink, servicePart };
+export { renderServiceSpecimen, renderServiceSection };

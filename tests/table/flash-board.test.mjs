@@ -7,7 +7,7 @@ import {after,before,describe,it} from 'node:test';
 import {sleep} from '../lib/browser.mjs';
 import {openPage} from '../../scripts/look/page.mjs';
 import {forest} from '../../src/cloudforest/build/page-data.mjs';
-import {layoutTable} from '../../src/apps/cloudforest/features/table-layout.mjs';
+import {layoutTable} from '../../src/cloudforest/managers/scene/table-layout.mjs';
 import {openTable} from './table-page.mjs';
 import {pressNext,startGame} from './live-table.mjs';
 

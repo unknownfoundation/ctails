@@ -1,0 +1,30 @@
+@scope (:root[data-screen-class="phone"]) {
+  .end .screen-in { gap: var(--s-2); }
+  .end-heading { gap: var(--s-2); }
+  .end-heading .mh-small { display: none; }
+  .end-winner { font-size: var(--t-4); }
+  .end-places { display: flex; flex-direction: column; gap: var(--s-2);
+    inline-size: min(calc(100% + 2 * var(--panel-padding)),calc(100vw - 2 * var(--s-4))); }
+  .end-place { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto; gap: var(--control-gap); }
+  .end-seat-list { grid-column: 1; grid-row: 1; grid-template-columns: minmax(0,1fr); grid-template-rows: none; gap: var(--s-2); }
+  .end-seat { grid-row: auto; grid-template: auto / auto minmax(0,1fr); gap: var(--control-gap); justify-items: start; text-align: start; align-items: center; }
+  .end-figure { grid-row: 1; grid-column: 1; inline-size: var(--s-7); }
+  .end-seat-details { grid-row: 1; grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--control-gap); overflow-wrap: anywhere; }
+  .end-seat-details > :is(.end-seat-name,.end-seat-score,.end-seat-totals) { grid-row: auto; margin: 0; }
+  .end-seat-name { flex-basis: 100%; }
+  .end-seat-totals { justify-content: start; font-size: var(--t-1); line-height: var(--lh-tight); }
+  .end-place-badge, .end-place:has(.end-place-badge)::before { display: none; }
+  .end-place[data-place="1"] .end-place-badge { display: block; }
+  .end-place[data-shared-second] .end-place-badge, .end-place[data-shared-second]::before { display: block; grid-column: 1; grid-row: 1; }
+  .end-place[data-shared-second] .end-seat-list { grid-row: 2; }
+  .end-place[data-place="1"] .end-seat-list { inline-size: 100%; }
+  .end-place[data-place="1"] .end-seat-list:has(> :nth-child(2)) { grid-template-columns: repeat(var(--end-seats), minmax(0,1fr)); }
+  .end-seat-details .end-seat-score { flex-basis: 100%; }
+  .end-place[data-place="1"] { grid-template-columns: minmax(0,1fr); justify-items: center; row-gap: var(--s-1); }
+  .end-place[data-place="1"] > * { grid-column: 1; grid-row: auto; }
+  .end-seat[data-place="1"] { grid-template: auto auto / minmax(0,1fr); justify-items: center; text-align: center; row-gap: var(--s-2); }
+  .end-seat[data-place="1"] .end-figure { display: block; inline-size: var(--winner-phone-figure);
+    margin-block-start: calc(var(--s-4) * -1); }
+  .end-seat[data-place="1"] .end-seat-details { grid-row: 2; grid-column: 1; justify-content: center; }
+  .end-place[data-place="1"] .end-place-badge { justify-self: center; }
+}

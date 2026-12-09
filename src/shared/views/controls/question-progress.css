@@ -1,0 +1,1 @@
+.counter { display: inline-flex; align-items: center; margin: 0; font-weight: var(--label-w); font-variant-numeric: tabular-nums; }

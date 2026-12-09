@@ -3,7 +3,7 @@ import { listSourceNames, resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
 import {existsSync} from 'node:fs';
-import {sceneOf} from '../../../src/cloudforest/managers/table/table-scene.mjs';
+import {buildScene as sceneOf} from '../../../src/cloudforest/managers/table/table-scene.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
 import {game,lastCardTable,shared} from './sheet-table.mjs';

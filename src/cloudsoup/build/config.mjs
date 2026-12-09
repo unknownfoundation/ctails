@@ -2,8 +2,8 @@
 // Cost, the names allowed to hold a figure in a word).
 import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 import { join } from 'node:path';
-import { SOURCE_ROOT, APP } from './paths.mjs';
+import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from './paths.mjs';
 
-const CONFIG = JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP, 'config', 'site.json'), 'utf8'));
+const CONFIG = JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(SITE_SOURCE_FOLDER, 'config', 'site.json'), 'utf8'));
 
 export { CONFIG };

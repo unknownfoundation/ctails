@@ -110,6 +110,12 @@
     const wanted = rule.deckChoices.includes(chosenDecks) ? chosenDecks : rule.deckRebuildLimit;
     $$('input',choices).forEach(i => { i.checked = Number(i.value) === wanted; });
   }
+  function selectSetupLength(rule,offer,selectable,choice) {
+    const unit=rule.unit;
+    if (choice?.unit===unit && selectable.includes(choice.value)) return choice;
+    const value=rule.listKits ? rule.defaultListEntries : findDefaultOfferCount(rule,offer);
+    return value===undefined ? null : {unit,value};
+  }
   function drawLengths(rule, offer) {
     var field = $(LENGTH_FIELD,setEl);
     const menu = offer.menu ?? offer.counts;
@@ -117,10 +123,7 @@
     if (field.hidden) { lengthChoice = null; return; }
     var unit = rule.unit;
     const selectable = rule.listKits ? menu : offer.counts;
-    if (lengthChoice?.unit !== unit || !selectable.includes(lengthChoice.value)) {
-      const value = rule.listKits ? rule.defaultListEntries : defaultOfferCount(rule,offer);
-      lengthChoice = value === undefined ? null : {unit,value};
-    }
+    lengthChoice = selectSetupLength(rule,offer,selectable,lengthChoice);
     var legend = $('legend',field);
     legend.textContent = word('setup.' + unit);
     legend.dataset.label = 'setup.' + unit;

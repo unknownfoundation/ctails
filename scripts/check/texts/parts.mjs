@@ -4,12 +4,12 @@
 import { gunzipSync } from 'node:zlib';
 import { escapeHtml } from '../../build/escape.mjs';
 import { form } from '../../build/words.mjs';
-import { checkQuizArea } from '../../../src/apps/cloudballoon/lib/quiz-area.mjs';
+import { checkQuizArea } from '../../../src/cloudballoon/adapters/question-parts.mjs';
 import { renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
 import { choiceFace } from '../../../src/shared/views/controls/choice-face.mjs';
-import { questionView } from '../../../src/apps/cloudballoon/components/question/question-view.mjs';
-import { reportView } from '../../../src/apps/cloudballoon/components/end-report/report-view.mjs';
-import { field } from '../../../src/cloudsoup/build/field-markup.mjs';
+import { questionView } from '../../../src/cloudballoon/views/quiz/question-view.mjs';
+import { reportView } from '../../../src/cloudballoon/views/quiz/report-view.mjs';
+import { renderField } from '../../../src/cloudsoup/build/field-markup.mjs';
 
 const AREA_ID = /^[a-z][a-z0-9-]*$/;
 const CARD_ID = /^[a-z0-9][a-z0-9/-]*\/[a-z0-9:/.-]+#[a-z0-9-]+$/;
@@ -30,7 +30,7 @@ function searchMarkup({ areas, uncovered }) {
   const rows = [];
   for (const [index, area] of areas.entries()) {
     const at = 'areas[' + index + ']';
-    rows.push({ at: at + '.name', html: field(area.name) });
+    rows.push({ at: at + '.name', html: renderField(area.name) });
     area.cards.forEach((card, i) => rows.push({ at: at + '.cards[' + i + ']', html: card.html }));
   }
   uncovered.forEach((entry, i) => rows.push({ at: 'uncovered[' + i + ']', html: entry.html }));

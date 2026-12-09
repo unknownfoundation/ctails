@@ -1,13 +1,9 @@
-/* A hidden thing: the letters of the soup. At a press on the home masthead's bowl three short names rise out of it, one
-   after another, each from the soup's rim to above the bowl and back (d-6 each, a d-3 apart), in the bowl's blue; the
-   box lies over the logo and takes no pointer; at rest nothing of it is in the page (the page's script makes and removes it). */
+/* The bowl is a picture, not a control. Its transient letters take no pointer and the scene removes them after motion. */
 .mh-home { position: relative; }
-/* large: the name alone on the page's yellow plate, no tab at its corner; the logo beside the plate, on the paper, so
-   its own yellow keeps its edge */
+/* The logo's yellow needs the paper beside the name plate to retain its edge. */
 .mast { min-width: 0; }
 .mh-large .mh-name { position: relative; padding: var(--s-2) var(--s-3) var(--s-3); border-radius: var(--r-3); background: var(--yellow); }
-/* one drawing on the home and on a card: the card's is the same logo and plate, a link home, not the h1;
-   the side column's head keeps its height from view to view, so the search and the list under it never jump */
+/* Keep the side column's head height between the overview and the card so the search and list never jump. */
 .mh-card, .on-card .mh-home { display: none; }
 .on-card .mh-card { display: block; }
 .mh-card a.mh-in:hover .mh-word { text-decoration: none; }
@@ -24,4 +20,22 @@
   .svc-head .masthead { width: 100%; }
   .svc-head .title-row > .plate { padding-inline: var(--s-3); flex-wrap: wrap; }
   .title-row .plate h1 { flex: 1 1 min-content; }
+}
+
+.soup-bits { position: absolute; pointer-events: none; }
+.soup-bits b { position: absolute; inset-block-start: 40%; inset-inline-start: 44%; opacity: 0; font: var(--w-head) var(--t-2)/1 var(--face-head); color: var(--blue);
+  white-space: nowrap; }
+/* the three start along the bowl's rim (37 to 79 % of the logo's width) */
+.soup-bits b:nth-child(2) { inset-inline-start: 60%; }
+.soup-bits b:nth-child(3) { inset-inline-start: 74%; }
+.soup-bits b { animation: soup-bit var(--d-6) var(--e-in-out) both; }
+.soup-bits b:nth-child(2) { animation-delay: var(--d-3); }
+.soup-bits b:nth-child(3) { animation-delay: calc(var(--d-3) * 2); }
+
+@keyframes soup-bit {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(.6); }
+  20% { opacity: 1; }
+  50% { opacity: 1; transform: translate(-50%, -220%) rotate(var(--bit-tilt)); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, 0) scale(.6); }
 }

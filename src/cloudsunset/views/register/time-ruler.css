@@ -13,7 +13,7 @@
 .ruler-end { position: absolute; top: calc(var(--s-6) + var(--s-2)); color: var(--ink-soft); white-space: nowrap; font: var(--type-secondary); }
 .ruler-end.is-start { left: var(--gutter); }
 .ruler-end.is-end { right: var(--gutter); }
-@media (min-width: 64rem) {
+@media (--q-register-wide) {
   .ruler { grid-area: ruler; height: var(--s-7); }
   /* the two ends of the line stand on the years' line */
   .ruler-end { top: calc(var(--tick-y) + var(--s-1)); }

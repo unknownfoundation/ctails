@@ -1,8 +1,8 @@
 // Check the numbered evidence list and the link from Cost when it only has pricing.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { areaById, byId } from '../../../src/cloudsoup/build/read-reference.mjs';
-import { service } from '../../../src/cloudsoup/views/reference/service-card.mjs';
+import { areaById, cardById as byId } from '../../../src/cloudsoup/build/read-reference.mjs';
+import { renderServiceCard as service } from '../../../src/cloudsoup/views/reference/service-card.mjs';
 import { parse, walk } from '../../../scripts/check/html.mjs';
 
 const EBS = byId.get('amazon-ebs');

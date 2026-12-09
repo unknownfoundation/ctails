@@ -10,3 +10,5 @@
 .mh-aero.is-up { animation: none; }
 .mh-aero.is-again { animation: mh-again var(--d-6) var(--e-in-out); }
 .mh-small { margin: 0 0 var(--s-3); }
+@keyframes mh-again { 40% { transform: translateY(var(--mh-rise)); } }
+@keyframes mh-rise { from { transform: translateY(var(--mh-rise)); } }

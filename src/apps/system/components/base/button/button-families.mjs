@@ -1,7 +1,7 @@
-// Each family’s names follow the order of its specimens on the System sheet and product references.
+// Both references use the same captions and order for the identified controls.
 export const BUTTON_FAMILIES = Object.freeze({
-  cloudsoup: ['button.kind.button', 'button.kind.mark', 'button.kind.service', 'button.kind.field'],
-  cloudballoon: ['button.kind.main', 'button.kind.quiet', 'button.kind.stop'],
-  cloudforest: ['button.kind.action', 'button.kind.tool', 'button.kind.quiet', 'common.leave'],
-  cloudsunset: ['button.kind.main', 'button.kind.quiet', 'button.kind.tile'],
+  cloudsoup: { areas: 'button.kind.button', webSearch: 'button.kind.mark', serviceStep: 'button.kind.service', searchField: 'button.kind.field' },
+  cloudballoon: { start: 'button.kind.main', back: 'button.kind.quiet', leave: 'button.kind.stop' },
+  cloudforest: { next: 'button.kind.action', rules: 'button.kind.tool', back: 'button.kind.quiet', anotherGame: 'common.leave' },
+  cloudsunset: { clear: 'button.kind.main', back: 'button.kind.quiet', entry: 'button.kind.tile' },
 });

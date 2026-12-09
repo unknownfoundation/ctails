@@ -2,20 +2,20 @@
 import { requireWebSearchRules } from '../../scripts/build/web-search-words.mjs';
 import { mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, relative, sep } from 'node:path';
-import { E } from './build/field-markup.mjs';
-import { T, ownWords, used } from './build/locales.mjs';
-import { warn, problems } from '../apps/cloudsoup/build/problems.mjs';
-import { DIST, HOME_PAGE, areaPage, cardPage } from './build/paths.mjs';
+import { escapeHtmlValue } from './build/field-markup.mjs';
+import { renderWord, readOwnWords, usedWordKeys } from './build/locales.mjs';
+import { warn, problems } from '../../scripts/build/problems.mjs';
+import { OUTPUT_FOLDER, HOME_PAGE, buildAreaPagePath, buildCardPagePath } from './build/paths.mjs';
 import { CONFIG } from './build/config.mjs';
-import { groupOf, AREAS, EMPTY_GROUPS, HOME_AREA, SITE } from './build/read-reference.mjs';
-import { orderViews, stepsOf } from '../apps/cloudsoup/lib/steps.mjs';
-import { AREA_BRIEF, AREA_EMPTY, AREA_FULL } from './reference/record-kinds.mjs';
+import { groupById, areas, EMPTY_GROUPS, homeArea, siteIdentity } from './build/read-reference.mjs';
+import { orderViews, resolveSteps } from '../apps/cloudsoup/lib/steps.mjs';
+import { AREA_BRIEF, AREA_EMPTY, AREA_FULL } from './reference/area-services.mjs';
 import { VIEW_AREA, VIEW_CARD } from '../apps/cloudsoup/consts/views.mjs';
-import { page } from '../apps/cloudsoup/components/page/page.mjs';
-import { searchIndex } from './views/reference/search.mjs';
-import { overview } from './views/reference/overview.mjs';
-import { service } from './views/reference/service-card.mjs';
-import { briefArea, emptyArea } from './views/reference/brief-and-empty-areas.mjs';
+import { renderPage } from '../apps/cloudsoup/components/page/page.mjs';
+import { buildSearchIndex } from './build/search-index.mjs';
+import { renderOverview } from './views/reference/overview.mjs';
+import { renderServiceCard } from './views/reference/service-card.mjs';
+import { renderBriefArea, renderEmptyArea } from './views/reference/brief-and-empty-areas.mjs';
 import { checkPage, figuresInWords, wordsShown } from '../../scripts/build/page-checks.mjs';
 import { buildStamp } from '../../scripts/build/build-stamp.mjs';
 import { addRobotsMeta, readRobotsAgents } from '../../scripts/build/robots.mjs';
@@ -40,68 +40,68 @@ const SHOWN_WITH_THE_DATA = [
 // what must not be left on a page: a sample mark in sight, words of settings or credits, a link to a repository (its
 // name alone as a link's words), a marker of a gap the content fills
 const LEFT_BEHIND = ['class="tag', 'Download this product', 'Credits<', '>Credits', '>GitHub<', 'Star on', 'Open an issue', 'settings-open', 'areas-open', 'lifecycle entry', 'the path in the console', 'the page’s licence'];
-const SITE_FOLDER = join(DIST, 'cloudsoup');
+const SITE_FOLDER = join(OUTPUT_FOLDER, 'cloudsoup');
 const PAGE_FILE = /\.html$/;
 
 // the main of an area's page in the form its data takes
-function areaMain(area, at) {
+function renderAreaMain(area, pagePath) {
   switch (area.form) {
-    case AREA_FULL: return overview(area, at);
-    case AREA_BRIEF: return briefArea(area, at);
-    case AREA_EMPTY: return emptyArea(area, at);
+    case AREA_FULL: return renderOverview(area, pagePath);
+    case AREA_BRIEF: return renderBriefArea(area, pagePath);
+    case AREA_EMPTY: return renderEmptyArea(area, pagePath);
     default: throw new Error(`build: the area ${area.id} has the form ${area.form}, which no page draws`);
   }
 }
 
-const pageTitle = page => T('site.pageTitle', { fill: { page, site: E(SITE.name.text) } });
+const formatPageTitle = page => renderWord('site.pageTitle', { fill: { page, site: escapeHtmlValue(siteIdentity.name.text) } });
 
 // every page of the site, each { at, kind, area, card, steps, title, description, main }
-function pagesOfSite() {
-  const views = orderViews(AREAS);
+function prepareSitePages() {
+  const views = orderViews(areas);
   const pages = views.map((view) => {
     if (view.kind === VIEW_AREA) {
-      const at = areaPage(view.area.id);
-      return { at, kind: VIEW_AREA, area: view.area, card: null, title: pageTitle(E(view.area.name.text)), main: areaMain(view.area, at) };
+      const pagePath = buildAreaPagePath(view.area.id);
+      return { at: pagePath, kind: VIEW_AREA, area: view.area, card: null, title: formatPageTitle(escapeHtmlValue(view.area.name.text)), main: renderAreaMain(view.area, pagePath) };
     }
     if (view.kind === VIEW_CARD) {
-      const at = cardPage(view.area.id, view.card.id);
+      const pagePath = buildCardPagePath(view.area.id, view.card.id);
       return {
-        at, kind: VIEW_CARD, area: view.area, card: view.card, steps: stepsOf(views, { kind: VIEW_CARD, id: view.card.id }),
-        title: T('site.cardTitle', { fill: { card: E(view.card.name.text), area: E(view.area.name.text), site: E(SITE.name.text) } }), main: service(view.card, view.area, at, groupOf.get(view.card.group)),
+        at: pagePath, kind: VIEW_CARD, area: view.area, card: view.card, steps: resolveSteps(views, { kind: VIEW_CARD, id: view.card.id }),
+        title: renderWord('site.cardTitle', { fill: { card: escapeHtmlValue(view.card.name.text), area: escapeHtmlValue(view.area.name.text), site: escapeHtmlValue(siteIdentity.name.text) } }), main: renderServiceCard(view.card, view.area, pagePath, groupById.get(view.card.group)),
       };
     }
     throw new Error(`build: a view of the kind ${view.kind}, which no page draws`);
   });
-  // the site's address: the overview of the area config/site.json names, its steps that overview's
-  const home = { at: HOME_PAGE, kind: VIEW_AREA, area: HOME_AREA, card: null, title: pageTitle(E(HOME_AREA.name.text)), description: T('site.description'), main: areaMain(HOME_AREA, HOME_PAGE) };
-  if (HOME_AREA.form !== AREA_FULL) throw new Error(`config/site.json: area ${CONFIG.area} has no overview of groups for the site's address`);
+  // The site root opens the configured area's overview so both addresses show the same cards.
+  const home = { at: HOME_PAGE, kind: VIEW_AREA, area: homeArea, card: null, title: formatPageTitle(escapeHtmlValue(homeArea.name.text)), description: renderWord('site.description'), main: renderAreaMain(homeArea, HOME_PAGE) };
+  if (homeArea.form !== AREA_FULL) throw new Error(`config/site.json: area ${CONFIG.area} has no overview of groups for the site's address`);
   return [home, ...pages];
 }
 
 // the pages a build wrote before, under the site's folder of dist/, each a path under the built root
-function builtPages(folder) {
+function listBuiltPages(folder) {
   return readdirSync(folder).flatMap((name) => {
     const path = join(folder, name);
-    if (statSync(path).isDirectory()) return builtPages(path);
-    return PAGE_FILE.test(name) ? [relative(DIST, path).split(sep).join('/')] : [];
+    if (statSync(path).isDirectory()) return listBuiltPages(path);
+    return PAGE_FILE.test(name) ? [relative(OUTPUT_FOLDER, path).split(sep).join('/')] : [];
   });
 }
 
 // the words a button or a summary of a page shows, as a reader copies them
-const textOf = (s) => s.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+const extractControlText = (html) => html.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
 
-figuresInWords(ownWords(), CONFIG.namesWithFigures, warn);
+figuresInWords(readOwnWords(), CONFIG.namesWithFigures, warn);
 const written = new Set();
 let bytes = 0;
-for (const view of pagesOfSite()) {
-  const html = addRobotsMeta(page(view, posix.dirname(view.at), buildStamp), ROBOTS_AGENTS);
-  checkPage(html, { used, warn, name: view.at, leftBehind: LEFT_BEHIND });
+for (const view of prepareSitePages()) {
+  const html = addRobotsMeta(renderPage(view, posix.dirname(view.at), buildStamp), ROBOTS_AGENTS);
+  checkPage(html, { used: usedWordKeys, warn, name: view.at, leftBehind: LEFT_BEHIND });
   // the steps' names stand in the page; a button's or a summary's words longer than a person would copy are a problem
   for (const [, inner] of html.matchAll(/<(?:button|summary)\b[^>]*>([\s\S]*?)<\/(?:button|summary)>/g)) {
-    const words = textOf(inner);
+    const words = extractControlText(inner);
     if (words.length > BUTTON_WORDS_MAX) warn(`${view.at}: a button or summary of more than ${BUTTON_WORDS_MAX} characters: ${words.slice(0, 60)}`);
   }
-  const file = join(DIST, view.at);
+  const file = join(OUTPUT_FOLDER, view.at);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
   written.add(view.at);
@@ -109,17 +109,17 @@ for (const view of pagesOfSite()) {
 }
 const partFolder = join(SITE_FOLDER, 'parts');
 mkdirSync(partFolder, { recursive: true });
-writeFileSync(join(partFolder, 'search-index.js'), `window.FamilyParts.register("search-index",${JSON.stringify(searchIndex())});\n`);
+writeFileSync(join(partFolder, 'search-index.js'), `window.FamilyParts.register("search-index",${JSON.stringify(buildSearchIndex())});\n`);
 const optionalWords = [...SHOWN_WITH_THE_DATA];
-if (!AREAS.some(area => area.form === AREA_EMPTY)) optionalWords.push('area.noCards');
-if (!AREAS.some(area => area.form === AREA_BRIEF)) optionalWords.push('area.briefCards');
-if (!AREAS.some(area => area.services.some(card => card.notes.some(note => note.ends)))) optionalWords.push('service.ends');
-wordsShown(ownWords(), used, warn, [...optionalWords, ...SYSTEM_WORDS]);
+if (!areas.some(area => area.form === AREA_EMPTY)) optionalWords.push('area.noCards');
+if (!areas.some(area => area.form === AREA_BRIEF)) optionalWords.push('area.briefCards');
+if (!areas.some(area => area.services.some(card => card.notes.some(note => note.ends)))) optionalWords.push('service.ends');
+wordsShown(readOwnWords(), usedWordKeys, warn, [...optionalWords, ...SYSTEM_WORDS]);
 // Remove output paths absent from the current page set.
 let removed = 0;
-for (const old of builtPages(SITE_FOLDER)) if (!written.has(old)) { unlinkSync(join(DIST, old)); removed++; }
+for (const old of listBuiltPages(SITE_FOLDER)) if (!written.has(old)) { unlinkSync(join(OUTPUT_FOLDER, old)); removed++; }
 
-const cards = AREAS.reduce((sum, area) => sum + area.services.length, 0);
+const cards = areas.reduce((sum, area) => sum + area.services.length, 0);
 const emptyGroups = EMPTY_GROUPS.length ? `, ${EMPTY_GROUPS.length} groups without a card left out (${EMPTY_GROUPS.join(', ')})` : '';
-console.log(`cloudsoup: ${written.size} pages written (the site's address, ${AREAS.length} areas, ${cards} cards), ${removed} pages of an earlier build removed${emptyGroups}, ${(bytes / 1024).toFixed(1)} KB, ${problems} problems`);
+console.log(`cloudsoup: ${written.size} pages written (the site's address, ${areas.length} areas, ${cards} cards), ${removed} pages of an earlier build removed${emptyGroups}, ${(bytes / 1024).toFixed(1)} KB, ${problems} problems`);
 process.exit(problems ? 1 : 0);

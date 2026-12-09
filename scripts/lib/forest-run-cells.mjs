@@ -3,15 +3,15 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { readForest } from '../../src/cloudforest/build/content.mjs';
-import { effectiveRules } from '../../src/cloudforest/build/rules.mjs';
-import { collect } from '../../src/cloudforest/engine/games/game-collect.mjs';
-import { flash } from '../../src/cloudforest/engine/games/game-flash.mjs';
-import { ladder } from '../../src/cloudforest/engine/games/game-ladder.mjs';
+import { buildEffectiveRules } from '../../src/cloudforest/build/rules.mjs';
+import { collectGame as collect } from '../../src/cloudforest/engine/games/game-collect.mjs';
+import { flashGame as flash } from '../../src/cloudforest/engine/games/game-flash.mjs';
+import { ladderGame as ladder } from '../../src/cloudforest/engine/games/game-ladder.mjs';
 import { lastCardGame } from '../../src/cloudforest/engine/games/game-last-card.mjs';
 import { selectedOffer } from '../../src/cloudforest/engine/offer.mjs';
-import { tableEngine } from '../../src/cloudforest/engine/table.mjs';
+import { createTableEngine as tableEngine } from '../../src/cloudforest/engine/table.mjs';
 import { seatsForTable } from '../../src/apps/cloudforest/lib/table-seats.mjs';
-import { seeded } from '../../src/shared/adapters/random.mjs';
+import { createSeededRandom } from '../../src/shared/adapters/random.mjs';
 
 const APP = 'src/apps/cloudforest/';
 const ENGINES = {'last-card':lastCardGame,ladder,collect,flash};
@@ -58,12 +58,12 @@ function runSettings() {
 
 export function forestRunInputs() {
   const deck = readForest();
-  const book = effectiveRules(deck.rules);
+  const book = buildEffectiveRules(deck.rules);
   const settings = runSettings();
   const areaOrder = deck.parts.map(part=>part.id);
   const hash = createHash('sha256').update(JSON.stringify({deck:deck.fingerprint,cards:deck.cards,areaOrder,book,settings}));
   const sourceFiles = openSourceFiles();
-  const sources = [...sourceFiles.list(APP+'lib').filter(name=>name.endsWith('.mjs'))
+  const sources = [...sourceFiles.listRoleFiles(APP+'lib').filter(name=>name.endsWith('.mjs'))
     .map(name=>sourceFiles.locate(name)),
     ...readdirSync(new URL('./',import.meta.url)).filter(name=>/^forest-run.*\.mjs$/.test(name)).sort()
       .map(name=>new URL(name,import.meta.url)),
@@ -200,6 +200,6 @@ export function prepareRunCell({deck,book,areaOrder},cell) {
     way:cell.way,answerSeconds:cell.timer,...(rule.heights && {height:Number(cell.setting)}),
     ...(rule.listKits && {services:Number(cell.setting)})};
   const cards = new Map(offer.pool.map(card=>[card.id,card]));
-  const engine=tableEngine({game,rule,shared,cards:offer.pool,areaOrder,seeded,fingerprint:deck.fingerprint});
+  const engine=tableEngine({game,rule,shared,cards:offer.pool,areaOrder,seeded: createSeededRandom,fingerprint:deck.fingerprint});
   return {engine,draft,cards,rule,endReasons:game.endReasons};
 }
