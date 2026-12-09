@@ -12,7 +12,7 @@ import { createSeededRandom as seeded } from '../../../src/shared/adapters/rando
 import { renderTableSetup as tableSetup } from '../../../src/cloudforest/views/setup/table-setup.mjs';
 import { card, makeSeats, storeFixture } from './fixtures.mjs';
 
-const APP = new URL('../../../src/apps/cloudforest/', import.meta.url);
+const APP = new URL('../../../src/cloudforest/', import.meta.url);
 const read = path => readFileSync(resolveSourceUrl(new URL(path,APP)), 'utf8');
 const { games: { ladder:ladderRule }, shared } = ruleBook;
 const AREAS = ['one'];
@@ -62,9 +62,9 @@ describe('Count-only lengths', () => {
   it('a minute query cannot select a table length', () => {
     const { states } = JSON.parse(read('pages.json'));
     assert.equal(states.some(({state}) => new URLSearchParams(state).get('length') === 'minutes'), false);
-    assert.doesNotMatch(read('consts/keyboard.json'), /"lengthTab"/);
-    assert.doesNotMatch(read('features/address.js'), /UNIT_MINUTES/);
-    assert.doesNotMatch(read('features/areas.js'), /lengthTab|LENGTH_TABS/);
+    assert.doesNotMatch(read('config/keyboard.json'), /"lengthTab"/);
+    assert.doesNotMatch(read('adapters/address.js'), /UNIT_MINUTES/);
+    assert.doesNotMatch(read('managers/setup/areas.js'), /lengthTab|LENGTH_TABS/);
   });
 
 

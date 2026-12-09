@@ -11,7 +11,7 @@ import { warn, problems } from '../../scripts/build/problems.mjs';
 import { SOURCE_ROOT, SITE_SOURCE_FOLDER, OUTPUT_FOLDER } from './build/paths.mjs';
 import { SITE_CONFIG, SOUND_CONFIG } from './build/config.mjs';
 import { AREA_PART_IDS, QUESTION_POOL } from './build/read-catalogue.mjs';
-import { page } from '../apps/cloudballoon/components/page/page.mjs';
+import { page } from './views/page.mjs';
 import { checkPage, figuresInWords, wordsShown } from '../../scripts/build/page-checks.mjs';
 import { soundScript, soundsPlayed } from '../../scripts/build/sound.mjs';
 import { buildStamp } from '../../scripts/build/build-stamp.mjs';
@@ -32,7 +32,7 @@ checkPage(html, { used, warn });
 wordsShown(ownWords(), used, warn, [...AREA_NOTICE_WORDS, ...SYSTEM_WORDS]);
 // the sound, one file that plays alone (the design system's sheet of sounds loads it as it is): the family's sound with
 // this site's settings; every sound the page's script plays is one the settings hold
-soundsPlayed(join(SITE_SOURCE_FOLDER, 'features'), SOUND_CONFIG, warn, SOURCE_ROOT);
+soundsPlayed(SITE_SOURCE_FOLDER, ['quiz-page.js'], SOUND_CONFIG, warn, SOURCE_ROOT);
 const sound = soundScript({ title: "Cloud Balloon's sound", settings: SOUND_CONFIG, api: 'BalloonSound' });
 
 const manifest = JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(SITE_SOURCE_FOLDER, 'build.json')));

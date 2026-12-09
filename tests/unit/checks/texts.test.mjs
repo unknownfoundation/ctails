@@ -41,18 +41,18 @@ const page = (body) => ({ path: 'p.html', tree: parse(`<html><head><title>T</tit
 const run = (body, allowed = ALLOWED, used = context) => judge({ site: scope.site, pages: [page(body)], context: used, allowed });
 const findingsOf = (body, allowed) => run(body, allowed).findings;
 const treeWithRecords = (pageText, words = { a: { b: 'Title' } }, more = {}) => makeTree({
-  'src/apps/cloudsoup/data/schemas/index.schema.json': { type: 'object', required: ['areas'] },
-  'src/apps/cloudsoup/data/schemas/area.schema.json': { type: 'object', required: ['name'] },
-  'src/apps/cloudsoup/data/schemas/cards.schema.json': { type: 'array' },
-  'src/apps/cloudsoup/data/schemas/uncovered.schema.json': { type: 'array' },
-  'src/apps/cloudsoup/data/index.json': { areas: ['storage'] },
-  'src/apps/cloudsoup/data/areas/storage.json': { name: { ref: 'cloudsoup/areas/storage.json#name', text: 'Storage' } },
-  'src/apps/cloudsoup/data/cards/storage.json': [{ name: { ref: 'cloudsoup/areas/storage.json#services[id=service-one].name', text: 'One' },
+  'data/cloudsoup/schemas/index.schema.json': { type: 'object', required: ['areas'] },
+  'data/cloudsoup/schemas/area.schema.json': { type: 'object', required: ['name'] },
+  'data/cloudsoup/schemas/cards.schema.json': { type: 'array' },
+  'data/cloudsoup/schemas/uncovered.schema.json': { type: 'array' },
+  'data/cloudsoup/index.json': { areas: ['storage'] },
+  'data/cloudsoup/areas/storage.json': { name: { ref: 'cloudsoup/areas/storage.json#name', text: 'Storage' } },
+  'data/cloudsoup/cards/storage.json': [{ name: { ref: 'cloudsoup/areas/storage.json#services[id=service-one].name', text: 'One' },
     definitions: [{ claim: { ref: FIELD, text: 'One is a store' } }] }],
-  'src/apps/cloudsoup/data/search/uncovered.json': [],
+  'data/cloudsoup/search/uncovered.json': [],
   'src/apps/cloudsoup/dist/cloudsoup/index.html': pageText,
-  'src/apps/cloudsoup/build.json': {},
-  'src/apps/cloudsoup/locales/a.json': words.a,
+  'src/cloudsoup/build.json': {},
+  'src/cloudsoup/locales/a.json': words.a,
   'scripts/check/texts/allowed.json': [soupRow],
   ...more,
 });
@@ -626,7 +626,7 @@ describe('texts check', () => {
     const root = treeWithRecords('<b data-label="a.b">Title</b>', undefined, {
       'scripts/check/texts/sites.json': ['cloudsoup'],
       'scripts/check/texts/allowed.json': [],
-      'src/apps/cloudsoup/build.json': { parts: { out: 'later', files } },
+      'src/cloudsoup/build.json': { parts: { out: 'later', files } },
       'src/apps/cloudsoup/dist/later/rows.js': 'window.FamilyParts.register("rows", {cards:[{html:"<p>Fixture word</p>"}]});',
       'input/absent.js': 'window.FamilyParts.register("absent", "<p>Source only</p>");',
     });
@@ -643,7 +643,7 @@ describe('texts check', () => {
     const root = treeWithRecords('<b data-label="a.b">Title</b>', undefined, {
       'scripts/check/texts/sites.json': ['cloudsoup'],
       'scripts/check/texts/allowed.json': [{ ...soupRow, files: ['later/rows.js'] }],
-      'src/apps/cloudsoup/build.json': { parts: { out: 'later', files } },
+      'src/cloudsoup/build.json': { parts: { out: 'later', files } },
       'src/apps/cloudsoup/dist/later/rows.js': `window.FamilyParts.register("rows", ${JSON.stringify([separator, separator])});`,
       'src/apps/cloudsoup/dist/later/other.js': `window.FamilyParts.register("other", ${JSON.stringify([separator])});`,
     });
@@ -665,9 +665,9 @@ describe('texts check', () => {
     };
     const files = Object.keys(data).map(name => ({ name, source: name + '.js' }));
     const root = makeTree({
-      'src/apps/cloudforest/build.json': { parts: { out: 'parts', files } },
+      'src/cloudforest/build.json': { parts: { out: 'parts', files } },
       'src/apps/cloudforest/dist/index.html': '<p data-label="a.b">Title</p>',
-      'src/apps/cloudforest/locales/a.json': { b: 'Title' },
+      'src/cloudforest/locales/a.json': { b: 'Title' },
       'scripts/check/texts/allowed.json': [],
       ...Object.fromEntries(Object.entries(data).map(([name, value]) =>
         ['src/apps/cloudforest/dist/parts/' + name + '.js', `window.FamilyParts.register(${JSON.stringify(name)}, ${JSON.stringify(value)});`])),
@@ -687,9 +687,9 @@ describe('texts check', () => {
     const root = makeTree({
       'scripts/check/texts/sites.json': ['cloudballoon'],
       'scripts/check/texts/allowed.json': [],
-      'src/apps/cloudballoon/build.json': { parts: { out: 'parts', files: [{ name: 'sample', source: 'sample.js' }] } },
-      'src/apps/cloudballoon/locales/kind.json': { what: 'What' },
-      'src/apps/cloudballoon/locales/common.json': { newTab: 'New tab' },
+      'src/cloudballoon/build.json': { parts: { out: 'parts', files: [{ name: 'sample', source: 'sample.js' }] } },
+      'src/cloudballoon/locales/kind.json': { what: 'What' },
+      'src/cloudballoon/locales/common.json': { newTab: 'New tab' },
       'src/apps/cloudballoon/dist/index.html': '<p data-label="kind.what">What</p>',
       'src/apps/cloudballoon/dist/parts/sample.js': `window.FamilyParts.register("sample", "${content}");`,
     });
@@ -717,8 +717,8 @@ describe('texts check', () => {
         'scripts/check/texts/allowed.json': [],
         'scripts/check/pseudo-locale/sites.json': ['cloudsoup'],
         'scripts/check/pseudo-locale/allowed.json': [],
-        'src/apps/cloudsoup/data/cards/storage.json': [{ name: { ref: service + '.name', text: 'One' }, record }],
-        'src/family/locales/fixture.json': { title: 'Fixture' },
+        'data/cloudsoup/cards/storage.json': [{ name: { ref: service + '.name', text: 'One' }, record }],
+        'src/shared/locales/fixture.json': { title: 'Fixture' },
         'package.json': { version: '1.0.0' },
         'LICENSE': 'Code licence',
         'LICENSE-CONTENT': 'Content licence',
@@ -754,7 +754,7 @@ describe('texts check', () => {
 
   it('takes a word from the family where the site’s file of the same name lacks the key, and a key’s number as a position in a list', () => {
     const pageText = '<html><body><h1 data-label="a.b">Title</h1><p data-label="a.c">Family</p><p data-label="a.lines.1">Second</p><i class="sep">·</i></body></html>';
-    const familyWords = { 'src/family/locales/a.json': { c: 'Family', lines: ['First', 'Second'] } };
+    const familyWords = { 'src/shared/locales/a.json': { c: 'Family', lines: ['First', 'Second'] } };
     const result = runCheck('texts', treeWithRecords(pageText, undefined, familyWords), ['cloudsoup', '--dry']);
     assert.equal(result.code, 0, result.lines.join('\n'));
   });
@@ -783,8 +783,8 @@ describe('texts check', () => {
   it('rejects a stray middle dot on a Forest page that also shows the dot from its locale', () => {
     const root = makeTree({
       'scripts/check/texts/allowed.json': [{ site: 'cloudforest', files: ['cloudforest/index.html'], element: 'a.ft-maker', text: '⁠', why: 'keeps the leaving mark beside its link' }],
-      'src/apps/cloudforest/build.json': {},
-      'src/apps/cloudforest/locales/score.json': { between: ' · ' },
+      'src/cloudforest/build.json': {},
+      'src/cloudforest/locales/score.json': { between: ' · ' },
       'src/apps/cloudforest/dist/cloudforest/index.html': '<body><span data-label="score.between"> · </span><i>·</i><a class="ft-maker">&#8288;</a></body>',
     });
     const result = runCheck('texts', root, ['cloudforest', '--dry']);
@@ -809,14 +809,14 @@ describe('texts check', () => {
 
   it('finds a site named that is no app, with or without --dry', () => {
     for (const args of [['cloudsop'], ['cloudsop', '--dry']]) {
-      const result = runCheck('texts', makeTree({ 'src/apps/cloudsoup/x.mjs': '// x\n' }), args);
+      const result = runCheck('texts', makeTree({ 'src/cloudsoup/x.mjs': '// x\n' }), args);
       assert.equal(result.code, 1, args.join(' '));
       assert.ok(result.lines.includes('texts: cloudsop: the site named is no app of the repository'), args.join(' '));
     }
   });
 
   it('ends red, naming the reason, where a held site has no built page', () => {
-    const result = runCheck('texts', makeTree({ 'src/apps/cloudsoup/x.mjs': '// x\n', 'scripts/check/texts/allowed.json': [soupRow] }), ['cloudsoup', '--dry']);
+    const result = runCheck('texts', makeTree({ 'src/cloudsoup/x.mjs': '// x\n', 'scripts/check/texts/allowed.json': [soupRow] }), ['cloudsoup', '--dry']);
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('texts: read no pages: a held site has no built page (build the site)'));
   });

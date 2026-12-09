@@ -16,9 +16,8 @@ const PRODUCT_CHECKS = new Map([
   ['areas.mjs', ['cloudballoon', 'cloudforest', 'cloudsoup']],
   ['balloon-catalogue.mjs', ['cloudballoon']],
   ['rules.mjs', ['cloudballoon', 'cloudforest']],
-  ['schemas.mjs', ['cloudforest', 'system']],
+  ['schemas.mjs', ['cloudforest']],
   ['wrapped-paint.mjs', PUBLIC_PRODUCTS],
-  ['ui-design-system.mjs', PUBLIC_PRODUCTS],
 ]);
 const HELD_CHECKS = new Set(['closed-words.mjs', 'laws.mjs', 'notices.mjs', 'pseudo-locale.mjs', 'texts.mjs']);
 const LEAF_OPTIONS = new Map([['--assembled', 'links'], ['--from', 'docpaths'], ['--to', 'docpaths']]);

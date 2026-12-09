@@ -4,7 +4,7 @@
 // Relative links, in-tree file URLs and HTTP links sharing the declared canonical or base origin are local.
 // Computed properties and addresses assembled at runtime are outside the static link scan.
 // Build: published
-// Products: cloudsoup, cloudballoon, cloudforest, cloudsunset, system
+// Products: cloudsoup, cloudballoon, cloudforest, cloudsunset
 import { statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -68,7 +68,7 @@ const scopes = [];
 const registeredProducts = new Map();
 // Review keys belong to the publication, including links between products.
 for (const product of ALL_PRODUCTS) {
-  const file = join(root, 'src/apps', product, 'pages.json');
+  const file = join(root, 'src', product, 'pages.json');
   if (!products.includes(product) && !pathExists(file)) continue;
   try {
     const registered = readRegisteredQueries(file, read);
@@ -81,8 +81,8 @@ for (const product of ALL_PRODUCTS) {
   }
 }
 for (const product of products) {
-  const app = join(root, 'src/apps', product);
-  const build = product === 'system' ? join(app, 'dist') : assembled;
+  const app = join(root, 'src', product);
+  const build = assembled;
   const folder = join(build, product);
   if (!pathExists(folder)) {
     findings.push(folder + ': missing published product');
@@ -106,7 +106,7 @@ for (const { build, folder, product } of scopes) {
     pages++;
     findings.push(...inspectPage(file, { build, reviewParams, publicDate }));
   }
-  const scriptFolders = product === 'system' ? [build] : [folder, join(build, 'family')];
+  const scriptFolders = [folder, join(build, 'family')];
   for (const directory of scriptFolders) {
     for (const file of walk(directory, name => /\.(?:m?js)$/.test(name))) {
       if (inspectedScripts.has(file)) continue;

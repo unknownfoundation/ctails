@@ -11,11 +11,11 @@ import {podiumMoves} from './podium-moves.mjs';
 import {pressNext} from './live-table.mjs';
 import {sleep,viewsOf} from '../lib/browser.mjs';
 import {buildLadderReviewPosition as ladderReview} from '../../src/cloudforest/build/ladder-review.mjs';
-import {snapshotKey} from '../../src/apps/cloudforest/lib/table-snapshot.mjs';
+import {snapshotKey} from '../../src/cloudforest/adapters/table-snapshot.mjs';
 import {buildFlashReviewPosition as flashReview} from '../../src/cloudforest/build/flash-review.mjs';
 import {forest, ruleBook} from '../../src/cloudforest/build/page-data.mjs';
 
-const app = new URL('../../src/apps/cloudforest/',import.meta.url);
+const app = new URL('../../src/cloudforest/',import.meta.url);
 
 const states = JSON.parse(readFileSync(resolveSourceUrl(new URL('pages.json',app)))).states;
 // the pause window holds Play on, so the table's own tools stand hidden behind its cover

@@ -4,7 +4,7 @@
 // content, as the loader computes it), as parts.json and as parts.js, which declares it to a page opened from a file.
 // Each part uses the default byte budget. A site's first-load budget covers the page and the files it loads,
 // excluding fonts. A site names its parts in the `parts` of its
-// src/apps/<site>/build.json, { "out": "<folder in dist>", "files": [{ "name": "<kebab-case>", "source": "<file from the
+// src/<site>/build.json, { "out": "<folder in dist>", "files": [{ "name": "<kebab-case>", "source": "<file from the
 // repository's root>" }] }; scripts/build/dist.mjs calls this only for a site that does. Nothing runs when loaded.
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { createHash } from 'node:crypto';
@@ -43,7 +43,7 @@ export function readPart({ name, text }) {
 export function resolveParts(root, site, parts) {
   if (!parts?.areaRecords) return parts;
   const { file, list, populated, omit, prefix = '' } = parts.areaRecords;
-  const path = join('src/apps', site, file);
+  const path = file;
   const records = JSON.parse(openSourceFiles(root).read(path, 'utf8'));
   const rows = list ? records[list] : records;
   if (!Array.isArray(rows)) throw new Error(path + ': expected a list of areas');

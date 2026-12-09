@@ -1,9 +1,9 @@
 // The previous publish may predate the site's package manifest.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { ROOT } from '../build/places.mjs';
+import { fileURLToPath } from 'node:url';
+import { requireGitTree, ROOT } from '../build/places.mjs';
 
 const MANIFEST = 'package.json';
 
@@ -17,6 +17,7 @@ function git(...args) {
 }
 
 function run(revision) {
+  requireGitTree(ROOT);
   const commit = git('rev-parse', '--verify', '--end-of-options', revision+'^{commit}').trim();
   const path = git('rev-parse', '--show-prefix').trim()+MANIFEST;
   const previous = git('ls-tree', '--full-tree', commit, '--', ':(top,literal)'+path)
@@ -27,7 +28,7 @@ function run(revision) {
   return 1;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   const [revision, extra] = process.argv.slice(2);
   if (!revision || extra) {
     console.error('Usage: node scripts/release/version-raised.mjs <previous-commit>');

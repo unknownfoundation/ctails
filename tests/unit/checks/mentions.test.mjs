@@ -18,7 +18,7 @@ import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
 const TOOL = ['assis', 'tant'].join('');
 const OTHER_PROJECT = ['service', 'decoder'].join('-');
-const tree = (changes = {}) => makeTree({ 'src/apps/soup/README.md': 'A reference.\n', 'src/apps/soup/x.mjs': '// A helper.\nconst a = 1;\n', ...changes });
+const tree = (changes = {}) => makeTree({ 'src/soup/README.md': 'A reference.\n', 'src/soup/x.mjs': '// A helper.\nconst a = 1;\n', ...changes });
 
 describe('mentions check', () => {
   after(removeTrees);
@@ -26,12 +26,12 @@ describe('mentions check', () => {
   it('N153 reads a work marker in a block comment and leaves quoted delimiters alone', () => {
     const marker = ['TO', 'DO'].join('');
     const run = comment => runCheck('mentions', tree({
-      'src/apps/soup/x.mjs': `\nconst label = "/* ${marker} */";\n/* ${comment} */\n`,
+      'src/soup/x.mjs': `\nconst label = "/* ${marker} */";\n/* ${comment} */\n`,
     }));
     const planted = run(marker);
     assert.equal(planted.code, 1, planted.stderr);
     assert.deepEqual(planted.lines, [
-      `mentions: src/apps/soup/x.mjs:3: an open task marker: /* ${marker} */`,
+      `mentions: src/soup/x.mjs:3: an open task marker: /* ${marker} */`,
       'mentions: 2 docs and code files read, 1 finding',
     ]);
     const lawful = run('The label illustrates a block delimiter.');
@@ -42,9 +42,9 @@ describe('mentions check', () => {
   it('limits the source scan by file kind', () => {
     const marker = ['TO', 'DO'].join('');
     const result = runCheck('mentions', tree({
-      'src/apps/cloudsoup/data/areas/example.json': { name: { text: 'Storage' }, note: marker },
-      'src/apps/cloudsoup/data/cards/example.json': [],
-      'src/apps/soup/fixture.txt': `// ${marker}\n`,
+      'data/cloudsoup/areas/example.json': { name: { text: 'Storage' }, note: marker },
+      'data/cloudsoup/cards/example.json': [],
+      'src/soup/fixture.txt': `// ${marker}\n`,
     }));
     assert.equal(result.code, 0, result.stderr || result.lines.join('\n'));
     assert.deepEqual(result.lines, ['mentions: 2 docs and code files read, 0 findings']);
@@ -55,15 +55,15 @@ describe('mentions check', () => {
     const area = `${marker} Storage`;
     const label = `${marker} Search`;
     const result = runCheck('mentions', tree({
-      'src/apps/cloudsoup/data/areas/example.json': { name: { text: area } },
-      'src/apps/cloudsoup/data/cards/example.json': [],
-      'src/family/locales/search.json': { webSearch: { label } },
-      'src/apps/soup/README.md': `${area}\n${label}\n`,
+      'data/cloudsoup/areas/example.json': { name: { text: area } },
+      'data/cloudsoup/cards/example.json': [],
+      'src/shared/locales/search.json': { webSearch: { label } },
+      'src/soup/README.md': `${area}\n${label}\n`,
     }));
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
-      `mentions: src/apps/soup/README.md:1: an open task marker: ${area}`,
-      `mentions: src/apps/soup/README.md:2: an open task marker: ${label}`,
+      `mentions: src/soup/README.md:1: an open task marker: ${area}`,
+      `mentions: src/soup/README.md:2: an open task marker: ${label}`,
       'mentions: 3 docs and code files read, 2 findings',
     ]);
   });
@@ -82,8 +82,8 @@ describe('mentions check', () => {
 
   it('finds an absolute path in a doc', () => {
     const path = posix.join('/', 'Users', 'someone', 'file.txt');
-    const result = runCheck('mentions', tree({ 'src/apps/soup/README.md': `Open ${path} now.\n` }));
-    assert.ok(result.lines.some((line) => line.startsWith('mentions: src/apps/soup/README.md:1: an absolute path')));
+    const result = runCheck('mentions', tree({ 'src/soup/README.md': `Open ${path} now.\n` }));
+    assert.ok(result.lines.some((line) => line.startsWith('mentions: src/soup/README.md:1: an absolute path')));
   });
 
   for (const [name, phrase] of [
@@ -101,28 +101,28 @@ describe('mentions check', () => {
   ]) {
     it(`refuses ${name} in source comments and documentation`, () => {
       const result = runCheck('mentions', tree({
-        'src/apps/soup/README.md': `See ${phrase}.\n`,
-        'src/apps/soup/x.mjs': `const phrase = ${JSON.stringify(phrase)};\n// See ${phrase}.\n`,
+        'src/soup/README.md': `See ${phrase}.\n`,
+        'src/soup/x.mjs': `const phrase = ${JSON.stringify(phrase)};\n// See ${phrase}.\n`,
       }));
       assert.equal(result.code, 1);
-      assert.ok(result.lines.some(line => line.startsWith('mentions: src/apps/soup/README.md:1:')));
-      assert.ok(result.lines.some(line => line.startsWith('mentions: src/apps/soup/x.mjs:2:')));
+      assert.ok(result.lines.some(line => line.startsWith('mentions: src/soup/README.md:1:')));
+      assert.ok(result.lines.some(line => line.startsWith('mentions: src/soup/x.mjs:2:')));
     });
   }
 
   it('checks block comments and token descriptions without mistaking values for comments', () => {
     const day = '2026-01-02';
     const result = runCheck('mentions', tree({
-      'src/apps/soup/x.mjs': `const location = "https://example.org/${day}";\n/* Reason\n * On ${day}.\n */\n`,
-      'src/apps/soup/x.tokens.json': `{\n  "value": "${day}",\n  "$description": "On ${day}."\n}\n`,
-      'src/apps/soup/locales/about.json': `{\n  "_": "On ${day}."\n}\n`,
+      'src/soup/x.mjs': `const location = "https://example.org/${day}";\n/* Reason\n * On ${day}.\n */\n`,
+      'src/soup/x.tokens.json': `{\n  "value": "${day}",\n  "$description": "On ${day}."\n}\n`,
+      'src/soup/locales/about.json': `{\n  "_": "On ${day}."\n}\n`,
     }));
     assert.equal(result.code, 1);
     assert.equal(result.last, 'mentions: 4 docs and code files read, 3 findings');
   });
 
   it('refuses a project name on its own in a code span', () => {
-    const result = runCheck('mentions', tree({ 'src/apps/soup/README.md': `See \`${OTHER_PROJECT}\`.\n` }));
+    const result = runCheck('mentions', tree({ 'src/soup/README.md': `See \`${OTHER_PROJECT}\`.\n` }));
     assert.equal(result.code, 1);
     assert.match(result.lines[0], /another project by name/);
   });
@@ -130,7 +130,7 @@ describe('mentions check', () => {
   it('checks JSON notes and YAML comments as part of the source', () => {
     const day = '2026-01-02';
     const result = runCheck('mentions', tree({
-      'src/apps/soup/config/sample.json': `{"note": "On ${day}."}`,
+      'src/soup/config/sample.json': `{"note": "On ${day}."}`,
       'scripts/check/example.yml': `name: Example # On ${day}.`,
     }));
     assert.equal(result.code, 1);
@@ -139,29 +139,29 @@ describe('mentions check', () => {
 
   it('refuses release history in comments and accepts descriptions of runtime order', () => {
     const result = runCheck('mentions', tree({
-      'src/apps/soup/order.mjs': '// The build used to read the whole table.\n// A later choice stays on the size interval.\n',
+      'src/soup/order.mjs': '// The build used to read the whole table.\n// A later choice stays on the size interval.\n',
     }));
     assert.equal(result.code, 1);
     assert.deepEqual(result.lines.filter(line => line.includes('time-relative wording')), [
-      'mentions: src/apps/soup/order.mjs:1: time-relative wording: // The build used to read the whole table.'
+      'mentions: src/soup/order.mjs:1: time-relative wording: // The build used to read the whole table.'
     ]);
   });
 
   it('finds the working folder named in a doc and in a code literal', () => {
     const folder = ['.', 'tmp'].join('');
     const result = runCheck('mentions', tree({
-      'src/apps/soup/README.md': `Results stay in ${folder}/runs.\n`,
+      'src/soup/README.md': `Results stay in ${folder}/runs.\n`,
       'tests/run.mjs': `const saved = '${folder}/golden/golden.json';\n`,
     }));
     assert.equal(result.code, 1);
-    assert.ok(result.lines.some(line => line.startsWith('mentions: src/apps/soup/README.md:1: a working folder')));
+    assert.ok(result.lines.some(line => line.startsWith('mentions: src/soup/README.md:1: a working folder')));
     assert.ok(result.lines.some(line => line.startsWith('mentions: tests/run.mjs:1: a working folder')));
   });
 
   for (const [name, path, content, count] of [
-    ['code', 'src/apps/soup/x.mjs', folder => `const scratch = '${folder}';\n`, 2],
+    ['code', 'src/soup/x.mjs', folder => `const scratch = '${folder}';\n`, 2],
     ['a test', 'tests/run.mjs', folder => `const scratch = '${folder}';\n`, 3],
-    ['a doc', 'src/apps/soup/README.md', folder => `Scratch stays in \`${folder}\`.\n`, 2],
+    ['a doc', 'src/soup/README.md', folder => `Scratch stays in \`${folder}\`.\n`, 2],
   ]) {
     for (const [location, suffix] of [['the folder alone', ''], ['the fallback scratch folder', '/scratch']]) {
       it(`allows ${location} named in ${name}`, () => {
@@ -176,11 +176,11 @@ describe('mentions check', () => {
   it('refuses a sibling of the fallback scratch folder in code', () => {
     const folder = ['.', 'tmp'].join('');
     const result = runCheck('mentions', tree({
-      'src/apps/soup/x.mjs': `const saved = '${folder}/scratchpad';\n`,
+      'src/soup/x.mjs': `const saved = '${folder}/scratchpad';\n`,
     }));
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
-      `mentions: src/apps/soup/x.mjs:1: a working folder: const saved = '${folder}/scratchpad';`,
+      `mentions: src/soup/x.mjs:1: a working folder: const saved = '${folder}/scratchpad';`,
       'mentions: 2 docs and code files read, 1 finding',
     ]);
   });
@@ -195,19 +195,19 @@ describe('mentions check', () => {
       opening + absolute,
     ]);
     const result = runCheck('mentions', tree({
-      'src/apps/soup/README.md': lines.join('\n'),
-      'src/apps/soup/x.mjs': openings.map(opening =>
+      'src/soup/README.md': lines.join('\n'),
+      'src/soup/x.mjs': openings.map(opening =>
         'const example = ' + JSON.stringify(opening + machine) + ';').join('\n'),
     }));
     assert.equal(result.code, 1);
     assert.equal(result.last, `mentions: 2 docs and code files read, ${openings.length * 3} findings`);
     for (const [index, opening] of openings.entries()) {
-      assert.ok(result.lines.some(line => line.startsWith(`mentions: src/apps/soup/README.md:${2 * index + 1}: a working folder`)), opening);
-      assert.ok(result.lines.some(line => line.startsWith(`mentions: src/apps/soup/README.md:${2 * index + 2}: an absolute path`)), opening);
-      assert.ok(result.lines.some(line => line.startsWith(`mentions: src/apps/soup/x.mjs:${index + 1}: an absolute path`)), opening);
+      assert.ok(result.lines.some(line => line.startsWith(`mentions: src/soup/README.md:${2 * index + 1}: a working folder`)), opening);
+      assert.ok(result.lines.some(line => line.startsWith(`mentions: src/soup/README.md:${2 * index + 2}: an absolute path`)), opening);
+      assert.ok(result.lines.some(line => line.startsWith(`mentions: src/soup/x.mjs:${index + 1}: an absolute path`)), opening);
     }
     const lawful = runCheck('mentions', tree({
-      'src/apps/soup/README.md': ['[' + folder + ']', '[' + folder + '/scratch]'].join('\n'),
+      'src/soup/README.md': ['[' + folder + ']', '[' + folder + '/scratch]'].join('\n'),
     }));
     assert.equal(lawful.code, 0, lawful.lines.join('\n'));
   });
@@ -216,7 +216,7 @@ describe('mentions check', () => {
     const folder = ['.', 'tmp'].join('');
     const openings = ['*', '!', '|', ',', ';', '>', ']'];
     const result = runCheck('mentions', tree({
-      'src/apps/soup/README.md': openings.map(opening => opening + folder + '/session-log').join('\n'),
+      'src/soup/README.md': openings.map(opening => opening + folder + '/session-log').join('\n'),
     }));
     assert.equal(result.code, 1);
     assert.equal(result.last, `mentions: 2 docs and code files read, ${openings.length} findings`);
@@ -235,57 +235,57 @@ describe('mentions check', () => {
   });
 
   it('finds the word of a tool that writes in a comment, and another project’s name', () => {
-    const result = runCheck('mentions', tree({ 'src/apps/soup/x.mjs': `// the ${TOOL} wrote this\n// from ${OTHER_PROJECT}\nconst a = 1;\n` }));
-    assert.ok(result.lines.some((line) => line.startsWith('mentions: src/apps/soup/x.mjs:1: a mention of AI')));
-    assert.ok(result.lines.some((line) => line.startsWith('mentions: src/apps/soup/x.mjs:2: another project by name')));
+    const result = runCheck('mentions', tree({ 'src/soup/x.mjs': `// the ${TOOL} wrote this\n// from ${OTHER_PROJECT}\nconst a = 1;\n` }));
+    assert.ok(result.lines.some((line) => line.startsWith('mentions: src/soup/x.mjs:1: a mention of AI')));
+    assert.ok(result.lines.some((line) => line.startsWith('mentions: src/soup/x.mjs:2: another project by name')));
   });
 
   it('passes an id joined by hyphens in a code span, and finds the same word in prose beside it', () => {
     const word = ['A', 'I'].join('');
-    const green = runCheck('mentions', tree({ 'src/apps/soup/README.md': `Opens at \`#sagemaker-${word.toLowerCase()}-rename\`.\n` }));
+    const green = runCheck('mentions', tree({ 'src/soup/README.md': `Opens at \`#sagemaker-${word.toLowerCase()}-rename\`.\n` }));
     assert.equal(green.code, 0, green.lines.join('\n'));
-    const red = runCheck('mentions', tree({ 'src/apps/soup/README.md': `Opens at \`#sagemaker-${word.toLowerCase()}-rename\`, written by ${word}.\n` }));
-    assert.ok(red.lines.some((line) => line.startsWith('mentions: src/apps/soup/README.md:1: a mention of AI')));
+    const red = runCheck('mentions', tree({ 'src/soup/README.md': `Opens at \`#sagemaker-${word.toLowerCase()}-rename\`, written by ${word}.\n` }));
+    assert.ok(red.lines.some((line) => line.startsWith('mentions: src/soup/README.md:1: a mention of AI')));
   });
 
   it('passes a registered state query and still finds the same term in prose', () => {
     const term = ['a','i'].join('');
     const address = '`?step=4&game=ladder&seats=1&areas=generative-' + term + '`';
-    const root = tree({'src/apps/soup/README.md': address + '\nWritten by ' + term + '.\n'});
+    const root = tree({'src/soup/README.md': address + '\nWritten by ' + term + '.\n'});
     const result = runCheck('mentions',root);
-    const findings = result.lines.filter(line=>line.startsWith('mentions: src/apps/soup/README.md:'));
+    const findings = result.lines.filter(line=>line.startsWith('mentions: src/soup/README.md:'));
     assert.equal(findings.length,1,result.lines.join('\n'));
-    assert.match(findings[0],/^mentions: src\/apps\/soup\/README.md:2:/);
+    assert.match(findings[0],/^mentions: src\/soup\/README.md:2:/);
   });
 
   it('passes an address of ids joined by slashes in a code span, and an area\'s or a service\'s AWS name from the generated records', () => {
     const word = ['A', 'I'].join('');
-    const address = runCheck('mentions', tree({ 'src/apps/soup/README.md': `Opens at \`cloudsoup/generative-${word.toLowerCase()}/index.html\`.\n` }));
+    const address = runCheck('mentions', tree({ 'src/soup/README.md': `Opens at \`cloudsoup/generative-${word.toLowerCase()}/index.html\`.\n` }));
     assert.equal(address.code, 0, address.lines.join('\n'));
     const area = { name: `Generative ${word}`, services: [{ name: `Amazon SageMaker ${word}`, short_name: `SageMaker ${word}` }] };
-    const names = runCheck('mentions', tree({ 'src/apps/cloudsoup/data/areas/x.json': { name: {text: area.name} }, 'src/apps/cloudsoup/data/cards/x.json': area.services.map(s => ({name: {text:s.name}, shortName: {text:s.short_name}})), 'src/apps/soup/README.md': `## Generative ${word}\n## The card of SageMaker ${word}\n` }));
+    const names = runCheck('mentions', tree({ 'data/cloudsoup/areas/x.json': { name: {text: area.name} }, 'data/cloudsoup/cards/x.json': area.services.map(s => ({name: {text:s.name}, shortName: {text:s.short_name}})), 'src/soup/README.md': `## Generative ${word}\n## The card of SageMaker ${word}\n` }));
     assert.equal(names.code, 0, names.lines.join('\n'));
-    const prose = runCheck('mentions', tree({ 'src/apps/cloudsoup/data/areas/x.json': { name: {text: area.name} }, 'src/apps/cloudsoup/data/cards/x.json': area.services.map(s => ({name: {text:s.name}, shortName: {text:s.short_name}})), 'src/apps/soup/README.md': `SageMaker ${word}, written by ${word}.\n` }));
-    assert.ok(prose.lines.some((line) => line.startsWith('mentions: src/apps/soup/README.md:1: a mention of AI')));
+    const prose = runCheck('mentions', tree({ 'data/cloudsoup/areas/x.json': { name: {text: area.name} }, 'data/cloudsoup/cards/x.json': area.services.map(s => ({name: {text:s.name}, shortName: {text:s.short_name}})), 'src/soup/README.md': `SageMaker ${word}, written by ${word}.\n` }));
+    assert.ok(prose.lines.some((line) => line.startsWith('mentions: src/soup/README.md:1: a mention of AI')));
   });
 
   it('finds a tool, a model or a project named in a code span that is no built page\'s address', () => {
     const tool = ['clau', 'de'].join(''), model = ['gp', 't-4o'].join(''), agents = ['age', 'nts'].join('');
     const spans = [`\`${tool}.ai\``, `\`prompts/${model}/${agents}.md\``, `\`${OTHER_PROJECT}/docs/sites\``];
-    const result = runCheck('mentions', tree({ 'src/apps/soup/README.md': spans.map((s) => `See ${s}.`).join('\n') + '\n' }));
+    const result = runCheck('mentions', tree({ 'src/soup/README.md': spans.map((s) => `See ${s}.`).join('\n') + '\n' }));
     assert.equal(result.code, 1);
-    for (const line of [1, 2, 3]) assert.ok(result.lines.some((l) => l.startsWith(`mentions: src/apps/soup/README.md:${line}: `)), `line ${line}: ${result.lines.join('\n')}`);
+    for (const line of [1, 2, 3]) assert.ok(result.lines.some((l) => l.startsWith(`mentions: src/soup/README.md:${line}: `)), `line ${line}: ${result.lines.join('\n')}`);
   });
 
   it('does not read a string of a code file', () => {
-    const result = runCheck('mentions', tree({ 'src/apps/soup/x.mjs': `// A helper.\nconst a = 'the ${TOOL}';\n` }));
+    const result = runCheck('mentions', tree({ 'src/soup/x.mjs': `// A helper.\nconst a = 'the ${TOOL}';\n` }));
     assert.equal(result.code, 0);
   });
 
   it('finds defect markers, project names and dates in diagnostics', () => {
     const marker = ['TO', 'DO'].join('');
     const project = ['pipe', 'line'].join('');
-    const result = runCheck('mentions', tree({ 'src/apps/soup/x.mjs': [
+    const result = runCheck('mentions', tree({ 'src/soup/x.mjs': [
       `throw new Error(${JSON.stringify(`${marker} ${project} 2026-01-02`)});`,
       'console.error(`Known bug: the timer freezes at ${time}.`);',
       'warn(`The build was rewritten to use ${manifest}.`);',
@@ -295,15 +295,15 @@ describe('mentions check', () => {
     assert.equal(result.code, 1);
     for (const [line, reason] of [[1, 'a calendar date'], [1, 'an open task marker'], [1, 'another project by name'],
       [2, 'a bug report'], [3, 'time-relative wording'], [4, 'an open task marker']]) {
-      assert.ok(result.lines.some(text => text.startsWith(`mentions: src/apps/soup/x.mjs:${line}: ${reason}`)), result.lines.join('\n'));
+      assert.ok(result.lines.some(text => text.startsWith(`mentions: src/soup/x.mjs:${line}: ${reason}`)), result.lines.join('\n'));
     }
-    assert.equal(result.lines.some(text => text.startsWith('mentions: src/apps/soup/x.mjs:5:')), false);
+    assert.equal(result.lines.some(text => text.startsWith('mentions: src/soup/x.mjs:5:')), false);
   });
 
   it('reads bundled headers, schema explanations and authored fixtures, skipping generated output', () => {
     const marker = ['TO', 'DO'].join('');
-    const manifest = 'src/apps/soup/build.json';
-    const schema = 'src/apps/soup/data/schemas/card.schema.json';
+    const manifest = 'src/soup/build.json';
+    const schema = 'data/soup/schemas/card.schema.json';
     const fixture = 'tests/geometry/planted/src/apps/planted/dist/planted/clean.html';
     const result = runCheck('mentions', tree({
       [manifest]: { scripts: { head: ['A bundle.', marker] } },
@@ -319,12 +319,12 @@ describe('mentions check', () => {
   it('refuses a banned word even when a locale label contains it', () => {
     const word = ['A', 'I'].join('');
     const locale = { webSearch: { label: `Ask ${word}` } };
-    const label = runCheck('mentions', tree({ 'src/family/locales/search.json': locale, 'src/apps/soup/README.md': `The mark "Ask ${word}" stands beside a sub-heading.\n` }));
+    const label = runCheck('mentions', tree({ 'src/shared/locales/search.json': locale, 'src/soup/README.md': `The mark "Ask ${word}" stands beside a sub-heading.\n` }));
     assert.equal(label.code, 1, label.lines.join('\n'));
-    const prose = runCheck('mentions', tree({ 'src/family/locales/search.json': locale, 'src/apps/soup/README.md': `The mark "Ask ${word}" was drawn by ${word}.\n` }));
+    const prose = runCheck('mentions', tree({ 'src/shared/locales/search.json': locale, 'src/soup/README.md': `The mark "Ask ${word}" was drawn by ${word}.\n` }));
     assert.equal(prose.code, 1);
-    assert.ok(prose.lines.some(text => text.startsWith('mentions: src/apps/soup/README.md:1: a mention of')), prose.lines.join('\n'));
-    const unread = runCheck('mentions', tree({ 'src/apps/soup/README.md': `The mark "Ask ${word}" stands beside a sub-heading.\n` }));
+    assert.ok(prose.lines.some(text => text.startsWith('mentions: src/soup/README.md:1: a mention of')), prose.lines.join('\n'));
+    const unread = runCheck('mentions', tree({ 'src/soup/README.md': `The mark "Ask ${word}" stands beside a sub-heading.\n` }));
     assert.equal(unread.code, 1);
   });
 });

@@ -43,7 +43,9 @@ export function readBuildLayout(source, mode, buildCommand) {
     if (!LEGACY_ROOTS.some(({ root }) => lstatSync(join(source, root), { throwIfNoEntry: false }))) {
       throw new Error('no build descriptor or legacy output');
     }
-    return { layout: 'legacy', roots: LEGACY_ROOTS.map(root => ({ ...root })) };
+    const roots = LEGACY_ROOTS.filter(({ id, root }) => id !== 'system' ||
+      lstatSync(join(source, root), { throwIfNoEntry: false }));
+    return { layout: 'legacy', roots: roots.map(root => ({ ...root })) };
   }
   if (!stat.isFile()) throw new Error('build descriptor must be a regular file');
   const descriptor = JSON.parse(readFileSync(descriptorPath, 'utf8'));

@@ -4,7 +4,7 @@
 //      built first and however many pages share the stylesheet.
 //   2. the fonts are not in the weight.
 //   3. a site whose build.json names no parts is not weighed.
-import { resolveSourceUrl, writeFixtureMap } from '../../lib/roots.mjs';
+import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, cpSync, existsSync, rmSync } from 'node:fs';
@@ -25,17 +25,16 @@ function makeRepository({ sharedFile, withParts = true }) {
   const root = mkdtempSync(join(tmpdir(), 'dist-test-'));
   cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
   writeFileSync(join(root, 'scripts/check/weight/budgets.json'), JSON.stringify({ default: FIVE_HUNDRED_KILOBYTES, sites: {} }));
-  writeFixtureMap(root);
-  mkdirSync(join(root, 'src/apps', 'a'), { recursive: true });
+  mkdirSync(join(root, 'src', 'a'), { recursive: true });
   mkdirSync(join(root, 'src/apps', 'a', 'dist', 'a'), { recursive: true });
-  mkdirSync(join(root, 'src/family', 'assets', 'fonts'), { recursive: true });
-  const build = withParts ? { parts: { out: 'a/parts', files: [{ name: 'alpha', source: 'src/apps/a/alpha.js' }] } } : {};
-  writeFileSync(join(root, 'src/apps', 'a', 'build.json'), JSON.stringify(build));
-  writeFileSync(join(root, 'src/apps', 'a', 'alpha.js'), PART);
-  writeFileSync(join(root, 'src/apps', 'a', 'shared.css'), `@font-face { src: url(${sharedFile}); }`);
-  writeFileSync(join(root, 'src/apps', 'a', 'big.png'), HEAVY);
-  writeFileSync(join(root, 'src/family', 'assets', 'fonts', 'face.woff2'), HEAVY);
-  writeFileSync(join(root, 'src/family', 'assets', 'fonts', 'ofl.txt'), 'Font copyright and licence');
+  mkdirSync(join(root, 'src/shared', 'assets', 'fonts'), { recursive: true });
+  const build = withParts ? { parts: { out: 'a/parts', files: [{ name: 'alpha', source: 'src/a/alpha.js' }] } } : {};
+  writeFileSync(join(root, 'src', 'a', 'build.json'), JSON.stringify(build));
+  writeFileSync(join(root, 'src', 'a', 'alpha.js'), PART);
+  writeFileSync(join(root, 'src', 'a', 'shared.css'), `@font-face { src: url(${sharedFile}); }`);
+  writeFileSync(join(root, 'src', 'a', 'big.png'), HEAVY);
+  writeFileSync(join(root, 'src/shared', 'assets', 'fonts', 'face.woff2'), HEAVY);
+  writeFileSync(join(root, 'src/shared', 'assets', 'fonts', 'ofl.txt'), 'Font copyright and licence');
   writeFileSync(join(root, 'LICENSE'), 'Code copyright and licence');
   writeFileSync(join(root, 'LICENSE-CONTENT'), 'Text copyright and licence');
   for (const name of ['one', 'two']) writeFileSync(join(root, 'src/apps', 'a', 'dist', 'a', `${name}.html`), pageOf('<link rel="stylesheet" href="shared.css">'));
@@ -73,14 +72,13 @@ describe('the budget of a first load, as the build holds it', () => {
       const root = makeRepository({ sharedFile: 'big.png', withParts: false });
       t.after(() => rmSync(root, { recursive: true }));
       cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
-      writeFixtureMap(root);
-  writeFixtureMap(root);
-      const other = join(root, 'src/apps/other');
+      const other = join(root, 'src/other');
       const resource = '<svg xmlns="http://www.w3.org/2000/svg"/>';
-      mkdirSync(join(other, 'dist/other'), { recursive: true });
+      mkdirSync(join(other), { recursive: true });
+      mkdirSync(join(root, 'src/apps/other/dist/other'), { recursive: true });
       writeFileSync(join(other, 'build.json'), '{}');
-      writeFileSync(join(other, 'dist/other/mark.svg'), resource);
-      writeFileSync(join(root, '.gitignore'), ignored ? 'src/apps/other/\n' : 'dist/\n');
+      writeFileSync(join(root, 'src/apps/other/dist/other/mark.svg'), resource);
+      writeFileSync(join(root, '.gitignore'), ignored ? 'src/other/\n' : 'dist/\n');
       fixtureGit(root, 'init', '--quiet');
       const dist = join(root, 'src/apps/a/dist');
       writeFileSync(join(dist, 'a/one.html'), pageOf('<img src="../other/mark.svg">'));
@@ -131,10 +129,10 @@ describe('the budget of a first load, as the build holds it', () => {
   it('RR.01 a page that requests the family press ships an asset that reads mute only in a review build', t => {
     const root = makeRepository({ sharedFile: '../family/fonts/face.woff2' });
     t.after(() => rmSync(root, { recursive: true }));
-    const family = join(root, 'src/family');
-    for (const path of ['features/sound.js', 'features/sound-player.js', 'features/sound/sound-synthesis.js', 'features/press-sound.js', 'config/sounds.json']) {
+    const family = join(root, 'src/shared');
+    for (const path of ['sound/sound-preference.js', 'sound/sound-player.js', 'sound/sound-synthesis.js', 'press-sound.js', 'config/sounds.json']) {
       mkdirSync(join(family, path.slice(0, path.lastIndexOf('/'))), { recursive: true });
-      copyFileSync(resolveSourceUrl('src/family/' + path), join(family, path));
+      copyFileSync(resolveSourceUrl('src/shared/' + path), join(family, path));
     }
     const dist = join(root, 'src/apps/a/dist');
     const requested = '../family/sound/press.js';

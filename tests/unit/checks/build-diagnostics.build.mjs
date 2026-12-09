@@ -20,7 +20,7 @@ function copyBuildSources(source, target) {
     const path = join(source, name);
     if (filter(path)) cpSync(path, join(target, name), { recursive: true, verbatimSymlinks: true, filter });
   }
-  if (source === SITE) copySourceTree(target, ['src/apps', 'src/family']);
+  if (source === SITE) copySourceTree(target, ['src', 'data']);
 }
 
 describe('build diagnostics', () => {
@@ -34,7 +34,7 @@ describe('build diagnostics', () => {
   after(() => { if (copy) rmSync(copy, { recursive: true, force: true }); });
 
   function build(product, ...args) {
-    return spawnSync(process.execPath, [openSourceFiles(copy).locate(`src/apps/${product}/build.mjs`), ...args], { cwd: copy, encoding: 'utf8' });
+    return spawnSync(process.execPath, [openSourceFiles(copy).locate(`src/${product}/build.mjs`), ...args], { cwd: copy, encoding: 'utf8' });
   }
 
   it('RP.01 keeps generated site reports out of scratch builds and preserves nested source', t => {
@@ -58,14 +58,4 @@ describe('build diagnostics', () => {
     assert.ok(page.includes(day));
   });
 
-  it('reports missing System sound inputs relative to the site', () => {
-    const result = build('system');
-    assert.equal(result.status, 1, result.stdout + result.stderr);
-    const messages = (result.stdout + result.stderr).split('\n').filter(line => line.includes('build its product first'));
-    assert.ok(messages.length);
-    for (const message of messages) {
-      assert.ok(!message.includes(copy), message);
-      assert.match(message, /no src\/apps\/[\w-]+\/dist\//);
-    }
-  });
 });

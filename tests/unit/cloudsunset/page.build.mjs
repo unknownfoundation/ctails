@@ -9,13 +9,13 @@ import { parse, textOf as textOfNode, walk } from '../../../scripts/check/html.m
 import { builtDocument } from '../tests-lib/built-document.mjs';
 import { resolveSourcePath, listSourceNames } from '../../lib/roots.mjs';
 
-const APP = fileURLToPath(new URL('../../../src/apps/cloudsunset/', import.meta.url));
-const BUILT_PAGE = join(APP, 'dist/cloudsunset/index.html');
-const BUILT_SCRIPT = join(APP, 'dist/cloudsunset/sunset.js');
-const BUILT_STYLES = join(APP, 'dist/cloudsunset/cloudsunset.css');
+const APP = fileURLToPath(new URL('../../../src/cloudsunset/', import.meta.url));
+const BUILT_PAGE = join(APP, '../apps/cloudsunset/dist/cloudsunset/index.html');
+const BUILT_SCRIPT = join(APP, '../apps/cloudsunset/dist/cloudsunset/sunset.js');
+const BUILT_STYLES = join(APP, '../apps/cloudsunset/dist/cloudsunset/cloudsunset.css');
 const LOCALES = join(APP, 'locales');
-const FAMILY_LOCALES = fileURLToPath(new URL('../../../src/family/locales/', import.meta.url));
-const CHECKED_ON = JSON.parse(readFileSync(resolveSourcePath(join(APP, 'data/register/index.json')))).checkedOn;
+const FAMILY_LOCALES = fileURLToPath(new URL('../../../src/shared/locales/', import.meta.url));
+const CHECKED_ON = JSON.parse(readFileSync(resolveSourcePath(join(APP, '../../data/cloudsunset/register/index.json')))).checkedOn;
 const MONTH_WORDS = Object.values(JSON.parse(readFileSync(resolveSourcePath(join(FAMILY_LOCALES, 'month.json')), 'utf8')));
 const SHOWING_AS_OF = JSON.parse(readFileSync(resolveSourcePath(join(LOCALES, 'announce.json')), 'utf8')).asOf;
 const DAY_MS = 86400000;
@@ -147,7 +147,7 @@ function makeBrowser({ html, clock, search, hash = '', arrange = () => ({}) }) {
     location: { search, hash, href: pathToFileURL(BUILT_PAGE).href + search + hash },
     history: { replaceState() {} },
     matchMedia: () => ({ matches: true, addEventListener() {} }),
-    getComputedStyle: () => ({ animationName: 'none' }),
+    getComputedStyle: () => ({ animationName: 'none', getPropertyValue: name => name === '--q-register-wide' ? '(min-width: 64rem)' : '' }),
     requestAnimationFrame: (frame) => { frames.push(frame); },
     setTimeout: () => 0, clearTimeout: () => {}, addEventListener: () => {},
     MutationObserver: class { observe() {} },
@@ -188,13 +188,13 @@ async function openBuiltRegister(state, html = built(BUILT_PAGE)) {
     document, location, URL, URLSearchParams, console, getSelection: () => '',
     history: { replaceState(_state, _title, address) { location.href = new URL(address, location); } },
     matchMedia: () => ({ matches: true, addEventListener() {} }),
-    getComputedStyle: () => ({ animationName: 'none' }),
+    getComputedStyle: () => ({ animationName: 'none', getPropertyValue: name => name === '--q-register-wide' ? '(min-width: 64rem)' : '' }),
     requestAnimationFrame: frame => { frames.push(frame); },
     setTimeout: () => 0, clearTimeout() {}, addEventListener(type, listener) { listeners.set(type, listener); },
     MutationObserver: class { observe() {} },
   };
   sandbox.window = sandbox;
-  vm.runInNewContext(built(join(APP, 'dist/cloudsunset', script.getAttribute('src'))), sandbox);
+  vm.runInNewContext(built(join(APP, '../apps/cloudsunset/dist/cloudsunset', script.getAttribute('src'))), sandbox);
   assert.deepEqual(landings, [], 'the app must wait for the font metrics before landing');
   fontsReady();
   await document.fonts.ready;
@@ -247,7 +247,7 @@ describe('the built page of Cloud Sunset', () => {
 
   it('LX.02 ships one family decoder for addressed entries', () => {
     const script = built(BUILT_SCRIPT);
-    assert.equal([...script.matchAll(/\bfragmentId\(/g)].length, 2);
+    assert.equal([...script.matchAll(/\breadFragmentId\(/g)].length, 2);
     assert.equal([...script.matchAll(/\bdecodeURIComponent\(/g)].length, 1);
   });
 
@@ -281,7 +281,7 @@ describe('the built page of Cloud Sunset', () => {
   });
 
   it('LX.03 ships one shared calculator and calls it from the live regrouping', () => {
-    assert.equal([...built(BUILT_SCRIPT).matchAll(/\bregisterOnDay\(/g)].length, 2);
+    assert.equal([...built(BUILT_SCRIPT).matchAll(/\bresolveRegisterOnDay\(/g)].length, 3);
   });
 
   it('AS.02 leaves the dial on the checked day for impossible at and walk dates', async () => {

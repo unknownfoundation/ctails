@@ -7,7 +7,7 @@ import { CONFIG } from '../../build/config.mjs';
 import { areaNames, forest, ruleBook } from '../../build/page-data.mjs';
 import { ANIMALS, SEATS, findPlayer } from '../../build/content.mjs';
 import { renderClockReading } from '../../build/figures.mjs';
-import { RING, ANSWERS_ALOUD } from '../../../apps/cloudforest/consts/seats.mjs';
+import { RING, ANSWERS_ALOUD } from '../../engine/seats.mjs';
 
 const areas = forest.parts.map(({id,cards}) => ({id,cards:cards.length}));
 const nameSuggestions = forest.names;

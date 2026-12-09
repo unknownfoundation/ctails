@@ -252,7 +252,7 @@ describe('Forest owners’ remarks',()=>{
     await openTable(page,'?game=flash&state=pick',width);
     assert.equal((await decks()).visible,false);
     const title={textContent:''}, pause={textContent:''};
-    const source=readFileSync(resolveSourceUrl('src/apps/cloudforest/features/clock.js'),'utf8');
+    const source=readFileSync(resolveSourceUrl('src/cloudforest/managers/table/clock-display.js'),'utf8');
     const paint=runInNewContext(source+'\npaintTableClock',{
       DATA:{shared:{timer:{signals:[],lastTicks:[]}}},CLOCK_MINUTE:60,MS_PER_S:1000,table:{},
       $:selector=>selector.startsWith('.title') ? title : pause,

@@ -4,7 +4,7 @@ import {JOKER_KIND_ID} from './deck/deck-vocabulary.mjs';
 import { OPEN_QUESTION_PHASE,RIGHT_VERDICT,verifyQuestionLedger } from './questions/question-ledger.mjs';
 import { createCardPlace,hasConservedPlaceCount } from './deck/card-places.mjs';
 import { countSeatAnswers, areAnswerCountsValid } from './questions/answer-counts.mjs';
-import { doPicksMatchVerdict } from '../../apps/cloudforest/lib/draw-cards.mjs';
+import { doPicksMatchVerdict } from './deck/draw-cards.mjs';
 import {isCycleCheckpointValid} from './cycle-checkpoint.mjs';
 const RETIRED_SETUP_FIELDS=['length','round','deal','turnInRound','completed'];
 

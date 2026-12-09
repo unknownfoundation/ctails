@@ -52,7 +52,7 @@ describe('The Foundation on the built home pages', () => {
       const logoPath='../family/logos/cloud-'+id+'.svg';
       assert.equal(barLogo.attributes.src,logoPath);
       const mastheads=elements.filter(node=>node.attributes.class?.split(' ').includes('mh-logo'));
-      const sourceLogo=readFileSync(resolveSourceUrl('src/family/assets/logos/cloud-'+id+'.svg'),'utf8');
+      const sourceLogo=readFileSync(resolveSourceUrl('src/shared/assets/logos/cloud-'+id+'.svg'),'utf8');
       if (product==='cloudsoup') {
         assert.ok(mastheads.some(node=>node.attributes.src===logoPath));
       } else {
@@ -63,7 +63,7 @@ describe('The Foundation on the built home pages', () => {
       const aboutWords = textOf(about);
       assert.match(aboutWords, /Our code is under the MIT License[.] Our text is under CC BY-SA 4[.]0[.]/);
       assert.match(aboutWords, /CC BY-SA 4[.]0/);
-      const { aws, assets } = JSON.parse(readFileSync(resolveSourceUrl(`src/apps/${product}/data/${records[product]}`)));
+      const { aws, assets } = JSON.parse(readFileSync(resolveSourceUrl(`data/${product}/${records[product]}`)));
       assertAboutLinks(about, [
         ...Object.values(aws),
         ...assets.flatMap(asset => [asset.source_address ?? asset.sourceAddress, asset.licence_address ?? asset.licenceAddress]),

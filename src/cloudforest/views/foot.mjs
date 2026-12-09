@@ -16,5 +16,4 @@ function renderFoot({isAboutLink, buildStamp}) {
     .replaceAll('&#8288;', () => wordSpan('link.wordJoiner')) + '\n';
 }
 
-export const foot = (isAboutLink, buildStamp) => renderFoot({isAboutLink, buildStamp});
 export { renderFoot };

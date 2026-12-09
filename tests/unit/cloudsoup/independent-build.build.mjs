@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { copySourceTree } from '../../lib/roots.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-const APP = 'src/apps/cloudsoup';
+const APP = 'src/cloudsoup';
 
 it('builds every shipped file from the isolated Soup inputs', t => {
   const scratch = mkdtempSync(join(tmpdir(), 'soup-build-'));
@@ -22,15 +22,15 @@ it('builds every shipped file from the isolated Soup inputs', t => {
       filter: file => !['dist', 'supplements', 'area.mjs'].includes(basename(file)),
     });
   }
-  copySourceTree(scratch, [APP, 'src/family'], path => !['supplements', 'area.mjs'].includes(basename(path)));
-  assert.deepEqual(readdirSync(scratch).sort(), ['LICENSE', 'LICENSE-CONTENT', 'package.json', 'scripts', 'src']);
+  copySourceTree(scratch, [APP, 'src/family', 'src/shared', 'data/' + APP.split('/').at(-1)], path => !['supplements', 'area.mjs'].includes(basename(path)));
+  assert.deepEqual(readdirSync(scratch).sort(), ['LICENSE', 'LICENSE-CONTENT', 'data', 'package.json', 'scripts', 'src']);
   assert.equal(realpathSync(join(scratch, 'scripts/lib/schema.mjs')), join(realpathSync(scratch), 'scripts/build/schema.mjs'));
   const run = spawnSync(process.execPath, [join(scratch, 'scripts/build/build.mjs'), 'cloudsoup'], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stdout + run.stderr);
   const files = folder => readdirSync(folder, { recursive: true, withFileTypes: true })
     .filter(entry => entry.isFile()).map(entry => relative(folder, join(entry.parentPath ?? entry.path, entry.name))).sort();
-  const shipped = join(ROOT, APP, 'dist');
-  const built = join(scratch, APP, 'dist');
+  const shipped = join(ROOT, 'src/apps/cloudsoup/dist');
+  const built = join(scratch, 'src/apps/cloudsoup/dist');
   const paths = files(shipped);
   assert.ok(paths.length > 0);
   assert.deepEqual(files(built), paths);

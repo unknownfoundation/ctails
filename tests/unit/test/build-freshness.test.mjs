@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { copySourceFiles, makeTree, removeTrees } from '../checks/tree.mjs';
 
 const site = new URL('../../../', import.meta.url);
-const app = 'src/apps/cloudsunset';
+const app = 'src/cloudsunset';
 const page = 'cloudsunset/index.html';
 const font = 'family/fonts/atkinson-hyperlegible/atkinson-hyperlegible-normal-3.woff2';
 const fixtureTest = "import { it } from 'node:test'; it('freshness child ran', () => {});";
@@ -21,13 +21,13 @@ function acceptanceFixture() {
       parts: { out: 'cloudsunset/parts', files: [{ name: 'retirements', source: app + '/retirements.json' }] },
     },
     [app + '/retirements.json']: [],
-    [app + '/dist/' + page]: '<link rel="stylesheet" href="cloudsunset.css"><title>Cloud Sunset</title>',
-    [app + '/dist/cloudsunset/cloudsunset.css']: '@import "../family/fonts/fonts.css";',
-    [app + '/dist/family/fonts/fonts.css']: '@font-face { src: url("./atkinson-hyperlegible/atkinson-hyperlegible-normal-3.woff2"); }',
-    [app + '/dist/' + font]: 'held font bytes',
-    [app + '/dist/cloudsunset/parts/retirements.js']: 'window.FamilyParts.register("retirements",[]);',
-    [app + '/dist/cloudsunset/parts/parts.js']: '',
-    [app + '/dist/cloudsunset/parts/parts.json']: { parts: [{ file: 'retirements.js' }] },
+    ['src/apps/cloudsunset/dist/' + page]: '<link rel="stylesheet" href="cloudsunset.css"><title>Cloud Sunset</title>',
+    ['src/apps/cloudsunset/dist/cloudsunset/cloudsunset.css']: '@import "../family/fonts/fonts.css";',
+    ['src/apps/cloudsunset/dist/family/fonts/fonts.css']: '@font-face { src: url("./atkinson-hyperlegible/atkinson-hyperlegible-normal-3.woff2"); }',
+    ['src/apps/cloudsunset/dist/' + font]: 'held font bytes',
+    ['src/apps/cloudsunset/dist/cloudsunset/parts/retirements.js']: 'window.FamilyParts.register("retirements",[]);',
+    ['src/apps/cloudsunset/dist/cloudsunset/parts/parts.js']: '',
+    ['src/apps/cloudsunset/dist/cloudsunset/parts/parts.json']: { parts: [{ file: 'retirements.js' }] },
     'tests/unit/cloudsunset/probe.test.mjs': fixtureTest,
     'tests/unit/family/probe.test.mjs': fixtureTest,
     'scripts/check/all.mjs': "console.log('all: 1 checks run, 0 failed');",
@@ -55,7 +55,7 @@ function acceptanceFixture() {
   }
   for (const path of [page, font, 'cloudsunset/cloudsunset.css', 'family/fonts/fonts.css',
     'cloudsunset/parts/retirements.js', 'cloudsunset/parts/parts.js', 'cloudsunset/parts/parts.json']) {
-    utimesSync(join(root, app, 'dist', path), later, later);
+    utimesSync(join(root, 'src/apps/cloudsunset', 'dist', path), later, later);
   }
   return root;
 }
@@ -94,7 +94,7 @@ describe('acceptance build freshness', () => {
 
   it('N016 refuses a missing declared part in an otherwise current build', () => {
     const root = acceptanceFixture();
-    unlinkSync(join(root, app, 'dist/cloudsunset/parts/retirements.js'));
+    unlinkSync(join(root, 'src/apps/cloudsunset/dist/cloudsunset/parts/retirements.js'));
     const result = accept(root);
     assert.equal(result.status, 3, result.stdout + result.stderr);
     assert.match(result.stderr, /^cloudsunset: missing build\./);
@@ -107,7 +107,7 @@ describe('acceptance build freshness', () => {
     assert.equal(intact.status, 0, intact.stdout + intact.stderr);
     assert.match(intact.stdout, /cloudsunset: unit 1\/1, family 1\/1, checks 1 run 0 failed, addresses skipped, look skipped: ACCEPTED WITHOUT BROWSER$/m);
 
-    unlinkSync(join(root, app, 'dist', font));
+    unlinkSync(join(root, 'src/apps/cloudsunset', 'dist', font));
     const result = accept(root);
     assert.equal(result.status, 3, result.stdout + result.stderr);
     assert.ok(result.stderr.includes('missing build resource ' + font), result.stderr);

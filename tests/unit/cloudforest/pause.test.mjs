@@ -7,9 +7,9 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const features = new URL('../../../src/apps/cloudforest/features/', import.meta.url);
-const scripts = ['pause', 'dialogs', 'managers/table/table-opening','managers/table/table-session-actions','managers/table/table-painting','managers/table/table-leaving', 'managers/table/table-control-routing','play-question'].map(name =>
-  readFileSync(resolveSourceUrl(new URL(name + '.js',features)), 'utf8')).join('\n');
+const features = new URL('../../../src/cloudforest/', import.meta.url);
+const scripts = ['managers/table/pause.js', 'managers/table/about-sheet.js', 'managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js', 'managers/table/table-control-routing.js','managers/table/question-window.js'].map(name =>
+  readFileSync(resolveSourceUrl(new URL(name,features)), 'utf8')).join('\n');
 
 function element(dataset = {}) {
   const events = new EventEmitter();
@@ -76,7 +76,7 @@ describe('Forest pause controls', () => {
     const first=card('first'), replacement=card('first'), second=card('second');
     const pause={closest:()=>pause};
     const d={activeElement:first};
-    const run=runInNewContext(readFileSync(resolveSourceUrl(new URL('focus.js',features)),'utf8')+'\n({recordPointerPause,rememberTableFocus,restoreTableFocus})',{
+    const run=runInNewContext(readFileSync(resolveSourceUrl(new URL('managers/table/focus.js',features)),'utf8')+'\n({recordPointerPause,rememberTableFocus,restoreTableFocus})',{
       d,questionWindow:null,table:{dataset:{}},HAND_LI:selector,END_GAME:'over',QUESTION_CONTROLS:'button,a[href]',
       $$:()=>[second,replacement],narrow:{matches:false},pauseB:pause
     });
@@ -105,8 +105,8 @@ describe('Forest pause controls', () => {
       table.querySelectorAll=()=>mounted;
       d.getElementById=id=>id==='draw-card'?null:pause;
       const scene={moves:[],cues:[],focus:'first'};
-      const paint=runInNewContext(['focus','managers/table/table-opening','managers/table/table-session-actions','managers/table/table-painting','managers/table/table-leaving'].map(name=>
-        readFileSync(resolveSourceUrl(new URL(name+'.js',features)),'utf8')).join('\n')+`
+      const paint=runInNewContext(['managers/table/focus.js','managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(name=>
+        readFileSync(resolveSourceUrl(new URL(name,features)),'utf8')).join('\n')+`
         readScene=()=>scene;
         ({rememberTableFocus,paintPlaying})`,{
         d,table,scene,window:Object.assign(new EventTarget(),{ForestBoards:{focusAfterTableAction}}),

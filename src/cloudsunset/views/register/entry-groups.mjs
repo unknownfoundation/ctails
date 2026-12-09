@@ -2,7 +2,7 @@
 // quarters ahead, the years of what has ended, the years since no new customers, the versions ahead and those that
 // ended, by year), and at the head of the versions AWS's full schedules.
 import { PRODUCT_ID, REGISTER_FILE } from '../../chronology/register-vocabulary.mjs';
-import { SCHEDULES } from '../../../apps/cloudsunset/build/content.mjs';
+import { SCHEDULES } from '../../build/content.mjs';
 import { yearTime } from './date-text.mjs';
 import { resolvePeriodSoon } from '../../build/register-model.mjs';
 import { renderNamedSource } from './entry-sources.mjs';

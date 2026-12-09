@@ -1,5 +1,5 @@
 // Browser storage keys and their managers match the family registry and the registered areas.
-// The keys check: what the browser keeps is the registry's (src/family/storage-keys.json). The browser's store is touched
+// The keys check: what the browser keeps is the registry's (src/shared/storage-keys.json). The browser's store is touched
 // only in a manager's own file. Each manager names its registered keys in that file or in its declared key file.
 // A key is named `<product>.<kind>`, `<product>.<kind>.<area>` or, shared
 // by the four, one word, and names a manager the registry holds; an area in a key, and every area a product keeps a
@@ -11,12 +11,12 @@
 import { join } from 'node:path';
 import { pathExists, ROOT, ALL_APPS, read, rel, walk, report, walkAppCode } from './lib.mjs';
 
-const REGISTRY_PATH = 'src/family/storage-keys.json';
+const REGISTRY_PATH = 'src/shared/storage-keys.json';
 const REGISTRY = join(ROOT, REGISTRY_PATH);
 // Cloud Soup's navigation area IDs.
-const SOUP_INDEX = join(ROOT, 'src/apps/cloudsoup/data/index.json');
+const SOUP_INDEX = join(ROOT, 'data/cloudsoup/index.json');
 // The quiz area IDs in Balloon's catalogue.
-const BALLOON_INDEX = join(ROOT, 'src/apps/cloudballoon/data/catalogue.json');
+const BALLOON_INDEX = join(ROOT, 'data/cloudballoon/catalogue.json');
 const ALL_AREAS = 'all';
 const AREA_SLOT = '<area>';
 const GAME_SLOT = '<game>';
@@ -47,8 +47,8 @@ for (const k of reg.keys) {
 
 // Every browser entry and HTML generator is checked, including modules flattened into a bundle.
 const files = new Set(reg.managers.filter(manager=>manager.file).map(manager=>manager.file));
-const scripts = [...ALL_APPS.flatMap(app=>walkAppCode(join(ROOT,'src/apps',app),file=>/\.m?js$/.test(file))),
-  ...walk(join(ROOT,'src/family'),file=>/\.m?js$/.test(file))];
+const scripts = [...ALL_APPS.flatMap(app=>walkAppCode(join(ROOT,'src',app),file=>/\.m?js$/.test(file))),
+  ...['src/shared','src/family'].flatMap(folder=>walk(join(ROOT,folder),file=>/\.m?js$/.test(file)))];
 const ownedKeys = reg.keys.flatMap(row=>[row,...(row.retired ?? []).map(key=>({key,manager:row.manager}))]);
 const prefixes = ownedKeys.map(key=>({...key,prefix:key.key.replace(/<(area|game)>$/,'')}));
 for (const file of scripts) {
@@ -84,6 +84,6 @@ for (const { keyFile } of reg.managers) {
 }
 
 // the areas a product keeps a key apart: Cloud Balloon's quizzes, each one of Cloud Soup's areas
-for (const area of new Set(json(BALLOON_INDEX, {}).areas ?? [])) if (area !== ALL_AREAS && !areas.has(area)) findings.push(`src/apps/cloudballoon/data/catalogue.json: the quiz area "${area}" is no area of Cloud Soup's`);
+for (const area of new Set(json(BALLOON_INDEX, {}).areas ?? [])) if (area !== ALL_AREAS && !areas.has(area)) findings.push(`data/cloudballoon/catalogue.json: the quiz area "${area}" is no area of Cloud Soup's`);
 
-report('keys', findings, [[reg.keys.length, 'registry keys', REGISTRY_PATH + ' holds none'], [scripts.length, 'script files', 'no script file under an app or the family'], [areas.size, 'areas', 'src/apps/cloudsoup/data/index.json holds none']]);
+report('keys', findings, [[reg.keys.length, 'registry keys', REGISTRY_PATH + ' holds none'], [scripts.length, 'script files', 'no script file under an app or the family'], [areas.size, 'areas', 'data/cloudsoup/index.json holds none']]);

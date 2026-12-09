@@ -41,9 +41,9 @@ function check(f) {
   });
 }
 
-for (const a of APPS) for (const f of walk(join(ROOT, 'src/apps', a), (n) => CODE.test(n))) check(f);
+for (const a of APPS) for (const f of walk(join(ROOT, 'src', a), (n) => CODE.test(n))) check(f);
 if (!only) {
-  for (const f of walk(join(ROOT, 'src/family'), (n) => CODE.test(n))) check(f);
+  for (const f of ['src/shared','src/family'].flatMap(folder => walk(join(ROOT, folder), n => CODE.test(n)))) check(f);
   for (const f of walk(join(ROOT, 'scripts'), (n) => CODE.test(n))) check(f);
   for (const f of walk(join(ROOT, 'tests'), (n) => CODE.test(n))) check(f);
 }

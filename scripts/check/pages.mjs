@@ -28,9 +28,9 @@ function readRegistry(file) {
 }
 
 for (const product of APPS) {
-  const file = join(ROOT, 'src/apps', product, 'pages.json');
+  const file = join(ROOT, 'src', product, 'pages.json');
   if (!pathExists(file)) {
-    findings.push(`src/apps/${product}: no registry of pages (pages.json)`);
+    findings.push(`src/${product}: no registry of pages (pages.json)`);
     continue;
   }
   const listing = readRegistry(file);

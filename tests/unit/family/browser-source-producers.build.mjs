@@ -23,8 +23,8 @@ const siteEvidence = {
   cloudforest: ['board.js', 'board-views.js'],
 };
 
-const rendererPath = resolveSourceUrl('src/family/components/source-links/source-links.mjs');
-const rendererSources = ['src/family/lib/source-addresses.mjs', 'src/family/lib/source-policy.mjs'].map(resolveSourceUrl).concat(rendererPath);
+const rendererPath = resolveSourceUrl('src/shared/views/sources/source-links.mjs');
+const rendererSources = ['src/shared/lib/source-addresses.mjs', 'src/shared/lib/source-policy.mjs'].map(resolveSourceUrl).concat(rendererPath);
 const SOURCE_WORDS = ['source.cloudSoup', 'source.awsPage', 'common.newTab', 'masthead.cloud', 'bar.products.cloudsoup', 'source.aws'];
 
 function registered(site, name) {
@@ -183,7 +183,7 @@ describe('browser source producers', () => {
     });
   }
 
-  const liveVerdictRow = 'return [[index, render({ cards: card ? [card] : [], awsPage,';
+  const liveVerdictRow = 'return [[index, { cards: card ? [card] : [], awsPage,';
   for (const [name, page] of [
     ['a missing correct answer citation', 'question.choices[index].is_right ? undefined : awsPage'],
     ['a missing wrong answer citation', 'question.choices[index].is_right ? awsPage : undefined'],
@@ -205,8 +205,11 @@ describe('browser source producers', () => {
     const site = 'cloudballoon';
     const { pages, assets } = readDist(site);
     const bundle = assets.find(asset => asset.file.endsWith('/balloon.js'));
-    const changed = bundle.text.replace('return render({ cards: !card || repeated',
-      `return '<a href="' + sourcePageAddress(awsPage.address) + '">Source</a>' + render({ cards: repeated`);
+    const original = 'return render({ ...prepareAnswerLinks(input),';
+    assert.equal(bundle.text.split(original).length, 2);
+    const changed = bundle.text.replace(original,
+      `const { awsPage } = prepareAnswerLinks(input);
+  return (awsPage ? '<a href="' + resolveSourcePageAddress(awsPage.address) + '">Source</a>' : '') + render({ ...prepareAnswerLinks(input),`);
     assert.notEqual(changed, bundle.text);
     const altered = assets.map(asset => asset === bundle ? { ...asset, text: changed } : asset);
     const [result] = renderBrowserSources({ site, pages, assets: altered });

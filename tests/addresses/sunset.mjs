@@ -61,7 +61,7 @@ export async function checkSunsetSourceTargets(page, id) {
 }
 
 function readSunsetRecords() {
-  const read = name => JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudsunset/data/register/' + name + '.json')));
+  const read = name => JSON.parse(readFileSync(resolveSourceUrl('data/cloudsunset/register/' + name + '.json')));
   const entries = read('entries');
   const index = read('index');
   const versions = read('versions');

@@ -1,7 +1,7 @@
 // Prepare the AWS source and licence credits separately from the About composition.
 import { renderBundledCredits } from '../../shared/views/windows/credits.mjs';
 import { SITE_CONFIG } from './config.mjs';
-import { ABOUT_RECORD } from '../../apps/cloudsunset/build/content.mjs';
+import { ABOUT_RECORD } from './content.mjs';
 import { renderNamedSource, renderOutwardLink } from '../views/register/entry-sources.mjs';
 import { renderLabelledWord, readRawWord, renderWord } from './locales.mjs';
 

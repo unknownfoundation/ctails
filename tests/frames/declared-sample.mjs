@@ -72,7 +72,6 @@ export function declareSample(root, census = readMediaCensus(root, ALL_PRODUCTS)
     }
     for (const width of [PHONE_WIDTH,TABLET_WIDTH]) for (const pointer of ['touch','mouse']) include(home,width,'input modality',{pointer});
     for (const scrollbar of ['classic','hidden']) include(representative,DESKTOP_WIDTH,'scrollbar comparison',{scrollbar});
-    if (site === 'system') continue;
     include(home,DESKTOP_WIDTH,'ordinary page',{mode:'ordinary'});
     const parameters = new Set(Object.values(registry(site,root).pages).flatMap(page => Object.keys(page.params ?? {})));
     for (const key of parameters) {

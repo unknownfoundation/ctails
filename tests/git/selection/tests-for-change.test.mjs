@@ -22,11 +22,11 @@ function fixture(t, siteFolder = '') {
   git('init', '-q');
   for (const site of ['cloudballoon', 'cloudsoup']) {
     const styles = { files: site === 'cloudballoon' ? ['src/family/page.css'] : [] };
-    const scripts = { parts: ['src/apps/' + site + '/lib/engine.mjs'] };
-    write('src/apps/' + site + '/build.json', JSON.stringify({ styles, scripts }));
-    write('src/apps/' + site + '/lib/engine.mjs', 'export const draw = () => 1;');
+    const scripts = { parts: ['src/' + site + '/lib/engine.mjs'] };
+    write('src/' + site + '/build.json', JSON.stringify({ styles, scripts }));
+    write('src/' + site + '/lib/engine.mjs', 'export const draw = () => 1;');
 
-    write('tests/unit/' + site + '/state.mjs', "export { draw } from '../../../src/apps/" + site + "/lib/engine.mjs';");
+    write('tests/unit/' + site + '/state.mjs', "export { draw } from '../../../src/" + site + "/lib/engine.mjs';");
     write('tests/unit/' + site + '/advance.test.mjs', "import { draw } from './state.mjs';");
     if (site === 'cloudballoon') write('tests/unit/' + site + '/bundle.test.mjs', '// Copy the browser bundle.');
     write('tests/unit/' + site + '/unrelated.test.mjs', '// A different subject.');
@@ -52,7 +52,7 @@ function fixture(t, siteFolder = '') {
 
 it('an engine change selects transitive consumers and the browser bundle for its own product', t => {
   const { run, tree, write } = fixture(t);
-  write('src/apps/cloudballoon/lib/engine.mjs', 'export const draw = () => 2;');
+  write('src/cloudballoon/lib/engine.mjs', 'export const draw = () => 2;');
   const result = run(tree, '--json');
   assert.equal(result.status, 0, result.stderr);
   const plan = JSON.parse(result.stdout);
@@ -68,9 +68,9 @@ for (const [site, pageTest] of [
 ]) {
   it(`a page script change selects the existing page tests for ${site}`, t => {
     const { git, run, write } = fixture(t);
-    const script = 'src/apps/' + site + '/features/page.js';
+    const script = 'src/' + site + '/features/page.js';
     const test = 'tests/unit/' + site + '/' + pageTest;
-    write('src/apps/' + site + '/build.json', JSON.stringify({ scripts: { parts: [script] } }));
+    write('src/' + site + '/build.json', JSON.stringify({ scripts: { parts: [script] } }));
     write(script, 'const page = 1;');
     write(test, '// Exercises the built page script.');
     git('add', '.');
@@ -89,7 +89,7 @@ it('a page script change fails when the product’s required bundle test is miss
   git('rm', '--cached', bundle);
   rmSync(join(root, bundle));
   const tree = git('write-tree');
-  write('src/apps/cloudballoon/lib/engine.mjs', 'export const draw = () => 2;');
+  write('src/cloudballoon/lib/engine.mjs', 'export const draw = () => 2;');
 
   const result = run(tree, '--json');
   assert.equal(result.status, 2, result.stderr + result.stdout);
@@ -138,7 +138,7 @@ it('SC.02 refuses a missing test named by a selection rule', t => {
   git('rm', '--cached', path);
   rmSync(join(root, path));
   const tree = git('write-tree');
-  write('src/apps/cloudballoon/data/quiz.json', '{}');
+  write('data/cloudballoon/quiz.json', '{}');
   const missing = run(tree, '--json');
   assert.equal(missing.status, 2, missing.stderr + missing.stdout);
   assert.ok(missing.stderr.includes(path + ': missing test file'), missing.stderr);
@@ -161,7 +161,7 @@ it('SC.02 names a tracked test missing from the working tree even when other tes
 
 it('SC.02 leaves removed source files and test helpers out of the missing-test check', t => {
   const { git, root, run, write } = fixture(t);
-  const source = 'src/apps/cloudballoon/lib/obsolete.mjs';
+  const source = 'src/cloudballoon/lib/obsolete.mjs';
   const helper = 'tests/unit/cloudballoon/obsolete-fixture.mjs';
   for (const path of [source, helper]) write(path, '// Standalone fixture.');
   git('add', '.');
@@ -178,13 +178,13 @@ for (const input of [
   'scripts/check/product-records/files.mjs',
   'scripts/check/all.mjs',
   'scripts/build/schema.mjs',
-  'src/apps/cloudballoon/data/areas/storage.json',
-  'src/apps/cloudsoup/data/schemas/area.schema.json',
-  'src/apps/cloudforest/content/seats.json',
-  'src/apps/cloudsunset/config/entry-icons.json',
-  'src/apps/cloudsoup/pages.json',
-  'src/family/assets/fonts/fonts.css',
-  'src/family/assets/icons/service.svg',
+  'data/cloudballoon/areas/storage.json',
+  'data/cloudsoup/schemas/area.schema.json',
+  'data/cloudforest/content/seats.json',
+  'src/cloudsunset/config/entry-icons.json',
+  'src/cloudsoup/pages.json',
+  'src/shared/assets/fonts/fonts.css',
+  'src/shared/assets/icons/service.svg',
 ]) {
   it('selects the product records integration test when ' + input + ' changes', t => {
     const { git, run, write } = fixture(t);
@@ -241,8 +241,8 @@ it('a README edit selects the documentation and mentions checks and no site work
 });
 
 for (const [path, generators] of [
-  ['src/family/consts/keyboard.json', ['cloudballoon', 'cloudsoup']],
-  ['src/family/storage-keys.json', ['family']],
+  ['src/shared/config/keyboard.json', ['cloudballoon', 'cloudsoup']],
+  ['src/shared/storage-keys.json', ['family']],
 ]) {
   it(`F-11 selects docs and docpaths when only ${path} changes`, t => {
     const { git, run, write } = fixture(t);
@@ -265,7 +265,7 @@ for (const [path, generators] of [
 it('selects the mentions check for source, schema and fixture comments', t => {
   for (const [path, comment] of [
     ['scripts/build/entries.mjs', '// Entry points'],
-    ['src/apps/cloudsoup/data/schemas/fixture.schema.json', '{"$comment":"Test records"}'],
+    ['data/cloudsoup/schemas/fixture.schema.json', '{"$comment":"Test records"}'],
     ['tests/geometry/fixtures/dist/marker.html', '<!-- Marker -->']
   ]) {
     const { run, tree, write } = fixture(t);
@@ -278,8 +278,8 @@ it('selects the mentions check for source, schema and fixture comments', t => {
 
 it('RP.01 selects changed-address reports and uses them for browser runs at 360 px', t => {
   const { run, tree, write } = fixture(t);
-  write('src/apps/cloudballoon/data/quiz.json', '{}');
-  write('src/apps/cloudsoup/locales/site.json', '{}');
+  write('data/cloudballoon/quiz.json', '{}');
+  write('src/cloudsoup/locales/site.json', '{}');
   const result = run(tree);
   assert.equal(result.status, 0, result.stderr);
   const commands = result.stdout.trim().split('\n');
@@ -298,7 +298,7 @@ it('RP.01 selects changed-address reports and uses them for browser runs at 360 
 
 it('generated quiz data selects local build, test and check commands', t => {
   const { run, tree, write } = fixture(t);
-  write('src/apps/cloudballoon/data/quiz.json', '{}');
+  write('data/cloudballoon/quiz.json', '{}');
   write('tests/unit/cloudballoon/page-build.build.mjs', '// The built quiz.');
   const result = run(tree);
   assert.equal(result.status, 0, result.stderr);
@@ -316,7 +316,7 @@ it('prints the prerequisites before test paths and quotes path arguments for the
   write('tests/unit/cloudballoon/area checks/quiz.build.mjs', '// The built quiz.');
   git('add', '.');
   const tree = git('write-tree');
-  write('src/apps/cloudballoon/data/quiz.json', '{}');
+  write('data/cloudballoon/quiz.json', '{}');
   const result = run(tree);
   assert.equal(result.status, 0, result.stderr);
   const commands = result.stdout.trim().split('\n');
@@ -330,8 +330,8 @@ it('prints the prerequisites before test paths and quotes path arguments for the
 
 it('changes to area names and task IDs select the checks that read those records', t => {
   const { run, tree, write } = fixture(t);
-  write('src/apps/cloudballoon/data/areas/fixture.json', '{}');
-  write('src/apps/cloudballoon/data/task-ids.json', '[]');
+  write('data/cloudballoon/areas/fixture.json', '{}');
+  write('data/cloudballoon/task-ids.json', '[]');
   const result = run(tree);
   assert.equal(result.status, 0, result.stderr);
   const commands = result.stdout.trim().split('\n');
@@ -341,7 +341,7 @@ it('changes to area names and task IDs select the checks that read those records
 
 it('limits changed paths to the site inside a larger checkout', t => {
   const { run, tree, write, writeAt } = fixture(t, 'products/site');
-  const path = 'src/apps/cloudballoon/lib/engine.mjs';
+  const path = 'src/cloudballoon/lib/engine.mjs';
   write(path, 'export const draw = () => 2;');
   writeAt('data/cloudsoup/example.json', '{}');
   writeAt('scripts/build/site.mjs', '// Sibling assembly.');
@@ -354,7 +354,7 @@ it('limits changed paths to the site inside a larger checkout', t => {
 
 it('selects local test import chains without following imports outside the site', t => {
   const { git, root, run, write, writeAt } = fixture(t, 'products/site');
-  const path = 'src/apps/cloudballoon/lib/engine.mjs';
+  const path = 'src/cloudballoon/lib/engine.mjs';
   writeAt('outside.mjs', "import './" + path + "';");
   symlinkSync('../../outside.mjs', join(root, 'products/site/bridge.mjs'));
   write('tests/unit/cloudballoon/outside.test.mjs', "import '../../../bridge.mjs';");
@@ -369,7 +369,7 @@ it('selects local test import chains without following imports outside the site'
 
 it('builds the public products before assembly and checks the assembled links', t => {
   const { git, run, write } = fixture(t);
-  for (const site of ['cloudforest', 'cloudsunset', 'system']) write('src/apps/' + site + '/build.json', '{}');
+  for (const site of ['cloudforest', 'cloudsunset']) write('src/' + site + '/build.json', '{}');
   git('add', '.');
   const tree = git('write-tree');
   write('scripts/build/site.mjs', '// Assemble the app builds.');
@@ -389,7 +389,7 @@ it('builds the public products before assembly and checks the assembled links', 
 
 it('a renamed app source prints the byte comparison from the site root', t => {
   const { git, run, tree } = fixture(t);
-  git('mv', 'src/apps/cloudballoon/lib/engine.mjs', 'src/apps/cloudballoon/lib/render.mjs');
+  git('mv', 'src/cloudballoon/lib/engine.mjs', 'src/cloudballoon/lib/render.mjs');
   const result = run(tree);
   assert.equal(result.status, 0, result.stderr);
   assert.ok(result.stdout.trim().split('\n').includes('npm run test:pages -- cloudballoon --against="$REFERENCE" --strict'));
@@ -397,8 +397,8 @@ it('a renamed app source prints the byte comparison from the site root', t => {
 
 it('C08 credits a cross-product rename to both names and keeps adds and deletes distinct', t => {
   const { git, root, run, tree, write } = fixture(t);
-  const oldPath = 'src/apps/cloudballoon/lib/engine.mjs';
-  const newPath = 'src/apps/cloudsoup/lib/balloon-engine.mjs';
+  const oldPath = 'src/cloudballoon/lib/engine.mjs';
+  const newPath = 'src/cloudsoup/lib/balloon-engine.mjs';
   const compare = () => {
     const result = run(tree);
     assert.equal(result.status, 0, result.stderr);
@@ -418,13 +418,13 @@ it('C08 credits a cross-product rename to both names and keeps adds and deletes 
 
 it('a Forest interface change selects its table suite once as a browser run', t => {
   const { git, run, write } = fixture(t);
-  write('src/apps/cloudforest/build.json', '{}');
+  write('src/cloudforest/build.json', '{}');
   write('tests/table/nested/setup.test.mjs', '// The built table in Chrome');
   git('add', '.');
   const tree = git('write-tree');
-  write('src/apps/cloudforest/features/table.js', '// Table controls');
-  write('src/apps/cloudforest/components/table/table.css', 'button { color: blue; }');
-  write('src/apps/cloudsoup/features/search.js', '// Search controls');
+  write('src/cloudforest/features/table.js', '// Table controls');
+  write('src/cloudforest/components/table/table.css', 'button { color: blue; }');
+  write('src/cloudsoup/managers/search/search.js', '// Search controls');
   const result = run(tree, '--json');
   assert.equal(result.status, 0, result.stderr);
   const plan = JSON.parse(result.stdout);
@@ -437,19 +437,19 @@ it('a Forest interface change selects its table suite once as a browser run', t 
 });
 
 for (const [path, measures] of [
-  ['src/apps/cloudforest/features/saved-game.mjs', []],
-  ['src/apps/cloudforest/build/rules.mjs', ['cloudforest']],
-  ['src/apps/cloudforest/data/deck/cards.json', ['cloudforest']],
-  ['src/apps/cloudforest/data/deck/areas.json', ['cloudforest']],
-  ['src/apps/cloudforest/data/deck/pages.json', []],
-  ['src/apps/cloudforest/config/rules/ladder.json', ['cloudforest']],
-  ['src/apps/cloudforest/lib/game-ladder.mjs', ['cloudforest']],
-  ['src/apps/cloudforest/lib/game-flash.mjs', ['cloudforest']],
+  ['src/cloudforest/adapters/checkpoint-store.mjs', []],
+  ['src/cloudforest/build/rules.mjs', ['cloudforest']],
+  ['data/cloudforest/deck/cards.json', ['cloudforest']],
+  ['data/cloudforest/deck/areas.json', ['cloudforest']],
+  ['data/cloudforest/deck/pages.json', []],
+  ['src/cloudforest/config/rules/ladder.json', ['cloudforest']],
+  ['src/cloudforest/engine/games/game-ladder.mjs', ['cloudforest']],
+  ['src/cloudforest/engine/games/game-flash.mjs', ['cloudforest']],
   ['scripts/lib/forest-run-game.mjs', ['cloudforest']]
 ]) {
   it(`CB.13 recommends played games for a runner input (${path})`, t => {
     const { git, run, write } = fixture(t);
-    write('src/apps/cloudforest/build.json', '{}');
+    write('src/cloudforest/build.json', '{}');
     git('add', '.');
     const tree = git('write-tree');
     write(path, '{}');
@@ -464,11 +464,11 @@ for (const [path, measures] of [
 }
 
 for (const path of [
-  'src/apps/cloudballoon/features/start.js',
-  'src/apps/cloudballoon/components/page/page.mjs',
-  'src/apps/cloudballoon/components/page/page.css',
-  'src/apps/cloudballoon/data/quiz.json',
-  'src/apps/cloudballoon/pages.json',
+  'src/cloudballoon/quiz-page.js',
+  'src/cloudballoon/views/page.mjs',
+  'src/cloudballoon/styles/page.css',
+  'data/cloudballoon/quiz.json',
+  'src/cloudballoon/pages.json',
 ]) {
   it('selects every address of the affected product for ' + path, t => {
     const { run, tree, write } = fixture(t);
@@ -487,7 +487,7 @@ for (const path of [
 
 it('a family stylesheet selects the address gate of every public product', t => {
   const { git, run, write } = fixture(t);
-  for (const site of ['cloudforest', 'cloudsunset', 'system']) write('src/apps/' + site + '/build.json', '{}');
+  for (const site of ['cloudforest', 'cloudsunset']) write('src/' + site + '/build.json', '{}');
   git('add', '.');
   const tree = git('write-tree');
   write('src/family/page.css', 'p { color: blue; }');
@@ -499,10 +499,10 @@ it('a family stylesheet selects the address gate of every public product', t => 
   assert.deepEqual(plan.build, products);
 });
 
-it('SC.03 shared acceptance, loader and System changes select addresses for all public products', t => {
+it('SC.03 shared acceptance and loader changes select addresses for all public products', t => {
   const { git, run, write } = fixture(t);
-  for (const site of ['cloudforest', 'cloudsunset', 'system']) write('src/apps/' + site + '/build.json', '{}');
-  for (const path of ['scripts/test/accept.mjs', 'tests/loader/run.mjs', 'src/apps/system/build.json']) {
+  for (const site of ['cloudforest', 'cloudsunset']) write('src/' + site + '/build.json', '{}');
+  for (const path of ['scripts/test/accept.mjs', 'tests/loader/run.mjs']) {
     git('add', '.');
     const tree = git('write-tree');
     write(path, '{}\n');
@@ -511,6 +511,6 @@ it('SC.03 shared acceptance, loader and System changes select addresses for all 
     const plan = JSON.parse(result.stdout);
     const publicProducts = ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset'];
     assert.deepEqual(plan.browser.filter(row => row.runner === 'addresses').map(row => row.site), publicProducts);
-    assert.deepEqual(plan.build.filter(site => site !== 'system'), publicProducts);
+    assert.deepEqual(plan.build, publicProducts);
   }
 });

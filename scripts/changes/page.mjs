@@ -4,9 +4,9 @@
 // is not on it, is marked red, and the run ends red with it.
 //
 //   node scripts/changes/page.mjs <journal> <out folder> [--allowed=<list of allowed removals>]
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { ROOT, sitesOf } from '../../tests/lib/roots.mjs';
 import { resolveReportPath, writeReport } from '../test/report-run.mjs';
 import { JournalError, parseJournal } from './journal.mjs';
@@ -65,7 +65,7 @@ function run(args) {
   process.exit(red.length ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   try {
     run(process.argv.slice(2));
   } catch (err) {

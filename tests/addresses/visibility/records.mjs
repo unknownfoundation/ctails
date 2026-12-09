@@ -34,7 +34,7 @@ function collectFields(schema, names) {
 
 export function readVisibilityRecords(root, product) {
   const sources = openSourceFiles(root);
-  const folder = join(root, 'src/apps', product, 'data');
+  const folder = join(root, 'src', product, 'data');
   const fieldNames = new Set();
   for (const path of schemaPaths(join(folder, 'schemas'), sources)) collectFields(readJson(path, sources), fieldNames);
   if (!fieldNames.size) throw new Error(product + ': no generated record field names for the visibility gate');

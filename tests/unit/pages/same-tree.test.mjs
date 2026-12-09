@@ -26,10 +26,10 @@ describe('same tree', () => {
   });
   it('RP.01 RP.02 confines both address list commands to the addresses report kind', t => {
     const before = makeTree({
-      'src/apps/fixture/pages.json': '{}', 'src/apps/fixture/dist/index.html': '<p>Before</p>',
+      'src/fixture/pages.json': '{}', 'src/apps/fixture/dist/index.html': '<p>Before</p>',
     });
     const after = makeTree({
-      'src/apps/fixture/pages.json': '{}', 'src/apps/fixture/dist/index.html': '<p>After</p>',
+      'src/fixture/pages.json': '{}', 'src/apps/fixture/dist/index.html': '<p>After</p>',
     });
     const name = 'address-probe-' + basename(after) + '.txt';
     for (const command of [changedPages, tool]) {

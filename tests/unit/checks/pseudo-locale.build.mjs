@@ -11,12 +11,12 @@ import { scanMarkup } from '../../../scripts/check/pseudo-locale/scan.mjs';
 import { scanPart } from '../../../scripts/check/pseudo-locale/parts.mjs';
 
 const CHECK = 'pseudo-locale';
-const APP = 'src/apps/sample';
+const APP = 'src/sample';
 const POLICY = 'scripts/check/pseudo-locale';
 const BUILD = `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const read = file => JSON.parse(readFileSync(file));
-const words = read('src/apps/sample/locales/ui.json');
-const shared = read('src/family/locales/shared.json');
+const words = read('src/sample/locales/ui.json');
+const shared = read('src/shared/locales/shared.json');
 const out = 'src/apps/sample/dist';
 mkdirSync(out + '/parts', {recursive:true});
 const part = words.action;
@@ -48,9 +48,9 @@ function fixture(build = BUILD, extra = {}) {
     [POLICY + '/sites.json']: ['sample'],
     [POLICY + '/allowed.json']: [],
     [APP + '/locales/ui.json']: { action: 'Read', title: 'Results', count: { one: '{n} card', many: '{n} cards' }, duration: '{ms} ms', retry: 'Retry', animal: 'Badger' },
-    'src/family/locales/shared.json': { next: 'Next' },
+    'src/shared/locales/shared.json': { next: 'Next' },
     [APP + '/build.json']: { parts: { out: 'parts', files: [{ name: 'result' }] } },
-    [APP + '/dist/stale.html']: '<p>Stale</p>',
+    ['src/apps/sample/dist/stale.html']: '<p>Stale</p>',
     'scripts/build/build.mjs': build,
     'data/sample.json': {},
     ...extra,
@@ -108,7 +108,7 @@ describe('pseudo-locale', () => {
     const text = markFormat('{a} words → {b}: {c}{a}');
     assert.deepEqual(text.match(/\{\w+\}/g), ['{b}', '{c}', '{a}', '{a}']);
     assert.equal(text.replace(/⟦[^⟧]+⟧|\{\w+\}|\s/g, ''), '');
-    const words = pseudoLocale({ n: { one: '{n}', many: '{n}' }, lines: ['Next'], _: 'note' }, 'src/apps/sample/locales/a.json');
+    const words = pseudoLocale({ n: { one: '{n}', many: '{n}' }, lines: ['Next'], _: 'note' }, 'src/sample/locales/a.json');
     assert.notEqual(words.n.one, words.n.many);
     assert.match(words.lines[0], /^⟦.+⟧$/);
     assert.equal(words._, 'note');
@@ -118,7 +118,7 @@ describe('pseudo-locale', () => {
     const run = runCheck(CHECK, root);
     assert.equal(run.code, 0, run.lines.join('\n'));
     assert.match(run.last, /2 locale files read, 1 pages read, 1 loader parts read, 7 texts read, 0 exceptions read, 0 findings/);
-    assert.equal(readFileSync(join(root, APP, 'dist/stale.html'), 'utf8'), '<p>Stale</p>');
+    assert.equal(readFileSync(join(root, 'src/apps/sample/dist/stale.html'), 'utf8'), '<p>Stale</p>');
     assert.equal(JSON.parse(readFileSync(join(root, APP, 'locales/ui.json'))).retry, 'Retry');
   });
   for (const [name, original, fault, want] of PLANTS) it(name + ' makes the command exit 1 on that finding alone', () => {

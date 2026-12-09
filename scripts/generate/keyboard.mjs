@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { openSourceFiles } from '../repository/source-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const MARK = '<!-- Written by scripts/generate/keyboard.mjs from src/family/consts/keyboard.json, consts/keyboard.json and pages.json; not edited by hand. -->';
+const MARK = '<!-- Written by scripts/generate/keyboard.mjs from src/shared/config/keyboard.json, the product keyboard map and pages.json; not edited by hand. -->';
 const cell = value => String(value ?? '').replaceAll('|', '\\|');
 const KEY_LABELS = {
   ' ': 'Space',
@@ -60,12 +60,12 @@ function keyboardDocOf(map, registry, family = { keys: [] }) {
 }
 
 function keyboardDoc(site) {
-  const app = join(ROOT, 'src/apps', site);
-  const map = join(app, 'consts', 'keyboard.json');
+  const app = join(ROOT, 'src', site);
+  const map = join(app, 'config', 'keyboard.json');
   const registry = join(app, 'pages.json');
   if (!openSourceFiles(ROOT).hasPath(map) || !openSourceFiles(ROOT).hasPath(registry)) return null;
   return keyboardDocOf(JSON.parse(openSourceFiles(ROOT).readFile(map, 'utf8')), JSON.parse(openSourceFiles(ROOT).readFile(registry, 'utf8')),
-    JSON.parse(openSourceFiles(ROOT).readFile(join(ROOT, 'src/family', 'consts', 'keyboard.json'), 'utf8')));
+    JSON.parse(openSourceFiles(ROOT).readFile(join(ROOT, 'src/shared/config/keyboard.json'), 'utf8')));
 }
 
 export { keyboardDoc, keyboardDocOf, pageHeading };

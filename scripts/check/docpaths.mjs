@@ -15,6 +15,7 @@
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { requireGitTree } from '../build/places.mjs';
 import { pathExists, ROOT, ALL_APPS, rel, read, walk, report } from './lib.mjs';
 
 const MAP_FILE = join(dirname(fileURLToPath(import.meta.url)), 'docpaths.json');
@@ -70,6 +71,7 @@ function checkDocExists(doc, because) {
 
 function changedPaths() {
   try {
+    requireGitTree(ROOT);
     const out = execFileSync('git', ['-C', ROOT, 'diff', '--relative', '--name-only', '--no-renames', '-z', FROM, TO, '--', '.'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     return out.split('\0').filter(Boolean);
   } catch (err) {

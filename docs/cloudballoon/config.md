@@ -4,7 +4,7 @@ Cloud Balloon’s settings control review examples, quiz rules and sound. The bu
 
 ## Site and Review Settings
 
-The [site settings](../../src/apps/cloudballoon/config/site.json) choose the default example quiz and set locale text exceptions. The [review settings](../../src/apps/cloudballoon/config/review.json) choose the length and misses in the example sitting. The [quiz catalogue](data.md#quiz-records) supplies the artwork.
+The [site settings](../../src/cloudballoon/config/site.json) choose the default example quiz and set locale text exceptions. The [review settings](../../src/cloudballoon/config/review.json) choose the length and misses in the example sitting. The [quiz catalogue](data.md#quiz-records) supplies the artwork.
 
 | Key | Effect |
 |---|---|
@@ -15,7 +15,7 @@ The [site settings](../../src/apps/cloudballoon/config/site.json) choose the def
 
 ## Quiz Rules
 
-The [quiz settings](../../src/apps/cloudballoon/config/rules/quiz.json) set offered sizes, time per question and which questions can appear. [Quiz Rules](rules/quiz.md#settings) gives the configured values. After changing the rules, [regenerate the quiz guide](../repository/commands.md#generate-reference-files) for Cloud Balloon.
+The [quiz settings](../../src/cloudballoon/config/quiz-rules.json) set offered sizes, time per question and which questions can appear. [Quiz Rules](rules/quiz.md#settings) gives the configured values. After changing the rules, [regenerate the quiz guide](../repository/commands.md#generate-reference-files) for Cloud Balloon.
 
 | Key | Effect |
 |---|---|
@@ -30,7 +30,7 @@ Setup draws from the full eligible pool for its area or All areas. If the pool c
 
 ## Sound Settings
 
-The [sound settings](../../src/apps/cloudballoon/config/sounds.json) define cue layers and their output. The build combines them with the shared sound player. The [sound duration tokens](../../src/apps/cloudballoon/cloudballoon.tokens.json) set each cue’s length.
+The [sound settings](../../src/cloudballoon/config/sounds.json) define cue layers and their output. The build combines them with the shared sound player. The [sound duration tokens](../../src/cloudballoon/styles/tokens.json) set each cue’s length.
 
 | Key | Effect |
 |---|---|

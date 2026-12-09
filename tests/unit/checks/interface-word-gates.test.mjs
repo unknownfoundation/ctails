@@ -24,7 +24,7 @@ test('WC.04 check discovers the source scan and test reaches the state scan thro
   const plannedWords = [...result.stdout.matchAll(/^address observation: (.+)$/gm)]
     .map(([, line]) => JSON.parse(line)).filter(row => row.status === 'planned' && row.kind === 'interface words');
   assert.deepEqual([...new Set(plannedWords.map(row => row.product))].sort(),
-    ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset', 'system']);
+    ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset']);
 });
 
 test('WC.06 the locales guide gives both check commands and their data provenance', () => {

@@ -1,7 +1,7 @@
 // Area parts load sequentially and only a complete current request can publish its result.
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadAreas } from '../../../src/apps/cloudballoon/lib/load-areas.mjs';
+import { loadAreas } from '../../../src/cloudballoon/adapters/load-areas.mjs';
 
 it('A single area or all areas load sequentially, with cancellation, supersession and failure', async () => {
   const rows=['A','B'];

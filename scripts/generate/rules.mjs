@@ -47,9 +47,9 @@ function said(v) {
   return String(v);
 }
 
-function settings(name, rules) {
+function settings(name, rules, source = `config/rules/${name}.json`) {
   const keys = Object.keys(rules).sort();
-  return ['## Settings', '', 'These values come from the product’s rules configuration.', '', MARK(`config/rules/${name}.json`), '', '| Key | Value |', '|---|---|',
+  return ['## Settings', '', 'These values come from the product’s rules configuration.', '', MARK(source), '', '| Key | Value |', '|---|---|',
     ...keys.map((k) => `| \`${k}\` | ${said(rules[k]).replace(/\|/g, '\\|')} |`), '', CONFIG_REFERENCE, ''].join('\n');
 }
 
@@ -65,20 +65,20 @@ function questionSupply(words,name,rules) {
 // the rules docs a site's rules give: [path from the repository's root, text], each its written doc with its
 // settings rewritten
 function rulesDocs(site) {
-  const A = join(ROOT, 'src/apps', site), dir = join(A, 'config', 'rules');
+  const A = join(ROOT, 'src', site), quiz = site === 'cloudballoon', dir = join(A, 'config', ...(quiz ? [] : ['rules']));
   if (!openSourceFiles(ROOT).hasPath(dir)) return [];
   const out = [];
   const reading = site === 'cloudforest' ? JSON.parse(openSourceFiles(ROOT).readFile(join(A,'locales','rules.json'),'utf8')) : null;
-  const files = openSourceFiles(ROOT).entries(dir).map(entry => entry.name).filter((n) => n.endsWith('.json') && !n.endsWith('.schema.json')).sort();
+  const files = quiz ? (openSourceFiles(ROOT).exists(join(dir, 'quiz-rules.json')) ? ['quiz-rules.json'] : []) : openSourceFiles(ROOT).entries(dir).map(entry => entry.name).filter((n) => n.endsWith('.json') && !n.endsWith('.schema.json')).sort();
   for (const f of files) {
-    const name = f.replace(/\.json$/, ''), doc = join(ROOT, 'docs', site, 'rules', name + '.md');
+    const name = quiz ? 'quiz' : f.replace(/\.json$/, ''), doc = join(ROOT, 'docs', site, 'rules', name + '.md');
     if (!existsSync(doc)) continue;
     const text = readFileSync(doc, 'utf8'), at = text.match(SECTION);
     if (!at) continue;
     const head = text.slice(0, at.index), rest = text.slice(at.index + at[0].length), next = rest.search(NEXT);
     const tail = next < 0 ? '' : rest.slice(next);
     const rules = JSON.parse(openSourceFiles(ROOT).readFile(join(dir, f), 'utf8'));
-    const section = settings(name, rules);
+    const section = settings(name, rules, quiz ? 'config/quiz-rules.json' : undefined);
     const supply = reading ? questionSupply(reading,name,rules) : '';
     const prose = reading ? head.split(QUESTION_SUPPLY_SECTION)[0] : head;
     out.push([`docs/${site}/rules/${name}.md`, prose + supply + section + (tail ? '\n' + tail : '')]);
@@ -100,12 +100,12 @@ function forestConfigDoc(folder, files) {
     [fields.filter(field => keys.has(field)),effect]).filter(([fields]) => fields.length);
   const section = [
     before.trimEnd(), '',
-    'The [game settings](../../src/apps/cloudforest/config/rules/) have a schema beside each game. The build validates the settings and their relationships before using them in setup, the table and the rule sheets.', '',
+    'The [game settings](../../src/cloudforest/config/rules/) have a schema beside each game. The build validates the settings and their relationships before using them in setup, the table and the rule sheets.', '',
     MARK('config/rules/'), '',
     '| Key | Effect |', '|---|---|',
     ...rows.map(([fields,effect]) => '| ' + fields.map(field => '\x60' + field + '\x60').join(', ') + ' | ' + effect + ' |'),
     '',
-    'The compact rule sheets fill their slots with validated settings. [Rules locale](../../src/apps/cloudforest/locales/rules.json)', '',
+    'The compact rule sheets fill their slots with validated settings. [Rules locale](../../src/cloudforest/locales/rules.json)', '',
   ].join('\n');
   const head=text.slice(0,first);
   return [[path, head + section + text.slice(last)]];

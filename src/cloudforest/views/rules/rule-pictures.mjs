@@ -10,7 +10,7 @@ import { renderLastCardFace } from '../table/last-card-face.mjs';
 import { card, serviceIcon } from '../table/card.mjs';
 import { calculateFlashPoints } from '../../engine/games/game-flash.mjs';
 import { GAME } from '../../engine/offer.mjs';
-import { TILE_SIZE } from '../../../apps/cloudforest/components/shared/game-data/game-data.mjs';
+import { TILE_SIZE } from '../../build/game-data.mjs';
 import { collectFace } from '../table/collect-face.mjs';
 
 const LAST_CARD = 'last-card';

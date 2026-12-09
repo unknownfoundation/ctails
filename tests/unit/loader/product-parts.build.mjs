@@ -9,10 +9,10 @@ import { archive, buildArchive, PRODUCTS, readJson } from '../build/archive.mjs'
 it('P178 delivers exactly the current parts declared by each product', t => {
   const root = archive(t);
   const games = ['flash', 'ladder', 'collect', 'last-card'];
-  const balloon = readJson(root, 'src/apps/cloudballoon/data/catalogue.json');
-  const forest = readJson(root, 'src/apps/cloudforest/data/deck/areas.json');
+  const balloon = readJson(root, 'data/cloudballoon/catalogue.json');
+  const forest = readJson(root, 'data/cloudforest/deck/areas.json');
   const expected = {
-    cloudballoon: balloon.areas.filter(area => readJson(root, 'src/apps/cloudballoon/data/areas/' + area + '.json').questions.length).sort(),
+    cloudballoon: balloon.areas.filter(area => readJson(root, 'data/cloudballoon/areas/' + area + '.json').questions.length).sort(),
     cloudsoup: ['search-index'],
     cloudforest: ['answer-index', 'end', 'table', ...forest.filter(area => area.cards.length).map(area => 'deck-' + area.id),
       // the rules are pages of their own, so the table loads only each game's reviews
@@ -21,7 +21,7 @@ it('P178 delivers exactly the current parts declared by each product', t => {
   };
   for (const site of PRODUCTS) {
     const output = buildArchive(root, site);
-    const config = readJson(root, 'src/apps/' + site + '/build.json');
+    const config = readJson(root, 'src/' + site + '/build.json');
     const names = expected[site];
     assert.deepEqual((resolveParts(root, site, config.parts)?.files ?? []).map(part => part.name).sort(), names, site);
     const folder = join(output, 'parts');

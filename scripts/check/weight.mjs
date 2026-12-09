@@ -28,7 +28,7 @@ for (const site of APPS) {
   const pages = walk(dist, name => name.endsWith('.html'));
   pagesRead += pages.length;
   if (held.has(site)) heldPages += pages.length;
-  const manifest = join(ROOT, 'src/apps', site, 'build.json');
+  const manifest = join(ROOT, 'src', site, 'build.json');
   const parts = pathExists(manifest) && resolveParts(ROOT, site, JSON.parse(read(manifest)).parts);
   if (held.has(site) && parts) {
     for (const { name } of parts.files) {

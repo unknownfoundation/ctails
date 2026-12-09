@@ -46,7 +46,7 @@ describe('site command groups', () => {
       assert.match(ignored.stdout, /^src\/site\/\.gitignore:/);
     }
     const retired = ['test', 'results'].join('-');
-    for (const path of ['scripts/check.mjs', 'scripts/reports/member.mjs', 'src/apps/example/content/reports/member.md', retired + '/file.txt']) {
+    for (const path of ['scripts/check.mjs', 'scripts/reports/member.mjs', 'src/example/content/reports/member.md', retired + '/file.txt']) {
       const visible = git('check-ignore', '--no-index', 'src/site/' + path);
       assert.equal(visible.status, 1, visible.stdout + visible.stderr);
     }
@@ -84,7 +84,7 @@ describe('site command groups', () => {
 
   it('CB.08 the grouped selectors list their accepted arguments on refusal', () => {
     for (const [name, choices] of [
-      ['build:product', /cloudballoon.*cloudforest.*cloudsoup.*cloudsunset.*system/s],
+      ['build:product', /cloudballoon.*cloudforest.*cloudsoup.*cloudsunset/s],
       ['test:suite', /unit.*build.*all/s],
       ['browser:suite', /look.*table.*all/s],
     ]) {

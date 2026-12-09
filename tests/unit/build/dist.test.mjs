@@ -15,7 +15,7 @@ it('an existing app without a build reaches the missing distribution error, not 
     mkdirSync(dirname(join(root, path)), { recursive: true });
     copyFileSync(new URL('../../../' + path, import.meta.url), join(root, path));
   }
-  mkdirSync(join(root, 'src/apps/demo'));
+  mkdirSync(join(root, 'src/demo'));
   const builder = join(root, 'scripts/build/dist.mjs');
   const unknown = spawnSync(process.execPath, [builder, 'unknown'], { encoding: 'utf8' });
   assert.equal(unknown.status, 2, unknown.stderr);

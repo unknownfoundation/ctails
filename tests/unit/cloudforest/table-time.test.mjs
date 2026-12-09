@@ -1,7 +1,7 @@
 // Cloud Forest contract cases for table-time.
 import { describe,it } from 'node:test';
 import assert from 'node:assert/strict';
-import { initialTime, settleTime, changeCover, restoreTime,CHECKPOINT_MS } from '../../../src/apps/cloudforest/lib/table-time.mjs';
+import { initialTime, settleTime, changeCover, restoreTime,CHECKPOINT_MS } from '../../../src/cloudforest/engine/table-time.mjs';
 import { collectGame as collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
 import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
 import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';

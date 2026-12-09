@@ -4,16 +4,16 @@ import { after, describe, it } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const APP = 'src/apps/cloudballoon';
-const PAGE = APP + '/dist/cloudballoon/index.html';
+const APP = 'src/cloudballoon';
+const PAGE = 'src/apps/cloudballoon/dist/cloudballoon/index.html';
 
 function catalogueTree(ids, { empty = false, page = true, questions = [{ id: 'first' }, { id: 'second' }] } = {}) {
   const areas = empty ? [] : ['storage'];
   const encoded = gzipSync(JSON.stringify(empty ? {} : { storage: ids })).toString('base64');
   const files = {
-    [APP + '/data/catalogue.json']: { areas, quizzes: areas.map(id => ({ id })), smallestOfferedQuiz: 2 },
-    [APP + '/data/areas/storage.json']: { questions },
-    [APP + '/config/rules/quiz.json']: { twoAnswersEnabled: true },
+    ['data/cloudballoon/catalogue.json']: { areas, quizzes: areas.map(id => ({ id })), smallestOfferedQuiz: 2 },
+    ['data/cloudballoon/areas/storage.json']: { questions },
+    [APP + '/config/quiz-rules.json']: { twoAnswersEnabled: true },
   };
   if (page) files[PAGE] = '<script id="catalogue">' +
     JSON.stringify({ areaIds: encoded, rows: ids.length >= 2 ? areas : [] }) + '</script>';

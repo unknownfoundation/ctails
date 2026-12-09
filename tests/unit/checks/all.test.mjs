@@ -16,7 +16,7 @@ const run = (files, site = 'soup', flags = []) => {
     [name.includes('/') ? name : 'scripts/check/' + name, text]));
   const root = makeTree({
     'scripts/check/all.mjs': runner, 'scripts/build/places.mjs': places, 'scripts/build/node-version.mjs': nodeVersion,
-    'src/apps/soup/.keep': '', ...input,
+    'src/soup/.keep': '', ...input,
   });
   copySourceFiles(root);
   return spawnSync(process.execPath, [join(root, 'scripts/check/all.mjs'), site, '--root', root, ...flags], {encoding:'utf8'});
@@ -42,8 +42,8 @@ describe('all checks', () => {
   it('reports nonapplicable checks without running them on a product with generated data', () => {
     const neverRun = 'throw new Error("unexpected check");';
     const result = run({
-      'src/apps/cloudsoup/.keep': '',
-      'src/apps/cloudsunset/.keep': '',
+      'src/cloudsoup/.keep': '',
+      'src/cloudsunset/.keep': '',
       'scripts/check/laws/sites.json': ['cloudsunset'],
       'scripts/check/pseudo-locale/sites.json': ['cloudsunset'],
       'laws.mjs': neverRun,
@@ -73,7 +73,7 @@ describe('all checks', () => {
 
   it('skips the shared area check for Sunset, which has no area catalogue', () => {
     const result = run({
-      'src/apps/cloudsunset/.keep': '',
+      'src/cloudsunset/.keep': '',
       'areas.mjs': 'throw new Error("unexpected area check");',
       'a.mjs': "console.log('a: 1 page read, 0 findings');",
     }, 'cloudsunset');
@@ -84,7 +84,7 @@ describe('all checks', () => {
 
   it('still runs applicable checks when their required input is absent', () => {
     const result = run({
-      'src/apps/cloudforest/.keep': '',
+      'src/cloudforest/.keep': '',
       'rules.mjs': "console.log('rules: 0 files read, 1 finding'); process.exitCode = 1;",
       'schemas.mjs': "console.log('schemas: 0 files read, 1 finding'); process.exitCode = 1;",
     }, 'cloudforest');
@@ -102,9 +102,9 @@ describe('all checks', () => {
   for (const [name, ignored] of [['ignored', true], ['unignored', false]]) {
     it(`selects a product from the source population (${name} app)`, () => {
       const root = makeTree({
-        '.gitignore': ignored ? 'src/apps/local/\n' : '',
-        'src/apps/soup/.keep': '',
-        'src/apps/local/pages.json': { pages: { '/': {} }, states: [{ page: '/', state: '', shows: 'Home' }] },
+        '.gitignore': ignored ? 'src/local/\n' : '',
+        'src/soup/.keep': '',
+        'src/local/pages.json': { pages: { '/': {} }, states: [{ page: '/', state: '', shows: 'Home' }] },
       });
       fixtureGit(root, 'init', '--quiet');
       const run = spawnSync(process.execPath, [new URL('../../../scripts/check/all.mjs', import.meta.url).pathname,
@@ -167,21 +167,6 @@ describe('all checks', () => {
     assert.match(result.stdout, /all: 4 checks run, 0 failed\n$/);
   });
 
-  it('skips the design guide when System is selected and still runs applicable checks', () => {
-    const leaf = name => `console.log('${name}: 1 page read, 0 findings')`;
-    const result = run({
-      'src/apps/system/.keep': '',
-      'ui-design-system.mjs': 'throw new Error("unexpected design guide");',
-      'links.mjs': leaf('links'), 'schemas.mjs': leaf('schemas'),
-      'docpaths.mjs': leaf('docpaths'), 'ordinary.mjs': leaf('ordinary'),
-    }, 'system');
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.match(result.stdout, /ui-design-system[.]mjs\tout of scope/);
-    for (const name of ['links', 'schemas', 'docpaths', 'ordinary']) {
-      assert.match(result.stdout, new RegExp(name + '[.]mjs\\t0\\t' + name + ': 1 page read, 0 findings'));
-    }
-    assert.match(result.stdout, /all: 4 checks run, 0 failed\n$/);
-  });
 });
 
 it('refuses the retired tasks flag at the grouped entry', () => {
@@ -192,7 +177,7 @@ it('refuses the retired tasks flag at the grouped entry', () => {
 });
 
 it("passes a valid revision pair to the real docpaths check", () => {
-  const root = makeTree({ "src/apps/soup/pages.json": {}, "docs/soup/states.md": "# States" });
+  const root = makeTree({ "src/soup/pages.json": {}, "docs/soup/states.md": "# States" });
   fixtureGit(root, "init", "--quiet");
   fixtureGit(root, "add", ".");
   fixtureGit(root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "--quiet", "-m", "Initial fixture");

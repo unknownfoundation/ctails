@@ -141,7 +141,7 @@ describe('The saved table at opening',()=>{
     let chosen;
     const started=[];
     const notices=[];
-    const areas=readFileSync(resolveSourceUrl('src/apps/cloudforest/features/areas.js'),'utf8');
+    const areas=readFileSync(resolveSourceUrl('src/cloudforest/managers/setup/areas.js'),'utf8');
     const replace=runInNewContext(areas+'\nloadAnswerIndex=async()=>{};replaceLostGame',{
       window:{},setEl:null,PARAM:{},address:new URLSearchParams(),
       GAME_LAST_CARD:'last-card',DATA:{shared:{},offers:{}},savedGame(){},settings(){},

@@ -22,11 +22,3 @@ export function renderNoticeHost(word) {
 </div>`;
 }
 
-export function renderNoticeSpecimen({ kind, words, word, label }) {
-  const isError = kind === 'error';
-  return `<div class="family-notice notice-specimen" data-kind="${kind}" role="group" aria-label="${label}">
-    <p class="notice-words">${words}</p>
-    ${noticeButton(isError ? 'notice.retry' : 'notice.ok', word)}
-    ${isError ? noticeClose(word) : ''}
-  </div>`;
-}

@@ -1,6 +1,6 @@
 # Interface Words
 
-Control labels, headings, notices and other interface words come from a product's `locales/` or from `src/family/locales/`. Generated product records hold service names, quiz questions and game evidence. A player's name, a search query and a count come from the player, the search field and the counted records or game. Each product's data reference identifies the records its pages use.
+Control labels, headings, notices and other interface words come from a product's `locales/` or from `src/shared/locales/`. Generated product records hold service names, quiz questions and game evidence. A player's name, a search query and a count come from the player, the search field and the counted records or game. Each product's data reference identifies the records its pages use.
 
 ## Find a Word
 
@@ -8,8 +8,8 @@ A key begins with a namespace, the name of its JSON file. The remaining segments
 
 | Example Key | Where to Edit It | Use |
 |---|---|---|
-| `common.skip` | [Family common words](../../src/family/locales/common.json) | The skip link on each product. |
-| `home.questionCount` | [Balloon home words](../../src/apps/cloudballoon/locales/home.json) | Singular and plural question counts of a quiz row. |
+| `common.skip` | [Family common words](../../src/shared/locales/control.json) | The skip link on each product. |
+| `home.questionCount` | [Balloon home words](../../src/cloudballoon/locales/home.json) | Singular and plural question counts of a quiz row. |
 
 The product build looks in the product namespace first and then in the family namespace. An app can add keys to a shared namespace. The locale check rejects a product definition of a key the family already owns. Put words shared by multiple products in the family.
 
@@ -21,13 +21,13 @@ Slots such as `{n}` carry a named value. A translation can move a slot within it
 
 ## Use a Word on a Page
 
-For example, to give Soup its own skip label, add the product key and value to the [panel locale](../../src/apps/cloudsoup/locales/panel.json).
+For example, to give Soup its own skip label, add the product key and value to the [panel locale](../../src/cloudsoup/locales/panel.json).
 
 ```json
 "exampleLabel": "Skip to the reference"
 ```
 
-1. Open the [Soup page template](../../src/apps/cloudsoup/components/page/page.mjs) and replace the skip link’s word key in both its text and its source mark.
+1. Open the [Soup page template](../../src/cloudsoup/views/page.mjs) and replace the skip link’s word key in both its text and its source mark.
 
    ```html
    <a class="skip" href="#main" data-label="panel.exampleLabel">${T('panel.exampleLabel')}</a>
@@ -59,4 +59,4 @@ npm run check -- pseudo-locale cloudsoup
 
 ## About and the Foot
 
-The [shared About and foot words](../../src/family/locales/about.json) supply the labels and structure each product uses. The product supplies its own description and credits. The About dialog carries the product, sources, storage, unofficial status, licences, credits and maker.
+The [shared About and foot words](../../src/shared/locales/about.json) supply the labels and structure each product uses. The product supplies its own description and credits. The About dialog carries the product, sources, storage, unofficial status, licences, credits and maker.

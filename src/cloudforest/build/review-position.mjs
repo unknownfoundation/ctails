@@ -1,11 +1,11 @@
 // Legal moves on the generated deck keep gallery positions reachable in live play.
-import {ANSWERS_ALOUD} from '../../apps/cloudforest/consts/seats.mjs';
-import {VERDICT_RIGHT} from '../../apps/cloudforest/consts/states.mjs';
+import {ANSWERS_ALOUD} from '../engine/seats.mjs';
+import {VERDICT_RIGHT} from '../engine/states.mjs';
 import { createSeededRandom } from '../../shared/adapters/random.mjs';
 import {forest, ruleBook} from './page-data.mjs';
 import {SEATS, findSeatedPlayer} from './content.mjs';
 import {findDefaultOfferCount, selectedOffer} from '../engine/offer.mjs';
-import {seatsForTable} from '../../apps/cloudforest/lib/table-seats.mjs';
+import {seatsForTable} from '../engine/table-seats.mjs';
 import {createTableEngine} from '../engine/table.mjs';
 
 const SECOND_MS = 1000;

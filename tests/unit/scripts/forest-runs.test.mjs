@@ -121,14 +121,14 @@ describe('forest-runs command',()=>{
   });
 
   it('6.09 retires round words, records and the saved calibration command',()=>{
-    const app = new URL('../../../src/apps/cloudforest/',import.meta.url);
+    const app = new URL('../../../src/cloudforest/',import.meta.url);
     for (const [file,retired] of [
       ['locales/setup.json',/"rounds"|"lengthOne"/],
       ['locales/clock.json',/"rounds"/],
-      ['content/table.json',/"round"|"nextRound"/],
-      ['data/rules/book.json',/cards_a_game_takes|games_without_repeat/],
-      ['data/review/table.json',/"round"|"nextRound"/],
-      ['components/table/table/table.mjs',/round-big|round\.big/],
+      ['../../data/cloudforest/content/table.json',/"round"|"nextRound"/],
+      ['../../data/cloudforest/rules/book.json',/cards_a_game_takes|games_without_repeat/],
+      ['../../data/cloudforest/review/table.json',/"round"|"nextRound"/],
+      ['views/table/table.mjs',/round-big|round\.big/],
     ]) assert.doesNotMatch(readFileSync(resolveSourceUrl(new URL(file,app)),'utf8'),retired,file);
     const {scripts}=JSON.parse(readFileSync(new URL('../../../package.json',import.meta.url),'utf8'));
     assert.equal(scripts['calibrate:forest'],undefined);

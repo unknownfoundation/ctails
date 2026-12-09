@@ -107,14 +107,14 @@ describe('The built question window', () => {
   });
 
   it('ships the configured game list and retires the former window layout', () => {
-    const configuration = JSON.parse(readFileSync(resolveSourcePath('src/apps/cloudforest/config/site.json'),'utf8'));
+    const configuration = JSON.parse(readFileSync(resolveSourcePath('src/cloudforest/config/site.json'),'utf8'));
     const data = read('index.html').match(/<script type="application\/json" id="game-data">(.*?)<\/script>/s);
     assert.deepEqual(JSON.parse(data[1]).games.sort(),configuration.games.sort());
     assert.doesNotMatch(read('cloudforest.css'),/\.choices\s*\{\s*grid-template-columns:\s*repeat\(3,/);
     assert.doesNotMatch(read('table.css'),/\.seat\s*\{\s*z-index:\s*11/);
   });
   it('registers the question window and its onward control in the frame and press lists', () => {
-    const registry = JSON.parse(readFileSync(resolveSourcePath('src/apps/cloudforest/pages.json'),'utf8'));
+    const registry = JSON.parse(readFileSync(resolveSourcePath('src/cloudforest/pages.json'),'utf8'));
     const shown = registry.states.find(row=>row.state==='?state=played');
     assert.match(shown?.shows ?? '',/question window.+answering portrait/);
     const scenes = JSON.parse(readFileSync(join(site,'tests/presses/cloudforest.json'),'utf8'));

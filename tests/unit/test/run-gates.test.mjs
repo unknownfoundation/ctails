@@ -62,7 +62,7 @@ function outerGate(unitOutput, unitExit = 0, args = ['test'], { changes, browser
     'scripts/build/node-version.mjs': readFileSync(new URL('scripts/build/node-version.mjs', site), 'utf8'),
     'scripts/run-gates.mjs': readFileSync(new URL('scripts/run-gates.mjs', site), 'utf8'),
     'tests/lib/browser.mjs': `export function browserExecutable() { ${chromeMissing ? 'throw new Error("Chrome unavailable");' : ''} }`,
-    ...Object.fromEntries(products.map(product => ['src/apps/' + product + '/build.json', {}])),
+    ...Object.fromEntries(products.map(product => ['src/' + product + '/build.json', {}])),
   });
   const selector = new URL('scripts/test/tests-for-change.mjs', site);
   if (changes === undefined) {
@@ -104,8 +104,8 @@ describe('outer site gates', () => {
 
   it('SC.03 ordinary npm test runs browser acceptance only for the changed products', () => {
     for (const [changes, expected] of [
-      [['src/apps/cloudsunset/build.json'], 'cloudsunset'],
-      [['src/apps/cloudballoon/build.json', 'src/apps/cloudsunset/build.json'], 'cloudballoon cloudsunset'],
+      [['src/cloudsunset/build.json'], 'cloudsunset'],
+      [['src/cloudballoon/build.json', 'src/cloudsunset/build.json'], 'cloudballoon cloudsunset'],
     ]) {
       const result = outerGate(summary(), 0, ['test'], { changes });
       assert.equal(result.status, 0, result.stderr + result.stdout);
@@ -142,7 +142,7 @@ describe('outer site gates', () => {
   });
 
   it('SC.03 npm test -- all selects all four products even for a one-product change', () => {
-    const result = outerGate(summary(), 0, ['test', 'all'], { changes: ['src/apps/cloudsunset/build.json'] });
+    const result = outerGate(summary(), 0, ['test', 'all'], { changes: ['src/cloudsunset/build.json'] });
     assert.equal(result.status, 0, result.stderr + result.stdout);
     assert.match(result.stdout, /^address products: cloudsoup cloudballoon cloudforest cloudsunset$/m);
   });
@@ -165,7 +165,7 @@ describe('outer site gates', () => {
   });
 
   it('SC.03 fails the browser group when the selector rejects a missing test', () => {
-    const changes = ['src/apps/cloudsunset/data/register.json'];
+    const changes = ['data/cloudsunset/register.json'];
     const result = outerGate(summary(), 0, ['test'], { changes });
     assert.equal(result.status, 1, result.stderr + result.stdout);
     assert.match(result.stdout, /^browser: product selection failed: tests-for-change: tests\/integration\/checks\/product-records\.test\.mjs: missing test file$/m);

@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import { buildEffectiveRules as effectiveRules } from '../../../src/cloudforest/build/rules.mjs';
 import { renderGameChoice as gameChoice } from '../../../src/cloudforest/views/setup/game-choice.mjs';
 
-const forest = 'src/apps/cloudforest/';
+const forest = 'src/cloudforest/';
 const read = path => readFileSync(resolveSourceUrl(path), 'utf8');
 const json = path => JSON.parse(read(path));
 const files = path => listSourceMembers(path);
@@ -36,7 +36,7 @@ describe('Forest game catalogue and identities', () => {
   });
 
   it('6.03 accepts only the four game state namespaces', () => {
-    assert.deepEqual(Object.keys(json(forest + 'content/game-states.schema.json').properties).sort(), ids.toSorted());
+    assert.deepEqual(Object.keys(json(forest + '../../data/cloudforest/content/game-states.schema.json').properties).sort(), ids.toSorted());
   });
 
   it('6.04 has no dedicated rules or locale keys for deleted games', () => {
@@ -45,7 +45,7 @@ describe('Forest game catalogue and identities', () => {
   });
 
   it('6.05 generates review scenes for only the four games', () => {
-    assert.deepEqual(Object.keys(json(forest + 'data/review/game-states.json')).sort(), ids.toSorted());
+    assert.deepEqual(Object.keys(json(forest + '../../data/cloudforest/review/game-states.json')).sort(), ids.toSorted());
   });
 
   it('6.06 removes dedicated tests and fixture branches for deleted games', () => {
@@ -53,12 +53,12 @@ describe('Forest game catalogue and identities', () => {
   });
 
   it('6.07 records four offers in the rules book', () => {
-    assert.equal(json(forest + 'data/rules/book.json').games.length, exportIds.length);
+    assert.equal(json(forest + '../../data/cloudforest/rules/book.json').games.length, exportIds.length);
   });
 
   it('6.08 registers the same games in the current rule book and schema', () => {
-    const book = json(forest + 'data/rules/book.json');
-    const schema = json(forest + 'data/schemas/rules/book.schema.json');
+    const book = json(forest + '../../data/cloudforest/rules/book.json');
+    const schema = json(forest + '../../data/cloudforest/schemas/rules/book.schema.json');
     assert.deepEqual(book.games.map(row => row.game), exportIds);
     assert.deepEqual(schema.properties.games.items.properties.game.enum.toSorted(), exportIds.toSorted());
   });
@@ -78,7 +78,7 @@ describe('Forest game catalogue and identities', () => {
   });
 
   it('6.12 and 6.22 no longer use the old save key to open a game', () => {
-    const keys = json('src/family/storage-keys.json').keys.map(row => row.key);
+    const keys = json('src/shared/storage-keys.json').keys.map(row => row.key);
     for (const obsolete of ['cloudforest.game','cloudforest.game.v15.<game>',
       'cloudforest.game.v15.last-card','cloudforest.game.v15.ladder','cloudforest.settings.v6']) {
       assert.ok(!keys.includes(obsolete),obsolete);
@@ -86,7 +86,7 @@ describe('Forest game catalogue and identities', () => {
   });
 
   it('6.13 registers the versioned save key and current pointer', () => {
-    const keys = json('src/family/storage-keys.json').keys;
+    const keys = json('src/shared/storage-keys.json').keys;
     for (const [key,format] of [
       ['cloudforest.game.v18.last-card',18],['cloudforest.game.v18.ladder',18],
       ['cloudforest.game.v18.collect',18],['cloudforest.game.v18.flash',18],['cloudforest.settings.v7',7],
@@ -95,7 +95,7 @@ describe('Forest game catalogue and identities', () => {
   });
 
   it('6.14 and 6.20 resolve the recorded offers to the site game identities', () => {
-    const book = json(forest + 'data/rules/book.json');
+    const book = json(forest + '../../data/cloudforest/rules/book.json');
     assert.deepEqual(Object.keys(effectiveRules(book).games), ids);
   });
 
@@ -104,7 +104,7 @@ describe('Forest game catalogue and identities', () => {
   });
 
   it('6.16 and 6.19 give each renamed game its own rules source and words', () => {
-    const sections = json(forest + 'content/rule-sections.json');
+    const sections = json(forest + '../../data/cloudforest/content/rule-sections.json');
     for (const game of ['last-card', 'collect']) {
       assert.ok(sections[game], game + ' rule sections');
       assert.ok(existsSync(resolveSourceUrl(forest + 'config/rules/' + game + '.json')), game + ' rule settings');

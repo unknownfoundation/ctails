@@ -4,17 +4,17 @@ import { createHash } from 'node:crypto';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const SITE = 'src/apps/cloudsunset';
-const PAGE = SITE + '/dist/cloudsunset/index.html';
+const SITE = 'src/cloudsunset';
+const PAGE = 'src/apps/cloudsunset/dist/cloudsunset/index.html';
 const SPRITE = SITE + '/assets/aws-icons.html';
-const ICONS = 'src/family/assets/icons/';
-const OUTPUT = SITE + '/dist/family/icons/';
+const ICONS = 'src/shared/assets/icons/';
+const OUTPUT = 'src/apps/cloudsunset/dist/family/icons/';
 const ACTIVE = 'Arch_Amazon-Quick_64.svg';
 const UNUSED = 'Arch_AWS-Chatbot_64.svg';
 
 const artwork = '<svg viewBox="0 0 64 64"><path fill="#abcdef" d="M0 0h64v64z"/></svg>';
 const manifest = (...icons) => ({ files: Object.fromEntries(icons.map(icon => [icon, createHash('sha256').update(artwork).digest('hex')])) });
-const MANIFEST = 'src/family/config/aws-icon-files.json';
+const MANIFEST = 'src/shared/config/aws-icon-files.json';
 const image = '<img src="../family/icons/aws/' + ACTIVE + '" alt="">';
 const symbol = id => '<symbol id="' + id + '"><path d="M0 0h24v24z"/></symbol>';
 const use = id => '<svg><use href="#' + id + '"/></svg>';
@@ -30,15 +30,16 @@ function run(html, files = {}) {
 }
 
 function deferredIcon(site, markup, icon) {
-  const app = 'src/apps/' + site;
+  const app = 'src/' + site;
+  const dist = 'src/apps/' + site + '/dist';
   const registration = `window.FamilyParts.register("sample", ${JSON.stringify(markup)});`;
   return {
     [MANIFEST]: manifest(icon),
     [app + '/build.json']: { parts: { out: 'parts', files: [{ name: 'sample', source: app + '/sample.js' }] } },
     [app + '/sample.js']: registration,
-    [app + `/dist/${site}/index.html`]: '<p>Home</p>',
-    [app + '/dist/parts/sample.js']: registration,
-    [app + '/dist/family/icons/aws/' + icon]: artwork,
+    [dist + `/${site}/index.html`]: '<p>Home</p>',
+    [dist + '/parts/sample.js']: registration,
+    [dist + '/family/icons/aws/' + icon]: artwork,
     [ICONS + 'aws/' + icon]: artwork,
     ['dist/family/icons/aws/' + icon]: artwork,
   };
@@ -96,17 +97,6 @@ describe('service icon use', () => {
     assert.equal(result.last, 'service-icons: 2 built pages read, 1 source icons read, 2 built icons read, 0 symbols read, 0 findings');
   });
 
-  it('keeps deferred System artwork local to its own build', () => {
-    const result = runCheck('service-icons', makeTree({
-      ...deferredIcon('system', `<img src="../family/icons/aws/${UNUSED}">`, UNUSED),
-      'dist/index.html': '<p>Home</p>',
-    }));
-    assert.equal(result.code, 1, result.stderr);
-    assert.deepEqual(result.lines, [
-      `service-icons: dist/family/icons/aws/${UNUSED}: no page uses this icon`,
-      'service-icons: 2 built pages read, 1 source icons read, 2 built icons read, 0 symbols read, 1 finding',
-    ]);
-  });
 
   it('counts an original file and a symbol reached by the page', () => {
     const sprite = '<svg>' + symbol('a-used') + '</svg>';
@@ -150,7 +140,7 @@ describe('service icon use', () => {
   });
 
   it('names a registered product with no built page', () => {
-    const result = run(image, { 'src/apps/cloudsoup/build.json': {} });
+    const result = run(image, { 'src/cloudsoup/build.json': {} });
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
       'service-icons: cloudsoup: no built page',
@@ -171,7 +161,7 @@ it('refuses unused artwork added to the assembled site', () => {
 
 it('refuses an edit to a package original even when the build copies the edit', () => {
   const result = run(image, {
-    'src/family/config/aws-icon-files.json': { files: { [ACTIVE]: '2eb32002dc47d2d78d2ca005f933794c996ea9b3eca3a8cc0bda9c74daab229e9' } },
+    'src/shared/config/aws-icon-files.json': { files: { [ACTIVE]: '2eb32002dc47d2d78d2ca005f933794c996ea9b3eca3a8cc0bda9c74daab229e9' } },
   });
   assert.equal(result.code, 1);
   assert.match(result.lines.join('\n'), /Arch_Amazon-Quick_64\.svg: differs from the package digest/);
@@ -193,5 +183,5 @@ it('refuses missing package digest authority even when the source and built icon
   });
   const result = runCheck('service-icons', root);
   assert.equal(result.code, 1, result.lines.join('\n'));
-  assert.ok(result.lines.includes('service-icons: src/family/config/aws-icon-files.json: missing package digest authority'));
+  assert.ok(result.lines.includes('service-icons: src/shared/config/aws-icon-files.json: missing package digest authority'));
 });

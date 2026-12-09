@@ -26,7 +26,7 @@ it('sets the class before styles on the table, and updates it across every bound
 });
 
 it('accepts the ordered screen classes and refuses a missing or misplaced class at build time',()=>{
-  const read=name=>JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/config/'+name)));
+  const read=name=>JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/config/'+name)));
   const schema=read('screen-classes.schema.json'),classes=read('screen-classes.json');
   assert.deepEqual(validate(schema,classes),[]);
   for (const invalid of [classes.slice(0,-1), classes.toReversed(), [...classes,{name:'desktop'}],

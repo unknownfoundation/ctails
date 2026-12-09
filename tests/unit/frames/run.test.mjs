@@ -24,7 +24,7 @@ const sample = [{ page: selected, reasons: ['Full card'] }];
 function run(site, flags, expectedExit = 2) {
   const root = mkdtempSync(join(tmpdir(), 'frame-selection-'));
   try {
-    for (const [path, value] of [[`src/apps/${site}/pages.json`, registry], ['tests/frames/cloudsoup.sample.json', sample]]) {
+    for (const [path, value] of [[`src/${site}/pages.json`, registry], ['tests/frames/cloudsoup.sample.json', sample]]) {
       const file = join(root, path);
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, JSON.stringify(value));

@@ -19,20 +19,20 @@ const generatorTree = files => {
   copySourceFiles(root);
   return root;
 };
-const tree = (changes = {}) => generatorTree({ 'docs/soup/overview.md': 'A site.\n', 'src/apps/soup/content/catalogue.json': {}, 'docs/soup/data.md': 'How a value is read.\n', ...changes });
+const tree = (changes = {}) => generatorTree({ 'docs/soup/overview.md': 'A site.\n', 'data/soup/content/catalogue.json': {}, 'docs/soup/data.md': 'How a value is read.\n', ...changes });
 
 const keepingPath = 'docs/family/keeping.md';
-const keeping = '# Keeping\n\n<!-- Keys from src/family/storage-keys.json -->\nOld keys\n<!-- End Keys -->\n\n<!-- Owners from src/family/storage-keys.json -->\nOld owners\n<!-- End Owners -->\n';
+const keeping = '# Keeping\n\n<!-- Keys from src/shared/storage-keys.json -->\nOld keys\n<!-- End Keys -->\n\n<!-- Owners from src/shared/storage-keys.json -->\nOld owners\n<!-- End Owners -->\n';
 const keepingTree = document => tree({
   [keepingPath]: document,
-  'src/family/storage-keys.json': { keys: [], managers: [] },
+  'src/shared/storage-keys.json': { keys: [], managers: [] },
 });
 const generate = (root, ...args) =>
   spawnSync(process.execPath, ['scripts/generate/docs.mjs', ...args], { cwd: root, encoding: 'utf8' });
 const releaseTree = (changes = {}) => {
   const root = tree({
     [keepingPath]: keeping,
-    'src/family/storage-keys.json': { keys: [], managers: [] },
+    'src/shared/storage-keys.json': { keys: [], managers: [] },
     'scripts/generate/repository.mjs': 'export const repositoryDocs = () => [];\n',
     ...changes,
   });
@@ -67,13 +67,13 @@ describe('docs check', () => {
   it('SF.04 the default docs check names the registry and generator when the keeping tables drift', () => {
     const root = tree({
       [keepingPath]: keeping,
-      'src/family/storage-keys.json': { keys: [], managers: [] },
+      'src/shared/storage-keys.json': { keys: [], managers: [] },
       'scripts/generate/repository.mjs': 'export const repositoryDocs = () => [];\n',
     });
     const stale = runCheck('docs', root);
     assert.equal(stale.code, 1, stale.stderr);
     assert.ok(stale.lines.includes(
-      'docs: docs/family/keeping.md: its tables differ from what src/family/storage-keys.json gives (node scripts/generate/docs.mjs family)',
+      'docs: docs/family/keeping.md: its tables differ from what src/shared/storage-keys.json gives (node scripts/generate/docs.mjs family)',
     ), stale.lines.join('\n'));
     assert.equal(readFileSync(join(root, keepingPath), 'utf8'), keeping);
 
@@ -89,7 +89,7 @@ describe('docs check', () => {
     const before = '# Play\n\nChoose at the table.\n\n';
     const after = '## Turns\n\nTake your turn.\n';
     const root = tree({
-      'src/apps/soup/config/rules/play.json': { choices: [['Zebra', 'Owl'], ['Fox', 'Crow']] },
+      'src/soup/config/rules/play.json': { choices: [['Zebra', 'Owl'], ['Fox', 'Crow']] },
       [path]: before + '## Settings\n\nOld value.\n\n' + after,
     });
     const rendered = generate(root, 'soup');
@@ -138,22 +138,22 @@ describe('docs check', () => {
   });
 
   it('finds a site that has a registry to render and no generator in the tree', () => {
-    const result = runCheck('docs', makeTree({ 'docs/soup/overview.md': 'A site.\n', 'src/apps/soup/content/catalogue.json': {}, 'docs/soup/data.md': 'x\n' }), ['soup']);
+    const result = runCheck('docs', makeTree({ 'docs/soup/overview.md': 'A site.\n', 'data/soup/content/catalogue.json': {}, 'docs/soup/data.md': 'x\n' }), ['soup']);
     assert.ok(result.lines.includes('docs: scripts/generate/docs.mjs: is missing, so the docs a registry gives cannot be rendered'));
   });
 
   it('finds a site with no required data doc', () => {
-    const result = runCheck('docs', generatorTree({ 'docs/soup/overview.md': 'A site.\n', 'src/apps/soup/content/catalogue.json': {} }), ['soup']);
+    const result = runCheck('docs', generatorTree({ 'docs/soup/overview.md': 'A site.\n', 'data/soup/content/catalogue.json': {} }), ['soup']);
     assert.ok(result.lines.includes('docs: docs/soup: no data.md'));
   });
 
   it('requires the overview even when an app readme exists', () => {
     const result = runCheck('docs', generatorTree({
-      'src/apps/soup/README.md': '# Soup', 'docs/soup/data.md': '# Records'
+      'src/soup/README.md': '# Soup', 'docs/soup/data.md': '# Records'
     }), ['soup']);
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('docs: docs/soup: no overview.md'));
-    assert.ok(result.lines.includes('docs: src/apps/soup/README.md: use the product overview'));
+    assert.ok(result.lines.includes('docs: src/soup/README.md: use the product overview'));
   });
 
   it('rejects a nested readme and release hosting instructions', () => {
@@ -309,7 +309,7 @@ describe('docs check', () => {
     it(`N138 ${claim}`, () => {
       const root = makeTree({
         'scripts/generate/docs.mjs': 'export const registryDocs = () => [];',
-        'src/apps/soup/content/catalogue.json': {},
+        'data/soup/content/catalogue.json': {},
         'docs/soup/overview.md': '[First](data.md#shared-heading)\n[Second](extra.md#shared-heading)\n',
         'docs/soup/data.md': '# Shared Heading\n',
         'docs/soup/extra.md': `# ${heading}\n`,
@@ -331,16 +331,16 @@ describe('docs check', () => {
         '[Escaper](../../scripts/lib/escape.mjs).',
         '[Example test](../../tests/unit/soup/example.test.mjs).',
         'Run `npm run test:file -- tests/unit/soup/example.test.mjs`.',
-        'Edit the [settings](../../src/apps/soup/config/site.json).',
-        'Edit the [scale](../../src/apps/soup/scale.css).',
-        '1. Open the [template](../../src/apps/soup/page.mjs) and replace the label.',
+        'Edit the [settings](../../src/soup/config/site.json).',
+        'Edit the [scale](../../src/soup/scale.css).',
+        '1. Open the [template](../../src/soup/page.mjs) and replace the label.',
       ].join('\n'),
       'scripts/build/site.mjs': '',
       'scripts/lib/escape.mjs': '',
       'tests/unit/soup/example.test.mjs': '',
-      'src/apps/soup/config/site.json': {},
-      'src/apps/soup/scale.css': '',
-      'src/apps/soup/page.mjs': '',
+      'src/soup/config/site.json': {},
+      'src/soup/scale.css': '',
+      'src/soup/page.mjs': '',
       'docs/soup/config.md': '# Settings',
       'package.json': { scripts: { 'test:file': 'node --test' } },
     }), ['soup']);
@@ -362,7 +362,7 @@ describe('docs check', () => {
 
   it('checks a public product guide using only the files its site ships', () => {
     const result = runCheck('docs', generatorTree({
-      'src/apps/cloudexample/data/source.json': { fingerprint: 'example' },
+      'src/cloudexample/data/source.json': { fingerprint: 'example' },
       'docs/cloudexample/overview.md': '# Overview',
       'docs/cloudexample/data.md': '# Data',
     }), ['cloudexample']);
@@ -406,7 +406,7 @@ describe('docs check', () => {
   it('does not accept a qualified code span merely because another directory ends with that path', () => {
     const result = runCheck('docs', tree({
       'docs/soup/data.md': 'See `lib/reader.mjs`.\n',
-      'src/apps/other/lib/reader.mjs': '',
+      'src/other/lib/reader.mjs': '',
     }), ['soup']);
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('docs: docs/soup/data.md: names `lib/reader.mjs`, which does not exist'));
@@ -414,7 +414,7 @@ describe('docs check', () => {
 
   it('accepts an output address present in the page registry without its built file', () => {
     const result = runCheck('docs', tree({
-      'src/apps/soup/pages.json': PAGES,
+      'src/soup/pages.json': PAGES,
       'docs/soup/states.md': 'A hand edit.\n',
       'docs/soup/cases.md': 'A hand edit.\n',
       'docs/soup/data.md': 'Open `soup/index.html?state=home`.\n',
@@ -446,14 +446,14 @@ describe('docs check', () => {
   });
 
   it('finds a generated doc that differs from its registry, and counts one that is as written', () => {
-    const base = { 'src/apps/soup/pages.json': PAGES, 'docs/soup/states.md': 'by hand\n', 'docs/soup/data.md': '', 'docs/soup/cases.md': 'by hand\n' };
+    const base = { 'src/soup/pages.json': PAGES, 'docs/soup/states.md': 'by hand\n', 'docs/soup/data.md': '', 'docs/soup/cases.md': 'by hand\n' };
     const result = runCheck('docs', tree(base), ['soup']);
     assert.ok(result.lines.includes('docs: docs/soup/states.md: differs from what its registry gives (node scripts/generate/docs.mjs soup)'));
     assert.match(result.last, /^docs: \d+ docs read, 2 generated docs read, /);
   });
 
   it('reports a missing generated file even when the other generated files exist', () => {
-    const result = runCheck('docs', tree({ 'src/apps/soup/pages.json': PAGES, 'docs/soup/states.md': 'by hand\n' }), ['soup']);
+    const result = runCheck('docs', tree({ 'src/soup/pages.json': PAGES, 'docs/soup/states.md': 'by hand\n' }), ['soup']);
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('docs: docs/soup/cases.md: missing generated file (node scripts/generate/docs.mjs soup)'));
   });

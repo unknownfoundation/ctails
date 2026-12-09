@@ -3,6 +3,7 @@
 // line. A check holds a site only once the site is on the check's own list, `scripts/check/<check>/sites.json`; with
 // the list empty the check still runs its planted pages and says it held no site. `--dry` reads the named site, or every
 // site, though the list does not hold it: the count before a site joins the list.
+import { localeNamespace } from '../build/words.mjs';
 import { join, relative } from 'node:path';
 import { pathExists, ROOT, ALL_APPS, only, rel, read, walk, report } from './lib.mjs';
 import { parse } from './html.mjs';
@@ -14,7 +15,7 @@ const CHECK_FOLDER = join('scripts', 'check');
 const SITES_FILE = 'sites.json';
 const DRY = process.argv.includes('--dry');
 const BUILT_FILE = /\.(html|css|js|svg)$/;
-const FAMILY_FOLDER = 'src/family';
+const FAMILY_FOLDER = 'src/shared';
 const LOCALES_FOLDER = 'locales';
 const SUPPLEMENTS_FOLDER = 'supplements';
 
@@ -51,7 +52,7 @@ export function readDist(site, { assembled } = {}) {
 
 // The build writes each registration to dist/<out>/<name>.js. Its source can live elsewhere.
 export function readParts(site, assets, markup, context, findings) {
-  const app = join(ROOT, 'src/apps', site);
+  const app = join(ROOT, 'src', site);
   const config = join(app, 'build.json');
   const documents = [];
   let count = 0;
@@ -62,7 +63,7 @@ export function readParts(site, assets, markup, context, findings) {
     if (!parts?.out || !Array.isArray(parts.files) || !parts.files.length) throw new Error('invalid parts declaration');
     const byPath = new Map(assets.map(asset => [asset.file ?? asset.path, asset]));
     for (const { name } of parts.files) {
-      const path = rel(join(app, 'dist', parts.out, name + '.js'));
+      const path = rel(join(ROOT, 'src/apps', site, 'dist', parts.out, name + '.js'));
       try {
         const file = byPath.get(path);
         if (!file) throw new Error('missing built registration');
@@ -116,10 +117,10 @@ export function prove(plants, judge) {
 // A page's field marks resolve in its product's page records, beside the site's supplements and its
 // words. Read when a held site is read, never before.
 export function realContext(site) {
-  const wordTree = (folder) => Object.fromEntries(jsonFiles(folder).map((file) => [file.slice(file.lastIndexOf('/') + 1).replace(/\.json$/, ''), JSON.parse(read(file))]));
-  const siteWords = wordTree(join(ROOT, 'src/apps', site, LOCALES_FOLDER));
+  const wordTree = (folder) => Object.fromEntries(jsonFiles(folder).map((file) => [localeNamespace(file), JSON.parse(read(file))]));
+  const siteWords = wordTree(join(ROOT, 'src', site, LOCALES_FOLDER));
   const familyWords = wordTree(join(ROOT, FAMILY_FOLDER, LOCALES_FOLDER));
-  const supplementFile = (name) => [join(ROOT, 'src/apps', site, SUPPLEMENTS_FOLDER, `${name}.json`), join(ROOT, FAMILY_FOLDER, SUPPLEMENTS_FOLDER, `${name}.json`)].find(pathExists);
+  const supplementFile = (name) => [join(ROOT, 'src', site, SUPPLEMENTS_FOLDER, `${name}.json`), join(ROOT, FAMILY_FOLDER, SUPPLEMENTS_FOLDER, `${name}.json`)].find(pathExists);
   return {
     resolve: recordReader(site),
     setting: recordReader(site),
@@ -128,7 +129,7 @@ export function realContext(site) {
       const hash = ref.indexOf('#');
       const name = hash < 0 ? ref : ref.slice(0, hash);
       const file = supplementFile(name);
-      if (!file) return { found: false, why: `no supplement "${name}" in src/apps/${site}/supplements/ or src/family/supplements/` };
+      if (!file) return { found: false, why: `no supplement "${name}" in src/${site}/supplements/ or src/shared/supplements/` };
       return follow(JSON.parse(read(file)).values, hash < 0 ? '' : ref.slice(hash + 1));
     },
     // the word a key names in the site's words, else the family's (a file of each may share a name and hold different

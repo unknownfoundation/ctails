@@ -7,7 +7,7 @@ import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
-const tree = (script = "// x\nconst run = () => 1;\n") => makeTree({ 'src/apps/soup/content/areas.json': [{ name: 'Hello world', tag: 'ab' }], 'src/apps/soup/x.mjs': script });
+const tree = (script = "// x\nconst run = () => 1;\n") => makeTree({ 'data/soup/content/areas.json': [{ name: 'Hello world', tag: 'ab' }], 'src/soup/x.mjs': script });
 
 describe('leftovers check', () => {
   after(removeTrees);
@@ -19,7 +19,7 @@ describe('leftovers check', () => {
   });
 
   it('ends red, naming the reason, where no app holds a string of its own data', () => {
-    const result = runCheck('leftovers', makeTree({ 'src/apps/soup/x.mjs': '// x\n' }));
+    const result = runCheck('leftovers', makeTree({ 'src/soup/x.mjs': '// x\n' }));
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('leftovers: read no source files: no script or template under an app that holds data strings'));
   });
@@ -27,11 +27,11 @@ describe('leftovers check', () => {
   it('finds a string the content holds, written in a script', () => {
     const result = runCheck('leftovers', tree("// x\nconst shown = 'Hello world';\n"));
     assert.equal(result.code, 1);
-    assert.ok(result.lines.includes('leftovers: src/apps/soup/x.mjs: "Hello world" is held in the app\'s data'));
+    assert.ok(result.lines.includes('leftovers: src/soup/x.mjs: "Hello world" is held in the app\'s data'));
   });
 
   const comment = "// The content spells this 'Hello world'.\n";
-  const copied = `leftovers: src/apps/soup/x.mjs: "Hello world" is held in the app's data`;
+  const copied = `leftovers: src/soup/x.mjs: "Hello world" is held in the app's data`;
 
   for (const [entry, check, args, scope] of [
     ['default dispatcher', 'all', ['--check=leftovers'], ''],
@@ -60,8 +60,8 @@ describe('leftovers check', () => {
 
   it('H-R02 keeps a class attribute in an HTML partial', () => {
     const result = runCheck('leftovers', makeTree({
-      'src/apps/soup/content/areas.json': [{ name: 'Hello world' }],
-      'src/apps/soup/components/caption.html': '<p class="Hello world">Title</p>',
+      'data/soup/content/areas.json': [{ name: 'Hello world' }],
+      'src/soup/components/caption.html': '<p class="Hello world">Title</p>',
     }));
     assert.equal(result.code, 0, result.lines.join('\n'));
     assert.equal(result.last, 'leftovers: 1 source files read, 1 apps read, 0 findings');

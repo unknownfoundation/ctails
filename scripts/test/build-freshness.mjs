@@ -6,7 +6,7 @@ import { resolveParts } from '../build/parts.mjs';
 import { openSourceFiles } from '../repository/source-files.mjs';
 
 const BUILT_DIRECTORY = 'dist';
-const SHARED_INPUTS = Object.freeze(['src/family', 'scripts/build', 'scripts/lib/balloon-catalogue.mjs', 'scripts/lib/first-load.mjs', 'scripts/check/html.mjs', 'package.json',
+const SHARED_INPUTS = Object.freeze(['src/family', 'src/shared', 'scripts/build', 'scripts/lib/balloon-catalogue.mjs', 'scripts/lib/first-load.mjs', 'scripts/check/html.mjs', 'package.json',
   'scripts/check/weight/budgets.json', 'LICENSE', 'LICENSE-CONTENT']);
 const require = createRequire(import.meta.url);
 
@@ -50,8 +50,8 @@ function missingResource(dist, manifest, pages) {
 
 export function findBuildProblem(root, product) {
   const sources = openSourceFiles(root);
-  const app = join(root, 'src/apps', product);
-  const dist = resolve(app, BUILT_DIRECTORY);
+  const app = join(root, 'src', product);
+  const dist = resolve(root, 'src/apps', product, BUILT_DIRECTORY);
   if (!statSync(join(dist, product, 'index.html'), { throwIfNoEntry: false })?.isFile()) return 'missing build';
   const { pages } = JSON.parse(sources.read(join(app, 'pages.json'), 'utf8'));
   const manifest = JSON.parse(sources.read(join(app, 'build.json'), 'utf8'));
@@ -73,10 +73,10 @@ export function findBuildProblem(root, product) {
       } else yield* fileTimes(sources.resolvePhysicalFile(logical));
     }
   }
-  for (const folder of [app, join(root, 'src/family')]) {
+  for (const folder of [app, join(root, 'data', product), join(root, 'src/family'), join(root, 'src/shared')]) {
     for (const time of readSourceTimes(folder)) newestSource = Math.max(newestSource, time);
   }
-  for (const source of SHARED_INPUTS.filter(path => path !== 'src/family').map(path => join(root, path))) {
+  for (const source of SHARED_INPUTS.filter(path => !['src/family', 'src/shared'].includes(path)).map(path => join(root, path))) {
     for (const time of fileTimes(source)) newestSource = Math.max(newestSource, time);
   }
   for (const time of fileTimes(dist)) {

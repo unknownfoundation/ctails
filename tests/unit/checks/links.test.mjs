@@ -111,7 +111,7 @@ describe('links check', () => {
   });
 
   it('ends red, with the reason, on a tree with no built page', () => {
-    const result = runCheck('links', makeTree({ 'src/apps/cloudsoup/x.mjs': '// x\n' }));
+    const result = runCheck('links', makeTree({ 'src/cloudsoup/x.mjs': '// x\n' }));
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('links: read no built pages: no site has a built page (build the sites)'));
   });

@@ -24,7 +24,7 @@ let hooksRead = 0;
 const isHook = (call, s) => (call === BY_ID ? ID.test(s) : NAMES_A_HOOK.test(s) && !UNFINISHED.test(s));
 
 for (const a of APPS) {
-  const build = join(ROOT, 'src/apps', a, 'build.json');
+  const build = join(ROOT, 'src', a, 'build.json');
   const scripts = pathExists(build) && JSON.parse(read(build)).scripts;
   if (!scripts) continue;
   const where = new Map(), held = new Map();

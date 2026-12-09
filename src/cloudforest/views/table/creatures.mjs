@@ -1,7 +1,7 @@
 // The creatures on the stump carry their own drawing and pointer target.
 import { T } from '../../build/locales.mjs';
 import { drawing } from '../../build/drawings.mjs';
-import { CREATURE_HEDGEHOG, CREATURE_MUSHROOM, CREATURE_MUSHROOMS } from '../../../apps/cloudforest/consts/seats.mjs';
+import { CREATURE_HEDGEHOG, CREATURE_MUSHROOM, CREATURE_MUSHROOMS } from '../../engine/seats.mjs';
 
 // Crop the family cloud to its own bounding box so the creature stands over its centre.
 const CLOUD_VIEW_BOX = '8 14 48 34';

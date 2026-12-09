@@ -1,5 +1,4 @@
 // Probe npm's test entry points with one file from each suite.
-import { writeFixtureMap } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
@@ -45,7 +44,7 @@ function runTests(args, { unitSource = testSource(unitTitle), chrome = process.e
     [nodeVersionPath]: readFileSync(new URL(nodeVersionPath, site), 'utf8'),
     'tests/lib/browser.mjs': readFileSync(new URL('../../lib/browser.mjs', import.meta.url), 'utf8'),
     'tests/lib/score.mjs': readFileSync(new URL('../../lib/score.mjs', import.meta.url), 'utf8'),
-    'src/apps/cloudsunset/data/register/index.json': { checkedOn: '2000-01-01' },
+    'data/cloudsunset/register/index.json': { checkedOn: '2000-01-01' },
     [unitProbe]: unitSource,
     [buildProbe]: preparedTest(buildTitle),
     [integrationProbe]: preparedTest(integrationTitle),
@@ -135,7 +134,7 @@ for (const [script, expectedTitles] of [
   });
 }
 
-const products = ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset', 'system'];
+const products = ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset'];
 const distributions = ['dist', ...products.map(product => `src/apps/${product}/dist`)];
 const publishedScript = 'const query = new URLSearchParams();';
 const reviewScript = 'const query = new URLSearchParams(location.search);';
@@ -155,7 +154,7 @@ for (const hasPublishedBuild of [true, false]) {
   it(hasPublishedBuild ? 'the build suite preserves a plain distribution and its publication check' :
     'the build suite leaves distribution folders absent when no builds existed', () => {
     const delivered = [...products.map(product => `src/apps/${product}/dist/${product}`),
-      ...products.filter(product => product !== 'system').map(product => `dist/${product}`)];
+      ...products.map(product => `dist/${product}`)];
     const root = makeTree({
       'package.json': { ...manifest, scripts: { ...manifest.scripts, build: 'node prepare.mjs' } },
       'prepare.mjs': `import { mkdirSync, writeFileSync } from 'node:fs';
@@ -165,7 +164,7 @@ for (const hasPublishedBuild of [true, false]) {
           writeFileSync(folder + '/index.html', '<script src="home.js"></script>');
           writeFileSync(folder + '/home.js', review ? ${JSON.stringify(reviewScript)} : ${JSON.stringify(publishedScript)});
         }`,
-      ...Object.fromEntries(products.map(product => [`src/apps/${product}/pages.json`, { pages: {}, states: [] }])),
+      ...Object.fromEntries(products.map(product => [`src/${product}/pages.json`, { pages: {}, states: [] }])),
       'tests/unit/probes/review.build.mjs': `import { it } from 'node:test';
         import assert from 'node:assert/strict';
         import { readFileSync } from 'node:fs';
@@ -179,8 +178,6 @@ for (const hasPublishedBuild of [true, false]) {
       ])) : {}),
     });
     cpSync(new URL('scripts/', site), join(root, 'scripts'), { recursive: true });
-  writeFixtureMap(root);
-    writeFixtureMap(root);
     const env = { ...process.env };
     delete env.NODE_TEST_CONTEXT;
     delete env.SITE_TEST_BUILD_READY;
@@ -189,7 +186,7 @@ for (const hasPublishedBuild of [true, false]) {
     if (hasPublishedBuild) {
       const before = check();
       assert.equal(before.code, 0, before.lines.join('\n'));
-      assert.equal(before.last, 'review-addresses: 5 published pages read, 5 scripts read, 0 findings');
+      assert.equal(before.last, 'review-addresses: 4 published pages read, 4 scripts read, 0 findings');
     }
     const before = distributionContents(root);
     assert.equal(before.filter(([, contents]) => contents !== null).length, hasPublishedBuild ? distributions.length : 0);
@@ -205,7 +202,7 @@ for (const hasPublishedBuild of [true, false]) {
 
 it('a failed build restores every prior distribution and publication file', () => {
   const delivered = [...products.map(product => `src/apps/${product}/dist/${product}`),
-    ...products.filter(product => product !== 'system').map(product => `dist/${product}`)];
+    ...products.map(product => `dist/${product}`)];
   const root = makeTree({
     'package.json': { ...manifest, scripts: { ...manifest.scripts, build: 'node prepare.mjs' } },
     'prepare.mjs': `import { mkdirSync, writeFileSync } from 'node:fs';
@@ -218,7 +215,7 @@ it('a failed build restores every prior distribution and publication file', () =
       writeFileSync(forest + '/home.js', ${JSON.stringify(reviewScript)});
       console.error('midway build failed after writing review output');
       process.exitCode = 1;`,
-    ...Object.fromEntries(products.map(product => [`src/apps/${product}/pages.json`, { pages: {}, states: [] }])),
+    ...Object.fromEntries(products.map(product => [`src/${product}/pages.json`, { pages: {}, states: [] }])),
     ...Object.fromEntries(delivered.flatMap(folder => [
       [folder + '/index.html', '<script src="home.js"></script>'], [folder + '/home.js', publishedScript],
     ])),
@@ -226,7 +223,6 @@ it('a failed build restores every prior distribution and publication file', () =
     'tests/unit/probes/review.build.mjs': testSource(buildTitle),
   });
   cpSync(new URL('scripts/', site), join(root, 'scripts'), { recursive: true });
-  writeFixtureMap(root);
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   delete env.SITE_TEST_BUILD_READY;
@@ -234,7 +230,7 @@ it('a failed build restores every prior distribution and publication file', () =
   const check = () => runCheck('review-addresses', root);
   const published = check();
   assert.equal(published.code, 0, published.lines.join('\n'));
-  assert.equal(published.last, 'review-addresses: 5 published pages read, 5 scripts read, 0 findings');
+  assert.equal(published.last, 'review-addresses: 4 published pages read, 4 scripts read, 0 findings');
   const before = distributionContents(root);
   assert.equal(before.filter(([, contents]) => contents !== null).length, distributions.length);
 

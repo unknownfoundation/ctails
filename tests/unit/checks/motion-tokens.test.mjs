@@ -3,22 +3,22 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const sheet = 'src/family/components/motion/motion.css';
+const sheet = 'src/shared/views/motion.css';
 const scale = { items: [{ tokens: [
   { name: '--d-2', $value: '200ms' }, { name: '--e-out', $value: 'ease-out' },
 ] }] };
-const check = content => runCheck('motion-tokens', makeTree({ [sheet]: content, 'src/family/tokens/scale.tokens.json': scale }));
+const check = content => runCheck('motion-tokens', makeTree({ [sheet]: content, 'src/shared/tokens/scale.tokens.json': scale }));
 
 describe('Family motion check', () => {
   after(removeTrees);
 
-  const soup = 'src/apps/cloudsoup/components/rows/rows.css';
-  const balloon = 'src/apps/cloudballoon/components/choices/choices.css';
+  const soup = 'src/cloudsoup/components/rows/rows.css';
+  const balloon = 'src/cloudballoon/components/choices/choices.css';
   const example = 'docs/examples/rows.css';
-  const script = 'src/apps/cloudsoup/features/rows.mjs';
-  const localTokens = 'src/apps/cloudsoup/cloudsoup.tokens.json';
-  const siblingTokens = 'src/apps/cloudballoon/cloudballoon.tokens.json';
-  const familyTokens = 'src/family/tokens/rows.tokens.json';
+  const script = 'src/cloudsoup/features/rows.mjs';
+  const localTokens = 'src/cloudsoup/styles/cloudsoup.tokens.json';
+  const siblingTokens = 'src/cloudballoon/styles/tokens.json';
+  const familyTokens = 'src/shared/tokens/rows.tokens.json';
   const timing = 'opacity var(--row-time) var(--e-out)';
   const use = `.row { transition: ${timing}; }`;
   const inline = `row.style.transition = '${timing}';`;
@@ -41,7 +41,7 @@ describe('Family motion check', () => {
       ['accepts a family JSON alias in an inline transition', { [script]: inline, [familyTokens]: tokenAlias, [balloon]: inactive }, 3, 1, []],
     ]) {
       it(`R05 ${claim} through the ${entry}`, () => {
-        const root = makeTree({ 'src/family/tokens/scale.tokens.json': scale, ...files });
+        const root = makeTree({ 'src/shared/tokens/scale.tokens.json': scale, ...files });
         const result = runCheck(command, root, args);
         const sources = sourceCount + siblingFiles;
         const declarations = 1 + siblingFiles * defaultSiblingDeclarations;
@@ -64,9 +64,9 @@ describe('Family motion check', () => {
     const preference = ['prefers', 'reduced', 'motion'].join('-');
     const flight = "return window.matchMedia('(" + preference + ": reduce)').matches;";
     const checkFlights = source => runCheck('motion-tokens', makeTree({
-      'src/apps/cloudforest/features/table-motion.mjs': source,
+      'src/cloudforest/managers/scene/table-motion.mjs': source,
       [sheet]: '.card { animation: flight var(--d-2) var(--e-out) }',
-      'src/family/tokens/scale.tokens.json': scale,
+      'src/shared/tokens/scale.tokens.json': scale,
     }));
     assert.equal(checkFlights(flight).code, 0);
     assert.equal(checkFlights(flight + '\n' + flight).code, 1);
@@ -77,20 +77,18 @@ describe('Family motion check', () => {
     const guard = `@media (${preference}: no-preference) {
       .lantern { --firefly-motion: drift; }
     }`;
-    const lantern = 'src/apps/cloudforest/components/table/pile/pile.css';
-    const guide = 'docs/cloudforest/ui-design-system.html';
+    const lantern = 'src/cloudforest/views/table/pile.css';
     const checkLantern = files => runCheck('motion-tokens', makeTree({
-      'src/family/tokens/scale.tokens.json': scale,
+      'src/shared/tokens/scale.tokens.json': scale,
       [sheet]: '.picture { animation: drift var(--d-2) var(--e-out) }',
       ...files,
     }));
-    assert.equal(checkLantern({ [lantern]: guard, [guide]: JSON.stringify(guard) }).code, 0);
+    assert.equal(checkLantern({ [lantern]: guard }).code, 0);
     for (const files of [
       { [lantern]: guard + '\n' + guard },
       { [lantern]: guard.replace('.lantern', '.title') },
       { [lantern]: guard.replace('}\n', '} .table { animation: none; }\n') },
       { [soup]: guard },
-      { [guide]: JSON.stringify(guard + '\n' + guard) },
     ]) {
       const result = checkLantern(files);
       assert.equal(result.code, 1, result.lines.join('\n'));
@@ -115,9 +113,9 @@ describe('Family motion check', () => {
 
   it('FM.05 the motion check rejects raw inline transition timing', () => {
     const transition = value => runCheck('motion-tokens', makeTree({
-      'src/family/tokens/scale.tokens.json': scale,
+      'src/shared/tokens/scale.tokens.json': scale,
       [sheet]: '.sheet { transition: none }',
-      'src/apps/cloudsoup/features/open-rows.js': `row.style.transition = ${value};`,
+      'src/cloudsoup/managers/navigation/open-rows.js': `row.style.transition = ${value};`,
     }));
     for (const value of ["'transform 320ms ease-out'", "'transform ' + css('--d-2') + ' ' + css('--e-out')"]) {
       const result = transition(value);

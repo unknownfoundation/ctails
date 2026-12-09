@@ -11,8 +11,8 @@ import {createTableEngine as tableEngine} from '../../src/cloudforest/engine/tab
 import {buildReviewPosition as reviewPosition} from '../../src/cloudforest/build/review-position.mjs';
 import {collectGame as collect} from '../../src/cloudforest/engine/games/game-collect.mjs';
 import {lastCardGame} from '../../src/cloudforest/engine/games/game-last-card.mjs';
-import {snapshotKey,CURRENT_GAME_KEY} from '../../src/apps/cloudforest/lib/table-snapshot.mjs';
-import {seatsForTable} from '../../src/apps/cloudforest/lib/table-seats.mjs';
+import {snapshotKey,CURRENT_GAME_KEY} from '../../src/cloudforest/adapters/table-snapshot.mjs';
+import {seatsForTable} from '../../src/cloudforest/engine/table-seats.mjs';
 import { createSeededRandom as seeded } from '../../src/shared/adapters/random.mjs';
 
 function openingFor(rank){

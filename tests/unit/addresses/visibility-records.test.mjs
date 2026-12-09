@@ -14,7 +14,7 @@ const PROPERTY = 'page_address';
 function writeRecord(t, schema) {
   const root = mkdtempSync(join(tmpdir(), 'visibility-records-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const folder = join(root, 'src/apps', PRODUCT, 'data');
+  const folder = join(root, 'src', PRODUCT, 'data');
   mkdirSync(join(folder, 'example'), { recursive: true });
   mkdirSync(join(folder, 'schemas', 'example'), { recursive: true });
   writeFileSync(join(folder, 'schemas/example/records.schema.json'), JSON.stringify(schema));

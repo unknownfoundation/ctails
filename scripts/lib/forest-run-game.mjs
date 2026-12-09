@@ -2,7 +2,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { createSeededRandom } from '../../src/shared/adapters/random.mjs';
 import { clockwiseSeat, handZone } from '../../src/cloudforest/engine/hands.mjs';
-import { restoreTime } from '../../src/apps/cloudforest/lib/table-time.mjs';
+import { restoreTime } from '../../src/cloudforest/engine/table-time.mjs';
 import { forestPlayer } from './forest-run-player.mjs';
 import { forestRunActivity } from './forest-run-activity.mjs';
 

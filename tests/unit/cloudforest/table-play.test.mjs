@@ -12,7 +12,7 @@ import { card, makeSeats, pickSeededAction, storeFixture, storedSnapshot } from 
 import { makeDeck, startBoardGame } from './board-game-position.mjs';
 
 import { buildEffectiveRules as effectiveRules } from '../../../src/cloudforest/build/rules.mjs';
-import RULES from '../../../src/apps/cloudforest/data/rules/book.json' with { type: 'json' };
+import RULES from '../../../data/cloudforest/rules/book.json' with { type: 'json' };
 
 const { games, shared } = effectiveRules(RULES);
 const SEEDS = [17, 42, 93];

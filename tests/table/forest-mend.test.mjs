@@ -10,7 +10,7 @@ import {boardView} from '../../src/cloudforest/views/table/board-view.mjs';
 import {siteWord} from '../../src/cloudforest/build/locales.mjs';
 import {TABLE_LAYOUT} from '../../src/cloudforest/build/config.mjs';
 import {E} from '../../scripts/build/escape.mjs';
-import {changeCover,initialTime,settleTime} from '../../src/apps/cloudforest/lib/table-time.mjs';
+import {changeCover,initialTime,settleTime} from '../../src/cloudforest/engine/table-time.mjs';
 import {openPage} from '../../scripts/look/page.mjs';
 import {forestIndex,forestOrigin,openTable,setHandCount} from './table-page.mjs';
 

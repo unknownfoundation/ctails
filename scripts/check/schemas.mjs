@@ -21,7 +21,7 @@ const MAX_PER_FILE = 20;   // findings listed for one file before the rest are c
 const ANNOTATIONS = ['$comment'];
 
 for (const a of APPS) {
-  for (const f of walk(join(ROOT, 'src/apps', a, 'content'), (n) => n.endsWith('.json') && !n.endsWith('.schema.json'))) {
+  for (const f of walk(join(ROOT, 'data', a, 'content'), (n) => n.endsWith('.json') && !n.endsWith('.schema.json'))) {
     filesRead++;
     const s = f.replace(/\.json$/, '.schema.json');
     if (!pathExists(s)) { findings.push(`${rel(f)}: no schema beside it (${basename(s)})`); continue; }

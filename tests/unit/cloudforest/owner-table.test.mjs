@@ -9,12 +9,12 @@ import { TABLE_LAYOUT } from '../../../src/cloudforest/build/config.mjs';
 import {layoutTable} from '../../../src/cloudforest/managers/scene/table-layout.mjs';
 import { parse, walk } from '../../../scripts/check/html.mjs';
 
-const app=new URL('../../../src/apps/cloudforest/',import.meta.url);
+const app=new URL('../../../src/cloudforest/',import.meta.url);
 const read=path=>readFileSync(resolveSourceUrl(new URL(path,app)),'utf8');
 const games=['last-card','collect','ladder','flash'];
 
 it('OW.08 rule illustrations have no card or icon shadow',()=>{
-  assert.match(read('components/shared/rules/rules.css'),/\.rule-picture :is\([^}]+\{[^}]*box-shadow:\s*none;[^}]*filter:\s*none/);
+  assert.match(read('views/rules/rules.css'),/\.rule-picture :is\([^}]+\{[^}]*box-shadow:\s*none;[^}]*filter:\s*none/);
 });
 
 it('OW.09 card throw uses a short, soft sound without an upward sweep',()=>{
@@ -29,7 +29,7 @@ it('OW.10 elapsed game time shows each second in HH:MM:SS',()=>{
   const readings=[];
   const context={DATA:{shared:{timer:{signals:[],lastTicks:[]}}},table:{},
     $:()=>({}),MS_PER_S:1000,CLOCK_MINUTE:60};
-  runInNewContext(read('features/clock.js')+
+  runInNewContext(read('managers/table/clock-display.js')+
     '\npaintElapsed=(_element,reading,duration)=>capture(reading,duration);'+
     '\npaintTableClock({activeMs:751000}); paintTableClock({activeMs:752000});',
   {...context,capture:(reading,duration)=>{if (/H/.test(duration)) readings.push(reading);}});
@@ -38,21 +38,21 @@ it('OW.10 elapsed game time shows each second in HH:MM:SS',()=>{
 });
 
 it('OW.11 the revealed answer keeps the highlight and the footer gap',()=>{
-  const css=read('components/table/question/question.css');
+  const css=read('views/table/question.css');
   assert.doesNotMatch(css,/\[data-revealed\][^{]*h2\.ask[^}]+background:\s*transparent/);
   assert.match(css,/\.question-window \.question-actions\s*\{[^}]*padding-block-start:\s*var\(--window-row-gap\)/);
 });
 
 it('OW.12 Ladder uses the owl’s table place, and on a wide screen its speech is placed as Last card’s',()=>{
-  const css=read('components/table/table/table.css');
+  const css=read('views/table/table.css');
   assert.doesNotMatch(css,/data-engine="ladder"\] \.table-owl\s*\{/);
   assert.doesNotMatch(css,/--ladder-w/);
 });
 
 it('OW.13 every game can replay the timed speech by pressing the owl',()=>{
-  const presses=['features/managers/table/card-names.js','features/presses.js','features/managers/scene/creature-motion.js'].map(read).join('\n');
+  const presses=['managers/table/card-names.js','managers/table/card-presses.js','managers/scene/creature-motion.js'].map(read).join('\n');
   assert.match(presses,/if \(creature\.classList\.contains\('c-owl'\)\) showTableSpeech\(\)/);
-  const speech=read('features/owl-prompt.js');
+  const speech=read('managers/table/owl-prompt.js');
   assert.match(speech,/speech\.animate\([^;]+fill:'forwards'/);
   // OX.23 shares the branch click's cue with an automatic showing of the speech.
   assert.match(speech,/if \(soundOn\) play\('critter'\)/);
@@ -71,7 +71,7 @@ it('OW.14 the wide table uses the same hedgehog and mushroom places across every
 });
 
 it('OW.15 Ladder’s caption has the same width before and during the lift',()=>{
-  const css=read('components/table/seat/seat.css');
+  const css=read('views/table/seat.css');
   assert.match(css,/data-engine="ladder"\] \.seat \.hand:not\(\[data-hand-scroll\]\) > li:not\(:last-child\) \.caption/);
 });
 
@@ -86,14 +86,14 @@ it('OW.16 the three hand games use the same laid tilt under overlap',()=>{
 });
 
 it('OW.18 the game button opens the first setting directly and keeps a separate Rules link',()=>{
-  assert.match(read('features/setup.js'),/setGame\(game\);\s*openSet\(1, opener\)/);
+  assert.match(read('managers/setup/setup.js'),/setGame\(game\);\s*openSet\(1, opener\)/);
   // the rules are a page of their own, reached by a link on the game's card
-  assert.match(read('components/setup/game-choice/game-choice.mjs'),/class="g-rules"/);
-  assert.doesNotMatch(read('components/shared/rules/rules.mjs'),/class="btn r-next"/);
+  assert.match(read('views/setup/game-choice.mjs'),/class="g-rules"/);
+  assert.doesNotMatch(read('views/rules/rules.mjs'),/class="btn r-next"/);
 });
 
 it('OW.19 the gold outline of the deck button and the front of the stack have the same transform',()=>{
-  const css=read('components/shared/card/card.css');
+  const css=read('views/table/card.css');
   assert.match(css,/\.stack :is\(\.cb:nth-child\(3\), #draw-card\)\s*\{[^}]*translate/);
 });
 
@@ -101,7 +101,7 @@ it('the visible owl reads the scene prompt even when handed retired deck fields'
   const speech={children:[],replaceChildren(...children){this.children=children;},append(child){this.children.push(child);}};
   const prompt={parentElement:{classList:{contains:()=>true}}};
   const tableScene={plates:{one:{keys:[2]}}};
-  const paint=runInNewContext(read('features/owl-prompt.js')+'\npaintTableOwl',{
+  const paint=runInNewContext(read('managers/table/owl-prompt.js')+'\npaintTableOwl',{
     tableScene,SHORT_OWL_LINE:'.owl-line',table:{},$:selector=>selector==='.owl-line' ? speech : prompt,
     boardNames:()=>({one:'One'}),findActor:()=>null,
     playingGame:{standings:()=>[{seat:'one',keys:[2]}]},
@@ -125,7 +125,7 @@ it('the visible owl reads the scene prompt even when handed retired deck fields'
 });
 
 it('setup opens on the configured two seats in every game that allows two, a replay and an address keeping theirs',()=>{
-  const source=read('features/areas.js');
+  const source=read('managers/setup/areas.js');
   const start=source.indexOf('  function openingSeats(');
   const body=source.slice(start,source.indexOf('\n  }\n',start)+4);
   const openingSeats=runInNewContext(body+'\nopeningSeats',{});
@@ -147,7 +147,7 @@ it('one moss cloud stands at the stump’s top-left and one, the front one, at t
 });
 
 it('Escape with nothing open over the table pauses it and from the pause plays on; another window keeps Escape',()=>{
-  const source=['features/managers/table/card-names.js','features/presses.js','features/managers/scene/creature-motion.js'].map(read).join('\n');
+  const source=['managers/table/card-names.js','managers/table/card-presses.js','managers/scene/creature-motion.js'].map(read).join('\n');
   const start=source.indexOf('  function toggleTablePause(');
   const body=source.slice(start,source.indexOf('\n  }\n',start)+4);
   const sent=[];
@@ -167,7 +167,7 @@ it('Escape with nothing open over the table pauses it and from the pause plays o
 });
 
 it('RM.03 Escape pause and resume return focus to the same card after the hand repaints',()=>{
-  const presses=['features/managers/table/card-names.js','features/presses.js','features/managers/scene/creature-motion.js'].map(read).join('\n');
+  const presses=['managers/table/card-names.js','managers/table/card-presses.js','managers/scene/creature-motion.js'].map(read).join('\n');
   const start=presses.indexOf('  function toggleTablePause(');
   const toggle=presses.slice(start,presses.indexOf('\n  }',start)+4);
   const secondId='second-card';
@@ -182,7 +182,7 @@ it('RM.03 Escape pause and resume return focus to the same card after the hand r
     sendPlay:()=>{position.covers=['pause'];document.activeElement={};},
     resumePlaying:()=>{position.covers=[];},
   };
-  const escape=runInNewContext(read('features/focus.js')+toggle+`
+  const escape=runInNewContext(read('managers/table/focus.js')+toggle+`
     visiblePlayTarget=element=>Boolean(element);
     focusPlay=element=>record(element);
     () => {
@@ -211,7 +211,7 @@ it('the corner’s suit sign is filled in its card’s colour with white lines a
     const symbol=sprite.match(new RegExp('<symbol id="s-'+suit+'".*?</symbol>','s'))[0];
     assert.ok(symbol.includes('class="suit-shape" data-suit="'+suit+'"'),suit);
   }
-  const css=read('components/shared/card/card.css');
+  const css=read('views/table/card.css');
   assert.match(css,/\.suit-shape \{ fill: var\(--c\); stroke: var\(--paper\); \}/);
   assert.match(css,/\.last-card-face \.corner \{[^}]*padding-block-end:/);
 });
@@ -221,7 +221,7 @@ it('Flash’s kinds wear the suit of their colour: what a cone, how a leaf, when
   for (const [kind,suit] of [['what','cone'],['how','leaf'],['when','acorn'],['which','mushroom']]) {
     assert.match(sprite,new RegExp('<symbol id="s-'+kind+'" viewBox="0 0 24 24"><use href="#s-'+suit+'"/></symbol>'),kind);
   }
-  const css=read('components/shared/card/card.css');
+  const css=read('views/table/card.css');
   for (const [kind,suit] of [['what','cone'],['how','leaf'],['when','acorn'],['which','mushroom']]) {
     assert.match(css,new RegExp('\\[data-suit="'+suit+'"\\] \\{ --c: var\\(--'+kind+'\\);'),suit);
   }
@@ -230,8 +230,8 @@ it('Flash’s kinds wear the suit of their colour: what a cone, how a leaf, when
 it('a joker’s corner is a star alone, on Last card and Collect, while its spoken name stays Joker',async()=>{
   const words=JSON.parse(read('locales/card.json'));
   assert.equal(words.jokerMark,'★');
-  const {renderLastCardFace:lastCardFace}=await import(resolveSourceUrl(new URL('components/shared/card/last-card-face.mjs',app)));
-  const {collectFace}=await import(resolveSourceUrl(new URL('components/table/game-collect/collect-face.mjs',app)));
+  const {renderLastCardFace:lastCardFace}=await import(resolveSourceUrl(new URL('views/table/last-card-face.mjs',app)));
+  const {collectFace}=await import(resolveSourceUrl(new URL('views/table/collect-face.mjs',app)));
   const word=key=>({'card.jokerMark':'★','card.joker':'Joker'})[key] ?? key;
   const escape=text=>String(text);
   const last=lastCardFace({id:'j1',rank:'joker',kind:'joker',artId:'moth'},
@@ -251,7 +251,7 @@ it('the deck count stays inside the front back and the follow disc belongs to th
 });
 
 it('every owl line is set in one face and weight: the cloud sets it, and no line inside sets its own',()=>{
-  const css=read('components/table/table/table.css');
+  const css=read('views/table/table.css');
   // the table's owl and the pause's owl speak in one bubble, set in one place
   assert.match(css,/:is\(\.table-speech > p, \.pause-bubble\) \{[^}]*font: 700 /);
   for (const [,selector,body] of css.matchAll(/([^{}]*)\{([^}]*)\}/g)) {
@@ -262,7 +262,7 @@ it('every owl line is set in one face and weight: the cloud sets it, and no line
 it('every owl line, the deal’s and any without a short form included, is shown in the one visible line with the seat\u2019s portrait for its name',()=>{
   const visible={replaceChildren(...nodes){this.nodes=nodes;}},prompt={};
   const t={starter:'a',seats:[{id:'a',animals:['fox']},{id:'b',animals:['owl']}],question:{seats:['b']}};
-  const page=runInNewContext(read('features/owl-prompt.js')+'\nshowTableSpeech=()=>{};({paintDealOwl,paintShortOwl})',{
+  const page=runInNewContext(read('managers/table/owl-prompt.js')+'\nshowTableSpeech=()=>{};({paintDealOwl,paintShortOwl})',{
     table:{},SHORT_OWL_LINE:'.owl-line',$:selector=>selector==='.owl-line'?visible:prompt,
     tableScene:{dealOwl:{key:'dealing',index:0}},boardNames:()=>({a:'Fox'}),
     DATA:{shared:{owlVariants:{dealing:['{name} deals.'],question:['{answerer} answers.']}},owlBoardLines:{}},
@@ -276,34 +276,34 @@ it('every owl line, the deal’s and any without a short form included, is shown
 });
 
 it('every suit sign, the deck\u2019s badge and the owl\u2019s cloud included, is filled in its suit\u2019s colour with white lines',()=>{
-  assert.match(read('components/shared/card/card.css'),/\.suit-shape \{ fill: var\(--c\); stroke: var\(--paper\); \}/);
+  assert.match(read('views/table/card.css'),/\.suit-shape \{ fill: var\(--c\); stroke: var\(--paper\); \}/);
 });
 
 it('S1.07 the hand rise follows hover or visible keyboard focus',()=>{
-  const css=read('components/table/seat/seat.css');
+  const css=read('views/table/seat.css');
   assert.doesNotMatch(css,/[^{}]*:focus-within[^{}]*\{[^}]*--raise/);
   assert.match(css,/:hover,\s*:has\(\.pick:focus-visible\)\)[^{]*\{[^}]*--raise/);
 });
 
 it('the shared seat stylesheet leaves the deck controls to their owning stylesheet',()=>{
-  assert.doesNotMatch(read('components/table/seat/seat.css'),/#draw-card\b/);
-  const deckControls=read('components/table/game-collect/collect.css');
+  assert.doesNotMatch(read('views/table/seat.css'),/#draw-card\b/);
+  const deckControls=read('views/table/collect.css');
   assert.match(deckControls,/#draw-card:focus-visible/);
   assert.match(deckControls,/#draw-card:enabled[^{}]*\{[^}]*--edge-play/);
 });
 
 it('S1.08 enabled faces in a hand and the current plate use the playable edge; an action card\'s rim steps inside it; Flash\'s board carries none',()=>{
-  const css=read('components/table/seat/seat.css');
+  const css=read('views/table/seat.css');
   for (const selector of ['.pick:enabled > .card','.seat[aria-current="true"] .plate']) {
     assert.ok(css.split('}').some(rule=>rule.split('{').at(-2)?.includes(selector) &&
       rule.includes('outline: var(--edge-play) solid var(--gold)')),selector);
   }
   assert.match(css,/\.pick:enabled > \.last-card-face:has\(\.effect-corner\)::before \{ inset: var\(--edge-play\); \}/);
-  assert.match(read('components/table/game-flash/game-flash.css'),/\.table\[data-game="flash"\] \.card \{ outline: none; \}/);
+  assert.match(read('views/table/flash.css'),/\.table\[data-game="flash"\] \.card \{ outline: none; \}/);
 });
 
 it('S1.14 free-standing signs inherit their suit fill and white line',()=>{
-  const css=read('components/shared/card/card.css');
+  const css=read('views/table/card.css');
   for (const [file,suits] of [['sprite',['cone','leaf','acorn','mushroom']]]) {
     const drawing=read('assets/drawings/'+file+'.svg');
     for (const suit of suits) {
@@ -312,8 +312,8 @@ it('S1.14 free-standing signs inherit their suit fill and white line',()=>{
     }
   }
   assert.match(css,/\.suit-shape \{ fill: var\(--c\); stroke: var\(--paper\); \}/);
-  assert.match(read('components/table/pile/pile.mjs'),/data-suit=.*suitShape/);
-  assert.match((read('features/managers/scene/award-timing.js')+read('features/end.js')),/rank.dataset.suit = suit;[\s\S]*?class="sign"/);
+  assert.match(read('views/table/pile.mjs'),/data-suit=.*suitShape/);
+  assert.match((read('managers/scene/award-timing.js')+read('managers/table/ending.js')),/rank.dataset.suit = suit;[\s\S]*?class="sign"/);
 });
 
 it('draws the moth and the firefly as the ladybird and the crow are drawn: in lines, with a gem of each of the four suits',()=>{

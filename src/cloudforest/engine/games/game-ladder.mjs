@@ -1,5 +1,5 @@
 // The rung changes when the verdict is given and stays within the chosen height.
-import {STATE_QUESTION,VERDICT_RIGHT,VERDICT_WRONG} from '../../../apps/cloudforest/consts/states.mjs';
+import {STATE_QUESTION,VERDICT_RIGHT,VERDICT_WRONG} from '../states.mjs';
 import {GAME} from '../offer.mjs';
 import {prepareRankedGame} from '../questions/ranked-supply.mjs';
 import {rankSeats} from '../table-rank.mjs';

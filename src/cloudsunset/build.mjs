@@ -2,12 +2,12 @@
 // config/, for the day the register was checked, or the day given (it reads no clock),
 // checks it, and fails on any problem.
 //
-//   node src/apps/cloudsunset/build.mjs [--checked-on=YYYY-MM-DD]      (or: node scripts/build/build.mjs cloudsunset, which also bundles)
+//   node src/cloudsunset/build.mjs [--checked-on=YYYY-MM-DD]      (or: node scripts/build/build.mjs cloudsunset, which also bundles)
 import { requireWebSearchRules } from '../../scripts/build/web-search-words.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_CONFIG } from './build/config.mjs';
-import { CHECKED_DAY, ENTRIES, RENAMES, VERSIONS } from '../apps/cloudsunset/build/content.mjs';
+import { CHECKED_DAY, ENTRIES, RENAMES, VERSIONS } from './build/content.mjs';
 import { ABOUT_WORDS, readOwnWords, usedWordKeys } from './build/locales.mjs';
 import { OUTPUT_FOLDER } from './build/paths.mjs';
 import { problems, warn } from '../../scripts/build/problems.mjs';
@@ -35,7 +35,7 @@ function parseRequestedDay(args) {
   if (at < 0) return CHECKED_DAY;
   const day = args[at] === CHECKED_ON ? args[at + 1] : args[at].slice(CHECKED_ON.length + 1);
   if (!ISO_DAY_PATTERN.test(day ?? '')) {
-    console.error('usage: node src/apps/cloudsunset/build.mjs [--checked-on=YYYY-MM-DD]');
+    console.error('usage: node src/cloudsunset/build.mjs [--checked-on=YYYY-MM-DD]');
     process.exit(2);
   }
   return day;

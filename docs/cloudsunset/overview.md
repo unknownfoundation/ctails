@@ -12,7 +12,7 @@ Search filters by name, including both names of a rename. Open an entry for its 
 
 [States](states.md) gives the month and day parameter forms and the entry addresses. Open an earlier day to see which deadlines are still ahead of it. Select a day further along the dial to see which entries move to “Ended by”. The page registry holds the exact dates for those checks.
 
-[Keyboard](keyboard.md) lists dial and register actions. The [Design System](ui-design-system.html#entries) shows the dial, search and entry states. Use [Cases](cases.md) for frame, press and motion coverage. A comparison needs a [reference build or design](../repository/testing.md#browser-runs).
+[Keyboard](keyboard.md) lists dial and register actions. The Design System shows the dial, search and entry states. Use [Cases](cases.md) for frame, press and motion coverage. A comparison needs a [reference build or design](../repository/testing.md#browser-runs).
 
 ## Maintain the Register
 
@@ -22,8 +22,8 @@ Edit Sunset’s interface labels in its locale namespaces. The [interface words 
 
 | File or Folder | What to Open It For |
 |---|---|
-| [App locales](../../src/apps/cloudsunset/locales/) | Edit register headings, dial labels and messages. |
-| [Page registry](../../src/apps/cloudsunset/pages.json) | Set the review addresses and their expected states. |
-| [Build manifest](../../src/apps/cloudsunset/build.json) | Set the resources included in the product build. |
+| [App locales](../../src/cloudsunset/locales/) | Edit register headings, dial labels and messages. |
+| [Page registry](../../src/cloudsunset/pages.json) | Set the review addresses and their expected states. |
+| [Build manifest](../../src/cloudsunset/build.json) | Set the resources included in the product build. |
 
 The build places the register in the page and the browser handles the dial, search and entry controls. The [repository conventions](../repository/conventions.md) explain the app’s source layout. See [Build](../repository/build.md) for its output.

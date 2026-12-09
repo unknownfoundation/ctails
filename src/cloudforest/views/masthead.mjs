@@ -31,4 +31,4 @@ const renderLargeMasthead = () => `<div class="mh mh-large"><h1 class="mh-in">${
 const renderSmallMasthead = () => `<div class="mh mh-small"><p class="mh-in">${renderSmallLogo()}${renderMastheadWords()}</p></div>`;
 const renderHomeMasthead = () => `<div class="mh mh-small"><a class="mh-in" href="index.html">${renderSmallLogo()}${renderMastheadWords()}</a></div>`;
 
-export { renderLargeMasthead, renderSmallMasthead, renderHomeMasthead, renderLargeMasthead as mastheadLarge, renderSmallMasthead as mastheadSmall };
+export { renderLargeMasthead, renderSmallMasthead, renderHomeMasthead };

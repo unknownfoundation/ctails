@@ -5,7 +5,6 @@
 import { join, relative } from 'node:path';
 import { ROOT, ALL_APPS, only, read, walkGenerated, report } from './lib.mjs';
 import { checkFile, realContext } from './built.mjs';
-import { follow } from './refs.mjs';
 import { withPseudoBuild } from './pseudo-locale/build.mjs';
 import { scanMarkup, validateRows } from './pseudo-locale/scan.mjs';
 import { scanPart } from './pseudo-locale/parts.mjs';
@@ -23,34 +22,11 @@ function inspectSite(site, allowed, built) {
   const { dist, build } = built;
   const context = realContext(site);
   if (site === 'cloudforest') {
-    const data = join(ROOT, 'src/apps', site, 'data');
+    const data = join(ROOT, 'data', site);
     const pages = JSON.parse(read(join(data, 'deck/pages.json')));
     const cards = JSON.parse(read(join(data, 'deck/cards.json')));
     const serviceNames = new Map(pages.map(page => [page.service.id,page.service.name]));
     context.forest = { serviceNames, cards: new Map(cards.map(card => [card.id, card])), pages: new Map(pages.map(page => [page.id, page])) };
-  }
-  if (site === 'system') {
-    const editorialRecords = new Map();
-    // The built editorial reference is stable when its backing registry moves.
-    const soundKeyEditorialFile = 'src/family/keys.json';
-    context.editorial = reference => {
-      const match = /^([^#]+)#(.+)$/.exec(reference);
-      if (!match) return { found: false };
-      const [, editorialFile, fieldPath] = match;
-      const recordFile = editorialFile === soundKeyEditorialFile ? 'src/family/storage-keys.json'
-        : /^[a-z]+\.json$/.test(editorialFile) ? join('src/apps/system/content', editorialFile) : null;
-      if (!recordFile) return { found: false };
-      if (!editorialRecords.has(editorialFile)) {
-        editorialRecords.set(editorialFile, JSON.parse(read(join(ROOT, recordFile))));
-      }
-      return follow(editorialRecords.get(editorialFile), fieldPath);
-    };
-    const colours = new Map();
-    for (const block of JSON.parse(read(join(ROOT, 'src/family/tokens/palettes.tokens.json'))).items) {
-      const product = /^\[data-product="(\w+)"\]$/.exec(block.selector)?.[1];
-      if (product) for (const token of block.tokens) if (token.name) colours.set(product + '/' + token.name.slice(2), token.$value);
-    }
-    context.palette = ref => colours.get(ref);
   }
   const options = { site, context, allowed, used };
   const pages = walkGenerated(dist, name => name.endsWith('.html'));
@@ -85,7 +61,7 @@ function inspectSite(site, allowed, built) {
 let exceptions = 0;
 try {
   const listed = readList('sites.json');
-  if (!Array.isArray(listed) || !listed.every(site => ALL_APPS.includes(site)) || listed.length !== new Set(listed).size) throw new Error('sites.json must list distinct site names from src/apps/');
+  if (!Array.isArray(listed) || !listed.every(site => ALL_APPS.includes(site)) || listed.length !== new Set(listed).size) throw new Error('sites.json must list distinct site names from src/');
   if (only && !ALL_APPS.includes(only)) throw new Error(`${only}: unknown site`);
   const sites = (DRY ? ALL_APPS : listed).filter(site => !only || site === only);
   if (DRY && !sites.length) throw new Error('no sites to dry-run');

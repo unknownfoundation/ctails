@@ -8,7 +8,7 @@ import { ICONS } from '../../build/paths.mjs';
 import { areaNames, rankField } from '../../build/page-data.mjs';
 import { serviceNameWithoutPrefix } from '../../build/content.mjs';
 import { suitWord } from '../../engine/deck/deck-vocabulary.mjs';
-import { AREA_CAPTION } from '../../../apps/cloudforest/consts/captions.mjs';
+import { AREA_CAPTION } from '../../engine/captions.mjs';
 
 function suitShape(suit) {
   const key = suitWord(suit);

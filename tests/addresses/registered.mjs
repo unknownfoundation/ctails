@@ -5,7 +5,7 @@ import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
 
 export function forestStateLabels(root) {
   return Object.fromEntries(['score','clock'].map(name =>
-    [name,JSON.parse(openSourceFiles(root).read(join('src/apps/cloudforest/locales',name+'.json'),'utf8'))]));
+    [name,JSON.parse(openSourceFiles(root).read(join('src/cloudforest/locales',name+'.json'),'utf8'))]));
 }
 
 export function registeredAddresses(product, root) {
@@ -22,31 +22,6 @@ export function registeredAddresses(product, root) {
     addresses.set(address, state);
   }
   return [...addresses.values()];
-}
-
-export function readSystemState(address, expected) {
-  const url = new URL(address, 'https://pages.invalid/');
-  if (!location.pathname.endsWith(url.pathname) ||
-    location.search !== url.search || location.hash !== url.hash || document.title !== expected.title) return false;
-  const fragment = url.hash.slice(1);
-  const target = fragment ? document.getElementById(fragment) : document;
-  const heading = target?.querySelector(fragment ? ':is(h2, h3)' : 'h1');
-  if (heading?.textContent.trim() !== expected.heading || !heading.checkVisibility()) return false;
-  if (expected.specimens) {
-    return expected.specimens.length > 0 && expected.specimens.every(([selector, count = 1]) => {
-      const examples = [...target.querySelectorAll(selector)].filter(example => example.checkVisibility());
-      return examples.length === count;
-    });
-  }
-  if (!expected.specimen || !target.querySelector(expected.specimen)) return false;
-  if (expected.count === undefined) return true;
-  if (document.documentElement.dataset.sounds !== 'ready' ||
-    target.querySelectorAll(expected.specimen).length !== expected.count) return false;
-  const levels = [...target.querySelectorAll('[data-level]')];
-  const { words } = JSON.parse(document.getElementById('snd-data').textContent);
-  return levels.length === expected.count && levels.every(level =>
-    expected.mute ? level.textContent === words.unavailable : Boolean(level.textContent.trim()) &&
-      level.textContent !== words.unavailable);
 }
 
 export function reachedState(request, ...visit) {

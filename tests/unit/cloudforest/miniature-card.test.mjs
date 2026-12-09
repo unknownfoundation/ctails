@@ -5,6 +5,6 @@ import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
 
 it('FM.06 the card stylesheet has no miniature card variant without a renderer', () => {
-  const card = readFileSync(resolveSourceUrl('src/apps/cloudforest/components/shared/card/card.css'), 'utf8');
+  const card = readFileSync(resolveSourceUrl('src/cloudforest/views/table/card.css'), 'utf8');
   assert.doesNotMatch(card, /\.mc\b/);
 });

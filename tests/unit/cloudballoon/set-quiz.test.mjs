@@ -18,12 +18,12 @@ it('Set the quiz renders the three time radios and carries their selection into 
     return elements.get(selector);
   }
   const code = [
-    'src/apps/cloudballoon/lib/engine/quiz-availability.mjs',
-    'src/apps/cloudballoon/lib/quiz-setup.mjs',
-    'src/apps/cloudballoon/components/views/quiz/setup-options.js',
-    'src/apps/cloudballoon/features/managers/session/start-sitting.js',
-    'src/apps/cloudballoon/features/question-part-loader.js',
-    'src/apps/cloudballoon/features/set-quiz.js',
+    'src/cloudballoon/engine/quiz-availability.mjs',
+    'src/cloudballoon/engine/quiz-setup.mjs',
+    'src/cloudballoon/views/quiz/setup-options.js',
+    'src/cloudballoon/managers/session/start-sitting.js',
+    'src/cloudballoon/adapters/question-part-loader.js',
+    'src/cloudballoon/managers/session/quiz-setup.js',
   ].map(path => readFileSync(resolveSourceUrl(path), 'utf8').replace(/^export /gm, '')).join('\n');
   const questionForDraw = question('one');
   const scope = element('row');

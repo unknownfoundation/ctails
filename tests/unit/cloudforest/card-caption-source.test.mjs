@@ -8,19 +8,19 @@ import { join } from 'node:path';
 import {describe,it} from 'node:test';
 import {fileURLToPath} from 'node:url';
 
-const APP=fileURLToPath(new URL('../../../src/apps/cloudforest/',import.meta.url));
-const SOURCE_FOLDERS=['build','components','features','lib','locales'];
+const APP=fileURLToPath(new URL('../../../src/cloudforest/',import.meta.url));
+const SOURCE_FOLDERS=['build','views','managers','adapters','engine','styles','config','locales'];
 const SOURCE_FILE=/\.(?:mjs|js|css|json)$/;
-const CARD_COMPONENT='components/shared/card/card.mjs';
+const CARD_COMPONENT='views/table/card.mjs';
 
 // the files that read a field of a card's service, each for a job that is not a caption
 const FILES_READING_SERVICE_IS_ANSWER=[
-  'components/shared/game-data/game-data.mjs',
-  'components/table/games/board-view.mjs'
+  'build/game-data.mjs',
+  'views/table/board-view.mjs'
 ];
 const FILES_READING_SERVICE_NAME=[
-  'components/table/games/board-view.mjs',
-  'features/end.js'
+  'views/table/board-view.mjs',
+  'managers/table/ending.js'
 ];
 
 const filesUnder=folder=>listSourceEntries(join(APP,folder)).flatMap(entry=>
@@ -35,7 +35,7 @@ describe('Where a card\'s caption is decided',()=>{
   });
 
   it('keeps each caption kind in the shared card component',()=>{
-    assert.deepEqual(sourcesMentioning(/<span class="caption/).filter(file=>file!=='components/table/game-flash/view.mjs'),['components/shared/card/area-card-caption.mjs','components/table/game-collect/collect-face.mjs']);
+    assert.deepEqual(sourcesMentioning(/<span class="caption/).filter(file=>file!=='views/table/flash-board.mjs'),['views/table/area-card-caption.mjs','views/table/collect-face.mjs']);
   });
 
   it('keeps the field that says a card\'s service is its answer to the card component, the deck parts',()=>{
@@ -43,8 +43,8 @@ describe('Where a card\'s caption is decided',()=>{
   });
 
   it('lets only the files that name a service for another job read a card\'s service name',()=>{
-    const readers=sourcesMentioning(/page\.service\b|page\.shortService|shortService/).filter(file=>file!==CARD_COMPONENT);
-    assert.deepEqual(readers,FILES_READING_SERVICE_NAME);
+    const readers=sourcesMentioning(/page\.service\b|page\.shortService|shortService/).filter(file=>file!==CARD_COMPONENT).sort();
+    assert.deepEqual(readers,FILES_READING_SERVICE_NAME.toSorted());
   });
 
   it('leaves no bare mark in a caption: the word and the style of the unknown service are gone',()=>{

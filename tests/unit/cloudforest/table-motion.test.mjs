@@ -8,7 +8,7 @@ import {runInNewContext} from 'node:vm';
 import {startCollect} from './collect-table-fixture.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 
-const features=new URL('../../../src/apps/cloudforest/features/',import.meta.url);
+const features=new URL('../../../src/cloudforest/',import.meta.url);
 const read=name=>readFileSync(resolveSourceUrl(new URL(name,features)),'utf8');
 
 function motionElement(){
@@ -29,7 +29,7 @@ describe('Table motion',()=>{
   it('resizing a paused flight and continuing releases the next move and its press gate',async()=>{
     const table=motionElement(),window=new EventTarget();
     const accepted=[];
-    const manager=runInNewContext(read('table-motion.mjs')+['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(read).join('\n')+`
+    const manager=runInNewContext(read('managers/scene/table-motion.mjs')+['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(read).join('\n')+`
       readScene=()=>({moves:[],cues:[]});
       paintPosition=()=>{};
       playing={table:{},actions:()=>[{type:'draw'}],send:async action=>accepted.push(action.type)};
@@ -60,7 +60,7 @@ describe('Table motion',()=>{
     for(const [kind,started,lights] of [['deal',true,true],['board-deal',true,false],['deal',false,false]]){
       const lantern=Promise.withResolvers(),flights=[];
       let lighting=false;
-      const move=runInNewContext(read('table-motion.mjs')+`
+      const move=runInNewContext(read('managers/scene/table-motion.mjs')+`
         moveToSlots=(cards,kind)=>flights.push([Array.from(cards),kind]);
         moveOpeningDeal`,{
         flights,Array,table:motionElement(),receiveHandCard(){},OPENING_DEAL:'data-opening-deal',layOutTable(){},
@@ -103,7 +103,7 @@ describe('Table motion',()=>{
     window.ForestBoards={focusAfterTableAction:noop};
     // The browser settles each finite animation. Wall-clock timers do not receive that finish.
     window.setTimeout=noop;
-    const view=runInNewContext(['entrance.js','table-motion.mjs','managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js','managers/table/table-control-routing.js','play-question.js','board-play.js'].map(read).join('\n')+`
+    const view=runInNewContext(['managers/scene/entrance.js','managers/scene/table-motion.mjs','managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js','managers/table/table-control-routing.js','managers/table/question-window.js','managers/table/deferred-board-views.js'].map(read).join('\n')+`
       playing=session;
       questionWindow=sheet;
       readScene=(t,events)=>tableSceneFor(t,playing.actions(),events);
@@ -152,7 +152,7 @@ describe('Table motion',()=>{
     }
   });
   it('Flash board flights reach the face at 600 ms and hand deals at 900 ms',async()=>{
-    const flight=runInNewContext(read('table-motion.mjs')+'\ncardFlight',{
+    const flight=runInNewContext(read('managers/scene/table-motion.mjs')+'\ncardFlight',{
       ms:key=>({'--dur-board-card':600,'--dur-card-move':900})[key],tok:()=>'ease-out'});
     for(const [kind,duration] of [['board-deal',600],['deal',900]]){
       const face=motionElement();
@@ -164,7 +164,7 @@ describe('Table motion',()=>{
   });
   it('the shuffle sounds both riffles and reveals the deck and count on the lay',async()=>{
     const deck=motionElement(),count=motionElement(),pile=motionElement(),sounds=[];
-    const shuffle=runInNewContext("const PILE_STACK='.pile-stack';\n"+read('table-motion.mjs')+'\nshufflePile',{
+    const shuffle=runInNewContext("const PILE_STACK='.pile-stack';\n"+read('managers/scene/table-motion.mjs')+'\nshufflePile',{
       table:motionElement(),previousView:null,window:{matchMedia:()=>({matches:false})},
       FRONT_STACK:'.stack',DECKS_LEFT:'.count',soundOn:true,SOUND_KNOCK:'knock',play:name=>sounds.push(name),
       $:selector=>({'.stack':deck,'.count':count,'.pile-stack':pile})[selector],

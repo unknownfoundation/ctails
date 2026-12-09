@@ -11,7 +11,7 @@ import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mj
 import { settings } from '../../../src/cloudforest/adapters/table-settings.mjs';
 import { answers } from '../../../src/cloudforest/adapters/answer-history.mjs';
 import { playSession } from '../../../src/cloudforest/managers/table/play-session.mjs';
-import { isSnapshot,samePosition } from '../../../src/apps/cloudforest/lib/table-snapshot.mjs';
+import { isSnapshot,samePosition } from '../../../src/cloudforest/adapters/table-snapshot.mjs';
 import { flashGame as flash, findFlashQuestionForSlot as flashQuestionForSlot } from '../../../src/cloudforest/engine/games/game-flash.mjs';
 import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
 import { bindReadingSheet } from '../../../src/shared/interaction/reading-sheet.mjs';
@@ -40,13 +40,13 @@ const exclusive = operation => operation();
 const startInputs = {seed:9,tableId:'first-table',now:0};
 const defaults = {game:'flash',seats:makeSeats(1),areas:['one'],way:'aloud',answerSeconds:60,captionShown:true};
 const newKeeper = (store, validate=engine.validate) => savedGame({store,exclusive,validate});
-const playTableScript = ['src/apps/cloudforest/features/managers/table/table-opening.js','src/apps/cloudforest/features/managers/table/table-session-actions.js','src/apps/cloudforest/features/managers/table/table-painting.js','src/apps/cloudforest/features/managers/table/table-leaving.js'].map(path=>readFileSync(resolveSourceUrl(path),'utf8')).join('\n');
-const endScript = ['managers/scene/award-timing','end'].map(name=>readFileSync(resolveSourceUrl('src/apps/cloudforest/features/'+name+'.js'),'utf8')).join('\n');
-const setupScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/setup.js'),'utf8');
-const startScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/start.js'),'utf8');
-const addressScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/address.js'),'utf8');
-const dialogsScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/dialogs.js'),'utf8');
-const soundScript = ['sound-player.js', 'sound/sound-synthesis.js', 'sound.js'].map(name => readFileSync(resolveSourceUrl('src/family/features/' + name), 'utf8')).join('\n');
+const playTableScript = ['src/cloudforest/managers/table/table-opening.js','src/cloudforest/managers/table/table-session-actions.js','src/cloudforest/managers/table/table-painting.js','src/cloudforest/managers/table/table-leaving.js'].map(path=>readFileSync(resolveSourceUrl(path),'utf8')).join('\n');
+const endScript = ['managers/scene/award-timing.js', 'managers/table/ending.js'].map(name=>readFileSync(resolveSourceUrl('src/cloudforest/'+name),'utf8')).join('\n');
+const setupScript = readFileSync(resolveSourceUrl('src/cloudforest/managers/setup/setup.js'),'utf8');
+const startScript = readFileSync(resolveSourceUrl('src/cloudforest/managers/setup/start-table.js'),'utf8');
+const addressScript = readFileSync(resolveSourceUrl('src/cloudforest/adapters/address.js'),'utf8');
+const dialogsScript = readFileSync(resolveSourceUrl('src/cloudforest/managers/table/about-sheet.js'),'utf8');
+const soundScript = ['sound/sound-player.js', 'sound/sound-synthesis.js', 'sound/sound-preference.js'].map(name => readFileSync(resolveSourceUrl('src/shared/' + name), 'utf8')).join('\n');
 
 function visit(store=storeFixture(), tableEngine=engine, tableId=startInputs.tableId) {
   const keeper = newKeeper(store,tableEngine.validate);
@@ -103,7 +103,7 @@ async function finish(play,check=()=>{}) {
 }
 
 function catalogue() {
-  return readFileSync(resolveSourceUrl('src/apps/cloudforest/components/setup/game-choice/game-choice.mjs'),'utf8');
+  return readFileSync(resolveSourceUrl('src/cloudforest/views/setup/game-choice.mjs'),'utf8');
 }
 
 async function openPlainForest(store) {

@@ -16,19 +16,19 @@ const root = fileURLToPath(new URL('../../../',import.meta.url));
 const parent = join(root,'.tmp/scratch');
 mkdirSync(parent,{recursive:true});
 const work = mkdtempSync(join(parent,'profile-sample-'));
-const sites = ['cloudballoon','cloudforest','cloudsoup','cloudsunset','system'];
+const sites = ['cloudballoon','cloudforest','cloudsoup','cloudsunset'];
 const catalogue = '<article><h3><a href="?step=3&amp;game=ladder">Setup</a></h3></article><td><a href="../cloudballoon/index.html?state=review">Quiz</a></td><a href="credits.html">Foot</a>';
 const page = 'cloudballoon/index.html';
 const actualCatalogue = catalogue.replace('href="?step','href="index.html?step');
 function put(path,text) { mkdirSync(resolve(path,'..'),{recursive:true}); writeFileSync(path,text); }
 for (const site of sites) {
-  const app = join(work,'src/apps',site);
+  const app = join(work,'src',site);
   const page = site+'/index.html';
   const state = site==='cloudforest' ? '?step=3&game=ladder' : '?state=review';
   put(join(app,'pages.json'),JSON.stringify({pages:{[page]:{params:{[site==='cloudforest'?'step':'state']:''}}},states:[{page,state,wait:1234}]}));
-  put(join(app,'dist',page),'<h1>Review</h1>');
+  put(join(work,'src/apps',site,'dist',page),'<h1>Review</h1>');
   put(join(work,'dist',page),'<h1>Ordinary</h1>');
-  put(join(app,'dist',site,'main.css'),'@media (width >= 80rem) {} @media (max-height: 50rem) {} @media (forced-colors: active) {} @media (prefers-reduced-motion: reduce) {}');
+  put(join(work,'src/apps',site,'dist',site,'main.css'),'@media (width >= 80rem) {} @media (max-height: 50rem) {} @media (forced-colors: active) {} @media (prefers-reduced-motion: reduce) {}');
 }
 put(join(work,'src/apps/cloudforest/dist/cloudforest/review-cases.html'),actualCatalogue);
 function command(...args) {
@@ -164,7 +164,7 @@ test('the browser driver installs a replayable clock and draw, and applies the r
     const touch=requests.findIndex(row=>row.method==='Emulation.setTouchEmulationEnabled' && row.params.enabled===true);
     assert.ok(touch>=0 && touch<requests.findIndex(row=>row.method==='Page.navigate' && row.params.url===url));
     const source=requests.find(row=>row.method==='Page.addScriptToEvaluateOnNewDocument').params.source;
-    const stamp=JSON.parse(readFileSync(join(root,'src/apps/cloudsunset/data/register/index.json'))).checkedOn+'T12:00:00Z';
+    const stamp=JSON.parse(readFileSync(join(root,'data/cloudsunset/register/index.json'))).checkedOn+'T12:00:00Z';
     const observed=runInNewContext('const window=globalThis;'+source+';[Date.now(),new Date().toISOString(),Math.random()]');
     assert.deepEqual(Array.from(observed),[Date.parse(stamp),new Date(stamp).toISOString(),0.35861058719456196]);
   }finally{await page.close();}

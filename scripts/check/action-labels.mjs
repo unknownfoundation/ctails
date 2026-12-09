@@ -10,7 +10,7 @@ const ATTRIBUTE_SELECTOR = /\[(?:[^\]"']|"[^"]*"|'[^']*')*\]/g;
 const START_DECLARATION = /(?:^|;)\s*((?:text-align|justify-content|justify-items)\s*:\s*(?:start|left|flex-start|self-start))(?=\s*(?:!important\s*)?(?:;|$))/;
 const RULE = /([^{}]+)\{([^{}]*)\}/g;
 const findings = [];
-const folders = [join(ROOT, 'src/family'), ...APPS.map(app => join(ROOT, 'src/apps', app))];
+const folders = [join(ROOT, 'src/family'), join(ROOT, 'src/shared'), ...APPS.map(app => join(ROOT, 'src', app))];
 const sheets = folders.flatMap(folder => walk(folder, name => name.endsWith('.css')));
 
 for (const file of sheets) {

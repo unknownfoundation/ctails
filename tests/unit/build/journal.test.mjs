@@ -18,7 +18,7 @@ const removal = {
 
 function journalTree(t, files) {
   const root = makeTree({
-    'src/apps/cloudsoup/pages.json': registry,
+    'src/cloudsoup/pages.json': registry,
     [journal]: [removal],
     ...Object.fromEntries(Object.values(removal.frames.before).map(path => [path, 'Held frame'])),
     ...files,

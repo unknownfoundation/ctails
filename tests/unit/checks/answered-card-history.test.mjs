@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const LOCALE = 'src/apps/cloudforest/locales/leave.json';
-const HOOK = 'src/apps/cloudballoon/features/reset-answered.js';
+const LOCALE = 'src/cloudforest/locales/leave.json';
+const HOOK = 'src/cloudballoon/features/reset-answered.js';
 
 describe('FR.16 answered card history', () => {
   after(removeTrees);
 
-  const balloon = 'src/apps/cloudballoon/locales/leave.json';
+  const balloon = 'src/cloudballoon/locales/leave.json';
   const check = label => runCheck('all', makeTree({
     [LOCALE]: { retry: 'Retry missed' },
     [balloon]: { action: label },

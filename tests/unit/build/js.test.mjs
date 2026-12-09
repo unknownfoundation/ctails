@@ -31,7 +31,7 @@ const REPOSITORY = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 
 const SITE = 'demo';
 const BUNDLE = 'demo/app.js';
 const LIB = 'src/family/lib';
-const CORE = 'src/apps/demo/features/core.js';
+const CORE = 'src/demo/features/core.js';
 const FAILED = 1;
 const TIMES_TWO = 2;
 const TIMES_THREE = 3;
@@ -57,7 +57,7 @@ function makeRoot(files, parts, settings = {}) {
   for (const file of ['js.mjs', 'code-walk.mjs', 'review-addresses.mjs', 'registered-queries.mjs']) {
     copyFileSync(join(REPOSITORY, 'scripts', 'build', file), join(root, 'scripts', 'build', file));
   }
-  const all = { ...files, 'src/apps/demo/build.json': JSON.stringify({ scripts: { out: BUNDLE, head: ['demo'], parts, ...settings } }) };
+  const all = { ...files, 'src/demo/build.json': JSON.stringify({ scripts: { out: BUNDLE, head: ['demo'], parts, ...settings } }) };
   for (const [path, text] of Object.entries(all)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -95,7 +95,7 @@ describe('js', () => {
 
   it('moving and renaming a listed script part preserves the delivered bytes', () => {
     const part = 'out.result = 17;\n';
-    const moved = 'src/apps/demo/components/result/result.js';
+    const moved = 'src/demo/components/result/result.js';
     const root = makeRoot({ [CORE]: part }, [CORE]);
     const reference = build(root);
     assert.equal(reference.status, 0, reference.stderr);
@@ -103,7 +103,7 @@ describe('js', () => {
     const bytes = readFileSync(reference.bundlePath);
     mkdirSync(dirname(join(root, moved)), { recursive: true });
     renameSync(join(root, CORE), join(root, moved));
-    const manifestPath = join(root, 'src/apps/demo/build.json');
+    const manifestPath = join(root, 'src/demo/build.json');
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
     manifest.scripts.parts = [moved];
     writeFileSync(manifestPath, JSON.stringify(manifest));
@@ -151,10 +151,10 @@ describe('js', () => {
   });
 
   it('LY.04 joins manifest-ordered imports from a feature or component to its app library and between app components', () => {
-    const library = 'src/apps/demo/lib/double.mjs';
-    const question = 'src/apps/demo/components/question/question-view.mjs';
-    const report = 'src/apps/demo/components/end-report/report-view.mjs';
-    const feature = 'src/apps/demo/features/count.mjs';
+    const library = 'src/demo/lib/double.mjs';
+    const question = 'src/demo/components/question/question-view.mjs';
+    const report = 'src/demo/components/end-report/report-view.mjs';
+    const feature = 'src/demo/features/count.mjs';
     const files = {
       [library]: DOUBLE,
       [question]: "import { double } from '../../lib/double.mjs';\nexport const shown = double(3);\n",
@@ -169,8 +169,8 @@ describe('js', () => {
   });
 
   it('LY.04 refuses a cross-folder import unless the manifest lists its dependency earlier', () => {
-    const library = 'src/apps/demo/lib/double.mjs';
-    const feature = 'src/apps/demo/features/count.mjs';
+    const library = 'src/demo/lib/double.mjs';
+    const feature = 'src/demo/features/count.mjs';
     const files = {
       [library]: DOUBLE,
       [feature]: "import { double } from '../lib/double.mjs';\nexport const counted = double(3);\n",
@@ -282,15 +282,15 @@ describe('js', () => {
   }
 
   it('two feature parts written inside the bundle, at an indent, that each declare one name fail the build, naming both', () => {
-    const files = { 'src/apps/demo/features/one.js': '  var shared = 1;\n', 'src/apps/demo/features/two.js': '  var shared = 2;\n' };
-    const built = build(makeRoot(files, ['src/apps/demo/features/one.js', 'src/apps/demo/features/two.js']));
+    const files = { 'src/demo/features/one.js': '  var shared = 1;\n', 'src/demo/features/two.js': '  var shared = 2;\n' };
+    const built = build(makeRoot(files, ['src/demo/features/one.js', 'src/demo/features/two.js']));
     assert.equal(built.status, FAILED, built.stderr);
-    assert.ok(built.stderr.includes('src/apps/demo/features/one.js') && built.stderr.includes('src/apps/demo/features/two.js'), built.stderr);
+    assert.ok(built.stderr.includes('src/demo/features/one.js') && built.stderr.includes('src/demo/features/two.js'), built.stderr);
     assert.equal(built.written, false);
   });
 
   it('a part that declares a name the build sets itself (PARAM) fails the build, naming the build', () => {
-    const files = { 'src/apps/demo/pages.json': JSON.stringify({ pages: { 'index.html': { params: { view: 'x' } } }, states: [] }), [CORE]: '  var PARAM = 1;\n' };
+    const files = { 'src/demo/pages.json': JSON.stringify({ pages: { 'index.html': { params: { view: 'x' } } }, states: [] }), [CORE]: '  var PARAM = 1;\n' };
     const built = build(makeRoot(files, [CORE]));
     assert.equal(built.status, FAILED, built.stderr);
     assert.ok(built.stderr.includes('"PARAM"') && built.stderr.includes(CORE) && built.stderr.includes('the build'), built.stderr);
@@ -347,7 +347,7 @@ describe('js', () => {
 
   for (const [mode, expected] of [['', false], ['1', true]]) {
     it('RR.01 a typed review query opens a state only in the opted-in build ' + JSON.stringify(mode), () => {
-      const registry = 'src/apps/demo/pages.json';
+      const registry = 'src/demo/pages.json';
       const root = makeRoot({
         [registry]: JSON.stringify({ pages: { 'demo/index.html': { params: { notice: 'Review notice' } } }, states: [] }),
         [CORE]: 'out.open = REVIEW_QUERY.has(PARAM.notice);\n',
@@ -364,7 +364,7 @@ describe('js', () => {
 describe('sound script provenance', () => {
   it('the product sound script preserves its settings without naming source files', () => {
     const settings = { sounds: {} };
-    const text = soundScript({ title: 'Product sound', from: 'src/family/features/sound.js and config/sounds.json', settings, api: 'ProductSound' });
+    const text = soundScript({ title: 'Product sound', from: 'src/shared/sound/sound-preference.js and config/sounds.json', settings, api: 'ProductSound' });
     assert.ok(text.includes(`const SETTINGS = ${JSON.stringify(settings)};`));
     assert.ok(text.includes("const API = 'ProductSound';"));
     assert.doesNotMatch(text, /src\/family\/features\/sound\.js|config\/sounds\.json|\bsound\.js\b|\bsounds\.json\b/);

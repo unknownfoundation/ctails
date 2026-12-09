@@ -4,12 +4,12 @@ import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 import { addRobotsMeta, readRobotsAgents, renderRobotsFile } from '../../../scripts/build/robots.mjs';
 
-const CONFIG = 'src/family/config/robots-agents.json';
+const CONFIG = 'src/shared/config/robots-agents.json';
 const GENERAL = '<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">';
 const NAMED = '<meta name="SampleBot" content="index, follow">';
 const HTML = (head, body = '') => '<!doctype html>\n<html><head>\n<meta charset="utf-8">\n' + head + '\n</head><body>' + body + '</body></html>';
 const SOUP = 'src/apps/cloudsoup/dist/cloudsoup/index.html';
-const SYSTEM = 'src/apps/system/dist/system/sounds.html';
+const SUNSET = 'src/apps/cloudsunset/dist/cloudsunset/index.html';
 const ASSEMBLED = 'dist/index.html';
 
 function checkPage(path, html) {
@@ -20,7 +20,7 @@ describe('crawler metadata in built pages', () => {
   after(removeTrees);
   for (const [title, path, html, expected] of [
     ['requires the general policy in a product', SOUP, HTML(NAMED), /missing robots meta/],
-    ['requires the named policy in a system page', SYSTEM, HTML(GENERAL), /missing SampleBot meta/],
+    ['requires the named policy in a Sunset page', SUNSET, HTML(GENERAL), /missing SampleBot meta/],
     ['requires the general policy at the assembled root', ASSEMBLED, HTML(NAMED), /missing robots meta/],
     ['refuses an extra policy written elsewhere on the page', SOUP, HTML(GENERAL + '\n' + NAMED, '<META CONTENT="noindex" NAME="OtherBot">'), /outside the family template/],
     ['refuses a differently authored policy in the head', SOUP, HTML(GENERAL + '\n' + NAMED.replace('"index, follow"', '"follow, index"')), /outside the family template/],
@@ -34,10 +34,10 @@ describe('crawler metadata in built pages', () => {
       assert.match(result.lines.join('\n'), expected);
     });
   }
-  it('accepts the shared block in product, system and assembled pages alongside other metadata', () => {
+  it('accepts the shared block in product, Sunset and assembled pages alongside other metadata', () => {
     const page = HTML(GENERAL + '\n' + NAMED + '\n<meta name="description" content="Follow the examples">');
     const result = runCheck('robots', makeTree({
-      [CONFIG]: { allowed: ['SampleBot'] }, [SOUP]: page, [SYSTEM]: page, [ASSEMBLED]: page,
+      [CONFIG]: { allowed: ['SampleBot'] }, [SOUP]: page, [SUNSET]: page, [ASSEMBLED]: page,
     }));
     assert.equal(result.code, 0);
     assert.match(result.last, /3 built pages read, 6 robots metas read, 0 findings$/);

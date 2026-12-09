@@ -8,12 +8,12 @@ import { join } from 'node:path';
 import { setImmediate } from 'node:timers/promises';
 import { gzipSync } from 'node:zlib';
 import { renderListScript } from '../../../scripts/build/parts.mjs';
-import { page as renderPage } from '../../../src/apps/cloudballoon/components/page/page.mjs';
+import { page as renderPage } from '../../../src/cloudballoon/views/page.mjs';
 import { copySourceFiles, makeTree, removeTrees } from '../checks/tree.mjs';
 import { pool } from './fixtures.mjs';
 import { lengthChoices, openArea, openQuizPage, playQuiz } from './startup-page.mjs';
 
-const APP = 'src/apps/cloudballoon';
+const APP = 'src/cloudballoon';
 const BUNDLER = 'scripts/build/js.mjs';
 const read = path => readFileSync(resolveSourceUrl(path), 'utf8');
 const gzip = value => gzipSync(JSON.stringify(value)).toString('base64');
@@ -47,7 +47,7 @@ let bundle;
 
 before(() => {
   const manifest = JSON.parse(read(APP + '/build.json'));
-  const paths = [BUNDLER, 'scripts/build/review-addresses.mjs', 'scripts/build/registered-queries.mjs', 'scripts/build/code-walk.mjs', APP + '/build.json', APP + '/pages.json', APP + '/consts/keyboard.json', 'src/family/consts/keyboard.json', ...manifest.scripts.parts];
+  const paths = [BUNDLER, 'scripts/build/review-addresses.mjs', 'scripts/build/registered-queries.mjs', 'scripts/build/code-walk.mjs', APP + '/build.json', APP + '/pages.json', APP + '/config/keyboard.json', 'src/shared/config/keyboard.json', ...manifest.scripts.parts];
   const root = makeTree();
   copySourceFiles(root);
   copyFixtureFiles(root, paths);
@@ -55,7 +55,7 @@ before(() => {
     encoding: 'utf8', env: { ...process.env, SITE_REVIEW_ADDRESSES: '1' },
   });
   assert.equal(build.status, 0, build.stderr || build.stdout);
-  bundle = readFileSync(join(root, APP, 'dist', manifest.scripts.out), 'utf8');
+  bundle = readFileSync(join(root, 'src/apps/cloudballoon/dist', manifest.scripts.out), 'utf8');
 });
 after(removeTrees);
 

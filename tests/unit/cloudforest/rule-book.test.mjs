@@ -23,7 +23,7 @@ import { cards as collectCards } from './sheet-table.mjs';
 import { makeSeats, card, storeFixture, storeSnapshot } from './fixtures.mjs';
 
 const exported = readForest().rules;
-const source = new URL('../../../src/apps/cloudforest/config/rules/', import.meta.url);
+const source = new URL('../../../src/cloudforest/config/rules/', import.meta.url);
 const scratch = mkdtempSync(join(tmpdir(), 'forest-rule-book-'));
 const cards = Array.from({length:240}, (_, index) => card(String(index), {
   band:['low','middle','court','ace'][index % 4], rank:['2','8','J','A'][index % 4]

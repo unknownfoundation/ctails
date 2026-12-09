@@ -24,8 +24,8 @@ const context = { closedSets: () => SETS, word: (key) => WORDS[key] };
 const shows = (value, key, text, set = SET) => `<b data-closed-set="${set}" data-closed-value="${value}"${key ? ` data-label="${key}"` : ''}>${text}</b>`;
 const run = (body, words = MAP) => judge({ site: 'soup', pages: [{ path: 'p.html', tree: parse(`<body>${body}</body>`) }], context, words });
 const findingsOf = (body, words) => run(body, words).findings;
-const treeWithRecords = (page, files = {}) => makeTree({ 'src/apps/cloudsoup/data/schemas/closed-sets.schema.json': { type: 'array', minItems: 1 },
-  'src/apps/cloudsoup/data/closed-sets.json': SETS, 'src/apps/cloudsoup/dist/cloudsoup/index.html': page, 'src/apps/cloudsoup/build.json': {}, ...files });
+const treeWithRecords = (page, files = {}) => makeTree({ 'data/cloudsoup/schemas/closed-sets.schema.json': { type: 'array', minItems: 1 },
+  'data/cloudsoup/closed-sets.json': SETS, 'src/apps/cloudsoup/dist/cloudsoup/index.html': page, 'src/cloudsoup/build.json': {}, ...files });
 
 describe('closed-words judge', () => {
   it('passes a value shown by its word with every value of the set mapped, and counts it', () => {
@@ -92,7 +92,7 @@ describe('closed-words check', () => {
     const root = treeWithRecords(shows('small', 'size.small', 'Small'), {
       'scripts/check/closed-words/sites.json': ['cloudsoup'],
       'scripts/check/closed-words/words.json': { ...MAP, [unused]: {} },
-      'src/apps/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
+      'src/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
     });
     const scoped = runCheck('closed-words', root, ['cloudsoup']);
     assert.equal(scoped.code, 0, scoped.lines.join('\n'));
@@ -110,7 +110,7 @@ describe('closed-words check', () => {
 
   it('reads the closed sets of a made site data by --dry and finds the values the map gives no word', () => {
     const page = `<body>${shows('small', 'size.small', 'Small')}</body>`;
-    const result = runCheck('closed-words', treeWithRecords(page, { 'src/apps/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' } }), ['cloudsoup', '--dry']);
+    const result = runCheck('closed-words', treeWithRecords(page, { 'src/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' } }), ['cloudsoup', '--dry']);
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('closed-words: cloudsoup: the value "small" of the set cloudsoup/areas#size has no word: closed-words/words.json maps none'));
     assert.ok(result.lines.includes('closed-words: cloudsoup: the value "large" of the set cloudsoup/areas#size has no word: closed-words/words.json maps none'));
@@ -120,8 +120,8 @@ describe('closed-words check', () => {
   const check = label => runCheck('all', treeWithRecords(shows('small', 'size.small', 'Small'), {
     'scripts/check/closed-words/sites.json': ['cloudsoup'],
     'scripts/check/closed-words/words.json': MAP,
-    'src/apps/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
-    'src/apps/cloudsoup/build.json': { parts: { out: 'later', files: [{ name: 'sizes', source: 'input.js' }] } },
+    'src/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
+    'src/cloudsoup/build.json': { parts: { out: 'later', files: [{ name: 'sizes', source: 'input.js' }] } },
     'src/apps/cloudsoup/dist/later/sizes.js':
       `window.FamilyParts.register("sizes", ${JSON.stringify(shows('small', 'size.small', label))});`,
   }), ['--check=closed-words']);
@@ -145,8 +145,8 @@ describe('closed-words check', () => {
     const root = treeWithRecords(shows('small', 'size.small', 'Small'), {
       'scripts/check/closed-words/sites.json': ['cloudsoup'],
       'scripts/check/closed-words/words.json': MAP,
-      'src/apps/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
-      'src/apps/cloudsoup/build.json': { parts: { out: 'later', files: [{ name: 'sizes', source: 'input.js' }] } },
+      'src/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
+      'src/cloudsoup/build.json': { parts: { out: 'later', files: [{ name: 'sizes', source: 'input.js' }] } },
       'src/apps/cloudsoup/dist/later/sizes.js': 'window.FamilyParts.register("sizes", "<i>large</i>");',
     });
     const result = runCheck('closed-words', root);
@@ -160,8 +160,8 @@ describe('closed-words check', () => {
     const root = treeWithRecords('<p>Page</p>', {
       'scripts/check/closed-words/sites.json': ['cloudsoup'],
       'scripts/check/closed-words/words.json': MAP,
-      'src/apps/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
-      'src/apps/cloudsoup/build.json': { parts: { out: 'later', files } },
+      'src/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
+      'src/cloudsoup/build.json': { parts: { out: 'later', files } },
       'src/apps/cloudsoup/dist/later/broken.js': 'window.FamilyParts.register("decoy", "<p>Small</p>");',
       'src/apps/cloudsoup/dist/later/sound.js': `window.FamilyParts.register("sound", ${JSON.stringify(shows('large', 'size.large', 'Large'))});`,
     });

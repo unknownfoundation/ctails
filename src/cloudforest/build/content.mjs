@@ -12,7 +12,7 @@ import { warn } from '../../../scripts/build/problems.mjs';
 
 const QUESTION_NOUN = 'question';
 const SERVICE_NOUN = 'service';
-const readData = name => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP, 'data', name + '.json'), 'utf8'));
+const readData = name => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(SOURCE_ROOT, 'data/cloudforest', name + '.json'), 'utf8'));
 const fieldOrder = readData('display/fields');
 const exportedRuleBook = readData('rules/book');
 const read = name => readOrderedRecord('review/' + name);
@@ -27,7 +27,7 @@ const owlLocale = JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP,'locales
 const { table: tableLines, pause: pauseLines, detail, receipt, ...gameLines } = owlLocale;
 export const OWL_BOARD_LINES = Object.freeze(buildOwlVariants({table:tableLines,pause:pauseLines},1));
 export const OWL_VARIANTS = Object.freeze(buildOwlVariants(gameLines,CONFIG.owl.minimumVariants));
-const RULE_SECTIONS = JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP, 'content', 'rule-sections.json'), 'utf8'));
+const RULE_SECTIONS = JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(SOURCE_ROOT, 'data/cloudforest/content', 'rule-sections.json'), 'utf8'));
 
 const createIdLookup = (list, what) => { const recordsById = new Map(list.map((record) => [record.id, record])); return (id) => recordsById.get(id) || (warn(`no ${what} ${id}`), {}); };
 const findService = createIdLookup(SERVICES, SERVICE_NOUN);
@@ -49,8 +49,8 @@ function buildOwlVariants(record,minimum,prefix='') {
 }
 
 export function readReviewCases() {
-  const catalogue=JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP,'content/review/cases.json'),'utf8'));
-  const schema=JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP,'content/review/cases.schema.json'),'utf8'));
+  const catalogue=JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(SOURCE_ROOT,'data/cloudforest/content/review/cases.json'),'utf8'));
+  const schema=JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(SOURCE_ROOT,'data/cloudforest/content/review/cases.schema.json'),'utf8'));
   const findings=validate(schema,catalogue,{root:'review/cases.json',ignore:['$comment']});
   if (findings.length) throw new Error(findings.join('\n'));
   const {states}=JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP,'pages.json'),'utf8'));

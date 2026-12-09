@@ -9,7 +9,7 @@ import { buildRuleFields as ruleFields, buildRuleSource as ruleSource } from '..
 
 const schemas = new Map();
 export function readRecord(site, file, kind = site === 'cloudforest' ? file : basename(file), root = ROOT) {
-  const folder = join(root, 'src/apps', site, 'data');
+  const folder = join(root, 'data', site);
   const schema = join(folder, 'schemas', kind + '.schema.json');
   const sources = openSourceFiles(root);
   if (!schemas.has(schema)) schemas.set(schema, JSON.parse(sources.readFile(schema, 'utf8')));
@@ -80,7 +80,7 @@ function balloon(set, record) {
 function forest(set, record, root) {
   bundledAssets(set, 'cloudforest', record('cloudforest', 'about/credits').assets);
   const exported = record('cloudforest', 'rules/book');
-  const config = join(root,'src/apps/cloudforest/config');
+  const config = join(root,'src/cloudforest/config');
   const sources = openSourceFiles(root);
   const book = buildEffectiveRules(exported,{rulesFolder:join(config,'rules'),sharedConfig:JSON.parse(sources.readFile(join(config,'site.json'),'utf8')),sources});
   set(ruleSource('').setting, ruleFields(book));

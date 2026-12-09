@@ -1,5 +1,4 @@
 // Require a shadow colour token in each public product palette.
-// System has no product palette.
 //   node scripts/check/window-shadow-token.mjs [<site>] [--root=<folder>]
 import { realpathSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { PUBLIC_PRODUCTS } from '../build/places.mjs';
 import { ROOT, APPS, only, read, report } from './lib.mjs';
 
-const PALETTES = 'src/family/tokens/palettes.tokens.json';
+const PALETTES = 'src/shared/tokens/palettes.tokens.json';
 const SHADOW = '--shadow';
 const isComment = row => typeof row?.$comment === 'string';
 
@@ -57,12 +56,6 @@ export function readWindowShadowTokens(root, products) {
 
 const [, entryFile] = process.argv;
 if (entryFile && realpathSync(entryFile) === fileURLToPath(import.meta.url)) {
-  if (only === 'system' && APPS.includes(only)) {
-    report('window-shadow-token', [], [
-      [APPS.length, 'site', undefined, 'without a product palette'],
-      [0, 'product palettes'],
-    ]);
-  }
   const products = only ? PUBLIC_PRODUCTS.filter(product => product === only) : PUBLIC_PRODUCTS;
   const { findings, palettes } = readWindowShadowTokens(ROOT, products);
   report('window-shadow-token', findings, [[palettes, 'product palettes', products.length ? undefined : 'unknown public product']]);

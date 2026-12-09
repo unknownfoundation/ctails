@@ -9,8 +9,8 @@ import { copySourceFiles, makeTree, removeTrees } from '../checks/tree.mjs';
 it('N032 a stylesheet failure stops the product build before resource copying', t => {
   const sentinel = 'resource-copy.txt';
   const root = makeTree({
-    'src/apps/cloudsoup/build.json': { styles: { files: ['src/family/missing.css'], layer: 'cloudsoup', out: 'style.css' } },
-    'src/apps/cloudsoup/build.mjs': 'console.log("page stage ran");',
+    'src/cloudsoup/build.json': { styles: { files: ['src/family/missing.css'], layer: 'cloudsoup', out: 'style.css' } },
+    'src/cloudsoup/build.mjs': 'console.log("page stage ran");',
     'scripts/build/dist.mjs': `import { writeFileSync } from 'node:fs'; writeFileSync('${sentinel}', 'resources ran');`,
     [sentinel]: 'previous resources',
   });
@@ -40,7 +40,7 @@ it('N033 keeps the configured stylesheet order and writes the same bytes on repe
   const root = makeTree({
     [first]: '.first { color: red; }',
     [second]: '.second { color: blue; }',
-    [`src/apps/${site}/build.json`]: { styles: { files: [first, second], layer: site, out: 'style.css' } },
+    [`src/${site}/build.json`]: { styles: { files: [first, second], layer: site, out: 'style.css' } },
   });
   t.after(removeTrees);
   copySourceFiles(root);
@@ -61,11 +61,11 @@ it('N033 keeps the configured stylesheet order and writes the same bytes on repe
 it('joins stylesheet rules in order without source paths or file names', t => {
   const site = 'cloudsunset';
   const first = 'src/family/shared-first.css';
-  const second = 'src/apps/cloudsunset/local-last.css';
+  const second = 'src/cloudsunset/local-last.css';
   const root = makeTree({
     [first]: '/* Authored reason */\na { color: red; }',
     [second]: 'b { color: blue; }',
-    [`src/apps/${site}/build.json`]: { styles: { files: [first, second], layer: site, out: 'style.css' } },
+    [`src/${site}/build.json`]: { styles: { files: [first, second], layer: site, out: 'style.css' } },
   });
   t.after(removeTrees);
   copySourceFiles(root);
@@ -83,7 +83,7 @@ it('joins stylesheet rules in order without source paths or file names', t => {
 
 it('moving and renaming a listed stylesheet and its motion preserves the delivered bytes', t => {
   const site = 'cloudsoup';
-  const app = 'src/apps/' + site;
+  const app = 'src/' + site;
   const css = 'family/chip/chip.css';
   const root = makeTree({
     ['packages/' + css]: 'p { color: red; }',
@@ -103,7 +103,7 @@ it('moving and renaming a listed stylesheet and its motion preserves the deliver
     }));
     const run = spawnSync(process.execPath, [builder, site], { encoding: 'utf8' });
     assert.equal(run.status, 0, run.stderr);
-    return readFileSync(join(root, app, 'dist/style.css'));
+    return readFileSync(join(root, 'src/apps', site, 'dist/style.css'));
   }
 
   const reference = bundle('packages/' + css);
@@ -114,6 +114,6 @@ it('moving and renaming a listed stylesheet and its motion preserves the deliver
   renameSync(join(root, 'src/family/chip'), join(root, 'src/family/badge'));
   renameSync(join(root, 'src/family/badge/chip.css'), join(root, 'src/family/badge/badge.css'));
   renameSync(join(root, 'src/family/badge/chip.motion.css'), join(root, 'src/family/badge/badge.motion.css'));
-  rmSync(join(root, app, 'dist/style.css'));
+  rmSync(join(root, 'src/apps', site, 'dist/style.css'));
   assert.deepEqual(bundle('src/family/badge/badge.css'), reference);
 });

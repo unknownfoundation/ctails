@@ -4,14 +4,14 @@ import { join } from 'node:path';
 import { resolveSourceRoot } from '../../../scripts/repository/source-files.mjs';
 import { FAMILY_SRC as SHARED_SOURCE_FOLDER } from '../../../scripts/build/places.mjs';
 
-const SOURCE_ROOT = resolveSourceRoot(import.meta.url, 'src/apps/cloudsunset/build/paths.mjs');
-const APP = join(SOURCE_ROOT, 'src/apps/cloudsunset');
-const DATA_FOLDER = join(APP, 'data');
+const SOURCE_ROOT = resolveSourceRoot(import.meta.url, 'src/cloudsunset/build/paths.mjs');
+const APP = join(SOURCE_ROOT, 'src/cloudsunset');
+const DATA_FOLDER = join(SOURCE_ROOT, 'data/cloudsunset');
 const CONFIG_FOLDER = join(APP, 'config');
 const LOCALES_FOLDER = join(APP, 'locales');
 const ASSETS = join(APP, 'assets');
 const DRAWINGS_FOLDER = join(ASSETS, 'drawings');
-const OUTPUT_FOLDER = join(APP, 'dist');
+const OUTPUT_FOLDER = join(SOURCE_ROOT, 'src/apps/cloudsunset/dist');
 const PRODUCT_ID = 'cloudsunset';                                           // the page's folder under dist/
 const SHARED_ADDRESS = '../family/';                                          // the family's files, addressed from the page
 

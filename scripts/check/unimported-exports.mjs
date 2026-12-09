@@ -17,17 +17,17 @@ const DECLARATIONS = new Set(['const', 'let', 'var', 'function', 'class']);
 const EXCEPTIONS = new Map([
   ['scripts/generate/docs.mjs#repositoryDocs', 'docs check loads the generator by its fixture root'],
   ['scripts/test/mutate.mjs#default', 'Node loads the custom test reporter by command-line address'],
-  ['src/apps/cloudforest/components/table/game-collect/collect-face.mjs#collectAim', 'board-views generator exposes this renderer to the table'],
-  ['src/apps/cloudforest/features/seat-measurements.mjs#measureSeats', 'board-views generator exposes the layout reader'],
-  ['src/apps/cloudforest/features/managers/scene/table-lights.mjs#calculateDeckSpotlight', 'board-views generator exposes the deck light'],
-  ['src/apps/cloudforest/features/managers/scene/table-lights.mjs#calculateHandSpotlight', 'board-views generator exposes the hand light'],
-  ['src/apps/cloudforest/lib/game-ladder.mjs#findLadderWeight', 'board-views generator exposes the scheduled game weight'],
+  ['src/cloudforest/views/table/collect-face.mjs#collectAim', 'board-views generator exposes this renderer to the table'],
+  ['src/cloudforest/managers/scene/seat-measurements.mjs#measureSeats', 'board-views generator exposes the layout reader'],
+  ['src/cloudforest/managers/scene/table-lights.mjs#calculateDeckSpotlight', 'board-views generator exposes the deck light'],
+  ['src/cloudforest/managers/scene/table-lights.mjs#calculateHandSpotlight', 'board-views generator exposes the hand light'],
+  ['src/cloudforest/engine/games/game-ladder.mjs#findLadderWeight', 'board-views generator exposes the scheduled game weight'],
   // the repository's integration (src/integration_v2), outside the site, loads these by the module's path
-  ['src/apps/cloudsoup/consts/content.mjs#LEVELS_OPEN', 'integration v2 reads the open levels of the export'],
-  ['src/apps/cloudsoup/consts/content.mjs#SECTION_USE', 'integration v2 places a service use in its section'],
-  ['src/apps/cloudsoup/consts/content.mjs#SECTION_ELSE', 'integration v2 places an alternative in its section'],
-  ['src/apps/cloudsunset/build/config.mjs#ENTRY_ICONS', 'integration v2 checks every entry icon'],
-  ['src/apps/cloudsunset/build/config.mjs#RENAME_ANCHORS', 'integration v2 checks every rename anchor'],
+  ['src/cloudsoup/reference/record-kinds.mjs#LEVELS_OPEN', 'integration v2 reads the open levels of the export'],
+  ['src/cloudsoup/reference/record-kinds.mjs#SECTION_USE', 'integration v2 places a service use in its section'],
+  ['src/cloudsoup/reference/record-kinds.mjs#SECTION_ELSE', 'integration v2 places an alternative in its section'],
+  ['src/cloudsunset/build/config.mjs#ENTRY_ICONS', 'integration v2 checks every entry icon'],
+  ['src/cloudsunset/build/config.mjs#RENAME_ANCHORS', 'integration v2 checks every rename anchor'],
 ]);
 
 function literal(token) {
@@ -152,7 +152,7 @@ function graph(modules) {
 function joinedReaders(modules, exported, readers, findings) {
   let bundles = 0;
   for (const app of ALL_APPS) {
-    const manifest = join(ROOT, 'src/apps', app, 'build.json');
+    const manifest = join(ROOT, 'src', app, 'build.json');
     if (!pathExists(manifest)) continue;
     const parts = JSON.parse(read(manifest)).scripts?.parts ?? [];
     if (!parts.length) continue;
@@ -176,7 +176,7 @@ const files = ['src', 'scripts', 'tests'].flatMap(folder => walk(join(ROOT, fold
 const sources = openSourceFiles(ROOT);
 const aliases = new Map(files.map(file => {
   const physical = isAuthoredSource(rel(file)) ? sources.resolvePhysicalFile(file) : file;
-  return [rel(file), sources.logicalPathForPhysical(relative(realpathSync(ROOT), realpathSync(physical)))];
+  return [rel(file), sources.relativePath(relative(realpathSync(ROOT), realpathSync(physical)))];
 }));
 const modules = new Map([...new Set(aliases.values())].map(file => [file, lexemes(read(join(ROOT, file)))]));
 const { readers, exports: exported } = graph(modules);
@@ -184,7 +184,7 @@ const findings = [];
 const bundles = joinedReaders(modules, exported, readers, findings);
 let bindings = 0;
 for (const [file, names] of exported) {
-  if (file.startsWith('tests/') || (only && file.startsWith('src/apps/') && !file.startsWith('src/apps/' + only + '/'))) continue;
+  if (file.startsWith('tests/') || (only && file.startsWith('src/') && !file.startsWith('src/' + only + '/'))) continue;
   for (const [name, line] of names) {
     bindings++;
     const reads = readers.get(file);

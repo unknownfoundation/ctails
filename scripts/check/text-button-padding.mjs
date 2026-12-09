@@ -6,8 +6,8 @@
 import { join } from 'node:path';
 import { pathExists, APPS, ROOT, only, read, rel, report, walk } from './lib.mjs';
 
-const FAMILY_BUTTON = 'src/family/components/button/button.css';
-const FAMILY_SCALE = 'src/family/tokens/scale.tokens.json';
+const FAMILY_BUTTON = 'src/shared/views/controls/button.css';
+const FAMILY_SCALE = 'src/shared/tokens/scale.tokens.json';
 const FAMILY_DEFAULT = '--button-default-padding';
 const FAMILY_COMPACT = '--button-compact-padding';
 const BUTTON_PADDING = '--button-padding';
@@ -29,14 +29,14 @@ const SELECTOR_COMBINATOR = /^(?:[>+~]|\s+)$/;
 const BUTTON_MARKUP = /\bclass(?:Name)?\s*=\s*["'`]([^"'\`]+)["'`]/g;
 const EXCEPTIONS = [
   {
-    file: 'src/apps/cloudforest/components/table/table/table.css',
+    file: 'src/cloudforest/views/table/table.css',
     selector: '.tool',
     media: '@scope (:root[data-screen-class="phone"])',
     value: 'var(--s-2)',
     reason: 'Pause, Rules, End game and Back to games display glyphs only at phone width and keep their square targets.',
   },
   {
-    file: 'src/apps/cloudforest/components/views/table/suit-window.css',
+    file: 'src/cloudforest/views/table/suit-window.css',
     selector: '.suits button',
     media: '',
     value: '0',
@@ -151,7 +151,7 @@ function selectsFace(selector, classes) {
 
 function check() {
   const findings = [];
-  const roots = [join(ROOT, 'src/family'), ...APPS.filter(app => app !== 'system').map(app => join(ROOT, 'src/apps', app))];
+  const roots = [join(ROOT, 'src/family'), join(ROOT, 'src/shared'), ...APPS.map(app => join(ROOT, 'src', app))];
   const files = roots.flatMap(root => walk(root, name => name.endsWith('.css')));
   const classes = buttonClasses(roots.flatMap(root => walk(root, name => /\.(?:m?js|html)$/.test(name))));
   const tokens = new Map(pathExists(join(ROOT, FAMILY_SCALE)) ? JSON.parse(read(join(ROOT, FAMILY_SCALE))).items
@@ -193,7 +193,7 @@ function check() {
     if (!padding || padding.some((length, index) => length !== null && length < MINIMUM[index])) {
       findings.push(origin + ': ' + rule.selector + ' sets ' + property + ': ' + value +
         ' below or without a provable 8px block and 16px inline minimum');
-    } else if (rule.file.startsWith('src/apps/') && value !== 'var(--button-compact-padding)' &&
+    } else if (rule.file.startsWith('src/') && value !== 'var(--button-compact-padding)' &&
         padding.some((length, index) => length !== null && length < DEFAULT[index])) {
       findings.push(origin + ': ' + rule.selector + ' must use the family compact padding to go below the family default');
     }

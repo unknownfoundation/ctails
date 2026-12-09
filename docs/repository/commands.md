@@ -10,7 +10,7 @@ The [build guide](build.md) gives the order for assembling and opening the sites
 
 ```text
 npm run build
-npm run build:product -- <cloudballoon|cloudforest|cloudsoup|cloudsunset|system>
+npm run build:product -- <cloudballoon|cloudforest|cloudsoup|cloudsunset>
 npm run build:assemble -- [--out=<folder>]
 npm run build:styles -- <site>
 npm run build:scripts -- <site>
@@ -93,7 +93,6 @@ npm run check -- source-roots [<site>] [--root=<folder>]
 npm run check -- supplements [<site>] [--root=<folder>]
 npm run check -- text-button-padding [<site>] [--root=<folder>]
 npm run check -- texts [<site>] [--dry] [--root=<folder>]
-npm run check -- ui-design-system [<site>] [--root=<folder>]
 npm run check -- unimported-exports [<site>] [--root=<folder>]
 npm run check -- web-search-links [<site>] [--root=<folder>]
 npm run check -- web-search-rules [<site>] [--root=<folder>]
@@ -157,7 +156,7 @@ npm run browser:capture -- --pair <left.png> <right.png> <out.png>
 npm run browser:markup -- --out <folder> [--port=<port>] name=<path or address> ...
 npm run browser:review -- <run out folder>
 npm run inventory:styles -- <dist folder>
-npm run inventory:system-style -- [--only=<site>] [--totals] [--colours]
+npm run inventory:style-audit -- [--only=<site>] [--totals] [--colours]
 npm run inventory:weight -- <built.html> [--dist=<site dist folder>]
 npm run journal:add -- <journal> --site=<site> --screen=<page and state> --what=<text> --kind=<added|removed|changed> [--was=<text>] [--is=<text>] --why=<reason for the change> [--removal=<number of an item of the list of allowed removals>] [--before=<tag|commit|folder>] [--root=<folder>] [--port=9800]
 npm run journal:page -- <journal> <out folder> [--allowed=<list of allowed removals>]
@@ -196,5 +195,5 @@ npm run generate:wordmarks -- <shared folder>
 | Browser key registry | `npm run generate:docs -- family` | Key and storage owner tables in [Browser Storage](../family/keeping.md). | `npm run check -- docs` |
 | Command headers and selection rules | `npm run generate:docs -- repository` | Command syntax here and the selection and check tables in [Testing](testing.md). | `npm run check -- docs` |
 | A content JSON file | `npm run generate:schema -- <file>` | A neighbouring schema with observed keys and value types. | `npm run check -- schemas` validates records. Review the schema against what the page accepts. |
-| The family’s font sources | `npm run generate:fonts` | Local WOFF2 files and the font stylesheet. | Update the separately maintained [font notices](../../src/family/assets/fonts/ofl.txt) when changing the font set. Build the affected products and run the asset and local resource checks. |
+| The family’s font sources | `npm run generate:fonts` | Local WOFF2 files and the font stylesheet. | Update the separately maintained [font notices](../../src/shared/assets/fonts/ofl.txt) when changing the font set. Build the affected products and run the asset and local resource checks. |
 | Family fonts and product names. Requires FontTools and Brotli. | `npm run generate:wordmarks -- src/shared` | Outlined wordmarks for the product links in the bar. | Compare the affected builds and frames. |

@@ -10,13 +10,11 @@ import { APPS, ROOT, read, rel, report, walk } from './lib.mjs';
 
 const FAMILY_SCOPE = Symbol('family');
 const EXAMPLE_SCOPE = Symbol('example');
-const SCALE = 'src/family/tokens/scale.tokens.json';
+const SCALE = 'src/shared/tokens/scale.tokens.json';
 const PREFERENCE = new RegExp(['prefers', 'reduced', 'motion'].join('-') + '|reduced[ -]?motion', 'i');
-// The lantern needs a motion opt-out while its fireflies loop. Both guides embed the same stylesheet.
+// The lantern needs a motion opt-out while its fireflies loop.
 const LANTERN_PREFERENCE_SOURCES = new Set([
-  'src/apps/cloudforest/components/table/pile/pile.css',
-  'docs/cloudforest/ui-design-system.html',
-  'docs/family/ui-design-system.html',
+  'src/cloudforest/views/table/pile.css',
 ]);
 const LANTERN_PREFERENCE =
   '@media (prefers-reduced-motion: no-preference) { .lantern { --firefly-motion: drift; } }';
@@ -72,7 +70,7 @@ const durations = new Set();
 const easings = new Set();
 const aliasesByScope = new Map();
 const declarations = [];
-const sources = ['src/family', 'docs', 'tests', 'scripts', ...APPS.map(app => 'src/apps/' + app)]
+const sources = ['src/family', 'src/shared', 'docs', 'tests', 'scripts', ...APPS.flatMap(app => ['src/' + app, 'data/' + app])]
   .flatMap(folder => walk(join(ROOT, folder), name => SOURCE.test(name)));
 
 function rememberAlias({ scope, name, value }) {
@@ -93,11 +91,11 @@ function resolveProductAliases(product) {
 for (const file of sources) {
   const source = read(file);
   const path = rel(file);
-  const product = /^src\/apps\/([^/]+)\//.exec(path)?.[1];
-  const scope = path.startsWith('src/family/') ? FAMILY_SCOPE : product ?? EXAMPLE_SCOPE;
+  const product = /^(?:src|data)\/([^/]+)\//.exec(path)?.[1];
+  const scope = (path.startsWith('src/family/') || path.startsWith('src/shared/')) ? FAMILY_SCOPE : product ?? EXAMPLE_SCOPE;
 
   // OX.19 and OX.20 share one opt-out for the Forest card flights.
-  let preferenceSource = path === 'src/apps/cloudforest/features/table-motion.mjs' ?
+  let preferenceSource = path === 'src/cloudforest/managers/scene/table-motion.mjs' ?
     source.replace("return window.matchMedia('(prefers-reduced-motion: reduce)').matches;", '') :
     path==='tests/table/table-motion.test.mjs' ? source.replace("{name:'prefers-reduced-motion',value:'reduce'}",'') : source;
   if (LANTERN_PREFERENCE_SOURCES.has(path)) {
@@ -142,7 +140,7 @@ for (const file of sources) {
       }
     }
   }
-  if (/^src\/(?:apps|family)\/.*\.(?:js|mjs)$/.test(path)) {
+  if (/^src\/[^/]+\/.*\.(?:js|mjs)$/.test(path)) {
     const script = source.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/[^\n]*/gm, '');
     for (const [, property, assignment] of script.matchAll(INLINE_ASSIGNMENT)) {
       const literal = STYLE_LITERAL.exec(assignment.trim())?.[2];

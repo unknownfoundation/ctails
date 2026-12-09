@@ -43,7 +43,7 @@ export function checkSharedRecords(reader, soup, product) {
     equal(about.aws, soup.index.aws, '$.aws', 'AWS source addresses must agree across the family');
   }
   if (product === 'cloudsoup') {
-    const path = 'src/family/assets/fonts/fonts.css';
+    const path = 'src/shared/assets/fonts/fonts.css';
     let css;
     try {
       css = openSourceFiles(reader.root).readFile(path, 'utf8');

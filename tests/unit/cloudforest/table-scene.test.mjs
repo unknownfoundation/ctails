@@ -174,8 +174,8 @@ describe('The table scene',()=>{
     assert.notEqual(verdict.plates[a].keys[0],verdict.plates[b].keys[0]);
   });
   it('the application modules load after the retired projection is removed',async()=>{
-    const library=new URL('../../../src/apps/cloudforest/lib/',import.meta.url);
+    const library=new URL('../../../src/cloudforest/lib/',import.meta.url);
     for(const entry of listSourceNames(library).filter(file=>file.endsWith('.mjs'))) await import(resolveSourceUrl(new URL(entry,library)));
-    assert.equal(existsSync(resolveSourceUrl('src/apps/cloudforest/lib/legacy-table-fields.mjs')),false);
+    assert.equal(existsSync(resolveSourceUrl('src/cloudforest/lib/legacy-table-fields.mjs')),false);
   });
 });

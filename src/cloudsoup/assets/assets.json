@@ -1,17 +1,17 @@
 {
   "licence": "CC BY-SA 4.0: this page's own drawings, as its About names them",
   "files": {
-    "drawings/arrow-after.svg": { "is": "the arrow after Next", "usedBy": ["page"] },
-    "drawings/arrow-back.svg": { "is": "the arrow before Previous", "usedBy": ["page"] },
-    "drawings/arrow.svg": { "is": "the arrow before a closing service's replacement", "usedBy": ["search", "service-card"] },
-    "drawings/bowl.svg": { "is": "the bowl of letter soup in a card's head; its letters are set by the code", "usedBy": ["service-card"] },
+    "drawings/arrow-next.svg": { "is": "the arrow after Next", "usedBy": ["page"] },
+    "drawings/arrow-previous.svg": { "is": "the arrow before Previous", "usedBy": ["page"] },
+    "drawings/arrow-to-replacement.svg": { "is": "the arrow before a closing service's replacement", "usedBy": ["reference/search", "reference/service-card"] },
+    "drawings/bowl.svg": { "is": "the bowl of letter soup in a card's head; its letters are set by the code", "usedBy": ["reference/service-card"] },
     "drawings/foot-scene.svg": { "is": "the bowl standing on the foot's line", "usedBy": ["foot"] },
-    "drawings/leave.svg": { "is": "the mask after a link that opens a new tab", "usedBy": ["page"] },
-    "drawings/magnifier.svg": { "is": "the search's magnifier", "usedBy": ["page", "search"] },
-    "drawings/letter-tile.svg": { "is": "the initial on a service without an icon, taken after any leading Amazon or AWS", "usedBy": ["service-icon"] },
-    "drawings/no.svg": { "is": "the mark of no in the table of kinds", "usedBy": ["kind-table"] },
-    "drawings/snail.svg": { "is": "the empty shelf and snail in an area without cards or a search without matches", "usedBy": ["other-areas", "search"] },
-    "drawings/sun.svg": { "is": "Cloud Sunset's half sun before a service's status", "usedBy": ["service-icon"] },
-    "drawings/yes.svg": { "is": "the mark of yes in the table of kinds", "usedBy": ["kind-table"] }
+    "drawings/leaving-mark.svg": { "is": "the mask after a link that opens a new tab", "usedBy": ["page"] },
+    "drawings/magnifier.svg": { "is": "the search's magnifier", "usedBy": ["page", "reference/search"] },
+    "drawings/letter-tile.svg": { "is": "the initial on a service without an icon, taken after any leading Amazon or AWS", "usedBy": ["reference/service-icon"] },
+    "drawings/no-mark.svg": { "is": "the mark of no in the table of kinds", "usedBy": ["reference/comparison-table"] },
+    "drawings/snail.svg": { "is": "the empty shelf and snail in an area without cards or a search without matches", "usedBy": ["reference/brief-and-empty-areas", "reference/search"] },
+    "drawings/half-sun.svg": { "is": "Cloud Sunset's half sun before a service's status", "usedBy": ["reference/service-icon"] },
+    "drawings/yes-mark.svg": { "is": "the mark of yes in the table of kinds", "usedBy": ["reference/comparison-table"] }
   }
 }

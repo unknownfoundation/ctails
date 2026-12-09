@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 
-const app = new URL('../../../src/apps/cloudsunset/', import.meta.url);
+const app = new URL('../../../src/cloudsunset/', import.meta.url);
 const read = name => readFileSync(resolveSourceUrl(new URL(name,app)), 'utf8');
 const names = ['entries', 'versions', 'renames'];
 // the fields that hold an address of a link, in the order the page lists them, with the name of each link
@@ -14,8 +14,8 @@ const kinds = ['card', 'page', 'listed_on', 'support_page', 'guide', 'announceme
 const PAGE_NAMES = { documentation: 'AWS page', 'lifecycle-list': 'AWS lifecycle list', support: 'AWS support page' };
 const FIELD_NAMES = { card: 'Cloud Soup', listed_on: 'AWS lifecycle list', support_page: 'AWS support policy or schedule',
   guide: 'Migration guide', announcement: 'AWS announcement', related_announcement: 'Further reading' };
-const items = names.flatMap(name => JSON.parse(read('data/register/' + name + '.json')));
-const byId = new Map([...walk(parse(read('dist/cloudsunset/index.html')))]
+const items = names.flatMap(name => JSON.parse(read('../../data/cloudsunset/register/' + name + '.json')));
+const byId = new Map([...walk(parse(read('../apps/cloudsunset/dist/cloudsunset/index.html')))]
   .filter(node => node.attributes?.id).map(node => [node.attributes.id, node]));
 
 describe('Cloud Sunset source adoption', () => {

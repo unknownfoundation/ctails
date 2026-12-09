@@ -1,5 +1,5 @@
 // The review advances Collect through the same legal moves as the live table.
-import {STATE_QUESTION,VERDICT_RIGHT,VERDICT_WRONG} from '../../apps/cloudforest/consts/states.mjs';
+import {STATE_QUESTION,VERDICT_RIGHT,VERDICT_WRONG} from '../engine/states.mjs';
 import {collectGame} from '../engine/games/game-collect.mjs';
 import {COVER_STATES,buildReviewPosition} from './review-position.mjs';
 

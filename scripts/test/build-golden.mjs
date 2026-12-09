@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, posix, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALL_PRODUCTS, foldersOverlap, isIgnoredScratch, resolvePhysicalPath, resolveScratchParent, ROOT } from '../build/places.mjs';
+import { ALL_PRODUCTS, foldersOverlap, isIgnoredScratch, requireBuildManifest, requireGitTree, resolvePhysicalPath, resolveScratchParent, ROOT } from '../build/places.mjs';
 
 export const distributionRoots = Object.freeze({
   site: 'dist',
@@ -106,6 +106,7 @@ function git(args, cwd = ROOT) {
 }
 
 function buildSource(source, env) {
+  requireBuildManifest(source);
   const build = spawnSync('npm', ['run', '--silent', 'build'], { cwd: source, env, stdio: 'inherit' });
   if (build.status !== 0) throw new Error(build.error?.message ?? 'build failed');
   return source;
@@ -241,13 +242,13 @@ function compareBuilds(options) {
   const { base, candidate, 'candidate-tree': tree, scratch } = options;
   if (tree) {
     try {
-      const repository = git(['rev-parse', '--show-toplevel'], tree);
+      const repository = requireGitTree(tree);
       validateScratch(scratch, repository);
     } catch (error) {
       throw new Error(tree + ': ' + error.message);
     }
   }
-  const repository = git(['rev-parse', '--show-toplevel']);
+  const repository = requireGitTree(ROOT);
   if (process.env.TMPDIR && foldersOverlap(scratch, process.env.TMPDIR) && !isIgnoredScratch(repository, scratch)) {
     throw new Error('comparison scratch must be separate from the system temporary folder: ' + scratch);
   }
@@ -295,6 +296,7 @@ function main(args) {
   }
   try {
     if (action === 'save') {
+      requireGitTree(ROOT);
       if (git(['status', '--porcelain', '--untracked-files=no'])) throw new Error('commit the accepted sources before saving');
       const revision = git(['rev-parse', 'HEAD']);
       const golden = saveAcceptedBuild(revision);

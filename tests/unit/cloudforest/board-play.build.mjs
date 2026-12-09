@@ -14,7 +14,7 @@ import {createTableEngine as tableEngine,QUESTION_PHASE} from '../../../src/clou
 import {assignPlaces as places} from '../../../src/cloudforest/engine/table-rank.mjs';
 import {savedGame} from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
 import {playSession} from '../../../src/cloudforest/managers/table/play-session.mjs';
-import {seatsForTable} from '../../../src/apps/cloudforest/lib/table-seats.mjs';
+import {seatsForTable} from '../../../src/cloudforest/engine/table-seats.mjs';
 import {laidTiltShare} from '../../../src/cloudforest/managers/scene/laid-tilt.mjs';
 import {CONFIG} from '../../../src/cloudforest/build/config.mjs';
 import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
@@ -27,7 +27,7 @@ import { makeDeck, startBoardGame } from './board-game-position.mjs';
 import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
 import {flashGame as flash,calculateFlashPoints as flashPoints} from '../../../src/cloudforest/engine/games/game-flash.mjs';
 import {clockwiseSeat,handZone} from '../../../src/cloudforest/engine/hands.mjs';
-import { tableClock } from '../../../src/apps/cloudforest/lib/table-time.mjs';
+import { tableClock } from '../../../src/cloudforest/engine/table-time.mjs';
 import { OWL_SEED_OFFSET, findOwlPromptKey as tableOwlKey } from '../../../src/cloudforest/managers/table/owl.mjs';
 import { handPress } from '../../../src/cloudforest/managers/table/hand-press.mjs';
 import {settings} from '../../../src/cloudforest/adapters/table-settings.mjs';
@@ -47,11 +47,11 @@ import {finalEnginePosition} from '../../addresses/forest.mjs';
 const SCHEDULED_ENGINE_INPUTS={GAME,clockwiseSeat,handZone,prepareRankedGame,
   flashBoardQuestions,flashBoardSize,selectFlashBoardQuestions:flashBoardQuestions,findFlashBoardSize:flashBoardSize,prepareFlash};
 // the decks a setup offers by default: the most its choice allows
-const DEFAULT_DECKS=JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/config/rules/last-card.json'),'utf8')).deckRebuildLimit;
+const DEFAULT_DECKS=JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/config/rules/last-card.json'),'utf8')).deckRebuildLimit;
 const FLASH_WORTH={low:100,middle:200,court:300,ace:300};
 const FLASH_BOARD_CARDS=20;
-const site=new URL('../../../src/apps/cloudforest/',import.meta.url);
-const dist=new URL('dist/cloudforest/',site);
+const site=new URL('../../../src/cloudforest/',import.meta.url);
+const dist=new URL('../apps/cloudforest/dist/cloudforest/',site);
 const read=(name,base=dist)=>readFileSync(base===site ? resolveSourceUrl(new URL(name,base)) : new URL(name,base),'utf8');
 function part(name) {
   let data;
@@ -65,7 +65,7 @@ const window={};
 runInNewContext(read('board-views.js'),{window,URL});
 const views=window.ForestBoards;
 it('every opening can render its scene from the shipped board script',()=>{
-  const readScene=runInNewContext(read('features/board-play.js',site)+'\nsceneOf',{
+  const readScene=runInNewContext(read('managers/table/deferred-board-views.js',site)+'\nsceneOf',{
     window,countDecksLeft:decksLeft,buildCollectStandings:collectStandings,buildRankedReportRows:rankedReportRows,assignPlaces:places,QUESTION_PHASE,findOwlPromptKey:tableOwlKey
   });
   for(const [rule,query] of [[lastCardGame,'?state=choose'],[ladder,'game=ladder&state=choose'],
@@ -138,11 +138,11 @@ function press(moves,t) {
 // and a paint destination. Geometry, animation, focus and sound are exercised by the browser scenes.
 // the two functions that name a hand control, cut from the page's own scripts
 function wrapHandCardSource() {
-  const source=['features/managers/table/table-opening.js','features/managers/table/table-session-actions.js','features/managers/table/table-painting.js','features/managers/table/table-leaving.js'].map(path=>read(path,site)).join('\n');
+  const source=['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(path=>read(path,site)).join('\n');
   return source.slice(source.indexOf('  function wrapHandCard'),source.indexOf('  function paintPlaySeats'));
 }
 function spokenCardNameSource() {
-  const source=['features/managers/table/card-names.js','features/presses.js','features/managers/scene/creature-motion.js'].map(path=>read(path,site)).join('\n');
+  const source=['managers/table/card-names.js','managers/table/card-presses.js','managers/scene/creature-motion.js'].map(path=>read(path,site)).join('\n');
   return source.slice(source.indexOf('  function spokenCardName'),source.indexOf("  onFamilyLayer("));
 }
 // the caption a painted card holds: its words are what a reader of the screen hears, and a caption put in its place says the words of the new one
@@ -195,7 +195,7 @@ function mountBoard(game,way,store,history,now,loadHistory=async()=>history,seat
     HAND_TOGGLE:'.hand-toggle',HAND_LI:'.hand > li',FLASH_PLACES:'.flash-board > li',lowerLiftedCards:noop,play:noop,window:{ForestBoards:views,history:{state:null},addEventListener:noop,scrollTo:noop,
       setInterval:()=>1,clearInterval:noop}};
   runtime.click=button=>listeners.get('click')({target:button,detail:0,stopImmediatePropagation:noop,preventDefault:noop});
-  return runInNewContext(read('features/board-play.js',site)+['features/managers/table/table-opening.js','features/managers/table/table-session-actions.js','features/managers/table/table-painting.js','features/managers/table/table-leaving.js'].map(path=>read(path,site)).join('\n')+(read('features/managers/table/table-control-routing.js',site)+read('features/play-question.js',site))+`
+  return runInNewContext(read('managers/table/deferred-board-views.js',site)+['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(path=>read(path,site)).join('\n')+(read('managers/table/table-control-routing.js',site)+read('managers/table/question-window.js',site))+`
     boardViewsLoad=Promise.resolve();
     paintPhysicalCard=(row,physical)=>{row.innerHTML=physical.id;};
     let html, ending;
@@ -239,7 +239,7 @@ function renderEnding(table, names, variant) {
   const nodes = new Map(['.end-winner','.end-time','.end-owl','.end-game','.end-places','.end-misses','.missed','.end-collect','ul']
     .map(selector=>[selector,endNode('div',selector)]));
   const end = endNode('section','end'), main = {dataset:{}}, button = endNode('a','');
-  const source=read('features/owl-prompt.js',site)+(read('features/managers/scene/award-timing.js',site)+read('features/end.js',site));
+  const source=read('managers/table/owl-prompt.js',site)+(read('managers/scene/award-timing.js',site)+read('managers/table/ending.js',site));
   const render = runInNewContext(source+'\nendDrawings = drawings; showPlayReport', {
     end,main,readEnding,tableClock,
     // the end reads the scene's stumps (who stands on which, and who cheers), as the page does
@@ -317,7 +317,7 @@ it('the three-seat review ending shows missed answers with their source links',a
 
 it('LR-10c the built Ladder script restocks a miss and restores its ordered hand',()=>{
   const window={ForestBoards:views};
-  const readGames=runInNewContext(read('features/board-play.js',site)+'\nreadScheduledGames',{
+  const readGames=runInNewContext(read('managers/table/deferred-board-views.js',site)+'\nreadScheduledGames',{
     window,...SCHEDULED_ENGINE_INPUTS
   });
   const position=startBoardGame(readGames().ladder,{cards:makeDeck(6),count:10,seats:1});

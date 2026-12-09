@@ -1,19 +1,25 @@
 // A reference is a prepared site folder or a Git tree holding the same build layout.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { resolveScratchParent } from '../../scripts/build/places.mjs';
+import { readApps, requireGitTree, resolveScratchParent } from '../../scripts/build/places.mjs';
 import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
 
 const ARCHIVE_LIMIT = 512 * 1024 * 1024;
-const REFERENCE_FILES = /^src\/apps\/[^/]+\/(dist\/|build\.json$|pages\.json$)/;
+const REFERENCE_FILES = /^(?:src\/apps\/[^/]+\/dist\/|src\/(?:apps\/)?[^/]+\/(?:build|pages)\.json$)/;
+
+// A reference may contain the actual paths of an older source layout; current sources never use this fallback.
+export function referenceSourceFile(root, site, name) {
+  const current = join(root, 'src', site, name);
+  const historical = join(root, 'src/apps', site, name);
+  return [current, historical].find(path => statSync(path, { throwIfNoEntry: false })?.isFile());
+}
 
 export function sitesIn(root) {
-  const apps = join(root, 'src/apps');
+  const apps = join(root, 'src');
   const sources = openSourceFiles(root);
   if (!sources.hasDirectory(apps)) throw new Error(`No site build layout in ${root}`);
-  return sources.entries(apps).filter(app => app.isDirectory() &&
-    (sources.exists(join(apps, app.name, 'pages.json')) || existsSync(join(apps, app.name, 'dist')))).map(app => app.name);
+  return readApps(root).filter(site => sources.exists(join(apps, site, 'pages.json')) || existsSync(join(root, 'src/apps', site, 'dist')));
 }
 
 export function builtFiles(directory, folder = '') {
@@ -33,11 +39,12 @@ export function requireBuiltHtml(directory, files = builtFiles(directory)) {
 
 export function openBuildReference(reference, root) {
   if (existsSync(reference)) return { root: resolve(reference), close() {} };
+  requireGitTree(root);
   const git = args => execFileSync('git', ['-C', root, ...args], {
     maxBuffer: ARCHIVE_LIMIT, stdio: ['ignore', 'pipe', 'pipe']
   });
   const tree = git(['rev-parse', '--verify', '--end-of-options', reference + '^{tree}']).toString().trim();
-  const files = git(['ls-tree', '-r', '-z', '--name-only', tree, '--', 'src/apps']).toString().split('\0');
+  const files = git(['ls-tree', '-r', '-z', '--name-only', tree, '--', 'src']).toString().split('\0');
   const paths = [...new Set(files.flatMap(file => {
     const match = REFERENCE_FILES.exec(file);
     return match ? [match[0].replace(/\/$/, '')] : [];

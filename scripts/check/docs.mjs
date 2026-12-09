@@ -39,15 +39,14 @@ const FIELD_KEY = /`[a-zA-Z_$][\w$.-]*`/g;
 const CASE_STEPS = /^\| Scene \| Opens At \| Steps \|/;
 const STEP_SELECTOR = /((?:Press|into|Set) )`(?:[.#\[]|[a-z]+(?=[:\[]))[^\x60]*`/g;
 const BY_EXAMPLE = new Set(['docs/repository/conventions.md', 'docs/repository/glossary.md']);
-const DESIGN_SYSTEM_PAGES = new Set(['family', ...PUBLIC_PRODUCTS].map(site => `docs/${site}/ui-design-system.html`));
-const REQUIRED_GUIDES = ['docs/repository/build.md', 'docs/cloudforest/played-games.md', ...DESIGN_SYSTEM_PAGES];
+const REQUIRED_GUIDES = ['docs/repository/build.md', 'docs/cloudforest/played-games.md'];
 const reportFolders = new Set(Object.values(REPORT_FOLDERS));
 const packageFile = join(ROOT, 'package.json');
 const npmScripts = pathExists(packageFile) ? JSON.parse(read(packageFile)).scripts ?? {} : {};
 // the generators are the tree's own, so a planted copy renders its own registries
 const GENERATORS = join(ROOT, 'scripts', 'generate');
 const supplementNames = new Set();
-for (const folder of [join(ROOT, 'src/family'), ...ALL_APPS.map(site => join(ROOT, 'src/apps', site))]) {
+for (const folder of [join(ROOT, 'src/family'), join(ROOT, 'src/shared'), ...ALL_APPS.map(site => join(ROOT, 'src', site))]) {
   for (const file of walk(join(folder, 'supplements'), name => name.endsWith('.json'))) supplementNames.add(basename(file));
 }
 
@@ -63,7 +62,7 @@ for (const file of files) {
 
 const registeredPages = new Set();
 for (const site of ALL_APPS) {
-  const registry = join(ROOT, 'src/apps', site, 'pages.json');
+  const registry = join(ROOT, 'src', site, 'pages.json');
   if (pathExists(registry)) {
     try {
       for (const path of Object.keys(JSON.parse(read(registry)).pages)) registeredPages.add(path);
@@ -95,10 +94,10 @@ function codePathExists(doc, path) {
   if (sourcePathExists(posix.normalize(path)) || outputPathExists(path)) return true;
 
   const site = doc.match(/^(?:apps|docs)\/([^/]+)\//)?.[1];
-  const app = ALL_APPS.includes(site) ? `src/apps/${site}` : null;
-  const appDirs = app ? [app, `${app}/assets`, `${app}/config`, `${app}/data`, `${app}/content`, `${app}/src`, `docs/${site}`] : [];
+  const app = ALL_APPS.includes(site) ? `src/${site}` : null;
+  const appDirs = app ? [app, `${app}/assets`, `${app}/config`, `data/${site}`, `data/${site}/content`, `docs/${site}`] : [];
   const family = doc.startsWith('docs/family/');
-  const subjects = [documentFolder, ...appDirs, ...(family ? ['src/family', 'docs/family'] : [])];
+  const subjects = [documentFolder, ...appDirs, ...(family ? ['src/family', 'src/shared', 'docs/family'] : [])];
   if (subjects.some(folder => sourcePathExists(posix.normalize(posix.join(folder, path))))) return true;
 
   if (path === 'dist') return app ? files.has(`${app}/build.json`) : files.has('scripts/build/site.mjs');
@@ -160,12 +159,12 @@ function checkLink(doc, line, destination, runnable, isEdit) {
     findings.push(`${doc}:${line}: links to an invalid address \`${destination}\``);
     return;
   }
-  const target = path ? posix.normalize(path.startsWith('/') ? path.slice(1) : posix.join(posix.dirname(doc), path)).replace(/\/$/, '') : doc.replace(/ui-design-system\.source\.md$/, 'ui-design-system.html');
+  const target = path ? posix.normalize(path.startsWith('/') ? path.slice(1) : posix.join(posix.dirname(doc), path)).replace(/\/$/, '') : doc;
   if (!insideSite(target)) {
     findings.push(`${doc}:${line}: links outside the site to \`${destination}\``);
   } else if (!sourcePathExists(target) && !(path.endsWith('.html') && outputPathExists(path.replace(/^\//, '')))) {
     findings.push(`${doc}:${line}: links to \`${destination}\`, which does not exist`);
-  } else if (fragment && (target.endsWith('.md') || DESIGN_SYSTEM_PAGES.has(target)) && !hasFragment(target, fragment)) {
+  } else if (fragment && (target.endsWith('.md')) && !hasFragment(target, fragment)) {
     findings.push(`${doc}:${line}: links to \`${destination}\`, which has no matching heading fragment`);
   } else if (IMPLEMENTATION.test(target) && !runnable.has(target) && !isEdit) {
     findings.push(`${doc}:${line}: links to implementation \`${destination}\` without a command or editing instruction`);
@@ -180,7 +179,7 @@ function prohibitedNames(path, text) {
     for (const [file] of line.matchAll(/(?:[\w.-]+\/)*[\w-]+\.json\b/g)) {
       if (!supplementNames.has(file.split('/').at(-1))) continue;
       const localFile = site && file.includes('/') && !file.includes('supplements/') &&
-        [file, `src/apps/${site}/${file}`, `src/apps/${site}/data/${file}`].some(path => files.has(path));
+        [file, `src/${site}/${file}`, `data/${site}/${file}`].some(path => files.has(path));
       if (!localFile) findings.push(`${path}:${i + 1}: supplement filename ${file} is not permitted in site documentation`);
     }
   }
@@ -198,7 +197,7 @@ function heldTo(doc) {
   let settingsTable = false;
   let generatedSettings = false;
   const rule = /^docs\/([^/]+)\/rules\/([^/]+)\.md$/.exec(path);
-  const hasRuleConfig = rule && files.has(`src/apps/${rule[1]}/config/rules/${rule[2]}.json`);
+  const hasRuleConfig = rule && files.has(`src/${rule[1]}/config/rules/${rule[2]}.json`);
   for (const [index, line] of text.replace(/<!--[\s\S]*?-->/g, comment => comment.replace(/[^\n]/g, ' ')).split('\n').entries()) {
     for (const [, run, test] of line.matchAll(SCRIPT_CALL)) {
       const script = run ?? test;
@@ -260,11 +259,11 @@ const generator = pathExists(join(GENERATORS, 'docs.mjs')) ? await import(join(G
 const registryDocs = generator?.registryDocs;
 if (!registryDocs && APPS.length) findings.push('scripts/generate/docs.mjs: is missing, so the docs a registry gives cannot be rendered');
 for (const a of APPS) {
-  const A = join(ROOT, 'src/apps', a), D = join(ROOT, 'docs', a);
-  if (files.has(`src/apps/${a}/README.md`)) findings.push(`src/apps/${a}/README.md: use the product overview`);
-  const need = [['overview.md', true], ['data.md', pathExists(join(A, 'content')) || pathExists(join(A, 'data'))], ['config.md', pathExists(join(A, 'config'))],
+  const A = join(ROOT, 'src', a), D = join(ROOT, 'docs', a);
+  if (files.has(`src/${a}/README.md`)) findings.push(`src/${a}/README.md: use the product overview`);
+  const need = [['overview.md', true], ['data.md', pathExists(join(ROOT, 'data', a))], ['config.md', pathExists(join(A, 'config'))],
     ['states.md', pathExists(join(A, 'pages.json'))], ['assets.md', pathExists(join(A, 'assets'))],
-    ['keyboard.md', pathExists(join(A, 'consts', 'keyboard.json'))]];
+    ['keyboard.md', pathExists(join(A, 'config', 'keyboard.json'))]];
   for (const [p, needed] of need) if (needed && !pathExists(join(D, p))) findings.push(`docs/${a}: no ${p}`);
   for (const [p, text] of registryDocs ? await registryDocs(a) : []) {
     if (!pathExists(join(ROOT, p))) {
@@ -289,7 +288,7 @@ if (!only) {
   if (releaseConfiguration && !(releaseConfiguration.isDirectory() && hasOnlyPagesWorkflow(githubFolder))) {
     findings.push('.github: keep only workflows/pages.yml or remove the directory');
   }
-  const appReadmes = new Set(APPS.map(app => `src/apps/${app}/README.md`));
+  const appReadmes = new Set(APPS.map(app => `src/${app}/README.md`));
   for (const path of files) {
     if (/\/README\.md$/i.test(path) && !appReadmes.has(path)) findings.push(`${path}: use the site documentation`);
   }
@@ -309,7 +308,7 @@ if (!only) {
   const keepingFile = join(GENERATORS, 'keeping.mjs');
   try {
     const [kept, keptText] = (await import(keepingFile)).keepingDoc();
-    if (read(join(ROOT, kept)) !== keptText) findings.push(`${kept}: its tables differ from what src/family/storage-keys.json gives (node scripts/generate/docs.mjs family)`);
+    if (read(join(ROOT, kept)) !== keptText) findings.push(`${kept}: its tables differ from what src/shared/storage-keys.json gives (node scripts/generate/docs.mjs family)`);
   } catch (error) {
     findings.push('family keys and keeping document: ' + error.message);
   }

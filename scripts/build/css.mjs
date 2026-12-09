@@ -1,7 +1,7 @@
 // Bundles a site's stylesheets into one file of its built site, in the order its list gives, all inside one cascade
 // layer: a later layer beats an earlier one whatever the selectors' specificity, so the sources keep their order's
 // meaning only in one layer.
-// The list is the `styles` part of the site's src/apps/<site>/build.json: { "out": "<path in dist>", "layer": "<name>",
+// The list is the `styles` part of the site's src/<site>/build.json: { "out": "<path in dist>", "layer": "<name>",
 // "files": [file, …] }, each file given from the repository's root. A component's motion (`<name>.motion.css`), where it
 // has one beside its style (`<name>.css`), follows that file at once. A source holds no relative url() (the faces' stylesheet, which does,
 // stays apart and is linked as it is); the tool fails on one, and on a missing file.
@@ -30,9 +30,9 @@ function compactWhitespace(css) {
   }).trim();
 }
 
-export function renderStyles(site, root = ROOT) {
+function renderStyles(site, root = ROOT) {
   const sources = openSourceFiles(root);
-  const list = JSON.parse(sources.read(join(root, 'src/apps', site, 'build.json'), 'utf8')).styles;
+  const list = JSON.parse(sources.read(join(root, 'src', site, 'build.json'), 'utf8')).styles;
   const queries = new Map();
   const faults = [];
   // A tokens file (*.tokens.json, the Design Tokens format's shape: each token its `$value`, `$type` where it has a
@@ -67,7 +67,7 @@ export function renderStyles(site, root = ROOT) {
   for (const file of sourcePaths) {
     const src = join(root, file);
     if (!sources.exists(src)) { faults.push(`css: no file ${file}`); continue; }
-    const tokens = file.endsWith('.tokens.json') && JSON.parse(sources.read(src, 'utf8'));
+    const tokens = sources.isTokenFile(file) && JSON.parse(sources.read(src, 'utf8'));
     if (tokens) queriesOf(tokens);
     const css = tokens ? tokensCss(tokens) : sources.read(src, 'utf8').replace(NAMED_QUERY, (m, name) => {
       if (queries.has(name)) return `@media ${queries.get(name)}`;
@@ -78,7 +78,7 @@ export function renderStyles(site, root = ROOT) {
     if (/@import\b/.test(bare)) { faults.push(`css: ${file} holds an @import`); }
     // Where removing a comment could join CSS tokens, keep their boundary.
     const shipped = (omitSourceComments || (site === 'cloudsunset' &&
-      ['src/family/components/bar/bar.css', 'src/family/components/sheet/shapes.css'].includes(file))) ? css.replace(STRING_OR_COMMENT, (token, offset) => {
+      ['src/shared/views/navigation/site-bar.css', 'src/shared/views/windows/sheet-shapes.css'].includes(file))) ? css.replace(STRING_OR_COMMENT, (token, offset) => {
       if (!token.startsWith('/*') || token.startsWith('/*!')) return token;
       return /\s/.test(css[offset - 1] ?? ' ') || /\s/.test(css[offset + token.length] ?? ' ') ? '' : '/**/';
     }) : css;
@@ -106,8 +106,8 @@ export function renderScreenStyles(manifest, root = ROOT) {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const site = process.argv[2];
-  if (!site || !openSourceFiles().exists(join(ROOT, 'src/apps', site, 'build.json'))) {
-    console.error('usage: node scripts/build/css.mjs <site> (src/apps/<site>/build.json)');
+  if (!site || !openSourceFiles().exists(join(ROOT, 'src', site, 'build.json'))) {
+    console.error('usage: node scripts/build/css.mjs <site> (src/<site>/build.json)');
     process.exit(2);
   }
   const { css, out, sources, faults } = renderStyles(site);

@@ -1,8 +1,0 @@
-{
-  "audit": "system/tools/audit.mjs",
-  "expanded": "aria-expanded",
-  "familyScript": "family/sound/press.js",
-  "note": "docs/family/ui-design-system.html",
-  "productScript": "sound.js",
-  "sample": "data-sample"
-}

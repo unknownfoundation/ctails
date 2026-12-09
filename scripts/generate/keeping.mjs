@@ -6,7 +6,7 @@ import { openSourceFiles } from '../repository/source-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DOC = 'docs/family/keeping.md';
-const REGISTRY = 'src/family/storage-keys.json';
+const REGISTRY = 'src/shared/storage-keys.json';
 const code = value => '`' + value + '`';
 
 function table(heading, rows) {

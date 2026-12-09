@@ -4,7 +4,7 @@ import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
 import {playSession} from '../../../src/cloudforest/managers/table/play-session.mjs';
 import {forest,ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
-import {areaCards} from '../../../src/apps/cloudforest/components/shared/game-data/game-data.mjs';
+import {areaCards} from '../../../src/cloudforest/build/game-data.mjs';
 import {savedGame} from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
 import {answers} from '../../../src/cloudforest/adapters/answer-history.mjs';
 import {makeSeats,storeFixture} from './fixtures.mjs';

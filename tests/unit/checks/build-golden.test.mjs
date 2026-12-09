@@ -1,7 +1,7 @@
-// The golden compares the bytes and paths of all six distributions.
+// The golden compares the bytes and paths of all five distributions.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { describe, it } from 'node:test';
@@ -21,21 +21,21 @@ describe('build golden', () => {
   it('MV.11 compares relocated distributions by identity and finds exactly one changed file', t => {
     const root = build(t);
     const golden = saveGolden(root, 'accepted');
-    const movedRoots = { ...distributionRoots, system: 'relocated/system/dist' };
-    mkdirSync(join(root, 'relocated/system'), { recursive: true });
-    renameSync(join(root, distributionRoots.system), join(root, movedRoots.system));
+    const movedRoots = { ...distributionRoots, cloudsunset: 'relocated/cloudsunset/dist' };
+    mkdirSync(join(root, 'relocated/cloudsunset'), { recursive: true });
+    renameSync(join(root, distributionRoots.cloudsunset), join(root, movedRoots.cloudsunset));
 
-    assert.ok(golden.files.some(file => file.distribution === 'system' && file.path === '.index'));
+    assert.ok(golden.files.some(file => file.distribution === 'cloudsunset' && file.path === '.index'));
     assert.deepEqual(compareGolden(root, golden, movedRoots), []);
-    writeFileSync(join(root, movedRoots.system, '.index'), 'Held');
-    assert.deepEqual(compareGolden(root, golden, movedRoots), [{ path: 'system/.index', change: 'changed' }]);
+    writeFileSync(join(root, movedRoots.cloudsunset, '.index'), 'Held');
+    assert.deepEqual(compareGolden(root, golden, movedRoots), [{ path: 'cloudsunset/.index', change: 'changed' }]);
   });
 
   it('CB.10 compares a second build, then names added, changed and removed paths', t => {
     const root = build(t);
     const candidate = build(t);
     const golden = saveGolden(root, 'accepted');
-    assert.equal(golden.files.length, 6);
+    assert.equal(golden.files.length, 5);
     const members = golden.files.map(({ distribution, path }) => distribution + '/' + path);
     assert.deepEqual(members, [...members].sort());
     assert.ok(golden.files.every(file => file.type === 'file' && /^[a-f\d]{64}$/.test(file.sha256)));
@@ -43,11 +43,11 @@ describe('build golden', () => {
     writeFileSync(join(candidate, 'dist/.index'), 'Held');
     assert.deepEqual(compareGolden(candidate, golden), [{ path: 'site/.index', change: 'changed' }]);
     writeFileSync(join(candidate, 'dist/added'), 'added');
-    rmSync(join(candidate, 'src/apps/system/dist/.index'));
+    rmSync(join(candidate, 'src/apps/cloudsunset/dist/.index'));
     assert.deepEqual(compareGolden(candidate, golden), [
+      { path: 'cloudsunset/.index', change: 'removed' },
       { path: 'site/.index', change: 'changed' },
       { path: 'site/added', change: 'added' },
-      { path: 'system/.index', change: 'removed' },
     ]);
   });
 
@@ -92,7 +92,7 @@ describe('build golden', () => {
     writeFileSync(join(site, 'build.mjs'), `
       import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
       for (const folder of ['dist', 'src/apps/cloudballoon/dist', 'src/apps/cloudforest/dist', 'src/apps/cloudsoup/dist',
-        'src/apps/cloudsunset/dist', 'src/apps/system/dist']) {
+        'src/apps/cloudsunset/dist']) {
         mkdirSync(folder, { recursive: true });
         writeFileSync(folder + '/index.html', readFileSync('index.html'));
       }
@@ -110,7 +110,7 @@ describe('build golden', () => {
       'commit', '--quiet', '-m', 'Hold the site sources']);
     const revision = run('git', ['rev-parse', 'HEAD']);
     const golden = action => run(process.execPath, ['src/site/scripts/test/build-golden.mjs', action]);
-    assert.equal(golden('save'), `build: 6 files saved for the golden of ${revision}`);
+    assert.equal(golden('save'), `build: 5 files saved for the golden of ${revision}`);
     run(process.execPath, ['build.mjs'], site);
     assert.equal(golden('strict'), `build: 0 files differ from the golden of ${revision}`);
   });
@@ -142,7 +142,7 @@ function comparisonRepository(t) {
   };
   git('init', '--quiet');
   const files = Object.fromEntries(['dist', 'src/apps/cloudballoon/dist', 'src/apps/cloudforest/dist',
-    'src/apps/cloudsoup/dist', 'src/apps/cloudsunset/dist', 'src/apps/system/dist'].map(path => [path + '/index.html', 'Held']));
+    'src/apps/cloudsoup/dist', 'src/apps/cloudsunset/dist'].map(path => [path + '/index.html', 'Held']));
   const writeDelivery = (revisionName, deliveredFiles = files, fails = false) => {
     writeFileSync(join(repository, 'delivery.json'), JSON.stringify({ revisionName, files: deliveredFiles, fails }));
   };
@@ -188,9 +188,9 @@ describe('comparing committed builds', () => {
 
   it('added and removed delivered files are both named', t => {
     const { files, commit, compare } = comparisonRepository(t);
-    const base = commit('Base', { ...files, 'src/apps/system/dist/removed.html': 'Removed' });
+    const base = commit('Base', { ...files, 'src/apps/cloudsunset/dist/removed.html': 'Removed' });
     const candidate = commit('Candidate', { ...files, 'dist/added.html': 'Added' });
-    assertComparison(compare(base, candidate), base, candidate, ['added: site/added.html', 'removed: system/removed.html']);
+    assertComparison(compare(base, candidate), base, candidate, ['added: site/added.html', 'removed: cloudsunset/removed.html']);
   });
 
   it('a missing revision is named whether it is the base or candidate', t => {
@@ -255,9 +255,9 @@ describe('comparing committed builds', () => {
       [stylesheet]: `/* ---------- ${path}/panel.css ---------- */\na { color: red; }\n`,
       [script]: `// Built from ${path}/build.json; not edited by hand.\n(function () {})();\n`,
     });
-    const base = commit('Base', delivered('src/apps/old'));
-    const equal = commit('Equal', delivered('src/apps/old'));
-    const candidate = commit('Candidate', delivered('src/apps/new'));
+    const base = commit('Base', delivered('src/old'));
+    const equal = commit('Equal', delivered('src/old'));
+    const candidate = commit('Candidate', delivered('src/new'));
     assertComparison(compare(base, equal), base, equal, []);
     assertComparison(compare(base, candidate), base, candidate, ['changed: site/main.css', 'changed: site/main.js']);
   });
@@ -442,6 +442,45 @@ describe('comparing a working tree with a committed build', () => {
     assert.deepEqual(readdirSync(temporary, { recursive: true }), []);
   });
 
+  it('refuses an ignored source copy without building in its enclosing repository', t => {
+    const { repository, commit, command } = comparisonRepository(t);
+    writeFileSync(join(repository, '.gitignore'), 'dist/\nreports/\nlocal-work/\n');
+    const base = commit('Base');
+    const tree = join(repository, 'local-work/nested');
+    const scratch = join(repository, 'local-work/comparison');
+    mkdirSync(tree, { recursive: true });
+    for (const path of ['scripts', 'package.json', 'build.mjs', 'delivery.json']) {
+      cpSync(join(repository, path), join(tree, path), { recursive: true });
+    }
+    const output = join(repository, 'dist');
+    assert.equal(existsSync(output), false);
+
+    const result = command([`--base=${base}`, `--candidate-tree=${tree}`, `--scratch=${scratch}`]);
+    assert.equal(existsSync(output), false, 'the enclosing repository must not build');
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.ok(result.stderr.includes(tree), result.stderr);
+    assert.ok(result.stderr.includes(repository), result.stderr);
+    assert.match(result.stderr, /not a Git working tree/);
+  });
+
+  it('refuses an empty Git candidate rather than running an enclosing package build', t => {
+    const { repository, commit, command } = comparisonRepository(t);
+    writeFileSync(join(repository, '.gitignore'), 'dist/\nreports/\nlocal-work/\n');
+    const base = commit('Base');
+    const tree = join(repository, 'local-work/empty');
+    const scratch = join(repository, 'local-work/comparison');
+    mkdirSync(tree, { recursive: true });
+    const initialized = spawnSync('git', ['-C', tree, 'init', '--quiet', '--template='], { encoding: 'utf8' });
+    assert.equal(initialized.status, 0, initialized.stderr);
+    const output = join(repository, 'dist');
+    assert.equal(existsSync(output), false);
+
+    const result = command([`--base=${base}`, `--candidate-tree=${tree}`, `--scratch=${scratch}`]);
+    assert.equal(existsSync(output), false, 'the enclosing package must not build');
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /package\.json/);
+  });
+
   it('refuses a working tree whose sources cannot build, names it and leaves the tree unchanged', t => {
     const { tree, files, temporary, compareTree } = workingTreeComparison(t);
     writeFileSync(join(tree, 'delivery.json'), JSON.stringify({ revisionName: 'Unbuildable', files, fails: true }));
@@ -553,16 +592,16 @@ describe('comparison scratch placement', () => {
 describe('missing delivered members', () => {
   it('names every removed file even when the candidate omits an entire distribution', t => {
     const { files, commit, compare } = comparisonRepository(t);
-    const held = { ...files, 'src/apps/system/dist/other.html': 'Held', 'dist/other.html': 'Held' };
+    const held = { ...files, 'src/apps/cloudsunset/dist/other.html': 'Held', 'dist/other.html': 'Held' };
     const base = commit('Base', held);
     const equal = commit('Equal', held);
     const delivered = { ...files };
-    delete delivered['src/apps/system/dist/index.html'];
+    delete delivered['src/apps/cloudsunset/dist/index.html'];
     const candidate = commit('Candidate', delivered);
 
     assertComparison(compare(base, equal), base, equal, []);
     assertComparison(compare(base, candidate), base, candidate, [
-      'removed: site/other.html', 'removed: system/index.html', 'removed: system/other.html',
+      'removed: site/other.html', 'removed: cloudsunset/index.html', 'removed: cloudsunset/other.html',
     ]);
   });
 });
@@ -673,7 +712,7 @@ describe('comparison scope and lifecycle', () => {
     };
     assertReport(command('strict'), 1, 'build: no golden saved');
     assertReport(command('report'), 0, 'build: no golden saved');
-    assertReport(command('save'), 0, `build: 6 files saved for the golden of ${revision}`);
+    assertReport(command('save'), 0, `build: 5 files saved for the golden of ${revision}`);
     const build = run(process.execPath, [join(repository, 'build.mjs')]);
     assert.equal(build.status, 0, build.stderr);
     assertReport(command('strict'), 0, `build: 0 files differ from the golden of ${revision}`);

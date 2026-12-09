@@ -1,4 +1,4 @@
-// The family's foot, its template (src/family/components/foot/foot.html) read as it stands: its comments dropped,
+// The family's foot, its template (src/shared/views/navigation/foot.html) read as it stands: its comments dropped,
 // its words the family's about.json (each counted as used), the maker's address filled, and the product's own parts set
 // in: its scene, and where the product has them, its classes and attributes on the footer, its leaving mark on the
 // maker's link, its own links between the maker's and "About this page", and its "About this page" control. Nobody
@@ -14,7 +14,7 @@ const SHORT_COMMIT_LENGTH = 7;
 // the site's version, as package.json names it; a specimen with no version drops the item
 const VERSION_ITEM = /\s*<li class="ft-version" data-label="about\.foot\.version"><\/li>/;
 const BUILD_SLOT = /\s*<ul class="ft-in ft-build">\s*<li>\s*<\/li>\s*<\/ul>/;
-const TEMPLATE = join(FAMILY_SRC, 'components', 'foot', 'foot.html');
+const TEMPLATE = join(FAMILY_SRC, 'views/navigation/foot.html');
 const COMMENT = /<!--[\s\S]*?-->\s*/g;
 const FOOTER = /<footer class="ft">[\s\S]*?<\/footer>/;
 const OPENING = '<footer class="ft">';

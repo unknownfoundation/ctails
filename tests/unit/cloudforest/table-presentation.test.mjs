@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
-import {areaCards} from '../../../src/apps/cloudforest/components/shared/game-data/game-data.mjs';
+import {areaCards} from '../../../src/cloudforest/build/game-data.mjs';
 import {forest,buildPrintedCard as printedCard} from '../../../src/cloudforest/build/page-data.mjs';
 import * as cardTemplate from '../../../src/cloudforest/views/table/card.mjs';
 
@@ -22,7 +22,7 @@ import {game,lastCardTable} from './sheet-table.mjs';
 
 import {reachedState} from '../../addresses/registered.mjs';
 
-const app = new URL('../../../src/apps/cloudforest/',import.meta.url);
+const app = new URL('../../../src/cloudforest/',import.meta.url);
 const read = path => readFileSync(resolveSourceUrl(new URL(path,app)),'utf8');
 const styles = path => read('components/'+path+'.css');
 
@@ -38,7 +38,7 @@ describe('The playing table at the page boundary',() => {
     table.press('draw');
     const prompt={textContent:''};
     const questionPrompt={textContent:''};
-    const paint=runInNewContext(read('features/owl-prompt.js')+'\npaintTableOwl',{
+    const paint=runInNewContext(read('managers/table/owl-prompt.js')+'\npaintTableOwl',{
       DATA:{shared:{owlVariants:{'choose.last-card':['{name}, choose a card. {detail}']}}},
       boardNames:()=>({'seat-0':'Hazel','seat-1':'Alder'}),findActor:()=>({dataset:{p:'seat-1'}}),
       playingCards:new Map(),tableScene:{...tableSceneFor(table.table),owl:{key:'choose.last-card',index:0,fields:{seat:'seat-1'}}},LAST_CARD_JOKER:'joker',questionCardEffect,suitWord,GAME:{flash:'flash',ladder:'ladder',collect:'collect'},
@@ -54,7 +54,7 @@ describe('The playing table at the page boundary',() => {
   it('seats every Last card player at the playable bottom slot on their phone turn',() => {
     const ring = ['bottom','left','top','right'];
     const els = ring.map((at,i) => ({dataset:{p:String(i+1),at}}));
-    const position = runInNewContext(read('features/seats.js')+'\n(t,phone)=>positionHands(t,phone)',{
+    const position = runInNewContext(read('managers/scene/seats.js')+'\n(t,phone)=>positionHands(t,phone)',{
       seats:els,RING:ring,GAME_LAST_CARD:'last-card'
     });
     for (const ids of [['1','3'],['1','2','3'],['1','2','3','4']]) {
@@ -70,8 +70,8 @@ describe('The playing table at the page boundary',() => {
   });
 
   it('all four games install one engine session and one set of lifecycle listeners',() => {
-    const files = JSON.parse(read('build.json')).scripts.parts.filter(p=>p.startsWith('src/apps/cloudforest/features/') && p.endsWith('.js'));
-    const binding = files.map(p=>read(p.replace('src/apps/cloudforest/',''))).join('\n');
+    const files = JSON.parse(read('build.json')).scripts.parts.filter(p=>p.startsWith('src/cloudforest/') && p.endsWith('.js'));
+    const binding = files.map(p=>read(p.replace('src/cloudforest/',''))).join('\n');
     for (const expression of [/=\s*playSession\(/g,/navigator\.wakeLock\.request\(/g,/addEventListener\('freeze'/g]) {
       assert.equal([...binding.matchAll(expression)].length,1,String(expression));
     }
@@ -81,8 +81,8 @@ describe('The playing table at the page boundary',() => {
   it('a rejected wake lock reports the error once and allows a later attempt',async () => {
     const warnings = [], requests = [];
     const refusal = new Error('Wake lock unavailable');
-    const binding = ['features/managers/table/table-opening.js','features/managers/table/table-session-actions.js','features/managers/table/table-painting.js','features/managers/table/table-leaving.js'].map(read).join('\n');
-    const cover = read('features/pause.js') + binding.slice(binding.indexOf('  function updatePlayWake'),binding.indexOf('  function playTableEvent'));
+    const binding = ['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(read).join('\n');
+    const cover = read('managers/table/pause.js') + binding.slice(binding.indexOf('  function updatePlayWake'),binding.indexOf('  function playTableEvent'));
     const paint = runInNewContext(cover+'\npaintPlayCover',{
       observeKeyboardInput(){},
       PAUSE_END:'[data-paused-tool=end]', $:()=>({}), onKey() {}, playing:{table:{covers:[]},actions:()=>[]}, table:{dataset:{}}, pausedIs:()=>{}, holdTable:()=>{}, rulesEl:{open:false},GAME:{ladder:'ladder'},
@@ -105,7 +105,7 @@ describe('The playing table at the page boundary',() => {
   it('FR.11 F045 the returning tab explains its pause until the player resumes',async () => {
     const table = {dataset:{},setAttribute() {}};
     const context = {dataset:{},textContent:'',hidden:true};
-    const source = read('features/pause.js');
+    const source = read('managers/table/pause.js');
     const paint = runInNewContext(source+'\nbindPauseCover(); paintPlayCover',{onKey() {}, observeKeyboardInput(){}, table,playing:{actions:()=>[]},pausedIs:()=>{},coverGame:(_,cover)=>{table.dataset.cover=cover;},
       PLAY_COVER:'#cover',PAUSE_END:'[data-paused-tool=end]', lostTable:false, window:{setTimeout(){},history:{state:null},addEventListener(){}}, owlPeekDelay:()=>20000, ms:()=>0,
       COVER_PAUSED:'paused',COVER_SLEPT:'slept',RULES_DEPARTURE:'forestRulesTable',rulesEl:{open:false},GAME:{ladder:'ladder'},holdTable:()=>{},d:{getElementById:()=>({addEventListener(){}})},$:selector=>selector==='.pause-reason' ? context : ({setAttribute(){},addEventListener(){},textContent:"",hidden:true,append(){},classList:{remove(){}}}),focusQuiet() {},updatePlayWake:()=>{},word:key=>key,backCover:null});
@@ -117,7 +117,7 @@ describe('The playing table at the page boundary',() => {
 
   it('an empty pile clears the last card and its spoken name',()=>{
     const removed=[],pile={removeAttribute:key=>removed.push(key)},top={replaceChildren(){},dataset:{card:'old'}};
-    const paint=runInNewContext((read('features/managers/table/table-control-routing.js')+read('features/play-question.js'))+'\npaintPile',{
+    const paint=runInNewContext((read('managers/table/table-control-routing.js')+read('managers/table/question-window.js'))+'\npaintPile',{
       tableScene:{pile:[]},table:{},d:new EventTarget(),TOP_CARD:'.top-card',PILE:'.pile',
       SUITS_BUTTON:'.suits button',$$:()=>[],$:selector=>selector==='.pile'?pile:top,
     });
@@ -131,7 +131,7 @@ describe('The playing table at the page boundary',() => {
     const seats=['1','3'].map(id=>({id,dataset:{p:id},attributes:new Map(),setAttribute(key,value){this.attributes.set(key,value);},
       removeAttribute(key){this.attributes.delete(key);}}));
     const table={dataset:{},toggleAttribute(key,value){this[key]=value;}};
-    const acts=runInNewContext(read('features/acting-seat.js')+'\n(t,actions)=>paintActingSeat(t,playSeat(seatSignals(t,actions).inTurn),seatSignals(t,actions).gold)',{
+    const acts=runInNewContext(read('managers/table/acting-seat.js')+'\n(t,actions)=>paintActingSeat(t,playSeat(seatSignals(t,actions).inTurn),seatSignals(t,actions).gold)',{
       table,seats,seatSignals,GAME:{all:'all',flash:'flash'},playSeat:id=>seats.find(seat=>seat.id===id),
       previousView:{turnSeat:'1'},tell:line=>heard.push(line),nameOf:seat=>'Fox '+seat.id,
       word:(_,slots)=>slots.name+"'s turn."
@@ -152,8 +152,8 @@ describe('The playing table at the page boundary',() => {
     const portrait={cloneNode:()=>'<img src="fox.svg" alt="">',classList:{contains:()=>false}};
     const portraits={replaceChildren(...children){this.children=children;},classList:{toggle(){}}};
     const turn={textContent:''};
-    const question=(read('features/managers/table/table-control-routing.js')+read('features/play-question.js')).split('  function openQuestionWindow')[0];
-    const paint=runInNewContext(read('features/acting-seat.js')+question+`
+    const question=(read('managers/table/table-control-routing.js')+read('managers/table/question-window.js')).split('  function openQuestionWindow')[0];
+    const paint=runInNewContext(read('managers/table/acting-seat.js')+question+`
       (position,actions)=>{
         const {actor,inTurn,gold}=seatSignals(position,actions);
         paintActingSeat(position,playSeat(inTurn),gold);
@@ -229,7 +229,7 @@ describe('The playing table at the page boundary',() => {
   });
 
   it('Play on returns focus to the choice that held it after the question controls remount', () => {
-    const source = ['features/managers/table/table-control-routing.js','features/play-question.js'].map(read).join('\n');
+    const source = ['managers/table/table-control-routing.js','managers/table/question-window.js'].map(read).join('\n');
     const listeners = new Map(), focused = [];
     const SECOND_CHOICE = 'Second choice';
     const heading = control('heading','Heading');
@@ -293,7 +293,7 @@ describe('Focus when the table passes the turn',()=>{
       paintTableOwl:noPaint,paintActingSeat:noPaint,findActor:noPaint,layOutTable:noPaint,
       paintTableClock:noPaint,paintDecks:noPaint,paintQuestionClock:noPaint,
     };
-    const source=['focus','managers/table/table-opening','managers/table/table-session-actions','managers/table/table-painting','managers/table/table-leaving'].map(file=>readFileSync(resolveSourceUrl(new URL('features/'+file+'.js',app)),'utf8')).join('\n');
+    const source=['managers/table/focus.js','managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(file=>readFileSync(resolveSourceUrl(new URL(file,app)),'utf8')).join('\n');
     const paint=runInNewContext(source+'\npaintPlaySeats=noPaint; playTableEvent=noPaint; paintPlaying',scope);
     await paint({game:'last-card',phase:'choose',seats:['one','two'],covers:[],rules:{game:{handSize:6}}},
       [{type:'turnOpened',seat:'two'}],'next');
@@ -324,7 +324,7 @@ describe('Focus when the table passes the turn',()=>{
 it('the first rung of a ladder starting at one leaves the progress bar empty',()=>{
   const meter={},label={};
   const bar={querySelector:key=>key==='progress'?meter:label};
-  const source=['features/managers/table/table-opening.js','features/managers/table/table-session-actions.js','features/managers/table/table-painting.js','features/managers/table/table-leaving.js'].map(read).join('\n');
+  const source=['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(read).join('\n');
   const paint=runInNewContext(source.slice(source.indexOf('  function paintRungBar'),source.indexOf('  function paintHandCard'))+'\npaintRungBar',{});
   const table=structuredClone(game('ladder',2,5).table);
   table.rules.game.base=1;

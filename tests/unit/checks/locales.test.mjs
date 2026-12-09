@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
 const tree = (changes = {}) => makeTree({
-  'src/family/locales/common.json': { skip: 'Skip to the content' },
-  'src/apps/soup/locales/menu.json': { action: 'Menu' },
-  'src/apps/soup/x.mjs': "// x\nconst label = T('menu.action');\n",
+  'src/shared/locales/control.json': { skip: 'Skip to the content' },
+  'src/soup/locales/menu.json': { action: 'Menu' },
+  'src/soup/x.mjs': "// x\nconst label = T('menu.action');\n",
   ...changes,
 });
 
@@ -21,15 +21,15 @@ describe('locales check', () => {
 
   it('N151 resolves each product’s full locale key even when a sibling product has the same leaf name', () => {
     const run = menu => runCheck('locales', tree({
-      'src/apps/soup/locales/menu.json': { navigation: { action: 'Menu' }, ...menu },
-      'src/apps/soup/x.mjs': "const label = T('menu.dialog.action');",
-      'src/apps/sunset/locales/menu.json': { bar: { action: 'Open' } },
-      'src/apps/sunset/x.mjs': "const label = T('menu.bar.action');",
+      'src/soup/locales/menu.json': { navigation: { action: 'Menu' }, ...menu },
+      'src/soup/x.mjs': "const label = T('menu.dialog.action');",
+      'src/sunset/locales/menu.json': { bar: { action: 'Open' } },
+      'src/sunset/x.mjs': "const label = T('menu.bar.action');",
     }));
     const planted = run({});
     assert.equal(planted.code, 1, planted.stderr);
     assert.deepEqual(planted.lines, [
-      'locales: src/apps/soup/x.mjs: the key "menu.dialog.action" names no word',
+      'locales: src/soup/x.mjs: the key "menu.dialog.action" names no word',
       'locales: 3 words read, 2 keys named in code read, 0 family markup files read, 1 finding',
     ]);
     const lawful = run({ dialog: { action: 'Browse' } });
@@ -39,13 +39,13 @@ describe('locales check', () => {
 
   it('reads plural words without counting non-word values', () => {
     const result = runCheck('locales', tree({
-      'src/apps/soup/locales/menu.json': {
+      'src/soup/locales/menu.json': {
         visible: { action: { one: 'One row', many: 'Rows' } },
         buried: null,
         count: 10,
         sample: ['Not an interface word'],
       },
-      'src/apps/soup/x.mjs': '',
+      'src/soup/x.mjs': '',
     }));
     assert.equal(result.code, 0, result.stderr || result.lines.join('\n'));
     assert.equal(result.last, 'locales: 2 words read, 0 keys named in code read, 0 family markup files read, 0 findings');
@@ -53,25 +53,24 @@ describe('locales check', () => {
 
   it('reads the full key in data-label markup in code', () => {
     const result = runCheck('locales', tree({
-      'src/apps/soup/x.mjs': `const markup = '<div data-label="menu.other.action"></div>';`,
+      'src/soup/x.mjs': `const markup = '<div data-label="menu.other.action"></div>';`,
     }));
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
-      'locales: src/apps/soup/x.mjs: the key "menu.other.action" names no word',
+      'locales: src/soup/x.mjs: the key "menu.other.action" names no word',
       'locales: 2 words read, 1 keys named in code read, 0 family markup files read, 1 finding',
     ]);
   });
 
   it('uses family words and keys shared by all public products in family markup', () => {
-    const markup = 'src/family/components/bar/bar.html';
+    const markup = 'src/shared/views/navigation/site-bar.html';
     const result = runCheck('locales', tree({
-      'src/apps/soup/locales/menu.json': { action: 'Soup menu' },
-      'src/apps/sunset/locales/menu.json': { action: 'Sunset menu' },
-      'src/apps/system/locales/marks.json': { action: 'Control' },
+      'src/soup/locales/menu.json': { action: 'Soup menu' },
+      'src/sunset/locales/menu.json': { action: 'Sunset menu' },
       [markup]: '<a data-label="menu.action:first" data-label-aria="common.skip" aria-label="Skip">Menu</a>',
     }));
     assert.equal(result.code, 0, result.stderr || result.lines.join('\n'));
-    assert.equal(result.last, 'locales: 4 words read, 1 keys named in code read, 1 family markup files read, 0 findings');
+    assert.equal(result.last, 'locales: 3 words read, 1 keys named in code read, 1 family markup files read, 0 findings');
   });
 
   for (const [name, html, finding] of [
@@ -79,7 +78,7 @@ describe('locales check', () => {
     ['an unmarked title', '<b title="Plain title"></b>', '<b> title="Plain title" with no key of its word'],
   ]) {
     it(`finds ${name} in shared markup`, () => {
-      const markup = 'src/family/components/bar/bar.html';
+      const markup = 'src/shared/views/navigation/site-bar.html';
       const result = runCheck('locales', tree({ [markup]: html + '<style>CSS text</style><script>Script text</script>' }));
       assert.equal(result.code, 1, result.stderr);
       assert.deepEqual(result.lines, [
@@ -91,8 +90,8 @@ describe('locales check', () => {
 
   it('reports copies across owners and permits repeated source pointers', () => {
     const result = runCheck('locales', tree({
-      'src/apps/soup/locales/menu.json': { action: 'Menu', pointer: '@family:menu.word' },
-      'src/apps/sunset/locales/menu.json': { action: 'Menu', pointer: '@family:menu.word' },
+      'src/soup/locales/menu.json': { action: 'Menu', pointer: '@family:menu.word' },
+      'src/sunset/locales/menu.json': { action: 'Menu', pointer: '@family:menu.word' },
     }));
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
@@ -111,17 +110,6 @@ describe('locales check', () => {
   });
 
 
-  it('flags the deleted Soup table words if a copy of the system words returns', () => {
-    const words = { no: 'No', yes: 'Yes' };
-    const result = runCheck('locales', tree({
-      'src/apps/cloudsoup/locales/table.json': words,
-      'src/apps/system/locales/who.json': words,
-    }));
-    assert.equal(result.code, 1);
-    for (const key of Object.keys(words)) {
-      assert.ok(result.lines.some(line => line.includes('cloudsoup:table.' + key) && line.includes('system:who.' + key)));
-    }
-  });
 
   it('ends green where each key the code names has a word, naming the words, keys and markup files read', () => {
     const result = runCheck('locales', tree());
@@ -136,17 +124,17 @@ describe('locales check', () => {
   });
 
   it('finds a key the code names that no word holds', () => {
-    const result = runCheck('locales', tree({ 'src/apps/soup/x.mjs': "// x\nconst label = T('side.missing');\n" }));
-    assert.ok(result.lines.includes('locales: src/apps/soup/x.mjs: the key "side.missing" names no word'));
+    const result = runCheck('locales', tree({ 'src/soup/x.mjs': "// x\nconst label = T('side.missing');\n" }));
+    assert.ok(result.lines.includes('locales: src/soup/x.mjs: the key "side.missing" names no word'));
   });
 
   it('finds an app word whose key the family holds', () => {
-    const result = runCheck('locales', tree({ 'src/apps/soup/locales/common.json': { skip: 'Skip' } }));
-    assert.ok(result.lines.includes('locales: src/apps/soup/locales/common.json: "common.skip" redefines the family\'s word'));
+    const result = runCheck('locales', tree({ 'src/soup/locales/common.json': { skip: 'Skip' } }));
+    assert.ok(result.lines.includes('locales: src/soup/locales/common.json: "common.skip" redefines the family\'s word'));
   });
 
   it('finds a word of the family’s markup with no key', () => {
-    const result = runCheck('locales', tree({ 'src/family/components/bar/bar.html': '<nav><a href="x">Products</a></nav>' }));
-    assert.ok(result.lines.includes('locales: src/family/components/bar/bar.html: <a> holds "Products" with no key of its word'));
+    const result = runCheck('locales', tree({ 'src/shared/views/navigation/site-bar.html': '<nav><a href="x">Products</a></nav>' }));
+    assert.ok(result.lines.includes('locales: src/shared/views/navigation/site-bar.html: <a> holds "Products" with no key of its word'));
   });
 });

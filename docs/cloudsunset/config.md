@@ -1,6 +1,6 @@
 # Cloud Sunset Configuration
 
-Cloud Sunset’s [site settings](../../src/apps/cloudsunset/config/site.json) set the date dial’s window, the timing of its visual states and the number of cards shown in “Next to go”.
+Cloud Sunset’s [site settings](../../src/cloudsunset/config/site.json) set the date dial’s window, the timing of its visual states and the number of cards shown in “Next to go”.
 
 ## Register and Dial Settings
 
@@ -18,7 +18,7 @@ The register’s check day supplies the window’s starting reference. Dated ent
 
 The register index’s check day sets the default opening day. For a visual review, use the day parameter in [States](states.md) to read the same register at a different day. The dial window stays anchored to the check day. See the [weight check](../repository/testing.md#the-checks) for the first-load limit.
 
-See [Entry Rows](ui-design-system.html#entries) for the register’s spacing and open cards.
+See Entry Rows for the register’s spacing and open cards.
 
 ## Artwork and Rename Addresses
 

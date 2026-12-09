@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'n
 import { basename, isAbsolute, join, relative, posix, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkFiles } from '../check/all.mjs';
-import { PUBLIC_PRODUCTS, readApps } from '../build/places.mjs';
+import { PUBLIC_PRODUCTS, readApps, requireGitTree } from '../build/places.mjs';
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { ROOT } from '../../tests/lib/roots.mjs';
 import { REPORT_FOLDERS } from './report-run.mjs';
@@ -30,6 +30,7 @@ function walk(root, directory) {
 }
 
 function gitPaths(root, revision) {
+  requireGitTree(root);
   const git = (...args) => execFileSync('git', ['-C', root, ...args],
     { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const workingTree = !revision.includes('..');
@@ -51,7 +52,7 @@ function gitPaths(root, revision) {
 function readManifests(root) {
   const sources = openSourceFiles(root);
   return new Map(readApps(root, undefined, sources).flatMap(site => {
-    const file = join(root, 'src/apps', site, 'build.json');
+    const file = join(root, 'src', site, 'build.json');
     return sources.exists(file) ? [[site, JSON.parse(sources.read(file, 'utf8'))]] : [];
   }));
 }
@@ -70,7 +71,7 @@ function dependencyReader(root) {
     const location = relative(root, target);
     if (isAbsolute(location) || location.startsWith('..' + sep) || !statSync(target).isFile()) return found;
     const text = readFileSync(target, 'utf8');
-    for (const [, , name] of text.matchAll(IMPORT)) found.push(sources.logicalPathForPhysical(posix.normalize(posix.join(posix.dirname(location), name))));
+    for (const [, , name] of text.matchAll(IMPORT)) found.push(sources.relativePath(posix.normalize(posix.join(posix.dirname(location), name))));
     for (const [, , name] of text.matchAll(SOURCE_REFERENCE)) found.push(name);
     return found;
   };
@@ -85,8 +86,8 @@ function reaches(file, changed, depends, visited = new Set()) {
 
 function siteCheck(name, site, root, path) {
   if (GLOBAL_CHECKS.has(name) || !site) return { name };
-  if ((name === 'layout' || name === 'magic') && !path.startsWith('src/apps/')) return { name };
-  if (name === 'rules' && !openSourceFiles(root).hasDirectory(join(root, 'src/apps', site, 'config/rules'))) return null;
+  if ((name === 'layout' || name === 'magic') && !path.startsWith('src/')) return { name };
+  if (name === 'rules' && !(site === 'cloudballoon' ? openSourceFiles(root).exists(join(root, 'src', site, 'config/quiz-rules.json')) : openSourceFiles(root).hasDirectory(join(root, 'src', site, 'config/rules')))) return null;
   if (name === 'balloon-catalogue' && site !== 'cloudballoon') return null;
   const scope = join(root, 'scripts/check', name, 'sites.json');
   if (existsSync(scope)) {
@@ -99,8 +100,8 @@ function siteCheck(name, site, root, path) {
 }
 
 function copiedPath(path) {
-  if (!path.startsWith('src/family/')) return null;
-  return path.slice('src/'.length).replace(/^family\/assets\//, 'family/')
+  if (!path.startsWith('src/family/') && !path.startsWith('src/shared/')) return null;
+  return path.slice('src/'.length).replace(/^shared\/assets\//, 'family/').replace(/^family\/assets\//, 'family/')
     .replace(/^family\/animals\/portraits\//, 'family/animals/');
 }
 
@@ -127,12 +128,12 @@ function selectedSites(path, site, manifests, kind, root) {
 }
 
 function pathEffects(path, manifest, site, root) {
-  const style = /(?:\.css|\.tokens\.json)$/.test(path);
+  const style = /(?:\.css|\.tokens\.json|\/styles\/tokens\.json)$/.test(path);
   const copied = copiedPath(path);
   const bundled = manifest.scripts?.parts?.includes(path) ||
     (copied && MODULE.test(path) && (manifest.dist?.files?.includes(copied) ||
-      existsSync(join(root, 'src/apps', site, 'dist', copied)))) || /^src\/apps\/[^/]+\/features\//.test(path) ||
-    (/\/sound(?:\/|\.js$)/.test(path) && path.startsWith('src/family/')) ||
+      existsSync(join(root, 'src/apps', site, 'dist', copied)))) || /^src\/[^/]+\/(?:features|managers|adapters)\//.test(path) ||
+    (/\/sound(?:\/|\.js$)/.test(path) && path.startsWith('src/shared/')) ||
     path === 'scripts/build/js.mjs' || path === FAMILY_KEYBOARD;
   return { style, bundled, markup: !style, buildSource: !style && !bundled && path !== 'scripts/build/site.mjs' };
 }
@@ -159,7 +160,7 @@ function documentationTargets(path, site, manifests) {
 
 function createPlan(root, entries) {
   const sources = openSourceFiles(root);
-  entries = entries.map(entry => ({ ...entry, path: sources.logicalPathForPhysical(entry.path) }));
+  entries = entries.map(entry => ({ ...entry, path: sources.relativePath(entry.path) }));
   const manifests = readManifests(root);
   const paths = [...new Set(entries.map(({ path }) => path))].sort();
   const changed = new Set(paths);
@@ -197,10 +198,10 @@ function createPlan(root, entries) {
   for (const { path, rename } of entries) {
     for (const rule of SELECTION_RULES) {
       const matched = rule.matchPath ? rule.matchPath(path) : rule.match ? rule.match.exec(path) :
-        rename && /^(?:src\/(?:apps|family)|scripts\/build)\//.test(path);
+        rename && /^(?:(?:src|data)|scripts\/build)\//.test(path);
       if (!matched || (rule.when === 'rename' && !rename)) continue;
       const { runner } = matched.groups ?? {};
-      const candidate = /^src\/apps\/([^/.]+)/.exec(path)?.[1];
+      const candidate = /^(?:src|data)\/(?:apps\/)?([^/.]+)/.exec(path)?.[1];
       const owner = manifests.has(candidate) ? candidate : undefined;
       const forestAddresses = rule.browser?.includes('addresses') &&
         /^tests\/(?:addresses\/forest\.mjs|(?:presses|motion)\/cloudforest\.json)$/.test(path);
@@ -255,7 +256,7 @@ function createPlan(root, entries) {
       }
     }
   }
-  if (paths.some(path => /^src\/apps\/cloudsoup\/data\//.test(path))) generate.add('cloudsoup');
+  if (paths.some(path => /^data\/cloudsoup\//.test(path))) generate.add('cloudsoup');
   if (changed.has(FAMILY_STORAGE_KEYS)) {
     units.add('tests/unit/family/storage-ownership.test.mjs');
     addCheck({ name: 'keys' });
@@ -263,8 +264,7 @@ function createPlan(root, entries) {
   if (changed.has(FAMILY_KEYBOARD)) {
     units.add('tests/unit/family/keyboard.test.mjs');
   }
-  // Soup visits System, whose pages are shared by the public products.
-  if (paths.some(path => /^(?:src\/apps\/system\/|tests\/loader\/|scripts\/test\/accept\.mjs$)/.test(path))) {
+  if (paths.some(path => /^(?:tests\/loader\/|scripts\/test\/accept\.mjs$)/.test(path))) {
     for (const site of PUBLIC_PRODUCTS.filter(site => manifests.has(site))) {
       addBrowser('addresses', site);
       build.add(site);
@@ -279,8 +279,8 @@ function createPlan(root, entries) {
     const site = file.split('/')[2];
     if (manifests.has(site)) build.add(site);
   }
-  if (build.has('system') || units.has('tests/unit/family/about.build.mjs')) {
-    for (const site of manifests.keys()) if (site !== 'system') build.add(site);
+  if (units.has('tests/unit/family/about.build.mjs')) {
+    for (const site of manifests.keys()) build.add(site);
   }
   if (assemble) for (const site of PUBLIC_PRODUCTS) build.add(site);
   const order = (left, right) => left.localeCompare(right);
@@ -290,7 +290,7 @@ function createPlan(root, entries) {
   const generationOrder = [...sorted(manifests.keys()), 'family', 'repository'];
   return {
     files: paths, units: sorted(selectedTests.filter(file => !file.startsWith('tests/look/'))), checks: checksToRun, browser: byKey(browser),
-    build: [...sorted(build).filter(name => name !== 'system'), ...['system'].filter(name => build.has(name))],
+    build: sorted(build),
     generate: generationOrder.filter(name => generate.has(name)),
     measure: sorted(measure), compare: sorted(compare), assemble
   };

@@ -199,7 +199,6 @@ The catalogue groups checks by what they hold. Build an app before a check of it
 | Other Checks | `source-link-spacing` | Keep source-link padding and gaps in the family component so every product uses the same chip spacing. |
 | Other Checks | `source-roots` | Refuse entries at retired source roots, including empty directories and symlinks. |
 | Other Checks | `text-button-padding` | Check raw padding declarations for the shared .btn face, including conditional rules. |
-| Other Checks | `ui-design-system` | The five design system pages match their source, tokens and specimen renders. |
 | Other Checks | `unimported-exports` | A named export must have an importing module or a reader in a joined browser script. |
 | Other Checks | `web-search-rules` | The web search types and routes must cover the page's section kinds, verdicts and register states. |
 
@@ -360,7 +359,7 @@ Exit `0` means equal, `1` means different, `2` means incomplete (including unenu
 
 ### Browser Runs
 
-Frames, presses and motion compare two roots. Give a prepared site root with distributions in `src/apps/` or a revision with built files to `--against`. Use `--design` for a supplied design. A registered counterpart can replace the page path, query or fragment when running against a design.
+Frames, presses and motion compare two roots. Give a prepared site root with distributions in `src/` or a revision with built files to `--against`. Use `--design` for a supplied design. A registered counterpart can replace the page path, query or fragment when running against a design.
 
 Use `--root` to select the active build and `--port` for its debugging port. Geometry runs one product. Frames, presses and motion also accept `all`. Each product's Cases guide gives its registered frame states, sweeps and scenes.
 
@@ -451,7 +450,7 @@ The count line gives cases per origin, total cases, passed and failed. Exit `0` 
 Build the four public products before auditing their styles against the family scale. The audit prints the measured spacing, type, radii, durations and curves, and the nearest scale step for a value outside it. Its count line reports uses and off-scale values by product.
 
 ```sh
-npm run inventory:system-style -- --only=cloudsoup --totals
+npm run inventory:style-audit -- --only=cloudsoup --totals
 ```
 
 Use the colours option for palette and token usage. [Commands](commands.md#tests-and-checks)

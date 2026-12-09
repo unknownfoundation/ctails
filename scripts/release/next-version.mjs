@@ -4,10 +4,10 @@
 //   node scripts/release/next-version.mjs [--since=<revision>] [--dry-run]
 // Without `--since`, the commits counted are those after the last commit that changed the version in package.json.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { ROOT } from '../build/places.mjs';
+import { fileURLToPath } from 'node:url';
+import { requireGitTree, ROOT } from '../build/places.mjs';
 
 const MANIFEST = 'package.json';
 const VERSION = /^(\d+)\.(\d+)\.(\d+)$/;
@@ -46,6 +46,7 @@ function lastRaise() {
 }
 
 function run({ since, isDryRun }) {
+  requireGitTree(ROOT);
   const from = since ?? lastRaise();
   const messages = git('log', '--format=%B' + MESSAGE_END, from + '..HEAD').split(MESSAGE_END)
     .map(message => message.trim()).filter(Boolean);
@@ -62,7 +63,7 @@ function run({ since, isDryRun }) {
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   const args = process.argv.slice(2);
   const unknown = args.filter(arg => arg !== '--dry-run' && !arg.startsWith('--since='));
   if (unknown.length) {

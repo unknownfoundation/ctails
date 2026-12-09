@@ -11,10 +11,10 @@ import { makeTree, runCheck, removeTrees } from './tree.mjs';
 const MANAGER_FILE = 'src/family/features/memory.js';
 const REGISTRY = { managers: [{ manager: 'memory', file: MANAGER_FILE }], keys: [{ key: 'volume', manager: 'memory' }] };
 const tree = (changes = {}) => makeTree({
-  'src/family/storage-keys.json': REGISTRY,
+  'src/shared/storage-keys.json': REGISTRY,
   [MANAGER_FILE]: "// memory\nlocalStorage.getItem('volume');\n",
-  'src/apps/cloudsoup/data/index.json': { areas: ['storage'] },
-  'src/apps/cloudsoup/features/core.js': '// core\nconst a = 1;\n',
+  'data/cloudsoup/index.json': { areas: ['storage'] },
+  'src/cloudsoup/reference-page.js': '// core\nconst a = 1;\n',
   ...changes,
 });
 
@@ -36,7 +36,7 @@ describe('keys check', () => {
     };
     const declaration = "export const key = 'cloudforest.game.current';\n";
     const files = {
-      'src/family/storage-keys.json': registry,
+      'src/shared/storage-keys.json': registry,
       [MANAGER_FILE]: "import { key } from '../lib/memory-key.mjs';\nlocalStorage.getItem(key);\n",
       [keyFile]: declaration,
     };
@@ -48,35 +48,35 @@ describe('keys check', () => {
       ...files, [keyFile]: declaration + 'localStorage.getItem(key);\n',
     }));
     assert.equal(planted.code, 1);
-    assert.ok(planted.lines.includes(`keys: ${keyFile}: touches the browser's store; only a manager's file does (src/family/storage-keys.json)`));
+    assert.ok(planted.lines.includes(`keys: ${keyFile}: touches the browser's store; only a manager's file does (src/shared/storage-keys.json)`));
   });
 
   it('ends red, naming a reason for each unit, on a tree that holds none of them', () => {
     const result = runCheck('keys', makeTree());
     assert.equal(result.code, 1);
-    assert.ok(result.lines.includes('keys: read no registry keys: src/family/storage-keys.json holds none'));
+    assert.ok(result.lines.includes('keys: read no registry keys: src/shared/storage-keys.json holds none'));
     assert.ok(result.lines.includes('keys: read no script files: no script file under an app or the family'));
-    assert.ok(result.lines.includes("keys: read no areas: src/apps/cloudsoup/data/index.json holds none"));
+    assert.ok(result.lines.includes("keys: read no areas: data/cloudsoup/index.json holds none"));
   });
 
   it('finds a script outside a manager that touches the store', () => {
-    const result = runCheck('keys', tree({ 'src/apps/cloudsoup/features/core.js': "// core\nlocalStorage.setItem('volume', 1);\n" }));
-    assert.ok(result.lines.includes("keys: src/apps/cloudsoup/features/core.js: touches the browser's store; only a manager's file does (src/family/storage-keys.json)"));
+    const result = runCheck('keys', tree({ 'src/cloudsoup/reference-page.js': "// core\nlocalStorage.setItem('volume', 1);\n" }));
+    assert.ok(result.lines.includes("keys: src/cloudsoup/reference-page.js: touches the browser's store; only a manager's file does (src/shared/storage-keys.json)"));
   });
 
-  const balloonFile = 'src/apps/cloudballoon/features/answers.mjs';
-  const forestFile = 'src/apps/cloudforest/features/answers.mjs';
+  const balloonFile = 'src/cloudballoon/adapters/answer-history.mjs';
+  const forestFile = 'src/cloudforest/adapters/answer-history.mjs';
   const balloonStore = "localStorage.setItem('cloudballoon.answered.' + area, value);\n";
   const forestStore = "localStorage.setItem('cloudforest.answered.' + area, value);\n";
   const files = {
-    'src/family/storage-keys.json': {
+    'src/shared/storage-keys.json': {
       managers: [{ manager: 'Balloon history', file: balloonFile }, { manager: 'Forest history', file: forestFile }],
       keys: [
         { key: 'cloudballoon.answered.<area>', manager: 'Balloon history' },
         { key: 'cloudforest.answered.<area>', manager: 'Forest history' },
       ],
     },
-    'src/apps/cloudsoup/data/index.json': { areas: ['storage'] },
+    'data/cloudsoup/index.json': { areas: ['storage'] },
     [balloonFile]: balloonStore + "localStorage.setItem('cloudballoon.answered.storage', value);\n",
     [forestFile]: forestStore + "localStorage.setItem('cloudforest.answered.storage', value);\n",
   };
@@ -101,16 +101,16 @@ describe('keys check', () => {
   it('finds a key a manager names that the registry does not hold', () => {
 
     const result = runCheck('keys', tree({ [MANAGER_FILE]: "// memory\nlocalStorage.getItem('volume');\nlocalStorage.getItem('brightness');\n" }));
-    assert.ok(result.lines.includes('keys: src/family/features/memory.js: names the key "brightness", which src/family/storage-keys.json does not hold'));
+    assert.ok(result.lines.includes('keys: src/family/features/memory.js: names the key "brightness", which src/shared/storage-keys.json does not hold'));
   });
 
   it('checks a retired snapshot key in its owner alongside the current key',()=>{
     const key='cloudforest.game.v17.ladder', old='cloudforest.game.v16.ladder';
     const registry={managers:[{manager:'memory',file:MANAGER_FILE}],keys:[{manager:'memory',key,retired:[old]}]};
-    const files={'src/family/storage-keys.json':registry,[MANAGER_FILE]:`const keys=['${key}','${old}'];`};
+    const files={'src/shared/storage-keys.json':registry,[MANAGER_FILE]:`const keys=['${key}','${old}'];`};
     const clean=runCheck('keys',tree(files));
     assert.equal(clean.code,0,clean.lines.join('\n'));
-    const stray=runCheck('keys',tree({...files,'src/apps/cloudsoup/features/core.js':`const old='${old}';`}));
+    const stray=runCheck('keys',tree({...files,'src/cloudsoup/reference-page.js':`const old='${old}';`}));
     assert.equal(stray.code,1);
     assert.ok(stray.lines.some(line=>line.includes(old) && line.includes('whose owner is memory')));
     const missing=runCheck('keys',tree({...files,[MANAGER_FILE]:`const key='${key}';`}));
@@ -119,11 +119,11 @@ describe('keys check', () => {
   });
 
   it('FR.10 refuses the retired Forest game key even in the saved-game key module', () => {
-    const file = 'src/apps/cloudforest/features/saved-game.mjs';
-    const keyFile = 'src/apps/cloudforest/lib/table-snapshot.mjs';
+    const file = 'src/cloudforest/adapters/checkpoint-store.mjs';
+    const keyFile = 'src/cloudforest/adapters/table-snapshot.mjs';
     const manager = 'Forest saved-game';
     const files = {
-      'src/family/storage-keys.json': { managers: [{ manager, file, keyFile }],
+      'src/shared/storage-keys.json': { managers: [{ manager, file, keyFile }],
         keys: [{ key:'cloudforest.game.current', manager }] },
       [MANAGER_FILE]: '// The only storage owner in this tree is Forest saved-game.\n',
       [file]: 'localStorage.getItem(key);\n',
@@ -133,6 +133,6 @@ describe('keys check', () => {
     assert.equal(green.code,0,green.lines.join('\n'));
     const plant=runCheck('keys',tree({...files,[keyFile]:files[keyFile]+"export const oldKey = 'cloudforest.game';\n"}));
     assert.equal(plant.code,1);
-    assert.ok(plant.lines.includes('keys: '+keyFile+': names the key "cloudforest.game", which src/family/storage-keys.json does not hold'));
+    assert.ok(plant.lines.includes('keys: '+keyFile+': names the key "cloudforest.game", which src/shared/storage-keys.json does not hold'));
   });
 });

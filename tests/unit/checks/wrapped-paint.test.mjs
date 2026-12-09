@@ -69,11 +69,6 @@ describe('line-height of inline paint', () => {
     assert.equal(lawful.last, 'wrapped-paint: 2 built pages read, 2 stylesheets read, 0 findings');
   });
 
-  it('marks an existing System scope as outside the public paint check', () => {
-    const result = runCheck('wrapped-paint', makeTree({ 'src/apps/system/.keep': '' }), ['system']);
-    assert.equal(result.code, 0, result.stderr);
-    assert.equal(result.last, 'wrapped-paint: 1 site outside the public paint check, 0 built pages read, 0 stylesheets read, 0 findings in system');
-  });
   for (const paint of ['background: gold', 'outline: 2px solid black', 'text-decoration: underline']) {
     it('rejects a compact line-height with ' + paint, () => {
       const css = leading => `span.painted { ${paint}; line-height: ${leading} } span.plain { line-height: 1 }`;

@@ -35,15 +35,11 @@ after(async () => { await tab?.close(); });
 
 async function open(product, address, view) {
   const preview = process.env.FAMILY_RULES_PREVIEW;
-  const url = preview && product !== 'system' ? new URL(product + '/' + address, preview).href : builtAddress(product, address);
+  const url = preview ? new URL(product + '/' + address, preview).href : builtAddress(product, address);
   await page.setViewport({ ...view, mobile: view.width === VIEWS[0].width });
   await page.open(url);
   await tab.settle();
-  if (product === 'system') {
-    await page.until(() => Boolean(document.getElementById('b-motion')), url + ' did not open');
-  } else {
-    await page.until(reachedState, url + ' did not open', product, product + '/' + address, view.width === VIEWS[0].width);
-  }
+  await page.until(reachedState, url + ' did not open', product, product + '/' + address, view.width === VIEWS[0].width);
   await tab.js('document.fonts.ready.then(() => true)');
 }
 
@@ -248,17 +244,5 @@ describe('Remaining family rules', () => {
       await page.until(() => !document.querySelector('#table').dataset.cover, 'The table stayed paused');
     });
 
-    it(`FR.07 the System motion specimen uses the family's timing at ${view.width}`, async () => {
-      await open('system', 'index.html#b-motion', view);
-      const duration = await page.read(millisecondsPerSecond => {
-        const demo = document.querySelector('#b-motion .mv-press');
-        const style = getComputedStyle(demo.querySelector('.yes .mover'));
-        return { actual: parseFloat(style.transitionDuration) * millisecondsPerSecond, token: parseFloat(style.getPropertyValue('--d-1')),
-          curve: style.transitionTimingFunction, familyCurve: style.transitionProperty.split(',')
-            .map(() => style.getPropertyValue('--e-out').trim()).join(', ') };
-      }, MILLISECONDS_PER_SECOND);
-      assert.equal(duration.actual, duration.token);
-      assert.equal(duration.curve, duration.familyCurve);
-    });
   }
 });

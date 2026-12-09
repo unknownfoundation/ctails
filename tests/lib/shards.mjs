@@ -143,7 +143,7 @@ export async function planAddresses(scope, { root = ROOT, selection = [], tab = 
   }
   const views = viewsOf('360,1440').map(([, width, height], index) => ({ width, height, mobile: index === 0 }));
   const groups = collectCases({ addresses, soup, forest, views, cases, tab, page, root });
-  const wordProducts = products.includes('cloudsoup') ? [...products, 'system'] : products;
+  const wordProducts = products;
   const wordPlan = planInterfaceWordVisits(wordProducts, { root, select: stateSelector(selection) });
   const visits = [
     ...registeredObservations(registeredViewPlan(addresses), familyKeyCases),

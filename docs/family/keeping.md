@@ -4,9 +4,9 @@ Cloud Balloon and Cloud Forest keep answer IDs in the browser. Forest also keeps
 
 ## Browser Keys
 
-Open the [browser key registry](../../src/family/storage-keys.json) to change what the browser stores or to assign a storage owner. An area history has one key per area. Its name begins with the product and ends with the area's ID. The bar shares one sound key.
+Open the [browser key registry](../../src/shared/storage-keys.json) to change what the browser stores or to assign a storage owner. An area history has one key per area. Its name begins with the product and ends with the area's ID. The bar shares one sound key.
 
-<!-- Keys from src/family/storage-keys.json -->
+<!-- Keys from src/shared/storage-keys.json -->
 
 | Key | Product | Holds | Written When | Version |
 | --- | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ Requests carry no stored values. Soup and Sunset have no product-specific keys. 
 
 Each key has one owner. Games, settings and answer history have independent failure handling. Game actions reach the three owners through the play session.
 
-<!-- Owners from src/family/storage-keys.json -->
+<!-- Owners from src/shared/storage-keys.json -->
 
 | Owner | Scope | Keys | Actions |
 | --- | --- | --- | --- |

@@ -7,7 +7,7 @@
     "node": "24.22.1"
   },
   "scripts": {
-    "build": "npm run --silent build:product -- cloudballoon && npm run --silent build:product -- cloudforest && npm run --silent build:product -- cloudsoup && npm run --silent build:product -- cloudsunset && npm run --silent build:product -- system && node scripts/build/site.mjs",
+    "build": "npm run --silent build:product -- cloudballoon && npm run --silent build:product -- cloudforest && npm run --silent build:product -- cloudsoup && npm run --silent build:product -- cloudsunset && node scripts/build/site.mjs",
     "build:assemble": "node scripts/build/node-version.mjs && node scripts/build/site.mjs",
     "build:resources": "node scripts/build/node-version.mjs && node scripts/build/dist.mjs",
     "build:scripts": "node scripts/build/node-version.mjs && node scripts/build/js.mjs",
@@ -46,7 +46,7 @@
     "generate:schema": "node scripts/build/node-version.mjs && node scripts/generate/schema.mjs",
     "generate:wordmarks": "node scripts/build/node-version.mjs && python3 -I -B scripts/generate/wordmarks.py",
     "inventory:styles": "node scripts/build/node-version.mjs && node scripts/inventory/unused-css.mjs",
-    "inventory:system-style": "node scripts/build/node-version.mjs && node src/apps/system/tools/audit.mjs",
+    "inventory:style-audit": "node scripts/build/node-version.mjs && node scripts/inventory/style-audit/audit.mjs",
     "inventory:weight": "node scripts/build/node-version.mjs && node scripts/inventory/weight-by-kind.mjs"
   }
 }

@@ -9,12 +9,12 @@ import { walk as elements, parse } from './html.mjs';
 import { pathExists, APPS, ROOT, only, read, readBytes, rel, report, walk } from './lib.mjs';
 import { partMarkup } from './texts/parts.mjs';
 
-const SOURCE = join(ROOT, 'src/family', 'assets', 'icons');
+const SOURCE = join(ROOT, 'src/shared', 'assets', 'icons');
 const ICONS = join('family', 'icons');
 const ICON_PATH = /(?:^|\/)family\/icons\/.+\.svg$/;
 const AWS_SYMBOL = /^a-/;
 const EMBEDDED_SVG = 'data:image/svg+xml;base64,';
-const PACKAGE_MANIFEST = join(ROOT, 'src/family', 'config', 'aws-icon-files.json');
+const PACKAGE_MANIFEST = join(ROOT, 'src/shared', 'config', 'aws-icon-files.json');
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const svg = name => name.endsWith('.svg');
@@ -81,7 +81,7 @@ function inspectPages(dist, pages, parts, site, extra = []) {
     for (const part of parts) inspectMarkup(part, url => recordIcon(url, home, runtimeReferences), usedSymbols, site === 'cloudforest');
     for (const at of runtimeReferences) {
       referenced.add(at);
-      if (site !== 'system') publicPartReferences.add(at);
+      publicPartReferences.add(at);
     }
   }
   return { referenced, usedSymbols };
@@ -104,8 +104,8 @@ function inspectFiles(dist, referenced) {
 }
 
 for (const site of APPS) {
-  const app = join(ROOT, 'src/apps', site);
-  const dist = join(app, 'dist');
+  const app = join(ROOT, 'src', site);
+  const dist = join(ROOT, 'src/apps', site, 'dist');
   const { pages, assets } = readDist(site);
   const hasBuild = pathExists(join(app, 'build.json'));
   if (!pages.length && (only || hasBuild)) findings.push(`${site}: no built page`);

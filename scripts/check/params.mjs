@@ -12,7 +12,7 @@
 import { join } from 'node:path';
 import { pathExists, ROOT, APPS, read, report } from './lib.mjs';
 
-const SOUND = 'src/family/features/sound.js';
+const SOUND = 'src/shared/sound/sound-preference.js';
 const SOUND_PARAM = /const SOUND_PARAM = '([a-z]+)'/;
 // a parameter read by a name written in place: .get('x') or .has('x') on the address's parameters
 const WRITTEN = /\b(?:params|address|p)\.(?:get|has)\(\s*['"]([A-Za-z]+)['"]/g;
@@ -27,7 +27,7 @@ let partsRead = 0;
 const soundParam = SOUND_PARAM.exec(pathExists(join(ROOT, SOUND)) ? read(join(ROOT, SOUND)) : '')?.[1];
 if (!soundParam) findings.push(`${SOUND}: holds no SOUND_PARAM, the name of the parameter the family's sound reads`);
 for (const a of APPS) {
-  const pagesPath = join(ROOT, 'src/apps', a, 'pages.json'), build = join(ROOT, 'src/apps', a, 'build.json');
+  const pagesPath = join(ROOT, 'src', a, 'pages.json'), build = join(ROOT, 'src', a, 'build.json');
   if (!pathExists(pagesPath)) continue;
   const registered = new Set(Object.values(JSON.parse(read(pagesPath)).pages).flatMap((p) => Object.keys(p.params || {})));
   const parts = pathExists(build) ? (JSON.parse(read(build)).scripts?.parts || []) : [];
@@ -40,11 +40,11 @@ for (const a of APPS) {
     for (const [, name] of text.matchAll(BUILT)) findings.push(`${part}: builds an address with the parameter "${name}" written in; use PARAM.${name}`);
     for (const [, name] of text.matchAll(READ)) {
       read_.add(name);
-      if (!registered.has(name)) findings.push(`${part}: reads PARAM.${name}, which src/apps/${a}/pages.json does not register`);
+      if (!registered.has(name)) findings.push(`${part}: reads PARAM.${name}, which src/${a}/pages.json does not register`);
     }
   }
-  if (soundParam && !registered.has(soundParam)) findings.push(`src/apps/${a}/pages.json: registers no "${soundParam}", which the family's sound reads`);
+  if (soundParam && !registered.has(soundParam)) findings.push(`src/${a}/pages.json: registers no "${soundParam}", which the family's sound reads`);
   if (soundParam) read_.add(soundParam);
-  for (const name of registered) if (!read_.has(name)) findings.push(`src/apps/${a}/pages.json: registers "${name}", which no part of its script reads`);
+  for (const name of registered) if (!read_.has(name)) findings.push(`src/${a}/pages.json: registers "${name}", which no part of its script reads`);
 }
 report('params', findings, [[parametersRead, 'registered parameters', 'no pages.json registers a parameter'], [partsRead, 'script parts', 'no build.json lists a script part']]);

@@ -20,7 +20,7 @@ npm run runs:forest -- --matrix --game=collect --seats=3 --games=1
 
 Output is one tab-separated table. Each table cell after the header is a JSON value. Turn and active-minute distributions use completed games. Win share gives one credit for each completed game and divides it equally among tied first places. The table counts goal, spent board, spent supply and unfinished trials separately.
 
-A game that reaches the configured observation limit contributes to the unfinished column. Its cutoff records the root seed, game index, engine seed and step. The reported turn bound comes from the step limit and the minimum actions needed for a turn. It caps the observation, while the live rules allow another pass through the questions. The settings file defines the trial counts, answer fractions, player accuracy and observation limit. [Runner settings](../../src/apps/cloudforest/config/forest-runs.json)
+A game that reaches the configured observation limit contributes to the unfinished column. Its cutoff records the root seed, game index, engine seed and step. The reported turn bound comes from the step limit and the minimum actions needed for a turn. It caps the observation, while the live rules allow another pass through the questions. The settings file defines the trial counts, answer fractions, player accuracy and observation limit. [Runner settings](../../src/cloudforest/config/forest-runs.json)
 
 ## Replay a Result
 

@@ -22,13 +22,13 @@ const PLANTS = {
     "const TITLE = 'Named literal'; node.title = TITLE;",
     "node.append('Appended text', document.createTextNode('Created text'));",
   ].join('\n'),
-  'src/apps/sample/components/heading.mjs': [
+  'src/sample/components/heading.mjs': [
     'export const heading = title => `<h2>Template text ${title}</h2>`;',
     'export const option = active => `<li>${active ? "Conditional text" : ""}</li>`;',
     'export const image = `<img alt="Component image" title="Component title">`;',
   ].join('\n'),
-  'src/apps/sample/components/heading.html': '<h1>Component markup</h1><input placeholder=Search>',
-  'src/apps/sample/components/heading.css': 'h2::before { content: "Generated text" / "Spoken generated text"; }',
+  'src/sample/components/heading.html': '<h1>Component markup</h1><input placeholder=Search>',
+  'src/sample/components/heading.css': 'h2::before { content: "Generated text" / "Spoken generated text"; }',
 };
 
 function withSources(sources, examine) {
@@ -60,8 +60,8 @@ test('WC.01 check discovers and refuses letters in scripts, templates, markup an
 
 test('WC.02 identical letters pass from a record and fail when written as a literal', () => {
   const files = {
-    'src/apps/sample/data/cards.json': JSON.stringify([{ name: WORDS, line: WORDS }]),
-    'src/apps/sample/components/card.mjs': [
+    'src/sample/data/cards.json': JSON.stringify([{ name: WORDS, line: WORDS }]),
+    'src/sample/components/card.mjs': [
       'import cards from "../../data/cards.json" with {type: "json"};',
       'const [card] = cards;',
       'export const markup = `<h2 title="${card.name}">${card.line}</h2><span>${cards.length}</span>`;',
@@ -75,7 +75,7 @@ test('WC.02 identical letters pass from a record and fail when written as a lite
     assert.equal(status, 0, stdout + stderr);
     assert.match(stdout, /interface-words: .*0 findings/);
   });
-  files['src/apps/sample/components/card.mjs'] += '\nnode.textContent = ' + JSON.stringify(WORDS) + ';';
+  files['src/sample/components/card.mjs'] += '\nnode.textContent = ' + JSON.stringify(WORDS) + ';';
   withSources(files, ({ status, stdout, stderr }) => {
     assert.equal(status, 1, stdout + stderr);
     assert.match(stdout, /card\.mjs:7: textContent "Service selection"/);

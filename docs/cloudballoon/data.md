@@ -6,7 +6,7 @@ Cloud Balloon builds its quiz list from the local catalogue and area records. Th
 
 The catalogue orders the areas and candidate quiz rows. The [quiz rules](config.md#quiz-rules) supply the length menu.
 
-| File Under `src/apps/cloudballoon/data/` | What It Supplies | Schema Under `schemas/` |
+| File Under `data/cloudballoon/` | What It Supplies | Schema Under `schemas/` |
 |---|---|---|
 | `catalogue.json` | Area IDs, quiz-row artwork, group names, labels and export metadata. | `catalogue.schema.json` |
 | `areas/<id>.json` | An area name and its ordered questions. Questions carry choices, answer flags, shared labels and evidence. An area can hold an empty list. | `area.schema.json` |
@@ -17,7 +17,7 @@ The build applies the [quiz rules](config.md#quiz-rules) before counting eligibl
 
 ### Fields and Relations
 
-The [catalogue schema](../../src/apps/cloudballoon/data/schemas/catalogue.schema.json), [area schema](../../src/apps/cloudballoon/data/schemas/area.schema.json) and [card lookup schema](../../src/apps/cloudballoon/data/schemas/cards.schema.json) give the exact shapes of the nested records. Fields in the table are required unless marked optional.
+The [catalogue schema](../../data/cloudballoon/schemas/catalogue.schema.json), [area schema](../../data/cloudballoon/schemas/area.schema.json) and [card lookup schema](../../data/cloudballoon/schemas/cards.schema.json) give the exact shapes of the nested records. Fields in the table are required unless marked optional.
 
 | Key | Record | Type and Use |
 |---|---|---|
@@ -34,7 +34,7 @@ The [catalogue schema](../../src/apps/cloudballoon/data/schemas/catalogue.schema
 | `key`, `name`, `field`, `href` | Card lookup | String key, name and source reference. The address is a string or null. Null leaves the card without an address. |
 | `icon`, `iconSrc`, `reportName`, `reportField` | Card lookup | Optional pairs. Icon name and source can be strings or null. A report name and its field reference are strings where supplied. |
 
-A choice or evidence reference identifies a card by area and service or term ID. The lookup resolves that pair to one card. Several questions can refer to the same card. The [About schema](../../src/apps/cloudballoon/data/schemas/about.schema.json) defines the AWS link map and asset credit rows.
+A choice or evidence reference identifies a card by area and service or term ID. The lookup resolves that pair to one card. Several questions can refer to the same card. The [About schema](../../data/cloudballoon/schemas/about.schema.json) defines the AWS link map and asset credit rows.
 
 ## From Question to Verdict
 
@@ -42,8 +42,8 @@ The Storage review example with several sources uses a question whose correct ch
 
 | File or Address | What to Look Up |
 |---|---|
-| [Storage questions](../../src/apps/cloudballoon/data/areas/storage.json) | The question with ID `amazon-efs-shared-nfs-service`, its choices and evidence. |
-| [Card lookup](../../src/apps/cloudballoon/data/cards/services.json) | The Storage entry with key `storage/amazon-efs` and its card address. |
+| [Storage questions](../../data/cloudballoon/areas/storage.json) | The question with ID `amazon-efs-shared-nfs-service`, its choices and evidence. |
+| [Card lookup](../../data/cloudballoon/cards/services.json) | The Storage entry with key `storage/amazon-efs` and its card address. |
 | `cloudballoon/index.html?state=evidence` | The verdict with the related card and AWS page links. |
 
 The question’s field reference identifies its position in the record. The page appends the choice, fact or evidence field to mark that value. Area names, card names and supplied labels carry their own field references. A report name can carry a separate reference from the general card name.

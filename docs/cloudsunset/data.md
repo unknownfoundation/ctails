@@ -6,7 +6,7 @@ Cloud Sunset builds its register from local retirement, rename and version recor
 
 The register index supplies the opening day and the older fragments that still open a rename. The lists keep register order. The page groups and sorts the rows for the selected day.
 
-| File Under `src/apps/cloudsunset/data/` | What It Supplies | Schema Under `schemas/` |
+| File Under `data/cloudsunset/` | What It Supplies | Schema Under `schemas/` |
 |---|---|---|
 | `register/index.json` | The check day, its field reference and aliases that resolve to rename IDs. | `index.schema.json` |
 | `register/entries.json` | Service, feature and region retirements with a record, reference, resolved note, card address and icon. | `entries.schema.json` |
@@ -19,19 +19,19 @@ The register index supplies the opening day and the older fragments that still o
 
 ### Fields and Relations
 
-The schemas for [entries](../../src/apps/cloudsunset/data/schemas/entries.schema.json), [versions](../../src/apps/cloudsunset/data/schemas/versions.schema.json) and [renames](../../src/apps/cloudsunset/data/schemas/renames.schema.json) define three row kinds. The fields in the table are required for the named records. Null represents an absent value.
+The schemas for [entries](../../data/cloudsunset/schemas/entries.schema.json), [versions](../../data/cloudsunset/schemas/versions.schema.json) and [renames](../../data/cloudsunset/schemas/renames.schema.json) define three row kinds. The fields in the table are required for the named records. Null represents an absent value.
 
 | Key | Record | Type and Use |
 |---|---|---|
-| `checkedOn`, `checkedField`, `anchors` | [Index](../../src/apps/cloudsunset/data/schemas/index.schema.json) | Day and field reference strings, plus an array of alias objects. Each alias maps one former fragment to one rename ID. |
+| `checkedOn`, `checkedField`, `anchors` | [Index](../../data/cloudsunset/schemas/index.schema.json) | Day and field reference strings, plus an array of alias objects. Each alias maps one former fragment to one rename ID. |
 | `id`, `kind`, `ref` | All rows | String fragment ID, row kind and source field reference. |
 | `card` | All rows | A string address for the related Soup card when supplied, otherwise null. Rename rows have null here. |
 | `icon` | All rows | Null for a letter tile. An icon of kind `package` gives a bundled AWS filename in `file`. An icon of kind `site` gives a family SVG filename or sprite symbol in `value`. |
 | `note` | All rows | An object with resolved text and a source field reference, or null for no note. Rename rows have null here. |
 | `record` | All rows | Source object with the register ID and row details. Entry and version records hold status, scope, key day, names, summary and source fields. Announcement, documentation and replacement values can be null. Rename records carry the old name and the new name when supplied. |
 | `keyDay`, `oldNameNowNames` | Rename | A date object whose day may be null, and a nullable object naming the service that uses the former name. |
-| `id`, `name`, `address` | [Schedule](../../src/apps/cloudsunset/data/schemas/schedules.schema.json) | Strings for the schedule ID, label and destination. |
-| `name`, `ref`, `tagline`, `aws`, `assets` | [About](../../src/apps/cloudsunset/data/schemas/site.schema.json) | Strings for the title, its reference and tagline, an AWS link map and an array of asset credits. |
+| `id`, `name`, `address` | [Schedule](../../data/cloudsunset/schemas/schedules.schema.json) | Strings for the schedule ID, label and destination. |
+| `name`, `ref`, `tagline`, `aws`, `assets` | [About](../../data/cloudsunset/schemas/site.schema.json) | Strings for the title, its reference and tagline, an AWS link map and an array of asset credits. |
 
 An alias and a row ID both open a single row. Several aliases can identify the same rename. A retirement can also link to one Soup card through its card address.
 
@@ -41,7 +41,7 @@ Open the Amazon Chime entry to see how a row uses its ID, note and source. The I
 
 | File or Address | What to Look Up |
 |---|---|
-| [Retirement entries](../../src/apps/cloudsunset/data/register/entries.json) | The row with ID `amazon-chime`, its note, icon and source fields. |
+| [Retirement entries](../../data/cloudsunset/register/entries.json) | The row with ID `amazon-chime`, its note, icon and source fields. |
 | `cloudsunset/index.html#amazon-chime` | The open row with its note and the link supporting the entry. |
 
 Each link of an entry is named for what its page is, in one order for every entry, with no address twice and no name twice:

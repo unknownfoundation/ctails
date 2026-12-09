@@ -10,8 +10,8 @@ import {before, describe, it} from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {parse,walk} from '../../../scripts/check/html.mjs';
 
-const site = new URL('../../../src/apps/cloudforest/',import.meta.url);
-const feature = name => (name==='presses' ? ['managers/table/card-names', 'presses', 'managers/scene/creature-motion'] : [name]).map(part=>readFileSync(resolveSourceUrl(new URL('features/'+part+'.js',site)),'utf8')).join('\n');
+const site = new URL('../../../src/cloudforest/',import.meta.url);
+const feature = name => (name==='presses' ? ['managers/table/card-names.js', 'managers/table/card-presses.js', 'managers/scene/creature-motion.js'] : [name]).map(part=>readFileSync(resolveSourceUrl(new URL(part,site)),'utf8')).join('\n');
 const translations = {
   site:{tabTitle:'{site} / {title}'},
   review:{questionMark:'¿',animals:{raccoon:'masked',fox:'brush'},sign:{gain:'↑'}},
@@ -44,18 +44,17 @@ describe('Forest renders the locale in page templates and during play', () => {
   before(async () => {
     const root = mkdtempSync(join(tmpdir(),'forest-words-'));
     try {
-      const app = join(root,'src/apps/cloudforest');
+      const app = join(root,'src/cloudforest');
       mkdirSync(app,{recursive:true});
       cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
-      copySourceTree(root, ['src/family', ...['assets','config','content','data','build','components','consts','features','lib','locales']
-        .map(folder => join('src/apps/cloudforest', folder))]);
+      copySourceTree(root, ['src/family', 'src/shared', 'src/cloudforest', 'data/cloudforest']);
       for (const [group,changes] of Object.entries(translations)) {
-        const path = openSourceFiles(root).resolvePhysicalFile(join(app,'locales',group+'.json'));
+        const path = openSourceFiles(root).resolvePhysicalFile(join(app,'locales',({ act:'action', gamedescription:'game-description' }[group] ?? group)+'.json'));
         const tree = JSON.parse(readFileSync(path,'utf8'));
         substitute(tree,changes);
         writeFileSync(path,JSON.stringify(tree));
       }
-      const page = await import(pathToFileURL(openSourceFiles(root).locate(join(app,'components/shared/page/page.mjs'))));
+      const page = await import(pathToFileURL(openSourceFiles(root).locate(join(app,'build/page.mjs'))));
       ({siteWord} = await import(pathToFileURL(openSourceFiles(root).locate(join(app,'build/locales.mjs')))));
       pages = page.pages();
       parts = page.parts();
@@ -70,13 +69,13 @@ describe('Forest renders the locale in page templates and during play', () => {
   function runtime(extra={}) {
     const d = {getElementById:()=>({textContent:JSON.stringify(words)}),createElement:element,createTextNode:s=>s,addEventListener:noop};
     const state = {d,STATE_RIGHT:'right',$$:()=>[],DATA_LABEL:'label',...extra};
-    runInNewContext(feature('script-words'),state);
+    runInNewContext(feature('adapters/script-words.js'),state);
     return state;
   }
   it('uses the same tab title format on the rules pages, setup and end screens', () => {
     assert.match(pages['rules-ladder.html'],/<title>Cloud Forest \/ [^<]+<\/title>/);
     const state = runtime({main:{dataset:{screen:'setup'}},setEl:{dataset:{}},GAME_LAST_CARD:'last-card',MutationObserver:class {observe() {}}});
-    runInNewContext(feature('title'),state);
+    runInNewContext(feature('managers/table/tab-title.js'),state);
     assert.equal(state.d.title,'Cloud Forest / Choose a game');
     state.main.dataset.screen='end';
     state.end={dataset:{game:'last-card'}};
@@ -107,14 +106,14 @@ describe('Forest renders the locale in page templates and during play', () => {
     const portrait=element(), first=element(), plate=element();
     first.textContent='River'; portrait.parentElement=plate;
     Object.assign(state,{$:()=>portrait,$$:()=>[first],SEAT_ANIMAL_NAME:'animal',SEAT_NAME:'name'});
-    runInNewContext(feature('seats'),state);
+    runInNewContext(feature('managers/scene/seats.js'),state);
     state.paintPortraitNames(plate,['raccoon']);
     assert.equal(plate.textContent,' [masked]River');
     assert.throws(()=>state.paintPortraitNames(plate,['unknown']),/review\.animals\.unknown/);
   });
   it('keeps a digit-free place translation and reorders the score pairs', () => {
     const state=runtime();
-    runInNewContext(feature('seats'),state);
+    runInNewContext(feature('managers/scene/seats.js'),state);
     assert.equal(state.placeLabel(1,false),'place gold');
     assert.equal(state.placeLabel(2,false),'place silver');
     const score=element();
@@ -149,7 +148,7 @@ describe('Forest renders the locale in page templates and during play', () => {
         readScheduledGames:()=>({ladderWeight:()=>3}),
         DATA:{shared:{owlVariants:{choose:['{name} Choose a card. {detail}']}}}
       });
-      runInNewContext(feature('owl-prompt'),state);
+      runInNewContext(feature('managers/table/owl-prompt.js'),state);
       const t={game:'ladder',covers:[],ladder:{},takenThisTurn:count,rules:{game:{}},
         cardPlaces:{ace:{}},owl:{state:{key:'choose',index:0,fields:{seat:actor}}}};
       const focused={closest:()=>({closest:()=>({dataset:{card:'ace'}})})};

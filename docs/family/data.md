@@ -1,6 +1,6 @@
 # Browser Data
 
-The family loads parts on request, offers session sizes from a pool and constructs page addresses. Find the local records in the data guides for [Cloud Soup](../cloudsoup/data.md), [Cloud Balloon](../cloudballoon/data.md), [Cloud Forest](../cloudforest/data.md), [Cloud Sunset](../cloudsunset/data.md) and [System](../system/data.md).
+The family loads parts on request, offers session sizes from a pool and constructs page addresses. Find the local records in the data guides for [Cloud Soup](../cloudsoup/data.md), [Cloud Balloon](../cloudballoon/data.md), [Cloud Forest](../cloudforest/data.md) and [Cloud Sunset](../cloudsunset/data.md).
 
 ## Parts
 

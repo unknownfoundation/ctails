@@ -3,7 +3,7 @@ import { openSourceFiles } from '../repository/source-files.mjs';
 import { join } from 'node:path';
 
 export const SERVICE_ICON_FILE = /^Arch_[A-Za-z0-9._&-]+_64\.svg$/;
-const ICON_FOLDER = 'src/family/assets/icons/aws';
+const ICON_FOLDER = 'src/shared/assets/icons/aws';
 
 export function requireServiceIconAsset(root, file, id) {
   if (!SERVICE_ICON_FILE.test(file)) throw new Error(id + ': invalid service icon filename ' + file);

@@ -4,7 +4,7 @@
 // name resolution for aliases, computed properties, generated script text or names shared by a bundle.
 //   node scripts/check/layers.mjs [<site>] [--root=<folder>]
 import { join } from 'node:path';
-import { APPS, ROOT, read, rel, report, walk } from './lib.mjs';
+import { APPS, ROOT, read, rel, report, walkAppCode } from './lib.mjs';
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { decodedLiteral, lexemes } from './interface-words/lexemes.mjs';
 
@@ -26,8 +26,52 @@ const TIMERS = new Set([
 const RESOURCE_GLOBALS = new Set(['performance', 'crypto', 'process', 'Buffer']);
 const GLOBAL_RECEIVERS = new Set(['globalThis', 'self', 'window', 'global']);
 const LIVE_MEMBERS = new Map([['Date', 'now'], ['Math', 'random']]);
-const DOMAIN_PATH = /^src\/(?:apps\/[^/]+|family)\/([^/]+)\//;
+const DOMAIN_PATH = /^src\/[^/]+\/([^/]+)\//;
+const ROLES = { engine: 'lib', reference: 'lib', chronology: 'lib', managers: 'features', adapters: 'features', interaction: 'features', sound: 'features', views: 'components', styles: 'components', config: 'consts' };
+// Some source folders hold both pure calculations and effectful modules. Name those exceptions by the
+// module's actual path, so a moved module does not lose its original layer contract.
+const ROLE_BY_FILE = new Map([
+  ['src/cloudballoon/views/service-icon.mjs', 'build'],
+  ['src/cloudforest/early-opening.js', 'build'],
+  ['src/cloudsunset/views/register/entry-sources.mjs', 'build'],
+  ['src/cloudforest/build/board-review-parts.mjs', 'components'],
+  ['src/cloudforest/build/collect-review.mjs', 'components'],
+  ['src/cloudforest/build/flash-review.mjs', 'components'],
+  ['src/cloudforest/build/game-data.mjs', 'components'],
+  ['src/cloudforest/build/page.mjs', 'components'],
+  ['src/cloudforest/build/script-words.mjs', 'components'],
+  ['src/cloudforest/managers/table/ending-summary.mjs', 'components'],
+  ['src/cloudforest/engine/captions.mjs', 'consts'],
+  ['src/cloudforest/engine/games.mjs', 'consts'],
+  ['src/cloudforest/engine/seats.mjs', 'consts'],
+  ['src/cloudforest/engine/states.mjs', 'consts'],
+  ['src/cloudsoup/reference/record-kinds.mjs', 'consts'],
+  ['src/cloudsoup/reference/views.mjs', 'consts'],
+  ['src/cloudsunset/chronology/core.js', 'features'],
+  ['src/cloudsunset/views/register/web-search.js', 'features'],
+  ['src/cloudballoon/adapters/load-areas.mjs', 'lib'],
+  ['src/cloudballoon/adapters/question-parts.mjs', 'lib'],
+  ['src/cloudballoon/managers/session/evidence.mjs', 'lib'],
+  ['src/cloudballoon/views/marked-words.mjs', 'lib'],
+  ['src/cloudforest/adapters/table-snapshot.mjs', 'lib'],
+  ['src/cloudforest/managers/table/hand-press.mjs', 'lib'],
+  ['src/cloudforest/managers/table/owl.mjs', 'lib'],
+  ['src/cloudforest/managers/table/play-session.mjs', 'lib'],
+  ['src/cloudforest/managers/table/table-scene.mjs', 'lib'],
+  ['src/cloudforest/views/rules/rule-fields.mjs', 'lib'],
+  ['src/cloudforest/views/rules/rule-sheet.mjs', 'lib'],
+  ['src/cloudsunset/managers/register/entry-details.mjs', 'lib'],
+  ['src/cloudsunset/managers/scene/heron-peck.mjs', 'lib'],
+  ['src/cloudsunset/managers/scene/numbers.mjs', 'lib'],
+  ['src/shared/adapters/offered-sizes.mjs', 'lib'],
+  ['src/shared/adapters/random.mjs', 'lib'],
+]);
 const SCRIPT = /\.(?:[cm]?js)$/;
+
+function sourceRole(file) {
+  const folder = DOMAIN_PATH.exec(file)?.[1];
+  return ROLE_BY_FILE.get(file) ?? ROLES[folder] ?? folder ?? (file.startsWith('src/') ? 'features' : undefined);
+}
 
 function literal(token) {
   return token?.kind === 'text' && !token.slots.length ? decodedLiteral(token.value) : null;
@@ -61,7 +105,7 @@ function targetFolder(file, specifier) {
   if (!specifier.startsWith('.')) return null;
   const target = openSourceFiles(ROOT).resolveImportPath(file, specifier);
   if (target?.startsWith('scripts/build/')) return 'scripts/build';
-  return DOMAIN_PATH.exec(target)?.[1];
+  return sourceRole(target);
 }
 
 function property(tokens, index) {
@@ -142,14 +186,14 @@ function* crossings(tokens, file, folder, parent) {
   }
 }
 
-const domains = [join(ROOT, 'src/family'), ...APPS.map(app => join(ROOT, 'src/apps', app))];
+const domains = [join(ROOT, 'src/family'), join(ROOT, 'src/shared'), ...APPS.map(app => join(ROOT, 'src', app))];
 const findings = new Set();
 let filesRead = 0;
-for (const domain of domains) for (const folder of openSourceFiles(ROOT).codeRoles) {
-  for (const path of walk(join(domain, folder), name => SCRIPT.test(name))) {
+for (const domain of domains) {
+  for (const path of walkAppCode(domain, name => SCRIPT.test(name))) {
     const file = rel(path);
     filesRead++;
-    for (const [line, message] of crossings(lexemes(read(path)), file, folder)) findings.add(`${file}:${line}: ${message}`);
+    for (const [line, message] of crossings(lexemes(read(path)), file, sourceRole(file))) findings.add(`${file}:${line}: ${message}`);
   }
 }
 report('layers', findings, [[filesRead, 'source files', 'no JavaScript files in the app or family code folders']]);

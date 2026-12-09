@@ -7,9 +7,9 @@ import { resolveSourceRoot } from '../../../scripts/repository/source-files.mjs'
 
 import { buildAddress, makeDomId } from '../../family/lib/addresses.mjs';
 
-const SOURCE_ROOT = resolveSourceRoot(import.meta.url, 'src/apps/cloudsoup/build/paths.mjs');
-const SITE_SOURCE_FOLDER = join(SOURCE_ROOT, 'src/apps/cloudsoup');
-const OUTPUT_FOLDER = join(SITE_SOURCE_FOLDER, 'dist');
+const SOURCE_ROOT = resolveSourceRoot(import.meta.url, 'src/cloudsoup/build/paths.mjs');
+const SITE_SOURCE_FOLDER = join(SOURCE_ROOT, 'src/cloudsoup');
+const OUTPUT_FOLDER = join(SOURCE_ROOT, 'src/apps/cloudsoup/dist');
 const SITE_FOLDER = 'cloudsoup';
 const PAGE_FILE = 'index.html';
 const HOME_PAGE = `${SITE_FOLDER}/${PAGE_FILE}`;

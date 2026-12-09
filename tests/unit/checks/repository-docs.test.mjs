@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { repositoryDocs } from '../../../scripts/generate/repository.mjs';
 import { makeTree, removeTrees } from './tree.mjs';
-import { copySourceFolder, writeFixtureMap } from '../../lib/roots.mjs';
+import { copySourceFolder } from '../../lib/roots.mjs';
 
 const SITE = fileURLToPath(new URL('../../../', import.meta.url));
 const [commands, testing] = repositoryDocs(SITE).map(([, document]) => document);
@@ -18,8 +18,7 @@ describe('repository command references', () => {
     for (const path of ['scripts', 'docs/repository', 'tests']) {
       cpSync(join(SITE, path), join(root, path), { recursive: true });
     }
-    copySourceFolder('src/apps/system/tools', join(root, 'src/apps/system/tools'));
-    writeFixtureMap(root);
+    copySourceFolder('scripts/inventory/style-audit', join(root, 'scripts/inventory/style-audit'));
     writeFileSync(join(root, 'scripts/check/example.mjs'), '// Finds a missing example.\n//   node scripts/check/example.mjs\n');
     const [, [, reference]] = repositoryDocs(root);
     assert.deepEqual(reference.split('\n').filter(line => line.includes('`example`')), [
@@ -37,8 +36,7 @@ describe('repository command references', () => {
     for (const path of ['scripts', 'docs/repository', 'tests']) {
       cpSync(join(SITE, path), join(root, path), { recursive: true });
     }
-    copySourceFolder('src/apps/system/tools', join(root, 'src/apps/system/tools'));
-    writeFixtureMap(root);
+    copySourceFolder('scripts/inventory/style-audit', join(root, 'scripts/inventory/style-audit'));
     const directory = 'tests/integration/checks/';
     renameSync(join(root, directory, 'product-records.test.mjs'), join(root, directory, 'sample.test.mjs'));
     const [[, reference]] = repositoryDocs(root);

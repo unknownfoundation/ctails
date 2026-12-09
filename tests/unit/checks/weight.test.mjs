@@ -10,14 +10,15 @@ describe('weight check', () => {
   after(removeTrees);
   for (const site of ['cloudballoon', 'cloudsunset']) {
     it(`weighs each declared loader part on disk independently of its page and siblings for ${site}`, () => {
-      const app = 'src/apps/' + site;
-      const storage = app + '/dist/parts/storage.js';
+      const app = 'src/' + site;
+      const dist = 'src/apps/' + site + '/dist';
+      const storage = dist + '/parts/storage.js';
       const files = {
         'scripts/check/weight/sites.json': [site],
         'scripts/check/weight/budgets.json': budgets,
         [app + '/build.json']: { parts: { out: 'parts', files: [{ name: 'storage' }, { name: 'compute' }] } },
-        [app + '/dist/index.html']: 'x'.repeat(budgets.sites[site]?.bytes ?? budgets.default),
-        [app + '/dist/parts/compute.js']: 'x'.repeat(budgets.default),
+        [dist + '/index.html']: 'x'.repeat(budgets.sites[site]?.bytes ?? budgets.default),
+        [dist + '/parts/compute.js']: 'x'.repeat(budgets.default),
       };
       for (const size of [budgets.default, budgets.default + 1, null]) {
         const plant = size === null ? files : { ...files, [storage]: 'x'.repeat(size) };
@@ -87,7 +88,7 @@ describe('weight check', () => {
   const BALLOON_FILES = {
     'scripts/check/weight/sites.json': [BALLOON],
     'scripts/check/weight/budgets.json': budgets,
-    [BALLOON_APP + '/build.json']: { parts: { out: 'parts', files: [{ name: 'storage' }, { name: 'compute' }] } },
+    ['src/cloudballoon/build.json']: { parts: { out: 'parts', files: [{ name: 'storage' }, { name: 'compute' }] } },
     [BALLOON_APP + '/dist/parts/storage.js']: AT_PAGE_LIMIT,
     [BALLOON_APP + '/dist/parts/compute.js']: AT_PAGE_LIMIT,
   };

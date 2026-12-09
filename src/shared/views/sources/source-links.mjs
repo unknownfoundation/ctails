@@ -63,7 +63,7 @@ export function renderSourceLink({ source, className, key, word, escape, nameRef
   return `<a class="${className}"${addressLabel}${markLabel}${addressField} href="${escape(resolveSourcePageAddress(checkSourceAddress(source.address)))}" target="_blank" rel="noopener" aria-label="${escape(label)}"${provenance}${nameField}>${text}${SOURCE_MARK}</a>`;
 }
 
-export function renderSourceMark({ source, word, escape }) {
+function renderSourceMark({ source, word, escape }) {
   return renderSourceLink({ source, key: source.label, word, escape, nameRef: source.nameRef, className: 'section-source' });
 }
 

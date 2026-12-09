@@ -18,12 +18,11 @@ export function pageFacts(root, product) {
     const path = join(folder, entry.name);
     return entry.isDirectory() ? listRecords(path) : entry.name.endsWith('.json') && !entry.name.endsWith('.schema.json') ? [path] : [];
   });
-  const app = join(root, 'src/apps', product);
+  const app = join(root, 'src', product);
   const folders = [join(app, 'data'), join(app, 'content')];
   const files = folders.flatMap(listRecords);
   if (!files.length) throw new Error(product + ': no product records for the interface-word state check');
   if (product === 'cloudforest') files.push(join(app, 'config', 'site.json'));
-  if (product === 'system') files.push(join(root, 'src/family', 'storage-keys.json'), join(root, 'src/family', 'tokens', 'palettes.tokens.json'));
   const facts = new Set();
   for (const file of files) addStrings(JSON.parse(sources.read(file, 'utf8')), facts);
   if (product === 'cloudforest') {

@@ -7,7 +7,7 @@ import { ROOT } from '../../../scripts/build/places.mjs';
 import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from './paths.mjs';
 import { CONFIG } from './config.mjs';
 
-const DATA = join(SITE_SOURCE_FOLDER, 'data');
+const DATA = join(SOURCE_ROOT, 'data/cloudsoup');
 const schemas = new Map();
 const readJson = name => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(DATA, name), 'utf8'));
 const readCheckedRecord = (kind, path) => {

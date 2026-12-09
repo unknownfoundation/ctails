@@ -1,4 +1,4 @@
-// The family's bar, the one way between the four products, its template (src/family/components/bar/bar.html)
+// The family's bar, the one way between the four products, its template (src/shared/views/navigation/site-bar.html)
 // read as it stands: its comments dropped, its words filled from the family's locales by the keys it marks, each
 // relative href and src (written from the family's folder of the built root) rewritten for the page, and the item of the
 // product the page belongs to (the page's first folder) marked current, on its home and on every page under it. Dressed
@@ -14,7 +14,7 @@ import { FAMILY_SRC } from './places.mjs';
 import { warn } from './problems.mjs';
 import { familyWord } from './words.mjs';
 
-const TEMPLATE = join(FAMILY_SRC, 'components', 'bar', 'bar.html');
+const TEMPLATE = join(FAMILY_SRC, 'views/navigation/site-bar.html');
 const FAMILY = 'family';
 const PAGE_FILE = /\.html$/;
 // a path's first folder under the built root: its product's

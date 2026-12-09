@@ -8,7 +8,7 @@ import { buildAreaPagePath as areaPage, buildCardPagePath as cardPage } from '..
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { built, cardArticle, DIST } from './page-records.mjs';
 
-const registry = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudsoup/pages.json')));
+const registry = JSON.parse(readFileSync(resolveSourceUrl('src/cloudsoup/pages.json')));
 const sample = JSON.parse(readFileSync(new URL('../../frames/cloudsoup.sample.json', import.meta.url)));
 const storage = AREAS.find(area => area.id === 'storage');
 const efs = storage.services.find(card => card.id === 'amazon-efs');

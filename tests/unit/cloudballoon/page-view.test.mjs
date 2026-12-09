@@ -18,9 +18,9 @@ import { controls, start, step } from '../../../src/cloudballoon/engine/sitting.
 import { createAnswerHistory as answers } from '../../../src/cloudballoon/adapters/answer-history.mjs';
 import { question, rules, signalAt, storeOf, wrappedSelectionSource } from './fixtures.mjs';
 
-const src = new URL('../../../src/apps/cloudballoon/', import.meta.url);
+const src = new URL('../../../src/cloudballoon/', import.meta.url);
 const source = path => readFileSync(resolveSourceUrl(new URL(path,src)), 'utf8');
-const questionScript = ['features/managers/scene/score-flight.js', 'features/managers/session/question-controls.js', 'features/managers/session/verdict-presentation.js', 'features/managers/session/report-presentation.js', 'features/question.js'].map(source).join('\n');
+const questionScript = ['managers/scene/score-flight.js', 'managers/session/question-controls.js', 'managers/session/verdict-presentation.js', 'managers/session/report-presentation.js', 'managers/session/quiz-session.js'].map(source).join('\n');
 function feature(choices = []) {
   const element = { outerHTML: '', addEventListener() {}, replaceChildren() {}, getAttribute() { return 'q1-progress question-time'; }, setAttribute() {} };
   const context = {
@@ -211,8 +211,8 @@ it('Home names the empty areas in one sentence from one template, without a comm
   }));
   const fixture = 'data:text/javascript,' + encodeURIComponent(
     `export const QUIZZES = [], unlistedFields = ${JSON.stringify(emptyAreas)};`);
-  const module = resolveSourceUrl(new URL('components/home/home.mjs',src));
-  const content = resolveSourceUrl('src/apps/cloudballoon/build/content.mjs').href;
+  const module = resolveSourceUrl(new URL('views/quiz/home.mjs',src));
+  const content = resolveSourceUrl('src/cloudballoon/build/read-catalogue.mjs').href;
   const homeSource = readFileSync(module, 'utf8').replace(/ from '([^']+)'/g, (_, path) =>
     ` from '${new URL(path, module).href === content ? fixture : new URL(path, module).href}'`);
   const { home } = await import('data:text/javascript,' + encodeURIComponent(homeSource));
@@ -227,7 +227,7 @@ it('Home names the empty areas in one sentence from one template, without a comm
 });
 
 it('ordinary review uses its configured length and a drawn example uses the area’s first offer', () => {
-  const start = source('features/managers/session/review-sitting.js');
+  const start = source('managers/session/review-sitting.js');
   const chooseLength = start.slice(start.indexOf('  function openReview()'), start.indexOf('    const position ='));
   const context = {
     params: new URLSearchParams(),

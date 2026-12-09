@@ -7,17 +7,17 @@ import { resolveReportPath, writeReport } from './report-run.mjs';
 import { pageResourceGraph } from './page-resources.mjs';
 import { ROOT } from '../../tests/lib/roots.mjs';
 import { openSourceFiles } from '../repository/source-files.mjs';
-import { builtFiles, openBuildReference, requireBuiltHtml, sitesIn } from '../../tests/lib/build-reference.mjs';
+import { builtFiles, openBuildReference, referenceSourceFile, requireBuiltHtml, sitesIn } from '../../tests/lib/build-reference.mjs';
 
-function readBuild(root, site, isKnown) {
+function readBuild(root, site, isKnown, historical = false) {
   if (!isKnown) return { pages: [], resourcesOf: () => [] };
-  const app = join(root, 'src/apps', site);
-  const dist = join(app, 'dist');
+  const app = join(root, 'src', site);
+  const dist = join(root, 'src/apps', site, 'dist');
   const pages = builtFiles(dist).filter(path => path.endsWith('.html'));
   requireBuiltHtml(dist, pages);
-  const config = join(app, 'build.json');
+  const config = historical ? referenceSourceFile(root, site, 'build.json') : join(app, 'build.json');
   const sources = openSourceFiles(root);
-  const resourcesOf = pageResourceGraph(dist, sources.exists(config) ? JSON.parse(sources.read(config, 'utf8')) : {});
+  const resourcesOf = pageResourceGraph(dist, config && sources.exists(config) ? JSON.parse(sources.read(config, 'utf8')) : {});
   return {
     pages,
     file: path => join(dist, path),
@@ -76,7 +76,7 @@ function run() {
     const sites = which === 'all' ? [...new Set([...oldSites, ...newSites])].sort() : [which];
     const rows = sites.map(site => {
       if (!oldSites.has(site) && !newSites.has(site)) throw new Error('Unknown site: ' + site);
-      return { site, ...compareBuilds(readBuild(reference.root, site, oldSites.has(site)), readBuild(current, site, newSites.has(site))) };
+      return { site, ...compareBuilds(readBuild(reference.root, site, oldSites.has(site), true), readBuild(current, site, newSites.has(site))) };
     });
     const list = [...new Set(rows.flatMap(row => row.changed))].sort();
     const output = list.length ? list.join('\n') + '\n' : '';

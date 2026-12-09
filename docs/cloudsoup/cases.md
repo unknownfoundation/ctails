@@ -1,4 +1,4 @@
-<!-- Written by scripts/generate/docs.mjs from pages.json, tests/presses/cloudsoup.json, tests/motion/cloudsoup.json, tests/presses/cloudsoup.sweep.json, src/apps/cloudsoup/data/; not edited by hand. -->
+<!-- Written by scripts/generate/docs.mjs from pages.json, tests/presses/cloudsoup.json, tests/motion/cloudsoup.json, tests/presses/cloudsoup.sweep.json, data/cloudsoup/; not edited by hand. -->
 
 # Cases
 

@@ -8,8 +8,8 @@ import { contentAttributes, findSourceWords } from './interface-words/source.mjs
 const SOURCE = /\.(?:m?js|html|css)$/;
 const DRAWING = /\/(?:assets\/drawings|components)\/.*\.svg$/;
 const filesUnder = folder => walk(join(ROOT, folder), (name, path) => SOURCE.test(name) || DRAWING.test(path));
-const family = filesUnder('src/family');
-const apps = APPS.flatMap(site => filesUnder('src/apps/' + site));
+const family = [...filesUnder('src/family'), ...filesUnder('src/shared')];
+const apps = APPS.flatMap(site => filesUnder('src/' + site));
 const build = filesUnder('scripts/build');
 const sources = [...family, ...apps, ...build].map(path => ({ file: rel(path), text: read(path) }));
 const attributes = contentAttributes(sources.filter(({ file }) => file.endsWith('.css')).map(({ text }) => text));

@@ -12,7 +12,7 @@ const check = fileURLToPath(new URL('../../../scripts/check/owl-lines.mjs', impo
 it('refuses a comma immediately after a portrait and reads all the owl’s lines', t => {
   const root = mkdtempSync(join(tmpdir(), 'owl-lines-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const folder = join(root, 'src/apps/cloudforest/locales');
+  const folder = join(root, 'src/cloudforest/locales');
   mkdirSync(folder, { recursive: true });
   const run = text => {
     writeFileSync(join(folder, 'owl.json'), JSON.stringify({ choose:[text], verdict:{ late:['{answerer}{flashScore} Time’s up.'] } }));

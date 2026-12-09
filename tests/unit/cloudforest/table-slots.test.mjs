@@ -15,7 +15,7 @@ import {siteWord} from '../../../src/cloudforest/build/locales.mjs';
 import {buildTablePart as tablePart} from '../../../src/cloudforest/views/table/table.mjs';
 import {ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
 
-const features = new URL('../../../src/apps/cloudforest/features/',import.meta.url);
+const features = new URL('../../../src/cloudforest/',import.meta.url);
 const read = file => readFileSync(resolveSourceUrl(new URL(file,features)),'utf8');
 const classes = (node,name) => node.attributes?.class?.split(' ').includes(name);
 const byClass = (nodes,name) => nodes.find(node=>classes(node,name));
@@ -42,7 +42,7 @@ describe('The slots on the playing table',()=>{
     it(id+' paints the deck and pile places from the scene',()=>{
       const table=id==='flash'?startBoardGame(flash,{seats:1}).table:game(id,2,5).table;
       const scene=tableSceneFor(table);
-      const contents=runInNewContext(read('seats.js')+'\nfindCentreContents',{tableScene:scene});
+      const contents=runInNewContext(read('managers/scene/seats.js')+'\nfindCentreContents',{tableScene:scene});
       assert.deepEqual({...contents(table)},{deck:id!=='flash',pile,timer:id!=='flash'});
       if(id!=='flash'){
         table.zones.deck=[];
@@ -102,7 +102,7 @@ describe('The slots on the playing table',()=>{
     const caption={outerHTML:'<span class="caption">Area</span>'};
     const document={addEventListener() {}};
     const name={setAttribute(key,value){this[key]=value;}};
-    const paint=runInNewContext((read('managers/table/table-control-routing.js')+read('play-question.js'))+'\npaintTableCard',{d:document,showCardCaptions:true,$:selector=>selector==='.service-name' ? name : caption,CARD_CAPTION:'.caption',
+    const paint=runInNewContext((read('managers/table/table-control-routing.js')+read('managers/table/question-window.js'))+'\npaintTableCard',{d:document,showCardCaptions:true,$:selector=>selector==='.service-name' ? name : caption,CARD_CAPTION:'.caption',
       SERVICE_NAME:'.service-name',SERVICE_CAPTION:'service',DATA:{captionKinds:{'last-card':'area',collect:'service'}}});
     const card={face:'<span class="card"><span class="caption">Area</span></span>',serviceCaption:'<span class="caption">Service</span>',page:{service:'Amazon Service'}};
     const slot={};
@@ -115,7 +115,7 @@ describe('The slots on the playing table',()=>{
 
   it('opens and closes a waiting hand through its plate button',()=>{
     const hand = {clientWidth:320,scrollWidth:520,toggleAttribute(key,value){this[key]=value;}};
-    const toggle=runInNewContext(read('seats.js')+read('managers/scene/table-scenery.js')+'\ntoggleWaitingHand',{SEAT:'.seat',HAND:'.hand',$:()=>hand});
+    const toggle=runInNewContext(read('managers/scene/seats.js')+read('managers/scene/table-scenery.js')+'\ntoggleWaitingHand',{SEAT:'.seat',HAND:'.hand',$:()=>hand});
     const attributes=new Set();
     const seat={toggleAttribute(key){
       if (attributes.delete(key)) return false;

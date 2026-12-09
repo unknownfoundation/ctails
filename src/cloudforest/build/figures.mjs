@@ -11,4 +11,4 @@ export function renderClockReading(seconds, { className = '', field, setting } =
 
 export { MINUTE };
 
-export { tableClock } from '../../apps/cloudforest/lib/table-time.mjs';
+export { tableClock } from '../engine/table-time.mjs';

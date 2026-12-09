@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
 const tree = (changes = {}) => makeTree({
-  'src/apps/soup/x.mjs': '// x\nconst LIMIT = 40;\nconst half = LIMIT / 2;\n',
-  'src/apps/soup/components/bar/bar.css': '.bar { padding: var(--space-1); margin: 0; }\n',
+  'src/soup/x.mjs': '// x\nconst LIMIT = 40;\nconst half = LIMIT / 2;\n',
+  'src/soup/components/bar/bar.css': '.bar { padding: var(--space-1); margin: 0; }\n',
   ...changes,
 });
 
@@ -30,36 +30,36 @@ describe('magic check', () => {
   });
 
   it('finds a bare number in a script', () => {
-    const result = runCheck('magic', tree({ 'src/apps/soup/x.mjs': '// x\nconst wait = delay * 40;\n' }));
-    assert.ok(result.lines.includes('magic: src/apps/soup/x.mjs:2: number 40'));
+    const result = runCheck('magic', tree({ 'src/soup/x.mjs': '// x\nconst wait = delay * 40;\n' }));
+    assert.ok(result.lines.includes('magic: src/soup/x.mjs:2: number 40'));
   });
 
   it('finds a raw length in a stylesheet', () => {
-    const result = runCheck('magic', tree({ 'src/apps/soup/components/bar/bar.css': '.bar {\n  padding: 12px;\n}\n' }));
-    assert.ok(result.lines.includes('magic: src/apps/soup/components/bar/bar.css:2: raw "12px"'));
+    const result = runCheck('magic', tree({ 'src/soup/components/bar/bar.css': '.bar {\n  padding: 12px;\n}\n' }));
+    assert.ok(result.lines.includes('magic: src/soup/components/bar/bar.css:2: raw "12px"'));
   });
 
   it('passes a number inside a string, a comment and a regular expression', () => {
-    const result = runCheck('magic', tree({ 'src/apps/soup/x.mjs': "// 40 items\nconst a = 'one of 40';\nconst b = /\\d{40}/;\n" }));
+    const result = runCheck('magic', tree({ 'src/soup/x.mjs': "// 40 items\nconst a = 'one of 40';\nconst b = /\\d{40}/;\n" }));
     assert.equal(result.code, 0);
   });
 
   it('N152 reads a lexer pattern with escaped delimiters and finds the raw number on the next line', () => {
     const pattern = String.raw`const pattern = /source\/[\/\\]\d{37}/;`;
-    const root = tree({ 'src/apps/soup/x.mjs': pattern + '\nconst wait = delay * 40;\n' });
+    const root = tree({ 'src/soup/x.mjs': pattern + '\nconst wait = delay * 40;\n' });
     const result = runCheck('magic', root, [], { timeout: 3000 });
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
-      'magic: src/apps/soup/x.mjs:2: number 40',
+      'magic: src/soup/x.mjs:2: number 40',
       'magic: 2 stylesheets and scripts read, 1 finding',
     ]);
-    const lawful = runCheck('magic', tree({ 'src/apps/soup/x.mjs': pattern + '\n' }), [], { timeout: 3000 });
+    const lawful = runCheck('magic', tree({ 'src/soup/x.mjs': pattern + '\n' }), [], { timeout: 3000 });
     assert.equal(lawful.code, 0, lawful.stderr);
     assert.equal(lawful.last, 'magic: 2 stylesheets and scripts read, 0 findings');
   });
 
   it('allows zero, a token’s em multiplier and the full viewport while naming the raw lookalikes', () => {
-    const path = 'src/apps/soup/components/sample.css';
+    const path = 'src/soup/components/sample.css';
     const result = runCheck('magic', makeTree({
       [path]: [
         'a { margin: 0px; height: calc(var(--line)',

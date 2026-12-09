@@ -1,11 +1,11 @@
 // Fills a site's built folder (src/apps/<site>/dist/) with every file its pages load, so the folder is the whole site and
 // can be put on a host alone. A page addresses its files by the folders of dist/; this tool knows where each lives in
 // the repository:
-//   family/animals/…        src/family/assets/animals/portraits/…   (the animals' portraits)
-//   family/logos/, icons/, fonts/   src/family/assets/logos/, icons/, fonts/
+//   family/animals/…        src/shared/assets/animals/portraits/…   (the animals' portraits)
+//   family/logos/, icons/, fonts/   src/shared/assets/logos/, icons/, fonts/
 //   family/sound/press.js   written, not copied: the family's sound with its press (sound.mjs)
-//   family/…             src/family/…      (the rest of what the four share)
-//   <site>/…                src/apps/<site>/…          (the site's own; its pages are built, not copied)
+//   family/…             src/shared/…      (the rest of what the four share)
+//   <site>/…                src/<site>/…          (the site's own; its pages are built, not copied)
 //   <another site>/…        src/apps/<another site>/dist/<another site>/…   (another site's file as its build ships it)
 // It reads each page's href and src (stylesheets, scripts, pictures, the icon), then each stylesheet's url() and
 // @import, and copies each file once. A link to another page (.html) is not a file to copy: another site is reached
@@ -24,9 +24,9 @@ import { firstLoad } from '../lib/first-load.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const site = process.argv[2];
-if (!site || !openSourceFiles().hasPath(join('src/apps', site))) { console.error('usage: node scripts/build/dist.mjs <site>'); process.exit(2); }
+if (!site || !openSourceFiles().hasPath(join('src', site))) { console.error('usage: node scripts/build/dist.mjs <site>'); process.exit(2); }
 const DIST = join(ROOT, 'src/apps', site, 'dist');
-const FAMILY = join(ROOT, 'src/family');
+const FAMILY = join(ROOT, 'src/shared');
 // a file written here, not copied
 const MADE = { [PRESS.at]: familyPress };
 const CODE_LICENCE = 'family/LICENSE';
@@ -39,9 +39,10 @@ const FROM = [
   ['family/logos/', join(FAMILY, 'assets', 'logos')],
   ['family/icons/', join(FAMILY, 'assets', 'icons')],
   ['family/fonts/', join(FAMILY, 'assets', 'fonts')],
+  ['family/features/loader.js', join(ROOT, 'src/family/features/loader.js')],
   ['family/', FAMILY],
-  [`${site}/`, join(ROOT, 'src/apps', site)],
-  // another site's file, as that site's build ships it (the design system's sheet of sounds plays each site's own)
+  [`${site}/`, join(ROOT, 'src', site)],
+  // another site's file, as that site's build ships it
   ...readApps(ROOT, undefined, openSourceFiles()).filter((s) => s !== site).map((s) => [`${s}/`, join(ROOT, 'src/apps', s, 'dist', s)]),
 ];
 const FILE = /\.(css|js|mjs|json|svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf|otf)$/i;
@@ -97,8 +98,8 @@ for (const page of pages) {
 }
 // The files a site's script asks for at run time, by an address it builds (Cloud Forest's "another animal" sets
 // '../family/animals/' + a + '.svg'): no page names them, so the site lists them in the `dist` part of its
-// src/apps/<site>/build.json, { "files": ["family/animals/owl.svg", …] }, each a path in dist/.
-const build = JSON.parse(openSourceFiles().read(join(ROOT, 'src/apps', site, 'build.json'), 'utf8'));
+// src/<site>/build.json, { "files": ["family/animals/owl.svg", …] }, each a path in dist/.
+const build = JSON.parse(openSourceFiles().read(join(ROOT, 'src', site, 'build.json'), 'utf8'));
 const extra = build.dist;
 if (extra) for (const f of extra.files) take(join(DIST, f));
 if (extra?.deferredFiles) {

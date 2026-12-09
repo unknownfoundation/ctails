@@ -1,7 +1,7 @@
 // The accepted Forest board's dimensions and live controls at each review address.
 import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
 
-const tableLayout = JSON.parse(openSourceFiles().read('src/apps/cloudforest/config/table-layout.json', 'utf8'));
+const tableLayout = JSON.parse(openSourceFiles().read('src/cloudforest/config/table-layout.json', 'utf8'));
 const PHONE_WIDTH = 360;
 const DESKTOP_WIDTH = 1440;
 const MAX_SEATS = 4;

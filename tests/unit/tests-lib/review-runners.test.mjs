@@ -44,7 +44,8 @@ function plant(dir, runner) {
     mkdirSync(dirname(page), { recursive: true });
     writeFileSync(page, '<p>Planted page</p>');
   }
-  writeFileSync(join(dir, 'src/apps/site/pages.json'), JSON.stringify({ states: [state], pages: { [state.page]: {} } }));
+  mkdirSync(join(dir, 'src/site'), { recursive: true });
+  writeFileSync(join(dir, 'src/site/pages.json'), JSON.stringify({ states: [state], pages: { [state.page]: {} } }));
   if (runner === 'presses') writeFileSync(join(dir, 'tests/presses/site.json'), JSON.stringify([scene]));
 }
 
@@ -94,11 +95,12 @@ function measure(t, runner, browserCode, flags) {
   `);
   if (browserCode.state) {
     const candidate = { ...state, state: browserCode.state };
-    writeFileSync(join(dir, 'src/apps/site/pages.json'), JSON.stringify({ states: [candidate], pages: { [state.page]: {} } }));
+    mkdirSync(join(dir, 'src/site'), { recursive: true });
+  writeFileSync(join(dir, 'src/site/pages.json'), JSON.stringify({ states: [candidate], pages: { [state.page]: {} } }));
   }
   const view = '--views=' + (browserCode.width ?? 3);
   const entry = browserCode.sunset ? ['same.mjs', '9250', join(dir, 'design'), join(dir, 'src/apps/site/dist'),
-    join(dir, 'src/apps/site/pages.json'), '--site=cloudsunset'] : ['run.mjs', 'site', '--design=' + join(dir, 'design')];
+    join(dir, 'src/site/pages.json'), '--site=cloudsunset'] : ['run.mjs', 'site', '--design=' + join(dir, 'design')];
   const [script, ...operands] = entry;
   const result = spawnSync(process.execPath, [join(dir, 'tests', runner, script), ...operands, view, '--out=' + out, ...flags],
     { encoding: 'utf8' });
@@ -288,7 +290,8 @@ describe('review runners', () => {
     plant(dir, 'frames');
     const other = 'site/other.html', unsampled = 'site/unsampled.html';
     const states = [state, { ...state, state: '?closed' }, { ...state, page: other }, { ...state, page: unsampled }];
-    writeFileSync(join(dir, 'src/apps/site/pages.json'), JSON.stringify({ states, pages: { [state.page]: {}, [other]: {}, [unsampled]: {} } }));
+    mkdirSync(join(dir, 'src/site'), { recursive: true });
+  writeFileSync(join(dir, 'src/site/pages.json'), JSON.stringify({ states, pages: { [state.page]: {}, [other]: {}, [unsampled]: {} } }));
     const sample = join(dir, 'sample.json');
     writeFileSync(sample, JSON.stringify([{ page: state.page }, { page: other }]));
     copyFileSync(join(ROOT, 'tests/lib/shards.mjs'), join(dir, 'tests/lib/shards.mjs'));
@@ -333,7 +336,8 @@ it('P106 captures every selected arrival and timed interaction and sweeps only t
   const arrivals = ['cloudsoup', 'cloudsunset', 'cloudballoon', 'cloudforest'].map(site => ({
     page: state.page, state: '?' + site, plays: site,
   }));
-  writeFileSync(join(dir, 'src/apps/site/pages.json'), JSON.stringify({
+  mkdirSync(join(dir, 'src/site'), { recursive: true });
+  writeFileSync(join(dir, 'src/site/pages.json'), JSON.stringify({
     states: [...arrivals, { page: omittedPage, state: '', plays: 'omitted' }],
     pages: { [state.page]: {}, [sweepPage]: {}, [omittedPage]: {} },
   }));

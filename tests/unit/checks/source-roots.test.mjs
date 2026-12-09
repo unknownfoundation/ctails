@@ -8,8 +8,8 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const RUNNER = fileURLToPath(new URL('../../../scripts/check/all.mjs', import.meta.url));
-const PRODUCTS = ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset', 'system'];
-const RETIRED = ['apps', 'family', ...PRODUCTS.map(product => `src/apps/${product}/src`)];
+const PRODUCTS = ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset'];
+const RETIRED = ['apps', 'family', ...PRODUCTS.map(product => `src/${product}/src`)];
 
 function emptyTree(t) {
   const root = mkdtempSync(join(tmpdir(), 'source-roots-'));
@@ -19,7 +19,7 @@ function emptyTree(t) {
 
 function movedTree(t, products = PRODUCTS) {
   const root = emptyTree(t);
-  for (const directory of [...products.map(product => `src/apps/${product}`), 'src/family', 'tests/apps', 'tests/family']) {
+  for (const directory of [...products.map(product => `src/${product}`), 'src/family', 'tests/apps', 'tests/family']) {
     mkdirSync(join(root, directory), { recursive: true });
   }
   return root;
@@ -33,25 +33,25 @@ describe('source roots', () => {
   it('MM.01 refuses a root that does not exist', t => {
     const result = check(join(emptyTree(t), 'missing'));
     assert.equal(result.status, 1, result.stderr || result.stdout);
-    assert.match(result.stdout, /source-roots: src\/apps\/system\/: missing product directory/);
+    assert.match(result.stdout, /source-roots: src\/cloudsunset\/: missing product directory/);
   });
 
   it('MM.01 refuses an empty root', t => {
     const result = check(emptyTree(t));
     assert.equal(result.status, 1, result.stderr || result.stdout);
-    assert.match(result.stdout, /source-roots: src\/apps\/system\/: missing product directory/);
+    assert.match(result.stdout, /source-roots: src\/cloudsunset\/: missing product directory/);
   });
 
   it('MM.01 refuses a root missing a product even when another directory takes its place', t => {
-    const result = check(movedTree(t, ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset', 'unlisted']));
+    const result = check(movedTree(t, ['cloudballoon', 'cloudforest', 'cloudsoup', 'unlisted']));
     assert.equal(result.status, 1, result.stderr || result.stdout);
-    assert.match(result.stdout, /source-roots: src\/apps\/system\/: missing product directory/);
+    assert.match(result.stdout, /source-roots: src\/cloudsunset\/: missing product directory/);
   });
 
   it('MM.01 accepts the moved tree and same-named folders elsewhere', t => {
     const result = check(movedTree(t));
     assert.equal(result.status, 0, result.stderr || result.stdout);
-    assert.match(result.stdout, /source-roots: .*7 paths read, 0 findings/);
+    assert.match(result.stdout, /source-roots: .*6 paths read, 0 findings/);
     assert.match(result.stdout, /all: 1 checks run, 0 failed/);
   });
 
@@ -62,7 +62,7 @@ describe('source roots', () => {
       const result = check(root);
       assert.equal(result.status, 1, result.stderr || result.stdout);
       assert.ok(result.stdout.includes(`source-roots: ${directory}/:`), result.stdout);
-      assert.match(result.stdout, /source-roots: .*7 paths read, 1 finding/);
+      assert.match(result.stdout, /source-roots: .*6 paths read, 1 finding/);
     });
   }
 });

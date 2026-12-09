@@ -47,13 +47,13 @@ function js(f) {
 }
 
 for (const a of APPS) {
-  const S = join(ROOT, 'src/apps', a);
+  const S = join(ROOT, 'src', a);
   for (const f of walkAppCode(S, (n) => n.endsWith('.css'))) css(f);
   for (const f of walkAppCode(S, (n) => /\.m?js$/.test(n))) js(f);
 }
 if (!only) {
-  for (const f of walk(join(ROOT, 'src/family', 'components'), (n) => n.endsWith('.css'))) css(f);
-  for (const f of walk(join(ROOT, 'src/family', 'features'), (n) => n.endsWith('.js'))) js(f);
+  for (const f of ['views', 'styles'].flatMap(role => walk(join(ROOT, 'src/shared', role), n => n.endsWith('.css')))) css(f);
+  for (const f of ['src/shared', 'src/family/features'].flatMap(folder => walk(join(ROOT, folder), n => n.endsWith('.js')))) js(f);
   // The test asserts dimensions and limits with the expected values written in the assertion.
   const suites = ['unit/', 'table/'];
   for (const dir of ['tests', 'scripts']) for (const f of walk(join(ROOT, dir), (n, p) =>

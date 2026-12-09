@@ -21,7 +21,7 @@ const renderServiceIcon = (card, size, pagePath) => (card.icon
 
 const renderStatusWord = (status) => renderLabelledWord(status.word, { attrs: ` data-closed-set="${escapeHtmlValue(status.set)}" data-closed-value="${escapeHtmlValue(status.value)}"` });
 // not a link and not a boxed badge: the half sun on a horizon, then the status's words in the soft ink
-const renderStatusMark = (status) => `<span class="st">${drawing('sun')}${renderStatusWord(status)}</span>`;
+const renderStatusMark = (status) => `<span class="st">${drawing('half-sun')}${renderStatusWord(status)}</span>`;
 const renderServiceStatus = (card, selectedStatus = wholeServiceStatus(card)) => selectedStatus ? renderStatusMark(selectedStatus) : '';
 
 export { renderKindMark, renderServiceIcon, renderServiceStatus, renderStatusMark };

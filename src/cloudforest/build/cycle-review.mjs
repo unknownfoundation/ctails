@@ -1,5 +1,5 @@
 // Walk legal turns to the first occurrence of the requested resting position.
-import {STATE_QUESTION,VERDICT_RIGHT,VERDICT_WRONG} from '../../apps/cloudforest/consts/states.mjs';
+import {STATE_QUESTION,VERDICT_RIGHT,VERDICT_WRONG} from '../engine/states.mjs';
 import {spareCard} from './collect-review.mjs';
 import {buildReviewPosition} from './review-position.mjs';
 

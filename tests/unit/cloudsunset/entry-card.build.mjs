@@ -7,12 +7,12 @@ import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { GROUP_AHEAD as STATE_AHEAD } from '../../../src/cloudsunset/chronology/register-vocabulary.mjs';
 import { renderEntryCard as renderCard } from '../../../src/cloudsunset/views/register/entry-card.mjs';
 
-const app = new URL('../../../src/apps/cloudsunset/', import.meta.url);
+const app = new URL('../../../src/cloudsunset/', import.meta.url);
 const read = path => readFileSync(resolveSourceUrl(new URL(path,app)), 'utf8');
 const elements = node => [...walk(node)].filter(child => child.type === 'element');
-const built = elements(parse(read('dist/cloudsunset/index.html')));
+const built = elements(parse(read('../apps/cloudsunset/dist/cloudsunset/index.html')));
 const cardOf = id => built.find(node => node.attributes.id === id + '-card');
-const records = ['entries', 'versions'].flatMap(name => JSON.parse(read('data/register/' + name + '.json')));
+const records = ['entries', 'versions'].flatMap(name => JSON.parse(read('../../data/cloudsunset/register/' + name + '.json')));
 const scopeTagOf = card => elements(card).find(node => node.attributes.class === 'scope-tag');
 const noteOf = card => elements(card).find(node => node.attributes.class === 'card-note');
 // a day spelt out in a note: the month in full before the day and the year

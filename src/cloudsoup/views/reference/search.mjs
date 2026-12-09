@@ -13,7 +13,7 @@ const renderEmptySearchIllustration = () => drawing('snail', { label: renderWord
 
 function renderReplacement(replacement) {
   if (!replacement) return '';
-  if (replacement.named) return ` <span class="repl">${drawing('arrow')}<span>${renderLabelledWord('row.moveTo', { attrs: ' class="vh"' })} ${renderField(replacement.named)}</span></span>`;
+  if (replacement.named) return ` <span class="repl">${drawing('arrow-to-replacement')}<span>${renderLabelledWord('row.moveTo', { attrs: ' class="vh"' })} ${renderField(replacement.named)}</span></span>`;
   return ` <span class="repl">${renderLabelledWord('row.noReplacement')}</span>`;
 }
 

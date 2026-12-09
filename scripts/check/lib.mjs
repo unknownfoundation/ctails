@@ -60,7 +60,7 @@ function populationFor(dir) {
   const source = path !== '..' && !path.startsWith('../') && !isAbsolute(path) &&
     !generatedCopy && !path.split('/').some((_, index, parts) => GENERATED_OUTPUT.test(parts.slice(0, index + 1).join('/')));
   if (!source) return null;
-  if (sourcePopulation === undefined) sourcePopulation = SOURCES.logicalPopulation();
+  if (sourcePopulation === undefined) sourcePopulation = SOURCES.population();
   return sourcePopulation;
 }
 
@@ -110,7 +110,7 @@ export function summarize(check, findings, reads, scope, sourceFiles) {
 
 // prints the summary and exits with its code
 export function report(check, findings, reads) {
-  const { lines, code } = summarize(check, Array.from(findings, SOURCES.showPhysicalSources), reads, only, SOURCES.countReads());
+  const { lines, code } = summarize(check, Array.from(findings), reads, only, SOURCES.countReads());
   for (const line of lines) console.log(line);
   process.exit(code);
 }

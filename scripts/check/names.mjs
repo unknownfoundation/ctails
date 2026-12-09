@@ -8,6 +8,7 @@
 // and so does a glossary without its naming table.
 //
 //   node scripts/check/names.mjs [<site>] [--root=<folder>]
+import { localeNamespace } from '../build/words.mjs';
 import { basename, dirname, join } from 'node:path';
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { pathExists, ROOT, APPS, only, rel, read, walk, report } from './lib.mjs';
@@ -18,8 +19,8 @@ const STOP = ['misc', 'stuff', 'thing', 'kit', 'helpers', 'utils', 'new', 'old',
 const HISTORY = /(^|-)(v|p|f)-|strip-3|marks-3|sheet-3|-\d+$/;
 // Names kept by the site for generated scripts, documentation, fonts and AWS artwork. Asset maps look up the original filenames.
 const KEPT = [/^fonts\//, /\/fonts\//, /(^|\/)README\.md$/, /(^|\/)NOTE\.md$/, /(^|\/)data\.js$/];
-const ICON_PACKAGE = 'src/family/assets/icons/aws/';
-const ICON_MANIFEST = join(ROOT, 'src/family/config/aws-icon-files.json');
+const ICON_PACKAGE = 'src/shared/assets/icons/aws/';
+const ICON_MANIFEST = join(ROOT, 'src/shared/config/aws-icon-files.json');
 // words the glossary rules out for one thing that name another thing in their own right: a dialog's title, an
 // easing's "out" and a flame's outer part, a whole turn, the credits of "About this page" (the glossary's `credits.*`),
 // a nav element, the raised layer of the palettes, the chip's badge, a card played on the pile, a filter's q and a
@@ -33,10 +34,10 @@ const BANNED = new Map(GLOSSARY.split('\n').map((l) => l.split('|').map((s) => s
   .flatMap((c) => c[NOT].split(',').map((w) => w.trim()).filter((w) => w && !OTHER_MEANING.includes(w)).map((w) => [w, c[WORD]])));
 
 const NAMESPACE = /^[a-z]+$/;   // a words file's name: one lowercase word
-const FOREST_CATALOGUE = join(ROOT, 'src/apps/cloudforest/config/site.json');
+const FOREST_CATALOGUE = join(ROOT, 'src/cloudforest/config/site.json');
 const forestGames = new Set(pathExists(FOREST_CATALOGUE) ? JSON.parse(read(FOREST_CATALOGUE)).games : []);
-const forestWordNamespace = /^src\/apps\/cloudforest\/locales\/(?:game|gamedescription|rules)\.json$/;
-const forestLayout = /^src\/apps\/cloudforest\/config\/table-layout(?:\.schema)?\.json$/;
+const forestWordNamespace = /^src\/cloudforest\/locales\/(?:game|game-description|rules)\.json$/;
+const forestLayout = /^src\/cloudforest\/config\/table-layout(?:\.schema)?\.json$/;
 const findings = [];
 let manifestsRead = 0;
 const packagedIcons = new Set(iconPackagePaths());
@@ -92,7 +93,7 @@ function name(path, n) {
   if (STOP.some((w) => s.split('-').includes(w))) findings.push(`${path}: "${n}" is on the stop list`);
 }
 
-const roots = [...APPS.map((a) => join(ROOT, 'src/apps', a)), join(ROOT, 'src/family')];
+const roots = [...APPS.flatMap(a => ['src', 'data'].map(folder => join(ROOT, folder, a))), join(ROOT, 'src/shared'), join(ROOT, 'src/family')];
 for (const r of roots) {
   for (const f of walk(r)) {
     const p = rel(f);
@@ -110,9 +111,9 @@ const isWord = (v) => typeof v === 'string' || (v && typeof v === 'object' && 'o
 function wordKeys(o, prefix = '') {
   return Object.entries(o).flatMap(([k, v]) => (k.startsWith('_') ? [] : isWord(v) ? [prefix + k] : v && typeof v === 'object' && !Array.isArray(v) ? wordKeys(v, prefix + k + '.') : []));
 }
-for (const dir of [...APPS.map((a) => join(ROOT, 'src/apps', a, 'locales')), join(ROOT, 'src/family', 'locales')]) {
+for (const dir of [...APPS.map((a) => join(ROOT, 'src', a, 'locales')), join(ROOT, 'src/shared', 'locales')]) {
   for (const f of walk(dir, (n) => n.endsWith('.json'))) {
-    const ns = basename(f, '.json');
+    const ns = localeNamespace(f);
     if (!NAMESPACE.test(ns)) findings.push(`${rel(f)}: namespace "${ns}" is not one lowercase word`);
     for (const k of wordKeys(JSON.parse(read(f)))) {
       keysRead++;
@@ -123,7 +124,7 @@ for (const dir of [...APPS.map((a) => join(ROOT, 'src/apps', a, 'locales')), joi
   }
 }
 for (const a of APPS) {
-  const A = join(ROOT, 'src/apps', a);
+  const A = join(ROOT, 'src', a);
   for (const f of walk(join(A, 'config'), (n) => n.endsWith('.json'))) {
     const keys = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.entries(o).flatMap(([k, v]) => [k, ...keys(v)]) : Array.isArray(o) ? o.flatMap(keys) : []);
     for (const k of new Set(keys(JSON.parse(read(f))))) {
@@ -134,6 +135,6 @@ for (const a of APPS) {
   for (const role of openSourceFiles(ROOT).codeRoles) if (role !== 'build') classes(join(A, role));
 }
 // the family's own classes, read when the whole tree is checked
-if (!only) classes(join(ROOT, 'src/family', 'components'));
+if (!only) for (const role of ['views', 'styles']) classes(join(ROOT, 'src/shared', role));
 
 report('names', findings, [[judged.size, 'file and folder names', 'no file under an app or the family'], [BANNED.size, 'banned words', 'the glossary holds no table "Words every site shares" with a "Not" column'], [keysRead, 'word keys'], [manifestsRead, 'icon manifests']]);

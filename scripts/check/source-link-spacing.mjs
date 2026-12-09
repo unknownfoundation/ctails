@@ -28,7 +28,7 @@ function selectsSourceLink(selector) {
   return subjects.split(',').some(branch => SOURCE_CLASS.test(branch.trim().split(SELECTOR_COMBINATOR).at(-1)));
 }
 
-const sheets = APPS.flatMap(app => walk(join(ROOT, 'src/apps', app), name => name.endsWith('.css')));
+const sheets = APPS.flatMap(app => walk(join(ROOT, 'src', app), name => name.endsWith('.css')));
 const findings = [];
 for (const file of sheets) {
   const css = read(file).replace(CSS_TEXT, match => match.replace(/[^\n]/g, ' '));

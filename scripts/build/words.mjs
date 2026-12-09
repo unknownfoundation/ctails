@@ -1,5 +1,5 @@
 // The words of a site's interface, read for its build. A key `<namespace>.<thing>[.<part>]` names a word in the
-// site's locales/<namespace>.json, or else in the family's src/family/locales/<namespace>.json: a site adds its
+// site's locales/<namespace>.json, or else in the family's src/shared/locales/<namespace>.json: a site adds its
 // own words to a family's namespace and never redefines one the family holds. A word is a string, or { "one": …,
 // "many": … } for a word that counts; a part of a key may name an item of a list (about.foot.lines.0); a key that
 // starts with "_" is a note, not a word. A site's lib/locales.mjs calls wordsOf() with its folder and gives its pages
@@ -14,8 +14,16 @@ const NOTE = '_';
 const ONE = 'one';
 const MANY = 'many';
 
+// Physical file names do not change the namespaces persisted by browser and page words.
+export function localeNamespace(file) {
+  if (file.endsWith('shared/locales/control.json')) return 'common';
+  if (file.endsWith('cloudforest/locales/action.json')) return 'act';
+  if (file.endsWith('cloudforest/locales/game-description.json')) return 'gamedescription';
+  return basename(file, JSON_ENDING);
+}
+
 const read = (dir, root) => Object.fromEntries(openSourceFiles(root).list(dir).filter((file) => file.endsWith(JSON_ENDING))
-  .map((file) => [basename(file, JSON_ENDING), JSON.parse(openSourceFiles(root).read(file, 'utf8'))]));
+  .map((file) => [localeNamespace(file), JSON.parse(openSourceFiles(root).read(file, 'utf8'))]));
 
 const isTree = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isWord = (v) => typeof v === 'string' || (isTree(v) && ONE in v);
@@ -64,8 +72,8 @@ let family;
 // the family's word whole (a string, or { one, many }), or its one form
 const familyTree = (key) => at(family ??= read(join(FAMILY_SRC, 'locales')), key);
 function familyWord(key, root) {
-  const w = root === undefined ? familyTree(key) : at(read('src/family/locales', root), key);
+  const w = root === undefined ? familyTree(key) : at(read('src/shared/locales', root), key);
   return w === undefined ? undefined : form(w);
 }
 
-export { wordsOf, form, familyWord, familyTree };
+export { wordsOf, form, familyWord };

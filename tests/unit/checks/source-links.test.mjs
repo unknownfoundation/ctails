@@ -179,7 +179,7 @@ describe('source links check', () => {
   });
 
   it('checks the selected assembly even when the app build is clean', () => {
-    const root = makeTree({ [EXCEPTIONS]: [], 'src/apps/cloudballoon/build.json': {},
+    const root = makeTree({ [EXCEPTIONS]: [], 'src/cloudballoon/build.json': {},
       [PAGE]: approved, 'assembly/cloudballoon/index.html': '<a href="https://example.org/">Guide</a>' });
     const result = runCheck('links', root, ['cloudballoon', '--assembled=' + join(root, 'assembly')]);
     assert.equal(result.code, 1, result.last);
@@ -193,7 +193,7 @@ describe('source links check', () => {
     const page = offset => '<a href="index.html">Home</a>\n' + '\n'.repeat(offset) +
       `<a href="${address}">Guide</a>`;
     for (const offset of [0, 1]) {
-      const root = makeTree({ [EXCEPTIONS]: [row], 'src/apps/cloudballoon/build.json': {},
+      const root = makeTree({ [EXCEPTIONS]: [row], 'src/cloudballoon/build.json': {},
         [PAGE]: page(offset), [assembledPage]: page(offset) });
       for (const [file, flags] of [[PAGE, []], [assembledPage, ['--assembled=' + join(root, 'assembly')]]]) {
         const result = runCheck('links', root, ['cloudballoon', ...flags]);
@@ -209,7 +209,7 @@ describe('source links check', () => {
 
   it('reads script-written anchors beside a declared loader registration', () => {
     const script = 'src/apps/cloudsoup/dist/cloudsoup/parts/search-index.js';
-    const result = run({ 'src/apps/cloudsoup/build.json': { parts: { out: 'cloudsoup/parts', files: [{ name: 'search-index' }] } },
+    const result = run({ 'src/cloudsoup/build.json': { parts: { out: 'cloudsoup/parts', files: [{ name: 'search-index' }] } },
       'src/apps/cloudsoup/dist/cloudsoup/index.html': approved,
       [script]: 'window.FamilyParts.register("search-index",{"areas":[],"uncovered":[{"html":"<p>Item</p>"}]});\n' +
         'if (typeof document !== "undefined") document.body.innerHTML = `<a href="https://example.org/">Guide</a>`;' });
@@ -258,15 +258,15 @@ describe('source links check', () => {
     const root = makeTree({
       [EXCEPTIONS]: [row(unknown), row(sibling)],
       [PAGE]: '<a href="index.html">Home</a>',
-      'src/apps/cloudballoon/build.json': {},
-      'src/apps/system/build.json': {},
-      'src/apps/system/dist/system/index.html': '<a href="index.html">Home</a>',
+      'src/cloudballoon/build.json': {},
+      'src/cloudsunset/build.json': {},
+      'src/apps/cloudsunset/dist/cloudsunset/index.html': '<a href="index.html">Home</a>',
     });
     for (const [check, scope] of [
       ['source-links/source-links', []],
       ['source-links/source-links', ['cloudballoon']],
       ['source-links/source-links', ['cloudballoon', '--dry']],
-      ['links', ['system']],
+      ['links', ['cloudsunset']],
     ]) {
       const result = runCheck(check, root, scope);
       assert.equal(result.code, 1, result.lines.join('\n'));
@@ -283,7 +283,7 @@ describe('source links check', () => {
   });
 
   it('runs the source law in the default links check on a product build', () => {
-    const root = makeTree({ [EXCEPTIONS]: [], 'src/apps/cloudballoon/build.json': {},
+    const root = makeTree({ [EXCEPTIONS]: [], 'src/cloudballoon/build.json': {},
       [PAGE]: '<a href="index.html">Balloon</a><a href="https://example.org/">Guide</a>' });
     const result = runCheck('links', root);
     assert.equal(result.code, 1, result.stderr);

@@ -14,7 +14,7 @@ describe('layout check', () => {
   after(removeTrees);
 
   it('ends green on a file in the order of the conventions, naming the files read', () => {
-    const result = runCheck('layout', makeTree({ 'src/apps/soup/x.mjs': GOOD }));
+    const result = runCheck('layout', makeTree({ 'src/soup/x.mjs': GOOD }));
     assert.equal(result.code, 0);
     assert.equal(result.last, 'layout: 1 code files read, 0 findings');
   });
@@ -26,17 +26,17 @@ describe('layout check', () => {
   });
 
   it('finds a file that does not open on its header comment', () => {
-    const result = runCheck('layout', makeTree({ 'src/apps/soup/x.mjs': GOOD.replace('// A file.\n', '') }));
-    assert.ok(result.lines.includes('layout: src/apps/soup/x.mjs: does not open on its header comment'));
+    const result = runCheck('layout', makeTree({ 'src/soup/x.mjs': GOOD.replace('// A file.\n', '') }));
+    assert.ok(result.lines.includes('layout: src/soup/x.mjs: does not open on its header comment'));
   });
 
   it('finds an import after another statement', () => {
-    const result = runCheck('layout', makeTree({ 'src/apps/soup/x.mjs': "// A file.\nconst LIMIT = 3;\nimport { a } from './a.mjs';\n" }));
-    assert.ok(result.lines.includes('layout: src/apps/soup/x.mjs:3: an import after other statements'));
+    const result = runCheck('layout', makeTree({ 'src/soup/x.mjs': "// A file.\nconst LIMIT = 3;\nimport { a } from './a.mjs';\n" }));
+    assert.ok(result.lines.includes('layout: src/soup/x.mjs:3: an import after other statements'));
   });
 
-  const path = 'src/apps/soup/late.mjs';
-  const neighbour = { 'src/apps/soup/clean.mjs': GOOD };
+  const path = 'src/soup/late.mjs';
+  const neighbour = { 'src/soup/clean.mjs': GOOD };
   const leading = '// Choose between two configured limits.';
   const importing = "import { readLimit } from './limits.mjs';";
   const executable = 'const LIMIT = 3;\nreadLimit(LIMIT);';
@@ -60,7 +60,7 @@ describe('layout check', () => {
 
   it('finds a constant declared after the first function', () => {
 
-    const result = runCheck('layout', makeTree({ 'src/apps/soup/x.mjs': '// A file.\nfunction run() { return 1; }\nconst LIMIT = 3;\n' }));
-    assert.ok(result.lines.includes('layout: src/apps/soup/x.mjs:3: a constant declared after the first function (line 2)'));
+    const result = runCheck('layout', makeTree({ 'src/soup/x.mjs': '// A file.\nfunction run() { return 1; }\nconst LIMIT = 3;\n' }));
+    assert.ok(result.lines.includes('layout: src/soup/x.mjs:3: a constant declared after the first function (line 2)'));
   });
 });

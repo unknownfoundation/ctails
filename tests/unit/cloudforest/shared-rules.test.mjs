@@ -8,9 +8,9 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { buildEffectiveRules as effectiveRules } from '../../../src/cloudforest/build/rules.mjs';
 import { renderRulesSheet as shortSheet } from '../../../src/cloudforest/views/rules/rules.mjs';
-import exported from '../../../src/apps/cloudforest/data/rules/book.json' with {type:'json'};
+import exported from '../../../data/cloudforest/rules/book.json' with {type:'json'};
 
-const app = new URL('../../../src/apps/cloudforest/',import.meta.url);
+const app = new URL('../../../src/cloudforest/',import.meta.url);
 const check = new URL('../../../scripts/check/rules.mjs',import.meta.url);
 function scratch(t) {
   const folder = mkdtempSync(join(tmpdir(),'forest-shared-rules-'));
@@ -23,7 +23,7 @@ const write = (path,value) => writeFileSync(path,JSON.stringify(value));
 describe('Shared Forest rules',()=>{
   it('1.10 a consumed numeric key needs a rules mapping with its file and full path',t=>{
     const root = scratch(t);
-    const target = join(root,'src/apps','cloudforest');
+    const target = join(root,'src','cloudforest');
     mkdirSync(target,{recursive:true});
     for (const folder of ['build','config','components','consts','features','lib','locales','content']) copySourceFolder(new URL(folder+'/',app),join(target,folder));
     const path = join(target,'config','rules','last-card.json');

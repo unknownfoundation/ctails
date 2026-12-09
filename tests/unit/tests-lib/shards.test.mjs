@@ -19,16 +19,14 @@ function addressTree(product, states, addressWork = {}) {
   const page = product + '/index.html';
   const files = Object.fromEntries([
     'tests/addresses/run.mjs', 'tests/addresses/registered.mjs', 'tests/addresses/forest-board.mjs', 'tests/addresses/visibility/visit.mjs',
-    'tests/addresses/family-keys.mjs', 'tests/addresses/interface-words/run.mjs', 'src/apps/cloudforest/config/table-layout.json',
-    'src/apps/cloudforest/locales/clock.json', 'src/apps/cloudforest/locales/score.json',
+    'tests/addresses/family-keys.mjs', 'tests/addresses/interface-words/run.mjs', 'src/cloudforest/config/table-layout.json',
+    'src/cloudforest/locales/clock.json', 'src/cloudforest/locales/score.json',
     'tests/lib/roots.mjs', 'tests/lib/build-reference.mjs', 'tests/lib/selection.mjs', 'tests/lib/action-positions.mjs', 'scripts/build/places.mjs',
     wrapper,
   ].map(path => [path, readFileSync(resolveSourcePath(path), 'utf8')]));
   Object.assign(files, {
-    ['src/apps/' + product + '/pages.json']: { pages: { [page]: {} }, states: states.map(state => ({ page, state })) },
+    ['src/' + product + '/pages.json']: { pages: { [page]: {} }, states: states.map(state => ({ page, state })) },
     ['src/apps/' + product + '/dist/' + page]: '<h1>Example</h1>',
-    'src/apps/system/pages.json': { pages: { 'system/index.html': {} }, states: [{ page: 'system/index.html', state: '' }] },
-    'src/apps/system/dist/system/index.html': '<h1>System</h1>',
     'scripts/build/node-version.mjs': '',
     'scripts/check/lib.mjs': 'export const read = () => ""; export const walk = () => [];',
     'scripts/check/window-shadow-token.mjs': 'export const readWindowShadowTokens = () => ({ findings: [] });',
@@ -62,7 +60,7 @@ function addressTree(product, states, addressWork = {}) {
               querySelector(selector) {
                 return selector === 'main :is(h1, h2):not(#search-status, #results *)' ? { textContent: 'Example' } : null;
               },
-              getElementById(id) { return id === 'exact target' ? { id } : null; },
+              getElementById(id) { return ['exact target', 'unreadable'].includes(id) ? { id } : null; },
             };
             if (!runInNewContext('(' + reader + ')(product, address, phone)', { URL, document, location, product, address, phone })) {
               throw new Error(reason);
@@ -156,7 +154,7 @@ function fixture() {
     { page: kept, state: '?open', plays: 'arrival' },
     { page: kept, state: '', plays: 'arrival' },
   ];
-  files['src/apps/example/pages.json'] = { states, pages: { [kept]: {}, [skipped]: {} } };
+  files['src/example/pages.json'] = { states, pages: { [kept]: {}, [skipped]: {} } };
   for (const page of [kept, skipped]) files['src/apps/example/dist/' + page] = '<p>page</p>';
   for (const runner of ['presses', 'motion']) {
     files[`tests/${runner}/example.json`] = states.map((state, i) => ({ ...state, name: 'scene ' + i, steps: [{ key: 'Enter' }] }));
@@ -201,8 +199,6 @@ describe('sharded runner entry points', () => {
       for (const status of ['planned', 'measured']) console.log('address observation: ' + JSON.stringify({ status, ...visit }));
       for (const word of [
         { ...visit, kind: 'interface words', action: 'interface words' },
-        ...(page === 'index' ? [{ ...visit, kind: 'interface words', action: 'interface words',
-          product: 'system', address: 'system/index.html' }] : []),
       ]) for (const status of ['planned', 'measured']) console.log('address observation: ' + JSON.stringify({ status, ...word }));
     }
   `;
@@ -215,13 +211,13 @@ describe('sharded runner entry points', () => {
       const index = site + '/index.html';
       const second = site + '/second.html';
       const pages = args.includes('--shards=2') || body.includes('const other') ? [index, second] : [index];
-      writeFileSync(join(root, 'src/apps', site, 'pages.json'), JSON.stringify({
+      writeFileSync(join(root, 'src', site, 'pages.json'), JSON.stringify({
         pages: Object.fromEntries(pages.map(page => [page, {}])),
         states: pages.map(page => ({ page, state: '' })),
       }));
     } else {
-      mkdirSync(join(root, 'src/apps/neighbour'), { recursive: true });
-      writeFileSync(join(root, 'src/apps/neighbour/pages.json'), JSON.stringify({ states: [] }));
+      mkdirSync(join(root, 'src/neighbour'), { recursive: true });
+      writeFileSync(join(root, 'src/neighbour/pages.json'), JSON.stringify({ states: [] }));
     }
     writeFileSync(join(root, 'tests', runner, 'run.mjs'), body);
     return run(root, runner, args, site);
@@ -244,7 +240,7 @@ describe('sharded runner entry points', () => {
         const root = addressTree('cloudsunset', ['#pinpoint']);
         if (site === 'all') for (const product of ['cloudballoon', 'cloudforest', 'cloudsoup']) {
           const page = product + '/index.html';
-          const directory = join(root, 'src/apps', product);
+          const directory = join(root, 'src', product);
           mkdirSync(directory, { recursive: true });
           writeFileSync(join(directory, 'pages.json'), JSON.stringify({ pages: { [page]: {} }, states: [{ page, state: '' }] }));
         }
@@ -507,8 +503,6 @@ describe('sharded runner entry points', () => {
   it('C12 flushes the complete current all-product registry to a delayed pipe', async () => {
     const plan = await planAddresses('all');
     const due = plan.observations.filter(({ reason }) => reason);
-    const system = plan.observations.filter(({ product }) => product === 'system');
-    const systemDue = due.filter(({ product }) => product === 'system');
     const script = fileURLToPath(new URL('../../addresses/run.mjs', import.meta.url));
     const child = spawn(process.execPath, [script, 'all', '--plan', '--list-all'], {
       stdio: ['ignore', 'pipe', 'inherit'],
@@ -521,21 +515,20 @@ describe('sharded runner entry points', () => {
     const lines = Buffer.concat(chunks).toString().trimEnd().split('\n');
     assert.equal(lines.filter(line => line.startsWith('address observation: ')).length,
       plan.observations.length + due.length);
-    assert.equal(lines.filter(line => line.includes('"product":"system"')).length, system.length + systemDue.length);
     assert.equal(lines.at(-1),
       `built-addresses plan: all, ${plan.selected} addresses, ${plan.visits.length} required visit observations`);
   });
 
-  it('C03 measures each applicable key and names a failed System word view at its own width', () => {
+  it('C03 measures each applicable key and names a failed word view at its own width', () => {
     const root = addressTree('cloudsoup', ['?dialog=about']);
-    writeFileSync(join(root, 'src/apps/system/pages.json'), JSON.stringify({
-      pages: { 'system/index.html': {} },
-      states: [{ page: 'system/index.html', state: '#unreadable' }],
+    writeFileSync(join(root, 'src/cloudsoup/pages.json'), JSON.stringify({
+      pages: { 'cloudsoup/index.html': {} },
+      states: [{ page: 'cloudsoup/index.html', state: '?dialog=about' }, { page: 'cloudsoup/index.html', state: '#unreadable' }],
     }));
     const result = runAddresses(root, 'cloudsoup', ['--list-all']);
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(result.stderr, /system\/index\.html#unreadable .*width 360.*the browser read no text or content/);
-    assert.match(result.stdout, /interface-word states: 4 states selected, 8 views checked, 7 views measured/);
+    assert.match(result.stderr, /cloudsoup\/index\.html#unreadable .*width 360.*the browser read no text or content/);
+    assert.match(result.stdout, /interface-word states: 3 states selected, 6 views checked, 5 views measured/);
     for (const action of ['Space closes About', 'Escape closes About']) {
       assert.deepEqual(addressObservations(result, 'measured', action),
         [['cloudsoup/index.html?dialog=about', 360, 740], ['cloudsoup/index.html?dialog=about', 1440, 900]]);
@@ -544,9 +537,9 @@ describe('sharded runner entry points', () => {
       'key " " 360 ?dialog=about', 'key "Escape" 360 ?dialog=about',
       'key " " 1440 ?dialog=about', 'key "Escape" 1440 ?dialog=about',
     ]);
-    assert.deepEqual(addressObservations(result, 'missing', 'interface words'), [['system/index.html#unreadable', 360, 740]]);
+    assert.deepEqual(addressObservations(result, 'missing', 'interface words'), [['cloudsoup/index.html#unreadable', 360, 740]]);
     assert.ok(addressObservations(result, 'measured', 'interface words').some(([address, width]) =>
-      address === 'system/index.html#unreadable' && width === 1440));
+      address === 'cloudsoup/index.html#unreadable' && width === 1440));
   });
 
   it('C03 records each Forest viewport and restores the phone before the next case', () => {

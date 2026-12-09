@@ -2,7 +2,7 @@
 import {JOKER_KIND_ID} from '../deck/deck-vocabulary.mjs';
 import {createCardPlace} from '../deck/card-places.mjs';
 import {takeOpeningCard} from '../deck/card-deck.mjs';
-import {shuffleCards} from '../../../apps/cloudforest/lib/draw-cards.mjs';
+import {shuffleCards} from '../deck/draw-cards.mjs';
 import {independentQuestions} from '../questions/evidence-supply.mjs';
 import {admitQuestions} from '../questions/question-ledger.mjs';
 const COLLECT_HARD='hard';

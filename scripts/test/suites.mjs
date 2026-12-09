@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALL_PRODUCTS, resolveScratchParent } from '../build/places.mjs';
+import { ALL_PRODUCTS, hasGitTree, requireBuildManifest, resolveScratchParent } from '../build/places.mjs';
 
 const SITE_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const UNIT_FOLDER = 'tests/unit';
@@ -46,6 +46,7 @@ export function requireBrowserTests(root, suite, expected) {
 }
 
 export function requireTrackedTests(root, { folders, suffixes }) {
+  if (!hasGitTree(root)) return;
   const git = (...args) => spawnSync('git', [...args, '-z', '--', ...folders], {
     cwd: root, encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' },
   });
@@ -61,6 +62,7 @@ export function requireTrackedTests(root, { folders, suffixes }) {
 }
 
 function run(command, args, env = process.env) {
+  if (command === 'npm') requireBuildManifest(SITE_ROOT);
   const result = spawnSync(command, args, { cwd: SITE_ROOT, stdio: 'inherit', env });
   if (result.error || result.signal) console.error(`test: ${result.error?.message ?? result.signal}`);
   return result.status ?? 1;

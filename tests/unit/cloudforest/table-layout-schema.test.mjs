@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validate} from '../../../scripts/build/schema.mjs';
 
-const read=file=>JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/config/'+file)));
+const read=file=>JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/config/'+file)));
 it('accepts the composition and refuses a zero design width, an empty proof and retired Ladder settings',()=>{
   const schema=read('table-layout.schema.json'),layout=read('table-layout.json');
   assert.deepEqual(validate(schema,layout),[]);

@@ -19,7 +19,7 @@ const CARD_DAY = AREAS.flatMap(area => area.services).find(card => card.checkedO
 describe('Soup reads visitor wording from the locales', () => {
   const root = fileURLToPath(new URL('../../../', import.meta.url));
   const scratch = mkdtempSync(join(tmpdir(), 'soup-translate-'));
-  const app = 'src/apps/cloudsoup';
+  const app = 'src/cloudsoup';
   const product = join(scratch, app);
   let pages;
   before(() => {
@@ -28,7 +28,7 @@ describe('Soup reads visitor wording from the locales', () => {
         recursive: true, verbatimSymlinks: true, filter: file => basename(file) !== 'dist'
       });
     }
-    copySourceTree(scratch, [app, 'src/family']);
+    copySourceTree(scratch, [app, 'src/family', 'src/shared', 'data/' + app.split('/').at(-1)]);
     assert.equal(realpathSync(join(scratch, 'scripts/lib/schema.mjs')), join(realpathSync(scratch), 'scripts/build/schema.mjs'));
     function translate(folder, name, changes) {
       const path = openSourceFiles(scratch).resolvePhysicalFile(join(folder, 'locales', name + '.json'));
@@ -36,17 +36,17 @@ describe('Soup reads visitor wording from the locales', () => {
       try { words = JSON.parse(readFileSync(path, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; words = {}; }
       writeFileSync(path, JSON.stringify({ ...words, ...changes }));
     }
-    translate(join(scratch, 'src/family'), 'month', { [MONTH_KEYS[Number(CARD_DAY.split('-')[1]) - 1]]: 'MonthX' });
+    translate(join(scratch, 'src/shared'), 'month', { [MONTH_KEYS[Number(CARD_DAY.split('-')[1]) - 1]]: 'MonthX' });
     translate(product, 'site', { pageTitle: '{site} TitleX {page}', cardTitle: '{site} CardX {area} / {card}' });
     translate(product, 'steps', { navigation: 'StepsX', context: '{place} StepX {step}' });
-    translate(join(scratch, 'src/family'), 'page', { separator: 'DotX' });
+    translate(join(scratch, 'src/shared'), 'page', { separator: 'DotX' });
     translate(product, 'format', { pair: '{second} {mark} {first}', list: '{item}{comma} {list}', comma: 'CommaX' });
     translate(product, 'panel', { emptyCell: 'CellX' });
     translate(product, 'service', { reason: 'ReasonX {reason}' });
     translate(product, 'overview', { formerly: '{name} FormerX' });
     translate(product, 'panel', { default: 'DefaultX' });
     translate(product, 'credits', { faces: '{licence} FacesX' });
-    const storage = openSourceFiles(scratch).locate(join(product, 'data/cards/storage.json'));
+    const storage = openSourceFiles(scratch).locate(join(product, '../../data/cloudsoup/cards/storage.json'));
     const cards = JSON.parse(readFileSync(storage, 'utf8'));
     const [card] = cards;
     card.formerNames = [{ text: 'Example former name', ref: card.name.ref.replace(/\.name$/, '.former_names[0]') }];
@@ -54,7 +54,7 @@ describe('Soup reads visitor wording from the locales', () => {
     const run = spawnSync(process.execPath, [openSourceFiles(scratch).locate(join(product, 'build.mjs'))], { encoding: 'utf8' });
     assert.equal(run.status, 0, run.stdout + run.stderr);
     const registry = JSON.parse(openSourceFiles(scratch).read(join(product, 'pages.json')));
-    pages = Object.keys(registry.pages).map(path => readFileSync(join(product, 'dist', path), 'utf8'));
+    pages = Object.keys(registry.pages).map(path => readFileSync(join(scratch, 'src/apps/cloudsoup/dist', path), 'utf8'));
   });
   after(() => rmSync(scratch, { recursive: true, force: true }));
   const has = pattern => pages.some(html => pattern.test(html));

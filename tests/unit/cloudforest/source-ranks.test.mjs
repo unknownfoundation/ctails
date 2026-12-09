@@ -5,7 +5,7 @@ import { buildRankFactsFromBands as ranksFromBands } from '../../../src/cloudfor
 import { readForest } from '../../../src/cloudforest/build/content.mjs';
 import { buildPrintedCard as printedCard } from '../../../src/cloudforest/build/page-data.mjs';
 import { card as paintCard } from '../../../src/cloudforest/views/table/card.mjs';
-import { areaCards } from '../../../src/apps/cloudforest/components/shared/game-data/game-data.mjs';
+import { areaCards } from '../../../src/cloudforest/build/game-data.mjs';
 
 const DECK = readForest();
 const BANDS = [

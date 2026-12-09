@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -227,6 +227,24 @@ describe('build freshness', () => {
   it('a clean working tree delivers the same bytes as its committed base', async t => {
     const build = fixture(t);
     assertComplete(await compare(build), 'equal');
+  });
+
+  it('refuses an empty manifest copy without running an enclosing package build', async t => {
+    const build = fixture(t);
+    build.write('.gitignore', 'dist/\ndelivered/\nbuild-descriptor.json\nlocal-work/\n');
+    const scratch = join(build.repository, 'local-work/comparison');
+    const tree = join(build.repository, 'local-work/empty');
+    const manifest = join(build.repository, 'local-work/manifest.json');
+    mkdirSync(tree, { recursive: true });
+    writeFileSync(manifest, JSON.stringify({ schemaVersion: 1, files: [] }));
+    const output = join(build.repository, 'dist');
+    assert.equal(existsSync(output), false);
+
+    const result = await compare(build, { scratch, candidate: { repository: build.repository, tree, manifest } });
+    assert.equal(existsSync(output), false, 'the enclosing package must not build');
+    assertRefused(result, 'candidate');
+    assert.equal(result.candidate.buildExit, null);
+    assert.match(result.refusals.find(refusal => refusal.side === 'candidate').reason, /package\.json/);
   });
 
   it('old ignored output with the base bytes cannot hide a changed working source', async t => {

@@ -1,4 +1,4 @@
-<!-- Written by scripts/generate/keyboard.mjs from src/family/consts/keyboard.json, consts/keyboard.json and pages.json; not edited by hand. -->
+<!-- Written by scripts/generate/keyboard.mjs from src/shared/config/keyboard.json, the product keyboard map and pages.json; not edited by hand. -->
 
 # Keyboard
 

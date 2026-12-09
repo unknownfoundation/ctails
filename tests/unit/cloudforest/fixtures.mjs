@@ -1,5 +1,5 @@
 // Made records use distinct IDs, evidence and five source-ordered distractors.
-import { snapshotKey } from '../../../src/apps/cloudforest/lib/table-snapshot.mjs';
+import { snapshotKey } from '../../../src/cloudforest/adapters/table-snapshot.mjs';
 
 const COVERS = new Set(['pause', 'rules', 'sleep', 'hide']);
 

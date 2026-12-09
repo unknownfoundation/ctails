@@ -10,7 +10,7 @@ import { escapeHtml as E } from '../../../scripts/build/escape.mjs';
 import { say } from '../../../src/cloudballoon/build/locales.mjs';
 import { question } from './fixtures.mjs';
 
-const AREAS = new URL('../../../src/apps/cloudballoon/data/areas/', import.meta.url);
+const AREAS = new URL('../../../data/cloudballoon/areas/', import.meta.url);
 const PICK_TWO_LABEL = 'Pick 2';
 const PICKS_MADE_REASON = 'Put a pick back to choose this';
 const ATTRIBUTE_LABEL = 'Designed for';

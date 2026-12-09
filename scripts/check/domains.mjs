@@ -1,6 +1,6 @@
 // App files respect site boundaries and each built page loads its resources from its own distribution.
 // The domains check (each site is its own domain): an app's file that reaches another app (a path
-// or an import into src/apps/<other>/, or ../<other>/), and a built page that loads a file outside its own dist/ (a link to
+// or an import into src/<other>/, or ../<other>/), and a built page that loads a file outside its own dist/ (a link to
 // another site's page is an address, not a file, and is counted by the addresses' config, not here). Its units are a
 // file of an app and a built page; a run that reads none of either ends red.
 //
@@ -13,17 +13,17 @@ let filesRead = 0;
 let pagesRead = 0;
 
 for (const a of APPS) {
-  const A = join(ROOT, 'src/apps', a);
+  const folders = ['src', 'data'].map(root => join(ROOT, root, a));
   const others = ALL.filter((o) => o !== a);
-  for (const f of walk(A, (n) => /\.(m?js|py|json|html|css)$/.test(n))) {
+  for (const f of folders.flatMap(folder => walk(folder, n => /\.(m?js|py|json|html|css)$/.test(n)))) {
     filesRead++;
     read(f).split('\n').forEach((l, i) => {
       // A template interpolation stands for a path segment. A relative address may reach a page, never a source or asset.
       const paths = l.replace(/\$\{[^{}]*\}/g, 'segment');
-      for (const o of others) if (new RegExp(`(src/(?:apps/)?${o}/|['"\x60/(]\\.\\./(\\.\\./)*${o}/(?!index\\.html|[\\w/-]*\\.html))`).test(paths)) findings.push(`${rel(f)}:${i + 1}: reaches ${o}`);
+      for (const o of others) if (new RegExp(`((?:src/(?:apps/)?|data/)${o}/|['"\x60/(]\\.\\./(\\.\\./)*${o}/(?!index\\.html|[\\w/-]*\\.html))`).test(paths)) findings.push(`${rel(f)}:${i + 1}: reaches ${o}`);
     });
   }
-  const DIST = join(A, 'dist');
+  const DIST = join(ROOT, 'src/apps', a, 'dist');
   for (const page of walk(DIST, (n) => n.endsWith('.html'))) {
     pagesRead++;
     for (const m of read(page).matchAll(/\s(?:href|src)="([^"#?]+)/g)) {

@@ -94,7 +94,7 @@ function statesDoc(site, registry) {
   const out = [MARK('pages.json'), '', '# States', '',
     'Open a registered address to select a page state. The [frame cases](cases.md#frames) show which addresses the default frame comparison opens.', ''];
   if (site === 'cloudsunset') {
-    out.push('The date dial accepts a month as `<year>-<month>`. The [page registry](../../src/apps/cloudsunset/pages.json) holds the exact fixture months.', '');
+    out.push('The date dial accepts a month as `<year>-<month>`. The [page registry](../../src/cloudsunset/pages.json) holds the exact fixture months.', '');
   }
   if (site === 'cloudsoup') {
     soupStates(out, registry);
@@ -134,7 +134,7 @@ const sceneRows = (list, moments) => list.map(scene => {
 
 function casesDoc(site, reg, frameCoverage) {
   const sources = ['pages.json', ...['presses', 'motion'].map((t) => `tests/${t}/${site}.json`), `tests/presses/${site}.sweep.json`].filter((f) => f === 'pages.json' || existsSync(join(ROOT, f)));
-  if (frameCoverage) sources.push(`src/apps/${site}/data/`);
+  if (frameCoverage) sources.push(`data/${site}/`);
   const out = [MARK(sources.join(', ')), '', '# Cases', '',
     'Use this guide to find the pages included in the frame comparison and the controls or scenes exercised against a reference. [Testing](../repository/testing.md#browser-and-file-runners)', ''];
   out.push('## Frames', '', frameCoverage ??
@@ -158,13 +158,13 @@ function casesDoc(site, reg, frameCoverage) {
 
 // the docs an app's registries give: [path from the repository's root, text], in the site's folder of docs/
 async function registryDocs(site) {
-  const A = join(ROOT, 'src/apps', site), D = `docs/${site}`;
+  const A = join(ROOT, 'src', site), D = `docs/${site}`;
   const docs = [];
   if (openSourceFiles(ROOT).hasPath(join(A, 'pages.json'))) {
     const reg = JSON.parse(openSourceFiles(ROOT).readFile(join(A, 'pages.json'), 'utf8'));
     let frameCoverage;
     if (site === 'cloudsoup') {
-      const { areas } = await import(openSourceFiles(ROOT).locate('src/apps/cloudsoup/build/content.mjs'));
+      const { areas } = await import(openSourceFiles(ROOT).locate('src/cloudsoup/build/read-reference.mjs'));
       const { pickSample } = await import('../../tests/frames/sample.mjs');
       const { sampledStates } = await import('../../tests/frames/states.mjs');
       const sample = pickSample(areas, reg);

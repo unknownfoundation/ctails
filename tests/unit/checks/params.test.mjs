@@ -9,11 +9,11 @@ import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
-const CORE = 'src/apps/soup/features/core.js';
+const CORE = 'src/soup/features/core.js';
 const tree = (changes = {}) => makeTree({
-  'src/family/features/sound.js': "// sound\nconst SOUND_PARAM = 'sound';\n",
-  'src/apps/soup/pages.json': { pages: { 'soup/index.html': { name: 'Home', is: 'the page', params: { sound: 'audio', find: 'a query' } } }, states: [] },
-  'src/apps/soup/build.json': { scripts: { parts: [CORE] } },
+  'src/shared/sound/sound-preference.js': "// sound\nconst SOUND_PARAM = 'sound';\n",
+  'src/soup/pages.json': { pages: { 'soup/index.html': { name: 'Home', is: 'the page', params: { sound: 'audio', find: 'a query' } } }, states: [] },
+  'src/soup/build.json': { scripts: { parts: [CORE] } },
   [CORE]: '// core\nconst q = PARAM.find;\n',
   ...changes,
 });
@@ -22,15 +22,15 @@ describe('params check', () => {
   after(removeTrees);
 
   it('N158 names the misspelt parameter in its bundled part and keeps the valid read', () => {
-    const second = 'src/apps/soup/features/search.js';
+    const second = 'src/soup/features/search.js';
     const run = parameter => runCheck('params', tree({
-      'src/apps/soup/build.json': { scripts: { parts: [CORE, second] } },
+      'src/soup/build.json': { scripts: { parts: [CORE, second] } },
       [second]: `const query = params.get(PARAM.${parameter});`,
     }));
     const planted = run('fnd');
     assert.equal(planted.code, 1, planted.stderr);
     assert.deepEqual(planted.lines, [
-      `params: ${second}: reads PARAM.fnd, which src/apps/soup/pages.json does not register`,
+      `params: ${second}: reads PARAM.fnd, which src/soup/pages.json does not register`,
       'params: 2 registered parameters read, 2 script parts read, 1 finding',
     ]);
     const lawful = run('find');
@@ -53,17 +53,17 @@ describe('params check', () => {
 
   it('finds a parameter a part reads by a name it writes', () => {
     const result = runCheck('params', tree({ [CORE]: "// core\nconst q = PARAM.find;\nconst z = params.get('find');\n" }));
-    assert.ok(result.lines.includes('params: src/apps/soup/features/core.js: reads the parameter "find" by a name it writes; read PARAM.find'));
+    assert.ok(result.lines.includes('params: src/soup/features/core.js: reads the parameter "find" by a name it writes; read PARAM.find'));
   });
 
   it('finds a PARAM name the registry lacks and a registered parameter no part reads', () => {
     const result = runCheck('params', tree({ [CORE]: '// core\nconst q = PARAM.other;\n' }));
-    assert.ok(result.lines.includes('params: src/apps/soup/features/core.js: reads PARAM.other, which src/apps/soup/pages.json does not register'));
-    assert.ok(result.lines.includes('params: src/apps/soup/pages.json: registers "find", which no part of its script reads'));
+    assert.ok(result.lines.includes('params: src/soup/features/core.js: reads PARAM.other, which src/soup/pages.json does not register'));
+    assert.ok(result.lines.includes('params: src/soup/pages.json: registers "find", which no part of its script reads'));
   });
 
   it('finds a sound part that names no parameter of its own', () => {
-    const result = runCheck('params', tree({ 'src/family/features/sound.js': '// sound\n' }));
-    assert.ok(result.lines.includes("params: src/family/features/sound.js: holds no SOUND_PARAM, the name of the parameter the family's sound reads"));
+    const result = runCheck('params', tree({ 'src/shared/sound/sound-preference.js': '// sound\n' }));
+    assert.ok(result.lines.includes("params: src/shared/sound/sound-preference.js: holds no SOUND_PARAM, the name of the parameter the family's sound reads"));
   });
 });

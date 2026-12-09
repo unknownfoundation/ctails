@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateOutputLocation, ROOT } from '../build/places.mjs';
+import { requireBuildManifest, validateOutputLocation, ROOT } from '../build/places.mjs';
 import { reviewBuildEnvironment, REVIEW_MODE_VARIABLE, REVIEW_MODE_ENABLED } from '../build/review-addresses.mjs';
 import { copyBuildInputs } from './build-sources.mjs';
 import { compareDistributions, readBuildLayout, readDistributions } from './build-distributions.mjs';
@@ -48,6 +48,7 @@ function buildSide(side, receipt, scratch, mode, missing) {
       TMPDIR: temporary, TMP: temporary, TEMP: temporary,
       npm_config_cache: join(workspace, 'npm-cache'), npm_config_update_notifier: 'false' };
     Object.assign(environment, receipt.environment);
+    requireBuildManifest(source);
     const build = spawnSync('npm', ['run', 'build'], { cwd: source, env: environment, stdio: 'inherit' });
     receipt.buildExit = build.status;
     if (build.status !== 0) throw new Error(build.error?.message ?? 'build failed: ' + (build.status ?? build.signal));

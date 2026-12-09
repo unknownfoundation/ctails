@@ -1,5 +1,4 @@
-// Run the normal entry in an independent copy. System reads the other products' locales and built styles and
-// sounds. Preserve those dependencies, but always start the site being judged with an empty output folder.
+// Run the normal entry in an independent copy, starting with an empty output folder.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -34,7 +33,14 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
         }
       }
     }
-    for (const folder of [...apps.map(app => join('src/apps', app)), 'src/family']) copySourceFolder(folder);
+    for (const folder of ['src/family', 'src/shared', ...apps.map(app => join('src', app)), 'data']) {
+      if (sources.hasDirectory(folder)) copySourceFolder(folder);
+    }
+    for (const app of apps) if (app !== site && sources.hasDirectory(join('src/apps', app, 'dist'))) {
+      const folder = join('src/apps', app, 'dist');
+      mkdirSync(dirname(join(scratch, folder)), { recursive: true });
+      cpSync(join(root, folder), join(scratch, folder), { recursive: true });
+    }
     for (const input of ['scripts', 'package.json', 'LICENSE', 'LICENSE-CONTENT']) {
       cpSync(join(root, input), join(scratch, input), { recursive: true, dereference: true });
     }
@@ -42,11 +48,9 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
     // Pseudo-marked words never ship, so their bytes must not prevent the locale check from reading them.
     const budgetFile = join(scratch, 'scripts/check/weight/budgets.json');
     if (existsSync(budgetFile)) writeFileSync(budgetFile, JSON.stringify({ default: Number.MAX_SAFE_INTEGER, sites: {} }));
-    const family = join(scratch, 'src/family/locales');
-    const own = join(scratch, 'src/apps', site, 'locales');
-    const locales = site === 'system'
-      ? apps.map(app => join(scratch, 'src/apps', app, 'locales'))
-      : [own];
+    const family = join(scratch, 'src/shared/locales');
+    const own = join(scratch, 'src', site, 'locales');
+    const locales = [own];
     let files = 0;
     for (const dir of [family, ...locales]) {
       const inputs = copiedSources.list(dir).filter(file => file.endsWith('.json'));
@@ -68,10 +72,10 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
       const reason = [...new Set([lines[0], lines.find(line => /^\w*Error:/.test(line))].filter(Boolean))].join(' ');
       throw new Error(`pseudo build exited ${build.status ?? build.signal} after substituting ${files} locale files: ${reason}`);
     }
-    const app = join(scratch, 'src/apps', site);
-    const dist = join(app, 'dist');
+    const app = join(scratch, 'src', site);
+    const dist = join(scratch, 'src/apps', site, 'dist');
     if (!existsSync(dist)) throw new Error('the build wrote no dist');
-    sources.recordRead(join('src/apps', site, 'build.json'));
+    sources.recordRead(join('src', site, 'build.json'));
     return { root: scratch, dist, build: JSON.parse(copiedSources.readFile(join(app, 'build.json'), 'utf8')), close };
   } catch (error) {
     close();

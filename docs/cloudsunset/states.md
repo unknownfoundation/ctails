@@ -4,7 +4,7 @@
 
 Open a registered address to select a page state. The [frame cases](cases.md#frames) show which addresses the default frame comparison opens.
 
-The date dial accepts a month as `<year>-<month>`. The [page registry](../../src/apps/cloudsunset/pages.json) holds the exact fixture months.
+The date dial accepts a month as `<year>-<month>`. The [page registry](../../src/cloudsunset/pages.json) holds the exact fixture months.
 
 ## The List
 

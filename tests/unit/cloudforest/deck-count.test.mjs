@@ -10,7 +10,7 @@ import { game as startGame } from './sheet-table.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 import { buildReviewTable as frozenTable } from '../../../src/cloudforest/build/table-reviews.mjs';
 
-const app=new URL('../../../src/apps/cloudforest/',import.meta.url);
+const app=new URL('../../../src/cloudforest/',import.meta.url);
 const read=path=>readFileSync(resolveSourceUrl(new URL(path,app)),'utf8');
 
 function deckReading() {
@@ -22,7 +22,7 @@ function deckReading() {
   const sandbox={DATA:{shared:{timer:{signals:[],lastTicks:[]}}},table:{},DECKS_LEFT:'.title .decks-left',DECK_STACK:'.deck',
     $:selector=>parts[selector],MS_PER_S:1000,CLOCK_MINUTE:60,
     word:(key,values,count)=>key+':'+(values?.count ?? '')+(values?.total ? '/'+values.total : '')+':'+(count ?? '')};
-  const paint=runInNewContext(read('features/managers/table/deck-status.js')+'\npaintDecks',sandbox);
+  const paint=runInNewContext(read('managers/table/deck-status.js')+'\npaintDecks',sandbox);
   return {paint:table=>{sandbox.tableScene=tableSceneFor(table);paint(table);},holder,count,words,badge,deck};
 }
 

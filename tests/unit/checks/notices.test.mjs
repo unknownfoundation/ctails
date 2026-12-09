@@ -24,7 +24,7 @@ const ATTRIBUTION = { documentationLicence: 'Text is under' };
 const COMMON = { newTab: '(opens a new tab)' };
 const WORDS = { about: ABOUT, credits: CREDITS, attribution: ATTRIBUTION, common: COMMON };
 const word = key => key.split('.').reduce((value, part) => value?.[part], WORDS);
-const LOCALES = Object.fromEntries(Object.entries(WORDS).map(([name, value]) => ['src/family/locales/' + name + '.json', value]));
+const LOCALES = Object.fromEntries(Object.entries(WORDS).map(([name, value]) => ['src/shared/locales/' + name + '.json', value]));
 const NOTICES = {
   unofficial: '<p data-notice="unofficial">Unofficial.</p>',
   marks: `<p data-notice="marks">AWS’s marks: <a href="${AWS.trademark_guidelines}">Marks</a></p>`,
@@ -118,8 +118,8 @@ function heldNoticeCheck(credit) {
   return runCheck('notices', makeTree({
     ...LOCALES,
     'scripts/check/notices/sites.json': ['cloudsoup'],
-    'src/apps/cloudsoup/data/schemas/index.schema.json': { type: 'object', required: ['aws'] },
-    'src/apps/cloudsoup/data/index.json': { aws: AWS },
+    'data/cloudsoup/schemas/index.schema.json': { type: 'object', required: ['aws'] },
+    'data/cloudsoup/index.json': { aws: AWS },
     'src/apps/cloudsoup/dist/cloudsoup/index.html': `<body>${FOUR}\n<img src="../family/icons/aws/Arch_Amazon-S3_64.svg">${credit}</body>`,
   }));
 }
@@ -162,8 +162,8 @@ describe('notices check', () => {
   });
 
   it('reads the index of a made site data by --dry and finds the address it does not hold', () => {
-    const files = { ...LOCALES, 'src/apps/cloudsoup/data/schemas/index.schema.json': { type: 'object', required: ['aws'] },
-      'src/apps/cloudsoup/data/index.json': {aws: {}}, 'src/apps/cloudsoup/dist/cloudsoup/index.html': `<body>${FOUR}</body>` };
+    const files = { ...LOCALES, 'data/cloudsoup/schemas/index.schema.json': { type: 'object', required: ['aws'] },
+      'data/cloudsoup/index.json': {aws: {}}, 'src/apps/cloudsoup/dist/cloudsoup/index.html': `<body>${FOUR}</body>` };
     const result = runCheck('notices', makeTree(files), ['cloudsoup', '--dry']);
     assert.equal(result.code, 1);
     assert.ok(result.lines.some((line) => line.includes('needs site.aws.trademark_guidelines, which the index of cloudsoup does not hold')));

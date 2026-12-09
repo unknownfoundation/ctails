@@ -44,7 +44,7 @@ test('partition numbers select a disjoint interval of exactly the requested size
   assert.equal(receipt.partition.endExclusive, 2);
 });
 
-test('a tree missing its source map reader produces an incomplete CLI receipt', () => {
+test('a tree missing its source reader produces an incomplete CLI receipt', () => {
   const missing = fileURLToPath(new URL('.', import.meta.url));
   const run = spawnSync(process.execPath, [script, '--base=' + root, '--candidate=' + missing], { encoding: 'utf8' });
   assert.equal(run.status, 2);

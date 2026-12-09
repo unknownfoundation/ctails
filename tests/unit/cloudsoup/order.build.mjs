@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { areas as AREAS } from '../../../src/cloudsoup/build/read-reference.mjs';
 
-const DATA = fileURLToPath(new URL('../../../src/apps/cloudsoup/data/', import.meta.url));
+const DATA = fileURLToPath(new URL('../../../data/cloudsoup/', import.meta.url));
 const DIST = fileURLToPath(new URL('../../../src/apps/cloudsoup/dist/cloudsoup/', import.meta.url));
 const GROUP_IN_OVERVIEW = /<section class="ov-grp" data-group="([^"]+)"/g;
 const CARD_IN_OVERVIEW = /<a class="ov-name" href="([^"/]+)\/index.html"/g;
@@ -15,7 +15,7 @@ const TERMS_PATH = '/cloudsoup/terms/index.html';
 
 const record = path => JSON.parse(readFileSync(resolveSourcePath(DATA + path + '.json'), 'utf8'));
 const index = record('index');
-const { pages } = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudsoup/pages.json'), 'utf8'));
+const { pages } = JSON.parse(readFileSync(resolveSourceUrl('src/cloudsoup/pages.json'), 'utf8'));
 
 function expectedOrder(id) {
   const cards = record('cards/' + id);

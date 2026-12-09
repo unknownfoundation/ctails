@@ -1,6 +1,6 @@
 # Cloud Soup Configuration
 
-Cloud Soup’s site settings select the opening area and determine which panels a card shows in its navigation. Edit the [site settings](../../src/apps/cloudsoup/config/site.json) to change those choices.
+Cloud Soup’s site settings select the opening area and determine which panels a card shows in its navigation. Edit the [site settings](../../src/cloudsoup/config/site.json) to change those choices.
 
 ## Page Settings
 

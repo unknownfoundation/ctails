@@ -15,7 +15,7 @@ import { lexemes } from './interface-words/lexemes.mjs';
 import { ROOT, APPS, rel, read, walk, report, walkAppCode } from './lib.mjs';
 
 const MIN = 5;
-const FAMILY_LOCALES = join(ROOT, 'src/family', 'locales');
+const FAMILY_LOCALES = join(ROOT, 'src/shared', 'locales');
 const TYPE_NAMES = new Set(['object', 'string', 'number', 'boolean', 'function', 'undefined', 'symbol', 'bigint']);
 const DECLARATIONS = new Set(['const', 'let', 'var']);
 const INITIALIZER_OFFSET = 3; // The declaration keyword, name and equals sign precede the value.
@@ -91,10 +91,10 @@ function strings(v, acc) {
 }
 
 for (const a of APPS) {
-  const A = join(ROOT, 'src/apps', a);
+  const A = join(ROOT, 'src', a);
   const held = new Set();
-  const places = [...['content', 'locales', 'config'].map((d) => join(A, d)), FAMILY_LOCALES];
-  for (const d of places) for (const f of walk(d, (n) => n.endsWith('.json') && !n.endsWith('.schema.json'))) strings(JSON.parse(read(f)), held);
+  const places = [join(ROOT, 'data', a, 'content'), join(A, 'locales'), join(A, 'config'), FAMILY_LOCALES];
+  for (const d of places) for (const f of walk(d, (n) => n.endsWith('.json') && !n.endsWith('.schema.json') && n !== 'keyboard.json')) strings(JSON.parse(read(f)), held);
   if (!held.size) continue;
   appsRead++;
   for (const f of walkAppCode(A, (n) => /\.(m?js|html)$/.test(n))) {

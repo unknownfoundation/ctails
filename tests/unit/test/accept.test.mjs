@@ -58,7 +58,7 @@ const SOUP_CASE_COUNT = 98;
 const SOUP_CASE_SUMMARY = `built-addresses: ${SOUP_CASE_COUNT} Cloud Soup cases checked`;
 const HOME = 'src/apps/cloudsoup/dist/cloudsoup/index.html';
 const CARD = 'src/apps/cloudsoup/dist/cloudsoup/card.html';
-const SOURCE = 'src/apps/cloudsoup/card.mjs';
+const SOURCE = 'src/cloudsoup/card.mjs';
 const SHARED_SOURCE = 'src/family/components/card.mjs';
 const BUILD_COMMAND = 'node scripts/build/build.mjs cloudsoup';
 const FIXTURE_TEST = "import { it } from 'node:test'; it('runs', () => {});";
@@ -164,13 +164,11 @@ describe('the command', () => {
   after(removeTrees);
 
   const run = (...args) => spawnSync(process.execPath, [acceptPath, ...args], { encoding: 'utf8' });
-  it('C03 declares Forest actions at their own widths, family keys, and both views of every System state', () => {
+  it('C03 declares Forest actions at their own widths, family keys', () => {
     const addressRunner = new URL('../../../tests/addresses/run.mjs', import.meta.url).pathname;
-    const systemRegistry = readFileSync(resolveSourceUrl('src/apps/system/pages.json'), 'utf8');
     const root = makeTree({
       [HOME]: '<title>Home</title>',
-      'src/apps/cloudsoup/pages.json': { pages: { 'cloudsoup/index.html': {} }, states: [{ page: 'cloudsoup/index.html', state: '' }] },
-      'src/apps/system/pages.json': systemRegistry,
+      'src/cloudsoup/pages.json': { pages: { 'cloudsoup/index.html': {} }, states: [{ page: 'cloudsoup/index.html', state: '' }] },
     });
     const observations = result => {
       assert.equal(result.status, 0, result.stderr);
@@ -199,18 +197,12 @@ describe('the command', () => {
       .map(row => [row.width, row.action]), [360, 1440].flatMap(width => [
       [width, 'Escape resumes play and pauses it again'], [width, 'Enter wakes the paused owl'], [width, 'Space resumes the paused table'],
     ]));
-    const system = planned.filter(row => row.product === 'system');
-    assert.equal(system.length, 94);
-    assert.equal(new Set(system.map(row => row.address)).size, 47);
-    assert.ok(system.every(row => row.kind === 'interface words'));
-    assert.deepEqual(system.filter(row => row.address === 'system/index.html#who').map(row => [row.width, row.height]),
-      [[360, 740], [1440, 900]]);
   });
 
-  it('C03 refuses an omitted key result and an omitted System result despite unchanged view totals', () => {
+  it('C03 refuses an omitted key result and an omitted interface word result despite unchanged view totals', () => {
     const required = [
       { product: 'cloudsoup', address: 'cloudsoup/index.html', width: 360, height: 740, action: 'Escape closes About', kind: 'family key' },
-      { product: 'system', address: 'system/index.html#who', width: 1440, height: 900, action: 'interface words', kind: 'interface words' },
+      { product: 'cloudsoup', address: 'cloudsoup/index.html', width: 1440, height: 900, action: 'interface words', kind: 'interface words' },
     ];
     const plan = { ...addressWork, observations: [...addressWork.observations, ...required] };
     const line = (status, row) => 'address observation: ' + JSON.stringify({ status, ...row }) + '\n';
@@ -261,9 +253,8 @@ describe('the command', () => {
       assert.equal((plan.match(/^all look: node /gm) ?? []).length, 1);
       assert.equal((plan.match(/^cloudforest table: node /gm) ?? []).length, 1);
       const rows = [...plan.matchAll(/^address observation: (.+)$/gm)].map(([, line]) => JSON.parse(line));
-      assert.deepEqual([...new Set(rows.map(row => row.product))].sort(), [...PRODUCTS, 'system'].sort());
+      assert.deepEqual([...new Set(rows.map(row => row.product))].sort(), [...PRODUCTS].sort());
       assert.equal(new Set(rows.map(row => JSON.stringify(row))).size, rows.length);
-      assert.equal(rows.filter(row => row.product === 'system').length, 94);
       assert.deepEqual(rows.filter(row => row.action === 'Balloon narrow view').map(({ address, width, height }) =>
         [address, width, height]).sort(), [
         ['cloudballoon/index.html?state=longest-pair', 430, 300],
@@ -320,10 +311,9 @@ describe('the command', () => {
 
 function acceptanceFixture(extraFiles = {}) {
   const root = makeTree({
-    'src/apps/system/pages.json': { pages: { 'system/index.html': {} }, states: [{ page: 'system/index.html', state: '' }] },
-    'src/apps/cloudsoup/pages.json': { pages: { 'cloudsoup/index.html': {}, 'cloudsoup/card.html': {} },
+    'src/cloudsoup/pages.json': { pages: { 'cloudsoup/index.html': {}, 'cloudsoup/card.html': {} },
       states: [{ page: 'cloudsoup/index.html', state: '' }] },
-    'src/apps/cloudsoup/build.json': {},
+    'src/cloudsoup/build.json': {},
     [SOURCE]: '// Card template',
     [SHARED_SOURCE]: '// Shared card template',
     [HOME]: '<title>Home</title>',
@@ -343,7 +333,7 @@ function acceptanceFixture(extraFiles = {}) {
   cpSync(join(scripts, '../build'), join(root, 'scripts/build'), { recursive: true, preserveTimestamps: true });
   copySourceFiles(root, { timestamp: EARLIER });
   for (const name of readdirSync(join(root, 'scripts/build'))) utimesSync(join(root, 'scripts/build', name), EARLIER, EARLIER);
-  for (const path of ['src/apps/cloudsoup/pages.json', 'src/apps/cloudsoup/build.json', SOURCE, SHARED_SOURCE]) {
+  for (const path of ['src/cloudsoup/pages.json', 'src/cloudsoup/build.json', SOURCE, SHARED_SOURCE]) {
     utimesSync(join(root, path), EARLIER, EARLIER);
   }
   for (const path of [HOME, CARD]) utimesSync(join(root, path), LATER, LATER);
@@ -375,14 +365,14 @@ function addressFixture(child, products = [SUNSET], extraFiles = {}, { withEvide
   const files = { 'tests/addresses/run.mjs': evidence + child };
   for (const product of products.filter(product => product !== PRODUCT)) {
     const page = product + '/index.html';
-    files[`src/apps/${product}/pages.json`] = { pages: { [page]: {} }, states: [{ page, state: '' }] };
-    files[`src/apps/${product}/build.json`] = {};
+    files[`src/${product}/pages.json`] = { pages: { [page]: {} }, states: [{ page, state: '' }] };
+    files[`src/${product}/build.json`] = {};
     files[`src/apps/${product}/dist/${page}`] = '<title>Home</title>';
     files[`tests/unit/${product}/fixture.test.mjs`] = FIXTURE_TEST;
   }
   const root = acceptanceFixture({ ...files, ...extraFiles });
   for (const product of products.filter(product => product !== PRODUCT)) {
-    for (const name of ['pages.json', 'build.json']) utimesSync(join(root, 'src/apps', product, name), EARLIER, EARLIER);
+    for (const name of ['pages.json', 'build.json']) utimesSync(join(root, 'src', product, name), EARLIER, EARLIER);
     utimesSync(join(root, 'src/apps', product, 'dist', product, 'index.html'), LATER, LATER);
   }
   return root;
@@ -581,7 +571,7 @@ describe('acceptance diagnostics', () => {
 
   function runBalloon(...lines) {
     const root = addressFixture(addressChild(...lines), [BALLOON], {
-      [`src/apps/${BALLOON}/pages.json`]: { pages: balloonPages, states: balloonStates },
+      [`src/${BALLOON}/pages.json`]: { pages: balloonPages, states: balloonStates },
     });
     return runAcceptance(root, BALLOON);
   }

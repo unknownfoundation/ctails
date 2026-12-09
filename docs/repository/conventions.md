@@ -4,17 +4,17 @@ Use these homes and names when adding a page, component, test or document. The [
 
 ## File Layout
 
-Each product lives under `src/apps/<site>/`. Its code folders sit beside its settings, records and build manifest. Shared source lives under `src/family/`. Scripts, tests, documentation, the assembled `dist/`, package metadata, the README and the licences live at the repository root. The paths in the table are relative to that root.
+Each product lives under `src/<site>/`. Its code folders sit beside its settings, records and build manifest. Shared source lives under `src/family/`. Scripts, tests, documentation, the assembled `dist/`, package metadata, the README and the licences live at the repository root. The paths in the table are relative to that root.
 
 | Place | Holds |
 |---|---|
-| `src/apps/<site>/assets/` | App artwork and its usage and credit registry. |
-| `src/apps/<site>/build.json` | The ordered inputs and outputs for the [build](build.md#build-manifest). |
-| `src/apps/<site>/config/` | Page settings, game rules and sound settings where the app uses them. |
-| `src/apps/<site>/content/` | Content and neighbouring schemas, including review fixtures where the app uses them. |
-| `src/apps/<site>/data/` | Generated records, schemas and a [dataset fingerprint](#dataset-fingerprint). |
-| `src/apps/<site>/locales/` | Product [interface words](../family/locales.md), one file per namespace. |
-| `src/apps/<site>/pages.json` | Addressable pages, states and review counterparts. |
+| `src/<site>/assets/` | App artwork and its usage and credit registry. |
+| `src/<site>/build.json` | The ordered inputs and outputs for the [build](build.md#build-manifest). |
+| `src/<site>/config/` | Page settings, game rules and sound settings where the app uses them. |
+| `src/<site>/content/` | Content and neighbouring schemas, including review fixtures where the app uses them. |
+| `src/<site>/data/` | Generated records, schemas and a [dataset fingerprint](#dataset-fingerprint). |
+| `src/<site>/locales/` | Product [interface words](../family/locales.md), one file per namespace. |
+| `src/<site>/pages.json` | Addressable pages, states and review counterparts. |
 | `docs/` | Product, family and repository documentation. |
 | `src/family/` | [Shared resources](../family/contract.md#shared-files), reusable browser behaviour and family artwork. |
 
@@ -24,7 +24,7 @@ The site receives a dataset fingerprint with the records; it identifies their de
 
 | File | Key | Site Use |
 |---|---|---|
-| `src/apps/<site>/data/source.json` | `fingerprint` | Forest embeds it in saved tables and checks it when restoring a table. Soup, Balloon and Sunset carry it as provenance metadata. |
+| `src/<site>/data/source.json` | `fingerprint` | Forest embeds it in saved tables and checks it when restoring a table. Soup, Balloon and Sunset carry it as provenance metadata. |
 
 Forest’s [played-game fingerprint](../cloudforest/played-games.md) identifies the inputs used by the runner.
 
@@ -42,7 +42,7 @@ The same folders have the same purpose in an app and in the family. Keep the app
 
 The [layers check](testing.md#the-checks) reads JavaScript imports and direct uses of browser, storage, timer, clock and random APIs. Review the code's purpose as well as its imports. A valid dependency can still carry a misplaced rule.
 
-The registry at `src/family/storage-keys.json` names the feature file that owns each browser store. When a separate module declares the keys, the registry also names that file.
+The registry at `src/shared/storage-keys.json` names the feature file that owns each browser store. When a separate module declares the keys, the registry also names that file.
 
 ## Script and Test Layout
 
@@ -96,8 +96,8 @@ Use details and summary for a disclosure, or a button with `aria-expanded` and a
 The page registry connects a path to the ways it opens. Edit it when adding a page, parameter or review state. Browser features use the registered parameter names. The shared listener reads the family map before a product map. The product map lists bindings specific to that product. A window marks its primary or safe button with `data-family-main`.
 
 ```text
-src/family/consts/keyboard.json
-src/apps/<site>/consts/keyboard.json
+src/shared/config/keyboard.json
+src/<site>/consts/keyboard.json
 ```
 
 | Registry Entry | Fields |
@@ -129,7 +129,7 @@ Templates attach source and interface marks to the elements the checks read. Put
 
 Keep drawings in app or family assets. An SVG that the page completes has a marked place for the variable portion. Keep drawing geometry together with the feature that places it.
 
-Use tokens for lengths, colours, durations, curves and responsive values. A media query shared by CSS and a script belongs in the token registry. The build resolves it in the stylesheet. Keep a component's motion beside its layout and use the shared motion when more than one component needs it. [Design System](../family/ui-design-system.html#styles-and-tokens)
+Use tokens for lengths, colours, durations, curves and responsive values. A media query shared by CSS and a script belongs in the token registry. The build resolves it in the stylesheet. Keep a component's motion beside its layout and use the shared motion when more than one component needs it. Design System
 
 ## Documentation
 

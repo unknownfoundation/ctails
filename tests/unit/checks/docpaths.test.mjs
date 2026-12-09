@@ -12,10 +12,10 @@ import { join } from 'node:path';
 import { copySourceFiles, makeTree, readCheckOutput, removeTrees } from './tree.mjs';
 
 const MAP = {
-  'src/apps/<site>/assets/': 'docs/<site>/assets.md',
-  'src/apps/<site>/locales/': 'docs/family/locales.md',
-  'src/apps/<site>/consts/': 'docs/family/ui-design-system.html',
-  'src/apps/<site>/consts/keyboard.json': 'docs/<site>/keyboard.md',
+  'src/<site>/assets/': 'docs/<site>/assets.md',
+  'src/<site>/locales/': 'docs/family/locales.md',
+  'src/<site>/consts/': 'docs/family/ui-design-system.html',
+  'src/<site>/config/keyboard.json': 'docs/<site>/keyboard.md',
   'scripts/changes/': 'docs/repository/changes.md',
 };
 const DOC = '# A guide\n';
@@ -25,7 +25,7 @@ const fixedDocs = {
   'docs/repository/changes.md': DOC,
 };
 const tree = (changes = {}) => makeTree({
-  ...fixedDocs, 'src/apps/soup/assets/mark.svg': '<svg/>', 'docs/soup/assets.md': DOC, ...changes,
+  ...fixedDocs, 'src/soup/assets/mark.svg': '<svg/>', 'docs/soup/assets.md': DOC, ...changes,
 });
 
 function runDocpaths(root, flags = []) {
@@ -67,7 +67,7 @@ function changedGuides({ registry, broad, narrow, narrowChanges }) {
 describe('docpaths check', () => {
   after(removeTrees);
 
-  const registry = 'src/apps/soup/consts/keyboard.json';
+  const registry = 'src/soup/config/keyboard.json';
   const broad = 'docs/family/ui-design-system.html';
   const narrow = 'docs/soup/keyboard.md';
 
@@ -100,20 +100,20 @@ describe('docpaths check', () => {
   });
 
   it('finds a mapped path whose doc is missing', () => {
-    const result = runDocpaths(makeTree({ ...fixedDocs, 'src/apps/soup/assets/mark.svg': '<svg/>' }));
+    const result = runDocpaths(makeTree({ ...fixedDocs, 'src/soup/assets/mark.svg': '<svg/>' }));
     assert.equal(result.code, 1);
-    assert.ok(result.lines.includes('docpaths: docs/soup/assets.md: does not exist, and src/apps/<site>/assets/ names it'));
+    assert.ok(result.lines.includes('docpaths: docs/soup/assets.md: does not exist, and src/<site>/assets/ names it'));
   });
 
   it('maps app locales to the local interface words guide', () => {
-    const result = runDocpaths(tree({ 'src/apps/soup/locales/words.json': '{}' }));
+    const result = runDocpaths(tree({ 'src/soup/locales/words.json': '{}' }));
     assert.equal(result.code, 0);
   });
 
   it('maps an app keyboard registry to the keyboard reference before matching other app source', () => {
-    const result = runDocpaths(tree({ 'src/apps/soup/consts/keyboard.json': '{}' }));
+    const result = runDocpaths(tree({ 'src/soup/config/keyboard.json': '{}' }));
     assert.equal(result.code, 1);
-    assert.ok(result.lines.includes('docpaths: docs/soup/keyboard.md: does not exist, and src/apps/<site>/consts/keyboard.json names it'));
+    assert.ok(result.lines.includes('docpaths: docs/soup/keyboard.md: does not exist, and src/<site>/config/keyboard.json names it'));
     assert.match(result.last, /1 finding$/);
   });
 

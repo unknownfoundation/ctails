@@ -5,7 +5,7 @@ import {parseArgs} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import {loadPage,positive,reviewOutputPath,withPage,writeOutput} from './page.mjs';
 
-const read=file=>JSON.parse(openSourceFiles().read('src/apps/cloudforest/'+file,'utf8'));
+const read=file=>JSON.parse(openSourceFiles().read('src/cloudforest/'+file,'utf8'));
 
 export function captureJobs(values) {
   if (!values.state?.length || !values.size?.length) throw new Error('Supply --state and --size');

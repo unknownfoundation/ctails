@@ -6,9 +6,9 @@ import { APPS, ROOT, read, rel, report, walk, walkAppCode } from './lib.mjs';
 
 const CYCLE_TOKEN = /(?<![\w-])--cycle-(?:[1-4]|ink)(?![\w-])/;
 const findings = [];
-const family = walk(join(ROOT, 'src/family'), name => /\.(?:json|css)$/.test(name));
-const products = APPS.flatMap(app => walkAppCode(join(ROOT, 'src/apps', app),
-  name => name.endsWith('.css') || name === app + '.tokens.json'));
+const family = walk(join(ROOT, 'src/shared'), name => /\.(?:json|css)$/.test(name));
+const products = APPS.flatMap(app => walkAppCode(join(ROOT, 'src', app),
+  name => name.endsWith('.css') || name === app + '.tokens.json' || name === 'tokens.json'));
 for (const file of [...family, ...products]) {
   const source = read(file);
   const text = file.endsWith('.css') ? source.replace(/\/\*[\s\S]*?\*\//g, comment => comment.replace(/[^\n]/g, ' ')) : source;

@@ -1,4 +1,4 @@
-// The proof of the geometry test: it runs on the planted pages of this folder (planted/src/apps/planted: each page a fault of one
+// The proof of the geometry test: it runs on the planted pages of this folder (planted/src/planted: each page a fault of one
 // kind, a page that holds, and a page of things that look like faults and are not) and holds the findings it prints to
 // exactly the ones each page was made to give, at each of the three widths. A fault that is not found, a finding on a page
 // that holds, or a finding that is another kind than planted, ends the proof red.

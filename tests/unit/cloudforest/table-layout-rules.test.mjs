@@ -10,7 +10,7 @@ import {readFileSync} from 'node:fs';
 import {layoutTable} from '../../../src/cloudforest/managers/scene/table-layout.mjs';
 
 import {TABLE_LAYOUT as config} from '../../../src/cloudforest/build/config.mjs';
-const source = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/build.json'))).scripts.deferredLayoutParts
+const source = JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/build.json'))).scripts.deferredLayoutParts
   .map(path=>readFileSync(resolveSourceUrl(path),'utf8')).join('\n');
 
 const SEATED_GAMES = ['last-card','collect','ladder'];

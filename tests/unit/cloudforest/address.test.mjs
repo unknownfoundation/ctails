@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const addressScript = readFileSync(resolveSourceUrl('src/apps/cloudforest/features/address.js'), 'utf8');
+const addressScript = readFileSync(resolveSourceUrl('src/cloudforest/adapters/address.js'), 'utf8');
 const games = ['last-card', 'ladder', 'collect', 'flash'];
 const dimensions = ['game','rules','dialog','state','screen','step','turn','critter','answers','notice','areas'];
 const seatValues = ['1','2','3','4'];

@@ -70,7 +70,7 @@ function collectSourceLinkProblems({ sites, assembled }) {
       inspectAnchors({ site, output: page, anchors: inlineScriptAnchors(page.text), kind: 'script', documents });
     }
     let registrations = new Map();
-    if (pathExists(join(ROOT, 'src/apps', site, 'build.json'))) {
+    if (pathExists(join(ROOT, 'src', site, 'build.json'))) {
       const loaded = readParts(site, dist.assets, partMarkup, realContext(site), findings);
       measures.parts += loaded.count;
       registrations = loaded.registrations;
@@ -80,7 +80,7 @@ function collectSourceLinkProblems({ sites, assembled }) {
             inspectAnchors({ site, output, anchors, kind: 'producer', documents: [page] });
           }
         } catch (error) {
-          findings.push(`src/apps/${site}/build.json: could not inspect the browser answer producer (${error.message})`);
+          findings.push(`src/${site}/build.json: could not inspect the browser answer producer (${error.message})`);
         }
       }
       for (const part of loaded.documents) {

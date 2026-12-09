@@ -5,9 +5,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const family = new URL('../../../src/family/', import.meta.url);
-const source = readFileSync(resolveSourceUrl(new URL('features/keyboard.js',family)), 'utf8');
-const { keys: familyKeys } = JSON.parse(readFileSync(resolveSourceUrl(new URL('consts/keyboard.json',family))));
+const family = new URL('../../../src/shared/', import.meta.url);
+const source = readFileSync(resolveSourceUrl(new URL('interaction/keyboard.js',family)), 'utf8');
+const { keys: familyKeys } = JSON.parse(readFileSync(resolveSourceUrl(new URL('config/keyboard.json',family))));
 
 function dispatcher() {
   const document = new EventTarget();
@@ -39,7 +39,7 @@ function dispatcher() {
 describe('Family keyboard dispatcher', () => {
   it('SF.04 keeps the family keyboard map under consts and refuses the former path', () => {
     assert.equal(existsSync(resolveSourceUrl(new URL('keyboard.json',family))), false, 'the former family keyboard path is present');
-    assert.equal(existsSync(resolveSourceUrl(new URL('consts/keyboard.json',family))), true, 'the family keyboard map is missing from consts');
+    assert.equal(existsSync(resolveSourceUrl(new URL('config/keyboard.json',family))), true, 'the family keyboard map is missing from consts');
   });
 
   it('N106 runs ordinary product bindings in order and reserves Escape and Space for the family', () => {

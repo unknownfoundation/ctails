@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
 
-const scene=['src/apps/cloudforest/features/seats.js','src/apps/cloudforest/features/managers/scene/table-scenery.js','src/apps/cloudforest/features/managers/scene/seat-lights.js'].map(path=>readFileSync(resolveSourceUrl(path),'utf8')).join('\n');
+const scene=['src/cloudforest/managers/scene/seats.js','src/cloudforest/managers/scene/table-scenery.js','src/cloudforest/managers/scene/seat-lights.js'].map(path=>readFileSync(resolveSourceUrl(path),'utf8')).join('\n');
 const OLD_TARGET={x:0,y:0,width:20,height:10};
 const NEW_TARGET={x:100,y:100,width:20,height:10};
 const RESIZED_TARGET={...NEW_TARGET,y:112,width:50,height:25};

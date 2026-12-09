@@ -7,7 +7,7 @@ import {after,before,describe,it} from 'node:test';
 import {openPage} from '../../scripts/look/page.mjs';
 import {forestIndex,forestOrigin,openTable} from './table-page.mjs';
 
-const SHARED_WIN_WORDS = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/locales/end.json'),'utf8'));
+const SHARED_WIN_WORDS = JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/locales/end.json'),'utf8'));
 const WIDTH = 1440;
 const SEAT_COUNTS = [2,3];
 const GAMES = [

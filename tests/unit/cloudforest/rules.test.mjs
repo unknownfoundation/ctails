@@ -16,7 +16,7 @@ describe('effective rules', () => {
   it('F09 takes Flash scores from the rules file and refuses invalid score order, floor and quota', t => {
     const rulesFolder = mkdtempSync(join(tmpdir(), 'forest-rules-'));
     t.after(() => rmSync(rulesFolder,{recursive:true,force:true}));
-    copySourceFolder('src/apps/cloudforest/config/rules',rulesFolder);
+    copySourceFolder('src/cloudforest/config/rules',rulesFolder);
     const path = join(rulesFolder,'flash.json');
     const rule = JSON.parse(readFileSync(path,'utf8'));
     assert.deepEqual(effectiveRules(exported,{rulesFolder}).games.flash.pointsByPrintedBand,{low:100,middle:200,court:300,ace:300});

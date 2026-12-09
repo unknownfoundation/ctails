@@ -16,8 +16,8 @@ const findings = (site, html, enabled = true) => findWebSearchPlacementFaults({ 
 describe('built Search the web links', () => {
   after(removeTrees);
 
-  const balloon = 'src/apps/cloudballoon';
-  const balloonPart = balloon + '/dist/later/question.js';
+  const balloon = 'src/cloudballoon';
+  const balloonPart = 'src/apps/cloudballoon/dist/later/question.js';
   const rightAnswer = link.replace('data-web-search="entry"', 'data-web-search="answer"');
   const wrongAnswer = link.replace('data-web-search="entry"', 'data-web-search="answer"');
   const sources = body => `<div class="choice-sources">${body}</div>`;
@@ -34,10 +34,10 @@ describe('built Search the web links', () => {
   ]) {
     it(`N141 H-R05 Balloon ${claim} in a loader fragment`, () => {
       const result = runCheck('all', makeTree({
-        'src/family/components/source-links/web-search-config.mjs':
+        'src/shared/views/sources/web-search-config.mjs':
           'export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = ' + JSON.stringify(WEB_SEARCH_URL_PREFIX),
         [balloon + '/build.json']: { parts: { out: 'later', files: [{ name: 'question', source: 'question.js' }] } },
-        [balloon + '/dist/cloudballoon/index.html']: verdict(sources(rightAnswer)),
+        ['src/apps/cloudballoon/dist/cloudballoon/index.html']: verdict(sources(rightAnswer)),
         [balloonPart]: `window.FamilyParts.register("question", ${JSON.stringify(markup)});`,
       }), ['--check=web-search-links', 'cloudballoon']);
       const count = Number(Boolean(fault));
@@ -51,24 +51,24 @@ describe('built Search the web links', () => {
 
   it('reads source beside an assembled build without counting generated search links as source',()=>{
     const result=runCheck('web-search-links',makeTree({
-      'src/family/components/source-links/web-search-config.mjs':
+      'src/shared/views/sources/web-search-config.mjs':
         'export const WEB_SEARCH_ENABLED=true; export const WEB_SEARCH_URL_PREFIX='+JSON.stringify(WEB_SEARCH_URL_PREFIX),
-      'src/apps/cloudsunset/build.json':{},
+      'src/cloudsunset/build.json':{},
       'src/apps/cloudsunset/dist/cloudsunset/index.html':'<p>Register</p>',
       'dist/cloudsunset/index.html':link,
-      'src/apps/cloudsunset/features/dist/example.js':JSON.stringify(href),
+      'src/cloudsunset/managers/dist/example.js':JSON.stringify(href),
     }),['cloudsunset']);
     assert.deepEqual(result.lines.filter(line=>line.includes('belongs in the family config')),[
-      'web-search-links: src/apps/cloudsunset/features/dist/example.js:1: search host belongs in the family config',
+      'web-search-links: src/cloudsunset/managers/dist/example.js:1: search host belongs in the family config',
     ]);
   });
 
   it('A15 finds a search host outside the family config in raw source', () => {
     const host = new URL(href).hostname;
     assert.deepEqual(findWebSearchHostFaults([
-      { path: 'src/family/components/source-links/web-search-config.mjs', text: href },
-      { path: 'src/apps/cloudsoup/planted.mjs', text: href },
-    ], host), ['src/apps/cloudsoup/planted.mjs:1: search host belongs in the family config']);
+      { path: 'src/shared/views/sources/web-search-config.mjs', text: href },
+      { path: 'src/cloudsoup/planted.mjs', text: href },
+    ], host), ['src/cloudsoup/planted.mjs:1: search host belongs in the family config']);
   });
 
   it('SF.03 requires a Mark as the final child of the Soup section', () => {
@@ -120,9 +120,9 @@ describe('built Search the web links', () => {
       const fragment = surface === 'loader fragment';
       it(`N141 H-R01 Forest ${state} in a ${surface}`, () => {
         const tree = makeTree({
-          'src/family/components/source-links/web-search-config.mjs':
+          'src/shared/views/sources/web-search-config.mjs':
             'export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = ' + JSON.stringify(WEB_SEARCH_URL_PREFIX),
-          'src/apps/cloudforest/build.json': { parts: { out: 'games', files: [{ name: 'question', source: 'question.js' }] } },
+          'src/cloudforest/build.json': { parts: { out: 'games', files: [{ name: 'question', source: 'question.js' }] } },
           [forestPage]: fragment ? forestQuestion('') : markup,
           [forestPart]: `window.FamilyParts.register("question", ${JSON.stringify(fragment ? markup : forestQuestion(''))});`,
         });
@@ -138,9 +138,9 @@ describe('built Search the web links', () => {
 
   it('N141 H-R05 Forest refuses a retirement mark after a live verdict', () => {
     const result = runCheck('web-search-links', makeTree({
-      'src/family/components/source-links/web-search-config.mjs':
+      'src/shared/views/sources/web-search-config.mjs':
         'export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = ' + JSON.stringify(WEB_SEARCH_URL_PREFIX),
-      'src/apps/cloudforest/build.json': {},
+      'src/cloudforest/build.json': {},
       [forestPage]: forestQuestion(forestVerdict + `<div class="why">${link}</div>`),
     }), ['cloudforest']);
     assert.equal(result.code, 1);
@@ -157,7 +157,7 @@ describe('built Search the web links', () => {
 
   it('A16 runs the check red on an anchor in a footer outside the listed places', () => {
     const tree = makeTree({
-      'src/family/components/source-links/web-search-config.mjs':
+      'src/shared/views/sources/web-search-config.mjs':
         'export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = ' + JSON.stringify(WEB_SEARCH_URL_PREFIX),
       'src/apps/cloudsunset/dist/cloudsunset/index.html': '<footer>' + link + '</footer>',
     });

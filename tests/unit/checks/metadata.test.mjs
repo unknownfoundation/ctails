@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const SOUP_CARDS = 'src/apps/cloudsoup/data/cards/storage.json';
-const SUNSET_ENTRIES = 'src/apps/cloudsunset/data/register/entries.json';
+const SOUP_CARDS = 'data/cloudsoup/cards/storage.json';
+const SUNSET_ENTRIES = 'data/cloudsunset/register/entries.json';
 const HOME = 'src/apps/cloudsoup/dist/cloudsoup/index.html';
 
 function fixture(html, files = {}) {
@@ -66,10 +66,10 @@ describe('built metadata', () => {
     assert.match(result.last, /1 built pages read, 1 meta tags read, 0 findings$/);
   });
 
-  it('reads the assembled redirect and the separately built System sheets', () => {
+  it('reads the assembled redirect and the separately built Sunset register', () => {
     const mark = '<meta name="description" content="Amazon">';
     const result = runCheck('metadata', fixture('<meta charset="utf-8">', {
-      'src/apps/system/dist/system/index.html': mark,
+      'src/apps/cloudsunset/dist/cloudsunset/index.html': mark,
       'dist/index.html': mark,
     }));
     assert.equal(result.code, 1);
@@ -78,22 +78,22 @@ describe('built metadata', () => {
 
   it('fails when a selected app has no built page', () => {
     const result = runCheck('metadata', fixture('<meta charset="utf-8">', {
-      'src/apps/system/build.json': {},
-    }), ['system']);
+      'src/cloudsunset/build.json': {},
+    }), ['cloudsunset']);
     assert.equal(result.code, 1);
     assert.match(result.lines.join('\n'), /no built page/);
   });
 
   it('reports a missing build in the default scope when the product has a build registration', () => {
     const html = '<meta charset="utf-8">';
-    const registration = { 'src/apps/system/build.json': {} };
+    const registration = { 'src/cloudsunset/build.json': {} };
     const result = runCheck('metadata', fixture(html, registration));
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
-      'metadata: system: no built page',
+      'metadata: cloudsunset: no built page',
       'metadata: 1 built pages read, 1 meta tags read, 1 finding',
     ]);
-    const lawful = runCheck('metadata', fixture(html, { ...registration, 'src/apps/system/dist/system/index.html': html }));
+    const lawful = runCheck('metadata', fixture(html, { ...registration, 'src/apps/cloudsunset/dist/cloudsunset/index.html': html }));
     assert.equal(lawful.code, 0, lawful.stderr);
     assert.equal(lawful.last, 'metadata: 2 built pages read, 2 meta tags read, 0 findings');
   });

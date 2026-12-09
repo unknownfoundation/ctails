@@ -55,7 +55,7 @@ function renderNoteDates(selectedDates) {
   return ` <span class="retire-dates">${dates.join(separator)}</span>`;
 }
 
-const renderReplacement = (note) => (note.replacement ? ` <span class="repl">${drawing('arrow')}<span>${renderLabelledWord('row.moveTo', { attrs: ' class="vh"' })} ${renderField(note.replacement)}</span></span>` : '');
+const renderReplacement = (note) => (note.replacement ? ` <span class="repl">${drawing('arrow-to-replacement')}<span>${renderLabelledWord('row.moveTo', { attrs: ' class="vh"' })} ${renderField(note.replacement)}</span></span>` : '');
 // The note links only to its entry on Cloud Sunset, which holds the AWS page the retirement stands on; the card's own
 // links to AWS pages are in the source list. Where the card's
 // notes lead to more than one entry, each link is named by the part that retires, in the name its entry carries, so no

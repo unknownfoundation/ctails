@@ -1,7 +1,7 @@
 // Physical seat IDs and occupied slots survive review and checkpoint creation.
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
-import {seatsForTable} from '../../../src/apps/cloudforest/lib/table-seats.mjs';
+import {seatsForTable} from '../../../src/cloudforest/engine/table-seats.mjs';
 
 const ANIMALS=Object.freeze(['owl','badger','hare','fox']);
 

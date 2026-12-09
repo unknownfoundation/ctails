@@ -4,7 +4,7 @@ Cloud Forest’s settings determine what the table offers in setup, how each gam
 
 ## Site Settings
 
-The [site settings](../../src/apps/cloudforest/config/site.json) supply the shared setup defaults. Each game’s rules restrict which shared choices a table can use.
+The [site settings](../../src/cloudforest/config/site.json) supply the shared setup defaults. Each game’s rules restrict which shared choices a table can use.
 
 | Key | Effect |
 |---|---|
@@ -42,7 +42,7 @@ Review settings choose the examples opened by registered addresses.
 
 ## Deck Settings
 
-The [deck settings](../../src/apps/cloudforest/config/deck.json) order the suits and creatures and choose the print treatment of each rank. The local rules book supplies the rank bands used in play.
+The [deck settings](../../src/cloudforest/config/deck.json) order the suits and creatures and choose the print treatment of each rank. The local rules book supplies the rank bands used in play.
 
 | Key | Effect |
 |---|---|
@@ -52,9 +52,9 @@ The [deck settings](../../src/apps/cloudforest/config/deck.json) order the suits
 
 ## Table Layout
 
-The [table layout](../../src/apps/cloudforest/config/table-layout.json) supplies the model for the wide table. The layout module `features/table-layout.mjs` returns positions in pixels. The page writes them as custom properties. Each setting is described in the file. The schema beside it validates the model.
+The [table layout](../../src/cloudforest/config/table-layout.json) supplies the model for the wide table. The layout module `managers/scene/table-layout.mjs` returns positions in pixels. The page writes them as custom properties. Each setting is described in the file. The schema beside it validates the model.
 
-The screen manager reads the ordered phone, tablet, small-desktop and desktop bounds before the first paint. The phone row also sets the width below which the suit keys use less space. The build checks their order. [Screen classes](../../src/apps/cloudforest/config/screen-classes.json)
+The screen manager reads the ordered phone, tablet, small-desktop and desktop bounds before the first paint. The phone row also sets the width below which the suit keys use less space. The build checks their order. [Screen classes](../../src/cloudforest/config/screen-classes.json)
 
 | Key | Effect |
 |---|---|
@@ -66,11 +66,11 @@ The screen manager reads the ordered phone, tablet, small-desktop and desktop bo
 | `centre`, `air`, `airToMiddle` | Size the deck, lantern, clock and suit marker. Reserve a gap between objects and a larger gap between a hand and the middle. |
 | `turnLight`, `creatures` | Extend the light around its hand and place the owl, speech, hedgehog and mushroom. |
 
-See the [wide and narrow table specimens](ui-design-system.html#table) for hand fitting and turn light.
+See the wide and narrow table specimens for hand fitting and turn light.
 
 ## Game Rules
 
-The [game settings](../../src/apps/cloudforest/config/rules/) have a schema beside each game. The build validates the settings and their relationships before using them in setup, the table and the rule sheets.
+The [game settings](../../src/cloudforest/config/rules/) have a schema beside each game. The build validates the settings and their relationships before using them in setup, the table and the rule sheets.
 
 <!-- Written by scripts/generate/rules.mjs from config/rules/; not edited by hand. -->
 
@@ -92,11 +92,11 @@ The [game settings](../../src/apps/cloudforest/config/rules/) have a schema besi
 | `initialScore` | Set the starting score in Flash; a miss or expiry adds no points. |
 | `jokerCount` | Sets how many jokers Last card and Collect add to the deck. |
 
-The compact rule sheets fill their slots with validated settings. [Rules locale](../../src/apps/cloudforest/locales/rules.json)
+The compact rule sheets fill their slots with validated settings. [Rules locale](../../src/cloudforest/locales/rules.json)
 
 ## Sound Settings
 
-The [sound settings](../../src/apps/cloudforest/config/sounds.json) define each cue and its layers. The build includes the settings in the product’s sound resource so it can play independently. The [sound duration tokens](../../src/apps/cloudforest/cloudforest.tokens.json) set the lengths.
+The [sound settings](../../src/cloudforest/config/sounds.json) define each cue and its layers. The build includes the settings in the product’s sound resource so it can play independently. The [sound duration tokens](../../src/cloudforest/styles/cloudforest.tokens.json) set the lengths.
 
 | Key | Effect |
 |---|---|

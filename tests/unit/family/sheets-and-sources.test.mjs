@@ -7,14 +7,14 @@ import { runInNewContext } from 'node:vm';
 import { escapeHtml } from '../../../scripts/build/escape.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 
-const family = new URL('../../../src/family/', import.meta.url);
-const component = name => import(resolveSourceUrl(new URL('components/' + name + '.mjs',family)));
+const family = new URL('../../../src/shared/', import.meta.url);
+const component = name => import(resolveSourceUrl(new URL(name,family)));
 const locale = name => JSON.parse(readFileSync(resolveSourceUrl(new URL('locales/' + name + '.json',family)), 'utf8'));
 const elements = (html, name) => [...walk(parse(html))].filter(node => node.name === name);
 const aws = { address: 'https://docs.aws.amazon.com/service/guide?x=1&y=2', name: 'Storage guide' };
 const card = { address: '../cloudsoup/storage/index.html#storage', name: 'Storage & files' };
 const guide = { address: 'https://aws.amazon.com/guide', name: 'Move your files' };
-const words = { bar: locale('bar'), masthead: locale('masthead'), common: locale('common'), about: locale('about') };
+const words = { bar: locale('bar'), masthead: locale('masthead'), common: locale('control'), about: locale('about') };
 const word = key => key.split('.').reduce((value, part) =>
   part === 'source' ? locale('source') : value[part], words);
 const links = { word, escape: escapeHtml };
@@ -32,7 +32,7 @@ describe('modal layer', () => {
     const inner = make(outer);
     const content = make(outer);
     const alwaysInert = make(outer, true);
-    const source = readFileSync(resolveSourceUrl(new URL('features/modal-layer.js',family)), 'utf8');
+    const source = readFileSync(resolveSourceUrl(new URL('interaction/modal-layer.js',family)), 'utf8');
     const { hold, release } = runInNewContext(source + '\n({ hold, release })', { document: { body } });
 
     hold(outer);
@@ -48,7 +48,7 @@ describe('modal layer', () => {
 
 describe('source links', () => {
   it('N110 two correct services keep their own card labels and share one AWS destination', async () => {
-    const { renderSourceLinks } = await component('source-links/source-links');
+    const { renderSourceLinks } = await component('views/sources/source-links.mjs');
     const block = { name: 'Block storage', address: '../cloudsoup/storage/index.html#block' };
     const anchors = elements(renderSourceLinks({ ...links, cards: [card, block],
       awsPage: { ...aws, address: aws.address + '#description' },
@@ -65,7 +65,7 @@ describe('source links', () => {
 
 describe('choice face', () => {
   it('N112 a choice keeps only its own icon or note and hides both verdict signs from assistive reading', async () => {
-    const { choiceFace } = await component('choice/choice-face');
+    const { choiceFace } = await component('views/controls/choice-face.mjs');
     const html = choiceFace({ text: 'With note', note: '<small class="note">First pick</small>' }) +
       choiceFace({ text: 'With icon', icon: '<img src="choice.svg" alt="">' });
     const faces = elements(html, 'span').filter(node => node.attributes.class === 'choice-face');
@@ -83,8 +83,8 @@ describe('choice face', () => {
 
 describe('family sheets and source links', () => {
   it('FR.25 puts About in the reading shell with trailing Close and the product’s own storage text', async () => {
-    const { renderAboutBody } = await component('about/about');
-    const { renderReadingSheet } = await component('sheet/sheet');
+    const { renderAboutBody } = await component('views/windows/about.mjs');
+    const { renderReadingSheet } = await component('views/windows/sheet.mjs');
     const label = key => escapeHtml(word(key));
     const body = renderAboutBody({ about: words.about, product: 'cloudforest', label,
       privacy: '<p>Answers stay in this browser.</p>', facts: '<p>AWS references</p>', credits: '<p>Product credits</p>', maker: '<p>Maker link</p>' });
@@ -102,7 +102,7 @@ describe('family sheets and source links', () => {
   });
 
   it('F4 keeps the product’s marked description in the first shared About section', async () => {
-    const { renderAboutBody } = await component('about/about');
+    const { renderAboutBody } = await component('views/windows/about.mjs');
     const description = '<p data-field="cloudsoup/index.json#tagline">AWS service reference</p>';
     const html = renderAboutBody({ about: words.about, product: 'cloudsoup', label: key => escapeHtml(word(key)),
       description, maker: '<p>Maker link</p>' });
@@ -110,7 +110,7 @@ describe('family sheets and source links', () => {
   });
 
   it('F4 names a confirmation by its question and consequence and puts the quiet safe action first', async () => {
-    const { renderConfirmationSheet } = await component('sheet/sheet');
+    const { renderConfirmationSheet } = await component('views/windows/sheet.mjs');
     const html = renderConfirmationSheet({ id: 'leave', question: 'Leave the game?', consequence: 'The current game ends.',
       safe: { action: 'keep', label: 'Keep playing' }, commit: { action: 'end', label: 'End game' } });
     const [dialog] = elements(html, 'dialog');
@@ -126,8 +126,8 @@ describe('family sheets and source links', () => {
   });
 
   it('keeps one readable About dialog in flow before scripts start and names its sections', async () => {
-    const { renderAboutBody } = await component('about/about');
-    const { renderReadingSheet } = await component('sheet/sheet');
+    const { renderAboutBody } = await component('views/windows/about.mjs');
+    const { renderReadingSheet } = await component('views/windows/sheet.mjs');
     const label = key => escapeHtml(word(key));
     const body = renderAboutBody({ id: 'about', about: words.about, product: 'cloudsunset', label, maker: '<p>Maker</p>' });
     const html = renderReadingSheet({ id: 'about', heading: label('about.foot.button'), close: label('common.close'), body, initiallyOpen: true });
@@ -140,7 +140,7 @@ describe('family sheets and source links', () => {
   });
 
   it('keeps a confirmation announced as an alert dialog when requested', async () => {
-    const { renderConfirmationSheet } = await component('sheet/sheet');
+    const { renderConfirmationSheet } = await component('views/windows/sheet.mjs');
     const html = renderConfirmationSheet({ id: 'leave', question: 'Leave the game?', consequence: 'The game ends.',
       urgent: true, safe: { action: 'keep', label: 'Keep' }, commit: { action: 'end', label: 'Leave' } });
     assert.equal(elements(html, 'dialog')[0].attributes.role, 'alertdialog');
@@ -148,7 +148,7 @@ describe('family sheets and source links', () => {
   });
 
   it('offers one AWS destination when its evidence links name different sections of the same page', async () => {
-    const { renderSourceLinks } = await component('source-links/source-links');
+    const { renderSourceLinks } = await component('views/sources/source-links.mjs');
     const anchors = elements(renderSourceLinks({ ...links, cards: [card],
       awsPage: { ...aws, address: aws.address + '#description' },
       migrationGuide: { ...guide, address: aws.address + '#migration' },
@@ -158,7 +158,7 @@ describe('family sheets and source links', () => {
   });
 
   it('draws the documentation, announcement and guide as distinct named chips after the reference', async () => {
-    const { renderSourceLinks } = await component('source-links/source-links');
+    const { renderSourceLinks } = await component('views/sources/source-links.mjs');
     const announcement = { address: 'https://aws.amazon.com/blogs/storage/changes/', name: 'Storage changes', standsOn: 'announcement' };
     const anchors = elements(renderSourceLinks({ ...links, cards: [card], awsPage: aws, announcement, migrationGuide: guide }), 'a');
     assert.deepEqual(anchors.map(textOf), ['Cloud Soup', 'AWS page', 'AWS announcement', 'Migration guide']);
@@ -167,7 +167,7 @@ describe('family sheets and source links', () => {
   });
 
   it('F6 draws one reference chip, then AWS, then an optional migration guide', async () => {
-    const { renderSourceLinks } = await component('source-links/source-links');
+    const { renderSourceLinks } = await component('views/sources/source-links.mjs');
     const html = renderSourceLinks({ ...links, cards: [card], awsPage: aws, migrationGuide: guide });
     assert.match(html, /class="source-links"/);
     const anchors = elements(html, 'a');
@@ -189,14 +189,14 @@ describe('family sheets and source links', () => {
   });
 
   it('reports a broken source label fill where the template is read', async () => {
-    const { renderSourceLinks } = await component('source-links/source-links');
+    const { renderSourceLinks } = await component('views/sources/source-links.mjs');
     const incomplete = key => key === 'source.cloudSoup' ? '{cloud} {unknownName}' : word(key);
     assert.throws(() => renderSourceLinks({ ...links, cards: [card], word: incomplete }),
       /Unknown source word slot source.cloudSoup: unknownName/);
   });
 
   it('F6 draws a credit citation with the same named source chip inside its paragraph', async () => {
-    const { renderNamedSourceLink } = await component('source-links/source-links');
+    const { renderNamedSourceLink } = await component('views/sources/source-links.mjs');
     const chip = renderNamedSourceLink({ ...links, source: { ...aws, label: 'about.parts.facts.title' } });
     const [anchor] = elements('<p>' + chip + '</p>', 'a');
     assert.equal(anchor.parent.name, 'p');
@@ -206,21 +206,21 @@ describe('family sheets and source links', () => {
   });
 
   it('F6 retains an announcement’s source provenance on the AWS chip', async () => {
-    const { renderSourceLinks } = await component('source-links/source-links');
+    const { renderSourceLinks } = await component('views/sources/source-links.mjs');
     const announcement = { ...aws, standsOn: 'announcement' };
     const [anchor] = elements(renderSourceLinks({ ...links, awsPage: announcement }), 'a');
     assert.equal(anchor.attributes['data-stands-on'], 'announcement');
   });
 
   it('F6 names each card in a two-service answer and keeps a standalone AWS citation optional', async () => {
-    const { renderSourceLinks } = await component('source-links/source-links');
+    const { renderSourceLinks } = await component('views/sources/source-links.mjs');
     const second = { address: '../cloudsoup/storage/backup/index.html', name: 'Backup <v2>' };
     assert.deepEqual(elements(renderSourceLinks({ ...links, cards: [card, second] }), 'a').map(textOf), [card.name, second.name]);
     assert.equal(renderSourceLinks(links), '');
   });
 
   it('F6 draws a small named link for each AWS page beside the reference heading', async () => {
-    const { renderSectionSources } = await component('source-links/source-links');
+    const { renderSectionSources } = await component('views/sources/source-links.mjs');
     const pages = [aws, aws, { ...guide, address: 'https://docs.aws.amazon.com/guide' }];
     const html = renderSectionSources({ ...links, pages });
     assert.deepEqual(elements(html, 'a').map(anchor => [textOf(anchor), anchor.attributes['aria-label']]), [

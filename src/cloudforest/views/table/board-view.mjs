@@ -1,7 +1,7 @@
 // A view receives the engine's legal controls and the text/face of each dealt card.
-import {VERDICT_WRONG} from '../../../apps/cloudforest/consts/states.mjs';
-import {GAME_FLASH} from '../../../apps/cloudforest/consts/games.mjs';
-import {ANSWERS_ALOUD} from '../../../apps/cloudforest/consts/seats.mjs';
+import {VERDICT_WRONG} from '../../engine/states.mjs';
+import {GAME_FLASH} from '../../engine/games.mjs';
+import {ANSWERS_ALOUD} from '../../engine/seats.mjs';
 import {readCardSuit,cardChoiceLabel} from '../../engine/deck/deck-vocabulary.mjs';
 import {renderWebSearch} from '../../../shared/views/sources/web-search-link.mjs';
 import {renderSourceLinks} from '../../../shared/views/sources/source-links.mjs';

@@ -26,7 +26,7 @@ const BAR_READINGS = 4;
 // long enough for the clock to tick twice, so a bar that steps once a second has stepped
 // three whole rows of quizzes stand on the first phone screen under the title and the clear action
 const PHONE_FIRST_SCREEN_ROWS = 3;
-// the four names of a question's kind (src/family/locales/kind.json); none stands on a Balloon page
+// the four names of a question's kind (src/shared/locales/kind.json); none stands on a Balloon page
 const KIND_WORDS = ['How it works', 'What it is', 'When to take it', 'Which to pick'];
 const GAME_STATES = [['last-card', '?state=played'], ['collect', '?game=collect&state=question'],
   ['ladder', '?game=ladder&state=question'], ['flash', '?game=flash&state=question']];

@@ -4,7 +4,7 @@
 import { join } from 'node:path';
 import { ROOT, read, rel, report } from './lib.mjs';
 
-const file = join(ROOT, 'src/apps/cloudforest/locales/owl.json');
+const file = join(ROOT, 'src/cloudforest/locales/owl.json');
 const PORTRAIT_COMMA = /\{(?:name|answerer|actor|seat)\}(?:\{flashScore\})?\s*,/;
 
 function linesOf(value, key = '') {

@@ -321,7 +321,7 @@ describe('laws check', () => {
 
   it('ends red, naming the reason, where a held site has no built file', () => {
 
-    const result = runCheck('laws', makeTree({ 'src/apps/cloudsoup/x.mjs': '// x\n' }), ['cloudsoup', '--dry']);
+    const result = runCheck('laws', makeTree({ 'src/cloudsoup/x.mjs': '// x\n' }), ['cloudsoup', '--dry']);
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('laws: read no pages: a held site has no built page (build the site)'));
     assert.ok(result.lines.includes('laws: read no scanned files: a held site has no built page, stylesheet or script'));
@@ -329,7 +329,7 @@ describe('laws check', () => {
 });
 
 it('tells the reader how to audit an explicitly named unheld product', () => {
-  const result = runCheck('laws', makeTree({ 'src/apps/cloudforest/.keep': '' }), ['cloudforest']);
+  const result = runCheck('laws', makeTree({ 'src/cloudforest/.keep': '' }), ['cloudforest']);
   assert.equal(result.code, 1);
   assert.match(result.lines.join('\n'), /cloudforest.*--dry/);
 });
@@ -338,14 +338,14 @@ it('names each held product with no built page even with a populated sibling', (
   const result = runCheck('laws', makeTree({
     'scripts/check/laws/sites.json': ['cloudsoup', 'cloudforest'],
     'src/apps/cloudsoup/dist/cloudsoup/index.html': '<p data-label="a.b">Fine</p>',
-    'src/apps/cloudforest/.keep': '',
+    'src/cloudforest/.keep': '',
   }));
   assert.equal(result.code, 1, result.lines.join('\n'));
   assert.ok(result.lines.includes('laws: cloudforest: no built page (build the site)'));
 });
 
 it('names the registered grouped command for an unheld product', () => {
-  const result = runCheck('laws', makeTree({ 'src/apps/cloudforest/.keep': '' }), ['cloudforest']);
+  const result = runCheck('laws', makeTree({ 'src/cloudforest/.keep': '' }), ['cloudforest']);
   assert.equal(result.code, 1);
   assert.match(result.lines.join('\n'), /npm run check -- laws cloudforest --dry/);
 });

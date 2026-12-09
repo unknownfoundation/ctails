@@ -5,8 +5,7 @@ import { describe, it } from 'node:test';
 import { resolveSourceUrl } from '../../lib/roots.mjs';
 
 const sheets = [
-  ['quiz selection', 'src/apps/cloudballoon/components/home/home.css'],
-  ['System specimen', 'src/apps/system/components/base/letter-tile/letter-tile.css'],
+  ['quiz selection', 'src/cloudballoon/views/quiz/home.css'],
 ];
 
 describe('Quiz service icons', () => {

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
-import { readSourcePopulation } from '../build/places.mjs';
+import { readSourcePopulation, requireGitTree } from '../build/places.mjs';
 import { isRelativePath } from './build-distributions.mjs';
 
 function git(repository, args) {
@@ -18,9 +18,11 @@ function isWithin(root, path) {
 }
 
 function copyRevision(repository, revision, source, building) {
+  const gitRoot = requireGitTree(repository);
   const commit = git(repository, ['rev-parse', '--verify', '--end-of-options', revision + '^{commit}']);
   const archive = join(building, 'source.tar');
-  git(repository, ['archive', '--output=' + archive, commit]);
+  const prefix = git(repository, ['rev-parse', '--show-prefix']).replace(/\/$/, '');
+  git(gitRoot, ['archive', '--output=' + archive, prefix ? commit + ':' + prefix : commit]);
   const unpacked = spawnSync('tar', ['-xf', archive, '-C', source], { encoding: 'utf8' });
   if (unpacked.status !== 0) throw new Error(unpacked.error?.message ?? unpacked.stderr.trim());
   return { revision: commit };
@@ -95,7 +97,10 @@ function copyWorkingTree(tree, source, manifestPath) {
     return copySourcePopulation(physicalTree, source, expectedHashes.keys(), { expectedHashes, strict: true });
   }
   const population = readSourcePopulation(physicalTree);
-  if (!population) throw new Error('working tree has no Git population');
+  if (!population) {
+    requireGitTree(physicalTree);
+    throw new Error('working tree has no Git population');
+  }
   return copySourcePopulation(physicalTree, source, population.files);
 }
 
@@ -108,6 +113,7 @@ function validateCleanRepository(repository) {
 
 export function copyTrackedTree(repository, source) {
   const physicalTree = realpathSync(repository);
+  requireGitTree(physicalTree);
   validateCleanRepository(physicalTree);
   const population = readSourcePopulation(physicalTree);
   if (!population) throw new Error('working tree has no Git population');

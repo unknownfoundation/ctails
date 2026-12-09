@@ -15,7 +15,7 @@ Cards use two reading columns when the content area is wide enough and one colum
 
 ## Review a Page
 
-[States](states.md) gives the addresses for area pages, cards, systems and Terms, including fragments and review parameters. [Keyboard](keyboard.md) gives the actions available on those pages. The [Design System](ui-design-system.html) gives every colour, face, size and gap with its token, and the rules a frame is judged by.
+[States](states.md) gives the addresses for area pages, cards, systems and Terms, including fragments and review parameters. [Keyboard](keyboard.md) gives the actions available on those pages. The Design System gives every colour, face, size and gap with its token, and the rules a frame is judged by.
 
 Use [Cases](cases.md) to select frame and press coverage. A comparison needs a [reference build or design](../repository/testing.md#browser-runs).
 
@@ -27,8 +27,8 @@ Edit Soup’s interface labels in its locale namespaces. The [interface words re
 
 | File or Folder | What to Open It For |
 |---|---|
-| [App locales](../../src/apps/cloudsoup/locales/) | Edit reference labels, search messages and credits. |
-| [Page registry](../../src/apps/cloudsoup/pages.json) | Set the page inventory and the review states it exposes. |
-| [Build manifest](../../src/apps/cloudsoup/build.json) | Set the resources included in the product build. |
+| [App locales](../../src/cloudsoup/locales/) | Edit reference labels, search messages and credits. |
+| [Page registry](../../src/cloudsoup/pages.json) | Set the page inventory and the review states it exposes. |
+| [Build manifest](../../src/cloudsoup/build.json) | Set the resources included in the product build. |
 
 The area, card and search readers feed page components at build time. Browser features handle search and page controls. The [repository conventions](../repository/conventions.md) explain their placement and build outputs. See [Build](../repository/build.md) for the product’s build and output.

@@ -13,8 +13,8 @@ const TIMEOUT = 1000;
 const LINES = /\n/g;
 const OUTSIDE_ADDRESS = /^https?:\/\//i;
 const SOURCE_COMMENTS = /^\/\/[^\n]*\n/gm;
-const sourceDeclarations = (name, folder = 'components/source-links') => {
-  return openSourceFiles().readFile('src/family/' + folder + '/' + name + '.mjs', 'utf8')
+const sourceDeclarations = (name, folder = 'views/sources') => {
+  return openSourceFiles().readFile('src/shared/' + folder + '/' + name + '.mjs', 'utf8')
     .replace(/^import [^\n]*\n/gm, '').replace(/^export /gm, '').trim();
 };
 const SOURCE_MODELS = ['source-addresses', 'source-policy'].map(name => sourceDeclarations(name, 'lib'));

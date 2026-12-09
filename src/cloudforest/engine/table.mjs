@@ -1,15 +1,15 @@
 // Starts and advances a single shared-screen game using injected services.
 import {chooseCollectListRule} from './games/game-collect.mjs';
 import { COLLECT_NO_LIST, findDefaultOfferCount, GAME, selectedOffer, SPOKEN_WAY } from './offer.mjs';
-import { randomAt, drawStartingSeat, answeredIds, sampleChoices, exactPicks, requireWrongChoices } from '../../apps/cloudforest/lib/draw-cards.mjs';
+import { randomAt, drawStartingSeat, answeredIds, sampleChoices, exactPicks, requireWrongChoices } from './deck/draw-cards.mjs';
 import { countSeatAnswers,retainOpenedPass,recordAcceptedResults } from './questions/answer-counts.mjs';
 import { isTableCheckpointValid,resolveCheckpointRules } from './table-checkpoint.mjs';
-import { snapshotVersion } from '../../apps/cloudforest/lib/table-snapshot.mjs';
+import { snapshotVersion } from '../adapters/table-snapshot.mjs';
 import {buildTableReport} from './table-rank.mjs';
 import {cycleActions,startCycle,stepCycle} from './table-cycle.mjs';
 import { readCardSuit } from './deck/deck-vocabulary.mjs';
 import { openQuestionAttempt } from './questions/question-ledger.mjs';
-import { initialTime, settleTime, changeCover, CHECKPOINT_MS } from '../../apps/cloudforest/lib/table-time.mjs';
+import { initialTime, settleTime, changeCover, CHECKPOINT_MS } from './table-time.mjs';
 
 const ABANDON = 'abandon';
 const answerSecondsOf = milliseconds => milliseconds/MILLISECONDS;

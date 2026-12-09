@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const PRODUCTS = ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset'];
-const PRODUCT_SOURCES = new URL('../../../src/apps/', import.meta.url);
+const PRODUCT_SOURCES = new URL('../../../src/', import.meta.url);
 const SOURCE_LINK_OR_LIST = /\.source-links?(?![-\w])/;
 const CONDITION_OF_A_SUBJECT = /:(?:has|not)\([^)]*\)/g;
 const SELECTORS_IN_A_LIST = /,(?![^(]*\))/;
@@ -58,7 +58,7 @@ describe('Source link ownership of padding, borders, box sizing, flex basis, gap
 
   for (const product of PRODUCTS) {
     it(`are set by no stylesheet of ${product}`, () => {
-      const files = stylesheetsUnder(fileURLToPath(new URL(`${product}/components/`,PRODUCT_SOURCES)));
+      const files = ['views', 'styles'].flatMap(folder => stylesheetsUnder(fileURLToPath(new URL(`${product}/${folder}/`,PRODUCT_SOURCES))));
       assert.ok(files.length > 0, `${product} has stylesheets`);
       const found = files.flatMap(file => dimensionsSetForSourceLinks(readFileSync(resolveSourceUrl(file), 'utf8')).map(rule => `${file}: ${rule}`));
       assert.deepEqual(found, []);

@@ -53,10 +53,10 @@ export function relations(root, products, findings) {
     return { expect, equal, index, icon };
   }
 
-  const judge = (product, file) => judgePath('src/apps/' + product + '/data/' + file);
+  const judge = (product, file) => judgePath('data/' + product + '/' + file);
 
   function config(product, file, checkShape) {
-    const path = 'src/apps/' + product + '/' + file;
+    const path = file.startsWith('content/') ? 'data/' + product + '/' + file : 'src/' + product + '/' + file;
     if (!configs.has(path)) {
       const value = readJsonFile(root, path, findings);
       const valid = value !== undefined && (!checkShape || checkShape(value, judgePath(path)));

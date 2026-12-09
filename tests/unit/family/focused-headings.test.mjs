@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync} from 'node:fs';
 import { it } from 'node:test';
 
-const apps=new URL('../../../src/apps/',import.meta.url);
+const apps=new URL('../../../src/',import.meta.url);
 
 it('no site draws a focus ring on a heading that a window focuses when it opens',()=>{
   const rings=[];
@@ -21,15 +21,15 @@ it('no site draws a focus ring on a heading that a window focuses when it opens'
 });
 
 it('Sunset’s schedule links fill their tiles instead of shrinking to their words',()=>{
-  const css=readFileSync(resolveSourceUrl(new URL('cloudsunset/components/entry-groups/entry-groups.css',apps)),'utf8');
+  const css=readFileSync(resolveSourceUrl(new URL('cloudsunset/views/register/entry-groups.css',apps)),'utf8');
   assert.match(css,/\.sec-lists ul \{[^}]*--source-link-inline-size: auto/);
   assert.doesNotMatch(css,/\.source-link \{[^}]*inline-size/);
 });
 
 it('a stretched link button keeps its words on its axis and a fitted one keeps its width: a leading slot takes up to the mark\u2019s room from free space only',()=>{
-  const css=readFileSync(resolveSourceUrl('src/family/components/source-links/source-links.css'),'utf8');
+  const css=readFileSync(resolveSourceUrl('src/shared/views/sources/source-links.css'),'utf8');
   assert.match(css,/\.source-link:has\(> svg\)::before \{ content: var\(--source-link-balance, none\); flex: 1 1 0; max-inline-size: var\(--sign\); \}/);
-  const sunset=readFileSync(resolveSourceUrl(new URL('cloudsunset/components/entry-groups/entry-groups.css',apps)),'utf8');
+  const sunset=readFileSync(resolveSourceUrl(new URL('cloudsunset/views/register/entry-groups.css',apps)),'utf8');
   assert.doesNotMatch(sunset,/--source-link-balance:/);
   assert.match(css,/\.source-link:has\(> svg\) \{ column-gap: var\(--source-mark-gap, var\(--s-2\)\); \}/);
   assert.doesNotMatch(css,/\.source-link > svg \{ position: absolute/);

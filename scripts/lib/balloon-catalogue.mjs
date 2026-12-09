@@ -6,8 +6,8 @@ import { gunzipSync } from 'node:zlib';
 import { parse, walk } from '../check/html.mjs';
 
 export function checkBalloonCatalogue(app, page) {
-  const sources = openSourceFiles(resolve(app, '../../..'));
-  const read = file => JSON.parse(sources.read(join(app, 'data', file), 'utf8'));
+  const sources = openSourceFiles(resolve(app, '../..'));
+  const read = file => JSON.parse(sources.read(join(app, '../../data/cloudballoon', file), 'utf8'));
   try {
     const scripts = [...walk(parse(readFileSync(page, 'utf8')))].filter(node =>
       node.name === 'script' && node.attributes.id === 'catalogue');
@@ -17,7 +17,7 @@ export function checkBalloonCatalogue(app, page) {
     const areas = JSON.parse(gunzipSync(Buffer.from(atob(areaIds), 'latin1')).toString('utf8'));
     if (!areas || typeof areas !== 'object' || Array.isArray(areas)) throw new Error('expected an area map');
     const catalogue = read('catalogue.json');
-    const { twoAnswersEnabled } = JSON.parse(sources.read(join(app, 'config/rules/quiz.json'), 'utf8'));
+    const { twoAnswersEnabled } = JSON.parse(sources.read(join(app, 'config/quiz-rules.json'), 'utf8'));
     if (typeof twoAnswersEnabled !== 'boolean') throw new Error('twoAnswersEnabled must be true or false');
     const entries = Object.entries(areas);
     if (entries.length !== catalogue.areas.length) throw new Error('area count differs from the converted catalogue');

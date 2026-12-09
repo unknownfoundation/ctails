@@ -11,10 +11,10 @@ import { copySourceFolder, resolveSourcePath } from '../../lib/roots.mjs';
 const site = fileURLToPath(new URL('../../../', import.meta.url));
 const all = fileURLToPath(new URL('../../../scripts/check/all.mjs', import.meta.url));
 const products = ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset'];
-const soup = 'src/apps/cloudsoup/data/';
-const balloon = 'src/apps/cloudballoon/data/';
-const forest = 'src/apps/cloudforest/data/';
-const sunset = 'src/apps/cloudsunset/data/';
+const soup = 'data/cloudsoup/';
+const balloon = 'data/cloudballoon/';
+const forest = 'data/cloudforest/';
+const sunset = 'data/cloudsunset/';
 const INSTALLED_FILE_COUNT = 88;
 const INSTALLED_SCHEMA_COUNT = 43;
 const BALLOON_INVENTORY = { files: 22, schemas: 7 };
@@ -49,14 +49,15 @@ describe('product records on installed and staged products', () => {
   before(() => {
     staged = mkdtempSync(join(tmpdir(), 'product-records-stage-'));
     for (const product of products) {
-      const app = 'src/apps/' + product;
-      for (const name of ['data', 'config', 'pages.json', ...(product === 'cloudforest' ? ['content'] : [])]) {
+      const app = 'src/' + product;
+      copySourceFolder('data/' + product, join(staged, 'data', product));
+      for (const name of ['config', 'pages.json']) {
         if (name === 'pages.json') {
           cpSync(resolveSourcePath(join(app, name)), join(staged, app, name));
         } else copySourceFolder(join(app, name), join(staged, app, name));
       }
     }
-    copySourceFolder('src/family/assets', join(staged, 'src/family/assets'));
+    copySourceFolder('src/shared/assets', join(staged, 'src/shared/assets'));
   });
   after(() => { if (staged) rmSync(staged, { recursive: true, force: true }); });
 
@@ -109,9 +110,9 @@ describe('product records on installed and staged products', () => {
 
   test('DC.01 and DC.02 every installed payload is validated by its paired schema', () => {
     const files = products.flatMap(product => {
-      const prefix = 'src/apps/' + product + '/data/';
+      const prefix = 'data/' + product + '/';
       return readdirSync(join(staged, prefix), { recursive: true })
-        .filter(name => name.endsWith('.json') && !name.startsWith('schemas/')).map(name => prefix + name);
+        .filter(name => name.endsWith('.json') && !name.startsWith('schemas/') && !(product === 'cloudforest' && name.startsWith('content/'))).map(name => prefix + name);
     });
     assert.equal(files.length, INSTALLED_FILE_COUNT);
     const originals = new Map(files.map(file => [file, readFileSync(join(staged, file))]));
@@ -269,7 +270,7 @@ describe('product records on installed and staged products', () => {
   });
 
   test('DC.03 F04 the resolved historical icon must also be on disk', () => {
-    const path = join(staged, 'src/family/assets/icons/aws/Arch_AWS-Lambda_64.svg');
+    const path = join(staged, 'src/shared/assets/icons/aws/Arch_AWS-Lambda_64.svg');
     const original = readFileSync(path);
     try {
       rmSync(path);
@@ -324,18 +325,18 @@ describe('product records on installed and staged products', () => {
     test('DC.03 F07 the ' + product + ' scope checks its records with ' + peer, () => {
       const result = check(staged, product);
       assert.equal(result.status, 0, result.stdout + result.stderr);
-      assert.match(result.stdout, new RegExp(`^product-records: ${files} data files read, ${schemas} schemas read, .*0 findings in ${product}$`, 'm'));
+      assert.match(result.stdout, new RegExp(`^product-records: ${files} data files read, ${schemas} schemas read, .*0 findings in ${product}, [1-9][0-9]* source files$`, 'm'));
       assert.match(result.stdout.trimEnd(), /all: 1 checks run, 0 failed$/);
     });
 
     test('DC.03 F07 the ' + product + ' scope requires ' + peer + ' data', () => {
-      const path = join(staged, 'src/apps', peer, 'data');
+      const path = join(staged, 'data', peer);
       const moved = path + '-moved';
       renameSync(path, moved);
       try {
         const result = check(staged, product);
         assert.equal(result.status, 1, result.stdout + result.stderr);
-        assert.ok(result.stdout.includes('src/apps/' + peer + '/data/: missing regular product data directory'), result.stdout);
+        assert.ok(result.stdout.includes('data/' + peer + '/: missing regular product data directory'), result.stdout);
         assert.match(result.stdout.trimEnd(), /all: 1 checks run, 1 failed$/);
       } finally {
         renameSync(moved, path);
@@ -343,7 +344,7 @@ describe('product records on installed and staged products', () => {
     });
   }
 
-  const quizConfig = 'src/apps/cloudballoon/config/site.json';
+  const quizConfig = 'src/cloudballoon/config/site.json';
   for (const [label, bytes, diagnostic] of [
     ['malformed JSON', '{', /config\/site\.json: invalid JSON:/],
     ['missing mapping', '{}', /config\/site\.json: \$\.quizIcons: must be an object$/m],
@@ -355,7 +356,7 @@ describe('product records on installed and staged products', () => {
       withFileEdit(quizConfig, () => bytes, result => {
         assert.equal(result.status, 1, result.stdout + result.stderr);
         assert.match(result.stdout, diagnostic);
-        assert.match(result.stdout, /^product-records: .* [1-9]\d* findings?$/m);
+        assert.match(result.stdout, /^product-records: .* [1-9]\d* findings?, [1-9]\d* source files$/m);
         assert.match(result.stdout.trimEnd(), /all: 1 checks run, 1 failed$/);
       });
     });
@@ -365,7 +366,7 @@ describe('product records on installed and staged products', () => {
     withFileEdit(quizConfig, () => '{"quizIcons":{}}', result => {
       assert.equal(result.status, 1, result.stdout + result.stderr);
       assert.match(result.stdout, /quiz artwork must match the configured services or the question count of storage .*"storage\/amazon-efs"/);
-      assert.doesNotMatch(result.stdout, /product-records: src\/apps\/cloudballoon\/config\/site\.json:/);
+      assert.doesNotMatch(result.stdout, /product-records: src\/cloudballoon\/config\/site\.json:/);
     });
   });
 
@@ -383,11 +384,12 @@ describe('product records on installed and staged products', () => {
     ['cloudsoup/pages.json', '{}', '.pages: must be an object of registered pages'],
   ]) {
     test('DC.03 F09 reports an invalid shape at ' + file, () => {
-      withFileEdit('src/apps/' + file, () => bytes, result => {
+      const physical = (file.startsWith('cloudforest/content/') ? 'data/' : 'src/') + file;
+      withFileEdit(physical, () => bytes, result => {
         assert.equal(result.status, 1, result.stdout + result.stderr);
-        const expected = 'product-records: src/apps/' + file + ': $' + path;
+        const expected = 'product-records: ' + physical + ': $' + path;
         assert.ok(result.stdout.split('\n').includes(expected), result.stdout + result.stderr);
-        assert.match(result.stdout, /^product-records: .* [1-9]\d* findings?$/m);
+        assert.match(result.stdout, /^product-records: .* [1-9]\d* findings?, [1-9]\d* source files$/m);
       });
     });
   }
@@ -400,7 +402,7 @@ describe('product records on installed and staged products', () => {
       rmSync(path);
       const result = check(staged);
       assert.equal(result.status, 1, result.stdout + result.stderr);
-      assert.match(result.stdout, /cloudsoup\/data\/areas\/storage\.json: missing indexed data file/);
+      assert.match(result.stdout, /data\/cloudsoup\/areas\/storage\.json: missing indexed data file/);
     } finally {
       writeFileSync(path, original);
     }
@@ -546,7 +548,7 @@ describe('product records on installed and staged products', () => {
   }
 
   test('DC.03 packaged artwork must exist on disk', () => {
-    const file = join(staged, 'src/family/assets/icons/aws/Arch_Amazon-Simple-Storage-Service_64.svg');
+    const file = join(staged, 'src/shared/assets/icons/aws/Arch_Amazon-Simple-Storage-Service_64.svg');
     const original = readFileSync(file);
     try {
       rmSync(file);

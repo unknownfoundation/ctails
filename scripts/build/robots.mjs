@@ -3,7 +3,7 @@ import { openSourceFiles } from '../repository/source-files.mjs';
 import { parse, walk } from '../check/html.mjs';
 import { ROOT } from './places.mjs';
 
-const CONFIG = 'src/family/config/robots-agents.json';
+const CONFIG = 'src/shared/config/robots-agents.json';
 const GENERAL_AGENT = 'robots';
 const DENY = 'noindex, nofollow, noarchive, nosnippet';
 const ALLOW = 'index, follow';

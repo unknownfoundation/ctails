@@ -79,16 +79,5 @@ describe('The mark of a choice that was right or wrong', () => {
         'the picked right row draws its sign');
     });
   }
-  it('draws the same right and wrong glyphs in the System specimen', async () => {
-    assert.ok(await tab.load(builtAddress('system', 'index.html#cloudballoon-p-verdict'), VIEWS[0]));
-    const rows = await tab.js(`[...document.querySelectorAll('#cloudballoon-p-verdict .choice')].map(choice => ({
-      state: choice.dataset.state,
-      glyph: [...choice.querySelectorAll('.choice-sign use')].find(use => getComputedStyle(use).display !== 'none')?.getAttribute('href'),
-      width: choice.querySelector('.choice-sign').getBoundingClientRect().width,
-    }))`);
-    assert.deepEqual(rows.map(({ state, glyph }) => [state, glyph]),
-      [['answer', '#choice-right'], ['wrong', '#choice-wrong'], ['right', '#choice-right']]);
-    assert.ok(rows.every(({ width }) => width > 0));
-  });
 
 });

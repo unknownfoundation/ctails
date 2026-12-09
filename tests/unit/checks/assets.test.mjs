@@ -14,19 +14,19 @@ import { fixtureGit, makeTree, runCheck, removeTrees } from './tree.mjs';
 
 const REGISTRY = { licence: 'CC BY-SA 4.0', files: { 'mark.svg': { is: 'a mark', usedBy: ['bar'] } } };
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg"/>';
-const MANIFEST = 'src/family/config/icon-files.json';
+const MANIFEST = 'src/shared/config/icon-files.json';
 const FOLDER_ROW = { is: 'icons under their own names', usedBy: [], licence: 'its terms', listedBy: MANIFEST };
 
 const appTree = (changes = {}) => makeTree({
-  'src/apps/soup/assets/assets.json': REGISTRY,
-  'src/apps/soup/assets/mark.svg': SVG,
-  'src/apps/soup/components/bar/bar.mjs': "drawing('mark'); // mark.svg\n",
+  'src/soup/assets/assets.json': REGISTRY,
+  'src/soup/assets/mark.svg': SVG,
+  'src/soup/components/bar/bar.mjs': "drawing('mark'); // mark.svg\n",
   ...changes,
 });
 const familyTree = (changes = {}) => makeTree({
-  'src/family/assets/assets.json': { licence: 'x', files: { 'icons/aws/': FOLDER_ROW } },
-  'src/family/assets/icons/aws/A.svg': SVG,
-  'src/family/assets/icons/aws/B.svg': SVG,
+  'src/shared/assets/assets.json': { licence: 'x', files: { 'icons/aws/': FOLDER_ROW } },
+  'src/shared/assets/icons/aws/A.svg': SVG,
+  'src/shared/assets/icons/aws/B.svg': SVG,
   [MANIFEST]: { files: { 'A.svg': 'sha-a', 'B.svg': 'sha-b' } },
   ...changes,
 });
@@ -34,9 +34,9 @@ const familyTree = (changes = {}) => makeTree({
 describe('assets check', () => {
   after(removeTrees);
 
-  const registry = 'src/family/assets/assets.json';
-  const first = 'src/family/assets/diagrams/icons/mark.svg';
-  const second = 'src/family/assets/controls/icons/mark.svg';
+  const registry = 'src/shared/assets/assets.json';
+  const first = 'src/shared/assets/diagrams/icons/mark.svg';
+  const second = 'src/shared/assets/controls/icons/mark.svg';
   const files = {
     [registry]: { files: { 'diagrams/icons/': FOLDER_ROW, 'controls/icons/': FOLDER_ROW } },
     [MANIFEST]: { files: { 'mark.svg': 'mark' } },
@@ -66,11 +66,11 @@ describe('assets check', () => {
   });
 
   it('rejects an owner with an empty source folder', () => {
-    const root = appTree({ 'src/apps/soup/assets/assets.json': { ...REGISTRY, files: { 'mark.svg': { is: 'a mark', usedBy: ['page'] } } } });
-    mkdirSync(join(root, 'src/apps/soup/components/page'));
+    const root = appTree({ 'src/soup/assets/assets.json': { ...REGISTRY, files: { 'mark.svg': { is: 'a mark', usedBy: ['page'] } } } });
+    mkdirSync(join(root, 'src/soup/components/page'));
     const result = runCheck('assets', root);
     assert.deepEqual(result.lines, [
-      'assets: src/apps/soup/assets/assets.json: mark.svg is used by "page", which is no component or module',
+      'assets: src/soup/assets/assets.json: mark.svg is used by "page", which is no component or module',
       'assets: 1 registry rows read, 1 asset files read, 1 finding',
     ]);
     assert.equal(result.code, 1);
@@ -78,7 +78,7 @@ describe('assets check', () => {
 
   it('accepts an owner whose module lives in the new source layout', () => {
     const root = makeTree({
-      'src/cloudsunset/assets/assets.json': { ...REGISTRY, files: { 'mark.svg': { is: 'a mark', usedBy: ['views/page'] } } },
+      'src/cloudsunset/assets/assets.json': { ...REGISTRY, files: { 'mark.svg': { is: 'a mark', usedBy: ['page'] } } },
       'src/cloudsunset/assets/mark.svg': SVG,
       'src/cloudsunset/views/page.mjs': "drawing('mark');\n",
     });
@@ -94,15 +94,15 @@ describe('assets check', () => {
   });
 
   it('finds a file the registry does not list', () => {
-    const result = runCheck('assets', appTree({ 'src/apps/soup/assets/extra.svg': SVG }));
-    assert.ok(result.lines.includes('assets: src/apps/soup/assets/assets.json: extra.svg is not listed'));
+    const result = runCheck('assets', appTree({ 'src/soup/assets/extra.svg': SVG }));
+    assert.ok(result.lines.includes('assets: src/soup/assets/assets.json: extra.svg is not listed'));
   });
 
   it('finds a row with no file and a file no source names', () => {
-    const missing = runCheck('assets', appTree({ 'src/apps/soup/assets/assets.json': { ...REGISTRY, files: { ...REGISTRY.files, 'gone.svg': { is: 'gone', usedBy: ['bar'] } } } }));
-    assert.ok(missing.lines.includes('assets: src/apps/soup/assets/assets.json: gone.svg is listed, and there is no such file'));
-    const unnamed = runCheck('assets', appTree({ 'src/apps/soup/components/bar/bar.mjs': '// nothing\n' }));
-    assert.ok(unnamed.lines.includes('assets: src/apps/soup/assets/assets.json: mark.svg is named by no source'));
+    const missing = runCheck('assets', appTree({ 'src/soup/assets/assets.json': { ...REGISTRY, files: { ...REGISTRY.files, 'gone.svg': { is: 'gone', usedBy: ['bar'] } } } }));
+    assert.ok(missing.lines.includes('assets: src/soup/assets/assets.json: gone.svg is listed, and there is no such file'));
+    const unnamed = runCheck('assets', appTree({ 'src/soup/components/bar/bar.mjs': '// nothing\n' }));
+    assert.ok(unnamed.lines.includes('assets: src/soup/assets/assets.json: mark.svg is named by no source'));
   });
 
   it('ends green on a folder row whose files are the ones its supplement lists', () => {
@@ -112,54 +112,54 @@ describe('assets check', () => {
   });
 
   it('finds a file of the folder the supplement does not list', () => {
-    const result = runCheck('assets', familyTree({ 'src/family/assets/icons/aws/C.svg': SVG }));
+    const result = runCheck('assets', familyTree({ 'src/shared/assets/icons/aws/C.svg': SVG }));
     assert.equal(result.code, 1);
-    assert.ok(result.lines.includes(`assets: src/family/assets/assets.json: icons/aws/C.svg is in the folder and ${MANIFEST} does not list it`));
+    assert.ok(result.lines.includes(`assets: src/shared/assets/assets.json: icons/aws/C.svg is in the folder and ${MANIFEST} does not list it`));
   });
 
   it('finds a file the supplement lists that is missing from the folder', () => {
     const result = runCheck('assets', familyTree({ [MANIFEST]: { files: { 'A.svg': 'a', 'B.svg': 'b', 'D.svg': 'd' } } }));
-    assert.ok(result.lines.includes(`assets: src/family/assets/assets.json: icons/aws/D.svg is listed by ${MANIFEST} and there is no such file`));
+    assert.ok(result.lines.includes(`assets: src/shared/assets/assets.json: icons/aws/D.svg is listed by ${MANIFEST} and there is no such file`));
   });
 
   it('finds a folder row that names no supplement that exists', () => {
-    const result = runCheck('assets', familyTree({ 'src/family/assets/assets.json': { licence: 'x', files: { 'icons/aws/': { ...FOLDER_ROW, listedBy: 'src/family/supplements/none.json' } } } }));
-    assert.ok(result.lines.includes('assets: src/family/assets/assets.json: icons/aws/ names no listedBy file that exists'));
+    const result = runCheck('assets', familyTree({ 'src/shared/assets/assets.json': { licence: 'x', files: { 'icons/aws/': { ...FOLDER_ROW, listedBy: 'src/shared/supplements/none.json' } } } }));
+    assert.ok(result.lines.includes('assets: src/shared/assets/assets.json: icons/aws/ names no listedBy file that exists'));
   });
 
   const iconsTree = (changes = {}) => makeTree({
-    'src/family/assets/assets.json': { licence: 'x', files: { 'icons/s3.svg': { is: 'S3', usedBy: ['soup'] }, 'icons/fsx.svg': { is: 'FSx', usedBy: ['soup'] }, 'icons/gone.svg': { is: 'none', usedBy: ['soup'] } } },
-    'src/family/assets/icons/s3.svg': SVG,
-    'src/family/assets/icons/fsx.svg': SVG,
-    'src/family/assets/icons/gone.svg': SVG,
-    'src/apps/soup/build.json': {},
-    'src/apps/soup/supplements/entry-icons.json': { task: 'T-1', holds: 'icons', values: { 'an-entry': 's3.svg' } },
-    'src/apps/soup/content/services.json': [{ id: 'amazon-fsx', icon: 'fsx' }, { id: 'gone', name: 'gone' }],
-    'src/apps/soup/components/row/row.mjs': 'const row = (s) => `<img src="${ICONS}${s.icon}.svg">`;\n',
-    'src/apps/tea/build.json': {},
+    'src/shared/assets/assets.json': { licence: 'x', files: { 'icons/s3.svg': { is: 'S3', usedBy: ['soup'] }, 'icons/fsx.svg': { is: 'FSx', usedBy: ['soup'] }, 'icons/gone.svg': { is: 'none', usedBy: ['soup'] } } },
+    'src/shared/assets/icons/s3.svg': SVG,
+    'src/shared/assets/icons/fsx.svg': SVG,
+    'src/shared/assets/icons/gone.svg': SVG,
+    'src/soup/build.json': {},
+    'src/soup/supplements/entry-icons.json': { task: 'T-1', holds: 'icons', values: { 'an-entry': 's3.svg' } },
+    'data/soup/content/services.json': [{ id: 'amazon-fsx', icon: 'fsx' }, { id: 'gone', name: 'gone' }],
+    'src/soup/components/row/row.mjs': 'const row = (s) => `<img src="${ICONS}${s.icon}.svg">`;\n',
+    'src/tea/build.json': {},
     ...changes,
   });
   const unnamed = (result) => result.lines.filter((l) => l.includes('named by no source'));
 
   it('counts a family icon named by a site’s supplement, or by its bare name in an "icon" field of a site whose code makes the file of it', () => {
-    assert.deepEqual(unnamed(runCheck('assets', iconsTree())), ['assets: src/family/assets/assets.json: icons/gone.svg is named by no source']);
+    assert.deepEqual(unnamed(runCheck('assets', iconsTree())), ['assets: src/shared/assets/assets.json: icons/gone.svg is named by no source']);
   });
 
   it('does not count a bare icon name in a site whose code makes no file of an "icon" field', () => {
-    const result = runCheck('assets', iconsTree({ 'src/apps/tea/config/site.json': { icon: 'gone' } }));
-    assert.deepEqual(unnamed(result), ['assets: src/family/assets/assets.json: icons/gone.svg is named by no source']);
+    const result = runCheck('assets', iconsTree({ 'src/tea/config/site.json': { icon: 'gone' } }));
+    assert.deepEqual(unnamed(result), ['assets: src/shared/assets/assets.json: icons/gone.svg is named by no source']);
   });
 
   for (const [name, ignore, tracked, findings] of [
-    ['ignored', true, false, ['assets: src/family/assets/assets.json: mark.svg is named by no source']],
+    ['ignored', true, false, ['assets: src/shared/assets/assets.json: mark.svg is named by no source']],
     ['unignored', false, false, []],
     ['tracked', true, true, []],
   ]) it(`counts a family asset manifest consumer only in the source population (${name} app)`, () => {
-    const manifest = 'src/apps/local/build.json';
+    const manifest = 'src/local/build.json';
     const root = makeTree({
-      '.gitignore': ignore ? 'src/apps/local/\n' : '',
+      '.gitignore': ignore ? 'src/local/\n' : '',
       [registry]: { licence: 'x', files: { 'mark.svg': { is: 'a mark' } } },
-      'src/family/assets/mark.svg': SVG,
+      'src/shared/assets/mark.svg': SVG,
       [manifest]: { dist: { files: ['family/mark.svg'] } },
     });
     fixtureGit(root, 'init', '--quiet');

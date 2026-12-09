@@ -8,8 +8,8 @@ import { parse, walk as elements } from './html.mjs';
 const json = path => JSON.parse(read(path));
 const words = text => text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join(' ') ?? '';
 
-const soupCards = walk(join(ROOT, 'src/apps/cloudsoup/data/cards'), name => name.endsWith('.json'));
-const sunsetData = join(ROOT, 'src/apps/cloudsunset/data/register');
+const soupCards = walk(join(ROOT, 'data/cloudsoup/cards'), name => name.endsWith('.json'));
+const sunsetData = join(ROOT, 'data/cloudsunset/register');
 const sunsetRecords = ['entries.json', 'renames.json', 'versions.json'].map(name => join(sunsetData, name)).filter(pathExists);
 const serviceNames = [
   ...soupCards.flatMap(file => json(file).flatMap(card => [card.name.text, card.shortName?.text, ...card.formerNames?.map(name => name.text) ?? []])),
@@ -49,7 +49,7 @@ function checkPages(pages) {
 const pagesOf = folder => walk(folder, name => name.endsWith('.html'));
 for (const site of APPS) {
   const pages = pagesOf(join(ROOT, 'src/apps', site, 'dist'));
-  if (!pages.length && (only || pathExists(join(ROOT, 'src/apps', site, 'build.json')))) findings.push(`${site}: no built page`);
+  if (!pages.length && (only || pathExists(join(ROOT, 'src', site, 'build.json')))) findings.push(`${site}: no built page`);
   checkPages(pages);
 }
 if (!only) checkPages(pagesOf(join(ROOT, 'dist')));

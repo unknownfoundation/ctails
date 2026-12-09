@@ -1,5 +1,0 @@
-.tempo-world .stage { block-size: calc(var(--s-8) * 3.5); }
-.mover.ghost { opacity: var(--ghost-o); transform: var(--_from); transition: none; }
-.stage.is-snap, .stage.is-snap *, .stage.is-snap *::after { transition: none !important; }
-.mv-state .choice { inline-size: 100%; }
-.play { justify-self: start; }

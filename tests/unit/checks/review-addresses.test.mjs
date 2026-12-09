@@ -16,8 +16,8 @@ function publication(product = 'cloudsunset', param = 'peck') {
   const page = product + '/index.html';
   const registry = { pages: { [page]: { params: { [param]: 'Review fixture' } } },
     states: [{ page, state: '?' + param }] };
-  const root = makeTree({ ['src/apps/' + product + '/pages.json']: registry });
-  const output = join(root, product === 'system' ? 'src/apps/system/dist' : 'dist', page);
+  const root = makeTree({ ['src/' + product + '/pages.json']: registry });
+  const output = join(root, 'dist', page);
   function put(path, body) {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, body);
@@ -92,22 +92,15 @@ describe('review-addresses', () => {
     expectCount(build.run(), 0);
   });
 
-  it('RR.01 checks review sound fixtures in the standalone System build', () => {
-    const build = publication('system', 'sound');
-    build.page('<a href="?sound=off">Muted specimen</a>');
-    expectCount(build.run({ aggregate: true }), 1, /index\.html.*review link uses sound/);
-    build.page('<p>Sounds</p>');
-    expectCount(build.run({ aggregate: true }), 0);
-  });
 });
 
 it('judges a sibling product query consistently in full and focused publication checks', () => {
-  const products = ['cloudsoup', 'cloudballoon', 'cloudforest', 'cloudsunset', 'system'];
+  const products = ['cloudsoup', 'cloudballoon', 'cloudforest', 'cloudsunset'];
   const root = makeTree(Object.fromEntries(products.flatMap(product => {
     const page = product + '/index.html';
     return [
-      ['src/apps/' + product + '/pages.json', { pages: { [page]: { params: product === 'cloudsoup' ? { search: 'Review' } : {} } }, states: [] }],
-      [(product === 'system' ? 'src/apps/system/dist/' : 'dist/') + page, product === 'cloudballoon' ? '<a href="../cloudsoup/index.html?search=x">Review</a>' : '<p>Home</p>'],
+      ['src/' + product + '/pages.json', { pages: { [page]: { params: product === 'cloudsoup' ? { search: 'Review' } : {} } }, states: [] }],
+      ['dist/' + page, product === 'cloudballoon' ? '<a href="../cloudsoup/index.html?search=x">Review</a>' : '<p>Home</p>'],
     ];
   })));
   for (const args of [[], ['cloudballoon']]) {

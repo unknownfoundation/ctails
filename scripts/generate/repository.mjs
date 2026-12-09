@@ -40,7 +40,7 @@ const COMMANDS = {
     'browser:markup': 'scripts/look/dump.mjs',
     'browser:review': 'tests/lib/review-page.mjs',
     'inventory:styles': 'scripts/inventory/unused-css.mjs',
-    'inventory:system-style': 'src/apps/system/tools/audit.mjs',
+    'inventory:style-audit': 'scripts/inventory/style-audit/audit.mjs',
     'inventory:weight': 'scripts/inventory/weight-by-kind.mjs',
     'journal:add': 'scripts/changes/add.mjs',
     'journal:page': 'scripts/changes/page.mjs',

@@ -5,7 +5,7 @@ import { CONFIG } from '../../build/config.mjs';
 import { SEATS } from '../../build/content.mjs';
 import { renderSmallMasthead } from '../masthead.mjs';
 import { resolveRulesFileName } from '../rules/rules.mjs';
-import seats from '../../../apps/cloudforest/components/table/seat/seat.mjs';
+import seats from './seat.mjs';
 import pile, { suitChoice } from './pile.mjs';
 import { renderAnnouncer } from '../announcer.mjs';
 import pause, { endGameIcon } from './pause.mjs';
@@ -62,4 +62,3 @@ export function buildTablePart() {
     cover: pause() + creatures() };
 }
 
-export { buildTablePart as tablePart };

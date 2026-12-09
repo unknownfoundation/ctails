@@ -11,9 +11,9 @@ import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
 const PAGE = 'soup/index.html';
 const SECOND_PAGE = 'soup/search/index.html';
-const REGISTRY = 'src/apps/soup/pages.json';
+const REGISTRY = 'src/soup/pages.json';
 const registry = (states, params = { q: 'a query' }) => ({ pages: { [PAGE]: { name: 'Home', is: 'the page', params } }, states });
-const tree = (states = [{ page: PAGE, state: '?q=1', shows: 'a result' }], params) => makeTree({ 'src/apps/soup/pages.json': registry(states, params) });
+const tree = (states = [{ page: PAGE, state: '?q=1', shows: 'a result' }], params) => makeTree({ 'src/soup/pages.json': registry(states, params) });
 
 describe('pages check', () => {
   after(removeTrees);
@@ -25,7 +25,7 @@ describe('pages check', () => {
   });
 
   it('ends red, naming a reason for each unit, where no pages.json holds a state or a page', () => {
-    const result = runCheck('pages', makeTree({ 'src/apps/soup/pages.json': { pages: {}, states: [] } }));
+    const result = runCheck('pages', makeTree({ 'src/soup/pages.json': { pages: {}, states: [] } }));
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('pages: read no states: no pages.json holds a state'));
     assert.ok(result.lines.includes('pages: read no pages: no pages.json describes a page'));
@@ -75,25 +75,25 @@ describe('pages check', () => {
 
   it('finds a state that uses a parameter its page does not describe', () => {
     const result = runCheck('pages', tree([{ page: PAGE, state: '?q=1&z=2', shows: 'a result' }]));
-    assert.ok(result.lines.includes('pages: src/apps/soup/pages.json: the state "?q=1&z=2" uses "z", which the page does not describe'));
+    assert.ok(result.lines.includes('pages: src/soup/pages.json: the state "?q=1&z=2" uses "z", which the page does not describe'));
   });
 
   it('finds a parameter no state uses', () => {
     const result = runCheck('pages', tree([{ page: PAGE, state: '', shows: 'the page' }]));
-    assert.ok(result.lines.includes(`pages: src/apps/soup/pages.json: the page ${PAGE} describes "q", and none of its states uses it`));
+    assert.ok(result.lines.includes(`pages: src/soup/pages.json: the page ${PAGE} describes "q", and none of its states uses it`));
   });
 
   it('finds a state that does not say what it shows', () => {
     const result = runCheck('pages', tree([{ page: PAGE, state: '?q=1' }]));
-    assert.ok(result.lines.includes('pages: src/apps/soup/pages.json: the state "?q=1" does not say what it shows'));
+    assert.ok(result.lines.includes('pages: src/soup/pages.json: the state "?q=1" does not say what it shows'));
   });
 
   it('names the app with no page registry', () => {
     const result = runCheck('pages', makeTree({ [REGISTRY]: registry([{ page: PAGE, state: '?q=1', shows: 'Results' }]),
-      'src/apps/sunset/.keep': '' }));
+      'src/sunset/.keep': '' }));
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
-      'pages: src/apps/sunset: no registry of pages (pages.json)',
+      'pages: src/sunset: no registry of pages (pages.json)',
       'pages: 1 states read, 1 pages read, 1 finding',
     ]);
   });
@@ -130,12 +130,12 @@ describe('pages check', () => {
     ];
     const listing = registry([first, ...otherStates]);
     listing.pages[SECOND_PAGE] = listing.pages[PAGE];
-    const registryTree = states => makeTree({ 'src/apps/soup/pages.json': { ...listing, states } });
+    const registryTree = states => makeTree({ 'src/soup/pages.json': { ...listing, states } });
     const planted = registryTree([...listing.states, { ...first, shows: 'A second declaration' }]);
     const result = runCheck('pages', planted);
     assert.equal(result.code, 1);
     assert.deepEqual(result.lines, [
-      `pages: src/apps/soup/pages.json: ${PAGE}?q=1#result declared in states[0] and states[4]`,
+      `pages: src/soup/pages.json: ${PAGE}?q=1#result declared in states[0] and states[4]`,
       'pages: 5 states read, 2 pages read, 1 finding',
     ]);
     assert.throws(() => registeredAddresses('soup', planted), {
@@ -160,12 +160,12 @@ describe('pages check', () => {
     ]);
     listing.pages[SECOND_PAGE] = listing.pages[PAGE];
     const run = states => runCheck('pages', makeTree({
-      'src/apps/soup/pages.json': { ...listing, states },
+      'src/soup/pages.json': { ...listing, states },
     }));
     const result = run(listing.states);
     assert.equal(result.code, 1);
     assert.deepEqual(result.lines, [
-      `pages: src/apps/soup/pages.json: the page ${SECOND_PAGE} describes "q", and none of its states uses it`,
+      `pages: src/soup/pages.json: the page ${SECOND_PAGE} describes "q", and none of its states uses it`,
       'pages: 2 states read, 2 pages read, 1 finding',
     ]);
     const lawful = run([...listing.states, { page: SECOND_PAGE, state: '?q=1#q', shows: 'A search result' }]);
@@ -177,9 +177,9 @@ describe('pages check', () => {
 it('refuses an empty page registry even when a sibling has pages and states', () => {
   const result = runCheck('pages', makeTree({
     [REGISTRY]: registry([{ page: PAGE, state: '?q=1', shows: 'Results' }]),
-    'src/apps/sunset/pages.json': { pages: {}, states: [] },
+    'src/sunset/pages.json': { pages: {}, states: [] },
   }));
   assert.equal(result.code, 1, result.lines.join('\n'));
-  assert.ok(result.lines.includes('pages: src/apps/sunset/pages.json: registry has no pages'));
-  assert.ok(result.lines.includes('pages: src/apps/sunset/pages.json: registry has no states'));
+  assert.ok(result.lines.includes('pages: src/sunset/pages.json: registry has no pages'));
+  assert.ok(result.lines.includes('pages: src/sunset/pages.json: registry has no states'));
 });

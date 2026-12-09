@@ -8,7 +8,7 @@ import {renderRulesSheet as shortSheet} from '../../../src/cloudforest/views/rul
 import {layoutTable} from '../../../src/cloudforest/managers/scene/table-layout.mjs';
 
 import {TABLE_LAYOUT as layout} from '../../../src/cloudforest/build/config.mjs';
-const forest = new URL('../../../src/apps/cloudforest/', import.meta.url);
+const forest = new URL('../../../src/cloudforest/', import.meta.url);
 const read = path => readFileSync(resolveSourceUrl(new URL(path,forest)), 'utf8');
 const gamesWithHands = ['last-card', 'ladder', 'collect'];
 const desktopTable = { width: 1440, height: 848 };
@@ -21,7 +21,7 @@ it('OX.12 removes the grove cloud and keeps its trees and the hedgehog’s cloud
   const grove = read('assets/drawings/grove-left.svg');
   assert.doesNotMatch(grove, /href="#fc"/);
   assert.match(grove, /pine-back.*pine-gold.*pine-green/s);
-  assert.match(read('components/table/creatures/creatures.mjs'), /class="hog-cloud"[^>]*><use href="#fc"/);
+  assert.match(read('views/table/creatures.mjs'), /class="hog-cloud"[^>]*><use href="#fc"/);
 });
 
 it('the Last card rules show the suit to follow in the joker\'s corner, under its star, as a card shows its rank and suit', () => {
@@ -62,12 +62,12 @@ it('OX.17 gives every acting hand the same proportional spotlight in all hand ga
 });
 
 it('OX.19 automatic and pressed draws use the deal’s card duration', () => {
-  const timing=runInNewContext(read('features/table-motion.mjs')+'\nflightTiming',{ms:token=>token,tok:token=>token});
+  const timing=runInNewContext(read('managers/scene/table-motion.mjs')+'\nflightTiming',{ms:token=>token,tok:token=>token});
   for(const kind of ['deal','take']) assert.equal(timing(kind).duration,'--dur-card-move');
 });
 
 it('OX.20 flight timing maps each flight kind to its own shared duration and easing', () => {
-  const code = read('features/table-motion.mjs');
+  const code = read('managers/scene/table-motion.mjs');
   const readTiming = runInNewContext(code + '\nflightTiming', {
     ms: token => token === '--dur-card-move' ? sampleDuration : 0,
     tok: token => token,
@@ -78,15 +78,15 @@ it('OX.20 flight timing maps each flight kind to its own shared duration and eas
 });
 
 it('OX.21 keeps End game, Rules and Play on, in that order, in the one window below the family bar', () => {
-  const template = read('components/table/pause/pause.mjs');
+  const template = read('views/table/pause.mjs');
   assert.match(template, /class="pause-actions".*tool.end.*tool.rules.*act.resume/s);
-  assert.match(read('components/table/pause/pause.css'), /\.table\[data-pause-window\] > \.tools\s*\{\s*visibility:\s*hidden/);
+  assert.match(read('views/table/pause.css'), /\.table\[data-pause-window\] > \.tools\s*\{\s*visibility:\s*hidden/);
 });
 
 it('OX.23 a showing of the owl speech plays the branch sound once while enabled', () => {
   const heard = [];
   const speech = { getAnimations: () => [], animate: () => {} };
-  const makeShow = soundOn => runInNewContext(read('features/owl-prompt.js') + '\nshowTableSpeech', {
+  const makeShow = soundOn => runInNewContext(read('managers/table/owl-prompt.js') + '\nshowTableSpeech', {
     $: () => speech, table: {}, ms: () => sampleDuration, soundOn, play: sound => heard.push(sound),
   });
   const withSound = makeShow(true);
@@ -97,7 +97,7 @@ it('OX.23 a showing of the owl speech plays the branch sound once while enabled'
 });
 
 it('OX.24 hides the pointing-only Forest animals from the Tab order and accessibility tree', () => {
-  const markup = read('components/table/creatures/creatures.mjs');
+  const markup = read('views/table/creatures.mjs');
   const decorative = markup.split('\n').filter(line => line.includes('class="critter c-${CREATURE_'));
   assert.equal(decorative.filter(line => line.includes('tabindex="-1" aria-hidden="true"')).length, 2);
   assert.match(markup, /class="critter c-owl"[^>]* type="button" aria-label/);
@@ -105,12 +105,12 @@ it('OX.24 hides the pointing-only Forest animals from the Tab order and accessib
 
 it('OX.11 declares the animated pointer targets on all four sites', () => {
   const sources = [
-    ['cloudsoup', 'components/masthead/masthead.mjs'],
+    ['cloudsoup', 'views/masthead.mjs'],
     ['cloudballoon', 'assets/drawings/aerostat.svg'],
     ['cloudballoon', 'assets/drawings/sun.svg'],
     ['cloudballoon', 'assets/drawings/masthead-logo.svg'],
-    ['cloudforest', 'components/table/creatures/creatures.mjs'],
-    ['cloudsunset', 'components/sky/sky.mjs'],
+    ['cloudforest', 'views/table/creatures.mjs'],
+    ['cloudsunset', 'views/scene/sky.mjs'],
     ['cloudsunset', 'assets/drawings/heron.svg'],
     ['cloudsunset', 'assets/drawings/heron-asleep.svg'],
     ['cloudsunset', 'assets/drawings/masthead-logo.svg'],

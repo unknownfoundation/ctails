@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
 import {parse,textOf,walk} from '../../../scripts/check/html.mjs';
-import {pages} from '../../../src/apps/cloudforest/components/shared/page/page.mjs';
+import {pages} from '../../../src/cloudforest/build/page.mjs';
 import {ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
 import {resolveRulesFileName as rulesFile} from '../../../src/cloudforest/views/rules/rules.mjs';
 

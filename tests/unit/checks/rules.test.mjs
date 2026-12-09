@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
 const tree = (changes = {}) => makeTree({
-  'src/apps/soup/config/rules/throw.json': { seats: 4 },
-  'src/apps/soup/build/rules.mjs': "// the rules\nexport const seats = (rules) => rules.seats;\n",
+  'src/soup/config/rules/throw.json': { seats: 4 },
+  'src/soup/build/rules.mjs': "// the rules\nexport const seats = (rules) => rules.seats;\n",
   ...changes,
 });
 
@@ -23,13 +23,13 @@ describe('rules check', () => {
   it('N161 requires a property read when the key appears in a diagnostic', () => {
     const diagnostic = 'throw new Error("No value for rules.seats");';
     const run = reader => runCheck('rules', tree({
-      'src/apps/soup/build/rules.mjs': diagnostic,
-      'src/apps/soup/features/game.js': reader,
+      'src/soup/build/rules.mjs': diagnostic,
+      'src/soup/features/game.js': reader,
     }));
     const planted = run('export const seats = rules => rules.players;');
     assert.equal(planted.code, 1, planted.stderr);
     assert.deepEqual(planted.lines, [
-      'rules: src/apps/soup/config/rules/throw.json: "seats" has no code consumer',
+      'rules: src/soup/config/rules/throw.json: "seats" has no code consumer',
       'rules: 1 rule keys read, 1 rules files read, 1 finding',
     ]);
     const lawful = run('export const seats = rules => rules.seats;');
@@ -46,11 +46,11 @@ describe('rules check', () => {
   ]) {
     it(`N161 refuses ${form} as a rule consumer`, () => {
       const result = runCheck('rules', tree({
-        'src/apps/soup/build/rules.mjs': `${prose}\nexport const seats = rules => rules.players;`,
+        'src/soup/build/rules.mjs': `${prose}\nexport const seats = rules => rules.players;`,
       }));
       assert.equal(result.code, 1, result.stderr || result.lines.join('\n'));
       assert.deepEqual(result.lines, [
-        'rules: src/apps/soup/config/rules/throw.json: "seats" has no code consumer',
+        'rules: src/soup/config/rules/throw.json: "seats" has no code consumer',
         'rules: 1 rule keys read, 1 rules files read, 1 finding',
       ]);
     });
@@ -58,7 +58,7 @@ describe('rules check', () => {
 
   it('N161 counts a read inside an interpolation', () => {
     const result = runCheck('rules', tree({
-      'src/apps/soup/build/rules.mjs': 'export const line = rules => `Seats: ${rules?.["seats"]}`;',
+      'src/soup/build/rules.mjs': 'export const line = rules => `Seats: ${rules?.["seats"]}`;',
     }));
     assert.equal(result.code, 0, result.stderr || result.lines.join('\n'));
     assert.equal(result.last, 'rules: 1 rule keys read, 1 rules files read, 0 findings');
@@ -69,14 +69,14 @@ describe('rules check', () => {
     ['after', 'const seats = warn("Seat selection is missing")["seats"];\nfunction warn(message) { return rules; }'],
   ]) {
     it(`preserves indexed rule reads ${position} a diagnostic literal`, () => {
-      const result = runCheck('rules', tree({ 'src/apps/soup/build/rules.mjs': reader }));
+      const result = runCheck('rules', tree({ 'src/soup/build/rules.mjs': reader }));
       assert.equal(result.code, 0, result.stderr || result.lines.join('\n'));
       assert.equal(result.last, 'rules: 1 rule keys read, 1 rules files read, 0 findings');
     });
   }
 
   it('checks Ladder’s height choices and base against the rules words', () => {
-    const app = 'src/apps/cloudforest';
+    const app = 'src/cloudforest';
     const file = app + '/config/rules/ladder.json';
     const words = { ladder: {
       height: 'Choose {lowHeight}, {middleHeight} or {highHeight} rungs above the base.',
@@ -103,20 +103,20 @@ describe('rules check', () => {
 
   it('reads nested rule words, skipping null values beside them', () => {
     const result = runCheck('rules', tree({
-      'src/apps/soup/locales/rules.json': { nullLine: null, intro: { ready: 'Place 3 cards' } },
+      'src/soup/locales/rules.json': { nullLine: null, intro: { ready: 'Place 3 cards' } },
     }));
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
-      "rules: src/apps/soup/locales/rules.json: rules.intro.ready holds a figure; a rule's value is a slot",
+      "rules: src/soup/locales/rules.json: rules.intro.ready holds a figure; a rule's value is a slot",
       'rules: 1 rule keys read, 1 rules files read, 1 finding',
     ]);
   });
 
   it('requires compact sections in the Forest rules sheet', () => {
     const result = runCheck('rules', makeTree({
-      'src/apps/cloudforest/config/rules/ladder.json': { mode: 'open' },
-      'src/apps/cloudforest/build/rules.mjs': 'export const mode = rules => rules.mode;',
-      'src/apps/cloudforest/locales/rules.json': { sheet: {} },
+      'src/cloudforest/config/rules/ladder.json': { mode: 'open' },
+      'src/cloudforest/build/rules.mjs': 'export const mode = rules => rules.mode;',
+      'src/cloudforest/locales/rules.json': { sheet: {} },
     }));
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
@@ -126,7 +126,7 @@ describe('rules check', () => {
   });
 
   it('refuses a spelled ordinal in rules and accepts a count slot', () => {
-    const path = 'src/apps/soup/locales/rules.json';
+    const path = 'src/soup/locales/rules.json';
     for (const ordinal of ['first','third','fifteenth']) {
       const result = runCheck('rules',tree({[path]:{turn:'Your ' + ordinal + ' card lays a set.'}}));
       assert.equal(result.code,1);
@@ -142,76 +142,76 @@ describe('rules check', () => {
   });
 
   it('ends red, naming the reason, on a tree with no rules, and on a run narrowed to a site that has none', () => {
-    const empty = runCheck('rules', makeTree({ 'src/apps/soup/x.mjs': '// x\n' }));
+    const empty = runCheck('rules', makeTree({ 'src/soup/x.mjs': '// x\n' }));
     assert.equal(empty.code, 1);
     assert.ok(empty.lines.includes('rules: read no rule keys: no app holds a config/rules/ file with a key'));
-    const narrowed = runCheck('rules', tree({ 'src/apps/balloon/x.mjs': '// x\n' }), ['balloon']);
+    const narrowed = runCheck('rules', tree({ 'src/balloon/x.mjs': '// x\n' }), ['balloon']);
     assert.equal(narrowed.code, 1);
     assert.match(narrowed.last, /^rules: 0 rule keys read, 0 rules files read, 1 finding in balloon$/);
   });
 
   it('finds a key of a rules file that nothing reads', () => {
-    const result = runCheck('rules', tree({ 'src/apps/soup/config/rules/throw.json': { seats: 4, spare: 9 } }));
-    assert.ok(result.lines.includes('rules: src/apps/soup/config/rules/throw.json: "spare" has no code consumer'));
+    const result = runCheck('rules', tree({ 'src/soup/config/rules/throw.json': { seats: 4, spare: 9 } }));
+    assert.ok(result.lines.includes('rules: src/soup/config/rules/throw.json: "spare" has no code consumer'));
   });
 
   it('refuses an unread setting even when the guide describes it', () => {
     const root = makeTree({
-      'src/apps/soup/config/rules/throw.json': { spare: 6 },
-      'src/apps/soup/build/rules.mjs': 'const KEYS = ["spare"];',
+      'src/soup/config/rules/throw.json': { spare: 6 },
+      'src/soup/build/rules.mjs': 'const KEYS = ["spare"];',
       'docs/soup/config.md': '| `spare` | For the logic |',
     });
     const result = runCheck('rules', root, ['soup']);
     assert.equal(result.code, 1);
-    assert.ok(result.lines.includes('rules: src/apps/soup/config/rules/throw.json: "spare" has no code consumer'));
+    assert.ok(result.lines.includes('rules: src/soup/config/rules/throw.json: "spare" has no code consumer'));
   });
 
   it('requires a property read when the key also appears in a diagnostic', () => {
-    const result = runCheck('rules', tree({ 'src/apps/soup/build/rules.mjs': 'throw new Error("seats");' }));
+    const result = runCheck('rules', tree({ 'src/soup/build/rules.mjs': 'throw new Error("seats");' }));
     assert.equal(result.code, 1);
     assert.match(result.lines[0], /"seats" has no code consumer/);
   });
 
   it('recognizes a setting consumed by an indexed lookup', () => {
-    const result = runCheck('rules', tree({ 'src/apps/soup/build/rules.mjs': 'export const seats = rules => rules["seats"];' }));
+    const result = runCheck('rules', tree({ 'src/soup/build/rules.mjs': 'export const seats = rules => rules["seats"];' }));
     assert.equal(result.code, 0, result.lines.join('\n'));
   });
 
   it('finds a file other than the manager that reads config/rules/', () => {
-    const result = runCheck('rules', tree({ 'src/apps/soup/features/x.js': "// x\nconst f = 'config/rules/throw.json';\nconst s = rules.seats;\n" }));
-    assert.ok(result.lines.includes('rules: src/apps/soup/features/x.js: reads config/rules/, which build/rules.mjs alone reads'));
+    const result = runCheck('rules', tree({ 'src/soup/features/x.js': "// x\nconst f = 'config/rules/throw.json';\nconst s = rules.seats;\n" }));
+    assert.ok(result.lines.includes('rules: src/soup/features/x.js: reads config/rules/, which build/rules.mjs alone reads'));
   });
 
   const SECTIONS = { 'last-card': [{ heading: 'game', layout: 'paragraphs', lines: ['rules.last-card.game'] }] };
-  const secondFinding = (path) => `rules: ${path}: a second file of rule-sections.json; its one home is src/apps/soup/content/rule-sections.json`;
+  const secondFinding = (path) => `rules: ${path}: a second file of rule-sections.json; its one home is data/soup/content/rule-sections.json`;
 
   it('passes the one rule-sections.json of an app in its content folder, and a file of a like name beside it', () => {
     const result = runCheck('rules', tree({
-      'src/apps/soup/content/rule-sections.json': SECTIONS,
-      'src/apps/soup/data/review/old-rule-sections.json': SECTIONS,
-      'src/apps/soup/data/review/rule-sections.json.bak': '[]',
+      'data/soup/content/rule-sections.json': SECTIONS,
+      'data/soup/review/old-rule-sections.json': SECTIONS,
+      'data/soup/review/rule-sections.json.bak': '[]',
     }));
     assert.equal(result.code, 0, result.lines.join('\n'));
   });
 
   it('finds a second rule-sections.json under any other folder of the app, and none in its built output', () => {
-    for (const copy of ['src/apps/soup/data/review/rule-sections.json', 'src/apps/soup/config/rule-sections.json', 'src/apps/soup/rule-sections.json']) {
-      const result = runCheck('rules', tree({ 'src/apps/soup/content/rule-sections.json': SECTIONS, [copy]: SECTIONS }));
+    for (const copy of ['data/soup/review/rule-sections.json', 'src/soup/config/rule-sections.json', 'src/soup/rule-sections.json']) {
+      const result = runCheck('rules', tree({ 'data/soup/content/rule-sections.json': SECTIONS, [copy]: SECTIONS }));
       assert.equal(result.code, 1, copy);
       assert.deepEqual(result.lines.slice(0, -1), [secondFinding(copy)]);
     }
-    const built = runCheck('rules', tree({ 'src/apps/soup/content/rule-sections.json': SECTIONS, 'src/apps/soup/dist/soup/rule-sections.json': SECTIONS }));
+    const built = runCheck('rules', tree({ 'data/soup/content/rule-sections.json': SECTIONS, 'src/apps/soup/dist/soup/rule-sections.json': SECTIONS }));
     assert.equal(built.code, 0, built.lines.join('\n'));
   });
 
   it('finds the copy as second even where the content folder holds no rule-sections.json', () => {
-    const result = runCheck('rules', tree({ 'src/apps/soup/data/review/rule-sections.json': SECTIONS }));
+    const result = runCheck('rules', tree({ 'data/soup/review/rule-sections.json': SECTIONS }));
     assert.equal(result.code, 1);
-    assert.deepEqual(result.lines.slice(0, -1), [secondFinding('src/apps/soup/data/review/rule-sections.json')]);
+    assert.deepEqual(result.lines.slice(0, -1), [secondFinding('data/soup/review/rule-sections.json')]);
   });
 
   it('finds a word of the rules that holds a figure', () => {
-    const result = runCheck('rules', tree({ 'src/apps/soup/locales/rules.json': { intro: 'Four players sit' } }));
-    assert.ok(result.lines.includes('rules: src/apps/soup/locales/rules.json: rules.intro spells "four"; a rule\'s value is a slot'));
+    const result = runCheck('rules', tree({ 'src/soup/locales/rules.json': { intro: 'Four players sit' } }));
+    assert.ok(result.lines.includes('rules: src/soup/locales/rules.json: rules.intro spells "four"; a rule\'s value is a slot'));
   });
 });

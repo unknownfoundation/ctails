@@ -1,5 +1,5 @@
 // The host's tree, built from four small product dists and their overlapping family assets.
-import { copySourceFolder, writeFixtureMap } from '../../lib/roots.mjs';
+import { copySourceFolder } from '../../lib/roots.mjs';
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -23,7 +23,6 @@ const products = ['cloudsoup', 'cloudballoon', 'cloudforest', 'cloudsunset'];
 const ROBOTS = 'User-agent: *\nDisallow: /\n\nUser-agent: FirstBot\nAllow: /\n\nUser-agent: SecondBot\nAllow: /\n';
 const copyBuild = root => {
   cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
-  writeFixtureMap(root);
 };
 const runBuild = (root, command, ...args) => spawnSync(process.execPath, [`scripts/build/${command}.mjs`, ...args],
   { cwd: root, encoding: 'utf8' });
@@ -37,8 +36,8 @@ it('N24.03 and N035 standalone rebuilding keeps consumed bytes and prunes an obs
   const root = makeTree({
     [`${dist}/${site}/index.html`]: '<img src="owl.svg" alt="Owl">',
     [`${dist}/${retired}`]: 'unused part',
-    [`src/apps/${site}/owl.svg`]: owl,
-    [`src/apps/${site}/build.json`]: {},
+    [`src/${site}/owl.svg`]: owl,
+    [`src/${site}/build.json`]: {},
     LICENSE: 'Code licence',
     'LICENSE-CONTENT': 'Content licence',
   });
@@ -58,10 +57,9 @@ it('N24.03 and N035 standalone rebuilding keeps consumed bytes and prunes an obs
 
 function fixture() {
   const files = {
-    'src/apps/system/dist/system/index.html': 'sheet',
-    'src/family/config/robots-agents.json': { allowed: ['FirstBot', 'SecondBot'] },
-    'src/family/locales/masthead.json': { cloud: 'Cloud' },
-    'src/family/locales/bar.json': { products: { cloudsoup: 'Soup' } },
+    'src/shared/config/robots-agents.json': { allowed: ['FirstBot', 'SecondBot'] },
+    'src/shared/locales/masthead.json': { cloud: 'Cloud' },
+    'src/shared/locales/bar.json': { products: { cloudsoup: 'Soup' } },
     'scripts/check/weight/budgets.json': { default: 512000, sites: {} },
   };
   for (const product of products) {
@@ -70,20 +68,20 @@ function fixture() {
     files[`${dist}/${product}/parts/data.js`] = 'nested part';
     files[`${dist}/family/fonts/shared.woff2`] = 'same';
     files[`${dist}/family/logos/${product}.svg`] = product;
-    files[`src/apps/${product}/pages.json`] = { pages: { [`${product}/index.html`]: {} } };
-    files[`src/apps/${product}/build.json`] = {};
+    files[`src/${product}/pages.json`] = { pages: { [`${product}/index.html`]: {} } };
+    files[`src/${product}/build.json`] = {};
   }
   files[`${balloon}/index.html`] = 'cloudballoon' + inlineCatalogue({ storage: ['one', 'two'] });
-  files['src/apps/cloudballoon/config/rules/quiz.json'] = { twoAnswersEnabled: true };
-  files['src/apps/cloudballoon/data/catalogue.json'] = { areas: ['storage'], quizzes: [{ id: 'storage' }], smallestOfferedQuiz: 2 };
-  files['src/apps/cloudballoon/data/areas/storage.json'] = { id: 'storage', questions: [{ id: 'one' }, { id: 'two' }] };
+  files['src/cloudballoon/config/quiz-rules.json'] = { twoAnswersEnabled: true };
+  files['data/cloudballoon/catalogue.json'] = { areas: ['storage'], quizzes: [{ id: 'storage' }], smallestOfferedQuiz: 2 };
+  files['data/cloudballoon/areas/storage.json'] = { id: 'storage', questions: [{ id: 'one' }, { id: 'two' }] };
   files[`${balloon}/parts/data.js`] = part;
   files[`${balloon}/parts/parts.json`] = { parts };
   files[`${balloon}/parts/parts.js`] = renderListScript(parts);
-  files['src/apps/cloudballoon/build.json'] = {
+  files['src/cloudballoon/build.json'] = {
     parts: { out: 'cloudballoon/parts', files: [{ name: 'data', source: 'source.js' }] },
   };
-  files['src/apps/cloudforest/pages.json'].pages['cloudforest/deck.html'] = {};
+  files['src/cloudforest/pages.json'].pages['cloudforest/deck.html'] = {};
   files['src/apps/cloudforest/dist/cloudforest/deck.html'] = 'deck';
   const root = makeTree(files);
   return { root, out: join(root, 'dist') };
@@ -94,7 +92,7 @@ describe('the assembled site', () => {
 
   it('the root landing page uses the selected root’s current words', () => {
     const { root, out } = fixture();
-    const locale = join(root, 'src/family/locales/bar.json');
+    const locale = join(root, 'src/shared/locales/bar.json');
     for (const name of ['Broth', 'Stew']) {
       writeFileSync(locale, JSON.stringify({ products: { cloudsoup: name } }));
       assembleSite(root, out);
@@ -238,7 +236,7 @@ describe('the assembled site', () => {
   it('N036 assembly keeps both consumers of a shared asset and removes an obsolete page', () => {
     const { root, out } = fixture();
     copyBuild(root);
-    copySourceFolder('src/family/locales', join(root, 'src/family/locales'));
+    copySourceFolder('src/shared/locales', join(root, 'src/shared/locales'));
     for (const folder of ['scripts/lib', 'scripts/check/weight']) {
       cpSync(new URL('../../../' + folder, import.meta.url), join(root, folder), { recursive: true });
     }
@@ -298,9 +296,8 @@ describe('the assembled site', () => {
   it('reports the same delivered file bytes for a standalone and a custom assembly below a product', () => {
     const { root, out } = fixture();
     cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
-    writeFixtureMap(root);
-    copySourceFolder('src/family/locales', join(root, 'src/family/locales'));
-    const forest = 'src/apps/cloudforest';
+    copySourceFolder('src/shared/locales', join(root, 'src/shared/locales'));
+    const forest = 'src/cloudforest';
     const page = 'cloudforest/index.html';
     const address = 'cloudforest/packed.css';
     const source = `${forest}/source.css`;
@@ -312,7 +309,7 @@ describe('the assembled site', () => {
     writeFileSync(join(root, 'LICENSE-CONTENT'), 'Content licence');
     writeFileSync(join(root, source), body);
     writeFileSync(join(root, forest, 'build.json'), JSON.stringify({ styles: { files: [source], layer: 'cloud', out: address } }));
-    writeFileSync(join(root, forest, 'dist', page), html);
+    writeFileSync(join(root, 'src/apps/cloudforest', 'dist', page), html);
     for (const command of ['css', 'dist']) {
       const run = runBuild(root, command, 'cloudforest');
       assert.equal(run.status, 0, run.stderr + run.stdout);
@@ -325,8 +322,8 @@ describe('the assembled site', () => {
       assert.ok(result.stdout.split('\n').includes(`stylesheet\t${Buffer.byteLength(header + section)}\t${address}`));
       return result.stdout;
     };
-    const standalone = inventory(join(root, forest, 'dist'));
-    const assembly = join(root, 'src/apps/cloudsoup/assembled-probe');
+    const standalone = inventory(join(root, 'src/apps/cloudforest', 'dist'));
+    const assembly = join(root, 'src/cloudsoup/assembled-probe');
     for (const destination of [out, assembly]) {
       const run = runBuild(root, 'site', `--out=${destination}`);
       assert.equal(run.status, 0, run.stderr + run.stdout);
@@ -337,14 +334,14 @@ describe('the assembled site', () => {
 
   it('a plain distribution writes the page and its dependencies without a delivery record', () => {
     const product = 'cloudsoup';
-    const app = `src/apps/${product}`;
+    const app = `src/${product}`;
     const page = `${product}/index.html`;
     const asset = `${product}/owl.svg`;
     const html = '<img src="owl.svg" alt="Owl">';
     const owl = '<svg xmlns="http://www.w3.org/2000/svg"/>';
     const root = makeTree({
       [`${app}/build.json`]: {},
-      [`${app}/dist/${page}`]: html,
+      [`${`src/apps/${product}`}/dist/${page}`]: html,
       [`${app}/owl.svg`]: owl,
       LICENSE: 'Code licence',
       'LICENSE-CONTENT': 'Content licence',
@@ -353,7 +350,7 @@ describe('the assembled site', () => {
     assert.equal(existsSync(join(root, '.cache/build-records')), false);
     const run = runBuild(root, 'dist', product);
     assert.equal(run.status, 0, run.stderr + run.stdout);
-    const dist = join(root, app, 'dist');
+    const dist = join(root, 'src/apps', product, 'dist');
     assert.equal(readFileSync(join(dist, page), 'utf8'), html);
     assert.equal(readFileSync(join(dist, asset), 'utf8'), owl);
     assert.deepEqual(readdirSync(dist, { recursive: true, withFileTypes: true })
@@ -467,7 +464,7 @@ describe('the assembled site', () => {
   for (const [kind, file] of [['scripts', 'balloon.js'], ['styles', 'balloon.css']]) {
     it(`refuses a missing declared output for ${kind}`, () => {
       const { root, out } = fixture();
-      const path = join(root, 'src/apps/cloudballoon/build.json');
+      const path = join(root, 'src/cloudballoon/build.json');
       const manifest = JSON.parse(readFileSync(path, 'utf8'));
       writeFileSync(path, JSON.stringify({ ...manifest, [kind]: { out: `cloudballoon/${file}` } }));
       assert.throws(() => assembleSite(root, out), new RegExp(file));
@@ -516,7 +513,7 @@ describe('the assembled site', () => {
     ['an extra file', (out) => writeFileSync(join(out, 'cloudsoup/notes.txt'), 'keep')],
     ['a replaced file', (out) => writeFileSync(join(out, 'cloudsoup/index.html'), 'keep')],
     ['an extra directory', (out) => mkdirSync(join(out, 'extras'))],
-    ['a symlink', (out, root) => symlinkSync(join(root, 'src/apps'), join(out, 'extras'))],
+    ['a symlink', (out, root) => symlinkSync(join(root, 'src'), join(out, 'extras'))],
   ]) {
     it(`refuses ${label} inside an existing publication`, () => {
       const { root, out } = fixture();

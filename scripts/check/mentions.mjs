@@ -14,7 +14,7 @@ const WORKING_FOLDER = /(?<![\w.\\-])\.tmp\b(?!(?:\/scratch)?\/?(?:$|[\s`'")\]}>
 const AI = /\b(AI|assistants?|agents?|LLMs?|Claude|Codex|Gemini|GPT|Copilot)\b/i;
 // a code span that is one id joined by hyphens, an address's `#` or `?` before it allowed; or the address of a built
 // page of a site (`cloudsoup/generative-ai/index.html`, with its `#` or `?`), a folder of ids joined by hyphens
-const CODE_ID = /`(?:[#?]?[a-z0-9]+(?:-[a-z0-9]+)+|(?:cloud[a-z]+|system)(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*\/index\.html(?:[#?][a-z0-9=&-]+)?)`/g;
+const CODE_ID = /`(?:[#?]?[a-z0-9]+(?:-[a-z0-9]+)+|(?:cloud[a-z]+)(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*\/index\.html(?:[#?][a-z0-9=&-]+)?)`/g;
 const STATE_QUERY = /`\?[a-z][a-z0-9-]*=[a-z0-9,-]+(?:&[a-z][a-z0-9-]*=[a-z0-9,-]+)*`/g;
 const PROJECTS = new RegExp('\\b(?:' + [
   ['render', 'iq'].join(''), ['service', 'decoder'].join('-'), ['service', 'sunsets'].join('-'),
@@ -22,7 +22,7 @@ const PROJECTS = new RegExp('\\b(?:' + [
 ].join('|') + ')\\b|(?<![\\w-])' + ['pipe', 'line'].join('') + '(?![\\w-])', 'i');
 // AWS's own names of Cloud Soup's areas and services (the converted area and card records), which a doc may write as they are:
 // "Generative AI" is an area, "SageMaker AI" a service; the longest first, so a name is taken out whole
-const SOUP_AREAS = join(ROOT, 'src/apps/cloudsoup/data/areas');
+const SOUP_AREAS = join(ROOT, 'data/cloudsoup/areas');
 const AWS_NAMES = (pathExists(SOUP_AREAS) ? walk(SOUP_AREAS, (n) => n.endsWith('.json')) : [])
   .flatMap(file => {
     const area = JSON.parse(read(file));
@@ -78,13 +78,13 @@ function scanSource(file) {
   }
 }
 
-const appRoots = APPS.map(app => join(ROOT, 'src/apps', app));
+const appRoots = APPS.flatMap(app => ['src', 'data'].map(folder => join(ROOT, folder, app)));
 const roots = only ? [...appRoots, join(ROOT, 'docs', only)] : [ROOT];
 for (const file of roots.flatMap(root => walk(root))) {
   const path = rel(file);
   if (path.endsWith('.md')) {
     scanDocument(file);
-  } else if ((!/^src\/apps\/[^/]+\/data\//.test(path) || path.endsWith('.schema.json')) &&
+  } else if ((!/^data\/[^/]+\//.test(path) || path.startsWith('data/cloudforest/content/') || path.endsWith('.schema.json')) &&
     /\.(?:m?js|py|css|html|svg|json|ya?ml)$/.test(path)) {
     scanSource(file);
   } else continue;

@@ -5,7 +5,6 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { writeFixtureMap } from '../../lib/roots.mjs';
 
 const CHECKS = fileURLToPath(new URL('../../../scripts/check/', import.meta.url));
 const JSON_INDENT = 2;
@@ -30,7 +29,7 @@ const write = (root, path, content) => {
 export function makeTree(files = {}) {
   const root = mkdtempSync(join(tmpdir(), 'check-test-'));
   trees.push(root);
-  mkdirSync(join(root, 'src/apps'), { recursive: true });
+  mkdirSync(join(root, 'src'), { recursive: true });
   for (const [path, content] of Object.entries(files)) write(root, path, content);
   if (Object.hasOwn(files, 'tests/lib/roots.mjs') || Object.hasOwn(files, 'tests/lib/build-reference.mjs')) copySourceFiles(root);
   return root;
@@ -45,9 +44,6 @@ export function copySourceFiles(root, { timestamp } = {}) {
     copyFileSync(new URL('../../../' + path, import.meta.url), destination);
     if (timestamp) utimesSync(destination, timestamp, timestamp);
   }
-  const map = join(root, 'scripts/repository/source-locations.json');
-  writeFixtureMap(root);
-  if (timestamp) utimesSync(map, timestamp, timestamp);
 }
 
 // Make the fixture's Git population independent of the surrounding repository.

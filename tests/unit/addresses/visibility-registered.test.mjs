@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { Script } from 'node:vm';
-import { forestStateLabels, reachedState, readSystemState, registeredAddresses } from '../../addresses/registered.mjs';
+import { forestStateLabels, reachedState, registeredAddresses } from '../../addresses/registered.mjs';
 
 const PRODUCT = 'cloudsoup';
 const FOREST_LABELS = forestStateLabels(fileURLToPath(new URL('../../../',import.meta.url)));
@@ -21,8 +21,6 @@ const EFS_NAME = 'Amazon Elastic File System';
 const BALLOON_REVIEW = 'cloudballoon/index.html?state=question&q=5&steps=12';
 const FOREST_END = 'cloudforest/index.html?screen=end&seats=3';
 const SUNSET_DATE = 'cloudsunset/index.html?at=2026-12';
-const SYSTEM_SOUNDS = 'system/sounds.html#cloudsoup';
-const SYSTEM_DESIGN = 'system/index.html#cloudsoup';
 const SOUP_S3_RESULTS = ['storage/amazon-s3', 'security/amazon-macie', 'analytics/amazon-athena',
   'analytics/aws-lake-formation', 'migration/aws-transfer-family'];
 const SOURCES_REVIEW = { id: 'aws-verified-access-application-requests' };
@@ -212,29 +210,6 @@ function reachedSunset(date, { address = SUNSET_DATE, slider = '30', expanded = 
   }, { product: 'cloudsunset', address, phone: false });
 }
 
-function systemSound({ path = SYSTEM_SOUNDS, title = 'Cloud sounds', heading = 'Cloud Soup', count = 1,
-  marker = 'ready', level = '3 dB', hasSample = true, actual = {}, levels = 1, paintedHeading = true, mute = false } = {}) {
-  const selector = '.snd-play';
-  const specimens = {
-    ':is(h2, h3)': { checkVisibility: () => paintedHeading, textContent: heading },
-    [selector]: hasSample ? {} : null,
-  };
-  const target = {
-    querySelector: name => specimens[name] ?? null,
-    querySelectorAll: name => name === selector ? Array(count).fill({}) : Array(levels).fill({ textContent: level }),
-  };
-  const url = new URL(path, 'file:///build/');
-  return inDocument(readSystemState, {
-    title,
-    elements: {},
-    location: { pathname: url.pathname, hash: url.hash, search: url.search, ...actual },
-    ids: {
-      cloudsoup: target,
-      'snd-data': { textContent: JSON.stringify({ words: { unavailable: 'Sound unavailable' } }) },
-    },
-    documentElement: { dataset: { sounds: marker } },
-  }, SYSTEM_SOUNDS, { title: 'Cloud sounds', heading: 'Cloud Soup', specimen: selector, count: 1, mute });
-}
 
 describe('Registered addresses', () => {
   describe('Registered state of Cloud Soup', () => {
@@ -656,77 +631,11 @@ describe('Registered addresses', () => {
     });
   });
 
-  describe('Registered state of System', () => {
-    it('N124 refuses a design heading whose filled and quiet button examples were removed', () => {
-      const address = 'system/index.html#b-button';
-      const title = 'The design system';
-      const heading = 'A button, quiet and filled';
-      const expected = { title, heading, specimens: [['.btn:not(.btn-quiet)', 24], ['.btn-quiet', 24]] };
-      const reached = (filled, quiet) => inDocument(readSystemState, {
-        title, elements: {}, location: { pathname: '/build/system/index.html', search: '', hash: '#b-button' },
-        ids: { 'b-button': {
-          querySelector: selector => selector === ':is(h2, h3)' ? { ...painted, textContent: heading } : null,
-          querySelectorAll: selector => Array.from({ length: {
-            '.btn:not(.btn-quiet)': filled, '.btn-quiet': quiet,
-          }[selector] ?? 0 }, () => painted),
-        } },
-      }, address, expected);
-      assert.equal(reached(24, 24), true);
-      assert.equal(reached(0, 0), false);
-      assert.equal(reached(24, 0), false);
-    });
-
-    it('N124 a design section calls for a single visible example when no count is stated', () => {
-      const address = 'system/index.html#who';
-      const title = 'The design system';
-      const reached = tables => inDocument(readSystemState, {
-        title, elements: {}, location: { pathname: '/build/system/index.html', search: '', hash: '#who' },
-        ids: { who: {
-          querySelector: selector => selector === ':is(h2, h3)' ? { ...painted, textContent: 'Who has what' } : null,
-          querySelectorAll: selector => selector === 'table' ? tables : [],
-        } },
-      }, address, { title, heading: 'Who has what', specimens: [['table']] });
-      assert.equal(reached([painted]), true);
-      assert.equal(reached([]), false);
-      assert.equal(reached([{ checkVisibility: () => false }]), false);
-      assert.equal(reached([painted, painted]), false);
-      assert.equal(inDocument(readSystemState, {
-        title, elements: {}, location: { pathname: '/build/system/index.html', search: '', hash: '#who' },
-        ids: { who: { querySelector: () => ({ ...painted, textContent: 'Who has what' }) } },
-      }, address, { title, heading: 'Who has what', specimens: [] }), false);
-    });
-
-    it('N125 rejects the same product fragment on the other System document', () => {
-      assert.equal(systemSound(), true);
-      assert.equal(systemSound({ path: SYSTEM_DESIGN }), false, 'The valid fragment on the other document must fail');
-      assert.equal(systemSound({ title: 'The design system' }), false);
-      assert.equal(systemSound({ actual: { hash: '#cloudsunset' } }), false);
-      assert.equal(systemSound({ actual: { search: '?sound=off' } }), false);
-    });
-
-    it('N124 checks the specimen heading, count and available sound sample', () => {
-      assert.equal(systemSound(), true);
-      assert.equal(systemSound({ heading: 'Cloud Sunset' }), false);
-      assert.equal(systemSound({ count: 0 }), false);
-      assert.equal(systemSound({ marker: 'partial' }), false);
-      assert.equal(systemSound({ hasSample: false }), false);
-      assert.equal(systemSound({ levels: 0 }), false);
-      assert.equal(systemSound({ paintedHeading: false }), false);
-      assert.equal(systemSound({ level: '' }), false);
-      assert.equal(systemSound({ level: 'Sound unavailable' }), false);
-    });
-
-    it('RR.06 R100 N124 a muted sound observation requires Sound unavailable', () => {
-      assert.equal(systemSound({ mute: true, level: 'Sound unavailable' }), true);
-      assert.equal(systemSound({ mute: true }), false);
-    });
-  });
-
   describe('Registered address discovery', () => {
     it('names both declarations of a repeated literal state while keeping the plain page and distinct states', context => {
       const root = mkdtempSync(join(tmpdir(), 'registered-addresses-'));
       context.after(() => rmSync(root, { recursive: true, force: true }));
-      const app = join(root, 'src/apps', PRODUCT);
+      const app = join(root, 'src', PRODUCT);
       mkdirSync(app, { recursive: true });
       const path = join(app, 'pages.json');
       const plain = { page: STORAGE, state: '', shows: 'Storage' };

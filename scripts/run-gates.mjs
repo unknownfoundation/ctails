@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { browserExecutable } from '../tests/lib/browser.mjs';
 import { reviewBuildEnvironment } from './build/review-addresses.mjs';
-import { ALL_PRODUCTS, PUBLIC_PRODUCTS, ROOT } from './build/places.mjs';
+import { ALL_PRODUCTS, PUBLIC_PRODUCTS, requireBuildManifest, ROOT } from './build/places.mjs';
 import { checkFiles } from './check/all.mjs';
 import { REPORT_FOLDERS, resolveReportPath } from './test/report-run.mjs';
 
@@ -124,6 +124,7 @@ function runGates(label, gates, filename, { allProducts = false } = {}) {
       }
       try {
         prerequisite?.();
+        if (command === 'npm') requireBuildManifest(ROOT);
       } catch (error) {
         results.blocked.push(`${name} (${error.message})`);
         continue;

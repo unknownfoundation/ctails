@@ -12,8 +12,7 @@ const findings = [];
 const products = APPS.filter(site => PUBLIC_PRODUCTS.includes(site));
 let pagesRead = 0;
 let stylesheetsRead = 0;
-const systemScope = only === 'system' && APPS.includes(only);
-if (!products.length && !systemScope) {
+if (!products.length) {
   findings.push(only ? `src/apps/${only}/dist: no product build to inspect` : 'src/apps: no public product build to inspect');
 }
 for (const site of products) {
@@ -34,5 +33,4 @@ for (const site of products) {
   findings.push(...findWrappedPaintFaults(css.map(file => file.text).join('\n'), inlineClasses).map(fault => site + ' ' + fault));
 }
 const reads = [[pagesRead, 'built pages'], [stylesheetsRead, 'stylesheets']];
-if (systemScope) reads.unshift([1, 'site', undefined, 'outside the public paint check']);
 report('wrapped-paint', findings, reads);

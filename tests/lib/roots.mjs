@@ -2,7 +2,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { builtFiles, openBuildReference, requireBuiltHtml } from './build-reference.mjs';
+import { builtFiles, openBuildReference, referenceSourceFile, requireBuiltHtml } from './build-reference.mjs';
 import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -15,7 +15,7 @@ const PAGE_END = /[?#]/;
 const sources = openSourceFiles(ROOT);
 const normalizeSourceName = path => (path instanceof URL ? fileURLToPath(path) : path).replace(/\/$/, '');
 
-export const resolveSourcePath = path => sources.resolvePhysicalFile(normalizeSourceName(path));
+export const resolveSourcePath = path => sources.resolvePhysicalFile(resolve(ROOT, normalizeSourceName(path)));
 export const resolveSourceUrl = path => pathToFileURL(resolveSourcePath(path));
 export const listSourceEntries = path => sources.entries(normalizeSourceName(path));
 export const listSourceNames = path => listSourceEntries(path).map(entry => entry.name);
@@ -24,21 +24,13 @@ export function listSourceMembers(folder) {
     ? [entry.name, ...listSourceMembers(join(normalizeSourceName(folder), entry.name)).map(name => join(entry.name, name))]
     : [entry.name]);
 }
-export function writeFixtureMap(root, moved = {}) {
-  writeFileSync(join(root, 'scripts/repository/source-locations.json'), JSON.stringify({ schemaVersion: 1, moved }) + '\n');
-}
-
 export function copyFixtureFiles(root, paths) {
-  const moved = {};
-  for (const logical of paths.toSorted()) {
-    const source = resolveSourcePath(logical);
-    const physical = relative(ROOT, source);
-    const destination = join(root, physical);
+  for (const path of paths.toSorted()) {
+    const source = resolveSourcePath(path);
+    const destination = join(root, relative(ROOT, source));
     mkdirSync(dirname(destination), { recursive: true });
     copyFileSync(source, destination);
-    if (logical !== physical) moved[logical] = physical;
   }
-  writeFixtureMap(root, moved);
 }
 
 export function copySourceFolder(folder, destination) {
@@ -51,7 +43,7 @@ export function copySourceFolder(folder, destination) {
   }
 }
 
-// An executable copy keeps original physical module neighbours and the matching location map.
+// An executable copy keeps physical module neighbours.
 export function copySourceTree(destination, folders, include = () => true) {
   function listFilesIn(folder) {
     return listSourceEntries(folder).flatMap(entry => {
@@ -71,8 +63,8 @@ export function sitesOf(which, args = []) {
   if (!which) return [];
   const root = resolve(flag(args, 'root', ROOT));
   const sources = openSourceFiles(root);
-  const sites = (which === 'all' ? sources.entries('src/apps').map(entry => entry.name) : [which]).filter(site =>
-    /^[a-z][a-z0-9-]*$/.test(site) && sources.exists(join(root, 'src/apps', site, 'pages.json')));
+  const sites = (which === 'all' ? sources.entries('src').map(entry => entry.name) : [which]).filter(site =>
+    /^[a-z][a-z0-9-]*$/.test(site) && sources.exists(join(root, 'src', site, 'pages.json')));
   const against = flag(args, 'against', '');
   if (which !== 'all' || !against) return sites;
   const reference = openBuildReference(against, root);
@@ -86,7 +78,7 @@ export function sitesOf(which, args = []) {
     return selected;
   } finally { reference.close(); }
 }
-export const registry = (site, root = ROOT) => JSON.parse(openSourceFiles(root).read(join(root, 'src/apps', site, 'pages.json'), 'utf8'));
+export const registry = (site, root = ROOT) => JSON.parse(openSourceFiles(root).read(join(root, 'src', site, 'pages.json'), 'utf8'));
 // the pages the press sweep visits: the sample a site names (`tests/presses/<site>.sweep.json`), in its order, or
 // every page of its registry; a sample page the registry does not hold stops the run
 export function sweepOf(reg, sample) {
@@ -110,8 +102,8 @@ export function pageAndRest(page, address) {
 }
 
 function addressesOf(root, site) {
-  const path = join(root, 'src/apps', site, 'pages.json');
-  return new Set(openSourceFiles(root).exists(path) ? registry(site, root).states.map(knownAs) : []);
+  const path = referenceSourceFile(root, site, 'pages.json');
+  return new Set(path ? JSON.parse(readFileSync(path, 'utf8')).states.map(knownAs) : []);
 }
 
 // a state as a registry holds it: its page and its state, for a state of one page is no state of another

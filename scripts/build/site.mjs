@@ -59,8 +59,8 @@ function collect(root) {
   const sources = new Map();
   let shared = 0;
   for (const product of PUBLIC_PRODUCTS) {
-    const app = join(root, 'src/apps', product);
-    const dist = join(app, 'dist');
+    const app = join(root, 'src', product);
+    const dist = join(root, 'src/apps', product, 'dist');
     const home = requireFile(join(dist, product, 'index.html'), 'product home');
     const { pages } = JSON.parse(openSourceFiles(root).read(join(app, 'pages.json'), 'utf8'));
     const manifest = JSON.parse(openSourceFiles(root).read(join(app, 'build.json'), 'utf8'));

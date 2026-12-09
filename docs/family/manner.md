@@ -15,7 +15,7 @@ Build an object from flat, rounded shapes. Keep one main object in view and grou
 
 ## Product Palettes
 
-The palettes assign a ground, object colours and ink to each product. Open the [palette tokens](../../src/family/tokens/palettes.tokens.json) to change a role or inspect its contrast pair.
+The palettes assign a ground, object colours and ink to each product. Open the [palette tokens](../../src/shared/tokens/palettes.tokens.json) to change a role or inspect its contrast pair.
 
 | Product | Ground | Object and Ink Treatment |
 |---|---|---|
@@ -26,7 +26,7 @@ The palettes assign a ground, object colours and ink to each product. Open the [
 
 ## Logos and Icons
 
-Each logo puts its product drawing on the family cloud. The smaller bar form enlarges the product shape and drops the fine detail. Use the [family asset registry](../../src/family/assets/assets.json) to find the two versions. AWS artwork keeps its original shapes and serves as a [service label](icons.md).
+Each logo puts its product drawing on the family cloud. The smaller bar form enlarges the product shape and drops the fine detail. Use the [family asset registry](../../src/shared/assets/assets.json) to find the two versions. AWS artwork keeps its original shapes and serves as a [service label](icons.md).
 
 Soup's diagrams put AWS artwork on light rounded backings and use the product inks for links and zone edges. The zone interiors use the page's paper ground.
 
@@ -38,7 +38,7 @@ A portrait beside a player's printed name is decorative. Forest draws animals an
 
 ## Motion
 
-Use the [motion scale](../../src/family/tokens/scale.tokens.json) for durations and curves. Move through transform and opacity.
+Use the [motion scale](../../src/shared/tokens/scale.tokens.json) for durations and curves. Move through transform and opacity.
 
 | Tempo | Use |
 |---|---|

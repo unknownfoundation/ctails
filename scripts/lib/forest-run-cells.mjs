@@ -10,10 +10,10 @@ import { ladderGame as ladder } from '../../src/cloudforest/engine/games/game-la
 import { lastCardGame } from '../../src/cloudforest/engine/games/game-last-card.mjs';
 import { selectedOffer } from '../../src/cloudforest/engine/offer.mjs';
 import { createTableEngine as tableEngine } from '../../src/cloudforest/engine/table.mjs';
-import { seatsForTable } from '../../src/apps/cloudforest/lib/table-seats.mjs';
+import { seatsForTable } from '../../src/cloudforest/engine/table-seats.mjs';
 import { createSeededRandom } from '../../src/shared/adapters/random.mjs';
 
-const APP = 'src/apps/cloudforest/';
+const APP = 'src/cloudforest/';
 const ENGINES = {'last-card':lastCardGame,ladder,collect,flash};
 const STRATEGIES = ['neutral','strategic'];
 const TIMEOUTS = ['none','periodic','all'];
@@ -63,11 +63,11 @@ export function forestRunInputs() {
   const areaOrder = deck.parts.map(part=>part.id);
   const hash = createHash('sha256').update(JSON.stringify({deck:deck.fingerprint,cards:deck.cards,areaOrder,book,settings}));
   const sourceFiles = openSourceFiles();
-  const sources = [...sourceFiles.listRoleFiles(APP+'lib').filter(name=>name.endsWith('.mjs'))
+  const sources = [...['engine', 'adapters', 'managers', 'views'].flatMap(folder => sourceFiles.listRoleFiles(APP+folder)).filter(name=>name.endsWith('.mjs'))
     .map(name=>sourceFiles.locate(name)),
     ...readdirSync(new URL('./',import.meta.url)).filter(name=>/^forest-run.*\.mjs$/.test(name)).sort()
       .map(name=>new URL(name,import.meta.url)),
-    new URL('../test/forest-runs.mjs',import.meta.url), sourceFiles.locate('src/family/lib/random.mjs')];
+    new URL('../test/forest-runs.mjs',import.meta.url), sourceFiles.locate('src/shared/adapters/random.mjs')];
   for (const source of sources) hash.update(readFileSync(source));
   return {deck,book,settings,areaOrder,fingerprint:hash.digest('hex')};
 }

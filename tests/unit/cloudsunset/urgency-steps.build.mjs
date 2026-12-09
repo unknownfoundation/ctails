@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { SOON_STEPS } from '../../../src/cloudsunset/chronology/urgency.mjs';
 import { resolvePeriodSoon as periodSoonOn, resolveSoonStep as soonOn } from '../../../src/cloudsunset/build/register-model.mjs';
 
-const SETTINGS = resolveSourceUrl('src/apps/cloudsunset/config/site.json');
+const SETTINGS = resolveSourceUrl('src/cloudsunset/config/site.json');
 // the scale's limits: an end is near up to nearDays days away, mid up to midDays, far beyond
 const { nearDays: NEAR_DAYS, midDays: MID_DAYS } = JSON.parse(readFileSync(fileURLToPath(SETTINGS), 'utf8'));
 const DAY_MS = 24 * 60 * 60 * 1000;

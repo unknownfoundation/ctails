@@ -7,7 +7,7 @@ import { readFileSync} from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const APP = fileURLToPath(new URL('../../../src/apps/cloudsoup/', import.meta.url));
+const APP = fileURLToPath(new URL('../../../src/cloudsoup/', import.meta.url));
 const LIB = join(APP, 'lib');
 const TESTS = fileURLToPath(new URL('./', import.meta.url));
 const CODE_FOLDERS = ['build', 'components', 'consts', 'features', 'lib'];

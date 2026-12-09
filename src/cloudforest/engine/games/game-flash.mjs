@@ -1,6 +1,6 @@
 // A board keeps its physical slots until the last verdict on it is acknowledged.
-import {doPicksMatchVerdict} from '../../../apps/cloudforest/lib/draw-cards.mjs';
-import {VERDICT_RIGHT} from '../../../apps/cloudforest/consts/states.mjs';
+import {doPicksMatchVerdict} from '../deck/draw-cards.mjs';
+import {VERDICT_RIGHT} from '../states.mjs';
 import {GAME} from '../offer.mjs';
 import {clockwiseSeat} from '../hands.mjs';
 import {countFlashBoards,selectFlashBoardQuestions,findFlashBoardSize,prepareFlash} from './flash-supply.mjs';

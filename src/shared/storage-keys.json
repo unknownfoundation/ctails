@@ -91,31 +91,31 @@
       "manager": "Balloon answers",
       "owner": "the product (its logic)",
       "can": "read an area and add a right answer",
-      "file": "src/apps/cloudballoon/features/answers.mjs"
+      "file": "src/cloudballoon/adapters/answer-history.mjs"
     },
     {
       "manager": "Forest answers",
       "owner": "the product (its logic)",
-      "file": "src/apps/cloudforest/features/answers.mjs",
+      "file": "src/cloudforest/adapters/answer-history.mjs",
       "can": "read an area, add a right answer and count what is left"
     },
     {
       "manager": "Forest saved-game",
       "owner": "the product (its logic)",
-      "file": "src/apps/cloudforest/features/saved-game.mjs",
-      "keyFile": "src/apps/cloudforest/lib/table-snapshot.mjs",
+      "file": "src/cloudforest/adapters/checkpoint-store.mjs",
+      "keyFile": "src/cloudforest/adapters/table-snapshot.mjs",
       "can": "restore, replace and clear the game in progress, and prune unused snapshots of the current format and remove retired snapshots"
     },
     {
       "manager": "Forest settings",
       "owner": "the product (its logic)",
-      "file": "src/apps/cloudforest/features/settings.mjs",
+      "file": "src/cloudforest/adapters/table-settings.mjs",
       "can": "read and commit table settings and retain typed names through a reset"
     },
     {
       "manager": "the sound",
       "owner": "the family (`features/sound.js`)",
-      "file": "src/family/features/sound.js",
+      "file": "src/shared/sound/sound-preference.js",
       "can": "say whether sound is on, switch it, forget"
     }
   ]

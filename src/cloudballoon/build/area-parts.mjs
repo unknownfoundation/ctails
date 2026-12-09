@@ -25,7 +25,7 @@ export function encodeAreaPart(id, questions) {
   const services = Object.fromEntries([...serviceIds].map(key => {
     const { name, field, href, icon, reportName, reportField } = SERVICES_BY_CARD_KEY[key];
     if (icon === undefined) return [key, { name, field, href, iconSrc: null }];
-    const image = icon && openSourceFiles(SOURCE_ROOT).read(join(SITE_SOURCE_FOLDER, '../../family/assets/icons/aws', icon));
+    const image = icon && openSourceFiles(SOURCE_ROOT).read(join(SOURCE_ROOT, 'src/shared/assets/icons/aws', icon));
     const iconSrc = image ? 'data:image/svg+xml;base64,' + image.toString('base64') : null;
     return [key, { name, field, icon, iconSrc, href, reportName, reportField }];
   }));

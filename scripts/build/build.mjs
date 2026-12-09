@@ -1,4 +1,4 @@
-// Builds one site whole: its pages (src/apps/<site>/build.mjs), its one stylesheet (css.mjs), its one script (js.mjs), then
+// Builds one site whole: its pages (src/<site>/build.mjs), its one stylesheet (css.mjs), its one script (js.mjs), then
 // every file its pages load into its dist/ (dist.mjs). Stops at the first step that fails.
 //
 //   node scripts/build/build.mjs <site>
@@ -17,8 +17,8 @@ if (!ALL_PRODUCTS.includes(site) || extra.length) {
   console.error('usage: node scripts/build/build.mjs <' + ALL_PRODUCTS.join('|') + '>');
   process.exit(2);
 }
-const hasScripts = 'scripts' in JSON.parse(openSourceFiles().read(join(ROOT, 'src/apps', site, 'build.json'), 'utf8'));
-const steps = [[openSourceFiles().locate(join('src/apps', site, 'build.mjs'))], [join(HERE, 'css.mjs'), site], [join(HERE, 'js.mjs'), site], [join(HERE, 'dist.mjs'), site]];
+const hasScripts = 'scripts' in JSON.parse(openSourceFiles().read(join(ROOT, 'src', site, 'build.json'), 'utf8'));
+const steps = [[openSourceFiles().locate(join('src', site, 'build.mjs'))], [join(HERE, 'css.mjs'), site], [join(HERE, 'js.mjs'), site], [join(HERE, 'dist.mjs'), site]];
 for (const args of steps) {
   if (args[0] === join(HERE, 'js.mjs') && !hasScripts) continue;
   const r = spawnSync(process.execPath, args, { stdio: 'inherit' });

@@ -26,7 +26,7 @@ function resolveEntryIcon(item, files) {
   if (icon === null) return null;
   const file = icon.kind === ICON_PACKAGE ? icon.file : ENTRY_ICON_FILES[icon.value] ?? icon.value;
   if (SERVICE_ICON_FILE.test(file)) {
-    if (!openSourceFiles().exists(join(PACKAGE_FOLDER, file))) warn(`AWS icon package: ${item.id} takes ${file}, which src/family/assets/icons/aws/ lacks`);
+    if (!openSourceFiles().exists(join(PACKAGE_FOLDER, file))) warn(`AWS icon package: ${item.id} takes ${file}, which src/shared/assets/icons/aws/ lacks`);
     return 'aws/' + file;
   }
   if (!files.has(file)) warn(`${item.id}: missing family icon ${file}`);

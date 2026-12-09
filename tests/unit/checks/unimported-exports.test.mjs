@@ -3,8 +3,8 @@ import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const MODULE = 'src/apps/soup/lib/dates.mjs';
-const READER = 'src/apps/soup/features/read.mjs';
+const MODULE = 'src/soup/lib/dates.mjs';
+const READER = 'src/soup/features/read.mjs';
 const SOURCE = 'export const day = 1;\nexport const month = 2;\n';
 
 describe('unimported exports', () => {
@@ -23,7 +23,7 @@ describe('unimported exports', () => {
     const result = runCheck('unimported-exports', makeTree({
       [MODULE]: SOURCE,
       [READER]: "export { day as today } from '../lib/dates.mjs';",
-      'tests/read.test.mjs': "import { today } from '../src/apps/soup/features/read.mjs';\nconst { month: m } = await import('../src/apps/soup/lib/dates.mjs');",
+      'tests/read.test.mjs': "import { today } from '../src/soup/features/read.mjs';\nconst { month: m } = await import('../src/soup/lib/dates.mjs');",
     }));
     assert.equal(result.code, 0, result.lines.join('\n'));
   });
@@ -32,7 +32,7 @@ describe('unimported exports', () => {
     const result = runCheck('unimported-exports', makeTree({
       [MODULE]: SOURCE,
       [READER]: '// month\nshow(day);',
-      'src/apps/soup/build.json': { scripts: { parts: [MODULE, READER] } },
+      'src/soup/build.json': { scripts: { parts: [MODULE, READER] } },
     }));
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('unimported-exports: ' + MODULE + ':2: month has no importer'));
@@ -78,7 +78,7 @@ describe('unimported exports', () => {
   it('does not treat an import of a same-spelled name in another module as a reader', () => {
     const result = runCheck('unimported-exports', makeTree({
       [MODULE]: SOURCE,
-      'src/apps/soup/lib/other.mjs': 'export const day = 1;',
+      'src/soup/lib/other.mjs': 'export const day = 1;',
       [READER]: "import { day } from '../lib/other.mjs';",
     }));
     assert.equal(result.code, 1);

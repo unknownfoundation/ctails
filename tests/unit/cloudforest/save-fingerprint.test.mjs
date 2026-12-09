@@ -9,7 +9,7 @@ import { APP } from '../../../src/cloudforest/build/paths.mjs';
 import { readForest } from '../../../src/cloudforest/build/content.mjs';
 import { resolveSourcePath } from '../../lib/roots.mjs';
 
-const readRecord = name => JSON.parse(readFileSync(resolveSourcePath(join(APP, 'data', name + '.json')), 'utf8'));
+const readRecord = name => JSON.parse(readFileSync(resolveSourcePath(join(APP, '../../data/cloudforest', name + '.json')), 'utf8'));
 
 function fingerprintWith(change = {}) {
   return readForest(name => {

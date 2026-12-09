@@ -38,7 +38,7 @@ function checkIcon(reader, soup, judge, item, path, localIcons, localFiles) {
     const file = localFiles.get(item.icon.value) ?? item.icon.value;
     if (SERVICE_ICON_FILE.test(file)) icon(file, path + '.value');
     else expect(/^[a-z0-9-]+\.svg$/.test(file) &&
-      openSourceFiles(reader.root).isRegularFile(join('src/family/assets/icons', file)),
+      openSourceFiles(reader.root).isRegularFile(join('src/shared/assets/icons', file)),
     path + '.value', 'no family artwork file ' + file);
   }
 }

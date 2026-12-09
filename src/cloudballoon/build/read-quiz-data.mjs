@@ -3,7 +3,7 @@ import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 import { join } from 'node:path';
 import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from './paths.mjs';
 
-const readQuizRecord = name => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(SITE_SOURCE_FOLDER, 'data', name + '.json'), 'utf8'));
+const readQuizRecord = name => JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(SOURCE_ROOT, 'data/cloudballoon', name + '.json'), 'utf8'));
 export const catalogue = readQuizRecord('catalogue');
 export const ABOUT_RECORD = readQuizRecord('about');
 export const areaFiles = catalogue.areas.map(id => readQuizRecord('areas/' + id));

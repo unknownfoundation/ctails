@@ -4,7 +4,7 @@ import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 import search from '../../../src/shared/locales/search.json' with { type: 'json' };
 
-const catalogue = 'src/family/locales/search.json';
+const catalogue = 'src/shared/locales/search.json';
 
 describe('Search the web rules', () => {
   after(removeTrees);

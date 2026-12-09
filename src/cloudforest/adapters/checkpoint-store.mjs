@@ -1,7 +1,7 @@
 // The head runs before styles so a restoring table never flashes the catalogue.
 import {readStoredProgress} from '../../shared/adapters/stored-progress.mjs';
-import { restoreTime } from '../../apps/cloudforest/lib/table-time.mjs';
-import { CURRENT_GAME_KEY, RETIRED_GAME_KEYS, snapshotKey, snapshotKeys, snapshotVersion, isSnapshot, samePosition } from '../../apps/cloudforest/lib/table-snapshot.mjs';
+import { restoreTime } from '../engine/table-time.mjs';
+import { CURRENT_GAME_KEY, RETIRED_GAME_KEYS, snapshotKey, snapshotKeys, snapshotVersion, isSnapshot, samePosition } from './table-snapshot.mjs';
 function hasSavedGame(origin,pointer,keys) {
   try { return keys.includes(origin.localStorage.getItem(pointer)); }
   catch { return false; }

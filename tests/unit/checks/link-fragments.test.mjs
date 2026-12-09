@@ -4,14 +4,14 @@ import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
 const SOUP = 'src/apps/cloudsoup/dist/cloudsoup/index.html';
-const SYSTEM = 'src/apps/system/dist/system/sounds.html';
+const SUNSET = 'src/apps/cloudsunset/dist/cloudsunset/index.html';
 const ASSEMBLED = 'dist/index.html';
 
 describe('fragments in links to AWS', () => {
   after(removeTrees);
   for (const [path, markup] of [
     [SOUP, '<a href="https://docs.aws.amazon.com/example.html#section">Guide</a>'],
-    [SYSTEM, "<a href='//AWS.amazon.com/example/?a=1&amp;b=2#'>Announcement</a>"],
+    [SUNSET, "<a href='//AWS.amazon.com/example/?a=1&amp;b=2#'>Announcement</a>"],
     [ASSEMBLED, '<a HREF=https://repost.aws/example&#35;section>Article</a>'],
     [SOUP, '<a href="https://bucket.s3.amazonaws.com/example#section">File</a>'],
   ]) {

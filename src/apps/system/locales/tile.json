@@ -1,9 +1,0 @@
-{
-  "heading": "A service without an AWS icon: the grey letter tile",
-  "lead": "AWS’s tile form in the product’s grey, the service’s first letter in its ink, mixed with AWS’s own icons and never letters for all. Cloud Soup, Cloud Balloon and Cloud Sunset use the first letter when a service has no AWS icon.",
-  "caption": {
-    "cloudsoup": "Beside an AWS icon, on its light edge",
-    "cloudballoon": "A quiz’s row: its services’ tiles overlapping",
-    "cloudsunset": "A row’s icon, beside an AWS icon"
-  }
-}

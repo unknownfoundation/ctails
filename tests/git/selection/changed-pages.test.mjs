@@ -21,7 +21,7 @@ function write(root, path, bytes) {
 it('reads a Git build tree at the site root and fails for an unbuilt reference', t => {
   const root = mkdtempSync(join(tmpdir(), 'page-reference-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, 'src/apps/fixture/pages.json', '{}');
+  write(root, 'src/fixture/pages.json', '{}');
   write(root, 'src/apps/fixture/dist/index.html', '<p>Before</p>');
   const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' });
   git('init', '-q');
@@ -43,7 +43,7 @@ it('reads only the local Git build tree when the site is inside a larger checkou
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const site = join(root, 'products/site');
   write(root, 'src/apps/fixture/dist/index.html', '<p>Other build</p>');
-  write(site, 'src/apps/fixture/pages.json', '{}');
+  write(site, 'src/fixture/pages.json', '{}');
   write(site, 'src/apps/fixture/dist/index.html', '<p>Local build</p>');
   const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' });
   git('init', '-q');
@@ -60,7 +60,7 @@ it('every comparison uses a prepared reference and refuses a source-only revisio
   const root = mkdtempSync(join(tmpdir(), 'unbuilt-reference-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const site = 'cloudsoup';
-  write(root, 'src/apps/cloudsoup/pages.json', '{"states":[]}');
+  write(root, 'src/cloudsoup/pages.json', '{"states":[]}');
   const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' });
   git('init', '-q');
   git('add', '.');
@@ -101,7 +101,7 @@ it('N013 selects both published pages that consume a changed deferred image', t 
   const consumers = ['cloudsoup/areas/storage/index.html', 'cloudsoup/services/object-storage/index.html'];
   const image = 'cloudsoup/icons/storage.svg';
   for (const tree of [reference, candidate]) {
-    write(tree, 'src/apps/cloudsoup/pages.json', '{}');
+    write(tree, 'src/cloudsoup/pages.json', '{}');
     write(tree, dist + consumers[0], '<img loading="lazy" src="../../icons/storage.svg?size=small" alt="">');
     write(tree, dist + consumers[1], '<img loading="lazy" src="/cloudsoup/icons/storage.svg" alt="">');
     write(tree, dist + 'cloudsoup/terms/index.html', '<img loading="lazy" src="../icons/terms.svg" alt="">');

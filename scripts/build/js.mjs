@@ -1,6 +1,6 @@
 // Bundles a site's script from its parts: one file a feature (the side column's drawer, search, the dialog…), all run
 // in one function in the list's order, so they share the core's names (`d`, `$`, `view()`…). A page opened from disk loads no ES module (Chrome refuses a module from file://), so the parts are joined by
-// the build, not imported by the page. The list is the `scripts` part of the site's src/apps/<site>/build.json:
+// the build, not imported by the page. The list is the `scripts` part of the site's src/<site>/build.json:
 // { "out": "<path in dist>", "head": [the comment's lines over the bundle], "parts": [file, …] }, each file given from
 // the repository's root. It fails on a missing or repeated part. The family listener reads the family and product
 // bindings supplied before the parts. Each part reads address parameters by name from PARAM, built from pages.json.
@@ -46,9 +46,9 @@ const BUNDLE_FILE = 'bundle.js';
 const SYNTAX_ERROR_LINE = /^[^\n]*?:(\d+)\n/;
 
 const site = process.argv[2];
-const buildPath = site && join(ROOT, 'src/apps', site, 'build.json');
+const buildPath = site && join(ROOT, 'src', site, 'build.json');
 const list = buildPath && openSourceFiles().exists(buildPath) && JSON.parse(openSourceFiles().read(buildPath, 'utf8')).scripts;
-if (!list) { console.error('usage: node scripts/build/js.mjs <site> (src/apps/<site>/build.json, its "scripts")'); process.exit(2); }
+if (!list) { console.error('usage: node scripts/build/js.mjs <site> (src/<site>/build.json, its "scripts")'); process.exit(2); }
 let faults = 0;
 
 function fault(message) {
@@ -134,18 +134,20 @@ function exportedNames(file) {
 function isPartDependency(file, specifier, dependency) {
   if (SIBLING.test(specifier)) return true;
   if (!RELATIVE_MODULE.test(specifier)) return false;
-  const app = `src/apps/${site}/`;
-  const fromFeature = file.startsWith(app + 'features/');
-  const fromComponent = file.startsWith(app + 'components/');
-  const progressRecord = 'src/family/features/adapters/stored-progress-record.mjs';
-  const progressReader = 'src/family/features/stored-progress.mjs';
-  return fromFeature && (dependency === progressReader || dependency === progressRecord) ||
+  const app = `src/${site}/`;
+  const isPure = path => ['lib/', 'engine/', 'reference/', 'chronology/'].some(folder => path.startsWith(app + folder));
+  const fromFeature = ['features/', 'managers/', 'adapters/'].some(folder => file.startsWith(app + folder));
+  const fromComponent = ['components/', 'views/'].some(folder => file.startsWith(app + folder));
+  const progressRecord = 'src/shared/adapters/stored-progress-record.mjs';
+  const progressReader = 'src/shared/adapters/stored-progress.mjs';
+  return isPure(file) && (isPure(dependency) || dependency === app + 'adapters/table-snapshot.mjs') ||
+    fromFeature && (dependency === progressReader || dependency === progressRecord) ||
     file === progressReader && dependency === progressRecord ||
-    file === 'src/family/components/source-links/source-links.mjs' &&
-      ['src/family/lib/source-addresses.mjs', 'src/family/lib/source-policy.mjs'].includes(dependency) ||
-    (fromFeature || fromComponent) && dependency.startsWith(app + 'lib/') ||
-    fromComponent && (dependency.startsWith(app + 'components/') ||
-      dependency === 'src/family/components/source-links/web-search-link.mjs');
+    file === 'src/shared/views/sources/source-links.mjs' &&
+      ['src/shared/lib/source-addresses.mjs', 'src/shared/lib/source-policy.mjs'].includes(dependency) ||
+    (fromFeature || fromComponent) && ['lib/', 'engine/', 'reference/', 'chronology/', 'adapters/', 'managers/', 'views/'].some(folder => dependency.startsWith(app + folder)) ||
+    fromComponent && (['components/', 'views/'].some(folder => dependency.startsWith(app + folder)) ||
+      dependency === 'src/shared/views/sources/web-search-link.mjs');
 }
 
 // what one import line of a part comes to: nothing, when it is the form's own; a fault, otherwise
@@ -203,11 +205,11 @@ function checkParses(text, sections) {
 const body = [];
 const owners = new Map();
 const partPaths = new Set();
-const keyboardPart = 'src/family/features/keyboard.js';
+const keyboardPart = 'src/shared/interaction/keyboard.js';
 if (list.parts.includes(keyboardPart)) {
   for (const [name, file] of [
-    ['FAMILY_KEYBOARD', 'src/family/consts/keyboard.json'],
-    ['KEYBOARD', join('src/apps', site, 'consts', 'keyboard.json')],
+    ['FAMILY_KEYBOARD', 'src/shared/config/keyboard.json'],
+    ['KEYBOARD', join('src', site, 'config', 'keyboard.json')],
   ]) {
     const { keys } = JSON.parse(openSourceFiles().read(join(ROOT, file), 'utf8'));
     const bindings = keys.map(({ keys, action }) => ({ keys, action }));
@@ -215,7 +217,7 @@ if (list.parts.includes(keyboardPart)) {
     owners.set(name, BUILD_OWNER);
   }
 }
-const pagesPath = join(ROOT, 'src/apps', site, 'pages.json');
+const pagesPath = join(ROOT, 'src', site, 'pages.json');
 const params = openSourceFiles().exists(pagesPath) ? [...readRegisteredQueries(pagesPath, openSourceFiles().read).pageParams].sort() : [];
 if (params.length) {
   body.push({ owner: BUILD_OWNER, text: `  var REVIEW_QUERY = ${reviewQuerySource(process.env)};` });

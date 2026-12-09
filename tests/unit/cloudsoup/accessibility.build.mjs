@@ -7,12 +7,12 @@ import { runInNewContext } from 'node:vm';
 import { parse, walk, lineage, textOf } from '../../../scripts/check/html.mjs';
 import { buildSearchIndex as searchIndex } from '../../../src/cloudsoup/build/search-index.mjs';
 
-const read = path => readFileSync(resolveSourceUrl('src/apps/cloudsoup/' + path), 'utf8');
-const nodes = path => [...walk(parse(read('dist/cloudsoup/' + path + 'index.html')))];
+const read = path => readFileSync(resolveSourceUrl('src/cloudsoup/' + path), 'utf8');
+const nodes = path => [...walk(parse(read('../apps/cloudsoup/dist/cloudsoup/' + path + 'index.html')))];
 const card = nodes('storage/amazon-efs/');
 const hasClass = (node, cls) => (node.attributes?.class ?? '').split(' ').includes(cls);
 const inside = (node, name) => [...lineage(node.parent)].some(n => n.name === name);
-const css = read('dist/cloudsoup/cloudsoup.css');
+const css = read('../apps/cloudsoup/dist/cloudsoup/cloudsoup.css');
 
 describe('Soup accessibility review', () => {
   it('N1 reserves scroll padding and lets the kind tabs wrap at their content widths', () => {
@@ -38,7 +38,7 @@ describe('Soup accessibility review', () => {
       page.$$ = (_, parent) => parent === page.drop ? [first] : stops;
       for (const stop of stops) Object.assign(stop, { tabIndex: 0, closest: () => null, getClientRects: () => [{}],
         focus() { page.d.activeElement = stop; } });
-      runInNewContext(read('features/layer-keys.js'), page);
+      runInNewContext(read('managers/navigation/layer-keys.js'), page);
       for (const [shiftKey, target] of [[false, first], [true, field]]) {
         let prevented = false;
         page.moveFocus({ key: 'Tab', shiftKey, preventDefault() { prevented = true; } });
@@ -78,7 +78,7 @@ describe('Soup accessibility review', () => {
       assert.equal(table.attributes['aria-labelledby'], table.parent.attributes['aria-labelledby']);
       assert.equal(table.parent.attributes.tabindex, undefined);
     }
-    const sizing = read('features/table-columns.js');
+    const sizing = read('managers/scene/fit-comparison-tables.js');
     assert.ok(sizing.includes("removeAttribute('tabindex')") && sizing.includes('frame.tabIndex = 0'));
   });
   it('cycles between the first and last actions inside the drawer and skips inert controls', () => {
@@ -94,7 +94,7 @@ describe('Soup accessibility review', () => {
       return [opener, last, search];
     };
     page.familyNotices = { controls: () => [] };
-    runInNewContext(read('features/phone-layers.js'), page);
+    runInNewContext(read('managers/navigation/phone-layers.js'), page);
     for (const [from, shiftKey, to] of [[last, false, opener], [opener, true, last]]) {
       page.d.activeElement = from;
       page.trap({ key: 'Tab', shiftKey, preventDefault() {} }, drawer);

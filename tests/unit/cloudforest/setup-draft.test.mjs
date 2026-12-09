@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
-import {seatsForTable} from '../../../src/apps/cloudforest/lib/table-seats.mjs';
+import {seatsForTable} from '../../../src/cloudforest/engine/table-seats.mjs';
 
-const features = new URL('../../../src/apps/cloudforest/features/',import.meta.url);
+const features = new URL('../../../src/cloudforest/',import.meta.url);
 const PLAYER_ROWS = '.players li';
 const DRAW_ANIMAL_IMG = '.draw-animal img';
 const NAME_IN = '.name-in';

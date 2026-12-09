@@ -106,7 +106,7 @@ describe('foot', () => {
   });
 
   it('renders a specimen without a build line in a shell with publish values', () => {
-    const renderer = resolveSourceUrl('src/apps/cloudballoon/components/foot/foot.mjs');
+    const renderer = resolveSourceUrl('src/cloudballoon/views/foot.mjs');
     const markup = execFileSync(process.execPath, ['--input-type=module', '-e',
       `import { renderFoot as foot } from ${JSON.stringify(renderer.href)}; process.stdout.write(foot());`], {
       encoding: 'utf8', env: { ...process.env, SITE_BUILD_DATE: 'publish-date', SITE_BUILD_COMMIT: 'revision' },
@@ -116,7 +116,7 @@ describe('foot', () => {
   });
 
   it('refuses a footer template whose build slot is missing', () => {
-    const template = readFileSync(resolveSourceUrl('src/family/components/foot/foot.html'), 'utf8');
+    const template = readFileSync(resolveSourceUrl('src/shared/views/navigation/foot.html'), 'utf8');
     assert.throws(() => footWith({ template: template.replace('ft-in ft-build', 'ft-in'), buildDate: 'published' }), /build slot/);
   });
 

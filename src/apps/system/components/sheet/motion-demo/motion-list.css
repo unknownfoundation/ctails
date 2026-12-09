@@ -1,5 +1,0 @@
-@media (max-width: 51.99rem) {
-  .motion-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-block-end: var(--s-2); }
-  .motion-list > .mo { flex: 0 0 88%; min-inline-size: 0; scroll-snap-align: start; }
-}
-.motion-list:focus-visible { outline: var(--line) solid var(--sh-focus); outline-offset: var(--ring-gap); }

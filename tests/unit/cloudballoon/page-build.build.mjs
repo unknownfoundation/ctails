@@ -16,12 +16,12 @@ import { copySourceTree, resolveSourcePath } from '../../lib/roots.mjs';
 import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const app = 'src/apps/cloudballoon';
+const app = 'src/cloudballoon';
 const scratch = mkdtempSync(join(tmpdir(), 'balloon-pages-'));
-const page = join(scratch, app, 'dist/cloudballoon');
+const page = join(scratch, 'src/apps/cloudballoon/dist/cloudballoon');
 const read = path => readFileSync(path, 'utf8');
 const json = path => JSON.parse(read(path));
-const built = name => read(join(root, app, 'dist/cloudballoon', name));
+const built = name => read(join(root, 'src/apps/cloudballoon/dist/cloudballoon', name));
 function build() {
   return spawnSync(process.execPath, [openSourceFiles(scratch).locate(join(app, 'build.mjs'))], { encoding: 'utf8' });
 }
@@ -38,7 +38,7 @@ before(() => {
     mkdirSync(dirname(join(scratch, path)), { recursive: true });
     cpSync(join(root, path), join(scratch, path), { recursive: true, filter: source => !source.endsWith('/dist') });
   }
-  copySourceTree(scratch, [app, 'src/family']);
+  copySourceTree(scratch, [app, 'src/family', 'src/shared', 'data/' + app.split('/').at(-1)]);
 });
 after(() => rmSync(scratch, { recursive: true, force: true }));
 
@@ -74,12 +74,12 @@ it('the home lists quiz names and starts play from its area rows', async () => {
 });
 
 it('BM.04 D11 a topic without service artwork draws its letter tile', t => {
-  plant(t, app + '/data/catalogue.json', catalogue => {
+  plant(t, 'data/cloudballoon/catalogue.json', catalogue => {
     catalogue.quizzes.find(quiz => quiz.id === 'cost').icons = [];
   });
   const run = build();
   assert.equal(run.status, 0, run.stderr);
-  const page = builtDocument(read(join(scratch, app, 'dist/cloudballoon', 'index.html')));
+  const page = builtDocument(read(join(scratch, 'src/apps/cloudballoon/dist/cloudballoon', 'index.html')));
   const tile = page.querySelector('#home .qz[data-area=cost] .svc-icon.letter-tile');
   assert.ok(tile, 'Cost has a frame for its fallback artwork');
   assert.deepEqual(tile.children.map(child => child.localName), ['svg']);
@@ -87,7 +87,7 @@ it('BM.04 D11 a topic without service artwork draws its letter tile', t => {
 });
 
 it('BM.03 D07 the Balloon page selection rule has no retired choice note', () => {
-  const css = read(resolveSourcePath(join(app, 'components/page/page.css')));
+  const css = read(resolveSourcePath(join(app, 'styles/page.css')));
   assert.doesNotMatch(css, /\.choice-note\b/);
 });
 
@@ -360,7 +360,7 @@ for (const { state } of states) {
 }
 
 it('supplied label forms reach static markup and script words, and missing labels keep their locale', t => {
-  plant(t, app + '/data/catalogue.json', data => {
+  plant(t, 'data/cloudballoon/catalogue.json', data => {
     data.labels.push({ field: 'cloudballoon/labels.json#labels[' + data.labels.length + ']', key: 'next-question', text: 'Go on together', text_for_one: 'Go on' });
   });
   const run = build();
@@ -374,7 +374,7 @@ it('supplied label forms reach static markup and script words, and missing label
 });
 
 it('an unmapped label stops the build with the unknown key in the generated quiz catalogue', t => {
-  plant(t, app + '/data/catalogue.json', data => {
+  plant(t, 'data/cloudballoon/catalogue.json', data => {
     data.labels.push({ field: 'cloudballoon/labels.json#labels[' + data.labels.length + ']', key: 'unmapped-label', text: 'Extra', text_for_one: null });
   });
   const run = build();
@@ -390,7 +390,7 @@ it('the static quiz follows the translated order and punctuation of its phrases'
   change('pick', { withStatement: '{statement} BEFORE {choice}' });
   change('site', { masthead: '{product} ~ {cloud}' });
   const emptyAreas = new Set(['machine-learning', 'generative-ai', 'migration', 'cost', 'business-applications']);
-  plant(t, app + '/data/catalogue.json', catalogue => {
+  plant(t, 'data/cloudballoon/catalogue.json', catalogue => {
     catalogue.quizzes = catalogue.quizzes.filter(row => !emptyAreas.has(row.id));
   });
   const run = build();
@@ -415,11 +415,11 @@ it('a multi-answer list follows its own format inside the translated answer line
     words.line = '{answers} = {label}';
   });
   const source = path => pathToFileURL(openSourceFiles(scratch).locate(join(app, path))).href;
-  const { REVIEW_QUESTIONS: QUESTIONS } = await import(source('build/content.mjs'));
-  const { question } = await import(source('components/question/question.mjs'));
+  const { REVIEW_QUESTIONS: QUESTIONS } = await import(source('build/read-catalogue.mjs'));
+  const { renderQuestion } = await import(source('views/quiz/question.mjs'));
   const item = structuredClone(QUESTIONS[0]);
   item.choices.forEach((choice, index) => { choice.is_right = true; choice.text = 'Item ' + (index + 1); });
-  const line = question(item, 0).match(/<p class="static-answer"[^>]*>(.*?)<\/p>/s)[1];
+  const line = renderQuestion(item, 0).match(/<p class="static-answer"[^>]*>(.*?)<\/p>/s)[1];
   assert.ok(item.choices.length >= 2);
   assert.equal(line.replace(/<[^>]+>/g, ''), item.choices.map(choice => choice.text).reverse().join(' / ') + ' = Answer');
 });
@@ -438,7 +438,7 @@ it('the static report and the live catalogue use the length and misses of the sa
 
 for (const fixtureCount of [1, 5, 19, 20, 21, 60]) {
   it(`offers a pool of ${fixtureCount} in its own row and in All areas`, async t => {
-    plant(t, app + '/data/areas/cost.json', area => {
+    plant(t, 'data/cloudballoon/areas/cost.json', area => {
       const example = area.questions[0];
       area.questions = Array.from({ length: fixtureCount }, (_, index) => ({ ...example, id: 'fixture-' + index }));
     });
@@ -479,11 +479,11 @@ for (const fixtureCount of [1, 5, 19, 20, 21, 60]) {
 }
 
 it('the catalogue check requires an area with one question group in the ordinary quiz rows', t => {
-  plant(t, app + '/data/catalogue.json', data => {
+  plant(t, 'data/cloudballoon/catalogue.json', data => {
     const only = data.groups.find(group => group.area === 'cost');
     data.groups = data.groups.filter(group => group.area !== 'cost' || group.id === only.id);
   });
-  plant(t, app + '/data/areas/cost.json', area => {
+  plant(t, 'data/cloudballoon/areas/cost.json', area => {
     const group = area.questions[0].group;
     area.questions = area.questions.filter(question => question.group === group);
   });

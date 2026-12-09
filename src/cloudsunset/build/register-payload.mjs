@@ -1,6 +1,6 @@
 // The register data and words the browser reads.
 import { webSearchDatedEntryWords } from '../../../scripts/build/web-search-words.mjs';
-import { ENTRY_IDS_BY_ANCHOR } from '../../apps/cloudsunset/build/content.mjs';
+import { ENTRY_IDS_BY_ANCHOR } from './content.mjs';
 import { MONTH_NAMES } from '../views/register/date-text.mjs';
 import { WINDOW_SPAN_DAYS, WINDOW_START } from '../build/register-model.mjs';
 import { compareOrdered } from '../chronology/calendar.mjs';

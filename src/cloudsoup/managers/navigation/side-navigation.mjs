@@ -1,5 +1,5 @@
 // A service list expands only in the current area. Its area link also preserves the home alias.
-import { VIEW_AREA } from '../../../apps/cloudsoup/consts/views.mjs';
+import { VIEW_AREA } from '../../reference/views.mjs';
 
 export function prepareSideNavigation(page, areas, { buildAreaPagePath, buildCardPagePath, resolveAreaCycle }) {
   return areas.map(area => {

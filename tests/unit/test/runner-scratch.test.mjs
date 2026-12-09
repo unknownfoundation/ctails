@@ -1,5 +1,4 @@
 // Observe the working-directory request at the filesystem boundary without starting expensive child work.
-import { writeFixtureMap } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readdirSync, realpathSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
@@ -14,9 +13,9 @@ function scratchFixture() {
   const root = makeTree({
     '.gitignore': '.tmp/\nignored/\nreports/\n',
     'package.json': { version: '1.0.0', scripts: { build: 'node build.mjs' } },
-    'src/apps/cloudsunset/pages.json': { pages: {} },
-    'src/apps/cloudsunset/build.json': {},
-    'src/apps/cloudsunset/data/register/index.json': { checkedOn: '2000-01-01' },
+    'src/cloudsunset/pages.json': { pages: {} },
+    'src/cloudsunset/build.json': {},
+    'data/cloudsunset/register/index.json': { checkedOn: '2000-01-01' },
     'src/apps/cloudsunset/dist/cloudsunset/index.html': '<title>Sunset</title>',
     'src/subject.mjs': 'export const answer = 7;',
     'tests/unit/cloudsunset/probe.test.mjs': 'import { it } from "node:test"; it("probe", () => {});',
@@ -31,7 +30,6 @@ function scratchFixture() {
       syncBuiltinESMExports();`,
   });
   cpSync(new URL('scripts/', site), join(root, 'scripts'), { recursive: true });
-  writeFixtureMap(root);
   cpSync(new URL('tests/lib/', site), join(root, 'tests/lib'), { recursive: true });
   // The skipped-browser entry never opens addresses; it still calls its real child-log allocator.
   writeFileSync(join(root, 'tests/lib/shards.mjs'), `export const checkAddressObservations = () => {};

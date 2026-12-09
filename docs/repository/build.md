@@ -2,11 +2,12 @@
 
 Run commands from the repository root. The [package manifest](../../package.json) states the Node.js version. The build reads local data, settings, words and artwork. It produces the same files when the inputs match.
 
+Build runners require a package manifest in the source tree being built; they do not run a build from an enclosing folder. Commands that read Git history require their selected tree to be a Git working tree or a tracked part of one. An ignored or untracked source copy can build and run its own tests, but cannot borrow the enclosing repository's history.
+
 ## Build a Product
 
-Choose a product and use its configuration guide to find its settings. Open the listed page from the product’s `dist/` folder under `src/apps/<site>/`. Use the [assembled site](#assemble-and-serve) to follow the bar between products.
+Choose a product and use its configuration guide to find its settings. Open the listed page from the product’s `dist/` folder under `src/<site>/`. Use the [assembled site](#assemble-and-serve) to follow the bar between products.
 
-Build the four public products before System, or use the full build from a fresh checkout. The [System sheets](../system/states.md) use the built styles and sound resources.
 
 | Command | Home Page | Settings |
 |---|---|---|
@@ -14,7 +15,6 @@ Build the four public products before System, or use the full build from a fresh
 | `npm run build:product -- cloudballoon` | `cloudballoon/index.html` | [Cloud Balloon](../cloudballoon/config.md) |
 | `npm run build:product -- cloudforest` | `cloudforest/index.html` | [Cloud Forest](../cloudforest/config.md) |
 | `npm run build:product -- cloudsunset` | `cloudsunset/index.html` | [Cloud Sunset](../cloudsunset/config.md) |
-| `npm run build:product -- system` | `system/index.html` | [System](../system/config.md) |
 
 ## Build Manifest
 
@@ -31,11 +31,10 @@ Use the [product build](#build-a-product) from a fresh checkout. Run the distrib
 
 Open an app's manifest when changing what the build includes. The style list declares the output and the order within its layer. The script list declares the output, head and ordered parts. The distribution list adds resources that the browser requests.
 
-- [Cloud Soup manifest](../../src/apps/cloudsoup/build.json)
-- [Cloud Balloon manifest](../../src/apps/cloudballoon/build.json)
-- [Cloud Forest manifest](../../src/apps/cloudforest/build.json)
-- [Cloud Sunset manifest](../../src/apps/cloudsunset/build.json)
-- [System manifest](../../src/apps/system/build.json)
+- [Cloud Soup manifest](../../src/cloudsoup/build.json)
+- [Cloud Balloon manifest](../../src/cloudballoon/build.json)
+- [Cloud Forest manifest](../../src/cloudforest/build.json)
+- [Cloud Sunset manifest](../../src/cloudsunset/build.json)
 
 ## Assemble and Serve
 
@@ -47,7 +46,7 @@ npm run check -- links --assembled=dist
 npm run serve
 ```
 
-Open the address printed by the server. The assembled root page redirects to Cloud Soup and carries a link that works from disk. System remains a separate build.
+Open the address printed by the server. The assembled root page redirects to Cloud Soup and carries a link that works from disk.
 
 If the default port is occupied, pass zero to let the server choose an available loopback port.
 
@@ -67,10 +66,9 @@ The product build invokes one renderer before applying styles, scripts and resou
 
 ```text
 node src/cloudballoon/build.mjs
-node src/apps/cloudforest/build.mjs
-node src/apps/cloudsoup/build.mjs
-node src/apps/cloudsunset/build.mjs
-node src/apps/system/build.mjs
+node src/cloudforest/build.mjs
+node src/cloudsoup/build.mjs
+node src/cloudsunset/build.mjs
 ```
 
 ## Review Builds
@@ -81,11 +79,11 @@ Build the four public products with review addresses enabled before running the 
 SITE_REVIEW_ADDRESSES=1 npm run build
 ```
 
-A regular build opens public addresses and accepts a date query on Cloud Sunset. The publication check flags review queries in the assembled public output and the standalone System build. The umbrella test runs that check after a regular build, then builds with review addresses for the build tests and product acceptance.
+A regular build opens public addresses and accepts a date query on Cloud Sunset. The publication check flags review queries in the assembled public output. The umbrella test runs that check after a regular build, then builds with review addresses for the build tests and product acceptance.
 
 ## The Build Golden
 
-Once the owner accepts a commit, save the index of the assembled distribution and all five product distributions. The save command builds the accepted sources and stores each distribution’s identity, member paths and SHA-256 digests in the build-golden folder of the local reports folder, which git ignores. The strict comparison names added, removed or changed files and fails if the golden is absent or the built files differ.
+Once the owner accepts a commit, save the index of the assembled distribution and all four product distributions. The save command builds the accepted sources and stores each distribution’s identity, member paths and SHA-256 digests in the build-golden folder of the local reports folder, which git ignores. The strict comparison names added, removed or changed files and fails if the golden is absent or the built files differ.
 
 ```text
 npm run build:golden -- save
@@ -99,30 +97,12 @@ To compare two committed revisions, build each from its own sources rather than 
 node scripts/test/build-golden.mjs compare --base=HEAD^ --candidate=HEAD --scratch=<absolute-folder>
 ```
 
-The comparison names added, removed or changed delivered files and exits with status 1 if any differ or either revision cannot be read or built; invalid options give status 2. The base must contain all six distributions; a missing or empty candidate distribution contributes no files, so each missing file is named removed. Every delivered byte contributes to the file digest; the comparison makes no substitutions and forgives no differences.
+The comparison names added, removed or changed delivered files and exits with status 1 if any differ or either revision cannot be read or built; invalid options give status 2. The base must contain all five distributions; a missing or empty candidate distribution contributes no files, so each missing file is named removed. Every delivered byte contributes to the file digest; the comparison makes no substitutions and forgives no differences.
 
-To compare a working tree with a committed revision, give its absolute folder instead of the candidate revision. The same scratch rule applies to the candidate's repository. The comparison builds a copy of the present tracked files and unignored untracked files in scratch, skips deleted files and ignores distributions excluded by Git. It leaves the candidate's files outside scratch, index and HEAD unchanged. Each call builds the working tree afresh; the base revision's saved manifest is reused only for unchanged build inputs. The difference count names the working tree. A folder that is not a Git working tree, a failed candidate build or an inadmissible scratch location gives status 1.
+To compare a working tree with a committed revision, give its absolute folder instead of the candidate revision. The same scratch rule applies to the candidate's repository. The comparison builds a copy of the present tracked files and unignored untracked files in scratch, skips deleted files and ignores distributions excluded by Git. It leaves the candidate's files outside scratch, index and HEAD unchanged. Each call builds the working tree afresh; the base revision's saved manifest is reused only for unchanged build inputs. The difference count names the working tree. A folder that is not a Git working tree, a missing package manifest, a failed candidate build or an inadmissible scratch location gives status 1.
 
 ```text
 node scripts/test/build-golden.mjs compare --base=HEAD --candidate-tree=<absolute-folder> --scratch=<absolute-folder>
 ```
 
 The script, stylesheet and sound builders write no source paths or source file names into their delivered headers or section boundaries. Moving a listed source with its build list updated leaves the bundle bytes equal, provided the move preserves the builder's other rules and the source content. The comparison reports any change to a delivered address, authored content or other byte.
-
-## Design System Pages
-
-The five design-system pages are generated: [family](../family/ui-design-system.html), [Cloud Soup](../cloudsoup/ui-design-system.html), [Cloud Balloon](../cloudballoon/ui-design-system.html), [Cloud Forest](../cloudforest/ui-design-system.html) and [Cloud Sunset](../cloudsunset/ui-design-system.html). They edit the source document beside each page for prose, then run the generator from the repository root. The site checks compare every held page with a fresh rendering. The generator inlines `scripts/generate/design-system/frame.js` into each page, where it opens every specimen in a frame of its own width.
-
-```sh
-node scripts/generate/ui-design-system.mjs
-node scripts/check/ui-design-system.mjs
-```
-
-Each source opens with a title and orders its sections with `## Name {#section-id}`. A section can hold Markdown prose, links, lists and tables, and the following directives.
-
-| Directive | Input |
-|---|---|
-| `@tokens group` | A registered token group for the document. |
-| `@specimen module states product \| label` | A render module, comma-separated states, an optional product or `all`, and the specimen's label. |
-| `@rule statement \| test :: label` | A design rule and one or more executable test or check paths. A label is optional. |
-

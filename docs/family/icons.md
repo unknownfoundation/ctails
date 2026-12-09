@@ -1,6 +1,6 @@
 # Service Icons
 
-Use the family's AWS Architecture Icons to label the services they name. Keep the source artwork, proportions and filenames. Look up the bundled artwork in the [AWS icon inventory](../../src/family/config/aws-icon-files.json), which pairs filenames with file hashes.
+Use the family's AWS Architecture Icons to label the services they name. Keep the source artwork, proportions and filenames. Look up the bundled artwork in the [AWS icon inventory](../../src/shared/config/aws-icon-files.json), which pairs filenames with file hashes.
 
 ## Icon and Letter Tile
 

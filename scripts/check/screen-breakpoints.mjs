@@ -8,7 +8,7 @@ import {join} from 'node:path';
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { pathExists, ROOT, read, rel, report, walkAppCode } from './lib.mjs';
 
-const forest=join(ROOT,'src/apps/cloudforest');
+const forest=join(ROOT,'src/cloudforest');
 const sources=walkAppCode(forest,(name,path)=>/\.(?:css|m?js)$/.test(name) || openSourceFiles(ROOT).isTokenFile(path));
 sources.push(...[join(forest,'build.mjs')].filter(pathExists));
 const findings=[];

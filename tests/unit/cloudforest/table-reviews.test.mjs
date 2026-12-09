@@ -12,7 +12,7 @@ import { boardReviews } from '../../../src/cloudforest/build/board-review-parts.
 import { forest, ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
 
 describe('Table reviews on the generated deck', () => {
-  const registry = resolveSourceUrl('src/apps/cloudforest/pages.json');
+  const registry = resolveSourceUrl('src/cloudforest/pages.json');
   const groups = reviewTables(JSON.parse(readFileSync(registry,'utf8')).states);
   function position(game,address) {
     const {positions,fields}=JSON.parse(gunzipSync(Buffer.from(groups['review-'+game],'base64')));
@@ -38,7 +38,7 @@ describe('Table reviews on the generated deck', () => {
   });
 
   it('B.01 the Ladder turn recipe and its driver live with the build',()=>{
-    const build=new URL('../../../src/apps/cloudforest/build/',import.meta.url);
+    const build=new URL('../../../src/cloudforest/build/',import.meta.url);
     assert.equal(existsSync(resolveSourceUrl(new URL('ladder-review.mjs',build))),true);
     assert.equal(existsSync(resolveSourceUrl(new URL('review-position.mjs',build))),true);
   });

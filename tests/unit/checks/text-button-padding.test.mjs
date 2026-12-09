@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const family = 'src/family/components/button/button.css';
-const stylesheet = 'src/apps/cloudballoon/components/end-report/end-report.css';
+const family = 'src/shared/views/controls/button.css';
+const stylesheet = 'src/cloudballoon/views/quiz/end-report.css';
 const defaults = `:root {
   --button-default-padding: var(--s-2) var(--s-5);
   --button-compact-padding: var(--s-2) var(--s-4);
@@ -23,7 +23,7 @@ function check(css, button = defaults) {
   return runCheck('text-button-padding', makeTree({
     [family]: button,
     [stylesheet]: css,
-    'src/family/tokens/scale.tokens.json': scale,
+    'src/shared/tokens/scale.tokens.json': scale,
   }));
 }
 

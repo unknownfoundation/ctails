@@ -25,8 +25,8 @@ it('lists exactly the consumers of changed and removed resources, changed HTML a
   const after = join(root, 'after');
   const dist = 'src/apps/fixture/dist/cloud/';
   for (const tree of [before, after]) {
-    write(tree, 'src/apps/fixture/pages.json', '{}');
-    write(tree, 'src/apps/fixture/build.json', JSON.stringify({ parts: { out: 'cloud/parts', files: [{ name: 'one' }] } }));
+    write(tree, 'src/fixture/pages.json', '{}');
+    write(tree, 'src/fixture/build.json', JSON.stringify({ parts: { out: 'cloud/parts', files: [{ name: 'one' }] } }));
     write(tree, dist + 'a.html', '<link rel="stylesheet" href="look.css?v=1"><a href="b.html">Next</a>');
     write(tree, dist + 'look.css', '@import "nested/font.css";');
     write(tree, dist + 'nested/font.css', '@font-face{src:url("local%20face.woff2")}');
@@ -57,8 +57,8 @@ it('also lists pages whose built loader parts reference a changed runtime image'
   const after = join(root, 'after');
   for (const tree of [before, after]) {
     for (const site of ['cloudballoon', 'cloudsoup']) {
-      write(tree, 'src/apps/' + site + '/pages.json', '{}');
-      write(tree, 'src/apps/' + site + '/build.json', JSON.stringify({ parts: {
+      write(tree, 'src/' + site + '/pages.json', '{}');
+      write(tree, 'src/' + site + '/build.json', JSON.stringify({ parts: {
         out: site + '/parts', files: [{ name: 'questions' }]
       }}));
     }

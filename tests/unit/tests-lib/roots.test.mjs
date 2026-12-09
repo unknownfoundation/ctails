@@ -18,12 +18,14 @@ const MOVED = { page: CARD, state: '', design: 'cloudsoup/storage/index.html#ama
 const made = [];
 
 // a copy of the repository holding a site's registry, whose states are `states`
-function copyWith(states) {
+function copyWith(states, historical = false) {
   const dir = mkdtempSync(join(tmpdir(), 'roots-test-'));
   made.push(dir);
   mkdirSync(join(dir, 'src/apps', 'cloudsoup', 'dist'), { recursive: true });
   writeFileSync(join(dir, 'src/apps', 'cloudsoup', 'dist', 'index.html'), '<p>Page</p>');
-  writeFileSync(join(dir, 'src/apps', 'cloudsoup', 'pages.json'), JSON.stringify({ pages: {}, states: states.map((state) => ({ page: 'cloudsoup/storage/index.html', state })) }));
+  const source = join(dir, historical ? 'src/apps' : 'src', 'cloudsoup');
+  mkdirSync(source, { recursive: true });
+  writeFileSync(join(source, 'pages.json'), JSON.stringify({ pages: {}, states: states.map((state) => ({ page: 'cloudsoup/storage/index.html', state })) }));
   return dir;
 }
 
@@ -63,7 +65,7 @@ describe('roots', () => {
   });
 
   it('opens a root whose registry holds the state at the state\'s own page', () => {
-    const copy = copyWith(['']);
+    const copy = copyWith([''], true);
     const { a, done } = roots('cloudsoup', [`--against=${copy}`]);
     const known = { page: 'cloudsoup/storage/index.html', state: '', design: 'cloudsoup/index.html' };
     assert.ok(a.url(known.page, a.address(known)).endsWith('/src/apps/cloudsoup/dist/cloudsoup/storage/index.html'));

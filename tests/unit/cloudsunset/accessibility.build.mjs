@@ -5,19 +5,19 @@ import { describe, it } from 'node:test';
 import vm from 'node:vm';
 import { bindReadingSheet } from '../../../src/shared/interaction/reading-sheet.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
-import { observeHeronPeck } from '../../../src/apps/cloudsunset/lib/heron-peck.mjs';
+import { observeHeronPeck } from '../../../src/cloudsunset/managers/scene/heron-peck.mjs';
 import { resolveSourcePath } from '../../lib/roots.mjs';
 
 const read = path => readFileSync(resolveSourcePath(path), 'utf8');
-const app = 'src/apps/cloudsunset/';
-const built = app + 'dist/cloudsunset/';
+const app = 'src/cloudsunset/';
+const built = 'src/apps/cloudsunset/dist/cloudsunset/';
 const page = parse(read(built + 'index.html'));
 const css = read(built + 'cloudsunset.css');
 const elements = node => [...walk(node)].filter(child => child.type === 'element');
 const all = elements(page);
 const has = (node, name) => node.attributes.class?.split(' ').includes(name);
 const withClass = name => all.filter(node => has(node, name));
-const feature = name => read(app + 'features/' + name + '.js');
+const feature = name => read(app + name);
 
 function dialogAt(search) {
   const events = [];
@@ -34,7 +34,7 @@ function dialogAt(search) {
   dialog.querySelector = selector => selector === 'h2' ? title : close;
   dialog.close = () => { dialog.open = false; events.push(() => dialog.dispatchEvent(new Event('close'))); };
   dialog.showModal = () => { dialog.open = true; };
-  vm.runInNewContext(feature('about') + feature('focus'), {
+  vm.runInNewContext(feature('managers/register/about-dialog.js') + feature('managers/register/focus.js'), {
     document: {
       getElementById: id => id === 'about' ? dialog : title,
       querySelector: selector => ({ '.about-open': opener, '.fam-item': start })[selector],
@@ -87,7 +87,11 @@ describe('Cloud Sunset accessibility', () => {
       prepend: name => moveTo(dialOrder, 0, [name]),
       append: name => moveTo(dialOrder, dialOrder.length, [name]),
     };
-    vm.runInNewContext(feature('hero-order'), { dial, input: 'slider',
+    vm.runInNewContext(feature('managers/register/hero-order.js'), { dial, input: 'slider', root: {},
+      getComputedStyle: () => ({ getPropertyValue: name => {
+        assert.equal(name, '--q-register-wide');
+        return '(min-width: 64rem)';
+      } }),
       matchMedia: query => { assert.equal(query, '(min-width: 64rem)'); return wide; },
       document: { getElementById: () => 'finder' },
     });
@@ -124,7 +128,7 @@ describe('Cloud Sunset accessibility', () => {
         observe() {}
       }
       const observing = withObserver ? { IntersectionObserver: Observer } : {};
-      vm.runInNewContext(feature('heron-peck'), {
+      vm.runInNewContext(feature('managers/scene/heron-peck.js'), {
         HERO_HERON: '.hero-heron', PARAM: { peck: 'peck' }, params: new URLSearchParams('peck'),
         observeHeronPeck, window: observing, ...observing, document: { querySelector: () => bird },
         play(target, name) { classes.add(name); starts.push(name); },
@@ -162,7 +166,7 @@ describe('Cloud Sunset accessibility', () => {
         observe() {}
       }
       let runAfterDelay;
-      vm.runInNewContext(feature('heron-peck') + feature('drawing-replay'), {
+      vm.runInNewContext(feature('managers/scene/heron-peck.js') + feature('managers/scene/heron-replay.mjs') + feature('managers/scene/drawing-replay.mjs'), {
         observeHeronPeck, root: { hasAttribute: () => false },
         HERO_HERON: '.hero-heron', SUN_DISC: '.sun-disc', SEC_DRAWING: '.sec-drawing',
         window: { IntersectionObserver: Observer, setTimeout: task => { runAfterDelay = task; } }, IntersectionObserver: Observer,
@@ -242,7 +246,7 @@ describe('Cloud Sunset accessibility', () => {
   it('names each tile action and destination, and the slider only Date', () => {
     for (const button of withClass('cell-press')) {
       const day = new Date(button.attributes['data-to'] + 'T00:00:00Z');
-      const months = Object.values(JSON.parse(read('src/family/locales/month.json')));
+      const months = Object.values(JSON.parse(read('src/shared/locales/month.json')));
       const date = [day.getUTCDate(), months[day.getUTCMonth()], day.getUTCFullYear()].join(' ');
       assert.ok(textOf(button).includes('See the list on ' + date), date);
     }

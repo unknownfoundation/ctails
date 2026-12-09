@@ -15,7 +15,7 @@ test('the register and the moved dial use the same translated months, date order
   t.mock.method(fs, 'readFileSync', (file, ...args) => {
     const bytes = read(file, ...args);
     if (typeof file !== 'string') return bytes;
-    const logical = sources.logicalPathForPhysical(file);
+    const logical = sources.relativePath(file);
     if (!logical.includes('/locales/')) return bytes;
     const changes = {
       'announce.json': { asOf: '{date} selected' },
@@ -45,7 +45,7 @@ test('the register and the moved dial use the same translated months, date order
   assert.match(html, /class="sep"[^>]*>DOT</);
   assert.match(html, /class="row-arrow"[^>]*>ARROW</);
   const payload = html.match(/id="sunset-words">([^<]+)</)[1];
-  const core = ['src/apps/cloudsunset/lib/chronology/calendar.mjs', 'src/apps/cloudsunset/lib/chronology/urgency.mjs', 'src/apps/cloudsunset/features/core.js']
+  const core = ['src/cloudsunset/chronology/calendar.mjs', 'src/cloudsunset/chronology/urgency.mjs', 'src/cloudsunset/chronology/core.js']
     .map(path => read(resolveSourceUrl(path), 'utf8').replace(/^export /gm, '')).join('\n');
   const document = {
     getElementById: () => ({ textContent: payload, closest: () => ({}) }),

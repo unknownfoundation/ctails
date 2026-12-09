@@ -12,7 +12,7 @@ import {openTable} from './table-page.mjs';
 const LEAST_WORD = 12;
 const ROUNDING = 0.6;
 // the share of the card's width the words take and the corner's times the words, as the tokens hold them
-const tokens = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/cloudforest.tokens.json'),'utf8'));
+const tokens = JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/styles/cloudforest.tokens.json'),'utf8'));
 const tokenValue = name => {
   const found = JSON.stringify(tokens).match(new RegExp('"name":"'+name+'","\\$value":"([^"]+)"'));
   assert.ok(found,name);

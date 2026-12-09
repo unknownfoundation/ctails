@@ -6,7 +6,7 @@ Cloud Soup builds the reference from local area and card records. An area’s ca
 
 The index supplies the navigation order. The build validates the records it opens against their schemas and stops if a card names an unknown group.
 
-| File Under `src/apps/cloudsoup/data/` | What It Supplies | Schema Under `schemas/` |
+| File Under `data/cloudsoup/` | What It Supplies | Schema Under `schemas/` |
 |---|---|---|
 | `index.json` | Site name, tagline, AWS links, credits and area IDs in navigation order. | `index.schema.json` |
 | `areas/<area>.json` | Name, lead, page form, bowl names, groups, comparisons, systems and terms for an area. | `area.schema.json` |
@@ -15,7 +15,7 @@ The index supplies the navigation order. The build validates the records it open
 
 ### Fields and Relations
 
-The [index](../../src/apps/cloudsoup/data/schemas/index.schema.json), [area](../../src/apps/cloudsoup/data/schemas/area.schema.json), [card](../../src/apps/cloudsoup/data/schemas/cards.schema.json) and [uncovered search](../../src/apps/cloudsoup/data/schemas/uncovered.schema.json) schemas define the exact nested fields. Fields in the table are required. Nullable values represent an absent item, such as a link, icon or quotation.
+The [index](../../data/cloudsoup/schemas/index.schema.json), [area](../../data/cloudsoup/schemas/area.schema.json), [card](../../data/cloudsoup/schemas/cards.schema.json) and [uncovered search](../../data/cloudsoup/schemas/uncovered.schema.json) schemas define the exact nested fields. Fields in the table are required. Nullable values represent an absent item, such as a link, icon or quotation.
 
 | Key | Record | Type and Use |
 |---|---|---|
@@ -41,8 +41,8 @@ On the Storage area page, the Amazon Elastic File System card appears under File
 
 | File or Page | What to Look Up |
 |---|---|
-| [Storage area record](../../src/apps/cloudsoup/data/areas/storage.json) | The group with ID `file-system`. |
-| [Storage cards](../../src/apps/cloudsoup/data/cards/storage.json) | The card with ID `amazon-efs`, its group and its definition fields. |
+| [Storage area record](../../data/cloudsoup/areas/storage.json) | The group with ID `file-system`. |
+| [Storage cards](../../data/cloudsoup/cards/storage.json) | The card with ID `amazon-efs`, its group and its definition fields. |
 | `cloudsoup/storage/amazon-efs/index.html` | The card page with its definition and the File System comparison under Choosing. |
 
 A field reference identifies the value behind displayed text even when the page groups records. [Page Marks](../repository/conventions.md#page-marks) explains how the page carries the reference. [Dataset Fingerprint](../repository/conventions.md#dataset-fingerprint) explains the metadata delivered with the records.

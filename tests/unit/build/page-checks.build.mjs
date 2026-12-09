@@ -8,7 +8,7 @@ import { ROOT } from '../../lib/roots.mjs';
 
 it('P63 accepts each product’s configured name and slots, and refuses a similar word at build time', t => {
   for (const product of PRODUCTS) {
-    const { namesWithFigures } = readJson(ROOT, join('src/apps', product, 'config/site.json'));
+    const { namesWithFigures } = readJson(ROOT, join('src', product, 'config/site.json'));
     const allowed = namesWithFigures[0];
     const near = allowed + '9';
     const findings = [];
@@ -17,9 +17,9 @@ it('P63 accepts each product’s configured name and slots, and refuses a simila
     assert.deepEqual(findings, ['a figure typed into the word near: ' + near], product);
   }
   const root = archive(t);
-  const configPath = 'src/apps/cloudballoon/config/site.json';
+  const configPath = 'src/cloudballoon/config/site.json';
   const config = readJson(root, configPath);
-  const localePath = 'src/apps/cloudballoon/locales/site.json';
+  const localePath = 'src/cloudballoon/locales/site.json';
   const locale = readJson(root, localePath);
   config.namesWithFigures.push('Scratch balloon 7');
   writeJson(root, configPath, config);

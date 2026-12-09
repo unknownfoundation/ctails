@@ -74,15 +74,18 @@ function numericPaths(value,path='') {
 }
 
 for (const a of APPS) {
-  const A = join(ROOT, 'src/apps', a), dir = join(A, 'config', 'rules');
+  const A = join(ROOT, 'src', a);
+  const quiz = a === 'cloudballoon';
+  const dir = join(A, 'config', ...(quiz ? [] : ['rules']));
   if (!pathExists(dir)) continue;
-  const files = openSourceFiles(ROOT).entries(dir).map(entry => entry.name).filter((n) => n.endsWith('.json') && !n.endsWith('.schema.json')).sort();
-  const reader = join(A, RULE_READER);
-  if (!pathExists(reader)) findings.push(`src/apps/${a}: has config/rules/ and no ${RULE_READER}`);
+  const files = quiz ? (pathExists(join(dir, 'quiz-rules.json')) ? ['quiz-rules.json'] : []) : openSourceFiles(ROOT).entries(dir).map(entry => entry.name).filter((n) => n.endsWith('.json') && !n.endsWith('.schema.json')).sort();
+  if (!files.length) continue;
+  const reader = join(A, quiz ? 'build/quiz-rules.mjs' : RULE_READER);
+  if (!pathExists(reader)) findings.push(`src/${a}: has config/rules/ and no ${RULE_READER}`);
   const properties = new Set();
   for (const file of walkAppCode(A, name => /\.m?js$/.test(name))) {
     const source = read(file);
-    if (file !== reader && /config\/rules|['"]config['"]\s*,\s*['"]rules['"]|['"]rules['"]\s*,\s*[^)]*\.json/.test(code(source))) {
+    if (file !== reader && /config\/quiz-rules|quiz-rules\.json|config\/rules|['"]config['"]\s*,\s*['"]rules['"]|['"]rules['"]\s*,\s*[^)]*\.json/.test(code(source))) {
       findings.push(`${rel(file)}: reads config/rules/, which ${RULE_READER} alone reads`);
     }
     collectProperties(lexemes(source), properties);
@@ -95,25 +98,25 @@ for (const a of APPS) {
     if (a==='cloudforest') for (const key of numericPaths(rule)) {
       const line = numericRuleLine(ruleFile.slice(0, -'.json'.length), key);
       if (!line || typeof line.split('.').reduce((entry,part)=>entry?.[part],locale)!=='string') {
-        findings.push(`src/apps/${a}/config/rules/${ruleFile}: "${key}" has no rules mapping`);
+        findings.push(`src/${a}/config/rules/${ruleFile}: "${key}" has no rules mapping`);
       }
     }
     for (const key of Object.keys(rule)) {
       keysRead++;
-      if (!properties.has(key)) findings.push(`src/apps/${a}/config/rules/${ruleFile}: "${key}" has no code consumer`);
+      if (!properties.has(key)) findings.push(`src/${a}/config/rules/${ruleFile}: "${key}" has no code consumer`);
     }
   }
   // the rule sections stand once, in the app's content
-  for (const f of walk(A, (n) => n === RULE_SECTIONS_FILE)) {
-    if (rel(f) !== `src/apps/${a}/${RULE_SECTIONS_HOME}`) findings.push(`${rel(f)}: a second file of ${RULE_SECTIONS_FILE}; its one home is src/apps/${a}/${RULE_SECTIONS_HOME}`);
+  for (const f of [A, join(ROOT, 'data', a)].flatMap(folder => walk(folder, n => n === RULE_SECTIONS_FILE))) {
+    if (rel(f) !== `data/${a}/${RULE_SECTIONS_HOME}`) findings.push(`${rel(f)}: a second file of ${RULE_SECTIONS_FILE}; its one home is data/${a}/${RULE_SECTIONS_HOME}`);
   }
   // the games the site lists are the rules files
   const site = join(A, 'config', 'site.json');
   const games = pathExists(site) ? JSON.parse(read(site)).games : undefined;
   if (games) {
     const have = files.map((n) => n.replace(/\.json$/, ''));
-    for (const g of games) if (!have.includes(g)) findings.push(`src/apps/${a}: the game "${g}" has no config/rules/${g}.json`);
-    for (const g of have) if (!games.includes(g)) findings.push(`src/apps/${a}/config/rules/${g}.json: no game of config/site.json`);
+    for (const g of games) if (!have.includes(g)) findings.push(`src/${a}: the game "${g}" has no config/rules/${g}.json`);
+    for (const g of have) if (!games.includes(g)) findings.push(`src/${a}/config/rules/${g}.json: no game of config/site.json`);
   }
   // no figure and no count in a rules word but through a slot
   if (!pathExists(wordPath)) continue;
@@ -121,9 +124,9 @@ for (const a of APPS) {
   for (const [k, v] of strings(locale, 'rules', [])) {
     if (/^rules\.count[A-Z]/.test(k)) continue;
     const bare = v.replace(SLOT, ''), plain = NOT_A_RULE.reduce((t, p) => t.replace(new RegExp(p, 'gi'), ''), bare);
-    if (FIGURE.test(bare)) findings.push(`src/apps/${a}/locales/rules.json: ${k} holds a figure; a rule's value is a slot`);
+    if (FIGURE.test(bare)) findings.push(`src/${a}/locales/rules.json: ${k} holds a figure; a rule's value is a slot`);
     const count = [...COUNTS,...ORDINALS].find((c) => new RegExp(`\\b${c}\\b`, 'i').test(plain));
-    if (count) findings.push(`src/apps/${a}/locales/rules.json: ${k} spells "${count}"; a rule's value is a slot`);
+    if (count) findings.push(`src/${a}/locales/rules.json: ${k} spells "${count}"; a rule's value is a slot`);
   }
 }
 

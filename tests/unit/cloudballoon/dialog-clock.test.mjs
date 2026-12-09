@@ -52,8 +52,8 @@ function page() {
   });
   function $(selector) { return element(selector); }
   const run = code => runInContext(code, context);
-  const features = ['quiz-rows', 'timer', 'managers/scene/score-flight', 'managers/session/question-controls', 'managers/session/verdict-presentation', 'managers/session/report-presentation', 'question', 'dialogs', 'about', 'notice', 'leave-quiz'];
-  const featureSources = features.map(feature => readFileSync(resolveSourceUrl('src/apps/cloudballoon/features/' + feature + '.js'), 'utf8'));
+  const features = ['managers/session/quiz-visit.js', 'managers/session/answer-timer.js', 'managers/scene/score-flight.js', 'managers/session/question-controls.js', 'managers/session/verdict-presentation.js', 'managers/session/report-presentation.js', 'managers/session/quiz-session.js', 'managers/session/dialogs.js', 'managers/session/about.js', 'adapters/storage-notices.js', 'managers/session/leave-quiz.js'];
+  const featureSources = features.map(feature => readFileSync(resolveSourceUrl('src/cloudballoon/' + feature), 'utf8'));
   const clockSource = readFileSync(new URL('../../../scripts/build/clock-figure.mjs', import.meta.url), 'utf8').replace(/^export /gm, '');
   const timerBarSource = readFileSync(new URL('../../../src/cloudballoon/views/quiz/timer-bar.js', import.meta.url), 'utf8');
   run([wrappedSelectionSource, clockSource, ...featureSources, timerBarSource].join('\n'));

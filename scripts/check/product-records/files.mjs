@@ -31,6 +31,7 @@ function schemaName(product, stem) {
 function recordFiles(sources, folder, parent, findings, prefix) {
   const names = [];
   for (const entry of sources.entries(join(folder, parent))) {
+    if (!parent && entry.name === 'content' && entry.isDirectory()) continue;
     const name = parent ? parent + '/' + entry.name : entry.name;
     if (entry.isDirectory()) names.push(...recordFiles(sources, folder, name, findings, prefix));
     else if (entry.isFile()) names.push(name);
@@ -53,7 +54,7 @@ export function readJsonFile(root, file, findings) {
 }
 
 export function readProduct(root, product, findings) {
-  const prefix = 'src/apps/' + product + '/data/';
+  const prefix = 'data/' + product + '/';
   const folder = join(root, prefix);
   const sources = openSourceFiles(root);
   const records = new Map();

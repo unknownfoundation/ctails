@@ -17,17 +17,17 @@ const GLOSSARY = [
 ].join('\n');
 const tree = (changes = {}) => makeTree({
   'docs/repository/glossary.md': GLOSSARY,
-  'src/apps/soup/lib/reader.mjs': '// reader\n',
+  'src/soup/lib/reader.mjs': '// reader\n',
   ...changes,
 });
-const ICON_MANIFEST = 'src/family/config/aws-icon-files.json';
+const ICON_MANIFEST = 'src/shared/config/aws-icon-files.json';
 
 describe('names check', () => {
   after(removeTrees);
 
   it('N155 keeps the registered artwork name only at its original package path', () => {
     const original = 'Arch_Savings-Plans_64.svg';
-    const iconFolder = 'src/family/assets/icons';
+    const iconFolder = 'src/shared/assets/icons';
     const authored = `${iconFolder}/own/${original}`;
     const extra = `${iconFolder}/aws/Arch_Other_64.svg`;
     const nested = `${iconFolder}/aws/copies/${original}`;
@@ -68,33 +68,33 @@ describe('names check', () => {
     const glossary = GLOSSARY.replace('tile, slab', 'tile, slab, badge, ');
     const result = runCheck('names', tree({
       'docs/repository/glossary.md': glossary,
-      'src/apps/soup/features/example.css': '.old, .old, .badge {}',
-      'src/apps/soup/lib/example.css': '.tile {}',
-      'src/apps/soup/consts/example.css': '.slab {}',
+      'src/soup/features/example.css': '.old, .old, .badge {}',
+      'src/soup/lib/example.css': '.tile {}',
+      'src/soup/consts/example.css': '.slab {}',
     }));
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines.slice(0, -1), [
-      'names: src/apps/soup/consts/example.css: class ".slab" says "slab", which the glossary calls "card"',
-      'names: src/apps/soup/features/example.css: class ".old" names its history, its place in a row or a stop word',
-      'names: src/apps/soup/lib/example.css: class ".tile" says "tile", which the glossary calls "card"',
+      'names: src/soup/consts/example.css: class ".slab" says "slab", which the glossary calls "card"',
+      'names: src/soup/features/example.css: class ".old" names its history, its place in a row or a stop word',
+      'names: src/soup/lib/example.css: class ".tile" says "tile", which the glossary calls "card"',
     ]);
     assert.match(result.last, /2 banned words read, 0 word keys read, 0 icon manifests read, 3 findings$/);
   });
 
   it('uses the glossary for names of locale words', () => {
     const result = runCheck('names', tree({
-      'src/apps/soup/locales/side.json': { tile: { one: 'One', many: 'Many' }, absent: null, count: 4,
+      'src/soup/locales/side.json': { tile: { one: 'One', many: 'Many' }, absent: null, count: 4,
         ignored: ['Value'], nested: { fine: 'Shown' } },
     }));
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines.slice(0, -1), [
-      'names: src/apps/soup/locales/side.json: key "side.tile" says "tile", which the glossary calls "card"',
+      'names: src/soup/locales/side.json: key "side.tile" says "tile", which the glossary calls "card"',
     ]);
     assert.match(result.last, /2 banned words read, 2 word keys read, 0 icon manifests read, 1 finding$/);
   });
 
   it('allows a registered Forest game spelling only in its locale key position', () => {
-    const root = 'src/apps/cloudforest';
+    const root = 'src/cloudforest';
     const result = runCheck('names', tree({
       [root + '/config/site.json']: { games: ['last-card'] },
       [root + '/locales/rules.json']: { 'last-card': { ready: 'Ready' }, 'absent-game': 'Absent',
@@ -111,19 +111,19 @@ describe('names check', () => {
   });
 
   it('allows a registered Forest game spelling only in table-layout configuration', () => {
-    const root = 'src/apps/cloudforest/config';
+    const root = 'src/cloudforest/config';
     const result = runCheck('names', tree({
       [root + '/site.json']: { games: ['last-card'] },
       [root + '/table-layout.json']: { 'last-card': {}, 'unlisted-game': {} },
       [root + '/labels.json']: { 'last-card': {} },
-      'src/apps/soup/config/example.json': [{ tile: 1, fields: { Invalid_key: 2 } }],
+      'src/soup/config/example.json': [{ tile: 1, fields: { Invalid_key: 2 } }],
     }));
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines.slice(0, -1), [
       `names: ${root}/labels.json: config key "last-card" is not lowerCamel`,
       `names: ${root}/table-layout.json: config key "unlisted-game" is not lowerCamel`,
-      'names: src/apps/soup/config/example.json: config key "Invalid_key" is not lowerCamel',
-      'names: src/apps/soup/config/example.json: config key "tile" says "tile", which the glossary calls "card"',
+      'names: src/soup/config/example.json: config key "Invalid_key" is not lowerCamel',
+      'names: src/soup/config/example.json: config key "tile" says "tile", which the glossary calls "card"',
     ]);
   });
 
@@ -146,29 +146,29 @@ describe('names check', () => {
   });
 
   it('finds a file that is not kebab-case and one on the stop list', () => {
-    const result = runCheck('names', tree({ 'src/apps/soup/lib/BadName.mjs': '// x\n', 'src/apps/soup/lib/helpers.mjs': '// x\n' }));
-    assert.ok(result.lines.includes('names: src/apps/soup/lib/BadName.mjs: "BadName.mjs" is not kebab-case'));
-    assert.ok(result.lines.includes('names: src/apps/soup/lib/helpers.mjs: "helpers.mjs" is on the stop list'));
+    const result = runCheck('names', tree({ 'src/soup/lib/BadName.mjs': '// x\n', 'src/soup/lib/helpers.mjs': '// x\n' }));
+    assert.ok(result.lines.includes('names: src/soup/lib/BadName.mjs: "BadName.mjs" is not kebab-case'));
+    assert.ok(result.lines.includes('names: src/soup/lib/helpers.mjs: "helpers.mjs" is on the stop list'));
   });
 
   it('finds a class that says a word the glossary rules out', () => {
-    const result = runCheck('names', tree({ 'src/apps/soup/components/deck/deck.css': '.tile { color: red; }\n' }));
-    assert.ok(result.lines.includes('names: src/apps/soup/components/deck/deck.css: class ".tile" says "tile", which the glossary calls "card"'));
+    const result = runCheck('names', tree({ 'src/soup/components/deck/deck.css': '.tile { color: red; }\n' }));
+    assert.ok(result.lines.includes('names: src/soup/components/deck/deck.css: class ".tile" says "tile", which the glossary calls "card"'));
   });
 
   it('finds a words’ key that is not lowerCamel segments', () => {
-    const result = runCheck('names', tree({ 'src/apps/soup/locales/side.json': { Menu_Open: 'Open' } }));
-    assert.ok(result.lines.includes('names: src/apps/soup/locales/side.json: key "side.Menu_Open" is not lowerCamel segments'));
+    const result = runCheck('names', tree({ 'src/soup/locales/side.json': { Menu_Open: 'Open' } }));
+    assert.ok(result.lines.includes('names: src/soup/locales/side.json: key "side.Menu_Open" is not lowerCamel segments'));
   });
 });
 
 it('judges an invalid ancestor exactly once even when only deeper folders contain files', () => {
   const result = runCheck('names', tree({
-    'src/apps/soup/BadName/deep/one.js': '',
-    'src/apps/soup/BadName/other/two.js': '',
+    'src/soup/BadName/deep/one.js': '',
+    'src/soup/BadName/other/two.js': '',
   }));
   assert.equal(result.code, 1, result.lines.join('\n'));
   assert.deepEqual(result.lines.filter(line => line.includes('BadName:')), [
-    'names: src/apps/soup/BadName: "BadName" is not kebab-case',
+    'names: src/soup/BadName: "BadName" is not kebab-case',
   ]);
 });

@@ -58,7 +58,7 @@ for (const dist of roots) {
   }
 }
 
-const products = APPS.filter(site => pathExists(join(ROOT, 'src/apps', site, 'build.json')));
+const products = APPS.filter(site => pathExists(join(ROOT, 'src', site, 'build.json')));
 const sources = inspectSourceLinks({ sites: products, assembled });
 report('links', [...findings, ...sources.findings], [
   [pagesRead, 'built pages', 'no site has a built page (build the sites)'],

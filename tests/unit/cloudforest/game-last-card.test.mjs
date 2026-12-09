@@ -590,7 +590,7 @@ describe('Last card',()=>{
     const scene=tableSceneFor(game.table);
     assert.deepEqual(seats.map(seat=>scene.plates[seat].place),[1,1,1]);
     assert.deepEqual(seats.map(seat=>scene.plates[seat].keys[0]),[0,0,0]);
-    const words=JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/locales/rules.json')));
+    const words=JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/locales/rules.json')));
     assert.doesNotMatch(JSON.stringify(words[id]),/\b(deals?|rounds?)\b/i);
     assert.equal(rule(id).length,undefined);
   });

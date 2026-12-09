@@ -10,11 +10,13 @@
 //     [--port=9800]
 //   An added row takes no `--before` (nothing was there), a removed row takes no `--root` build (nothing is there after).
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { browser, viewsOf } from '../../tests/lib/browser.mjs';
 import { ROOT, RUN_FAILED, flag, registry, roots } from '../../tests/lib/roots.mjs';
+import { requireGitTree } from '../build/places.mjs';
+import { referenceSourceFile } from '../../tests/lib/build-reference.mjs';
 import { FRAMES_FOLDER, JournalError, WIDTHS, appendRow, findState, makeRow, parseJournal, serializeJournal } from './journal.mjs';
 
 const USAGE = 'usage: node scripts/changes/add.mjs <journal> --site=<site> --screen=<page and state> --what=<text> --kind=<added|removed|changed> [--was=<text>] [--is=<text>] --why=<text> [--removal=<n>] [--before=<tag|commit|folder>] [--root=<folder>] [--port=9800]';
@@ -30,7 +32,12 @@ const textFlag = (name) => {
 
 // the registry of pages of a site as it stood at a tag or a commit, or in a copy of the repository
 function registryBefore(before, site) {
-  if (existsSync(before)) return registry(site, resolve(before));
+  if (existsSync(before)) {
+    const path = referenceSourceFile(resolve(before), site, 'pages.json');
+    if (!path) throw new JournalError(`--before ${before}: no pages.json of ${site} there`);
+    return JSON.parse(readFileSync(path, 'utf8'));
+  }
+  requireGitTree(ROOT);
   const errors = [];
   for (const path of [`src/${site}/pages.json`, `src/apps/${site}/pages.json`]) {
     const shown = spawnSync('git', ['-C', ROOT, 'show', `${before}:${path}`], { encoding: 'utf8' });
@@ -111,7 +118,7 @@ async function run() {
   console.log(`changes add: ${row.id} (${row.kind}, ${row.screen}) added to ${journalPath}: ${frames.size} frames, ${rows.length + 1} rows in the journal`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   // the browser helper leaves a timer of its own for each answer it waited on, so the run ends by exit, not by an empty loop
   run().then(() => process.exit(0), (err) => {
     console.error(`changes add: ${err.message}`);

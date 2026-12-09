@@ -1,5 +1,5 @@
 // Registered Ladder scenes come from legal hands, turns and verdicts.
-import { VERDICT_RIGHT, VERDICT_WRONG } from '../../apps/cloudforest/consts/states.mjs';
+import { VERDICT_RIGHT, VERDICT_WRONG } from '../engine/states.mjs';
 import {ladderGame} from '../engine/games/game-ladder.mjs';
 import {COVER_STATES,buildReviewPosition} from './review-position.mjs';
 

@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PUBLIC_PRODUCTS } from '../../../scripts/build/places.mjs';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const PALETTES = 'src/family/tokens/palettes.tokens.json';
+const PALETTES = 'src/shared/tokens/palettes.tokens.json';
 const SHADOW = { name: '--shadow', '$value': '#112233', '$type': 'color' };
 const DISPATCHER = fileURLToPath(new URL('../../../scripts/check/all.mjs', import.meta.url));
 const CHECKER = new URL('../../../scripts/check/window-shadow-token.mjs', import.meta.url);
@@ -100,15 +100,6 @@ describe('window shadow token', () => {
     assert.equal(result.last, 'window-shadow-token: 4 product palettes read, 4 findings');
   });
 
-  it('refuses a System scope missing from the tree', () => {
-    const root = makeTree({ [PALETTES]: { items: [] } });
-    const missing = runCheck('window-shadow-token', root, ['system']);
-    assert.equal(missing.code, 1, missing.stderr);
-    assert.deepEqual(missing.lines, [
-      'window-shadow-token: read no product palettes: unknown public product',
-      'window-shadow-token: 0 product palettes read, 1 finding in system',
-    ]);
-  });
 
   it('N167 names the wrong-typed palette while accepting its neighbour', () => {
     const result = run(product => product === 'cloudsoup' ? [{ ...SHADOW, '$type': 'dimension' }] : [SHADOW]);
@@ -122,11 +113,11 @@ describe('window shadow token', () => {
     assert.equal(lawful.last, 'window-shadow-token: 4 product palettes read, 0 findings');
   });
 
-  it('SI.02 passes the dispatcher for System without requiring or reading a product palette', () => {
+  it('SI.02 reads the product palette at the dispatcher', () => {
     const lib = new URL('./lib.mjs', CHECKER).href;
     const palettes = JSON.stringify({ items: [{ selector: '[data-product="cloudsoup"]', tokens: [SHADOW] }] });
     const root = makeTree({
-      'src/apps/system/.keep': '', 'src/apps/cloudsoup/.keep': '',
+      'src/cloudsoup/.keep': '',
       [PALETTES]: palettes,
       'observe-palette.mjs': `import { registerHooks } from 'node:module';
         const observer = ${JSON.stringify(`export * from ${JSON.stringify(lib)};
@@ -148,14 +139,6 @@ describe('window shadow token', () => {
       encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '--import=' + pathToFileURL(join(root, 'observe-palette.mjs')).href },
     });
     const marker = join(root, 'palette-reads');
-    unlinkSync(join(root, PALETTES));
-    const run = observe('system');
-    assert.equal(run.status, 0, run.stderr + run.stdout);
-    assert.match(run.stdout, /1 site without a product palette, 0 product palettes read, 0 findings in system/);
-    assert.match(run.stdout, /all: 1 checks run, 0 failed\n$/);
-    assert.equal(existsSync(marker), false, 'System attempted to read the palette');
-
-    writeFileSync(join(root, PALETTES), palettes);
     const publicScope = observe('cloudsoup');
     assert.equal(publicScope.status, 0, publicScope.stderr + publicScope.stdout);
     assert.equal(readFileSync(marker, 'utf8'), 'palette\n');
@@ -163,7 +146,7 @@ describe('window shadow token', () => {
 
   it('SI.02 fails when an applicable public scope reads no palettes', () => {
     const result = runCheck('window-shadow-token', makeTree({
-      'src/apps/cloudsoup/.keep': '',
+      'src/cloudsoup/.keep': '',
       [PALETTES]: { items: [{ selector: '[data-product="cloudforest"]', tokens: [SHADOW] }] },
     }), ['cloudsoup']);
     assert.equal(result.code, 1, result.stderr);

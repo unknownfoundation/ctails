@@ -5,14 +5,14 @@ import {readFileSync} from 'node:fs';
 import {it} from 'node:test';
 import {escapeHtml} from '../../../scripts/build/escape.mjs';
 import {parse,textOf,walk} from '../../../scripts/check/html.mjs';
-import {pages} from '../../../src/apps/cloudforest/components/shared/page/page.mjs';
+import {pages} from '../../../src/cloudforest/build/page.mjs';
 
 it('S1.19 only the review build lists the visible cases with their words, verdict and registered state',()=>{
   const page=pages({reviewAddresses:true})['review-cases.html'];
   assert.equal(typeof page,'string');
-  const app=new URL('../../../src/apps/cloudforest/',import.meta.url);
+  const app=new URL('../../../src/cloudforest/',import.meta.url);
   const read=file=>JSON.parse(readFileSync(resolveSourceUrl(new URL(file,app)),'utf8'));
-  const {cases}=read('content/review/cases.json');
+  const {cases}=read('../../data/cloudforest/content/review/cases.json');
   const states=read('pages.json').states;
   const addressOf=id=>new URLSearchParams(cases.find(row=>row.id===id).state);
   assert.equal(addressOf('S5.07').get('outcome'),'shared-first-2');

@@ -21,7 +21,7 @@ const WINDOWS = [{width:1440,height:900},{width:1440,height:780},{width:1024,hei
 const ONE_ROW_TOLERANCE = 12;
 const ROUNDING = 1;
 // the least step shows every corner tab whole
-const {leastStepShare:LEAST_STEP_SHARE} = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/config/table-layout.json'),'utf8'));
+const {leastStepShare:LEAST_STEP_SHARE} = JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/config/table-layout.json'),'utf8'));
 const HAND_TO_MIDDLE = 25;
 
 // run in the page: the boxes a card must stay clear of, the window and the bark, and the cards of every hand in sight, as laid and with the

@@ -16,8 +16,8 @@ import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-ca
 import { copySourceFiles } from '../checks/tree.mjs';
 
 const factoryInputs=Object.fromEntries(await Promise.all(
-  ['hands','ranked-supply','flash-supply','offer'].map(async name=>
-    [name,await import(resolveSourceUrl('src/apps/cloudforest/lib/'+name+'.mjs'))])
+  [['hands', 'engine/hands.mjs'], ['ranked-supply', 'engine/questions/ranked-supply.mjs'], ['flash-supply', 'engine/games/flash-supply.mjs'], ['offer', 'engine/offer.mjs']].map(async ([name,file])=>
+    [name,await import(resolveSourceUrl('src/cloudforest/'+file))])
 ));
 const games = [lastCardGame, collect, ladder, flash];
 it('All seven shared game objects are frozen', () => {
@@ -27,12 +27,12 @@ it('All seven shared game objects are frozen', () => {
 function bundleFixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'forest-bundle-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const app = 'src/apps/cloudforest/';
+  const app = 'src/cloudforest/';
   const manifest = JSON.parse(readFileSync(resolveSourceUrl(app + 'build.json')));
   const builder = 'scripts/build/js.mjs';
   copySourceFiles(root);
   copyFixtureFiles(root, [builder, 'scripts/build/review-addresses.mjs', 'scripts/build/registered-queries.mjs', 'scripts/build/code-walk.mjs',
-    app + 'build.json', app + 'pages.json', app + 'consts/keyboard.json', 'src/family/consts/keyboard.json', ...manifest.scripts.parts]);
+    app + 'build.json', app + 'pages.json', app + 'config/keyboard.json', 'src/shared/config/keyboard.json', ...manifest.scripts.parts]);
   function build({ review = false } = {}) {
     const env = { ...process.env };
     delete env.SITE_REVIEW_ADDRESSES;
@@ -44,14 +44,14 @@ function bundleFixture(t) {
 
 it('The page builder keeps the scheduled games and table layout out of the opening bundle', t => {
   const { parts, build } = bundleFixture(t);
-  const engine = ['deck', 'offer', 'draw-cards', 'table-time', 'table', 'table-snapshot', 'game-collect'];
-  for (const path of ['src/family/lib/random.mjs', 'src/apps/cloudforest/features/answers.mjs', 'src/apps/cloudforest/features/settings.mjs', 'src/apps/cloudforest/features/saved-game.mjs', ...engine.map(name => 'src/apps/cloudforest/lib/' + name + '.mjs')]) {
+  const engine = ['engine/deck/deck-vocabulary.mjs', 'engine/offer.mjs', 'engine/deck/draw-cards.mjs', 'engine/table-time.mjs', 'engine/table.mjs', 'adapters/table-snapshot.mjs', 'engine/games/game-collect.mjs'];
+  for (const path of ['src/shared/adapters/random.mjs', 'src/cloudforest/adapters/answer-history.mjs', 'src/cloudforest/adapters/table-settings.mjs', 'src/cloudforest/adapters/checkpoint-store.mjs', ...engine.map(name => 'src/cloudforest/' + name)]) {
     assert.equal(parts.filter(part => part === path).length, 1, path);
   }
-  for (const name of ['game-last-card','game-ladder','game-flash']) {
-    assert.ok(!parts.includes('src/apps/cloudforest/lib/'+name+'.mjs'));
+  for (const name of ['engine/games/game-last-card.mjs', 'engine/games/game-ladder.mjs', 'engine/games/game-flash.mjs']) {
+    assert.ok(!parts.includes('src/cloudforest/'+name));
   }
-  for (const deferred of JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/build.json'))).scripts.deferredLayoutParts) {
+  for (const deferred of JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/build.json'))).scripts.deferredLayoutParts) {
     assert.ok(!parts.some(part=>resolveSourceUrl(part).href===resolveSourceUrl(deferred).href),deferred);
   }
   const result = build();
@@ -61,8 +61,8 @@ it('The page builder keeps the scheduled games and table layout out of the openi
 
 it('RR.01 the Forest page entry routes a typed state only in a review build', t => {
   const { root, manifest, build } = bundleFixture(t);
-  const app = 'src/apps/cloudforest';
-  const core = app + '/features/core.js';
+  const app = 'src/cloudforest';
+  const core = app + '/core.js';
   const probe = app + '/features/review-route.js';
   mkdirSync(dirname(join(root, probe)), { recursive: true });
   writeFileSync(join(root, probe), 'out.state = address.get(PARAM.state); return;');
@@ -72,7 +72,7 @@ it('RR.01 the Forest page entry routes a typed state only in a review build', t 
     const result = build({ review });
     assert.equal(result.status, 0, result.stderr);
     const out = {};
-    runInNewContext(readFileSync(join(root, app, 'dist', manifest.scripts.out), 'utf8'), {
+    runInNewContext(readFileSync(join(root, 'src/apps/cloudforest/dist', manifest.scripts.out), 'utf8'), {
       out, URLSearchParams, location: { search: '?state=choose' },
       document: { documentElement: {}, getElementById: () => ({}) },
       window: { matchMedia: () => ({}) }, getComputedStyle: () => ({ getPropertyValue: () => '' }),
@@ -82,7 +82,7 @@ it('RR.01 the Forest page entry routes a typed state only in a review build', t 
 });
 
 it('RR.01 the Forest opening head treats typed fixtures as public visits unless opted in', () => {
-  const module = resolveSourceUrl('src/apps/cloudforest/build/table-opening.mjs');
+  const module = resolveSourceUrl('src/cloudforest/early-opening.js');
   for (const [review, reserved] of [[false, false], [true, true]]) {
     const env = { ...process.env };
     delete env.SITE_REVIEW_ADDRESSES;
@@ -103,8 +103,8 @@ it('RR.01 the Forest opening head treats typed fixtures as public visits unless 
 
 it('Two engine modules cannot declare the same private top-level function', t => {
   const { root, build } = bundleFixture(t);
-  for (const file of ['game-collect','ranked-supply']) {
-    appendFileSync(openSourceFiles(root).locate('src/apps/cloudforest/lib/'+file+'.mjs'), '\nfunction duplicateTurn() {}\n');
+  for (const file of ['engine/games/game-collect.mjs', 'engine/questions/ranked-supply.mjs']) {
+    appendFileSync(openSourceFiles(root).locate('src/cloudforest/'+file), '\nfunction duplicateTurn() {}\n');
   }
   const result = build();
   assert.equal(result.status, 1, result.stderr);
@@ -114,10 +114,10 @@ it('Two engine modules cannot declare the same private top-level function', t =>
 
 it('AF.07 a repeated manifest path is refused even for a part with only functions', t => {
   const {root,manifest,build} = bundleFixture(t);
-  const part='src/apps/cloudforest/lib/source-topic.mjs';
+  const part='src/cloudforest/engine/questions/source-topic.mjs';
   manifest.scripts.parts=manifest.scripts.parts.filter(path=>path!==part);
   manifest.scripts.parts.push(part,part);
-  writeFileSync(openSourceFiles(root).locate('src/apps/cloudforest/build.json'),JSON.stringify(manifest));
+  writeFileSync(openSourceFiles(root).locate('src/cloudforest/build.json'),JSON.stringify(manifest));
   const result=build();
   assert.equal(result.status,1,result.stdout + result.stderr);
   assert.match(result.stderr,/source-topic\.mjs: repeated script part/);
@@ -132,14 +132,14 @@ it('AF.07 the main script includes the source-link functions once', t => {
 });
 
 it('the page loader supplies Ladder and Flash from the deferred factory',()=>{
-  const app=new URL('../../../src/apps/cloudforest/',import.meta.url);
+  const app=new URL('../../../src/cloudforest/',import.meta.url);
   const window={};
-  runInNewContext(readFileSync(new URL('dist/cloudforest/board-views.js',app),'utf8'),{window,URL});
+  runInNewContext(readFileSync(new URL('../apps/cloudforest/dist/cloudforest/board-views.js',app),'utf8'),{window,URL});
   const deps={};
   for(const name of ['hands','ranked-supply','flash-supply','offer']){
     Object.assign(deps,factoryInputs[name]);
   }
-  const load=runInNewContext(readFileSync(resolveSourceUrl(new URL('features/board-play.js',app)),'utf8')+'\nreadScheduledGames',{window,...deps});
+  const load=runInNewContext(readFileSync(resolveSourceUrl(new URL('managers/table/deferred-board-views.js',app)),'utf8')+'\nreadScheduledGames',{window,...deps});
   assert.equal(load(),load());
   for(const game of [ladder,flash]){
     const bundled=load()[game.id];

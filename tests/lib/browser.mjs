@@ -9,6 +9,7 @@ import { accessSync, constants, mkdtempSync, readFileSync, rmSync, statSync } fr
 import { delimiter, join, resolve } from 'node:path';
 import { once } from 'node:events';
 import { ROOT, resolveScratchParent } from '../../scripts/build/places.mjs';
+import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
 import { SCORE } from './score.mjs';
 
 const BROWSER_COMMANDS = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome', 'chrome.exe'];
@@ -36,7 +37,7 @@ const KEY_CODES = { Escape: 27, Enter: 13, Tab: 9, ' ': 32 };   // the keys a sc
 // is noon (UTC) of the day Cloud Sunset's register was checked, read from its converted index, and the
 // browser's zone is UTC, so no machine's zone moves a day
 const CLOCK_NOON = 'T12:00:00Z', CLOCK_ZONE = 'UTC';
-const clockRecord = new URL('../../src/apps/cloudsunset/data/register/index.json', import.meta.url);
+const clockRecord = openSourceFiles(ROOT).resolvePhysicalFile('data/cloudsunset/register/index.json');
 const CLOCK_FROM = JSON.parse(readFileSync(clockRecord)).checkedOn + CLOCK_NOON;
 const RANDOM_SEED = 20261121, RANDOM_MULTIPLIER = 1103515245, RANDOM_INCREMENT = 12345, RANDOM_MODULUS = 2147483648;
 // Chrome's hide-scrollbars flag hides the paint but still reserves a classic stable gutter.

@@ -15,9 +15,9 @@ describe('tests for change', () => {
   ]) it(`selects generated guides only from the source population (${name} app)`, () => {
     const generator = 'scripts/generate/docs.mjs';
     const root = makeTree({
-      '.gitignore': ignored ? 'src/apps/local/\n' : '',
-      'src/apps/soup/build.json': {},
-      'src/apps/local/build.json': {},
+      '.gitignore': ignored ? 'src/local/\n' : '',
+      'src/soup/build.json': {},
+      'src/local/build.json': {},
       [generator]: '// Render the guides.\n',
     });
     fixtureGit(root, 'init', '--quiet');

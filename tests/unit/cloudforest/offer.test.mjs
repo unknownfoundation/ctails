@@ -7,7 +7,7 @@ import {buildEffectiveRules as effectiveRules} from '../../../src/cloudforest/bu
 import {readForest} from '../../../src/cloudforest/build/content.mjs';
 import {card,makeSeats} from './fixtures.mjs';
 import {forest} from '../../../src/cloudforest/build/page-data.mjs';
-import {areaCards} from '../../../src/apps/cloudforest/components/shared/game-data/game-data.mjs';
+import {areaCards} from '../../../src/cloudforest/build/game-data.mjs';
 import {collectGame as collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
 import {flashGame as flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
 import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';

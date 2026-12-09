@@ -12,7 +12,7 @@ const WIDTHS=[360,1440];
 const PICK_AREA='Pick at least one area.';
 const ADD_AREA='Too few services to deal a list. Add an area.';
 // the owl's ready lines stay while Start waits: the reason stands beside Start, the owl still invites to start
-const READY_LINES=JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/locales/owl.json'),'utf8')).setup.ready;
+const READY_LINES=JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/locales/owl.json'),'utf8')).setup.ready;
 const SHORTER_LIST='Add an area or choose fewer services.';
 const setup=(game,areas,services='')=>'?step=3&game='+game+'&areas='+areas+services;
 const chip=id=>'.area-chips [data-area="'+id+'"]';

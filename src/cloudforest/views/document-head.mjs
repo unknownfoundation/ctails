@@ -28,4 +28,4 @@ ${isGamePage ? '<script id="table-style-end" src="sound.js" defer></script>\n<sc
 const renderTableDocumentHead = () => renderDocumentHead({ title: T('site.title', { game: T('game.' + CONFIG.firstGame) }), description: T('site.description'), isGamePage: true });
 const renderRulesDocumentHead = game => renderDocumentHead({ title: T('deck.title', { game: T('game.' + game) }), description: T('site.rulesDescription') });
 
-export { renderDocumentHead, renderTableDocumentHead, renderRulesDocumentHead, TABLE_DIMENSIONS_STYLE };
+export { renderDocumentHead, renderTableDocumentHead, renderRulesDocumentHead };

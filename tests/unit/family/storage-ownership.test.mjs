@@ -13,14 +13,14 @@ const check = fileURLToPath(new URL('scripts/check/keys.mjs',site));
 
 it('SF.04 keeps the browser storage registry under its exact name and refuses the former path', () => {
   assert.equal(existsSync(resolveSourceUrl('src/family/keys.json')), false, 'the former family storage path is present');
-  assert.equal(existsSync(resolveSourceUrl('src/family/storage-keys.json')), true, 'the family storage registry is missing');
+  assert.equal(existsSync(resolveSourceUrl('src/shared/storage-keys.json')), true, 'the family storage registry is missing');
 });
 
 it('9.29 the key check refuses an additional reader or writer, including a module or markup generator', () => {
   const root = mkdtempSync(join(tmpdir(),'store-owners-'));
   try {
-    for (const path of ['src/family','src/apps/cloudforest','src/apps/cloudballoon',
-      'src/apps/cloudsoup/data/index.json','src/apps/cloudballoon/data/catalogue.json']) {
+    for (const path of ['src/family','src/shared','src/cloudforest','src/cloudballoon',
+      'data/cloudsoup/index.json','data/cloudballoon/catalogue.json']) {
       const destination = join(root,path);
       mkdirSync(join(destination,'..'),{recursive:true});
       if (path.endsWith('.json')) copyFileSync(resolveSourcePath(path),destination);
@@ -32,7 +32,7 @@ it('9.29 the key check refuses an additional reader or writer, including a modul
       ['second-writer.js',"const current = 'cloudforest.game.current'; origin.localStorage.setItem(current,'bad');"],
       ['answer-reader.mjs',"store['getItem']('cloudballoon.answered.storage');"],
     ]) {
-      const plant = join(root,'src/apps/cloudforest',file);
+      const plant = join(root,'src/cloudforest',file);
       writeFileSync(plant,source);
       const result=run();
       assert.equal(result.status,1,result.stdout);

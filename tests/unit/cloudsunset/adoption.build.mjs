@@ -8,17 +8,17 @@ import { describe, it } from 'node:test';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { renderEntryCard as renderCard } from '../../../src/cloudsunset/views/register/entry-card.mjs';
 
-const app = new URL('../../../src/apps/cloudsunset/', import.meta.url);
+const app = new URL('../../../src/cloudsunset/', import.meta.url);
 const read = path => readFileSync(resolveSourceUrl(new URL(path,app)), 'utf8');
 const elements = node => [...walk(node)].filter(child => child.type === 'element');
-const html = read('dist/cloudsunset/index.html');
+const html = read('../apps/cloudsunset/dist/cloudsunset/index.html');
 const page = parse(html);
-const css = read('dist/cloudsunset/cloudsunset.css');
+const css = read('../apps/cloudsunset/dist/cloudsunset/cloudsunset.css');
 const all = elements(page);
 const byId = id => all.find(node => node.attributes.id === id);
 const links = node => elements(node).filter(child => child.name === 'a' && !Object.hasOwn(child.attributes, 'data-web-search'));
 const label = node => node.children.find(child => child.attributes?.['data-label'])?.attributes['data-label'];
-const records = ['entries', 'versions', 'renames'].flatMap(name => JSON.parse(read('data/register/' + name + '.json')));
+const records = ['entries', 'versions', 'renames'].flatMap(name => JSON.parse(read('../../data/cloudsunset/register/' + name + '.json')));
 // The links an entry may hold, in the one order of every entry: the card, the page its fact stands on, what supports it,
 // the guide, the announcement it is sourced from, and further reading last; each under the name of what its page is.
 const LINKS = [
@@ -268,7 +268,7 @@ describe('Cloud Sunset family adoption', () => {
   });
 
   it('takes shared colour and hidden text roles from the family', () => {
-    const palette = JSON.parse(read('cloudsunset.tokens.json'));
+    const palette = JSON.parse(read('styles/tokens.json'));
     const shared = new Set(['--ground', '--surface', '--ink', '--ink-soft', '--link', '--focus']);
     const names = palette.items.flatMap(({ tokens }) => tokens ?? []).map(({ name }) => name);
     assert.deepEqual(names.filter(name => shared.has(name)), []);
@@ -285,8 +285,8 @@ describe('Cloud Sunset family adoption', () => {
   });
 
   it('FN.08 publishes the three nearest deadlines', () => {
-    const checkedOn = JSON.parse(read('data/register/index.json')).checkedOn;
-    const entries = JSON.parse(read('data/register/entries.json'));
+    const checkedOn = JSON.parse(read('../../data/cloudsunset/register/index.json')).checkedOn;
+    const entries = JSON.parse(read('../../data/cloudsunset/register/entries.json'));
     const expected = entries.filter(({ record }) => record.ends > checkedOn)
       .sort((a, b) => a.record.ends.localeCompare(b.record.ends) || a.record.name.localeCompare(b.record.name))
       .slice(0, 3).map(({ id, record }) => ['#' + id, record.name, record.ends]);
@@ -304,7 +304,7 @@ describe('Cloud Sunset family adoption', () => {
 
   it('defines every stylesheet custom property read without a fallback', () => {
     const stylesheet = css.replace(/\/\*[^]*?\*\//g, '');
-    const script = read('dist/cloudsunset/sunset.js');
+    const script = read('../apps/cloudsunset/dist/cloudsunset/sunset.js');
     const definitions = new Set([
       ...stylesheet.matchAll(/(--[\w-]+)\s*:/g),
       ...all.flatMap(node => [...(node.attributes.style ?? '').matchAll(/(--[\w-]+)\s*:/g)]),

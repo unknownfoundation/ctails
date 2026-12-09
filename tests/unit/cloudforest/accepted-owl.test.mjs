@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import * as owl from '../../../src/cloudforest/managers/table/owl.mjs';
 
-const product = new URL('../../../src/apps/cloudforest/', import.meta.url);
+const product = new URL('../../../src/cloudforest/', import.meta.url);
 const read = path => JSON.parse(readFileSync(resolveSourceUrl(new URL(path,product)),'utf8'));
 
 describe('The accepted owl presentation', () => {
@@ -35,7 +35,7 @@ describe('The accepted owl presentation', () => {
   });
 
   it('T.21 uses Play on for the table action and keeps Resume out of the displayed pause and rules words', () => {
-    assert.equal(read('locales/act.json').resume,'Play on');
+    assert.equal(read('locales/action.json').resume,'Play on');
     for (const path of ['owl','cover','rules']) assert.doesNotMatch(JSON.stringify(read('locales/'+path+'.json')), /\bresume\b/i);
   });
 
@@ -53,7 +53,7 @@ describe('The visible owl line',()=>{
     const quote='"',escapedQuote='\\\"';
     const signs=new Map([['.suits [data-suit="pine'+escapedQuote+'cone"] .sign',sign]]);
     const prompt=key.split('.').reduce((value,part)=>value[part],words);
-    const paint=runInNewContext(readFileSync(resolveSourceUrl(new URL('features/owl-prompt.js',product)),'utf8')+'\npaintShortOwl',{
+    const paint=runInNewContext(readFileSync(resolveSourceUrl(new URL('managers/table/owl-prompt.js',product)),'utf8')+'\npaintShortOwl',{
       table:{},$:selector=>selector==='line'?line:signs.get(selector),SHORT_OWL_LINE:'line',
       CSS:{escape:value=>value.replaceAll(quote,escapedQuote)},suitWord:suit=>suit,word:key=>key,GAME_LAST_CARD:'last-card',GAME:{ladder:'ladder'},
       holdTurnLight:false,OWL_SEED_OFFSET:0,seeded:()=>()=>0,

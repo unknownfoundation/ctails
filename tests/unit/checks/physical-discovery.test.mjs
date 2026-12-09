@@ -8,15 +8,15 @@ import { makeTree, runCheck, removeTrees } from './tree.mjs';
 after(removeTrees);
 
 const SITE = 'cloudsunset';
-const legacy = `src/apps/${SITE}`;
+const legacy = `src/${SITE}`;
 const physical = `src/${SITE}`;
 
 it('domains finds a cross-site source reference in a new physical view', () => {
   const path = `${physical}/views/register/source-crossing.mjs`;
   const root = makeTree({
     [`${legacy}/features/register.js`]: 'const route = "index.html";',
-    [`${legacy}/dist/${SITE}/index.html`]: '<main></main>',
-    'src/apps/cloudsoup/build.mjs': 'export const site = "cloudsoup";',
+    [`src/apps/${SITE}/dist/${SITE}/index.html`]: '<main></main>',
+    'src/cloudsoup/build.mjs': 'export const site = "cloudsoup";',
     [path]: 'const source = "src/cloudsoup/reference/card.mjs";',
   });
   const result = runCheck('domains', root, [SITE]);

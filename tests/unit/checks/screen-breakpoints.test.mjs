@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {makeTree,removeTrees,runCheck} from './tree.mjs';
 after(removeTrees);
 it('names each width query at its source, leaves height and pointer queries alone, and refuses an empty tree',()=>{
-  const base='src/apps/cloudforest/';
+  const base='src/cloudforest/';
   const run=(css,script)=>runCheck('screen-breakpoints',makeTree({[base+'components/table.css']:css,[base+'features/table.js']:script}));
   for (const query of ['(min-width:40rem)','(max-width: 15px)','(width >= 25em)','(30em < width < 40em)']) {
     const css=run('@media '+query+' {}','');
@@ -20,7 +20,7 @@ it('names each width query at its source, leaves height and pointer queries alon
   assert.equal(runCheck('screen-breakpoints',makeTree()).code,1);
 });
 
-const app='src/apps/cloudforest/';
+const app='src/cloudforest/';
 for (const [label,file,source] of [
   ['a width query in the build','build.mjs',"const query='(min-width:40rem)'"],
   ['a media query token','cloudforest.tokens.json','{"items":[{"tokens":[{"name":"--q-phone","$value":"(max-width:47.99rem)"}]}]}'],
@@ -45,7 +45,7 @@ it('allows a container width, an unscoped root and a comment naming a forbidden 
 
 
 it('leaves the family sheet\'s own phone query to the family, while the same query in Forest is refused',()=>{
-  const family='src/family/components/sheet/shapes.css';
+  const family='src/shared/views/windows/sheet-shapes.css';
   const query='@media (max-width: 47.99rem) { .actions { gap: 1rem } }';
   const base={[app+'features/page.js']:'matchMedia("(hover:hover)")'};
   assert.equal(runCheck('screen-breakpoints',makeTree({...base,[family]:query})).code,0);

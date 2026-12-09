@@ -73,7 +73,7 @@ function runPresses(args, loads = {}, files = {}) {
   );
   const root = makeTree({
     ['src/apps/cloudforest/dist/' + PAGE]: '<p>Table</p>',
-    'src/apps/cloudforest/pages.json': JSON.stringify({
+    'src/cloudforest/pages.json': JSON.stringify({
       pages: { [PAGE]: {} }, states: STATES.map(state => ({ page: PAGE, state }))
     }),
     ...files

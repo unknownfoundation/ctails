@@ -1,7 +1,7 @@
 // Navigation follows the area index across area boundaries.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { orderViews, resolveSteps as stepsOf } from '../../../src/apps/cloudsoup/lib/steps.mjs';
+import { orderViews, resolveSteps as stepsOf } from '../../../src/cloudsoup/reference/steps.mjs';
 
 const area = (id, cards = []) => ({ id, services: cards.map((card) => ({ id: card })) });
 const AREAS = [

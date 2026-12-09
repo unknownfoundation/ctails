@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { pages, parts } from '../../../src/apps/cloudforest/components/shared/page/page.mjs';
+import { pages, parts } from '../../../src/cloudforest/build/page.mjs';
 import { forest, buildPrintedCard as printedCard, printedRank, ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
 import { CARDS } from '../../../src/cloudforest/build/content.mjs';
 import { isOfferReady, selectedOffer } from '../../../src/cloudforest/engine/offer.mjs';
@@ -16,8 +16,8 @@ import { resolveSourceUrl } from '../../lib/roots.mjs';
 
 const root = new URL('../../../', import.meta.url);
 const read = path => readFileSync(resolveSourceUrl(path), 'utf8');
-const base = 'src/apps/cloudforest/';
-const feature = name => read(base + 'features/' + name + '.js');
+const base = 'src/cloudforest/';
+const feature = name => read(base + name);
 const manifest = JSON.parse(read(base + 'build.json'));
 const html = pages();
 const chunks = parts();
@@ -35,7 +35,7 @@ function setup(query) {
     atob, Blob, DecompressionStream, Response, part:async name=>chunks[name],
     window:{navigator:{},localStorage:{getItem:key=>storage.get(key) ?? null, setItem:(key,value)=>storage.set(key,value),
       get length(){return storage.size;},key:index=>[...storage.keys()][index],removeItem:key=>storage.delete(key)}} };
-  const source=feature('address').split('  openAddress().catch')[0]+feature('areas');
+  const source=feature('adapters/address.js').split('  openAddress().catch')[0]+feature('managers/setup/areas.js');
   Object.assign(state,runInNewContext(source+"\n({preferences,checkpoints});",state));
   return {state,storage,handlers};
 }
@@ -192,7 +192,7 @@ describe('Forest pages', () => {
     }
     collect(chunks);
     assert.ok(sources.size > 0);
-    const dir = new URL(base+'dist/cloudforest/', root);
+    const dir = new URL('src/apps/cloudforest/dist/cloudforest/', root);
     assert.deepEqual([...sources].filter(src=>!existsSync(new URL(src,dir))),[]);
   });
   it('every registered address shows only first-load markup while its table stylesheet is pending', async () => {
@@ -211,7 +211,7 @@ describe('Forest pages', () => {
         twinkle:noop,later:noop,ms:()=>0,grow:noop, $:()=>element,$$:()=>[],setupAreas:()=>[],loadAnswerIndex:noop,
         d:{getElementById:()=>element,createElement:()=>({}),querySelector:()=>null},console:{error:error=>errors.push(error.message)},
         window:{history:{state:null},FamilyParts:{start:()=>({retry:async name=>({state:'ready',content:chunks[name]})})}} };
-      runInNewContext(feature('parts'),context);
+      runInNewContext(feature('adapters/parts.js'),context);
       context.routeTable = async ({gameId, playView, screen}) => {
         if (!(playView || screen === 'end')) return false;
         await context.styleTable();
@@ -219,7 +219,7 @@ describe('Forest pages', () => {
       };
       context.replaceLostGame=()=>context.styleTable();
       context.setupAreas=()=>[];
-      const opening=runInNewContext(feature('address'),context);
+      const opening=runInNewContext(feature('adapters/address.js'),context);
       // Let every immediately available part resolve. The stylesheet has no load event yet.
       await new Promise(resolve=>setImmediate(resolve));
       const home = address.get('notice') !== '1' && (!address.has('step') || address.get('step')==='1') &&
@@ -292,7 +292,7 @@ describe('Forest pages', () => {
     t.after(() => { CARDS.sheet = sheet; });
     CARDS.sheet = sheet.filter(slot => slot.suit !== card.suit || slot.rank !== card.rank);
     const missing = await import('../../../src/cloudforest/build/page-data.mjs?missing-illustration');
-    assert.throws(() => missing.printedCard(card.id), error =>
+    assert.throws(() => missing.buildPrintedCard(card.id), error =>
       [card.id,card.suit,card.rank,'artwork'].every(key => error.message.includes(key)));
     assert.throws(() => printedRank('absent-rank'), /config\/deck\.json: absent-rank/);
   });
@@ -312,7 +312,7 @@ describe('Forest pages', () => {
   });
   it('2.18 Start uses admission even though Last card has no length menu',async()=>{
     const starts=[];
-    const startGame=runInNewContext(feature('start')+'\nstartGame',{
+    const startGame=runInNewContext(feature('managers/setup/start-table.js')+'\nstartGame',{
       chosen:()=> '2',PARAM_SEATS:'seats',GAME_LAST_CARD:'last-card',START:'start',
       d:{getElementById:()=>null},setEl:{dataset:{game:'last-card',page:'2'}},areasLine:noop,soundOn:false,
       DATA:{offers:ruleBook.games},isOfferReady,currentOffer:{counts:[],reasons:[]},loadTable:noop,loadBoardViews:noop,setupPosition:(_,seats)=>({seats}),startPlaying:(game,draft)=>starts.push([game,draft.seats])

@@ -37,10 +37,10 @@ describe('the source population of repository checks', () => {
     ];
     const root = repository(t, {
       ...Object.fromEntries(paths.map(path => [path, marker])),
-      'src/family/config/robots-agents.json': '{"allowed": []}',
+      'src/shared/config/robots-agents.json': '{"allowed": []}',
       'dist/index.html': '<html><head></head><body></body></html>',
       'src/apps/cloudsoup/dist/cloudsoup/index.html': '<html><head></head><body></body></html>',
-    }, ['tracked.md', 'forced/tracked.md', 'src/family/config/robots-agents.json']);
+    }, ['tracked.md', 'forced/tracked.md', 'src/shared/config/robots-agents.json']);
 
     const built = runCheck('robots', root);
     assert.equal(built.code, 1, built.stderr);
@@ -81,10 +81,10 @@ describe('the source population of per-site checks', () => {
   it('reports the distinct source files read by the check in its count line', t => {
     const valid = JSON.stringify({ pages: { '/': {} }, states: [{ page: '/', state: '', shows: 'Home' }] });
     const root = repository(t, {
-      'src/apps/cloudsoup/pages.json': valid,
-      'src/apps/cloudsunset/pages.json': valid,
-      'src/apps/cloudsunset/extra.json': '{}',
-    }, ['src/apps/cloudsoup/pages.json', 'src/apps/cloudsunset/pages.json']);
+      'src/cloudsoup/pages.json': valid,
+      'src/cloudsunset/pages.json': valid,
+      'src/cloudsunset/extra.json': '{}',
+    }, ['src/cloudsoup/pages.json', 'src/cloudsunset/pages.json']);
     const pages = runCheck('pages', root);
     assert.equal(pages.code, 0, pages.stderr);
     assert.equal(pages.sourceFiles, 2);
@@ -93,12 +93,12 @@ describe('the source population of per-site checks', () => {
   it('pages reads tracked and unignored app registries but not an ignored local app', t => {
     const valid = JSON.stringify({ pages: { '/': {} }, states: [{ page: '/', state: '', shows: 'Home' }] });
     const root = repository(t, {
-      '.gitignore': 'src/apps/local/\nsrc/apps/forced/\n',
-      'src/apps/cloudsoup/pages.json': valid,
-      'src/apps/forced/pages.json': valid,
-      'src/apps/untracked/pages.json': valid,
-      'src/apps/local/pages.json': '{',
-    }, ['src/apps/cloudsoup/pages.json', 'src/apps/forced/pages.json']);
+      '.gitignore': 'src/local/\nsrc/forced/\n',
+      'src/cloudsoup/pages.json': valid,
+      'src/forced/pages.json': valid,
+      'src/untracked/pages.json': valid,
+      'src/local/pages.json': '{',
+    }, ['src/cloudsoup/pages.json', 'src/forced/pages.json']);
     const pages = runCheck('pages', root);
     assert.deepEqual({ code: pages.code, lines: pages.lines }, { code: 0, lines: [
       'pages: 3 states read, 3 pages read, 0 findings',
@@ -106,7 +106,7 @@ describe('the source population of per-site checks', () => {
   });
 
   it('magic reads tracked and unignored app entry stylesheets but not ignored entry stylesheets', t => {
-    const app = 'src/apps/cloudsoup';
+    const app = 'src/cloudsoup';
     const rawStyle = 'a { padding: 17px; }\n';
     const root = repository(t, {
       '.gitignore': `${app}/local.css\n${app}/tracked.css\n`,

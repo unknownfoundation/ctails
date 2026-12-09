@@ -13,7 +13,7 @@ const COMMIT_SHELL = ['-c', 'user.name=t', '-c', 'user.email=t@example.test', '-
 
 // the docs of the entries that name no placeholder
 const fixedDocs = () => Object.fromEntries([...new Set(Object.values(MAP).filter((doc) => !doc.includes('<')).map(doc => doc.split('#')[0]))].map((doc) => [doc, DOC]));
-const tree = (changes = {}) => makeTree({ ...fixedDocs(), 'src/apps/soup/assets/mark.svg': '<svg/>', 'docs/soup/assets.md': DOC, ...changes });
+const tree = (changes = {}) => makeTree({ ...fixedDocs(), 'src/soup/assets/mark.svg': '<svg/>', 'docs/soup/assets.md': DOC, ...changes });
 const git = (root, ...args) => spawnSync('git', ['-C', root, ...COMMIT_SHELL, ...args], { encoding: 'utf8' });
 
 describe('docpaths check with a Git range', () => {
@@ -27,14 +27,14 @@ describe('docpaths check with a Git range', () => {
     assert.equal(git(project, 'add', '.').status, 0);
     assert.equal(git(project, 'commit', '-q', '-m', 'before').status, 0);
     const first = git(project, 'rev-parse', 'HEAD').stdout.trim();
-    writeFileSync(join(root, 'src/apps/soup/assets/mark.svg'), '<svg viewBox="0 0 1 1"/>');
+    writeFileSync(join(root, 'src/soup/assets/mark.svg'), '<svg viewBox="0 0 1 1"/>');
     writeFileSync(join(project, 'notes.txt'), 'after\n');
     assert.equal(git(project, 'add', '.').status, 0);
     assert.equal(git(project, 'commit', '-q', '-m', 'after').status, 0);
     const second = git(project, 'rev-parse', 'HEAD').stdout.trim();
     const result = runCheck('docpaths', root, [`--from=${first}`, `--to=${second}`]);
     assert.equal(result.code, 1);
-    assert.ok(result.lines.includes('docpaths: src/apps/soup/assets/mark.svg: changed, and its doc docs/soup/assets.md did not'));
+    assert.ok(result.lines.includes('docpaths: src/soup/assets/mark.svg: changed, and its doc docs/soup/assets.md did not'));
     assert.match(result.last, /^docpaths: 1 paths read, /);
   });
 
@@ -44,13 +44,13 @@ describe('docpaths check with a Git range', () => {
     git(root, 'add', '.');
     git(root, 'commit', '-q', '-m', 'before');
     const first = git(root, 'rev-parse', 'HEAD').stdout.trim();
-    writeFileSync(`${root}/src/apps/soup/assets/mark.svg`, '<svg viewBox="0 0 1 1"/>');
+    writeFileSync(`${root}/src/soup/assets/mark.svg`, '<svg viewBox="0 0 1 1"/>');
     git(root, 'add', '.');
     git(root, 'commit', '-q', '-m', 'after');
     const second = git(root, 'rev-parse', 'HEAD').stdout.trim();
     const result = runCheck('docpaths', root, [`--from=${first}`, `--to=${second}`]);
     assert.equal(result.code, 1);
-    assert.ok(result.lines.includes('docpaths: src/apps/soup/assets/mark.svg: changed, and its doc docs/soup/assets.md did not'));
+    assert.ok(result.lines.includes('docpaths: src/soup/assets/mark.svg: changed, and its doc docs/soup/assets.md did not'));
     assert.match(result.last, /^docpaths: 1 paths read, /);
   });
 });

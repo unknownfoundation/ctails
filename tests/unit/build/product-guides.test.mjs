@@ -1,5 +1,4 @@
 // Product guides describe registered review states and actions.
-import { writeFixtureMap } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -17,11 +16,10 @@ describe('generated product guides', () => {
   for (const [name, ignored] of [['ignored', true], ['unignored', false]]) {
     it(`generates guides for a product in the source population (${name} app)`, () => {
       const fixture = makeTree({
-        '.gitignore': ignored ? 'src/apps/local/\n' : '',
-        'src/apps/local/assets/assets.json': { licence: 'MIT', files: { 'mark.svg': { is: 'A mark' } } },
+        '.gitignore': ignored ? 'src/local/\n' : '',
+        'src/local/assets/assets.json': { licence: 'MIT', files: { 'mark.svg': { is: 'A mark' } } },
       });
       cpSync(new URL('scripts/', root), join(fixture, 'scripts'), { recursive: true });
-      writeFixtureMap(fixture);
       fixtureGit(fixture, 'init', '--quiet');
       const guide = join(fixture, 'docs/local/assets.md');
       assert.equal(existsSync(guide), false);
@@ -52,7 +50,7 @@ describe('generated product guides', () => {
   it('shows one generic date-dial address and links its named fixture months', async () => {
     const guide = new Map(await registryDocs('cloudsunset')).get('docs/cloudsunset/states.md');
     assert.equal(guide.match(/^\| `\?at=<year>-<month>`/gm)?.length, 1);
-    assert.match(guide, /\[page registry\]\(\.\.\/\.\.\/src\/apps\/cloudsunset\/pages.json\)/);
+    assert.match(guide, /\[page registry\]\(\.\.\/\.\.\/src\/cloudsunset\/pages.json\)/);
     for (const purpose of ['Past version-deadline view', 'Ended view', 'Dimmed first period']) assert.ok(guide.includes(purpose), purpose);
   });
 

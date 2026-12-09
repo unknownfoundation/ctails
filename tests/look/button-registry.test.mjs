@@ -44,7 +44,7 @@ it('BT.01 writes every visible text button with the winning padding selectors at
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const page of Object.keys(fixture)) {
     const site = page.split('/')[0];
-    const app = join(root, 'src', 'apps', site);
+    const app = join(root, 'src', site);
     mkdirSync(app, { recursive: true });
     writeFileSync(join(app, 'pages.json'), JSON.stringify({ pages: { [page]: {} }, states: [{ page, state: '' }] }));
   }

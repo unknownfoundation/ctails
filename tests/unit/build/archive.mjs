@@ -21,7 +21,7 @@ export function archive(t) {
   for (const name of ['scripts', 'package.json', 'LICENSE', 'LICENSE-CONTENT']) {
     cpSync(join(ROOT, name), join(root, name), { recursive: true, verbatimSymlinks: true, filter: path => basename(path) !== 'dist' });
   }
-  copySourceTree(root, ['src/apps', 'src/family']);
+  copySourceTree(root, ['src', 'data']);
   return root;
 }
 

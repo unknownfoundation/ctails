@@ -23,19 +23,6 @@ const VIEWS = viewsOf('360,1440').map(([, width, height], index) => ({ width, he
 const DEFAULT_PORT = '9731';
 const LAST_PORT = 65535;
 
-function systemState(address) {
-  const url = new URL(address, location.href);
-  const target = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : document.querySelector('main');
-  if (!target?.textContent.trim()) return false;
-  const sounds = document.querySelector('#snd-data');
-  if (!sounds) return true;
-  if (document.documentElement.dataset.sounds !== 'ready') return false;
-  if (url.searchParams.get('sound') !== 'off') return true;
-  const { words } = JSON.parse(sounds.textContent);
-  const levels = [...document.querySelectorAll('[data-level]')];
-  return levels.length > 0 && levels.every(level => level.textContent === words.unavailable);
-}
-
 function plantWords() {
   const plant = document.createElement('p');
   plant.id = 'word-plant';
@@ -87,8 +74,8 @@ export async function runInterfaceWords({ tab, root = ROOT, products, select = s
             const hasQuery = new URL(url).searchParams.has('q');
             const facts = hasQuery ? factsForAddress(sources, url) : baselineFacts;
             await page.open(url);
-            const condition = product === 'system' ? systemState : reachedState;
-            const args = product === 'system' ? [name] : [product, name, view.mobile, labels];
+            const condition = reachedState;
+            const args = [product, name, view.mobile, labels];
             await page.until(condition, 'the page did not reach its registered state', ...args);
             await page.read(() => document.fonts.ready.then(() => true));
             if (!(product==='cloudforest' && new URL(url).searchParams.get('state')==='shuffle')) await tab.settle();

@@ -29,7 +29,7 @@ Use these terms for the same controls, states and actions across products. The n
 
 ## Family Parts
 
-The [Design System](../family/ui-design-system.html#components) shows where each of these parts appears.
+The Design System shows where each of these parts appears.
 
 | Term | Meaning |
 |---|---|

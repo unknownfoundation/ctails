@@ -6,14 +6,14 @@ import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
-const MANAGER = 'src/family/features/keyboard.js';
-const BUILD = { scripts: { parts: ['src/apps/soup/features/core.js', MANAGER] } };
+const MANAGER = 'src/shared/interaction/keyboard.js';
+const BUILD = { scripts: { parts: ['src/soup/features/core.js', MANAGER] } };
 const tree = (changes = {}) => makeTree({
-  'src/apps/soup/build.json': BUILD,
-  'src/family/consts/keyboard.json': { keys: [{ keys: ['Escape'], action: 'closeTopLayer' }] },
+  'src/soup/build.json': BUILD,
+  'src/shared/config/keyboard.json': { keys: [{ keys: ['Escape'], action: 'closeTopLayer' }] },
   [MANAGER]: '// The family listener\n',
-  'src/apps/soup/consts/keyboard.json': { keys: [] },
-  'src/apps/soup/features/core.js': '// core\nconst run = () => 1;\n',
+  'src/soup/config/keyboard.json': { keys: [] },
+  'src/soup/features/core.js': '// core\nconst run = () => 1;\n',
   ...changes,
 });
 
@@ -22,16 +22,16 @@ describe('keyboard check', () => {
 
   const handler = "onKey('find', () => 1);\n";
   const check = core => runCheck('all', tree({
-    'src/apps/soup/consts/keyboard.json': { keys: [{ keys: ['f'], action: 'find' }] },
-    'src/apps/soup/features/unbundled.js': handler,
-    'src/apps/soup/features/core.js': core,
+    'src/soup/config/keyboard.json': { keys: [{ keys: ['f'], action: 'find' }] },
+    'src/soup/features/unbundled.js': handler,
+    'src/soup/features/core.js': core,
   }), ['--check=keyboard']);
 
   it('N144 requires the action handler in a listed bundle part even when a source outside the bundle has it', () => {
     const planted = check('// The handler is outside the bundle.\n');
     assert.equal(planted.code, 1);
     assert.deepEqual(planted.lines.filter(line => line.startsWith('keyboard: src/')), [
-      'keyboard: src/apps/soup: the map\'s action "find" is said by no part (onKey)',
+      'keyboard: src/soup: the map\'s action "find" is said by no part (onKey)',
     ]);
     assert.ok(planted.lines.includes('keyboard: 1 key maps read, 2 script parts read, 1 finding'));
   });
@@ -56,28 +56,28 @@ describe('keyboard check', () => {
   });
 
   it('finds a part that listens to a key itself', () => {
-    const result = runCheck('keyboard', tree({ 'src/apps/soup/features/core.js': "// core\ndocument.addEventListener('keydown', () => 1);\n" }));
+    const result = runCheck('keyboard', tree({ 'src/soup/features/core.js': "// core\ndocument.addEventListener('keydown', () => 1);\n" }));
     assert.equal(result.code, 1);
-    assert.ok(result.lines.includes(`keyboard: src/apps/soup/features/core.js: listens to keydown itself; a key goes through the site's map and ${MANAGER}`));
+    assert.ok(result.lines.includes(`keyboard: src/soup/features/core.js: listens to keydown itself; a key goes through the site's map and ${MANAGER}`));
   });
 
   it('finds a key whose page the site\'s registry does not describe, and takes a key of no page as one of every page', () => {
-    const build = { scripts: { parts: ['src/apps/soup/features/core.js', MANAGER] } };
+    const build = { scripts: { parts: ['src/soup/features/core.js', MANAGER] } };
     const core = "// core\nonKey('find', () => 1);\n";
     const made = (page) => tree({
-      'src/apps/soup/build.json': build, 'src/apps/soup/features/core.js': core, [MANAGER]: '// the manager\n',
-      'src/apps/soup/pages.json': { pages: { 'soup/index.html': { name: 'Soup' } }, states: [] },
-      'src/apps/soup/consts/keyboard.json': { keys: [{ keys: ['f'], action: 'find', ...(page ? { page } : {}) }], browser: [] },
+      'src/soup/build.json': build, 'src/soup/features/core.js': core, [MANAGER]: '// the manager\n',
+      'src/soup/pages.json': { pages: { 'soup/index.html': { name: 'Soup' } }, states: [] },
+      'src/soup/config/keyboard.json': { keys: [{ keys: ['f'], action: 'find', ...(page ? { page } : {}) }], browser: [] },
     });
     const stray = runCheck('keyboard', made('soup/nowhere.html'));
-    assert.ok(stray.lines.includes('keyboard: src/apps/soup: the key of "find" names the page soup/nowhere.html, which pages.json does not describe'), stray.lines.join('\n'));
+    assert.ok(stray.lines.includes('keyboard: src/soup: the key of "find" names the page soup/nowhere.html, which pages.json does not describe'), stray.lines.join('\n'));
     assert.equal(runCheck('keyboard', made(null)).code, 0);
     assert.equal(runCheck('keyboard', made('soup/index.html')).code, 0);
   });
 
   it('finds a map that holds a key where build.json lists no manager', () => {
-    const result = runCheck('keyboard', tree({ 'src/apps/soup/build.json': { scripts: { parts: ['src/apps/soup/features/core.js'] } } }));
-    assert.ok(result.lines.includes(`keyboard: src/apps/soup: build.json lists no ${MANAGER}`));
+    const result = runCheck('keyboard', tree({ 'src/soup/build.json': { scripts: { parts: ['src/soup/features/core.js'] } } }));
+    assert.ok(result.lines.includes(`keyboard: src/soup: build.json lists no ${MANAGER}`));
   });
 });
 
@@ -86,8 +86,8 @@ describe('Family key reservations', () => {
 
   it('FR.27 rejects a planted product action on a family key', () => {
     const result = runCheck('keyboard', tree({
-      'src/family/consts/keyboard.json': { keys: [{ keys: ['Escape'], action: 'closeTopLayer' }] },
-      'src/apps/soup/consts/keyboard.json': { keys: [{ keys: ['Escape'], action: 'find' }] },
+      'src/shared/config/keyboard.json': { keys: [{ keys: ['Escape'], action: 'closeTopLayer' }] },
+      'src/soup/config/keyboard.json': { keys: [{ keys: ['Escape'], action: 'find' }] },
     }));
     assert.equal(result.code, 1);
     assert.match(result.lines.join('\n'), /Escape.*family.*closeTopLayer/i);
@@ -95,27 +95,27 @@ describe('Family key reservations', () => {
 });
 
 it('refuses a missing core even when the keyboard dispatcher is first', () => {
-  const handler = 'src/apps/soup/features/other.js';
+  const handler = 'src/soup/features/other.js';
   for (const [map, source] of [
     [{ keys: [{ keys: ['f'], action: 'find' }], browser: [] }, "onKey('find', () => 1);"],
     [{ keys: [], browser: [{ keys: ['Tab'] }] }, ''],
   ]) for (const parts of [[MANAGER, handler], [handler, MANAGER]]) {
     const result = runCheck('keyboard', tree({
-      'src/apps/soup/build.json': { scripts: { parts } },
-      'src/apps/soup/consts/keyboard.json': map,
+      'src/soup/build.json': { scripts: { parts } },
+      'src/soup/config/keyboard.json': map,
       [handler]: source,
     }));
     assert.equal(result.code, 1, result.lines.join('\n'));
-    assert.ok(result.lines.includes('keyboard: src/apps/soup: build.json lists no src/apps/soup/features/core.js'));
+    assert.ok(result.lines.includes('keyboard: src/soup: build.json lists no src/soup/features/core.js'));
   }
 });
 
 it('permits a first-position dispatcher without a core for any app with an empty key map', () => {
-  for (const site of ['system', 'specimen']) {
+  for (const site of ['specimen']) {
     const root = makeTree({
-      ['src/apps/' + site + '/build.json']: { scripts: { parts: [MANAGER] } },
-      ['src/apps/' + site + '/consts/keyboard.json']: { keys: [], browser: [] },
-      'src/family/consts/keyboard.json': { keys: [{ keys: ['Escape'], action: 'closeTopLayer' }] },
+      ['src/' + site + '/build.json']: { scripts: { parts: [MANAGER] } },
+      ['src/' + site + ('/config/') + 'keyboard.json']: { keys: [], browser: [] },
+      'src/shared/config/keyboard.json': { keys: [{ keys: ['Escape'], action: 'closeTopLayer' }] },
       [MANAGER]: '',
     });
     const lawful = runCheck('keyboard', root);

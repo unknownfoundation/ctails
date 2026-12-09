@@ -12,11 +12,11 @@ import { createSeededRandom } from '../../shared/adapters/random.mjs';
 import {forest,ruleBook,faceIds} from './page-data.mjs';
 import {CONFIG} from './config.mjs';
 import {findPlayer,SEATS} from './content.mjs';
-import {seatsForTable} from '../../apps/cloudforest/lib/table-seats.mjs';
+import {seatsForTable} from '../engine/table-seats.mjs';
 import {createTableEngine} from '../engine/table.mjs';
 import {lastCardGame} from '../engine/games/game-last-card.mjs';
 import { GAME, SPOKEN_WAY } from '../engine/offer.mjs';
-import { STATE_RESULT, VERDICT_RIGHT, VERDICT_WRONG } from '../../apps/cloudforest/consts/states.mjs';
+import { STATE_RESULT, VERDICT_RIGHT, VERDICT_WRONG } from '../engine/states.mjs';
 const REVIEW_JOKER='joker';
 const REVIEW_QUEEN='queen';
 

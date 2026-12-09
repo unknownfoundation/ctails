@@ -2,7 +2,7 @@
 import {orderSeatsFromStarter,handZone} from '../hands.mjs';
 import {JOKER_KIND_ID} from './deck-vocabulary.mjs';
 import {createCardPlace} from './card-places.mjs';
-import {shuffleCards,handReceipts} from '../../../apps/cloudforest/lib/draw-cards.mjs';
+import {shuffleCards,handReceipts} from './draw-cards.mjs';
 import {admitQuestions,bindQuestion} from '../questions/question-ledger.mjs';
 
 export function countDecksLeft(table) {

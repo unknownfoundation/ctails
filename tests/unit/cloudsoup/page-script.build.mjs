@@ -13,7 +13,7 @@ import { built, DIST } from './page-records.mjs';
 const CARD_PAGE = 'cloudsoup/storage/amazon-s3/index.html';
 const AREA_PAGE = 'cloudsoup/storage/index.html';
 
-const registry = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudsoup/pages.json')));
+const registry = JSON.parse(readFileSync(resolveSourceUrl('src/cloudsoup/pages.json')));
 const scripts = new Map();
 const part = readPart({ name: 'search-index', text: readFileSync(DIST + 'cloudsoup/parts/search-index.js', 'utf8') });
 
@@ -198,7 +198,7 @@ it('LX.02 marks an encoded tab on startup and focuses its heading when selected'
 
 it('LX.02 ships one family decoder for target resolution, the current tab and About', () => {
   const script = readFileSync(DIST + 'cloudsoup/app.js', 'utf8');
-  assert.equal([...script.matchAll(/\bfragmentId\(/g)].length, 4);
+  assert.equal([...script.matchAll(/\breadFragmentId\(/g)].length, 4);
   assert.equal([...script.matchAll(/\bdecodeURIComponent\(/g)].length, 1);
 });
 

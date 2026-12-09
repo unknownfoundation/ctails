@@ -3,13 +3,13 @@
 // dated list is still ahead.
 import { resolveEntryIcons } from './icons.mjs';
 import { SITE_CONFIG } from './config.mjs';
-import { CHECKED_DAY, CHECKED_DAY_FIELD, ENTRIES, RENAMES, VERSIONS } from '../../apps/cloudsunset/build/content.mjs';
+import { CHECKED_DAY, CHECKED_DAY_FIELD, ENTRIES, RENAMES, VERSIONS } from './content.mjs';
 import { listQuarterTicks, listAheadPeriods, sortNewestFirst, resolveSortName } from '../chronology/periods.mjs';
 import { countDaysBetween, readYear, calculateRegisterWindow, clampLinePosition, compareOrdered, toUtcDayIndex } from '../chronology/calendar.mjs';
 import { resolveUrgency, daysUntilPeriod } from '../chronology/urgency.mjs';
 import { renderMonthRange } from '../views/register/date-text.mjs';
 import { resolveKeyDay } from '../chronology/entry-status.mjs';
-import { formatShare, formatRoundedNumber } from '../../apps/cloudsunset/lib/numbers.mjs';
+import { formatShare, formatRoundedNumber } from '../managers/scene/numbers.mjs';
 import { calculateDayScene } from '../managers/scene/day-scene.mjs';
 import { warn } from '../../../scripts/build/problems.mjs';
 import { closedYearId, endedYearId, resolveRegisterOnDay, summarizeAheadVersions, versionYearId } from '../chronology/register-day.mjs';

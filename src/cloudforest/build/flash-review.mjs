@@ -1,8 +1,8 @@
 // Registered Flash scenes play legal picks on the same seeded opening board.
-import { VERDICT_RIGHT, VERDICT_WRONG } from '../../apps/cloudforest/consts/states.mjs';
+import { VERDICT_RIGHT, VERDICT_WRONG } from '../engine/states.mjs';
 import {listEndOutcomes} from './end-reviews.mjs';
 import {calculateScoreBands} from './scripted-end.mjs';
-import {ANSWERS_ALOUD} from '../../apps/cloudforest/consts/seats.mjs';
+import {ANSWERS_ALOUD} from '../engine/seats.mjs';
 import {flashGame,calculateFlashPoints,findFlashQuestionForSlot} from '../engine/games/game-flash.mjs';
 import {COVER_STATES,buildReviewPosition} from './review-position.mjs';
 import {forest} from './page-data.mjs';

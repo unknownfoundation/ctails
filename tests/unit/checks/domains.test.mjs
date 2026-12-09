@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
 const tree = (changes = {}) => makeTree({
-  'src/apps/soup/x.mjs': '// soup\nexport const a = 1;\n',
-  'src/apps/balloon/x.mjs': '// balloon\nexport const b = 1;\n',
+  'src/soup/x.mjs': '// soup\nexport const a = 1;\n',
+  'src/balloon/x.mjs': '// balloon\nexport const b = 1;\n',
   'src/apps/soup/dist/soup/index.html': '<link rel="stylesheet" href="../soup.css"><a href="../../balloon/index.html">go</a>',
   ...changes,
 });
@@ -54,14 +54,14 @@ describe('domains check', () => {
   });
 
   it('finds a file of one app that names the folder of another', () => {
-    const result = runCheck('domains', tree({ 'src/apps/soup/x.mjs': "// soup\nimport { b } from '../../balloon/src/x.mjs';\n" }));
+    const result = runCheck('domains', tree({ 'src/soup/x.mjs': "// soup\nimport { b } from '../../balloon/src/x.mjs';\n" }));
     assert.equal(result.code, 1);
-    assert.ok(result.lines.includes('domains: src/apps/soup/x.mjs:2: reaches balloon'));
+    assert.ok(result.lines.includes('domains: src/soup/x.mjs:2: reaches balloon'));
   });
 
   it('reads template addresses, permitting card pages and finding cross-site assets', () => {
-    const root = tree({ 'src/apps/soup/x.mjs': 'const page = `../balloon/${area}/${id}/index.html`;\nconst asset = `../balloon/${area}/x.js`;\n' });
-    assert.deepEqual(runCheck('domains', root).lines.slice(0, -1), ['domains: src/apps/soup/x.mjs:2: reaches balloon']);
+    const root = tree({ 'src/soup/x.mjs': 'const page = `../balloon/${area}/${id}/index.html`;\nconst asset = `../balloon/${area}/x.js`;\n' });
+    assert.deepEqual(runCheck('domains', root).lines.slice(0, -1), ['domains: src/soup/x.mjs:2: reaches balloon']);
   });
 
   it('finds a built page that loads a file outside its dist/', () => {

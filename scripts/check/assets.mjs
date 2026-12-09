@@ -74,14 +74,14 @@ function check(dir, src, family = false) {
     const build = join(app, 'build.mjs');
     return (pathExists(build) ? [...files, build] : files).map(read).join('\n');
   };
-  const sites = family ? ALL_APPS.filter((a) => pathExists(join(ROOT, 'src/apps', a, 'build.json'))) : [];
+  const sites = family ? ALL_APPS.filter((a) => pathExists(join(ROOT, 'src', a, 'build.json'))) : [];
   const siteCode = new Map(sites.map(site => {
-    const app = join(ROOT, 'src/apps', site);
+    const app = join(ROOT, 'src', site);
     return [site, withBuild(app, walkAppCode(app, name => SOURCE.test(name)))];
   }));
-  const siteData = (a) => SITE_DATA.flatMap((d) => walk(join(ROOT, 'src/apps', a, d), (n) => n.endsWith('.json')).map(read)).join('\n');
+  const siteData = (a) => SITE_DATA.flatMap((d) => walk(d === 'content' ? join(ROOT, 'data', a, d) : join(ROOT, 'src', a, d), (n) => n.endsWith('.json')).map(read)).join('\n');
   const own = family ? code.map(read).join('\n') : withBuild(src, code);
-  const sources = [own, ...sites.flatMap((a) => [siteCode.get(a), read(join(ROOT, 'src/apps', a, 'build.json')), siteData(a)])].join('\n');
+  const sources = [own, ...sites.flatMap((a) => [siteCode.get(a), read(join(ROOT, 'src', a, 'build.json')), siteData(a)])].join('\n');
   // a site whose code makes a file of a record's "icon" field (`${ICONS}${s.icon}.svg`) names a family icon by its bare
   // name in its data: "icon": "fsx" is icons/fsx.svg; in another site the same key names nothing
   const iconNames = new Set(sites.filter((a) => ICON_FIELD_TO_FILE.test(siteCode.get(a)))
@@ -103,6 +103,6 @@ function check(dir, src, family = false) {
   }
 }
 
-for (const a of APPS) check(join(ROOT, 'src/apps', a, 'assets'), join(ROOT, 'src/apps', a));
-if (!only) check(join(ROOT, 'src/family', 'assets'), join(ROOT, 'src/family'), true);
+for (const a of APPS) check(join(ROOT, 'src', a, 'assets'), join(ROOT, 'src', a));
+if (!only) check(join(ROOT, 'src/shared', 'assets'), join(ROOT, 'src/shared'), true);
 report('assets', findings, [[rowsRead, 'registry rows', 'no assets/assets.json holds a row'], [filesRead, 'asset files']]);

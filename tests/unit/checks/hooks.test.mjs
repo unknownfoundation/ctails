@@ -7,11 +7,11 @@ import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
-const BUILD = { scripts: { parts: ['src/apps/soup/features/core.js', 'src/apps/soup/features/find.js'] } };
+const BUILD = { scripts: { parts: ['src/soup/features/core.js', 'src/soup/features/find.js'] } };
 const tree = (changes = {}) => makeTree({
-  'src/apps/soup/build.json': BUILD,
-  'src/apps/soup/features/core.js': "// core\nconst find = $('#find');\n",
-  'src/apps/soup/features/find.js': "// find\nconst panel = $('.panel');\n",
+  'src/soup/build.json': BUILD,
+  'src/soup/features/core.js': "// core\nconst find = $('#find');\n",
+  'src/soup/features/find.js': "// find\nconst panel = $('.panel');\n",
   ...changes,
 });
 
@@ -19,7 +19,7 @@ describe('hooks check', () => {
   after(removeTrees);
 
   const check = definition => runCheck('all', tree({
-    'src/apps/soup/features/find.js': "// A comment also says $('#find').\n" + definition,
+    'src/soup/features/find.js': "// A comment also says $('#find').\n" + definition,
   }), ['--check=hooks']);
 
   it('N143 counts a repeated hook once and ignores its spelling in a comment', () => {
@@ -44,19 +44,19 @@ describe('hooks check', () => {
   });
 
   it('ends red, naming the reason, where no build.json lists a script part', () => {
-    const result = runCheck('hooks', makeTree({ 'src/apps/soup/build.json': {} }));
+    const result = runCheck('hooks', makeTree({ 'src/soup/build.json': {} }));
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('hooks: read no script parts: no build.json lists a script part'));
   });
 
   it('finds a hook written in two parts', () => {
-    const result = runCheck('hooks', tree({ 'src/apps/soup/features/find.js': "// find\nconst again = $('#find');\n" }));
+    const result = runCheck('hooks', tree({ 'src/soup/features/find.js': "// find\nconst again = $('#find');\n" }));
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('hooks: soup: the hook "#find" is written 2 times (core.js, find.js): one constant in the core part'));
   });
 
   it('does not count a hook a comment names', () => {
-    const result = runCheck('hooks', tree({ 'src/apps/soup/features/find.js': "// the #find hook is in $('#find') above\nconst panel = $('.panel');\n" }));
+    const result = runCheck('hooks', tree({ 'src/soup/features/find.js': "// the #find hook is in $('#find') above\nconst panel = $('.panel');\n" }));
     assert.equal(result.code, 0);
   });
 });

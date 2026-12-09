@@ -18,7 +18,7 @@ describe('Hand cards on touch screens',()=>{
 
 function flashPressScene(isNarrow=true,withheld=null) {
   const clicked=[], keys=new Map(), opened=[], lifted=new Set();
-  const features=new URL('../../../src/apps/cloudforest/features/',import.meta.url);
+  const features=new URL('../../../src/cloudforest/',import.meta.url);
   const read=name=>readFileSync(resolveSourceUrl(new URL(name,features)),'utf8');
   const rows=['a','b'].map(id=>{
     const row={dataset:{card:id},classList:{contains:()=>lifted.has(id),add:()=>lifted.add(id),remove:()=>lifted.delete(id)}};
@@ -30,7 +30,7 @@ function flashPressScene(isNarrow=true,withheld=null) {
   });
   const noop=()=>{};
   const actions=rows.map(row=>({type:'choose',id:row.dataset.card}));
-  runInNewContext((read('managers/table/table-control-routing.js')+read('play-question.js'))+read('presses.js')+read('board-play.js'),{
+  runInNewContext((read('managers/table/table-control-routing.js')+read('managers/table/question-window.js'))+read('managers/table/card-presses.js')+read('managers/table/deferred-board-views.js'),{
     handPress,tableScene:{controls:actions.filter(a=>a.id!==withheld).map(action=>({target:action.id,action}))},playing:{table:{},actions:()=>actions},main:{dataset:{screen:'play'}},table:{dataset:{}},
     d:{addEventListener:(type,listener)=>{if (type==='click') clicked.push(listener);}},
     onFamilyLayer: handler => keys.set('Escape', handler), onFamilyMainAction: noop, questionWindow: null,narrow:{matches:isNarrow},CRITTER:'.critter',PICK:'.pick',

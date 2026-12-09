@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const PRODUCT_SHEET = 'src/apps/cloudsoup/components/areas/areas.css';
-const FAMILY_TOKENS = 'src/family/tokens/palettes.tokens.json';
+const PRODUCT_SHEET = 'src/cloudsoup/components/areas/areas.css';
+const FAMILY_TOKENS = 'src/shared/tokens/palettes.tokens.json';
 const USE = '.area { color: var(--cycle-1-accent); }';
 const HISTORY = '/* Earlier sheets used --cycle-ink.\n   They have since changed. */';
 
@@ -37,7 +37,7 @@ describe('family cycle check', () => {
   it('keeps a product token and an unrelated family colour', () => {
     const result = runCheck('family-cycle', makeTree({
       [FAMILY_TOKENS]: { items: [{ tokens: [{ name: '--shadow', $value: 'black' }] }] },
-      'src/apps/cloudsoup/cloudsoup.tokens.json': { items: [{ tokens: [{ name: '--cyc', $value: 'teal' }] }] },
+      'src/cloudsoup/styles/cloudsoup.tokens.json': { items: [{ tokens: [{ name: '--cyc', $value: 'teal' }] }] },
     }), ['cloudsoup']);
     assert.equal(result.code, 0);
     assert.deepEqual(result.lines, ['family-cycle: 1 family files read, 1 product files read, 0 findings in cloudsoup']);

@@ -13,8 +13,8 @@ import { findGameRules as rules } from '../../../src/cloudforest/build/rules.mjs
 import {dealFlights} from './deal-flights.mjs';
 import { card, makeSeats } from './fixtures.mjs';
 
-const config = JSON.parse(readFileSync(resolveSourceUrl('src/apps/cloudforest/config/sounds.json')));
-const feature = name => readFileSync(resolveSourceUrl('src/apps/cloudforest/features/' + name + '.js'), 'utf8');
+const config = JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/config/sounds.json')));
+const feature = name => readFileSync(resolveSourceUrl('src/cloudforest/' + name), 'utf8');
 
 function playToAnEmptyHand() {
   const cards=Array.from({length:8},(_,index)=>card('card-'+index,{band:index<5?'ace':'middle'}));
@@ -84,7 +84,7 @@ function score({ muted, dealt = [] }) {
   };
   context.Math.random = () => 0.75;
   runInNewContext(soundScript({ title: 'Fixture score', from: 'Forest', settings, api: 'ForestSound' }) +
-    feature('sound-cues') + readFileSync(resolveSourceUrl('src/apps/cloudforest/features/table-motion.mjs'),'utf8'), context);
+    feature('managers/table/sound-cues.js') + readFileSync(resolveSourceUrl('src/cloudforest/managers/scene/table-motion.mjs'),'utf8'), context);
   return {
     deal() { runInNewContext('audio(); moveToSlots(dealt,"deal").catch(showPartError)', context); return events.splice(0); },
     cue(name, after) { window.ForestSound.play(name, after); return events.splice(0); },

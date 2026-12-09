@@ -16,7 +16,7 @@ import { createSeededRandom as seeded } from '../../../src/shared/adapters/rando
 import {renderScriptWords as scriptWords, selectTableWords as tableWords} from '../../../src/cloudforest/build/script-words.mjs';
 import {createTableEngine as tableEngine} from '../../../src/cloudforest/engine/table.mjs';
 
-const features=new URL('../../../src/apps/cloudforest/features/',import.meta.url);
+const features=new URL('../../../src/cloudforest/',import.meta.url);
 const read=name=>readFileSync(resolveSourceUrl(new URL(name,features)),'utf8');
 const GAME={flash:'flash',ladder:'ladder',collect:'collect'};
 const GAME_LAST_CARD='last-card';
@@ -45,7 +45,7 @@ describe('The opening deal',()=>{
       const templates={...JSON.parse(markup.slice(markup.indexOf('>')+1,markup.lastIndexOf('</script>'))),...tableWords()};
       const spoken={textContent:''};
       const listener = {addEventListener() {},getElementById:()=>({textContent:JSON.stringify(templates)})};
-      const notify=runInNewContext(read('script-words.js')+'\n'+['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(read).join('\n')+'\nsay=spoken; playTableEvent',{
+      const notify=runInNewContext(read('adapters/script-words.js')+'\n'+['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(read).join('\n')+'\nsay=spoken; playTableEvent',{
         GAME,GAME_LAST_CARD,lastCardGame,collect,d:listener,window:listener,narrow:listener,
         STATE_WRONG:'wrong',ANSWERS_ALOUD:'aloud',spoken,DATA_LABEL:'[data-label]',$$:()=>[],
       });
@@ -86,7 +86,7 @@ it('S1.09 every landing face stays transparent through its own delay and flight,
   const hands=[{id:'whole'},{id:'clipped',box:{left:-10,right:90}}];
   const seam=dealFlights({hands,onFlight:(record,delay)=>flights.push([record.id,delay]),
     onFace:(record,frames,timing)=>masks.push([record.id,Array.from(frames,frame=>frame.opacity),timing])});
-  const deal=runInNewContext(read('table-motion.mjs')+'\nmoveToSlots',{...seam,window:{matchMedia:()=>({matches:false})},
+  const deal=runInNewContext(read('managers/scene/table-motion.mjs')+'\nmoveToSlots',{...seam,window:{matchMedia:()=>({matches:false})},
     getComputedStyle:()=>({getPropertyValue:()=>100}),soundOn:false,ms:token=>token==='--dur-deal'?200:100});
   await deal(hands.map(card=>card.id),'deal');
   assert.deepEqual(masks.map(([id])=>id),['whole','clipped']);

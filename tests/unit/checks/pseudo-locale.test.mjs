@@ -1,5 +1,4 @@
 // Read Forest's displayed loader words against their sources and plant faults beside machine fields.
-import { writeFixtureMap } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -30,7 +29,7 @@ function registeredPart(site, name, content, context) {
 const forestPart = (name, content, context) => registeredPart('cloudforest', name, content, context);
 
 function pseudoFixture({ site, html, files = {}, parts = {}, declared = Object.keys(parts), listed = [site], allowed = [], buildMarker }) {
-  const app = 'src/apps/' + site;
+  const app = 'src/' + site;
   const registrations = Object.entries(parts).map(([name, content]) => [
     name + '.js', `window.FamilyParts.register(${JSON.stringify(name)}, ${JSON.stringify(content)});`,
   ]);
@@ -44,7 +43,7 @@ function pseudoFixture({ site, html, files = {}, parts = {}, declared = Object.k
     'package.json': { version: '1.0.0' },
     'LICENSE': 'Code licence',
     'LICENSE-CONTENT': 'Content licence',
-    'src/family/locales/notice.json': { title: 'Notice' },
+    'src/shared/locales/notice.json': { title: 'Notice' },
     [app + '/locales/sample.json']: { title: 'Page' },
     [app + '/build.json']: declared.length ? build : {},
     ...Object.fromEntries(declared.map(name => [app + '/' + name + '.js', ''])),
@@ -52,9 +51,9 @@ function pseudoFixture({ site, html, files = {}, parts = {}, declared = Object.k
     'scripts/check/pseudo-locale/allowed.json': allowed,
     'scripts/build/build.mjs': `import { mkdirSync, writeFileSync } from 'node:fs';
       ${buildMarker ? `writeFileSync(${JSON.stringify(buildMarker)}, process.argv[2]);` : ''}
-      mkdirSync('${app}/dist/parts', { recursive: true });
+      mkdirSync('src/apps/${site.replace('src/', 'src/apps/')}/dist/parts', { recursive: true });
       for (const [file, content] of Object.entries(${JSON.stringify(outputs)})) {
-        writeFileSync('${app}/dist/' + file, content);
+        writeFileSync('src/apps/${site.replace('src/', 'src/apps/')}/dist/' + file, content);
       }`,
     ...files,
   });
@@ -65,7 +64,7 @@ describe('pseudo-locale check', () => {
 
   it('builds pseudo-marked words without relaxing the actual product weight check', () => {
     const site = 'cloudsoup';
-    const app = `src/apps/${site}`;
+    const app = `src/${site}`;
     const budgetPath = 'scripts/check/weight/budgets.json';
     const budget = { default: 100, sites: {} };
     const word = 'Page '.repeat(60).trim();
@@ -74,7 +73,7 @@ describe('pseudo-locale check', () => {
     const root = makeTree({
       'package.json': { version: '1.0.0' },
       LICENSE: 'Code licence', 'LICENSE-CONTENT': 'Content licence',
-      'src/family/locales/site.json': { name: 'Cloud' },
+      'src/shared/locales/site.json': { name: 'Cloud' },
       [`${app}/locales/site.json`]: { title: word },
       [`${app}/build.json`]: {
         styles: { out: `${site}/style.css`, layer: 'cloud', files: [`${app}/style.css`] },
@@ -82,15 +81,14 @@ describe('pseudo-locale check', () => {
       },
       [`${app}/style.css`]: 'h1 { color: blue; }',
       [`${app}/sample.js`]: part,
-      [`${app}/dist/${site}/index.html`]: page,
-      [`${app}/dist/${site}/parts/sample.js`]: part,
+      [`src/apps/${site.replace('src/', 'src/apps/')}/dist/${site}/index.html`]: page,
+      [`src/apps/${site.replace('src/', 'src/apps/')}/dist/${site}/parts/sample.js`]: part,
       [`${app}/build.mjs`]: `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
         const title = JSON.parse(readFileSync('${app}/locales/site.json', 'utf8')).title;
-        mkdirSync('${app}/dist/${site}', { recursive: true });
-        writeFileSync('${app}/dist/${site}/index.html', '<h1>' + title + '</h1>');`,
+        mkdirSync('src/apps/${site.replace('src/', 'src/apps/')}/dist/${site}', { recursive: true });
+        writeFileSync('src/apps/${site.replace('src/', 'src/apps/')}/dist/${site}/index.html', '<h1>' + title + '</h1>');`,
     });
     cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
-    writeFixtureMap(root);
     writeFileSync(join(root, budgetPath), JSON.stringify(budget));
     writeFileSync(join(root, 'scripts/check/weight/sites.json'), JSON.stringify([site]));
     const real = runCheck('weight', root, [site]);
@@ -106,23 +104,8 @@ describe('pseudo-locale check', () => {
     assert.equal(runCheck('weight', root, [site]).code, 1);
   });
 
-  for (const [name, ignored, localeCount] of [['ignored', true, 3], ['unignored', false, 4]]) {
-    it(`substitutes System's dependent locales only from the source population (${name} app)`, () => {
-      const root = pseudoFixture({ site: 'system', html: '<h1>⟦Page⟧</h1>', files: {
-        '.gitignore': ignored ? 'src/apps/local/\n' : '',
-        'src/apps/soup/locales/sample.json': { title: 'Soup' },
-        'src/apps/local/locales/sample.json': { title: 'Local' },
-        'src/family/tokens/palettes.tokens.json': { items: [] },
-      } });
-      fixtureGit(root, 'init', '--quiet');
-      const result = runCheck('pseudo-locale', root, ['system']);
-      assert.equal(result.code, 0, result.lines.join('\n') || result.stderr);
-      assert.match(result.last, new RegExp(`1 sites held, ${localeCount} locale files read, 1 pages read, 0 loader parts read, 1 texts read, 0 exceptions read, 0 findings in system$`));
-    });
-  }
-
   it('N159 rejects swapped packed choice IDs when their authored labels are identical', () => {
-    const site = 'src/apps/cloudballoon';
+    const site = 'src/cloudballoon';
     const part = 'parts/storage.js';
     const field = 'cloudballoon/groups/storage.json#questions[0]';
     const choices = [
@@ -136,14 +119,14 @@ describe('pseudo-locale check', () => {
       const root = pseudoFixture({
         site: 'cloudballoon', html: '<h1>⟦Page⟧</h1>', parts: { storage: packed },
         files: {
-          [site + '/data/catalogue.json']: { labels: [], areas: ['storage'] },
-          [site + '/data/about.json']: { assets: [] },
-          [site + '/data/cards/services.json']: [],
-          [site + '/data/areas/storage.json']: { name: 'Storage', field: 'cloudballoon/areas/storage.json#name', questions: [question] },
-          [site + '/data/schemas/catalogue.schema.json']: { type: 'object' },
-          [site + '/data/schemas/about.schema.json']: { type: 'object' },
-          [site + '/data/schemas/cards.schema.json']: { type: 'array' },
-          [site + '/data/schemas/area.schema.json']: { type: 'object' },
+          ['data/cloudballoon/catalogue.json']: { labels: [], areas: ['storage'] },
+          ['data/cloudballoon/about.json']: { assets: [] },
+          ['data/cloudballoon/cards/services.json']: [],
+          ['data/cloudballoon/areas/storage.json']: { name: 'Storage', field: 'cloudballoon/areas/storage.json#name', questions: [question] },
+          ['data/cloudballoon/schemas/catalogue.schema.json']: { type: 'object' },
+          ['data/cloudballoon/schemas/about.schema.json']: { type: 'object' },
+          ['data/cloudballoon/schemas/cards.schema.json']: { type: 'array' },
+          ['data/cloudballoon/schemas/area.schema.json']: { type: 'object' },
         },
       });
       return runCheck('pseudo-locale', root);
@@ -152,8 +135,8 @@ describe('pseudo-locale check', () => {
     const planted = run(swapped);
     assert.equal(planted.code, 1, planted.stderr);
     assert.deepEqual(planted.lines.slice(0, -1), [
-      `pseudo-locale: ${site}/dist/${part}#questions[0].choices[0].id:1: <#document> text "storage secondary"`,
-      `pseudo-locale: ${site}/dist/${part}#questions[0].choices[1].id:1: <#document> text "storage primary"`,
+      `pseudo-locale: ${site.replace('src/', 'src/apps/')}/dist/${part}#questions[0].choices[0].id:1: <#document> text "storage secondary"`,
+      `pseudo-locale: ${site.replace('src/', 'src/apps/')}/dist/${part}#questions[0].choices[1].id:1: <#document> text "storage primary"`,
     ]);
     assert.match(planted.last, /1 sites held, 2 locale files read, 1 pages read, 1 loader parts read, 6 texts read, 0 exceptions read, 2 findings$/);
     const lawful = run(choices);
@@ -167,7 +150,7 @@ describe('pseudo-locale check', () => {
     for (const listed of [{}, ['cloudsunset'], ['cloudsoup', 'cloudsoup']]) {
       const result = runCheck('pseudo-locale', pseudoFixture({ ...common, listed }));
       assert.equal(result.code, 1, result.stderr);
-      assert.equal(result.lines[0], 'pseudo-locale: sites.json must list distinct site names from src/apps/');
+      assert.equal(result.lines[0], 'pseudo-locale: sites.json must list distinct site names from src/');
       assert.match(result.last, /0 sites held, 0 locale files read, 0 pages read, 0 loader parts read, 0 texts read, 0 exceptions read, 1 finding$/);
       assert.equal(existsSync(buildMarker), false, 'the build ran for an invalid held scope');
     }
@@ -226,9 +209,9 @@ describe('pseudo-locale check', () => {
         'review-collect': { fields: { game: ['collect'] } },
       },
       files: {
-        'src/apps/cloudforest/data/deck/pages.json': [{ id, service: { id: 'store', name: 'Store' },
+        'data/cloudforest/deck/pages.json': [{ id, service: { id: 'store', name: 'Store' },
           answer: { text: 'Store' }, wrong_choices: [] }],
-        'src/apps/cloudforest/data/deck/cards.json': [{ id, choiceLabels: { store: 'Store' } }],
+        'data/cloudforest/deck/cards.json': [{ id, choiceLabels: { store: 'Store' } }],
       },
     });
     const result = runCheck('pseudo-locale', root);
@@ -236,24 +219,6 @@ describe('pseudo-locale check', () => {
     assert.match(result.last, /1 sites held, 2 locale files read, 1 pages read, 2 loader parts read, 2 texts read, 0 exceptions read, 0 findings$/);
   });
 
-  it('reads System editorial records and palette names through their own marks', () => {
-    const root = pseudoFixture({
-      site: 'system',
-      html: '<p data-editorial="src/family/keys.json#sound">Sound setting</p>'
-        + '<p data-editorial="example.json#description">Example text</p>'
-        + '<p data-palette="cloudsoup/shadow">rebeccapurple</p>',
-      files: {
-        'src/family/storage-keys.json': { sound: 'Sound setting' },
-        'src/apps/system/content/example.json': { description: 'Example text' },
-        'src/family/tokens/palettes.tokens.json': { items: [
-          { selector: '[data-product="cloudsoup"]', tokens: [{ name: '--shadow', '$value': 'rebeccapurple' }] },
-        ] },
-      },
-    });
-    const result = runCheck('pseudo-locale', root);
-    assert.equal(result.code, 0, result.stderr || result.lines.join('\n'));
-    assert.match(result.last, /1 sites held, 2 locale files read, 1 pages read, 0 loader parts read, 3 texts read, 0 exceptions read, 0 findings$/);
-  });
 
   it('names the registration that supplies no loader part', () => {
     assert.throws(() => scanPart({ site: 'cloudsoup', name: 'search-index', text: '', file: 'part.js' }), {
@@ -370,7 +335,7 @@ describe('pseudo-locale check', () => {
   it('leaves editorial text in scope when its mark names a collection', () => {
     const html = '<b data-editorial="entries">Volume</b>';
     const context = { editorial: ref => ({ found: ref === 'entries', value: ['Volume'] }) };
-    assert.deepEqual(scanMarkup({ html, context, file: 'page', site: 'system' }), {
+    assert.deepEqual(scanMarkup({ html, context, file: 'page', site: 'fixture' }), {
       findings: ['page:1: <b> text "Volume"'], texts: 1,
     });
   });

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const FAMILY = 'src/family/components/button/button.css';
-const PRODUCT = 'src/apps/cloudsoup/features/controls.css';
+const FAMILY = 'src/shared/views/controls/button.css';
+const PRODUCT = 'src/cloudsoup/features/controls.css';
 const GROUP = '.action button, .row';
 const ROW = '.row { text-align: start; }';
 

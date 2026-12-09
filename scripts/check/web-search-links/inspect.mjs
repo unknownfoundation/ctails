@@ -3,7 +3,7 @@ import { WEB_SEARCH_MAX_LENGTH } from '../../../src/shared/views/sources/web-sea
 import { familyWord } from '../../build/words.mjs';
 import { textOf, walk } from '../html.mjs';
 
-export const WEB_SEARCH_CONFIG_PATH = 'src/family/components/source-links/web-search-config.mjs';
+export const WEB_SEARCH_CONFIG_PATH = 'src/shared/views/sources/web-search-config.mjs';
 const INTERACTIVE = new Set(['cloudballoon', 'cloudforest']);
 const MARK = 'data-web-search';
 const LABEL = familyWord('search.webSearch.label');

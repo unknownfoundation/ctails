@@ -7,12 +7,12 @@ const area = 'storage';
 const page = 'src/apps/cloudforest/dist/cloudforest/index.html';
 function checkToggle(label, cards = '2', answered = '0') {
   return runCheck('areas', makeTree({
-    'src/apps/cloudsoup/data/index.json': { areas: [area] },
-    'src/apps/cloudsoup/data/areas/storage.json': { name: { text: 'Storage' } },
-    'src/apps/cloudsoup/data/cards/storage.json': [{}],
-    'src/apps/cloudballoon/data/catalogue.json': { areas: [area] },
-    'src/apps/cloudballoon/data/areas/storage.json': { id: area, name: 'Storage' },
-    'src/apps/cloudforest/data/deck/cards.json': [{ area }, { area }],
+    'data/cloudsoup/index.json': { areas: [area] },
+    'data/cloudsoup/areas/storage.json': { name: { text: 'Storage' } },
+    'data/cloudsoup/cards/storage.json': [{}],
+    'data/cloudballoon/catalogue.json': { areas: [area] },
+    'data/cloudballoon/areas/storage.json': { id: area, name: 'Storage' },
+    'data/cloudforest/deck/cards.json': [{ area }, { area }],
     [page]: `<button data-area="${area}" data-cards="${cards}" data-answered="${answered}"><span>${label}</span></button>`,
   }));
 }
@@ -22,13 +22,13 @@ describe('Forest area toggles', () => {
 
   const areas = { storage: 'Storage', compute: 'Compute' };
   const check = labels => runCheck('all', makeTree({
-    'src/apps/cloudsoup/data/index.json': { areas: Object.keys(areas) },
-    'src/apps/cloudballoon/data/catalogue.json': { areas: Object.keys(areas) },
-    'src/apps/cloudforest/data/deck/cards.json': Object.keys(areas).map(area => ({ area })),
+    'data/cloudsoup/index.json': { areas: Object.keys(areas) },
+    'data/cloudballoon/catalogue.json': { areas: Object.keys(areas) },
+    'data/cloudforest/deck/cards.json': Object.keys(areas).map(area => ({ area })),
     ...Object.fromEntries(Object.entries(areas).flatMap(([area, name]) => [
-      [`src/apps/cloudsoup/data/areas/${area}.json`, { name: { text: name } }],
-      [`src/apps/cloudsoup/data/cards/${area}.json`, [{}]],
-      [`src/apps/cloudballoon/data/areas/${area}.json`, { id: area, name }],
+      [`data/cloudsoup/areas/${area}.json`, { name: { text: name } }],
+      [`data/cloudsoup/cards/${area}.json`, [{}]],
+      [`data/cloudballoon/areas/${area}.json`, { id: area, name }],
     ])),
     [page]: Object.keys(areas).map((area, index) =>
       `<button data-area="${area}" data-cards="1" data-answered="0">${labels[index]}</button>`).join('\n'),

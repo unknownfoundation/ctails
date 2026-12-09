@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { readCheckOutput } from '../../checks/tree.mjs';
 
 const entry = fileURLToPath(new URL('../../../../scripts/check/product-records.mjs', import.meta.url));
-const prefix = 'src/apps/cloudsunset/data/';
-const soup = 'src/apps/cloudsoup/';
+const prefix = 'data/cloudsunset/';
+const soup = 'src/cloudsoup/';
 const fingerprint = 'a'.repeat(64);
 
 // This site has an empty register. Its only display settings are the registered landing page and an empty alias list.
@@ -37,7 +37,7 @@ function sunset(t) {
     type: 'object', properties: { fingerprint: { type: 'string', pattern: '^[a-f0-9]{64}$' } },
     required: ['fingerprint'], additionalProperties: false,
   });
-  write('src/apps/cloudsunset/config/rename-anchors.json', '[]');
+  write('src/cloudsunset/config/rename-anchors.json', '[]');
   for (const [name, value, schema] of [
     ['index', { areas: ['storage'], assets: [], aws: {} }, object],
     ['areas/storage', { terms: [], systems: [], groups: [] }, object],
@@ -48,8 +48,8 @@ function sunset(t) {
     ['source', { fingerprint }, object],
   ]) {
     const kind = { 'areas/storage': 'area', 'cards/storage': 'cards', 'search/uncovered': 'uncovered' }[name] ?? name;
-    write(soup + 'data/' + name + '.json', JSON.stringify(value));
-    write(soup + 'data/schemas/' + kind + '.schema.json', JSON.stringify(schema));
+    write('data/cloudsoup/' + name + '.json', JSON.stringify(value));
+    write('data/cloudsoup/schemas/' + kind + '.schema.json', JSON.stringify(schema));
   }
   write(soup + 'pages.json', '{"pages":{}}');
   return { root, write };

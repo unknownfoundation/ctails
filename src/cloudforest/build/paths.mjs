@@ -5,10 +5,10 @@ import { join } from 'node:path';
 import { resolveSourceRoot } from '../../../scripts/repository/source-files.mjs';
 import { FAMILY_SRC } from '../../../scripts/build/places.mjs';
 
-const SOURCE_ROOT = resolveSourceRoot(import.meta.url, 'src/apps/cloudforest/build/paths.mjs');
-const APP = join(SOURCE_ROOT, 'src/apps/cloudforest');
+const SOURCE_ROOT = resolveSourceRoot(import.meta.url, 'src/cloudforest/build/paths.mjs');
+const APP = join(SOURCE_ROOT, 'src/cloudforest');
 const PAGE = 'cloudforest';                                           // the pages' folder under dist/
-const PAGE_DIR = join(APP, 'dist', PAGE);
+const PAGE_DIR = join(SOURCE_ROOT, 'src/apps', PAGE, 'dist', PAGE);
 const FAMILY = '../family/';                                          // the family's files, addressed from the pages
 const ICONS = FAMILY + 'icons/';
 const PORTRAITS = FAMILY + 'animals/';

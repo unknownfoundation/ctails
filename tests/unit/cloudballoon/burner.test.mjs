@@ -23,7 +23,7 @@ it('R090 the burner rises higher on the next press and returns to its score when
   let translate = 'none';
   let sounds = 0;
   let finishBurn;
-  const source = readFileSync(resolveSourceUrl('src/apps/cloudballoon/features/burner.js'), 'utf8');
+  const source = readFileSync(resolveSourceUrl('src/cloudballoon/managers/scene/burner.js'), 'utf8');
   const burn = runInNewContext(source + '\nprepareBurner(aero);', {
     aero, css: { getPropertyValue: name => tokens[name] }, ms: () => 1,
     getComputedStyle: () => ({ translate }),

@@ -6,8 +6,8 @@ import { drawing } from '../../build/drawings.mjs';
 import { renderLegacyId, renderPartLines } from './statement-lines.mjs';
 import { prepareComparisonTable } from '../../reference/comparison-table.mjs';
 
-const YES = drawing('yes');
-const NO = drawing('no');
+const YES = drawing('yes-mark');
+const NO = drawing('no-mark');
 function renderComparisonCell({ value, column, kind, pointer }) {
   const unit = column.unitLabel;
   // The phone layout repeats the column header's text alongside the value.

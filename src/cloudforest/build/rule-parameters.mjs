@@ -1,6 +1,6 @@
 // Each value in a rules sentence carries the field that supplied it.
 import { T, siteWord, ruleQuantity } from './locales.mjs';
-import { GAME_FLASH, GAME_LADDER } from '../../apps/cloudforest/consts/games.mjs';
+import { GAME_FLASH, GAME_LADDER } from '../engine/games.mjs';
 import { buildGameRuleSource, buildRuleSource } from '../views/rules/rule-fields.mjs';
 import { GAME, GAME_LAST_CARD } from '../engine/offer.mjs';
 import { chooseCollectListRule } from '../engine/games/game-collect.mjs';

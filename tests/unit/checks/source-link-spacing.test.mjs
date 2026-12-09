@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const ENTRY = 'src/apps/cloudsunset/components/entry-card/entry-card.css';
-const RAIL = 'src/apps/cloudsunset/components/entry-groups/entry-groups.css';
-const OTHER_PRODUCT = 'src/apps/cloudsoup/components/panel/panel.css';
-const FAMILY = 'src/family/components/source-links/source-links.css';
+const ENTRY = 'src/cloudsunset/views/register/entry-card.css';
+const RAIL = 'src/cloudsunset/views/register/entry-groups.css';
+const OTHER_PRODUCT = 'src/cloudsoup/views/reference/panel.css';
+const FAMILY = 'src/shared/views/sources/source-links.css';
 
 describe('Family source-link spacing', () => {
   after(removeTrees);

@@ -14,7 +14,7 @@ const leaf=['number','leaf'];
 const joker=['joker'];
 
 function owlOf(t) {
-  const source=readFileSync(resolveSourceUrl('src/apps/cloudforest/features/owl-prompt.js'),'utf8');
+  const source=readFileSync(resolveSourceUrl('src/cloudforest/managers/table/owl-prompt.js'),'utf8');
   const table={}, questionWindow={}, tableScene=tableSceneFor(t);
   runInNewContext(source+'\npaintTableOwl(position,[],"focus");',{
     tableScene,position:t,table,questionWindow,questionCardEffect,LAST_CARD_JOKER,GAME_LAST_CARD:'last-card',reviewing:false,DATA:{shared:{owlVariants:{[tableScene.owl.key]:

@@ -8,11 +8,11 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const ENTRY = fileURLToPath(new URL('../../../scripts/check/all.mjs', import.meta.url));
-const APP = 'src/apps/cloudsoup/';
+const APP = 'src/cloudsoup/';
 const FAMILY = 'src/family/';
 const CLEAN_FILES = {
   [APP + 'consts/keys.mjs']: 'export const KEYS = Object.freeze(["Enter"]);',
-  [APP + 'lib/day.mjs']: 'import { time } from "../../../family/lib/time.mjs"; export const day = (now, random) => time(new Date(now)) + random();',
+  [APP + 'lib/day.mjs']: 'import { time } from "../../family/lib/time.mjs"; export const day = (now, random) => time(new Date(now)) + random();',
   [APP + 'components/reading.mjs']: 'import { day } from "../lib/day.mjs"; export const reading = text => `<p>${text}</p>`;',
   [APP + 'features/open.mjs']: 'import { reading } from "../components/reading.mjs"; document.body.innerHTML = reading(Date.now());',
   [APP + 'build/records.mjs']: 'import { readFileSync } from "node:fs"; export const records = path => JSON.parse(readFileSync(path));',

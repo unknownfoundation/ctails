@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
 
 it('no kind mark carries an outline: Cost’s diamond is drawn like the other three',()=>{
-  const css=readFileSync(resolveSourceUrl('src/apps/cloudsoup/components/panel/panel.css'),'utf8');
+  const css=readFileSync(resolveSourceUrl('src/cloudsoup/views/reference/panel.css'),'utf8');
   const markRules=[...css.matchAll(/([^{}]*\.mark(?![\w-])[^{}]*)\{([^}]*)\}/g)];
   assert.ok(markRules.length>0);
   for (const [,selector,body] of markRules) {

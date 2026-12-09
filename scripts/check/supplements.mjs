@@ -1,6 +1,6 @@
 // Supplement files match their registrations and local task IDs. Each marked AWS fact records who checked it and when.
-// A supplement is a `.json` file directly in `src/apps/<site>/supplements/` (listed in that
-// site's `build.json` under `supplements`, by name) or in `src/family/supplements/`; its keys are `task`,
+// A supplement is a `.json` file directly in `src/<site>/supplements/` (listed in that
+// site's `build.json` under `supplements`, by name) or in `src/shared/supplements/`; its keys are `task`,
 // `holds` and `values` and no other. A product's supplement names a task in that product's register.
 // A family supplement may name a task in any public product's register. A
 // fact about AWS is an object of `values`, at any depth, that holds `"aws": true`. It requires `checkedBy`
@@ -21,7 +21,7 @@ import { pathExists, ROOT, ALL_APPS, APPS, only, rel, read, report, localPath } 
 import { openSourceFiles } from '../repository/source-files.mjs';
 
 
-const FAMILY_FOLDER = join(ROOT, 'src/family', 'supplements');
+const FAMILY_FOLDER = join(ROOT, 'src/shared', 'supplements');
 const KEYS = ['holds', 'task', 'values'];
 const SUPPLEMENT_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const CALENDAR_DAY_LENGTH = 'YYYY-MM-DD'.length;
@@ -30,7 +30,7 @@ if (process.argv.some(arg => /^--tasks(?:=|$)/.test(arg))) {
   console.error('supplements: use the task registers inside the site selected by --root');
   process.exit(2);
 }
-const taskRegister = site => join(ROOT, 'src/apps', site, 'data/task-ids.json');
+const taskRegister = site => join(ROOT, 'data', site, 'task-ids.json');
 const familyTaskRegisters = ALL_APPS.filter(site => site.startsWith('cloud')).map(taskRegister);
 
 const findings = [];
@@ -124,25 +124,25 @@ function checkSupplement(file, registers) {
 
 // a site's folder against the names its build.json lists
 for (const a of APPS) {
-  const build = join(ROOT, 'src/apps', a, 'build.json');
+  const build = join(ROOT, 'src', a, 'build.json');
   if (!pathExists(build)) continue;
   sitesRead++;
-  const folder = join(ROOT, 'src/apps', a, 'supplements');
+  const folder = join(ROOT, 'src', a, 'supplements');
   const listed = JSON.parse(read(build)).supplements;
   const present = filesOf(folder);
   if (listed === undefined) {
-    for (const f of present) findings.push(`${rel(join(folder, f))}: src/apps/${a}/build.json lists no supplements`);
+    for (const f of present) findings.push(`${rel(join(folder, f))}: src/${a}/build.json lists no supplements`);
     continue;
   }
-  if (!Array.isArray(listed) || !listed.every((n) => typeof n === 'string')) { findings.push(`src/apps/${a}/build.json: "supplements" is not a list of names`); continue; }
+  if (!Array.isArray(listed) || !listed.every((n) => typeof n === 'string')) { findings.push(`src/${a}/build.json: "supplements" is not a list of names`); continue; }
   for (const n of listed) {
     if (!present.includes(`${n}.json`)) {
-      findings.push(`src/apps/${a}/supplements/${n}.json: build.json lists it and the file does not exist`);
+      findings.push(`src/${a}/supplements/${n}.json: build.json lists it and the file does not exist`);
     }
   }
   for (const f of present) {
     if (!f.endsWith('.json')) { findings.push(`${rel(join(folder, f))}: a supplements folder holds .json files alone`); continue; }
-    if (!listed.includes(f.slice(0, -ENDING.length))) findings.push(`${rel(join(folder, f))}: src/apps/${a}/build.json does not list it`);
+    if (!listed.includes(f.slice(0, -ENDING.length))) findings.push(`${rel(join(folder, f))}: src/${a}/build.json does not list it`);
   }
   for (const f of present.filter((p) => p.endsWith('.json'))) checkSupplement(join(folder, f), [taskRegister(a)]);
 }

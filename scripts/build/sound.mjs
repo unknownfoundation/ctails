@@ -1,4 +1,4 @@
-// A sound as one file a page loads: the family's sound (src/family/features/sound.js) set inside a function of its
+// A sound as one file a page loads: the family's sound (src/shared/sound/sound-preference.js) set inside a function of its
 // own, strict, after its settings (SETTINGS) and the name a page reaches it by (API), and for the family's press the
 // press's own feature after it. Cloud Balloon's and Cloud Forest's builds write theirs (<site>/sound.js, from their
 // config/sounds.json); dist.mjs writes the family's press where a page loads it (family/sound/press.js). Nobody edits
@@ -10,14 +10,14 @@ import { withoutLineComments } from './code-walk.mjs';
 import { reviewQuerySource } from './review-addresses.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const FAMILY = join(ROOT, 'src/family');
-const PREFERENCE = join(FAMILY, 'features', 'sound.js');
-const PLAYER = join(FAMILY, 'features', 'sound-player.js');
-const SYNTHESIS = join(FAMILY, 'features', 'sound/sound-synthesis.js');
+const FAMILY = join(ROOT, 'src/shared');
+const PREFERENCE = join(FAMILY, 'sound/sound-preference.js');
+const PLAYER = join(FAMILY, 'sound/sound-player.js');
+const SYNTHESIS = join(FAMILY, 'sound/sound-synthesis.js');
 // the family's press: the address a page loads it by in dist/, and what it is made of
 export const PRESS = {
   at: 'family/sound/press.js',
-  feature: join(FAMILY, 'features', 'press-sound.js'),
+  feature: join(FAMILY, 'press-sound.js'),
   settings: join(FAMILY, 'config', 'sounds.json'),
   api: 'FamilySound',
 };
@@ -47,8 +47,11 @@ export function familyPress() {
 }
 
 // every sound the scripts of a folder play, by its name or by a constant that holds it, is one the settings hold
-export function soundsPlayed(folder, settings, warn, root = ROOT) {
-  const scripts = openSourceFiles(root).listRoleFiles(folder).filter(file => file.endsWith('.js')).map((file) => [basename(file), openSourceFiles(root).read(file, 'utf8')]);
+export function soundsPlayed(folder, entries, settings, warn, root = ROOT) {
+  const sources = openSourceFiles(root);
+  const files = [...entries.map(file => join(folder, file)),
+    ...['adapters', 'managers'].flatMap(role => sources.listRoleFiles(join(folder, role)))];
+  const scripts = files.filter(file => file.endsWith('.js')).map(file => [basename(file), sources.read(file, 'utf8')]);
   const held = new Map(scripts.flatMap(([, t]) => [...t.matchAll(HELD)].map((m) => [m[1], m[2]])));
   for (const [n, t] of scripts) for (const [, call] of t.matchAll(PLAYED)) {
     const names = [...[...call.matchAll(WHOLE)].map((m) => m[1]), ...[...call.matchAll(CONSTANT)].map((m) => held.get(m[1])).filter(Boolean)];

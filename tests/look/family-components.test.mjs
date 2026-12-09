@@ -28,19 +28,19 @@ const SHADOW_X = 3, SHADOW_DEPTH = 7;
 const ROUND_RADIUS = 999, CONTRAST_AA = 4.5, RGB_CHANNELS = 3, HEX_RADIX = 16;
 const VIEWS = [[360, 740], [768, 1024], [1280, 720], [1440, 900]];
 const SITE = new URL('../../', import.meta.url);
-const FAMILY = new URL('src/family/', SITE);
+const FAMILY = new URL('src/shared/', SITE);
 const LONG_ABOUT_PARAGRAPHS = 28;
 const OPTIONAL_STYLES = [
-  'src/family/tokens/scale.tokens.json', 'src/family/tokens/palettes.tokens.json', 'src/family/tokens/components.tokens.json',
-  'src/family/components/surfaces/surfaces.css', 'src/family/components/bar/bar.css',
-  'src/family/components/button/button.css', 'src/family/components/motion/motion.css',
-  'src/family/tokens/interaction.tokens.json', 'src/family/components/sheet/shapes.css',
-  'src/family/components/source-links/source-links.css', 'src/family/components/foot/foot.css',
+  'src/shared/tokens/scale.tokens.json', 'src/shared/tokens/palettes.tokens.json', 'src/shared/tokens/components.tokens.json',
+  'src/shared/styles/surfaces.css', 'src/shared/views/navigation/site-bar.css',
+  'src/shared/views/controls/button.css', 'src/shared/views/motion.css',
+  'src/shared/tokens/interaction.tokens.json', 'src/shared/views/windows/sheet-shapes.css',
+  'src/shared/views/sources/source-links.css', 'src/shared/views/navigation/foot.css',
 ];
 const read = name => readFileSync(resolveSourceUrl(new URL(name, FAMILY)), 'utf8');
 const built = (product, name) => new URL(`src/apps/${product}/dist/${product}/${name}`, SITE);
 const json = name => JSON.parse(read(name));
-const words = Object.fromEntries(['about', 'bar', 'common', 'masthead', 'source'].map(name => [name, json('locales/' + name + '.json')]));
+const words = Object.fromEntries(['about', 'bar', 'common', 'masthead', 'source'].map(name => [name, json('locales/' + (name === 'common' ? 'control' : name) + '.json')]));
 const word = key => key.split('.').reduce((value, part) => value[part], words);
 const label = key => escapeHtml(word(key));
 const evidence = { word, escape: escapeHtml };
@@ -52,17 +52,17 @@ const STORAGE_HEADINGS = [
 
 function buildOptionalStyles(folder) {
   const scripts = join(folder, 'scripts', 'build');
-  const app = join(folder, 'src/apps', 'fixture');
+  const app = join(folder, 'src', 'fixture');
   mkdirSync(scripts, { recursive: true });
   mkdirSync(app, { recursive: true });
-  copySourceFolder(FAMILY, join(folder, 'src/family'));
+  copySourceFolder(FAMILY, join(folder, 'src/shared'));
   const builder = join(scripts, 'css.mjs');
   copyFileSync(new URL('scripts/build/css.mjs', SITE), builder);
   copySourceFiles(folder);
   writeFileSync(join(app, 'build.json'), JSON.stringify({ styles: { out: 'optional.css', layer: 'cloud', files: OPTIONAL_STYLES } }));
   const result = spawnSync(process.execPath, [builder, 'fixture'], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
-  return pathToFileURL(join(app, 'dist', 'optional.css')).href;
+  return pathToFileURL(join(folder, 'src/apps/fixture/dist/optional.css')).href;
 }
 
 function fixture(product, styles) {
