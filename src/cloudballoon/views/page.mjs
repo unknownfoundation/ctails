@@ -8,7 +8,7 @@ import { QUIZ_RULES } from '../build/quiz-rules.mjs';
 import { REVIEW_QUESTIONS } from '../build/read-catalogue.mjs';
 import { QUIZ_VERDICT_GLYPHS } from '../../shared/views/controls/verdict-heading.mjs';
 import { drawing } from '../build/drawings.mjs';
-import { SHARED_ADDRESS, LOGO_ADDRESS, PRODUCT_ID } from '../build/paths.mjs';
+import { CROSS_PRODUCT_ADDRESS, LOGO_ADDRESS, PRODUCT_ID } from '../build/paths.mjs';
 import { webSearchAnswerWords } from '../../../scripts/build/web-search-words.mjs';
 import { listAnswerSourceWordKeys } from '../../shared/views/sources/source-links.mjs';
 import { bar } from '../../../scripts/build/bar.mjs';
@@ -43,7 +43,7 @@ function page(buildStamp) {
 <meta name="color-scheme" content="light">
 <script>${EARLY}</script>
 <link rel="icon" href="${LOGO_ADDRESS}">
-<link rel="stylesheet" href="${SHARED_ADDRESS}fonts/fonts.css">
+<link rel="stylesheet" href="${CROSS_PRODUCT_ADDRESS}fonts/fonts.css">
 <link rel="stylesheet" href="cloudballoon.css">
 <script type="application/json" id="script-words">${JSON.stringify(scriptWords(SCRIPT_WORDS)).replaceAll('<', '\\u003c')}</script>
 <script type="application/json" id="rules">${JSON.stringify(QUIZ_RULES)}</script>

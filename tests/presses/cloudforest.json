@@ -20,107 +20,107 @@
     "state": "?state=choose",
     "steps": [
       {
-        "call": "ForestSound.play('knock')",
+        "call": "CTales.forestSound.play('knock')",
         "instruction": "Play the knock cue."
       },
       {
-        "call": "ForestSound.play('turn')",
+        "call": "CTales.forestSound.play('turn')",
         "instruction": "Play the turn cue."
       },
       {
-        "call": "ForestSound.play('right')",
+        "call": "CTales.forestSound.play('right')",
         "instruction": "Play the right answer cue."
       },
       {
-        "call": "ForestSound.play('wrong')",
+        "call": "CTales.forestSound.play('wrong')",
         "instruction": "Play the wrong answer cue."
       },
       {
-        "call": "ForestSound.play('sig60')",
+        "call": "CTales.forestSound.play('sig60')",
         "instruction": "Play the one-minute warning cue."
       },
       {
-        "call": "ForestSound.play('sig30')",
+        "call": "CTales.forestSound.play('sig30')",
         "instruction": "Play the thirty-second warning cue."
       },
       {
-        "call": "ForestSound.play('sig10')",
+        "call": "CTales.forestSound.play('sig10')",
         "instruction": "Play the ten-second warning cue."
       },
       {
-        "call": "ForestSound.play('deal')",
+        "call": "CTales.forestSound.play('deal')",
         "instruction": "Play the deal cue."
       },
       {
-        "call": "ForestSound.play('pick')",
+        "call": "CTales.forestSound.play('pick')",
         "instruction": "Play the pick cue."
       },
       {
-        "call": "ForestSound.play('choose')",
+        "call": "CTales.forestSound.play('choose')",
         "instruction": "Play the choose cue."
       },
       {
-        "call": "ForestSound.play('change')",
+        "call": "CTales.forestSound.play('change')",
         "instruction": "Play the change cue."
       },
       {
-        "call": "ForestSound.play('confirm')",
+        "call": "CTales.forestSound.play('confirm')",
         "instruction": "Play the confirm cue."
       },
       {
-        "call": "ForestSound.play('pass')",
+        "call": "CTales.forestSound.play('pass')",
         "instruction": "Play the pass cue."
       },
       {
-        "call": "ForestSound.play('pause')",
+        "call": "CTales.forestSound.play('pause')",
         "instruction": "Play the pause cue."
       },
       {
-        "call": "ForestSound.play('resume')",
+        "call": "CTales.forestSound.play('resume')",
         "instruction": "Play the resume cue."
       },
       {
-        "call": "ForestSound.play('sheet')",
+        "call": "CTales.forestSound.play('sheet')",
         "instruction": "Play the sheet cue."
       },
       {
-        "call": "ForestSound.play('suit')",
+        "call": "CTales.forestSound.play('suit')",
         "instruction": "Play the suit cue."
       },
       {
-        "call": "ForestSound.play('dealwon')",
+        "call": "CTales.forestSound.play('dealwon')",
         "instruction": "Play the deal won cue."
       },
       {
-        "call": "ForestSound.play('climb')",
+        "call": "CTales.forestSound.play('climb')",
         "instruction": "Play the climb cue."
       },
       {
-        "call": "ForestSound.play('flip')",
+        "call": "CTales.forestSound.play('flip')",
         "instruction": "Play the flip cue."
       },
       {
-        "call": "ForestSound.play('reveal')",
+        "call": "CTales.forestSound.play('reveal')",
         "instruction": "Play the reveal cue."
       },
       {
-        "call": "ForestSound.play('count')",
+        "call": "CTales.forestSound.play('count')",
         "instruction": "Play the count cue."
       },
       {
-        "call": "ForestSound.play('late')",
+        "call": "CTales.forestSound.play('late')",
         "instruction": "Play the late cue."
       },
       {
-        "call": "ForestSound.play('critter')",
+        "call": "CTales.forestSound.play('critter')",
         "instruction": "Play the critter cue."
       },
       {
-        "call": "ForestSound.play('win')",
+        "call": "CTales.forestSound.play('win')",
         "instruction": "Play the win cue."
       },
       {
-        "call": "ForestSound.play('lantern')",
+        "call": "CTales.forestSound.play('lantern')",
         "instruction": "Play the lantern cue."
       }
     ]
@@ -131,7 +131,7 @@
     "state": "?state=choose",
     "steps": [
       {
-        "call": "[0, 90, 180, 270].forEach((after) => ForestSound.play('deal', after))",
+        "call": "[0, 90, 180, 270].forEach((after) => CTales.forestSound.play('deal', after))",
         "instruction": "Play the deal cue four times at spaced intervals."
       }
     ]

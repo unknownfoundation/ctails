@@ -1,7 +1,7 @@
 /* ---------- 10. a service, and the four shapes ---------- */
 .svc { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: var(--label-w); }
 .svc-icon { display: inline-grid; place-items: center; flex: none; padding: var(--s-1); border-radius: var(--r-1); background: var(--l-backing); }
-.svc-icon img { display: block; inline-size: var(--family-service-icon); block-size: var(--family-service-icon); }
+.svc-icon img { display: block; inline-size: var(--service-icon-base); block-size: var(--service-icon-base); }
 .svc.small .svc-icon img { inline-size: var(--icon-s); block-size: var(--icon-s); }
 .signs { display: grid; gap: var(--list-gap); margin: 0; padding: 0; list-style: none; }
 .signs li { display: flex; align-items: center; gap: var(--s-2); font-weight: var(--label-w); }

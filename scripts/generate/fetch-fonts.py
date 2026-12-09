@@ -1,6 +1,6 @@
 """Fetch the Latin files of a few open-licensed (SIL OFL) font families once, so no page loads a font host.
 
-Run: python3 -I -B scripts/generate/fetch-fonts.py   Writes <family>/*.woff2 and fonts.css into the family's
+Run: python3 -I -B scripts/generate/fetch-fonts.py   Writes <family>/*.woff2 and fonts.css into the shared font folder,
 src/shared/assets/fonts/. A page links fonts.css by a relative path; nothing on it asks another host for a font.
 """
 import re

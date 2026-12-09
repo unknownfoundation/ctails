@@ -41,7 +41,7 @@ describe('The Forest web search in built files',()=>{
 
   it('RM.02 leaves the opening pile unmarked and ships the Mushroom symbol',()=>{
     let markup;
-    runInNewContext(read('parts/table.js'),{window:{FamilyParts:{register(_name,parts){markup=parts.board;}}}});
+    runInNewContext(read('parts/table.js'),{window:{CTales: { parts:{register(_name,parts){markup=parts.board;}} }}});
     const marker=[...walk(parse(markup))].find(node=>node.attributes?.class?.split(' ').includes('sp-suit'));
     assert.equal(marker,undefined);
     assert.ok([...walk(parse(read('index.html')))].some(node=>node.attributes?.id==='s-mushroom'));
@@ -49,7 +49,7 @@ describe('The Forest web search in built files',()=>{
 
   it('RM.09 / FW.21 draws one cloud in the left grove and one, the front one, in the right',()=>{
     let markup;
-    runInNewContext(read('parts/table.js'),{window:{FamilyParts:{register(_name,parts){markup=parts.board;}}}});
+    runInNewContext(read('parts/table.js'),{window:{CTales: { parts:{register(_name,parts){markup=parts.board;}} }}});
     const clouds = [...markup.matchAll(/<use class="m-(back|front)" href="#fc" transform="translate\(\d+ (\d+)\)/g)];
     assert.deepEqual([clouds.filter(([,,y])=>Number(y)<400).length,clouds.filter(([,,y])=>Number(y)>=400).length],[1,1]);
     assert.deepEqual(clouds.filter(([,,y])=>Number(y)>=400).map(([,kind])=>kind),['front']);

@@ -11,7 +11,7 @@ import {podiumMoves} from './podium-moves.mjs';
 import {pressNext} from './live-table.mjs';
 import {sleep,viewsOf} from '../lib/browser.mjs';
 import {buildLadderReviewPosition as ladderReview} from '../../src/cloudforest/build/ladder-review.mjs';
-import {snapshotKey} from '../../src/cloudforest/adapters/table-snapshot.mjs';
+import {snapshotKey} from '../../src/cloudforest/adapters/checkpoint-keys.mjs';
 import {buildFlashReviewPosition as flashReview} from '../../src/cloudforest/build/flash-review.mjs';
 import {forest, ruleBook} from '../../src/cloudforest/build/page-data.mjs';
 
@@ -129,7 +129,7 @@ async function open(query,width,height=width===360?740:900,wait=300) {
     assert.ok(await page.js("document.querySelector('#set').checkVisibility()"),query);
   }
   assert.deepEqual(page.errors(),[],query);
-  assert.ok(await page.js("!document.querySelector('.family-notice[data-kind=error]:popover-open')"),query+' loader failed');
+  assert.ok(await page.js("!document.querySelector('.page-notice[data-kind=error]:popover-open')"),query+' loader failed');
 }
 async function enter(selector,index=0,successor) {
   // A control is closed while a move runs (the deal included); wait for it to open before pressing it.
@@ -153,7 +153,7 @@ async function enter(selector,index=0,successor) {
     assert.ok(await page.js(successor),'Successor did not open after '+label);
   }
   assert.deepEqual(page.errors(),[],label);
-  assert.ok(await page.js("!document.querySelector('.family-notice[data-kind=error]:popover-open')"),'Loader failed after '+label);
+  assert.ok(await page.js("!document.querySelector('.page-notice[data-kind=error]:popover-open')"),'Loader failed after '+label);
   await page.js(`(async () => {
     const deadline=performance.now()+5000;
     while (performance.now()<deadline) {
@@ -231,7 +231,7 @@ describe('The built Forest table in a browser',()=>{
       assert.equal(await page.js("Boolean(document.querySelector('#leave[open]')?.checkVisibility())"),true);
       assert.equal(await page.js('location.href'),before);
       assert.equal(await page.js("document.activeElement.matches('#leave [data-go=resume]')"),true);
-      const actions=await page.js(`[...document.querySelectorAll('#leave .family-sheet-actions > *')].map(action=>{
+      const actions=await page.js(`[...document.querySelectorAll('#leave .dialog-sheet-actions > *')].map(action=>{
         const {left,right,top,bottom}=action.getBoundingClientRect();
         return {text:action.textContent.trim(),visible:action.checkVisibility() &&
           left>=0 && right<=innerWidth && top>=0 && bottom<=innerHeight &&
@@ -239,7 +239,7 @@ describe('The built Forest table in a browser',()=>{
       })`);
       assert.deepEqual(actions,['Keep playing','Restart game','Leave'].map(text=>({text,visible:true})));
       assert.ok(await page.js("document.querySelector('#leave-owl').textContent.trim().length>0"));
-      if (width>=360) assert.equal(await page.js("new Set([...document.querySelectorAll('#leave .family-sheet-actions > *')].map(control=>control.getBoundingClientRect().top)).size"),1);
+      if (width>=360) assert.equal(await page.js("new Set([...document.querySelectorAll('#leave .dialog-sheet-actions > *')].map(control=>control.getBoundingClientRect().top)).size"),1);
       assert.notEqual(await page.js("getComputedStyle(document.querySelector('#leave')).boxShadow"),'none');
       await page.key('Escape');
       await page.settle();
@@ -325,7 +325,7 @@ describe('The built Forest table in a browser',()=>{
           assert.deepEqual(await position(),first);
           const window=await page.js(`(() => {
             const dialog=document.querySelector('#leave');
-            const controls=[...dialog.querySelectorAll('.family-sheet-actions > *')];
+            const controls=[...dialog.querySelectorAll('.dialog-sheet-actions > *')];
             return {heading:dialog.querySelector('#leave-h').textContent.trim(),owl:dialog.querySelector('#leave-owl').textContent,
               shadow:getComputedStyle(dialog).boxShadow,actions:controls.map(control=>{
                 const r=control.getBoundingClientRect();
@@ -747,12 +747,12 @@ describe('The built Forest table in a browser',()=>{
 
   it('paints a styled table placeholder while an address or restore waits for table.css',async()=>{
     let checkpoint;
-    runInNewContext(readFileSync(new URL('parts/review-flash.js',forestBuildIndex),'utf8'),{window:{FamilyParts:{register(name,part){
+    runInNewContext(readFileSync(new URL('parts/review-flash.js',forestBuildIndex),'utf8'),{window:{CTales: { parts:{register(name,part){
       if(typeof part==='string') part=JSON.parse(gunzipSync(Buffer.from(part,'base64')));
       const entry=part.positions['game=flash&state=pick'];
       assert.ok(entry,'the built Flash pick address contains a checkpoint');
       checkpoint=Object.fromEntries(Object.entries(entry).map(([key,i])=>[key,part.fields[key][i]]));
-    }}}});
+    }} }}});
     assert.ok(checkpoint?.tableId);
     const injection=await page.send('Page.addScriptToEvaluateOnNewDocument',{source:`
       if(location.pathname===${JSON.stringify(forestIndex.pathname)}) {

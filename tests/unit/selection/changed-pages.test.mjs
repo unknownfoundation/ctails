@@ -67,10 +67,10 @@ it('also lists pages whose built loader parts reference a changed runtime image'
     const packed = gzipSync(JSON.stringify({ services: { one: { iconSrc: 'quiz-icon.svg' } } })).toString('base64');
     const index = { areas: [{ cards: [{ html: '<img src="search-icon.svg">' }] }] };
     write(tree, balloon + 'index.html', '<html data-product="cloudballoon"><p>Quiz</p></html>');
-    write(tree, balloon + 'parts/questions.js', 'window.FamilyParts.register("questions",' + JSON.stringify(packed) + ');');
+    write(tree, balloon + 'parts/questions.js', 'window.CTales.parts.register("questions",' + JSON.stringify(packed) + ');');
     write(tree, balloon + 'quiz-icon.svg', tree);
     write(tree, soup + 'area/index.html', '<div data-base="../parts/" data-part="search-index" data-home="../index.html"></div>');
-    write(tree, soup + 'parts/search-index.js', 'window.FamilyParts.register("search-index",' + JSON.stringify(index) + ');');
+    write(tree, soup + 'parts/search-index.js', 'window.CTales.parts.register("search-index",' + JSON.stringify(index) + ');');
     write(tree, soup + 'search-icon.svg', tree);
     write(tree, soup + 'terms.html', '<p>Terms</p>');
   }

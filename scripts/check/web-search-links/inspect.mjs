@@ -1,13 +1,13 @@
 // Read search destinations and their permitted places without opening a browser.
 import { WEB_SEARCH_MAX_LENGTH } from '../../../src/shared/views/sources/web-search-config.mjs';
-import { familyWord } from '../../build/words.mjs';
+import { crossProductWord } from '../../build/words.mjs';
 import { textOf, walk } from '../html.mjs';
 
 export const WEB_SEARCH_CONFIG_PATH = 'src/shared/views/sources/web-search-config.mjs';
 const INTERACTIVE = new Set(['cloudballoon', 'cloudforest']);
 const MARK = 'data-web-search';
-const LABEL = familyWord('search.webSearch.label');
-const NEW_TAB = familyWord('common.newTab');
+const LABEL = crossProductWord('search.webSearch.label');
+const NEW_TAB = crossProductWord('common.newTab');
 
 const hasClass = (node, name) => node?.attributes?.class?.split(/\s+/).includes(name);
 const elements = node => node.children?.filter(child => child.type === 'element') ?? [];
@@ -19,7 +19,7 @@ const ancestor = (node, test) => {
 export function findWebSearchHostFaults(files, host) {
   return files.flatMap(({ path, text }) => path === WEB_SEARCH_CONFIG_PATH ? [] :
     text.split('\n').flatMap((line, index) => line.toLowerCase().includes(host) ?
-      [path + ':' + (index + 1) + ': search host belongs in the family config'] : []));
+      [path + ':' + (index + 1) + ': search host belongs in the shared config'] : []));
 }
 
 function isCandidate(node, origin) {

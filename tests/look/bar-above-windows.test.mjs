@@ -18,8 +18,8 @@ const CASES = [
   { product: 'cloudballoon', name: 'setup', selector: '#d-set:modal', press: '.qz[data-area=storage]' },
   { product: 'cloudballoon', name: 'leave', state: '?state=question&dialog=leave', selector: '#d-leave:modal' },
   { product: 'cloudballoon', name: 'away', state: '?state=question&dialog=away', selector: '#d-away:modal' },
-  { product: 'cloudballoon', name: 'notice', state: '?state=home&notice=1', selector: '.family-notice:popover-open' },
-  { product: 'cloudforest', name: 'notice', state: '?notice=unavailable', selector: '.family-notice:popover-open' },
+  { product: 'cloudballoon', name: 'notice', state: '?state=home&notice=1', selector: '.page-notice:popover-open' },
+  { product: 'cloudforest', name: 'notice', state: '?notice=unavailable', selector: '.page-notice:popover-open' },
   { product: 'cloudforest', name: 'setup', state: '?step=2', selector: '#set:modal' },
   { product: 'cloudforest', name: 'settings', state: '?step=3', selector: '#set:modal' },
   { product: 'cloudforest', name: 'pause', state: '?state=choose', selector: '[data-pause-window] #cover', press: '#pause' },
@@ -28,7 +28,7 @@ const CASES = [
   { product: 'cloudsoup', name: 'drawer', selector: '#drawer[aria-modal=true]', press: '#services', phone: true },
   { product: 'cloudsoup', name: 'search', selector: '#search.open', press: '#search-open', phone: true },
   { product: 'cloudsoup', name: 'search-retry', selector: '#search.open', press: '#search-open', phone: true, searchRetry: true },
-  { product: 'cloudsoup', name: 'search-retry', selector: '.family-notice:popover-open', press: '#find', desktop: true, searchRetry: true },
+  { product: 'cloudsoup', name: 'search-retry', selector: '.page-notice:popover-open', press: '#find', desktop: true, searchRetry: true },
 ];
 const PIXEL = 1;
 const COLOUR_ROUNDING = 5;
@@ -116,7 +116,7 @@ async function openWindow({ state, press, selector, searchRetry }, product, view
   try {
     if (press) assert.ok(await tab.press(`document.querySelector(${JSON.stringify(press)})`), 'the opener is missing');
     await tab.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: view.width-1, y: view.height-1 });
-    const opening = searchRetry ? '.family-notice:popover-open' : selector;
+    const opening = searchRetry ? '.page-notice:popover-open' : selector;
     for (let attempt = 0; attempt < WINDOW_OPEN_TRIES && !(await read(inspect, opening)).window; attempt++) await sleep(WINDOW_OPEN_STEP);
     await tab.settle({ holdLoops: true });
   } finally {
@@ -177,7 +177,7 @@ for (const testCase of CASES) {
       if (frames) console.log(label, JSON.stringify({ opened, scrolled, changedBarPixels, focus }));
 
       // a notice is a plate, not a window: it keeps the bar above it and leaves the page and the bar usable
-      const isNotice = selector === '.family-notice:popover-open';
+      const isNotice = selector === '.page-notice:popover-open';
       const findings = [];
       if (opened.bar.top !== 0 || opened.bar.left !== 0 || opened.bar.right !== opened.viewport[0]) findings.push('bar bounds');
       if (!opened.clear.every(Boolean)) findings.push('bar hit points');
@@ -197,7 +197,7 @@ for (const testCase of CASES) {
       assert.deepEqual(tab.errors(), []);
       if (searchRetry) {
         const retry = await read(() => {
-          const button = document.querySelector('.family-notice:popover-open button:not([hidden])');
+          const button = document.querySelector('.page-notice:popover-open button:not([hidden])');
           if (!button) return null;
           const {x, y, width, height} = button.getBoundingClientRect();
           button.focus();
@@ -205,7 +205,7 @@ for (const testCase of CASES) {
             reachable: button.contains(document.elementFromPoint(x+width/2, y+height/2)) };
         });
         assert.deepEqual(retry, { focusable: true, reachable: true }, 'the failed index offers an actionable Retry');
-        assert.ok(await tab.press('document.querySelector(".family-notice:popover-open [data-notice-retry]")'));
+        assert.ok(await tab.press('document.querySelector(".page-notice:popover-open [data-notice-retry]")'));
         const indexReady = () => read(() => document.getElementById('drop').dataset.partState === 'ready');
         for (let attempt = 0; attempt < WINDOW_OPEN_TRIES && !await indexReady(); attempt++) await sleep(WINDOW_OPEN_STEP);
         assert.equal(await indexReady(), true, 'Retry loads the index once it is available again');

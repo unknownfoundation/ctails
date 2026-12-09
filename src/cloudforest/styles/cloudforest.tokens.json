@@ -603,7 +603,7 @@
           "$description": "the share of its colour a waiting seat's portrait keeps: muted, never so far that the seat reads as disabled"
         },
         {
-          "$comment": "the family's bar dresses itself from data-product (the family's bar.css)"
+          "$comment": "the family's bar dresses itself from data-product (the shared bar.css)"
         },
         {
           "$comment": "type: Fraunces for the forest's signs, ranks, names and questions; Atkinson Hyperlegible for reading at arm's length"
@@ -706,7 +706,7 @@
         },
         {
           "name": "--fam-h",
-          "$value": "calc(var(--s-8) + var(--family-hair))"
+          "$value": "calc(var(--s-8) + var(--surface-hair))"
         },
         {
           "name": "--gutter",
@@ -1333,7 +1333,7 @@
         { "name": "--window-shadow-on-wood", "$value": "var(--sheet-shadow-offset) var(--wood-shadow)" }
       ]
     },
-    { "$comment": "Each animal's three colours, on its whole figure (.w-<animal>), as the family's sheet of the animals sets them" },
+    { "$comment": "Each animal's three colours, on its whole figure (.w-<animal>), as the shared sheet of the animals sets them" },
     { "selector": ".w-raccoon", "tokens": [{ "name": "--fur", "$value": "#7b808c", "$type": "color" }, { "name": "--belly", "$value": "#fbf6ea", "$type": "color" }, { "name": "--paw", "$value": "#18203a", "$type": "color" }] },
     { "selector": ".w-badger", "tokens": [{ "name": "--fur", "$value": "#5b6273", "$type": "color" }, { "name": "--belly", "$value": "#454c5e", "$type": "color" }, { "name": "--paw", "$value": "#18203a", "$type": "color" }] },
     { "selector": ".w-bear", "tokens": [{ "name": "--fur", "$value": "#6b4429", "$type": "color" }, { "name": "--belly", "$value": "#d9a46a", "$type": "color" }, { "name": "--paw", "$value": "#4f321e", "$type": "color" }] },

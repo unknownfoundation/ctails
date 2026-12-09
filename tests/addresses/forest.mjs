@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { sleep } from '../lib/browser.mjs';
 import {bindQuestion} from '../../src/cloudforest/engine/questions/question-ledger.mjs';
-import { snapshotKey } from '../../src/cloudforest/adapters/table-snapshot.mjs';
+import { snapshotKey } from '../../src/cloudforest/adapters/checkpoint-keys.mjs';
 import { createTableEngine as tableEngine } from '../../src/cloudforest/engine/table.mjs';
 import {buildReviewTable as frozenTable} from '../../src/cloudforest/build/table-reviews.mjs';
 import { TABLE_LAYOUT } from '../../src/cloudforest/build/config.mjs';
@@ -305,7 +305,7 @@ function forestPage(page, built) {
     await until(setupPage => !document.documentElement.hasAttribute('data-opening-table') &&
       (!setupPage || document.querySelector('#set:not([hidden])')?.dataset.page === setupPage),
     'Forest startup did not settle', setupPage);
-    assert.equal(await read(() => !document.querySelector('.family-notice[data-kind=error]:popover-open')), true, 'Forest showed a part error');
+    assert.equal(await read(() => !document.querySelector('.page-notice[data-kind=error]:popover-open')), true, 'Forest showed a part error');
   }
   async function open(query = '', { file = 'index.html', storage } = {}) {
     await page.open(pathToFileURL(join(built, file)).href + query, storage);
@@ -373,7 +373,7 @@ async function waitForRestoredQuestion(page,saved) {
     const stored=JSON.parse(localStorage.getItem(pointer));
     return {pointer,tableId:stored?.tableId,revision:stored?.revision,screen:document.querySelector('main').dataset.screen,
       cover:document.querySelector('#table').dataset.cover,opening:document.documentElement.hasAttribute('data-opening-table'),
-      notice:document.querySelector('.family-notice:popover-open')?.innerText};
+      notice:document.querySelector('.page-notice:popover-open')?.innerText};
   };
   try {
     await page.until((read,key,tableId)=> {
@@ -606,7 +606,7 @@ export function forestCases(tab, { root, built, browserTab }) {
       };
     },GAME_KEY);
     await page.endFromPause();
-    const notice = await page.active('.family-notice:popover-open .notice-words');
+    const notice = await page.active('.page-notice:popover-open .notice-words');
     assert.equal(notice.text,'This browser won’t keep your game if you leave the page.');
     assert.equal((await readSaved(page)).tableId,first.tableId);
     assert.equal(await page.read(()=>document.querySelector('main').dataset.screen),'setup');
@@ -930,10 +930,10 @@ export function forestCases(tab, { root, built, browserTab }) {
     const chip = '#set .chip[data-area=networking]';
     await page.read(forestControl, chip, 'click');
     await page.expectConsoleError('deck-networking: parts/deck-networking.js did not load', 'ForestPartError');
-    assert.equal(await page.read(shown, '.family-notice[data-kind=error]:popover-open'), true);
+    assert.equal(await page.read(shown, '.page-notice[data-kind=error]:popover-open'), true);
     await page.click('[data-notice-retry]');
     await page.until(() => !document.querySelector('#start').disabled, 'The recovered deck did not enable Start');
-    await page.until(() => !document.querySelector('.family-notice:popover-open'), 'A successful Retry dismisses the notice');
+    await page.until(() => !document.querySelector('.page-notice:popover-open'), 'A successful Retry dismisses the notice');
   });
 
   for (const handSize of KING_RECEIVER_HAND_SIZES) {
@@ -1073,7 +1073,7 @@ export function forestCases(tab, { root, built, browserTab }) {
   testAtViews('FR.10 an unreadable save starts a new game before acknowledgment', TABLE_VIEWPORTS, async () => {
     const key = snapshotKey('ladder');
     await page.open('', {storage:{[GAME_KEY]:key,[key]:'{'}});
-    await page.active('.family-notice:popover-open .notice-words');
+    await page.active('.page-notice:popover-open .notice-words');
     await page.until(() => document.querySelector('main').dataset.screen === 'play', 'The replacement table did not open');
     const before = await readSaved(page);
     assert.equal(before.game,'ladder');
@@ -1093,7 +1093,7 @@ export function forestCases(tab, { root, built, browserTab }) {
     await page.active('#setup .g-open');
   });
 
-  const visibleStoreNotices = () => [...document.querySelectorAll('.family-notice:popover-open .notice-words')]
+  const visibleStoreNotices = () => [...document.querySelectorAll('.page-notice:popover-open .notice-words')]
     .map(notice => notice.textContent);
   async function blockStoreWrites(prefix) {
     await page.read(prefix => {
@@ -1148,7 +1148,7 @@ export function forestCases(tab, { root, built, browserTab }) {
       localStorage.removeItem(key);
       window.dispatchEvent(new StorageEvent('storage', {key,oldValue:previous,storageArea:localStorage}));
     }, GAME_KEY);
-    assert.equal((await page.active('.family-notice:popover-open .notice-words')).text,'This game went on in another tab. Play on to catch up.');
+    assert.equal((await page.active('.page-notice:popover-open .notice-words')).text,'This game went on in another tab. Play on to catch up.');
     assert.equal(await page.read(selector=>document.querySelector(selector).disabled,PAUSED_END),true);
   });
 
@@ -2159,7 +2159,7 @@ export function forestCases(tab, { root, built, browserTab }) {
     await page.click('.g-open[data-game=ladder]');
     await page.click('#set .set-next');
     await page.click('#start');
-    await page.until(()=>document.querySelector('#set').hidden && document.querySelector('.family-notice:popover-open'),
+    await page.until(()=>document.querySelector('#set').hidden && document.querySelector('.page-notice:popover-open'),
       'Start did not show the storage notice');
     assert.equal(await page.read(()=>document.querySelector('main').dataset.screen),'play');
     assert.equal(await readSaved(page),null);

@@ -269,9 +269,9 @@ it('every owl line, the deal’s and any without a short form included, is shown
     playElement:(tag,cls,textContent)=>({tag,cls,textContent}),
   });
   page.paintDealOwl(t);
-  assert.deepEqual(visible.nodes.map(node=>node.src ?? node.textContent),['../family/animals/fox.svg',' deals.']);
+  assert.deepEqual(visible.nodes.map(node=>node.src ?? node.textContent),['../shared/animals/fox.svg',' deals.']);
   page.paintShortOwl(t,{key:'question',index:0,fields:{}},{actor:'a',fields:{answerer:'Owl'}});
-  assert.deepEqual(visible.nodes.map(node=>node.src ?? node.textContent),['../family/animals/owl.svg',' answers.']);
+  assert.deepEqual(visible.nodes.map(node=>node.src ?? node.textContent),['../shared/animals/owl.svg',' answers.']);
   assert.equal(visible.nodes[0].alt,'Owl');
 });
 

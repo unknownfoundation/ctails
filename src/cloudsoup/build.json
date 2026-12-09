@@ -25,7 +25,7 @@
       "src/shared/views/navigation/masthead.css",
       "src/shared/views/controls/press.css",
       "src/shared/views/navigation/foot.css",
-      "src/cloudsoup/styles/cloudsoup.tokens.json",
+      "src/cloudsoup/styles/tokens.json",
       "src/cloudsoup/styles/layout.css",
       "src/cloudsoup/views/reference/service-icon.css",
       "src/cloudsoup/views/controls.css",
@@ -60,7 +60,7 @@
       "It holds no duration, curve or length: the few it needs are read from the tokens."
     ],
     "parts": [
-      "src/family/lib/fragment-id.mjs",
+      "src/shared/lib/fragment-id.mjs",
       "src/cloudsoup/reference-page.js",
       "src/shared/interaction/keyboard.js",
       "src/shared/interaction/scrollbar-room.js",
@@ -91,7 +91,7 @@
       "src/cloudsoup/managers/scene/bowl-letters.js"
     ]
   },
-  "dist": { "files": ["family/features/loader.js"] },
+  "dist": { "files": ["shared/features/loader.js"] },
   "parts": {
     "out": "cloudsoup/parts",
     "files": [{ "name": "search-index", "source": "dist/cloudsoup/parts/search-index.js" }]

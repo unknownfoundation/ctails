@@ -50,7 +50,7 @@ a:hover { text-decoration-thickness: var(--ul-strong); }
 .skip { position: absolute; left: var(--s-4); top: var(--s-8); z-index: 70; padding: var(--s-2) var(--s-4); border-radius: var(--r-icon); background: var(--ink); color: var(--paper); font-weight: var(--w-strong); transform: translateY(-300%); }
 .skip:focus-visible { transform: none; }
 /* every inner scroller has a thin bar in the page's own tones */
-.side .list, .js .side, .soup-search.open, .family-sheet { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
+.side .list, .js .side, .soup-search.open, .dialog-sheet { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
 /* Close and icon buttons keep their pill independently of controls with longer word labels. */
 .close.pr, .icon-btn.pr { --button-radius: var(--r-pill); }
 .close.pr { --press-padding: 0 var(--panel-padding); }

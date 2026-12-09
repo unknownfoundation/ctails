@@ -16,8 +16,8 @@ https://aws.amazon.com/trademark-guidelines/
 https://aws.amazon.com/terms/
 
 The fonts are under the SIL Open Font License 1.1. The font copyright notices
-and licence text are in src/family/assets/fonts/ofl.txt in source and
-family/fonts/ofl.txt in the built site.
+and licence text are in src/shared/assets/fonts/ofl.txt in source and
+shared/fonts/ofl.txt in the built site.
 
 Cloud Forest's game icons from game-icons.net, by Lorc, Delapouite and Caro
 Asercion, are under the Creative Commons Attribution 3.0 Unported licence:

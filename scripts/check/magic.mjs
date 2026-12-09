@@ -1,6 +1,6 @@
 // Styles use tokens for measured values and scripts use named constants for numbers outside the allowed forms.
-// The magic values check: in a component's or the family's stylesheet, a length, duration, angle or colour written raw
-// instead of a token; in a site's script or template, the family's features, the tests and the scripts, a number other
+// The magic values check: in a component's or the shared stylesheet, a length, duration, angle or colour written raw
+// instead of a token; in a site's script or template, the shared features, the tests and the scripts, a number other
 // than 0, 1, -1 or 2 that is not a named constant's value. Not counted: a media query's condition, 0, 100% / 50% of a
 // box, 100 of the window (100vh, 100vw and their small and dynamic forms: the whole window, as 100% is the whole box),
 // `* 1em`, which only gives a token's number its unit, and what a string or a regular expression holds. Tokens files,
@@ -53,7 +53,7 @@ for (const a of APPS) {
 }
 if (!only) {
   for (const f of ['views', 'styles'].flatMap(role => walk(join(ROOT, 'src/shared', role), n => n.endsWith('.css')))) css(f);
-  for (const f of ['src/shared', 'src/family/features'].flatMap(folder => walk(join(ROOT, folder), n => n.endsWith('.js')))) js(f);
+  for (const f of walk(join(ROOT, 'src/shared'), n => n.endsWith('.js'))) js(f);
   // The test asserts dimensions and limits with the expected values written in the assertion.
   const suites = ['unit/', 'table/'];
   for (const dir of ['tests', 'scripts']) for (const f of walk(join(ROOT, dir), (n, p) =>

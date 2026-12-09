@@ -38,7 +38,7 @@ describe('site command runtime', () => {
   it('N24.01 the single-file npm test refuses Node 20 before doing work', () => {
     const env = { ...process.env, NODE_OPTIONS: '--import=' + stub };
     delete env.NODE_TEST_CONTEXT;
-    const run = spawnSync('npm', ['run', '--silent', 'test:file', '--', 'tests/unit/family/random.test.mjs'],
+    const run = spawnSync('npm', ['run', '--silent', 'test:file', '--', 'tests/unit/shared/random.test.mjs'],
       { cwd: site, encoding: 'utf8', env });
     assert.equal(run.stderr, 'CTales requires Node.js 24 (found 20.20.2).\n');
     assert.equal(run.stdout, '');

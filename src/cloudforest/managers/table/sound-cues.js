@@ -2,7 +2,7 @@
   // The one sound button is the bar's (aria-pressed "true" is on), one switch for the four products, which the sound
   // keeps under the family's key, so the game opens as the last page was left; the browser lets it speak after the
   // first tap.
-  var SND = window.ForestSound || { play: function () {}, set: function () {}, isOn: function () { return true; }, wake: function () { return null; }, ready: function () { return false; }, running: function () { return false; } };
+  var SND = window.CTales?.forestSound || { play: function () {}, set: function () {}, isOn: function () { return true; }, wake: function () { return null; }, ready: function () { return false; }, running: function () { return false; } };
   var soundOn = SND.isOn();
   function audio() { return SND.wake(); }
   // Back from the rules is silent until the next press

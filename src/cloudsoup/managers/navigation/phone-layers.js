@@ -13,7 +13,7 @@
     if (keyEvent.key !== 'Tab') return;
     const stops = $$('a[href], button:not([disabled]), input, summary', layer)
       .filter(element => !element.closest(INERT) && element.getClientRects().length > 0);
-    stops.push(...familyNotices.controls());
+    stops.push(...pageNotices.controls());
     const first = stops[0], last = stops[stops.length - 1];
     if (!first) return;
     if (!stops.includes(d.activeElement) || (keyEvent.shiftKey && d.activeElement === first) ||

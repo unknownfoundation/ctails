@@ -19,8 +19,8 @@ function scratchFixture() {
     'dist/cloudsunset/index.html': '<title>Sunset</title>',
     'src/subject.mjs': 'export const answer = 7;',
     'tests/unit/cloudsunset/probe.test.mjs': 'import { it } from "node:test"; it("probe", () => {});',
-    'tests/unit/family/probe.build.mjs': 'import { it } from "node:test"; it("build probe", () => {});',
-    'tests/unit/family/probe.test.mjs': 'import { it } from "node:test"; it("family probe", () => {});',
+    'tests/unit/shared/probe.build.mjs': 'import { it } from "node:test"; it("build probe", () => {});',
+    'tests/unit/shared/probe.test.mjs': 'import { it } from "node:test"; it("shared probe", () => {});',
     'observe-scratch.mjs': `import fs from 'node:fs';
       import { syncBuiltinESMExports } from 'node:module';
       fs.mkdtempSync = prefix => {

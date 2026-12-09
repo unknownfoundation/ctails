@@ -40,7 +40,7 @@
     pool.toggleAttribute('data-dim',!wanted.seats.includes(seat.dataset.p));
     if (!tableLayout) {
       // a stacked table has no layout model, so each pool is shaped from the row of cards or the deck as the page lays them
-      const spot = row => window.ForestBoards.layout.handSpotlight(DATA.layout.turnLight,row);
+      const spot = row => window.CTales.forestBoards.layout.handSpotlight(DATA.layout.turnLight,row);
       const rowOf = id => {
         const hand = $(HAND,playSeat(id));
         return hand && !hand.hidden ? findCardRow(hand,box) : null;
@@ -50,14 +50,14 @@
         return row ? [{key:'hand:'+id,bright:true,...spot(row)}] : [];
       });
       const stack = wanted.deck ? $(FRONT_STACK,table)?.getBoundingClientRect() : null;
-      if (stack) pools.push({key:'deck',bright:true,...window.ForestBoards.layout.deckSpotlight(DATA.layout,{x:stack.left-box.left,y:stack.top-box.top,width:stack.width})});
+      if (stack) pools.push({key:'deck',bright:true,...window.CTales.forestBoards.layout.deckSpotlight(DATA.layout,{x:stack.left-box.left,y:stack.top-box.top,width:stack.width})});
       paintActionLights(pools);
       const own = rowOf(seat.dataset.p);
       if (own) applyLight(pool,spot(own));
       return;
     }
     const index = id => lightSeatOrder.indexOf(id);
-    const pools = window.ForestBoards.layout.tableLights(DATA.layout,tableLayout,
+    const pools = window.CTales.forestBoards.layout.tableLights(DATA.layout,tableLayout,
       {actor:index(seat.dataset.p),seats:wanted.seats.map(index).filter(at => at >= 0),deck:wanted.deck});
     const own = 'hand:'+index(seat.dataset.p);
     const target = pools.find(row => row.key === own) ?? tableLayout.turnLight;

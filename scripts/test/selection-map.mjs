@@ -9,8 +9,9 @@ const RUNTIME = ['frames', 'motion', 'presses'];
 const MATCH = (pattern) => new RegExp(pattern.replaceAll('<site>', SITE));
 const DOCUMENTATION_INPUT_PATH = MATCH('^scripts/generate/|^scripts/test/|^src/<site>/(?:pages\\.json$|assets/assets\\.json$|(?:config|consts)/keyboard\\.json$|config/(?:rules/|quiz-rules\\.json$))|^tests/(?:presses|motion)/[^/]+\\.json$');
 
-export const FAMILY_KEYBOARD = 'src/shared/config/keyboard.json';
-export const FAMILY_STORAGE_KEYS = 'src/shared/storage-keys.json';
+export const STYLESHEET_INPUT = /^(?:.*(?:\.css|\.tokens\.json|\/styles\/tokens\.json)|src\/cloudsoup\/config\/conditions\.json)$/;
+export const PAGE_KEYBOARD = 'src/shared/config/keyboard.json';
+export const STORAGE_KEYS_PATH = 'src/shared/storage-keys.json';
 export const BUNDLE_TEST_PRODUCTS = Object.freeze(['cloudballoon', 'cloudforest']);
 
 export const SELECTION_RULES = Object.freeze([
@@ -26,7 +27,7 @@ export const SELECTION_RULES = Object.freeze([
   },
   {
     change: 'A generator or a registry that feeds documentation',
-    matchPath: path => path === FAMILY_KEYBOARD || path === FAMILY_STORAGE_KEYS || DOCUMENTATION_INPUT_PATH.test(path),
+    matchPath: path => path === PAGE_KEYBOARD || path === STORAGE_KEYS_PATH || DOCUMENTATION_INPUT_PATH.test(path),
     checks: ['docs', 'docpaths'], generate: 'registry'
   },
   {
@@ -75,7 +76,7 @@ export const SELECTION_RULES = Object.freeze([
   },
   {
     change: 'A loader or a part',
-    match: MATCH('^(?:src/family/features/loader\\.js$|scripts/build/parts\\.mjs$|src/<site>/(?:(?:lib|adapters)/load-areas\\.mjs$|(?:features/|managers/search/)(?:search|search-results)\\.(?:js|mjs)$))'),
+    match: MATCH('^(?:src/shared/features/loader\\.js$|scripts/build/parts\\.mjs$|src/<site>/(?:(?:lib|adapters)/load-areas\\.mjs$|(?:features/|managers/search/)(?:search|search-results)\\.(?:js|mjs)$))'),
     units: ['tests/unit/loader/*.mjs'], checks: ['weight', 'texts', 'closed-words', 'pseudo-locale'],
     browser: ['loader', 'presses'], build: true
   },
@@ -87,7 +88,7 @@ export const SELECTION_RULES = Object.freeze([
   },
   {
     change: 'A state or address',
-    match: MATCH('^(?:src/<site>/(?:pages\\.json$|(?:consts|config)/)|src/family/lib/addresses\\.mjs$)'),
+    match: MATCH('^(?:src/<site>/(?:pages\\.json$|(?:consts|config)/)|src/shared/lib/addresses\\.mjs$)'),
     checks: ['pages', 'params', 'keyboard', 'links'],
     browser: [...VISUAL, 'motion'], build: true
   },
@@ -104,12 +105,12 @@ export const SELECTION_RULES = Object.freeze([
   },
   {
     change: 'A stylesheet, component style or token',
-    match: MATCH('^.*(?:\\.css|\\.tokens\\.json|/styles/tokens\\.json)$'),
+    match: STYLESHEET_INPUT,
     when: 'style', checks: ['assets', 'laws', 'magic', 'weight', 'window-shadow-token', 'wrapped-paint'],
     browser: ['frames', 'geometry', 'motion'], build: true
   },
   {
-    change: 'A public product’s source or registry, a family file, or the address suite',
+    change: 'A public product’s source or registry, a shared file, or the address suite',
     match: MATCH('^(?:data/<site>/|src/<site>/(?:(?:components|views|styles)/|(?:consts|config)/|(?:features|managers|adapters)/|(?:lib|engine|reference|chronology)/|(?:styles/)?[^/]+\\.?tokens\\.json$|pages/|assets/|supplements/|locales/|(?:build\\.m?js|build\\.json|pages\\.json)$)|src/(?:family|shared)/|tests/addresses/(?!visibility/)|tests/lib/browser\\.mjs$|tests/(?:presses|motion)/cloudforest\\.json$|scripts/test/browser\\.mjs$)'),
     browser: ['addresses'], build: true
   },

@@ -17,8 +17,8 @@
     }
     consume(step(sitting, { ...inputTag(), at, ...input }));
   }
-  onFamilyMainAction(() => {
-    if (world.dataset.state === 'end' || world.dataset.state === 'summit') return findFamilyMainAction(end);
+  onPageMainAction(() => {
+    if (world.dataset.state === 'end' || world.dataset.state === 'summit') return findMainAction(end);
     return liveCard?.querySelector(`:is(${NEXT}, ${CONFIRM_TWO}):not([hidden])`);
   });
 

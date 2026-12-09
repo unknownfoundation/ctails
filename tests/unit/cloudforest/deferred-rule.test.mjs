@@ -13,7 +13,7 @@ describe('Deferred table rules',()=>{
     const app=new URL('../../../src/cloudforest/',import.meta.url);
     const window={};
     runInNewContext(readFileSync(new URL('../../dist/cloudforest/board-views.js',app),'utf8'),{window,URL});
-    const rules=window.ForestBoards.scheduled({GAME,clockwiseSeat,handZone,prepareRankedGame});
+    const rules=window.CTales.forestBoards.scheduled({GAME,clockwiseSeat,handZone,prepareRankedGame});
     const rule=rules[id];
     assert.equal(rule?.id,id);
     const match=startBoardGame(rule,{seats:2,count:5,cards:makeDeck(12),areas:['one']});

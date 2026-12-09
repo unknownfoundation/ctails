@@ -140,7 +140,7 @@ function isPartDependency(file, specifier, dependency) {
   const fromComponent = ['components/', 'views/'].some(folder => file.startsWith(app + folder));
   const progressRecord = 'src/shared/adapters/stored-progress-record.mjs';
   const progressReader = 'src/shared/adapters/stored-progress.mjs';
-  return isPure(file) && (isPure(dependency) || dependency === app + 'adapters/table-snapshot.mjs') ||
+  return isPure(file) && isPure(dependency) ||
     fromFeature && (dependency === progressReader || dependency === progressRecord) ||
     file === progressReader && dependency === progressRecord ||
     file === 'src/shared/views/sources/source-links.mjs' &&
@@ -208,7 +208,7 @@ const partPaths = new Set();
 const keyboardPart = 'src/shared/interaction/keyboard.js';
 if (list.parts.includes(keyboardPart)) {
   for (const [name, file] of [
-    ['FAMILY_KEYBOARD', 'src/shared/config/keyboard.json'],
+    ['PAGE_KEYBOARD', 'src/shared/config/keyboard.json'],
     ['KEYBOARD', join('src', site, 'config', 'keyboard.json')],
   ]) {
     const { keys } = JSON.parse(openSourceFiles().read(join(ROOT, file), 'utf8'));

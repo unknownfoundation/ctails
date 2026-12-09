@@ -1,4 +1,4 @@
-// The family's loader of parts (src/family/features/loader.js), run as a page runs it: its source in a function with
+// The shared loader of parts (src/shared/features/loader.js), run as a page runs it: its source in a function with
 // a page's window and document, the document a double that answers a script tag as a host would. Claims, from the
 // mechanism's rule:
 //   1. a part is a script that registers its content under a name; the loader puts its tag in and answers with its content.
@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { listParts } from '../../../scripts/build/parts.mjs';
 
-const LOADER_SOURCE = readFileSync(resolveSourceUrl('src/family/features/loader.js'), 'utf8');
+const LOADER_SOURCE = readFileSync(resolveSourceUrl('src/shared/features/loader.js'), 'utf8');
 const BASE = 'parts/';
 const LIST_URL = 'parts/parts.js';
 const SHA256_OF_ARRAY_1_2_3 = 'a615eeaee21de5179de080de8c3052c8da901138406ba71c38c032845f7d54f4';
@@ -44,10 +44,10 @@ function makePage(files) {
     },
   };
   new Function('window', 'document', LOADER_SOURCE)(window, document);
-  return { window, requests, loader: window.FamilyParts.start({ base: BASE }) };
+  return { window, requests, loader: window.CTales.parts.start({ base: BASE }) };
 }
-const registers = (name, content) => (window) => window.FamilyParts.register(name, content);
-const declares = (items) => (window) => window.FamilyParts.declare(items);
+const registers = (name, content) => (window) => window.CTales.parts.register(name, content);
+const declares = (items) => (window) => window.CTales.parts.declare(items);
 // a list of parts, each part's script registering the content the list was made from
 function filesOf(contents) {
   return {
@@ -242,43 +242,43 @@ describe('the loader of parts', () => {
 
   it('the loader is one: started again on the same base it is the same, on another it is refused', () => {
     const { window, loader } = makePage({});
-    assert.equal(window.FamilyParts.start({ base: BASE }), loader);
-    assert.throws(() => window.FamilyParts.start({ base: 'other/' }), /started at parts\//);
+    assert.equal(window.CTales.parts.start({ base: BASE }), loader);
+    assert.throws(() => window.CTales.parts.start({ base: 'other/' }), /started at parts\//);
   });
 
   it('a base that is no folder ending in a slash is refused', () => {
     const { window } = makePage({});
     for (const base of [undefined, NOT_A_BASE, 'parts']) {
-      assert.throws(() => window.FamilyParts.start({ base }), /base is the parts folder/);
+      assert.throws(() => window.CTales.parts.start({ base }), /base is the parts folder/);
     }
   });
 
   it('a script that registers without a content is refused', () => {
     const { window } = makePage({});
-    assert.throws(() => window.FamilyParts.register('compute'), /a name and a content are needed/);
+    assert.throws(() => window.CTales.parts.register('compute'), /a name and a content are needed/);
   });
 
   it('the checksum of [1,2,3] is the SHA-256 of its JSON text', () => {
     const { window } = makePage({});
-    assert.equal(window.FamilyParts.checksumOf(CONTENT_OF_THREE), SHA256_OF_ARRAY_1_2_3);
+    assert.equal(window.CTales.parts.checksumOf(CONTENT_OF_THREE), SHA256_OF_ARRAY_1_2_3);
   });
 
   for (const length of EDGE_LENGTHS) {
     it(`the checksum of a content whose JSON text is ${length} bytes, at or beside a block's edge, is its SHA-256`, () => {
       const { window } = makePage({});
       const content = 'a'.repeat(length - 2);
-      assert.equal(window.FamilyParts.checksumOf(content), sha256(JSON.stringify(content)));
+      assert.equal(window.CTales.parts.checksumOf(content), sha256(JSON.stringify(content)));
     });
   }
 
   it('the checksum of a content with letters outside ASCII is the SHA-256 of its UTF-8 JSON', () => {
     const { window } = makePage({});
     const content = { name: 'Служба', note: 'é☃' };
-    assert.equal(window.FamilyParts.checksumOf(content), sha256(JSON.stringify(content)));
+    assert.equal(window.CTales.parts.checksumOf(content), sha256(JSON.stringify(content)));
   });
 
   it('a part listed by the build is accepted by the loader with the checksum the build wrote', async () => {
-    const source = "window.FamilyParts.register('compute', { questions: [{ id: 'q1', text: 'Ж' }] });";
+    const source = "window.CTales.parts.register('compute', { questions: [{ id: 'q1', text: 'Ж' }] });";
     const { list, problems } = listParts({ parts: { out: 'parts', files: [{ name: 'compute', source: 'compute.js' }] }, read: () => source });
     assert.deepEqual(problems, []);
     const files = {

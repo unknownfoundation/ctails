@@ -45,3 +45,13 @@ export function renderRulesSheet(gameId,book = ruleBook,services) {
   return '<p class="r-lead">' + renderRuleLine(lead,values) + '</p><div class="r-sections">' +
     sections.map(group => renderRuleSection(group,values,gameId,book)).join('') + '</div>';
 }
+
+export function renderRulesReading(game) {
+  const rule=ruleBook.games[game];
+  const standard='<div class="r-body"'+(rule.listKits ? ' data-collect-default' : '')+'>'+renderRulesSheet(game)+'</div>';
+  if (!rule.listKits) return standard;
+  const variants=rule.listKits.filter(({services})=>services!==rule.defaultListEntries);
+  return variants.map(({services})=>
+    `<span class="collect-list-choice" id="services-${services}" aria-hidden="true"></span><div class="r-body">${renderRulesSheet(game,ruleBook,services)}</div>`
+  ).join('')+standard;
+}

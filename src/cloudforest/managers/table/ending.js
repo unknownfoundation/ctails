@@ -44,7 +44,7 @@
 
   function endPortrait(animal) {
     const image = playElement('img','end-portrait');
-    image.src = '../family/animals/'+animal+'.svg';
+    image.src = '../shared/animals/'+animal+'.svg';
     image.alt = '';
     return image;
   }

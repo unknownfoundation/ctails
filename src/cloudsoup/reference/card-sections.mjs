@@ -1,7 +1,7 @@
 // Reference sections follow the reading order and public addresses chosen for the service.
 import { resolveSectionColumns } from './section-columns.mjs';
 import { SECTION_LIMITS } from './record-kinds.mjs';
-import { makeDomId } from '../../family/lib/addresses.mjs';
+import { makeDomId } from '../../shared/lib/addresses.mjs';
 
 export const KIND_CHOOSE = 'choose';
 const KIND_PARTS = 'parts';

@@ -13,7 +13,7 @@
         openRulesFromTable(rules.href).catch(showGameProblem);
         return;
       }
-      if (event.target.closest('#family-notices') || !event.target.closest('#table,#question-window')) return;
+      if (event.target.closest('#page-notices') || !event.target.closest('#table,#question-window')) return;
       const control = event.target.closest('button,a,.choice-item');
       if (!control || control.closest(CRITTER) || control.closest(PAUSE_ART)) return;
       if (control.matches('a') && !control.closest(LEAVE_DIALOG)) return;

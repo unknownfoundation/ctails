@@ -11,7 +11,7 @@ const CHECKS = fileURLToPath(new URL('../../../scripts/check/all.mjs', import.me
 const WORDS = 'Service selection';
 
 const PLANTS = {
-  'src/family/features/write.js': [
+  'src/shared/features/write.js': [
     "node.textContent = 'Text written by script';",
     'node.innerText = "Another script word";',
     "node['outerHTML'] = '<strong>Replacement text</strong>';",
@@ -69,7 +69,7 @@ test('WC.02 identical letters pass from a record and fail when written as a lite
       'node.className = "card-title"; node.setAttribute("aria-labelledby", "card-title");',
       '// node.textContent = "A comment";',
     ].join('\n'),
-    'src/family/components/card.css': '/* content: "comment"; */ .card::after { content: attr(data-heading); }',
+    'src/shared/components/card.css': '/* content: "comment"; */ .card::after { content: attr(data-heading); }',
   };
   withSources(files, ({ status, stdout, stderr }) => {
     assert.equal(status, 0, stdout + stderr);
@@ -86,6 +86,6 @@ test('WC.02 identical letters pass from a record and fail when written as a lite
 test('WC.05 the production templates take their words from the locale files', () => {
   const result = spawnSync(process.execPath, [CHECKS, '--check=interface-words'], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /interface-words: [1-9]\d* family sources read, [1-9]\d* site sources read, .*0 findings/);
+  assert.match(result.stdout, /interface-words: [1-9]\d* shared sources read, [1-9]\d* site sources read, .*0 findings/);
   assert.match(result.stdout, /all: 1 checks run, 0 failed/);
 });

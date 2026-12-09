@@ -17,8 +17,8 @@ main > .screen { display: none; }
 .mh-logo.m-twinkle .mh-twinkle { animation: twinkle var(--d-6) var(--e-in-out); }
 
 /* An unavailable game keeps its Rules link and explains why its start control is disabled. */
-.game.is-off { background: var(--paper-d); color: var(--paper-muted); box-shadow: none; outline: var(--family-hair) solid var(--paper-muted);
-  outline-offset: calc(var(--family-hair) * -1); cursor: default; }
+.game.is-off { background: var(--paper-d); color: var(--paper-muted); box-shadow: none; outline: var(--surface-hair) solid var(--paper-muted);
+  outline-offset: calc(var(--surface-hair) * -1); cursor: default; }
 .game.is-off h3 { color: var(--paper-muted); }
 .game.is-off:hover:not(:active) { translate: none; }
 .g-reason { font-size: var(--t-1); font-weight: 700; }
@@ -35,7 +35,7 @@ main > .screen { display: none; }
 .game .g-rules {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
   min-block-size: var(--s-6); padding-inline: var(--s-2); border-radius: var(--r-1);
-  background: var(--paper); box-shadow: inset 0 0 0 var(--family-hair) var(--paper-edge);
+  background: var(--paper); box-shadow: inset 0 0 0 var(--surface-hair) var(--paper-edge);
   color: var(--paper-ink); font: var(--type-label); line-height: var(--lh-wrap); text-decoration: none; cursor: pointer;
 }
 .game .g-rules::after { content: ""; position: absolute; inset-inline: 0; inset-block: min(0px, calc((100% - var(--target)) / 2)); }
@@ -51,7 +51,7 @@ main > .screen { display: none; }
 .g-open { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
 .g-open:focus, .g-open:focus-visible { outline: none; }
 .game:has(.g-open:focus-visible:not([data-quiet-focus])) { outline: var(--focus-w) solid var(--ink); outline-offset: var(--s-3); }
-.game:has(.g-open:active) { translate: 0 var(--family-press-depth); }
+.game:has(.g-open:active) { translate: 0 var(--control-press-depth); }
 /* the game's marks: the forest's palette, each thing's flat shadow in the paper's darker tone */
 .gm-sh { fill: var(--paper-d); }
 .gm-g { fill: var(--green); }

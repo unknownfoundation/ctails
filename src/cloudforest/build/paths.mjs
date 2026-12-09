@@ -3,15 +3,15 @@
 // (scripts/build/dist.mjs copies them).
 import { join } from 'node:path';
 import { resolveSourceRoot } from '../../../scripts/repository/source-files.mjs';
-import { FAMILY_SRC } from '../../../scripts/build/places.mjs';
+import { CROSS_PRODUCT_ROOT } from '../../../scripts/build/places.mjs';
 
 const SOURCE_ROOT = resolveSourceRoot(import.meta.url, 'src/cloudforest/build/paths.mjs');
 const APP = join(SOURCE_ROOT, 'src/cloudforest');
 const PAGE = 'cloudforest';                                           // the pages' folder under dist/
 const PAGE_DIR = join(SOURCE_ROOT, 'dist', PAGE);
-const FAMILY = '../family/';                                          // the family's files, addressed from the pages
-const ICONS = FAMILY + 'icons/';
-const PORTRAITS = FAMILY + 'animals/';
-const LOGO = FAMILY + 'logos/cloud-forest.svg';
+const CROSS_PRODUCT_ADDRESS = '../shared/';                                          // the shared files, addressed from the pages
+const ICONS = CROSS_PRODUCT_ADDRESS + 'icons/';
+const PORTRAITS = CROSS_PRODUCT_ADDRESS + 'animals/';
+const LOGO = CROSS_PRODUCT_ADDRESS + 'logos/cloud-forest.svg';
 
-export { SOURCE_ROOT, APP, PAGE, PAGE_DIR, FAMILY_SRC, FAMILY, ICONS, PORTRAITS, LOGO };
+export { SOURCE_ROOT, APP, PAGE, PAGE_DIR, CROSS_PRODUCT_ROOT, CROSS_PRODUCT_ADDRESS, ICONS, PORTRAITS, LOGO };

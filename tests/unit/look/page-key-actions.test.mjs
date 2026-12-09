@@ -1,0 +1,72 @@
+// Exercise the keyboard suite's file output with a browser double so the report rule can run without Chrome.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { it } from 'node:test';
+import { makeTree, removeTrees } from '../checks/tree.mjs';
+
+it('RP.01 saves optional Forest and Balloon keyboard frames at both widths in the frames kind', t => {
+  t.after(removeTrees);
+  const paths = ['tests/look/page-key-actions.test.mjs', 'tests/look/built-address.mjs', 'scripts/test/report-run.mjs'];
+  const source = Object.fromEntries(paths.map(path => [path, readFileSync(new URL('../../../' + path, import.meta.url), 'utf8')]));
+  const site = makeTree({
+    ...source,
+    'tests/addresses/page.mjs': 'export const addressPage = tab => tab;',
+    'tests/addresses/registered.mjs': 'export const reachedState = () => true;',
+    'tests/lib/browser.mjs': `
+      export async function browser() {
+        console.log('fixture browser opened');
+        let url, width;
+        return {
+          setViewport(view) { width = view.width; },
+          open(address) { url = new URL(address); },
+          until() {}, key() {}, settle() {}, close() {},
+          read(expression) {
+            const script = String(expression);
+            if (script.includes('document.activeElement.id')) return 'set-h';
+            if (script.includes("sessionStorage.getItem('result-action')")) {
+              return 'Start new';
+            }
+            if (script.includes('Boolean(document.activeElement.closest')) return false;
+            if (script.includes('=> window.pageActionClicked')) return true;
+          },
+          frame() { return Buffer.from(url.pathname.split('/').at(-2) + ' ' + width); },
+        };
+      }
+    `,
+  });
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const run = frames => spawnSync(process.execPath, ['--test', '--test-reporter=tap',
+    '--test-name-pattern=last-card at the first setting|Balloon.s Start new action', 'tests/look/page-key-actions.test.mjs'],
+    { cwd: site, encoding: 'utf8', env: { ...env, PAGE_KEY_FRAMES: frames } });
+  const disabled = run('');
+  assert.equal(disabled.status, 0, disabled.stdout + disabled.stderr);
+  assert.match(disabled.stdout, /^# pass 6$/m);
+  assert.ok(!existsSync(join(site, 'reports')));
+
+  const supplied = join(site, 'outside');
+  mkdirSync(supplied);
+  const refused = run(supplied);
+  assert.equal(refused.status, 1, refused.stdout + refused.stderr);
+  assert.match(refused.stdout, /output must be in reports\/frames/);
+  assert.doesNotMatch(refused.stdout, /fixture browser opened/);
+  assert.deepEqual(readdirSync(supplied), []);
+
+  const folder = 'reports/frames/keyboard';
+  const enabled = run(folder);
+  assert.equal(enabled.status, 0, enabled.stdout + enabled.stderr);
+  assert.match(enabled.stdout, /^# pass 6$/m);
+  const expected = new Map();
+  for (const width of [360, 1440]) {
+    for (const side of ['before', 'after']) {
+      expected.set(`forest-setup-${side}-space-${width}.png`, 'cloudforest ' + width);
+      for (const state of ['end', 'summit']) {
+        expected.set(`balloon-${state}-${side}-space-${width}.png`, 'cloudballoon ' + width);
+      }
+    }
+  }
+  assert.deepEqual(readdirSync(join(site, folder)).sort(), [...expected.keys()].sort());
+  for (const [name, bytes] of expected) assert.equal(readFileSync(join(site, folder, name), 'utf8'), bytes);
+});

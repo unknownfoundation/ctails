@@ -91,7 +91,7 @@ describe('notices judge', () => {
   });
 
   it('finds an icon without its credit, naming the line, and passes it with the credit and its link', () => {
-    const image = '<img src="../family/icons/aws/Arch_Amazon-S3_64.svg" alt="">';
+    const image = '<img src="../shared/icons/aws/Arch_Amazon-S3_64.svg" alt="">';
     assert.match(findingsOf(`${FOUR}${image}`)[0], /shows an AWS icon \(line 1\) and holds no element marked data-notice="icons"/);
     assert.deepEqual(findingsOf(`${FOUR}${NOTICES.icons}${image}`), []);
     assert.deepEqual(findingsOf(`${FOUR}${NOTICES.icons}<svg data-aws-icon="a.svg"></svg>`), []);
@@ -103,7 +103,7 @@ describe('notices judge', () => {
   });
 
   it('does not take an image of another path for an AWS icon, and asks no credit of a page with no icon', () => {
-    assert.deepEqual(findingsOf(`${FOUR}<img src="../family/icons/own/cloud.svg" alt="">`), []);
+    assert.deepEqual(findingsOf(`${FOUR}<img src="../shared/icons/own/cloud.svg" alt="">`), []);
     assert.deepEqual(findingsOf(`${FOUR}${NOTICES.icons}`), []);
   });
 
@@ -120,7 +120,7 @@ function heldNoticeCheck(credit) {
     'scripts/check/notices/sites.json': ['cloudsoup'],
     'data/cloudsoup/schemas/index.schema.json': { type: 'object', required: ['aws'] },
     'data/cloudsoup/index.json': { aws: AWS },
-    'dist/cloudsoup/index.html': `<body>${FOUR}\n<img src="../family/icons/aws/Arch_Amazon-S3_64.svg">${credit}</body>`,
+    'dist/cloudsoup/index.html': `<body>${FOUR}\n<img src="../shared/icons/aws/Arch_Amazon-S3_64.svg">${credit}</body>`,
   }));
 }
 

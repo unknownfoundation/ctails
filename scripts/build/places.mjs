@@ -1,4 +1,4 @@
-// Where every build reads from: the site workspace root and the family's source folder. A site's
+// Where every build reads from: the site workspace root and the shared source folder. A site's
 // lib/paths.mjs names its own folders and the addresses its pages write.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, realpathSync, statSync } from 'node:fs';
@@ -6,8 +6,8 @@ import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep } fr
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const FAMILY_SRC = resolve(ROOT, 'src/shared');
-const FAMILY_OUTPUT = 'family';
+const CROSS_PRODUCT_ROOT = resolve(ROOT, 'src/shared');
+const CROSS_PRODUCT_OUTPUT = 'shared';
 
 // Match the order in the family bar.
 const PUBLIC_PRODUCTS = Object.freeze(['cloudsoup', 'cloudballoon', 'cloudforest', 'cloudsunset']);
@@ -109,10 +109,10 @@ export function readApps(root, population = readSourcePopulation(root), sources)
   });
   const output = join(root, 'dist');
   const built = existsSync(output) ? readdirSync(output, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && entry.name !== FAMILY_OUTPUT &&
+    .filter(entry => entry.isDirectory() && entry.name !== CROSS_PRODUCT_OUTPUT &&
       (!population || apps.includes(entry.name) || !existsSync(join(root, 'src', entry.name))))
     .map(entry => entry.name) : [];
   return [...new Set([...apps, ...built])].sort();
 }
 
-export { ROOT, FAMILY_SRC, FAMILY_OUTPUT, PUBLIC_PRODUCTS, ALL_PRODUCTS };
+export { ROOT, CROSS_PRODUCT_ROOT, CROSS_PRODUCT_OUTPUT, PUBLIC_PRODUCTS, ALL_PRODUCTS };

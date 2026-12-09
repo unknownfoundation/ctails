@@ -1,9 +1,10 @@
-// Cloud Forest contract cases for draw-cards.
+// Cloud Forest contract cases for random draws and choice sampling.
 import { describe,it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 import { card } from './fixtures.mjs';
-import { randomAt, answeredIds, sampleChoices, exactPicks } from '../../../src/cloudforest/engine/deck/draw-cards.mjs';
+import { randomAt } from '../../../src/cloudforest/engine/deck/random-draws.mjs';
+import { answeredIds, sampleChoices, exactPicks } from '../../../src/cloudforest/engine/questions/choice-sampling.mjs';
 describe('draws', () => {
   it('6 samples every distractor without replacement and judges exact future right sets', () => {
     const seen = new Set();

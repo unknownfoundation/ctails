@@ -13,7 +13,7 @@ import { addRobotsMeta } from '../../../scripts/build/robots.mjs';
 import { assembleSite } from '../../../scripts/build/site.mjs';
 import { makeTree, removeTrees, runCheck } from '../checks/tree.mjs';
 
-const part = "window.FamilyParts.register('data', 'nested part');";
+const part = "window.CTales.parts.register('data', 'nested part');";
 const parts = [{ name: 'data', file: 'data.js', bytes: Buffer.byteLength(part),
   checksum: createHash('sha256').update(JSON.stringify('nested part')).digest('hex') }];
 const inlineCatalogue = areaIds => '<script type="application/json" id="catalogue">' +
@@ -43,7 +43,7 @@ it('N24.03 and N035 standalone rebuilding keeps consumed bytes and prunes an obs
   });
   t.after(removeTrees);
   copyBuild(root);
-  const expected = [`${site}/index.html`, image, 'family/LICENSE', 'family/LICENSE-CONTENT'];
+  const expected = [`${site}/index.html`, image, 'shared/LICENSE', 'shared/LICENSE-CONTENT'];
   const directory = join(root, dist);
   for (const pruned of [1, 0]) {
     const result = runBuild(root, 'dist', site);
@@ -66,8 +66,8 @@ function fixture() {
     const dist = "dist";
     files[`${dist}/${product}/index.html`] = product;
     files[`${dist}/${product}/parts/data.js`] = 'nested part';
-    files[`${dist}/family/fonts/shared.woff2`] = 'same';
-    files[`${dist}/family/logos/${product}.svg`] = product;
+    files[`${dist}/shared/fonts/shared.woff2`] = 'same';
+    files[`${dist}/shared/logos/${product}.svg`] = product;
     files[`src/${product}/pages.json`] = { pages: { [`${product}/index.html`]: {} } };
     files[`src/${product}/build.json`] = {};
   }
@@ -172,7 +172,7 @@ describe('the assembled site', () => {
     assert.equal(readdirSync(root).some(name => name.startsWith('.site-')), false);
 
     unlinkSync(lock);
-    assert.match(assembleSite(root, out), /^site: 4 products, \d+ family files, \d+ files total$/);
+    assert.match(assembleSite(root, out), /^site: 4 products, \d+ shared files, \d+ files total$/);
     assert.equal(readFileSync(join(out, 'cloudsoup/index.html'), 'utf8'), 'cloudsoup');
     assert.equal(existsSync(lock), false);
   });
@@ -243,7 +243,7 @@ describe('the assembled site', () => {
     }
     mkdirSync(join(root, 'scripts/check'), { recursive: true });
     copyFileSync(new URL('../../../scripts/check/html.mjs', import.meta.url), join(root, 'scripts/check/html.mjs'));
-    const asset = 'family/logos/mark.svg';
+    const asset = 'shared/logos/mark.svg';
     const mark = '<svg xmlns="http://www.w3.org/2000/svg"><title>Mark</title></svg>';
     const consumers = ['cloudforest', 'cloudsoup'];
     const page = `<img src="../${asset}" alt="Mark">`;
@@ -262,24 +262,24 @@ describe('the assembled site', () => {
     unlinkSync(standalone);
     const second = runBuild(root, 'site', `--out=${out}`);
     assert.equal(second.status, 0, second.stderr);
-    assert.match(second.stdout, /^site: 4 products, \d+ family files, \d+ files total/m);
+    assert.match(second.stdout, /^site: 4 products, \d+ shared files, \d+ files total/m);
     assert.equal(existsSync(join(out, retired)), false);
     assert.equal(readFileSync(join(out, asset), 'utf8'), mark);
     for (const product of consumers) assert.equal(readFileSync(join(out, product, 'index.html'), 'utf8'), page);
   });
 
-  it('copies the four product trees and the union of their family files once', () => {
+  it('copies the four product trees and the union of their shared files once', () => {
     const { root, out } = fixture();
     const bytes = Buffer.from([0, 128, 255]);
-    for (const product of products) writeFileSync(join(root, 'dist/family/fonts/shared.woff2'), bytes);
+    for (const product of products) writeFileSync(join(root, 'dist/shared/fonts/shared.woff2'), bytes);
     assembleSite(root, out);
-    assert.deepEqual(readdirSync(out).sort(), [...products, 'index.html', 'family', '.ctales-build.json', 'robots.txt'].sort());
+    assert.deepEqual(readdirSync(out).sort(), [...products, 'index.html', 'shared', '.ctales-build.json', 'robots.txt'].sort());
     for (const product of products) {
       assert.equal(readFileSync(join(out, product, 'index.html'), 'utf8'), product === 'cloudballoon' ? product + inlineCatalogue({ storage: ['one', 'two'] }) : product);
       assert.equal(readFileSync(join(out, product, 'parts/data.js'), 'utf8'), product === 'cloudballoon' ? part : 'nested part');
-      assert.equal(readFileSync(join(out, 'family/logos', product + '.svg'), 'utf8'), product);
+      assert.equal(readFileSync(join(out, 'shared/logos', product + '.svg'), 'utf8'), product);
     }
-    assert.deepEqual(readFileSync(join(out, 'family/fonts/shared.woff2')), bytes);
+    assert.deepEqual(readFileSync(join(out, 'shared/fonts/shared.woff2')), bytes);
   });
 
   it('writes the crawler rules at the root with the same bytes on repeat assembly', () => {
@@ -356,7 +356,7 @@ describe('the assembled site', () => {
     assert.equal(readFileSync(join(dist, asset), 'utf8'), owl);
     assert.deepEqual(readdirSync(dist, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => relative(dist, join(entry.parentPath, entry.name))).sort(),
-    [page, asset, 'family/LICENSE', 'family/LICENSE-CONTENT'].sort());
+    [page, asset, 'shared/LICENSE', 'shared/LICENSE-CONTENT'].sort());
     assert.equal(existsSync(join(root, '.cache/build-records')), false);
   });
 
@@ -409,15 +409,15 @@ describe('the assembled site', () => {
     const dist = join(root, 'dist');
     assembleSite(root, dist);
     assembleSite(root, out);
-    writeFileSync(join(dist, 'family/fonts/shared.woff2'), 'different');
+    writeFileSync(join(dist, 'shared/fonts/shared.woff2'), 'different');
     assert.throws(() => assembleSite(root, out), /files differ from the build inventory/);
-    assert.equal(readFileSync(join(out, 'family/fonts/shared.woff2'), 'utf8'), 'same');
+    assert.equal(readFileSync(join(out, 'shared/fonts/shared.woff2'), 'utf8'), 'same');
   });
 
   it('default assembly leaves the product and shared files in place', () => {
     const { root } = fixture();
     const dist = join(root, 'dist');
-    const paths = ['cloudsoup/index.html', 'family/fonts/shared.woff2'];
+    const paths = ['cloudsoup/index.html', 'shared/fonts/shared.woff2'];
     const before = paths.map(path => statSync(join(dist, path)).ino);
     assembleSite(root, dist);
     assert.deepEqual(paths.map(path => statSync(join(dist, path)).ino), before);

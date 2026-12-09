@@ -19,7 +19,7 @@ function addressTree(product, states, addressWork = {}) {
   const page = product + '/index.html';
   const files = Object.fromEntries([
     'tests/addresses/run.mjs', 'tests/addresses/registered.mjs', 'tests/addresses/forest-board.mjs', 'tests/addresses/visibility/visit.mjs',
-    'tests/addresses/family-keys.mjs', 'tests/addresses/interface-words/run.mjs', 'src/cloudforest/config/table-layout.json',
+    'tests/addresses/page-keys.mjs', 'tests/addresses/interface-words/run.mjs', 'src/cloudforest/config/table-layout.json',
     'src/cloudforest/locales/clock.json', 'src/cloudforest/locales/score.json',
     'tests/lib/roots.mjs', 'tests/lib/build-reference.mjs', 'tests/lib/selection.mjs', 'tests/lib/action-positions.mjs', 'scripts/build/places.mjs',
     wrapper,

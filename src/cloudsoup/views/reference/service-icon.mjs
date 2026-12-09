@@ -13,7 +13,7 @@ import { drawing } from '../../build/drawings.mjs';
 const TILE_BASELINE = 23;
 
 const renderKindMark = (kind) => `<span class="mark" data-kind="${kind}" aria-hidden="true"></span>`;
-// a service's icon on the page at `at`: AWS's, unaltered, from the family's copy of AWS's package; a letter tile where
+// a service's icon on the page at `at`: AWS's, unaltered, from the shared copy of AWS's package; a letter tile where
 // the package has none
 const renderServiceIcon = (card, size, pagePath) => (card.icon
   ? `<span class="well"><img src="${escapeHtmlValue(buildRelativeAddress(pagePath, buildAwsIconPath(card.icon)))}" alt="" width="${size}" height="${size}"></span>`

@@ -48,7 +48,7 @@ for (const k of reg.keys) {
 // Every browser entry and HTML generator is checked, including modules flattened into a bundle.
 const files = new Set(reg.managers.filter(manager=>manager.file).map(manager=>manager.file));
 const scripts = [...ALL_APPS.flatMap(app=>walkAppCode(join(ROOT,'src',app),file=>/\.m?js$/.test(file))),
-  ...['src/shared','src/family'].flatMap(folder=>walk(join(ROOT,folder),file=>/\.m?js$/.test(file)))];
+  ...['src/shared'].flatMap(folder=>walk(join(ROOT,folder),file=>/\.m?js$/.test(file)))];
 const ownedKeys = reg.keys.flatMap(row=>[row,...(row.retired ?? []).map(key=>({key,manager:row.manager}))]);
 const prefixes = ownedKeys.map(key=>({...key,prefix:key.key.replace(/<(area|game)>$/,'')}));
 for (const file of scripts) {
@@ -86,4 +86,4 @@ for (const { keyFile } of reg.managers) {
 // the areas a product keeps a key apart: Cloud Balloon's quizzes, each one of Cloud Soup's areas
 for (const area of new Set(json(BALLOON_INDEX, {}).areas ?? [])) if (area !== ALL_AREAS && !areas.has(area)) findings.push(`data/cloudballoon/catalogue.json: the quiz area "${area}" is no area of Cloud Soup's`);
 
-report('keys', findings, [[reg.keys.length, 'registry keys', REGISTRY_PATH + ' holds none'], [scripts.length, 'script files', 'no script file under an app or the family'], [areas.size, 'areas', 'data/cloudsoup/index.json holds none']]);
+report('keys', findings, [[reg.keys.length, 'registry keys', REGISTRY_PATH + ' holds none'], [scripts.length, 'script files', 'no script file under an app or the shared folder'], [areas.size, 'areas', 'data/cloudsoup/index.json holds none']]);

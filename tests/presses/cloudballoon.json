@@ -18,9 +18,9 @@
   { "name": "the timer's last seconds run out", "page": "cloudballoon/index.html", "state": "?state=question&signal=10", "steps": [
     { "wait": 3500, "instruction": "Wait for the next few timer ticks." }, { "wait": 8000, "instruction": "Wait for time to run out." } ] },
   { "name": "every sound by its name", "page": "cloudballoon/index.html", "state": "?state=question", "steps": [
-    { "call": "BalloonSound.play('choose')", "instruction": "Play the choose cue." }, { "call": "BalloonSound.play('soft')", "instruction": "Play the soft cue." }, { "call": "BalloonSound.play('right')", "instruction": "Play the right answer cue." },
-    { "call": "BalloonSound.play('wrong')", "instruction": "Play the wrong answer cue." }, { "call": "BalloonSound.play('late')", "instruction": "Play the late cue." }, { "call": "BalloonSound.play('climb')", "instruction": "Play the climb cue." },
-    { "call": "BalloonSound.play('summit')", "instruction": "Play the summit cue." }, { "call": "BalloonSound.play('puff')", "instruction": "Play the puff cue." } ] },
+    { "call": "CTales.balloonSound.play('choose')", "instruction": "Play the choose cue." }, { "call": "CTales.balloonSound.play('soft')", "instruction": "Play the soft cue." }, { "call": "CTales.balloonSound.play('right')", "instruction": "Play the right answer cue." },
+    { "call": "CTales.balloonSound.play('wrong')", "instruction": "Play the wrong answer cue." }, { "call": "CTales.balloonSound.play('late')", "instruction": "Play the late cue." }, { "call": "CTales.balloonSound.play('climb')", "instruction": "Play the climb cue." },
+    { "call": "CTales.balloonSound.play('summit')", "instruction": "Play the summit cue." }, { "call": "CTales.balloonSound.play('puff')", "instruction": "Play the puff cue." } ] },
   { "name": "leaving a quiz, then staying", "page": "cloudballoon/index.html", "state": "?state=question&dialog=leave", "steps": [
     { "press": "[data-do=\"stay\"]", "instruction": "Press Keep answering." }, { "key": "Escape", "instruction": "Press Escape." } ] },
   { "name": "the last ten seconds behind About and the storage notice", "page": "cloudballoon/index.html", "state": "?state=question&signal=10&notice=1", "steps": [

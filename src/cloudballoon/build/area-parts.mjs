@@ -31,5 +31,5 @@ export function encodeAreaPart(id, questions) {
   }));
   const groups = Object.fromEntries(Object.entries(SERVICE_GROUPS_BY_ID).filter(([, group]) => group.area === id));
   const bytes = gzipSync(JSON.stringify({ id, areaName: AREA_NAMES_BY_ID[id], groups, questions: questions.map(projectQuestionForAreaPart), services }));
-  return 'window.FamilyParts.register(' + JSON.stringify(id) + ',' + JSON.stringify(bytes.toString('base64')) + ');\n';
+  return 'window.CTales.parts.register(' + JSON.stringify(id) + ',' + JSON.stringify(bytes.toString('base64')) + ');\n';
 }

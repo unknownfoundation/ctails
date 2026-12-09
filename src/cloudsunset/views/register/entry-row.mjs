@@ -1,5 +1,5 @@
 // An entry's row: one line to scan (its icon, its name, its date with its days, where to move) that opens to its card.
-import { makeDomId } from '../../../family/lib/addresses.mjs';
+import { makeDomId } from '../../../shared/lib/addresses.mjs';
 import { FIELD_REPLACEMENT, GROUP_RENAMED, REPLACEMENT_NAMED, REPLACEMENT_NONE, REPLACEMENT_NOT_RECORDED } from '../../chronology/register-vocabulary.mjs';
 import { prepareReplacement, prepareRowDate, prepareRowIdentity } from '../../managers/register/entry-details.mjs';
 import { renderDaysLeft, renderDay } from './date-text.mjs';
@@ -8,12 +8,12 @@ import { drawing } from '../../build/drawings.mjs';
 import { E } from '../../../../scripts/build/escape.mjs';
 import { resolveServiceInitial } from '../../build/icons.mjs';
 import { renderLabelledWord, usedWordKeys, renderWord } from '../../build/locales.mjs';
-import { SHARED_ADDRESS } from '../../build/paths.mjs';
+import { CROSS_PRODUCT_ADDRESS } from '../../build/paths.mjs';
 import { renderEntryCard } from './entry-card.mjs';
 
-// an AWS icon of the family's files, drawn at the slot's size
+// an AWS icon of the shared files, drawn at the slot's size
 const ICON_SIZE = 24;
-const ICONS = `${SHARED_ADDRESS}icons/`;
+const ICONS = `${CROSS_PRODUCT_ADDRESS}icons/`;
 
 function renderIcon(icon, { name, field, deferArtwork }) {
   if (!icon) return `<span class="row-icon svc-icon letter-tile" aria-hidden="true" data-initial-field="${E(field)}">${drawing('letter-tile', { letter: E(resolveServiceInitial(name)) })}</span>`;

@@ -1,6 +1,6 @@
 // Keep CSS and inline shorthands on the family motion scale and limit system preference reads to the named controls.
 // CSS timing and literal .style.animation and .style.transition assignments use aliases declared
-// in family or product stylesheets and token JSON. Example CSS is checked against the family scale.
+// in shared or product stylesheets and token JSON. Example CSS is checked against the family scale.
 // Example aliases cannot supply live timing. Other JavaScript style APIs and computed assignments
 // are outside the alias scan. The preference scan also reads SVG, HTML, JSON and Markdown.
 //   node scripts/check/motion-tokens.mjs [<site>] [--root=<folder>]
@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { APPS, ROOT, read, rel, report, walk } from './lib.mjs';
 
-const FAMILY_SCOPE = Symbol('family');
+const CROSS_PRODUCT_SCOPE = Symbol('family');
 const EXAMPLE_SCOPE = Symbol('example');
 const SCALE = 'src/shared/tokens/scale.tokens.json';
 const PREFERENCE = new RegExp(['prefers', 'reduced', 'motion'].join('-') + '|reduced[ -]?motion', 'i');
@@ -70,7 +70,7 @@ const durations = new Set();
 const easings = new Set();
 const aliasesByScope = new Map();
 const declarations = [];
-const sources = ['src/family', 'src/shared', 'docs', 'tests', 'scripts', ...APPS.flatMap(app => ['src/' + app, 'data/' + app])]
+const sources = ['src/shared', 'docs', 'tests', 'scripts', ...APPS.flatMap(app => ['src/' + app, 'data/' + app])]
   .flatMap(folder => walk(join(ROOT, folder), name => SOURCE.test(name)));
 
 function rememberAlias({ scope, name, value }) {
@@ -81,7 +81,7 @@ function rememberAlias({ scope, name, value }) {
 }
 
 function resolveProductAliases(product) {
-  const aliases = new Map(aliasesByScope.get(FAMILY_SCOPE));
+  const aliases = new Map(aliasesByScope.get(CROSS_PRODUCT_SCOPE));
   for (const [name, values] of aliasesByScope.get(product) ?? []) {
     aliases.set(name, [...(aliases.get(name) ?? []), ...values]);
   }
@@ -92,7 +92,7 @@ for (const file of sources) {
   const source = read(file);
   const path = rel(file);
   const product = /^(?:src|data)\/([^/]+)\//.exec(path)?.[1];
-  const scope = (path.startsWith('src/family/') || path.startsWith('src/shared/')) ? FAMILY_SCOPE : product ?? EXAMPLE_SCOPE;
+  const scope = path.startsWith('src/shared/') ? CROSS_PRODUCT_SCOPE : product ?? EXAMPLE_SCOPE;
 
   // OX.19 and OX.20 share one opt-out for the Forest card flights.
   let preferenceSource = path === 'src/cloudforest/managers/scene/table-motion.mjs' ?
@@ -163,10 +163,10 @@ for (const token of [...durations, ...easings]) {
     findings.push(`FR.07 ${token} may only be defined in ${SCALE}`);
   }
 }
-const familyAliases = aliasesByScope.get(FAMILY_SCOPE) ?? new Map();
+const wordAliases = aliasesByScope.get(CROSS_PRODUCT_SCOPE) ?? new Map();
 const productAliases = new Map(APPS.map(product => [product, resolveProductAliases(product)]));
 for (const { path, product, property, value } of declarations) {
-  const aliases = productAliases.get(product) ?? familyAliases;
+  const aliases = productAliases.get(product) ?? wordAliases;
   const problem = findTimingProblem({ property, value }, { durations, easings, aliases });
   if (problem) findings.push(`FR.07 ${path}: ${property}: ${value} ${problem}`);
 }

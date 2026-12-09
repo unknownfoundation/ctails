@@ -112,7 +112,7 @@ export function readVisibleContent(layout, isControl, readForestEllipsis) {
     const sourceAddresses = list?.matches('ol') ?
       [...list.querySelectorAll(':scope > li > a[data-address-path]')].map(link => link.href) : null;
     return { href: element.href, rawHref: element.getAttribute('href'), sourceAddresses,
-      familyBar: element.matches('.fam a.fam-item'),
+      siteBar: element.matches('.fam a.fam-item'),
       fullAddress: element.dataset.addressPath === 'full',
       addressLabel: sourceAddresses ? element.querySelector('.source-address')?.textContent : undefined,
       target: element.getAttribute('target') ?? baseTarget, rel: element.getAttribute('rel') ?? '' };

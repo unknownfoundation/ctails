@@ -22,7 +22,7 @@ function setSoundOn(value) {
 updateSoundSwitch();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', updateSoundSwitch);
 // wake: make or resume the context (a tap's work); ready: a context exists; running: it may speak now
-const sound = window[API] = {
+const sound = (window.CTales ??= {})[API] = {
   play,
   set: setSoundOn,
   isOn: () => isSoundOn,

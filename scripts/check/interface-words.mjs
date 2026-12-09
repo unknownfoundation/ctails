@@ -8,15 +8,15 @@ import { contentAttributes, findSourceWords } from './interface-words/source.mjs
 const SOURCE = /\.(?:m?js|html|css)$/;
 const DRAWING = /\/(?:assets\/drawings|components)\/.*\.svg$/;
 const filesUnder = folder => walk(join(ROOT, folder), (name, path) => SOURCE.test(name) || DRAWING.test(path));
-const family = [...filesUnder('src/family'), ...filesUnder('src/shared')];
+const sharedSources = [...filesUnder('src/shared')];
 const apps = APPS.flatMap(site => filesUnder('src/' + site));
 const build = filesUnder('scripts/build');
-const sources = [...family, ...apps, ...build].map(path => ({ file: rel(path), text: read(path) }));
+const sources = [...sharedSources, ...apps, ...build].map(path => ({ file: rel(path), text: read(path) }));
 const attributes = contentAttributes(sources.filter(({ file }) => file.endsWith('.css')).map(({ text }) => text));
 const findings = sources.flatMap(({ file, text }) => findSourceWords(file, text, attributes));
 if (only && !APPS.length) findings.push(only + ': unknown site');
 report('interface-words', findings, [
-  [family.length, 'family sources', 'the family owns shared interface words'],
+  [sharedSources.length, 'shared sources', 'the family owns shared interface words'],
   [apps.length, 'site sources', 'the check must read a site'],
   [build.length, 'build sources'],
 ]);

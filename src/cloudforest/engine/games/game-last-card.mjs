@@ -1,5 +1,5 @@
 // Suit and rank follow the last effective face, even when a missed court covers it.
-import {STATE_QUESTION,VERDICT_RIGHT,VERDICT_WRONG} from '../states.mjs';
+import {STATE_QUESTION,VERDICT_RIGHT,VERDICT_WRONG} from '../game-vocabulary.mjs';
 import {LAST_CARD_JOKER,LAST_CARD_QUEEN,LAST_CARD_NUMBER,pendingCardEffect} from './last-card-effect.mjs';
 import {GAME} from '../offer.mjs';
 import {prepareRankedGame} from '../questions/ranked-supply.mjs';

@@ -5,10 +5,10 @@ import { parse } from '../../../scripts/check/html.mjs';
 import { findWebSearchPlacementFaults, findWebSearchHostFaults } from '../../../scripts/check/web-search-links/inspect.mjs';
 import { WEB_SEARCH_URL_PREFIX } from '../../../src/shared/views/sources/web-search-config.mjs';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
-import { familyWord } from '../../../scripts/build/words.mjs';
+import { crossProductWord } from '../../../scripts/build/words.mjs';
 
 const href = WEB_SEARCH_URL_PREFIX + 'Question';
-const link = `<a data-web-search="entry" href="${href.replace('&', '&amp;')}" target="_blank" rel="noopener noreferrer" aria-label="Search the web about a service ${familyWord('common.newTab')}">Search the web</a>`;
+const link = `<a data-web-search="entry" href="${href.replace('&', '&amp;')}" target="_blank" rel="noopener noreferrer" aria-label="Search the web about a service ${crossProductWord('common.newTab')}">Search the web</a>`;
 const retirementLink = link.replace(href.replace('&', '&amp;'), WEB_SEARCH_URL_PREFIX.replace('&', '&amp;'));
 const sunset = html => `<div class="row"><div class="card"><ul class="source-links">${html}</ul></div></div>`;
 const findings = (site, html, enabled = true) => findWebSearchPlacementFaults({ site, tree: parse(html), enabled, search: WEB_SEARCH_URL_PREFIX });
@@ -38,7 +38,7 @@ describe('built Search the web links', () => {
           'export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = ' + JSON.stringify(WEB_SEARCH_URL_PREFIX),
         [balloon + '/build.json']: { parts: { out: 'cloudballoon/later', files: [{ name: 'question', source: 'question.js' }] } },
         ['dist/cloudballoon/index.html']: verdict(sources(rightAnswer)),
-        [balloonPart]: `window.FamilyParts.register("question", ${JSON.stringify(markup)});`,
+        [balloonPart]: `window.CTales.parts.register("question", ${JSON.stringify(markup)});`,
       }), ['--check=web-search-links', 'cloudballoon']);
       const count = Number(Boolean(fault));
       assert.deepEqual(result.lines.filter(line => line.startsWith('web-search-links: dist/')),
@@ -58,17 +58,17 @@ describe('built Search the web links', () => {
       'dist/cloudsunset/index.html':link,
       'src/cloudsunset/managers/dist/example.js':JSON.stringify(href),
     }),['cloudsunset']);
-    assert.deepEqual(result.lines.filter(line=>line.includes('belongs in the family config')),[
-      'web-search-links: src/cloudsunset/managers/dist/example.js:1: search host belongs in the family config',
+    assert.deepEqual(result.lines.filter(line=>line.includes('belongs in the shared config')),[
+      'web-search-links: src/cloudsunset/managers/dist/example.js:1: search host belongs in the shared config',
     ]);
   });
 
-  it('A15 finds a search host outside the family config in raw source', () => {
+  it('A15 finds a search host outside the shared config in raw source', () => {
     const host = new URL(href).hostname;
     assert.deepEqual(findWebSearchHostFaults([
       { path: 'src/shared/views/sources/web-search-config.mjs', text: href },
       { path: 'src/cloudsoup/planted.mjs', text: href },
-    ], host), ['src/cloudsoup/planted.mjs:1: search host belongs in the family config']);
+    ], host), ['src/cloudsoup/planted.mjs:1: search host belongs in the shared config']);
   });
 
   it('SF.03 requires a Mark as the final child of the Soup section', () => {
@@ -124,7 +124,7 @@ describe('built Search the web links', () => {
             'export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = ' + JSON.stringify(WEB_SEARCH_URL_PREFIX),
           'src/cloudforest/build.json': { parts: { out: 'cloudforest/games', files: [{ name: 'question', source: 'question.js' }] } },
           [forestPage]: fragment ? forestQuestion('') : markup,
-          [forestPart]: `window.FamilyParts.register("question", ${JSON.stringify(fragment ? markup : forestQuestion(''))});`,
+          [forestPart]: `window.CTales.parts.register("question", ${JSON.stringify(fragment ? markup : forestQuestion(''))});`,
         });
         const result = runCheck('all', tree, ['--check=web-search-links', 'cloudforest']);
         assert.deepEqual(result.lines.filter(line => line.startsWith('web-search-links: dist/')), Array.from({ length: count },

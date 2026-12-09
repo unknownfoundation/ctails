@@ -6,7 +6,7 @@ import { makeTree, removeTrees, runCheck } from './tree.mjs';
 const ENTRY = 'src/cloudsunset/views/register/entry-card.css';
 const RAIL = 'src/cloudsunset/views/register/entry-groups.css';
 const OTHER_PRODUCT = 'src/cloudsoup/views/reference/panel.css';
-const FAMILY = 'src/shared/views/sources/source-links.css';
+const SOURCE_LINKS = 'src/shared/views/sources/source-links.css';
 
 describe('Family source-link spacing', () => {
   after(removeTrees);
@@ -31,7 +31,7 @@ describe('Family source-link spacing', () => {
     it(title, () => {
       const result = runCheck('all', makeTree({
         [path]: css,
-        [FAMILY]: '.source-link { padding-inline: var(--s-2); column-gap: var(--s-2); }',
+        [SOURCE_LINKS]: '.source-link { padding-inline: var(--s-2); column-gap: var(--s-2); }',
       }), ['--check=source-link-spacing']);
       const count = properties.length;
       const refused = Number(count > 0);
@@ -44,7 +44,7 @@ describe('Family source-link spacing', () => {
   }
 
   it('refuses an empty product stylesheet scan', () => {
-    const result = runCheck('source-link-spacing', makeTree({ [FAMILY]: '.source-link { padding-inline: 0; }' }));
+    const result = runCheck('source-link-spacing', makeTree({ [SOURCE_LINKS]: '.source-link { padding-inline: 0; }' }));
     assert.equal(result.code, 1);
     assert.equal(result.last, 'source-link-spacing: 0 stylesheets read, 1 finding');
   });

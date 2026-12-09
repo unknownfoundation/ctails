@@ -38,8 +38,8 @@ async function readView(query, view, theme, measure) {
 
 function readModal() {
   const modal = document.querySelector('dialog:modal');
-  const row = modal.querySelector('.family-sheet-actions');
-  const foot = row.closest('.family-sheet-foot');
+  const row = modal.querySelector('.dialog-sheet-actions');
+  const foot = row.closest('.dialog-sheet-foot');
   const content = modal.querySelector('h2').getBoundingClientRect();
   const bounds = foot?.getBoundingClientRect();
   const style = foot && getComputedStyle(foot);
@@ -112,7 +112,7 @@ function readVerdictActions() {
 }
 
 function readCompactActionPadding() {
-  return [...document.querySelectorAll('dialog:modal .family-sheet-actions-natural .btn > span')].map(face => {
+  return [...document.querySelectorAll('dialog:modal .dialog-sheet-actions-natural .btn > span')].map(face => {
     const { paddingInlineStart, paddingInlineEnd, paddingBlockStart } = getComputedStyle(face);
     return [paddingInlineStart, paddingInlineEnd, paddingBlockStart];
   });
@@ -120,8 +120,8 @@ function readCompactActionPadding() {
 
 function readResultRule() {
   const report = document.querySelector('.end-ordinary');
-  const foot = report.querySelector('.family-sheet-foot');
-  const actions = foot.matches('.family-sheet-actions') ? foot : foot.querySelector('.family-sheet-actions');
+  const foot = report.querySelector('.dialog-sheet-foot');
+  const actions = foot.matches('.dialog-sheet-actions') ? foot : foot.querySelector('.dialog-sheet-actions');
   const { left, right } = report.querySelector('.missed').getBoundingClientRect();
   const rule = foot.getBoundingClientRect();
   const row = actions.getBoundingClientRect();

@@ -58,12 +58,12 @@ function observationAt({ product, address }, { width, height }, action, kind = '
   return { product, address, width, height, action, kind };
 }
 
-function registeredObservations(visits, familyKeyCases) {
+function registeredObservations(visits, pageKeyCases) {
   return visits.flatMap(({ view, addresses, scriptsOff, balloonProbe }) => [
     ...addresses.flatMap(address => [
       observationAt(address, view, balloonProbe ? NARROW_VIEW : ADDRESS_VIEW, 'view'),
       ...(address.product === 'cloudsunset' ? [observationAt(address, view, SUNSET_ADDRESS)] : []),
-      ...(!balloonProbe ? familyKeyCases(address).map(({ name }) => observationAt(address, view, name, 'family key')) : []),
+      ...(!balloonProbe ? pageKeyCases(address).map(({ name }) => observationAt(address, view, name, 'family key')) : []),
     ]),
     ...(scriptsOff ? [observationAt(scriptsOff, view, SCRIPTS_OFF)] : []),
   ]);
@@ -111,7 +111,7 @@ export async function planAddresses(scope, { root = ROOT, selection = [], tab = 
   const { viewsOf } = await import('./browser.mjs');
   const { reachedState, registeredAddresses } = await import('../addresses/registered.mjs');
   const { registeredViewPlan } = await import('../addresses/visibility/visit.mjs');
-  const { familyKeyCases } = await import('../addresses/family-keys.mjs');
+  const { pageKeyCases } = await import('../addresses/page-keys.mjs');
   const { planInterfaceWordVisits } = await import('../addresses/interface-words/run.mjs');
   if (scope !== 'all' && !PUBLIC_PRODUCTS.includes(scope)) {
     throw new Error('choose all or one of ' + PUBLIC_PRODUCTS.join(', '));
@@ -146,7 +146,7 @@ export async function planAddresses(scope, { root = ROOT, selection = [], tab = 
   const wordProducts = products;
   const wordPlan = planInterfaceWordVisits(wordProducts, { root, select: stateSelector(selection) });
   const visits = [
-    ...registeredObservations(registeredViewPlan(addresses), familyKeyCases),
+    ...registeredObservations(registeredViewPlan(addresses), pageKeyCases),
     ...wordPlan.flatMap(({ views }) => views.flatMap(({ visits }) => visits.map(({ observation }) => observation))),
   ];
   const actions = groups.flatMap(({ origin, cases }) => cases.map(test => ({ ...test, product: origin.product })));

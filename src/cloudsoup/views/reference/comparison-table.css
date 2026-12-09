@@ -37,7 +37,7 @@
   .tframe { overflow: visible; }
   .cmp, .cmp thead, .cmp tbody, .cmp tr, .cmp th, .cmp td { display: block; }
   .cmp { min-width: 0; }
-  .cmp thead { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair);
+  .cmp thead { position: absolute; inline-size: var(--surface-hair); block-size: var(--surface-hair);
     overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .cmp tbody .ty-row:not(:first-child) { border-block-start: var(--line-2) solid var(--tint); }
   .cmp tbody .ty-row > * { border: 0; }

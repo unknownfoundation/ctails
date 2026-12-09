@@ -6,10 +6,10 @@
 import { join } from 'node:path';
 import { pathExists, APPS, ROOT, only, read, rel, report, walk } from './lib.mjs';
 
-const FAMILY_BUTTON = 'src/shared/views/controls/button.css';
-const FAMILY_SCALE = 'src/shared/tokens/scale.tokens.json';
-const FAMILY_DEFAULT = '--button-default-padding';
-const FAMILY_COMPACT = '--button-compact-padding';
+const BASE_BUTTON = 'src/shared/views/controls/button.css';
+const CONTROL_SCALE = 'src/shared/tokens/scale.tokens.json';
+const BASE_DEFAULT = '--button-default-padding';
+const COMPACT_BUTTON = '--button-compact-padding';
 const BUTTON_PADDING = '--button-padding';
 const SHEET_PADDING = '--sheet-action-padding';
 const MINIMUM = [8, 16, 8, 16];
@@ -151,34 +151,34 @@ function selectsFace(selector, classes) {
 
 function check() {
   const findings = [];
-  const roots = [join(ROOT, 'src/family'), join(ROOT, 'src/shared'), ...APPS.map(app => join(ROOT, 'src', app))];
+  const roots = [join(ROOT, 'src/shared'), ...APPS.map(app => join(ROOT, 'src', app))];
   const files = roots.flatMap(root => walk(root, name => name.endsWith('.css')));
   const classes = buttonClasses(roots.flatMap(root => walk(root, name => /\.(?:m?js|html)$/.test(name))));
-  const tokens = new Map(pathExists(join(ROOT, FAMILY_SCALE)) ? JSON.parse(read(join(ROOT, FAMILY_SCALE))).items
+  const tokens = new Map(pathExists(join(ROOT, CONTROL_SCALE)) ? JSON.parse(read(join(ROOT, CONTROL_SCALE))).items
     .flatMap(block => block.tokens).filter(token => token.name).map(token => [token.name, token.$value]) : []);
   const rules = files.flatMap(file => rulesOf(read(file)).map(rule => ({ ...rule, file: rel(file) })));
-  const declared = rules.filter(rule => rule.file === FAMILY_BUTTON && rule.selector === ':root')
+  const declared = rules.filter(rule => rule.file === BASE_BUTTON && rule.selector === ':root')
     .flatMap(rule => rule.declarations);
-  const defaults = declared.filter(([property]) => property === FAMILY_DEFAULT);
-  const compacts = declared.filter(([property]) => property === FAMILY_COMPACT);
+  const defaults = declared.filter(([property]) => property === BASE_DEFAULT);
+  const compacts = declared.filter(([property]) => property === COMPACT_BUTTON);
   for (const [property, value] of [...defaults, ...compacts]) tokens.set(property, value);
-  if (defaults.length !== 1 || paddingOf(FAMILY_DEFAULT, defaults[0][1], tokens)?.join() !== DEFAULT.join()) {
-    findings.push(FAMILY_BUTTON + ': the family default must be declared once at 8px vertically and 24px horizontally');
+  if (defaults.length !== 1 || paddingOf(BASE_DEFAULT, defaults[0][1], tokens)?.join() !== DEFAULT.join()) {
+    findings.push(BASE_BUTTON + ': the family default must be declared once at 8px vertically and 24px horizontally');
   }
-  if (compacts.length !== 1 || paddingOf(FAMILY_COMPACT, compacts[0][1], tokens)?.join() !== MINIMUM.join()) {
-    findings.push(FAMILY_BUTTON + ': the family compact padding must be declared once at 8px vertically and 16px horizontally');
+  if (compacts.length !== 1 || paddingOf(COMPACT_BUTTON, compacts[0][1], tokens)?.join() !== MINIMUM.join()) {
+    findings.push(BASE_BUTTON + ': the family compact padding must be declared once at 8px vertically and 16px horizontally');
   }
-  const faceRules = rules.filter(rule => rule.file === FAMILY_BUTTON && rule.selector === '.btn > span');
+  const faceRules = rules.filter(rule => rule.file === BASE_BUTTON && rule.selector === '.btn > span');
   if (!faceRules.some(rule => rule.declarations.some(([property, value]) => property === 'padding' &&
       value === 'var(--button-padding, var(--button-default-padding))'))) {
-    findings.push(FAMILY_BUTTON + ': the text button face must read the family default as its padding fallback');
+    findings.push(BASE_BUTTON + ': the text button face must read the family default as its padding fallback');
   }
   const liveExceptions = new Set();
   let declarations = 0;
   for (const rule of rules) for (const [property, value] of rule.declarations) {
     const origin = rule.file + ':' + rule.line;
-    if ([FAMILY_DEFAULT, FAMILY_COMPACT].includes(property)) {
-      if (rule.file !== FAMILY_BUTTON || rule.selector !== ':root') findings.push(origin + ': only the family button owns the family default and compact padding');
+    if ([BASE_DEFAULT, COMPACT_BUTTON].includes(property)) {
+      if (rule.file !== BASE_BUTTON || rule.selector !== ':root') findings.push(origin + ': only the family button owns the family default and compact padding');
       continue;
     }
     if (![BUTTON_PADDING, SHEET_PADDING].includes(property) && !(PAD.test(property) && selectsFace(rule.selector, classes))) continue;

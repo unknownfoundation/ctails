@@ -85,7 +85,7 @@
 /* while paused the head's button is "Play on", with the play glyph */
 #pause .ic-play, #pause .w-play, .table[data-cover]:not([data-cover=""]) #pause :is(.ic-pause, .tool-word-pause) { display: none; }
 .table[data-cover]:not([data-cover=""]) #pause :is(.ic-play, .w-play) { display: revert; }
-.tool-word { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tool-word { position: absolute; inline-size: var(--surface-hair); block-size: var(--surface-hair); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .grove { filter: drop-shadow(var(--sh) var(--sh) 0 var(--shade-night)); pointer-events: none; }
 @scope (:root[data-screen-class="phone"]) {
@@ -144,7 +144,7 @@
 
 .table-speech > p::after { content: ""; position: absolute; inset-inline-start: 100%; inset-block-start: 50%; translate: 0 -50%;
   inline-size: var(--s-2); block-size: var(--s-3); background: var(--paper); clip-path: polygon(0 0,100% 50%,0 100%); }
-.table-speech:has(.owl-line:not(:empty)) .owl-prompt { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair);
+.table-speech:has(.owl-line:not(:empty)) .owl-prompt { position: absolute; inline-size: var(--surface-hair); block-size: var(--surface-hair);
   padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .owl-line:empty { display: none; }
 
@@ -159,6 +159,6 @@
 
 :where([data-screen-class="small-desktop"]) .table .title .mh { display: none; }
 :where([data-screen-class="small-desktop"]) .table .tool-word {
-  position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair);
+  position: absolute; inline-size: var(--surface-hair); block-size: var(--surface-hair);
   overflow: hidden; clip-path: inset(50%); }
 :where([data-screen-class="small-desktop"]) .table > .title h1 { font-size: var(--t-3); }

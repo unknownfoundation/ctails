@@ -4,7 +4,7 @@
   const searchLoading = $('.search-loading', drop);
   const words = found.dataset.words;
 
-  function loadFamilyScript() {
+  function loadPartsScript() {
     return new Promise((resolve, reject) => {
       const tag = d.createElement('script');
       tag.src = drop.dataset.loader;
@@ -24,8 +24,8 @@
     searchLoading.hidden = false;
     drop.classList.add('loading');
     try {
-      if (!window.FamilyParts) await loadFamilyScript();
-      searchLoader ??= window.FamilyParts.start({ base: drop.dataset.base });
+      if (!window.CTales?.parts) await loadPartsScript();
+      searchLoader ??= window.CTales.parts.start({ base: drop.dataset.base });
       const result = await searchLoader.retry(drop.dataset.part);
       if (result.state !== 'ready') throw new Error(result.reason);
       loadedSearchIndex = result.content;
@@ -45,7 +45,7 @@
     loadSearch().catch(error => {
       console.error(error);
       if (narrow.matches && !searchOpen) { drop.dataset.partState = 'idle'; return; }
-      familyNotices.show({
+      pageNotices.show({
         owner: loadSearch, words: drop.dataset.failure, label: 'search.failed', retry: loadSearch,
       });
     });
@@ -92,7 +92,7 @@
   }
   function clearSearch() { find.value = ''; runSearch(); }
   function dismissSearchResults() {
-    familyNotices.withdraw(loadSearch);
+    pageNotices.withdraw(loadSearch);
     if (!loadedSearchIndex) drop.dataset.partState = 'idle';
     clearSearch();
   }

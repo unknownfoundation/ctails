@@ -224,7 +224,7 @@ describe('Cloud Sunset family adoption', () => {
 
   it('publishes the family reading sheet, its sections and checked AWS credits before scripts run', () => {
     const about = byId('about');
-    assert.match(about.attributes.class, /\bfamily-sheet-reading\b/);
+    assert.match(about.attributes.class, /\bdialog-sheet-reading\b/);
     assert.ok('open' in about.attributes);
     assert.equal(byId(about.attributes['aria-labelledby']).name, 'h2');
     const sections = elements(about).filter(node => node.name === 'section');

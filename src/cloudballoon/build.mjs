@@ -33,7 +33,7 @@ wordsShown(ownWords(), used, warn, [...AREA_NOTICE_WORDS, ...SYSTEM_WORDS]);
 // the sound, one file that plays alone (the design system's sheet of sounds loads it as it is): the family's sound with
 // this site's settings; every sound the page's script plays is one the settings hold
 soundsPlayed(SITE_SOURCE_FOLDER, ['quiz-page.js'], SOUND_CONFIG, warn, SOURCE_ROOT);
-const sound = soundScript({ title: "Cloud Balloon's sound", settings: SOUND_CONFIG, api: 'BalloonSound' });
+const sound = soundScript({ title: "Cloud Balloon's sound", settings: SOUND_CONFIG, api: 'balloonSound' });
 
 const manifest = JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(SITE_SOURCE_FOLDER, 'build.json')));
 const declared = resolveParts(ROOT, 'cloudballoon', manifest.parts);

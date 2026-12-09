@@ -1,10 +1,11 @@
 // Setup offers every configured seat count and height with a selected area.
 import { listCollectIcons,buildCollectOpeningSupply } from './games/collect-supply.mjs';
+import { GAME_FLASH, GAME_LADDER, ANSWERS_ALOUD } from './game-vocabulary.mjs';
 
 export const GAME_LAST_CARD = 'last-card';
-export const GAME = Object.freeze({lastCard:GAME_LAST_CARD,collect:'collect',ladder:'ladder',flash:'flash'});
+export const GAME = Object.freeze({lastCard:GAME_LAST_CARD,collect:'collect',ladder:GAME_LADDER,flash:GAME_FLASH});
 export const COLLECT_NO_LIST='collect-list-undersupplied';
-export const SPOKEN_WAY = 'aloud';
+export const SPOKEN_WAY = ANSWERS_ALOUD;
 
 export const isOfferReady = (rule,offer) => Boolean(offer && !offer.reasons.length);
 

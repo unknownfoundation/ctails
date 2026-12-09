@@ -368,9 +368,9 @@ describe('Registered addresses', () => {
     it('N129 the home and notice are both painted for a notice review', () => {
       const address = 'cloudballoon/index.html?state=home&notice=1';
       const world = { state: 'home' };
-      const elements = { '#home button[data-area]': painted, '.family-notice:popover-open': painted };
+      const elements = { '#home button[data-area]': painted, '.page-notice:popover-open': painted };
       assert.equal(balloonAt(address, { world, elements }), true);
-      assert.equal(balloonAt(address, { world, elements: { ...elements, '.family-notice:popover-open': null } }), false);
+      assert.equal(balloonAt(address, { world, elements: { ...elements, '.page-notice:popover-open': null } }), false);
       assert.equal(balloonAt(address, { world, elements: { ...elements, '#home button[data-area]': null } }), false);
       assert.equal(balloonAt(address, { elements }), false);
     });
@@ -532,7 +532,7 @@ describe('Registered addresses', () => {
       assert.equal(setup({ scripted: false }), false);
       assert.equal(setup({ opening: true }), false);
       assert.equal(setup({ elements: { ...elements, '#about': null } }), false);
-      assert.equal(setup({ elements: { ...elements, '.family-notice[data-kind=error]:popover-open': painted } }), false);
+      assert.equal(setup({ elements: { ...elements, '.page-notice[data-kind=error]:popover-open': painted } }), false);
     });
 
     it('N130 the plain and blocked-storage addresses show their own setup controls', () => {
@@ -541,11 +541,11 @@ describe('Registered addresses', () => {
       assert.equal(setup('', elements), true);
       assert.equal(setup('?notice=1', elements), false);
       assert.equal(setup('?notice=unavailable', elements), false);
-      assert.equal(setup('?notice=unavailable', { ...elements, '.family-notice:popover-open [data-label="notice.store"]': painted }), true);
+      assert.equal(setup('?notice=unavailable', { ...elements, '.page-notice:popover-open [data-label="notice.store"]': painted }), true);
       assert.equal(setup('?notice=tabs', elements), false);
-      assert.equal(setup('?notice=tabs', { ...elements, '.family-notice:popover-open [data-label="notice.tabs"]': painted }), true);
+      assert.equal(setup('?notice=tabs', { ...elements, '.page-notice:popover-open [data-label="notice.tabs"]': painted }), true);
       assert.equal(forestAt('cloudforest/index.html?notice=1',{screen:'play',elements: {
-        '#table':{dataset:{engine:'last-card'}}, '.family-notice:popover-open [data-label="notice.lost"]':painted,
+        '#table':{dataset:{engine:'last-card'}}, '.page-notice:popover-open [data-label="notice.lost"]':painted,
       }}), true);
       assert.equal(setup('?screen=setup&state=choose', elements), true);
     });

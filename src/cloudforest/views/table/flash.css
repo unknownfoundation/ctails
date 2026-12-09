@@ -5,7 +5,7 @@
   max-inline-size: calc(var(--flash-columns) * var(--cw) + var(--board-gaps));
   margin: 0 auto; padding: 0; list-style: none; }
 .table[data-engine="flash"][data-seats="3"] .flash-board .caption[data-caption="area"] {
-  margin-inline: 0; padding-inline: var(--family-hair);
+  margin-inline: 0; padding-inline: var(--surface-hair);
 }
 .flash-board > li { flex: 0 0 var(--cw); min-inline-size: 0; }
 @scope (:root[data-screen-class="phone"]) {

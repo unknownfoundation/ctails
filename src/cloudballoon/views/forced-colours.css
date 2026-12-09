@@ -1,6 +1,6 @@
 /* Keep controls distinguishable with the reader’s forced colours. */
 @media (forced-colors: active) {
-  .btn > span, .choice-face, .pr-face, .family-sheet, .bar {
+  .btn > span, .choice-face, .pr-face, .dialog-sheet, .bar {
     border: var(--hair) solid ButtonText;
   }
   .len-choices .len-choice input:checked + span {

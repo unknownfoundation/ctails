@@ -26,7 +26,7 @@ html:has(.is-current .question-actions > .btn:not([hidden])) {
   scroll-padding-block-end: calc(var(--question-actions-h) + var(--notice-room));
 }
 html:has(.is-current .question-actions > .next:not([hidden])) {
-  scroll-padding-block-end: calc(var(--target-large) + var(--family-press-depth) + var(--window-row-gap) + var(--line) + var(--s-3) + var(--notice-room));
+  scroll-padding-block-end: calc(var(--target-large) + var(--control-press-depth) + var(--window-row-gap) + var(--line) + var(--s-3) + var(--notice-room));
 }
 .question .choice.is-capped .choice-text > span:first-child { text-decoration: none; }
 

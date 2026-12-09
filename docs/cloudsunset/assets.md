@@ -17,5 +17,5 @@ Find an asset by its name in the registry. The licence column gives its credit t
 | `drawings/heron.svg` | the scene's heron: awake (it pecks), asleep once nothing is left, in flight at the third press | `scene/sky`, `scene/sky` | CC BY-SA 4.0 |
 | `drawings/leave.svg` | the mark after a link that opens a new tab, used from the sprite | `register/about-dialog`, `register/entry-card`, `register/entry-groups`, `foot`, `scene/hero` | CC BY-SA 4.0 |
 | `drawings/letter-tile.svg` | the tile for an entry without an icon, showing the first letter or digit after any leading Amazon or AWS | `register/entry-row` | CC BY-SA 4.0 |
-| `drawings/masthead-logo.svg` | the large masthead's frame for the family's logo, set by the code from the family's file with the sun's cut a window the sun sinks behind | `masthead` | CC BY-SA 4.0 |
+| `drawings/masthead-logo.svg` | the large masthead's frame for the family's logo, set by the code from the shared file with the sun's cut a window the sun sinks behind | `masthead` | CC BY-SA 4.0 |
 | `drawings/sprite.svg` | the mark for a link that opens a new tab | `page` | CC BY-SA 4.0 |

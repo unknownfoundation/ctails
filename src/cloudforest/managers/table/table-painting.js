@@ -56,7 +56,7 @@
     li.style.setProperty('--laid-share',laidTiltShare(id));
     const card=t.cardPlaces ? t.cardPlaces[id] : playingCards.get(id);
     if (t.game===GAME_LAST_CARD || t.game===GAME.ladder) paintPhysicalCard(li,card,t,copyNumber);
-    else if (t.game===GAME.collect) li.innerHTML=window.ForestBoards.collectFace(card,{service:collectServices.get(card.service),word,suitWord,escape:escapeHtml});
+    else if (t.game===GAME.collect) li.innerHTML=window.CTales.forestBoards.collectFace(card,{service:collectServices.get(card.service),word,suitWord,escape:escapeHtml});
     else paintTableCard(li,card);
     const action=playable.get(id);
     if (action || seat===t.turnSeat && t.game!==GAME.collect) {
@@ -110,7 +110,7 @@
       const el = playSeat(row.id);
       const names = [playerNames[row.id]];
       $$(SEAT_NAME,el).forEach((b,i) => { if (names[i]) setName(b,names[i]); });
-      $$(PORTRAIT_IMG,el).forEach((img,i) => { if (row.animals[i]) img.src = '../family/animals/'+row.animals[i]+'.svg'; });
+      $$(PORTRAIT_IMG,el).forEach((img,i) => { if (row.animals[i]) img.src = '../shared/animals/'+row.animals[i]+'.svg'; });
       el.classList.toggle('is-turn',inTurn === row.id);
       el.classList.toggle('is-asked',t.question?.seats.length === 1 && t.question.seats.includes(row.id));
       paintPortraitNames(el, row.animals);
@@ -152,7 +152,7 @@
       paintRungBar($('.rung-bar',el),rank,t.height);
       const aim=$('.collect-aim',el);
       if (t.game===GAME.collect) {
-        aim.innerHTML=window.ForestBoards.collectAim(rank.aimEntries,rank.matchedEntries,
+        aim.innerHTML=window.CTales.forestBoards.collectAim(rank.aimEntries,rank.matchedEntries,
           {service:id=>collectServices.get(id),word,escape:escapeHtml});
         aim.hidden=false;
       } else aim.hidden=true;

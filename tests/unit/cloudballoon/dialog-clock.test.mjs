@@ -37,7 +37,7 @@ function page() {
   const window = { addEventListener() {}, localStorage: storage };
   const notices = [];
   const context = createContext({
-    familyNotices: { show: message => notices.push(message.label), withdraw() {} },
+    pageNotices: { show: message => notices.push(message.label), withdraw() {} },
     $, $$: selector => selector === '.qz' ? [firstQuiz] :
       selector === '#d-set, #d-leave, #d-away' ? selector.split(', ').map(element) : [],
     qs: [element('card')], end: element('end'),
@@ -45,7 +45,7 @@ function page() {
     performance: { now: () => at }, setInterval: fn => { interval = fn; return 1; },
     clearInterval: () => { interval = null; }, ms: () => 1000, MS_PER_SECOND: 1000, moving: () => true,
     put: (el, key) => { el.textContent = key; }, say: key => key, RULES: rules,
-    bindReadingSheet, giveBack: el => el.focus(), onFamilyMainAction() {},
+    bindReadingSheet, giveBack: el => el.focus(), onPageMainAction() {},
     SIGNAL_LOG: '.signal-log', STEM: '.stem', TIMER: '.timer', A_HREF: 'a[href]',
     params: new URLSearchParams(), PARAM: { notice: 'notice' }, set: element('#d-set'),
     openSet() {}, startVisit() {}, D_SET: '#d-set', world: { dataset: { state: 'question' } },

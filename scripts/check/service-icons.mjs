@@ -10,8 +10,8 @@ import { pathExists, APPS, ROOT, only, read, readBytes, rel, report, walk } from
 import { partMarkup } from './texts/parts.mjs';
 
 const SOURCE = join(ROOT, 'src/shared', 'assets', 'icons');
-const ICONS = join('family', 'icons');
-const ICON_PATH = /(?:^|\/)family\/icons\/.+\.svg$/;
+const ICONS = join('shared', 'icons');
+const ICON_PATH = /(?:^|\/)shared\/icons\/.+\.svg$/;
 const AWS_SYMBOL = /^a-/;
 const EMBEDDED_SVG = 'data:image/svg+xml;base64,';
 const PACKAGE_MANIFEST = join(ROOT, 'src/shared', 'config', 'aws-icon-files.json');
@@ -39,7 +39,7 @@ function inspectMarkup({ path, tree }, recordIcon, usedSymbols, choiceIcons) {
     }
     if (name === 'img') recordIcon(attributes.src ?? '');
     // The wrong-answer view inserts the picture associated with its selected choice.
-    if (choiceIcons && attributes?.['data-icon']) recordIcon('../family/icons/' + attributes['data-icon'] + '.svg');
+    if (choiceIcons && attributes?.['data-icon']) recordIcon('../shared/icons/' + attributes['data-icon'] + '.svg');
   }
   for (const { id, line } of symbols) {
     if (references.has(id)) usedSymbols.add(id);

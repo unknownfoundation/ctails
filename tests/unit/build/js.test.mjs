@@ -24,13 +24,13 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
-import { familyPress, soundScript } from '../../../scripts/build/sound.mjs';
+import { pressScript, soundScript } from '../../../scripts/build/sound.mjs';
 import { copySourceFiles } from '../checks/tree.mjs';
 
 const REPOSITORY = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const SITE = 'demo';
 const BUNDLE = 'demo/app.js';
-const LIB = 'src/family/lib';
+const LIB = 'src/shared/lib';
 const CORE = 'src/demo/features/core.js';
 const FAILED = 1;
 const TIMES_TWO = 2;
@@ -367,12 +367,12 @@ describe('sound script provenance', () => {
     const text = soundScript({ title: 'Product sound', from: 'src/shared/sound/sound-preference.js and config/sounds.json', settings, api: 'ProductSound' });
     assert.ok(text.includes(`const SETTINGS = ${JSON.stringify(settings)};`));
     assert.ok(text.includes("const API = 'ProductSound';"));
-    assert.doesNotMatch(text, /src\/family\/features\/sound\.js|config\/sounds\.json|\bsound\.js\b|\bsounds\.json\b/);
+    assert.doesNotMatch(text, /src\/shared\/features\/sound\.js|config\/sounds\.json|\bsound\.js\b|\bsounds\.json\b/);
   });
 
-  it('the family press script names no source file', () => {
-    const text = familyPress();
-    assert.ok(text.includes("const API = 'FamilySound';"));
-    assert.doesNotMatch(text, /(?:src\/family\/|config\/sounds\.json|\b(?:press-sound|sound)\.js\b|\bsounds\.json\b)/);
+  it('the shared press script names no source file', () => {
+    const text = pressScript();
+    assert.ok(text.includes("const API = 'sound';"));
+    assert.doesNotMatch(text, /(?:src\/shared\/|config\/sounds\.json|\b(?:press-sound|sound)\.js\b|\bsounds\.json\b)/);
   });
 });

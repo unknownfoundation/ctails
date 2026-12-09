@@ -16,7 +16,7 @@ import {seatsForTable} from '../engine/table-seats.mjs';
 import {createTableEngine} from '../engine/table.mjs';
 import {lastCardGame} from '../engine/games/game-last-card.mjs';
 import { GAME, SPOKEN_WAY } from '../engine/offer.mjs';
-import { STATE_RESULT, VERDICT_RIGHT, VERDICT_WRONG } from '../engine/states.mjs';
+import { STATE_RESULT, VERDICT_RIGHT, VERDICT_WRONG } from '../engine/game-vocabulary.mjs';
 const REVIEW_JOKER='joker';
 const REVIEW_QUEEN='queen';
 

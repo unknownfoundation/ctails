@@ -16,9 +16,9 @@ describe('Family motion check', () => {
   const balloon = 'src/cloudballoon/components/choices/choices.css';
   const example = 'docs/examples/rows.css';
   const script = 'src/cloudsoup/features/rows.mjs';
-  const localTokens = 'src/cloudsoup/styles/cloudsoup.tokens.json';
+  const localTokens = 'src/cloudsoup/styles/tokens.json';
   const siblingTokens = 'src/cloudballoon/styles/tokens.json';
-  const familyTokens = 'src/shared/tokens/rows.tokens.json';
+  const componentTokens = 'src/shared/tokens/rows.tokens.json';
   const timing = 'opacity var(--row-time) var(--e-out)';
   const use = `.row { transition: ${timing}; }`;
   const inline = `row.style.transition = '${timing}';`;
@@ -38,7 +38,7 @@ describe('Family motion check', () => {
       ['accepts a family stylesheet alias', { [soup]: use, [sheet]: alias, [balloon]: inactive }, 3, 1, []],
       ['refuses a sibling JSON alias in an inline transition', { [script]: inline, [siblingTokens]: tokenAlias }, 2, 0, missing(script)],
       ['accepts a local JSON alias in an inline transition', { [script]: inline, [localTokens]: tokenAlias, [balloon]: inactive }, 3, 1, []],
-      ['accepts a family JSON alias in an inline transition', { [script]: inline, [familyTokens]: tokenAlias, [balloon]: inactive }, 3, 1, []],
+      ['accepts a family JSON alias in an inline transition', { [script]: inline, [componentTokens]: tokenAlias, [balloon]: inactive }, 3, 1, []],
     ]) {
       it(`R05 ${claim} through the ${entry}`, () => {
         const root = makeTree({ 'src/shared/tokens/scale.tokens.json': scale, ...files });

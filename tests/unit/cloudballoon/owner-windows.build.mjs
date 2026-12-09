@@ -27,9 +27,9 @@ it('OW.06 the answer has its reading above the footer, which stays at the foot o
 
 it('OW.07 the ordinary report puts quiet Retry left of main Start new', () => {
   const pane=[...walk(parse(html))].find(node=>has(node,'end-ordinary'));
-  const row=[...walk(pane)].find(node=>has(node,'family-sheet-actions'));
+  const row=[...walk(pane)].find(node=>has(node,'dialog-sheet-actions'));
   const buttons=row.children.filter(node=>node.name==='button');
-  assert.deepEqual(buttons.map(button=>[has(button,'retry'),has(button,'btn-quiet'),Object.hasOwn(button.attributes,'data-family-main')]),
+  assert.deepEqual(buttons.map(button=>[has(button,'retry'),has(button,'btn-quiet'),Object.hasOwn(button.attributes,'data-page-main')]),
     [[true,true,false],[false,false,true]]);
 });
 

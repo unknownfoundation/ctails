@@ -1,5 +1,5 @@
 // The words of the interface, read by the family's reader (scripts/build/words.mjs) from this app's locales/ and the
-// family's; here, the page's front: a word escaped, "many" where a count other than 1 asks for it, its {slots} filled
+// shared locales folder; here, the page's front: a word escaped, "many" where a count other than 1 asks for it, its {slots} filled
 // with markup given; every element that shows a word carries data-label="<key>", and where the word has slots,
 // data-label-fill naming the source of each (docs/repository/testing.md, the marks).
 import { join } from 'node:path';

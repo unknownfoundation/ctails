@@ -10,10 +10,10 @@ function noticeClose(word) {
 }
 
 export function renderNoticeHost(word) {
-  return `<div id="family-notices">
+  return `<div id="page-notices">
   <div class="vh" role="alert" aria-atomic="true"></div>
   <div class="vh" role="status" aria-atomic="true"></div>
-  <div class="family-notice" popover="manual" aria-labelledby="notice-message">
+  <div class="page-notice" popover="manual" aria-labelledby="notice-message">
     <p class="notice-words" id="notice-message"></p>
     ${noticeButton('notice.retry', word, 'data-notice-retry')}
     ${noticeClose(word)}

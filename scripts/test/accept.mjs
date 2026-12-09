@@ -1,8 +1,8 @@
-// One acceptance command a product: its unit and build tests, the family's unit tests (run once for `all`), the checks
+// One acceptance command a product: its unit and build tests, the shared unit tests (run once for `all`), the checks
 // and its browser suites, one after another. Look covers all public products and runs once per invocation.
 // Each step's own summary line is printed as that tool printed it,
 // with its exit code; the last line of a product is
-//   <product>: unit <pass>/<tests>, family <pass>/<tests>, checks <run> run <failed> failed, addresses <selected> <findings> findings, look <pass>/<tests>[, table <pass>/<tests>]: ACCEPTED
+//   <product>: unit <pass>/<tests>, shared <pass>/<tests>, checks <run> run <failed> failed, addresses <selected> <findings> findings, look <pass>/<tests>[, table <pass>/<tests>]: ACCEPTED
 // or `...: REFUSED (<steps>)`. A step passes only on exit 0 and a summary line that reads as a pass by the tool's own
 // rule; a missing summary line is a refusal. The named log retains the complete child output.
 //   node scripts/test/accept.mjs <product...|all> [--port=N] [--skip-browser|--release] [--dry-run]
@@ -22,7 +22,7 @@ import inventory from './browser-inventory.json' with { type: 'json' };
 import { discoverTests, requireBrowserTests, requireTrackedTests } from './suites.mjs';
 
 const SITE = fileURLToPath(new URL('../../', import.meta.url));
-const FAMILY_FOLDER = 'family';
+const CROSS_PRODUCT_FOLDER = 'shared';
 const TEST_SUFFIXES = ['.test.mjs', '.build.mjs'];
 const BUILD_REQUIRED = 3;
 const LAST_PORT = 65535;
@@ -44,7 +44,7 @@ const lastLine = text => text.trimEnd().split('\n').at(-1) ?? '';
 
 // Each judge returns { passed, summary (the lines as printed), figures (for the product line) }.
 export const judgeUnitStep = result => judgeTestStep('unit', result);
-const judgeFamilyStep = result => judgeTestStep('family', result);
+const judgeCrossProductStep = result => judgeTestStep('shared', result);
 
 function judgeTestStep(label, { status, stdout }) {
   if (SPEC_TEST_COUNT.test(stdout)) {
@@ -122,22 +122,22 @@ function findSoupCountDifferences(plan, lines) {
   return differences;
 }
 
-function planFamilyStep(files = requiredTestFiles(FAMILY_FOLDER)) {
-  return { name: 'family', judge: judgeFamilyStep, command: process.execPath, args: ['--test', '--test-reporter=tap', ...files] };
+function planCrossProductStep(files = requiredTestFiles(CROSS_PRODUCT_FOLDER)) {
+  return { name: 'shared', judge: judgeCrossProductStep, command: process.execPath, args: ['--test', '--test-reporter=tap', ...files] };
 }
 
-// `sharedFamily` is the result of the family's tests already run for several products; the step then holds it
+// `cachedCrossProductTests` is the result of the shared tests already run for several products; the step then holds it
 // (`cached`) and neither runs nor prints it again.
-export function planSteps(product, { port, files = requiredTestFiles(product), familyFiles,
-  sharedFamily, sharedLook, addressWork } = {}) {
+export function planSteps(product, { port, files = requiredTestFiles(product), groupFiles,
+  cachedCrossProductTests, cachedLookTests, addressWork } = {}) {
   const portFlag = port === undefined ? [] : [`--port=${port}`];
   return [
     { name: 'unit', judge: judgeUnitStep, command: process.execPath, args: ['--test', '--test-reporter=tap', ...files] },
-    sharedFamily ? { name: 'family', judge: judgeFamilyStep, cached: sharedFamily } : planFamilyStep(familyFiles),
+    cachedCrossProductTests ? { name: 'shared', judge: judgeCrossProductStep, cached: cachedCrossProductTests } : planCrossProductStep(groupFiles),
     { name: 'checks', judge: judgeChecksStep, command: process.execPath, args: ['scripts/check/all.mjs', product, '--review-build'] },
     { name: 'addresses', browser: true, judge: result => judgeAddressesStep(result, { plan: addressWork }), command: process.execPath,
       args: ['tests/addresses/run.mjs', product, '--list-all', ...portFlag] },
-    planBrowserStep('look', port, sharedLook),
+    planBrowserStep('look', port, cachedLookTests),
     ...(product === 'cloudforest' ? [planBrowserStep('table', port)] : []),
   ];
 }
@@ -289,7 +289,7 @@ async function main(argv) {
   }
   let tests, addressWork;
   try {
-    const scopes = [...products, FAMILY_FOLDER];
+    const scopes = [...products, CROSS_PRODUCT_FOLDER];
     requireTrackedTests(SITE, { folders: scopes.map(scope => 'tests/unit/' + scope), suffixes: TEST_SUFFIXES });
     tests = new Map(scopes.map(scope => [scope, requiredTestFiles(scope)]));
     if (!skipBrowser) {
@@ -302,16 +302,16 @@ async function main(argv) {
     console.error('accept: ' + error.message);
     return 2;
   }
-  const familyFiles = tests.get(FAMILY_FOLDER);
-  const stepsFor = (product, sharedFamily, sharedLook) => planSteps(product, {
-    port: productPort(product), files: tests.get(product), familyFiles, sharedFamily, sharedLook, addressWork: addressWork.get(product),
+  const groupFiles = tests.get(CROSS_PRODUCT_FOLDER);
+  const stepsFor = (product, cachedCrossProductTests, cachedLookTests) => planSteps(product, {
+    port: productPort(product), files: tests.get(product), groupFiles, cachedCrossProductTests, cachedLookTests, addressWork: addressWork.get(product),
   });
   const show = (label, step) => {
     const shown = step.args.map(arg => arg.startsWith(SITE) ? arg.slice(SITE.length) : arg);
     console.log(`${label} ${step.name}: node ${shown.join(' ')}`);
   };
   if (dryRun) {
-    if (isShared) show('all', planFamilyStep(familyFiles));
+    if (isShared) show('all', planCrossProductStep(groupFiles));
     if (isShared && !skipBrowser) show('all', planBrowserStep('look', port));
     for (const [index, group] of (lanes.length ? lanes : [{ products }]).entries()) {
       if (lanes.length) console.log(laneLine(group, index));
@@ -347,20 +347,20 @@ async function main(argv) {
   try {
     log(`acceptance log: ${folder.slice(SITE.length)}/accept.log`);
     lanes.forEach((lane, index) => log(laneLine(lane, index)));
-    // The family's tests are the same for every product, so all runs them once.
-    let sharedFamily;
+    // The shared tests are the same for every product, so all runs them once.
+    let cachedCrossProductTests;
     if (isShared) {
-      const step = planFamilyStep(familyFiles);
-      sharedFamily = await run(step.command, step.args);
-      printStep('all family', sharedFamily, step.judge(sharedFamily), log, output);
+      const step = planCrossProductStep(groupFiles);
+      cachedCrossProductTests = await run(step.command, step.args);
+      printStep('all shared', cachedCrossProductTests, step.judge(cachedCrossProductTests), log, output);
     }
-    let sharedLook;
+    let cachedLookTests;
     if (isShared && !skipBrowser) {
       const step = planBrowserStep('look', port);
-      sharedLook = await run(step.command, step.args);
-      printStep('all look', sharedLook, step.judge(sharedLook), log, output);
+      cachedLookTests = await run(step.command, step.args);
+      printStep('all look', cachedLookTests, step.judge(cachedLookTests), log, output);
     }
-    const stepsByProduct = new Map(products.map(product => [product, stepsFor(product, sharedFamily, sharedLook)]));
+    const stepsByProduct = new Map(products.map(product => [product, stepsFor(product, cachedCrossProductTests, cachedLookTests)]));
     let results = [];
     if (lanes.length) results = await acceptInLanes(lanes, stepsByProduct, { run, log, output });
     else for (const [product, steps] of stepsByProduct) {

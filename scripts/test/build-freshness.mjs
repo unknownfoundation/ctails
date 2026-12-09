@@ -6,7 +6,7 @@ import { resolveParts } from '../build/parts.mjs';
 import { openSourceFiles } from '../repository/source-files.mjs';
 
 const BUILT_DIRECTORY = 'dist';
-const SHARED_INPUTS = Object.freeze(['src/family', 'src/shared', 'scripts/build', 'scripts/lib/balloon-catalogue.mjs', 'scripts/lib/first-load.mjs', 'scripts/check/html.mjs', 'package.json',
+const CROSS_PRODUCT_INPUTS = Object.freeze(['src/shared', 'scripts/build', 'scripts/lib/balloon-catalogue.mjs', 'scripts/lib/first-load.mjs', 'scripts/check/html.mjs', 'package.json',
   'scripts/check/weight/budgets.json', 'LICENSE', 'LICENSE-CONTENT']);
 const require = createRequire(import.meta.url);
 
@@ -76,10 +76,10 @@ export function findBuildProblem(root, product) {
       } else yield* fileTimes(sources.resolvePhysicalFile(logical));
     }
   }
-  for (const folder of [app, join(root, 'data', product), join(root, 'src/family'), join(root, 'src/shared')]) {
+  for (const folder of [app, join(root, 'data', product), join(root, 'src/shared')]) {
     for (const time of readSourceTimes(folder)) newestSource = Math.max(newestSource, time);
   }
-  for (const source of SHARED_INPUTS.filter(path => !['src/family', 'src/shared'].includes(path)).map(path => join(root, path))) {
+  for (const source of CROSS_PRODUCT_INPUTS.filter(path => !['src/shared'].includes(path)).map(path => join(root, path))) {
     for (const time of fileTimes(source)) newestSource = Math.max(newestSource, time);
   }
   for (const time of fileTimes(join(dist, product))) {

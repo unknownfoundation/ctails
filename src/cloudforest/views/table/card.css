@@ -87,9 +87,9 @@
 [data-suit="acorn"] { --c: var(--when); --cf: var(--when-f); }
 [data-suit="mushroom"] { --c: var(--which); --cf: var(--which-f); }
 [data-suit="joker"] { --c: var(--bark); --cf: var(--root); }
-.collect-face .corner, .last-card-face .corner { display: grid; justify-items: center; gap: var(--family-hair); padding-block-end: calc(var(--s-1) / 2); }
+.collect-face .corner, .last-card-face .corner { display: grid; justify-items: center; gap: var(--surface-hair); padding-block-end: calc(var(--s-1) / 2); }
 .last-card-face:has(.effect-corner) .corner .rk {
-  position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); overflow: hidden; clip-path: inset(50%);
+  position: absolute; inline-size: var(--surface-hair); block-size: var(--surface-hair); overflow: hidden; clip-path: inset(50%);
 }
 /* A child of the card can take the pattern pitch from the card's own width. */
 .last-card-face:has(.effect-corner)::before {

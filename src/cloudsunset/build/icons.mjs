@@ -3,11 +3,11 @@ import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 import { basename, join } from 'node:path';
 import { SERVICE_ICON_FILE } from '../../../scripts/build/service-icon.mjs';
 import { ENTRY_ICON_FILES } from './config.mjs';
-import { SHARED_SOURCE_FOLDER } from './paths.mjs';
+import { CROSS_PRODUCT_SOURCE_FOLDER } from './paths.mjs';
 import { warn } from '../../../scripts/build/problems.mjs';
 import { ICON_PACKAGE } from '../chronology/register-vocabulary.mjs';
 
-const PACKAGE_FOLDER = join(SHARED_SOURCE_FOLDER, 'assets', 'icons', 'aws');
+const PACKAGE_FOLDER = join(CROSS_PRODUCT_SOURCE_FOLDER, 'assets', 'icons', 'aws');
 const FILE_ENDING = '.svg';
 // "Amazon" and "AWS" are not a name's first letter, as in Cloud Soup
 const NAME_LEAD = /^(?:Amazon|AWS)\s+/;
@@ -18,7 +18,7 @@ function resolveServiceInitial(name) {
 }
 
 function listSharedIconFiles() {
-  return new Set(openSourceFiles().list(join(SHARED_SOURCE_FOLDER, 'assets', 'icons')).filter(file => file.endsWith(FILE_ENDING)).map(file => basename(file)));
+  return new Set(openSourceFiles().list(join(CROSS_PRODUCT_SOURCE_FOLDER, 'assets', 'icons')).filter(file => file.endsWith(FILE_ENDING)).map(file => basename(file)));
 }
 
 function resolveEntryIcon(item, files) {
@@ -29,7 +29,7 @@ function resolveEntryIcon(item, files) {
     if (!openSourceFiles().exists(join(PACKAGE_FOLDER, file))) warn(`AWS icon package: ${item.id} takes ${file}, which src/shared/assets/icons/aws/ lacks`);
     return 'aws/' + file;
   }
-  if (!files.has(file)) warn(`${item.id}: missing family icon ${file}`);
+  if (!files.has(file)) warn(`${item.id}: missing shared icon ${file}`);
   return file;
 }
 

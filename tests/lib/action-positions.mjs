@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const RENDERING_TOLERANCE = 1;
 export function readActionPositions(container) {
   const panel = document.querySelector(container);
-  const row = panel?.querySelector('.family-sheet-actions');
+  const row = panel?.querySelector('.dialog-sheet-actions');
   if (!row) return null;
   const panelBox = panel.getBoundingClientRect();
   const panelStyle = getComputedStyle(panel);

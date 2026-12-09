@@ -29,7 +29,7 @@ describe('Cloud Sunset register on the page', () => {
     const rename = byId('quicksight-rename');
     assert.ok(rename, 'the QuickSight rename row is missing');
     const artwork = [...walk(rename)].find(node => node.name === 'img');
-    assert.equal(artwork?.attributes.src, '../family/icons/aws/Arch_Amazon-Quick_64.svg');
+    assert.equal(artwork?.attributes.src, '../shared/icons/aws/Arch_Amazon-Quick_64.svg');
   });
 
   it('defers images in collapsed shutdown years and loads upcoming artwork eagerly', () => {

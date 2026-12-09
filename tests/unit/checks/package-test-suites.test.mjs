@@ -101,7 +101,7 @@ function acceptancePlan(acceptSource, soupFiles) {
     ...sources,
     'scripts/test/accept.mjs': acceptSource,
     ...Object.fromEntries(soupFiles.map(path => [path, testSource(path)])),
-    'tests/unit/family/reading.test.mjs': testSource('family reading'),
+    'tests/unit/shared/reading.test.mjs': testSource('shared reading'),
     'tests/unit/cloudsunset/nested/register.test.mjs': testSource('Sunset register'),
   });
   copySourceFiles(root);
@@ -243,7 +243,7 @@ it('a failed build restores every prior distribution and publication file', () =
 });
 
 it('RR.01 reuses a prepared review build and refuses prepared publication output', () => {
-  const press = 'dist/family/sound/press.js';
+  const press = 'dist/shared/sound/press.js';
   for (const [query, expected] of [['', 1], ['location.search', 0]]) {
     const run = runTests(['test:suite', '--', 'build'], { prepared: true, files: {
       prepared: '',

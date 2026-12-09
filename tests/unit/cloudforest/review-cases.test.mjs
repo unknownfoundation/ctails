@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {it} from 'node:test';
 import {escapeHtml} from '../../../scripts/build/escape.mjs';
 import {parse,textOf,walk} from '../../../scripts/check/html.mjs';
-import {pages} from '../../../src/cloudforest/build/page.mjs';
+import {pages} from '../../../src/cloudforest/build/pages.mjs';
 
 it('S1.19 only the review build lists the visible cases with their words, verdict and registered state',()=>{
   const page=pages({reviewAddresses:true})['review-cases.html'];

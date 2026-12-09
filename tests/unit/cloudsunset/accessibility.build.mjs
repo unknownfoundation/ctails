@@ -213,7 +213,7 @@ describe('Cloud Sunset accessibility', () => {
   it('publishes the current wordmark and gives standalone targets the family size in the stylesheet', () => {
     const item = all.find(node => node.name === 'a' && node.attributes['aria-current'] === 'page');
     assert.ok(elements(item).some(node => has(node, 'fam-name')));
-    assert.ok(/--fam-name-size:\s*var\(--family-wordmark-narrow\)/.test(css));
+    assert.ok(/--fam-name-size:\s*var\(--wordmark-narrow-base\)/.test(css));
     for (const selector of ['.row .row-knob', '.next-name', '.ft-maker', '.skip-link']) {
       const rules = [...css.matchAll(/([^{}]+)\{([^{}]+)\}/g)];
       assert.ok(rules.some(([, names, body]) => names.includes(selector) && /(?:min-height|min-block-size|block-size):\s*var\(--target\)/.test(body)), selector);
@@ -221,7 +221,7 @@ describe('Cloud Sunset accessibility', () => {
   });
 
   it('keeps maker and credit links inline with the surrounding words', () => {
-    for (const name of ['family-about-body']) {
+    for (const name of ['about-sheet-body']) {
       assert.ok(withClass(name).some(section => elements(section).some(node => node.name === 'a')));
       const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
       for (const [, names, body] of rules) {

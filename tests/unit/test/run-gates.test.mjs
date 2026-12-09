@@ -28,7 +28,7 @@ function outerGate(unitOutput, unitExit = 0, args = ['test'], { changes, browser
     'package.json': { scripts: { test: 'node scripts/run-gates.mjs test', build: 'node build.mjs', 'test:suite': 'node suites.mjs' } },
     'build.mjs': `import { writeFileSync } from 'node:fs';
       writeFileSync('built-mode', process.env.SITE_REVIEW_ADDRESSES === '1' ? 'review' : 'published');
-      console.log('site: 4 products, 1 family files, 5 files total');`,
+      console.log('site: 4 products, 1 shared files, 5 files total');`,
     'suites.mjs': `const unit = process.argv[2] === 'unit';
       console.log(unit ? ${JSON.stringify(unitOutput.trimEnd())} : ${JSON.stringify(summary().trimEnd())});
       process.exitCode = unit ? ${unitExit} : 0;`,
@@ -113,8 +113,8 @@ describe('outer site gates', () => {
     }
   });
 
-  it('SC.03 a family change or a shared browser runner change selects all four products', () => {
-    for (const path of ['src/family/page.css', 'tests/lib/browser.mjs', 'scripts/test/accept.mjs']) {
+  it('SC.03 a shared change or a shared browser runner change selects all four products', () => {
+    for (const path of ['src/shared/page.css', 'tests/lib/browser.mjs', 'scripts/test/accept.mjs']) {
       const result = outerGate(summary(), 0, ['test'], { changes: [path] });
       assert.equal(result.status, 0, result.stderr + result.stdout);
       assert.match(result.stdout, /^address products: cloudsoup cloudballoon cloudforest cloudsunset$/m);

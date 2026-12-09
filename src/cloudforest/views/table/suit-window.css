@@ -1,12 +1,12 @@
 .name-suit { position: fixed; z-index: var(--layer-sheet); inset: 0; display: none; place-items: center; margin: auto; block-size: fit-content;
-  --family-sheet-width: var(--suit-window-width); padding: var(--s-6) var(--s-4) var(--s-4);
+  --dialog-sheet-width: var(--suit-window-width); padding: var(--s-6) var(--s-4) var(--s-4);
   border-radius: var(--sheet-corner); background: var(--paper); color: var(--paper-ink); box-shadow: var(--window-shadow-on-wood); }
 .table[data-engine="last-card"][data-state="suit"][data-cover=""] .name-suit { display: grid; }
 @scope (:root[data-screen-class="phone"]) {
   .name-suit[data-window-open] { align-content: center; row-gap: var(--window-row-gap); }
 }
 .name-suit h2 { font: var(--type-subheading); text-align: center; text-wrap: balance; }
-.name-suit .suits { display: grid; padding-block-start: var(--s-2); border-block-start: var(--family-hair) solid var(--paper-ink); justify-content: center; grid-template-columns: repeat(4,minmax(0,var(--suit-key-size))); gap: var(--suit-key-gap); inline-size: 100%; }
+.name-suit .suits { display: grid; padding-block-start: var(--s-2); border-block-start: var(--surface-hair) solid var(--paper-ink); justify-content: center; grid-template-columns: repeat(4,minmax(0,var(--suit-key-size))); gap: var(--suit-key-gap); inline-size: 100%; }
 .suits button { min-inline-size: 0; block-size: var(--suit-key-size); --button-padding: 0;
   --button-face: var(--c); --button-ink: var(--paper); --button-edge: var(--cf); }
 .suits button > span { block-size: 100%; min-block-size: 0; }

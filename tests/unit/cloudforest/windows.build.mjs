@@ -7,7 +7,7 @@ const page = readFileSync(new URL('../../../dist/cloudforest/index.html',import.
 
 describe('Forest opening windows', () => {
   it('includes a reading sheet that starts open for the site’s About text', () => {
-    assert.match(page, /<dialog class="family-sheet family-sheet-reading" id="about"[^>]* open>/);
+    assert.match(page, /<dialog class="dialog-sheet dialog-sheet-reading" id="about"[^>]* open>/);
   });
 
   it('does not repeat card counts or the pause instruction on the setup screen', () => {

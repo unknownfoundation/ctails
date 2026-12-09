@@ -11,7 +11,8 @@ import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mj
 import { settings } from '../../../src/cloudforest/adapters/table-settings.mjs';
 import { answers } from '../../../src/cloudforest/adapters/answer-history.mjs';
 import { playSession } from '../../../src/cloudforest/managers/table/play-session.mjs';
-import { isSnapshot,samePosition } from '../../../src/cloudforest/adapters/table-snapshot.mjs';
+import { isSnapshot } from '../../../src/cloudforest/adapters/checkpoint-keys.mjs';
+import { samePosition } from '../../../src/cloudforest/engine/checkpoint-version.mjs';
 import { flashGame as flash, findFlashQuestionForSlot as flashQuestionForSlot } from '../../../src/cloudforest/engine/games/game-flash.mjs';
 import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
 import { bindReadingSheet } from '../../../src/shared/interaction/reading-sheet.mjs';
@@ -188,7 +189,7 @@ function openSound(store, search) {
     window, API:'tableSound', SETTINGS:{sounds:{}}, URLSearchParams, localStorage:store,
     SOUND_QUERY: new URLSearchParams(search), document:{documentElement:{},querySelector:()=>null},
   });
-  return window.tableSound;
+  return window.CTales.tableSound;
 }
 
 async function paintConflict({table,events}) {
@@ -433,7 +434,7 @@ describe('Browser stores at a Forest table', () => {
       outsideSheet:()=>false,
       areasLine:ignorePresentation, focusQuiet:ignorePresentation, giveBack:ignorePresentation, play:ignorePresentation,
       ignorePresentation, restoreSettings:(game,_allowed,position)=>setups.push({game,position}),
-      familyNotices:{withdraw:ignorePresentation}, startGame:ignorePresentation,
+      pageNotices:{withdraw:ignorePresentation}, startGame:ignorePresentation,
       showPartError:error=>pageErrors.push(error), showGameProblem:error=>pageErrors.push(error),
       location:{assign:destination=>destinations.push(destination)},
     });

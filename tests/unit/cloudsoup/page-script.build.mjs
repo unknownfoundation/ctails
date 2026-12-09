@@ -147,7 +147,7 @@ function markupWindow(html, state, isNarrow, navigationType) {
     requestAnimationFrame: callback => pending.push(callback()), setTimeout() {},
     addEventListener: (type, callback) => events.set(type, [...(events.get(type) ?? []), callback]),
     notices: { show() {}, withdraw() {}, controls: () => [] },
-    FamilyParts: { start: () => ({ retry: async () => ({ state: 'ready', content: part.content }) }) },
+    CTales: { parts: { start: () => ({ retry: async () => ({ state: 'ready', content: part.content }) }) } },
   };
   window.window = window;
   return { window, document, events, pending };

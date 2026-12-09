@@ -59,7 +59,7 @@ export function renderQuestion(question, index) {
         ${renderAnswerLine(correctChoices)}
       </details>
       </div>
-      <div class="question-actions family-sheet-actions">
+      <div class="question-actions dialog-sheet-actions">
         <button type="button" class="btn confirm-two" aria-disabled="true" disabled hidden>${L('common.confirm')}</button>
         <button type="button" class="btn next" disabled hidden>${L('question.next')}</button>
       </div>

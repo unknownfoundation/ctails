@@ -44,7 +44,7 @@ function bundleFixture(t) {
 
 it('The page builder keeps the scheduled games and table layout out of the opening bundle', t => {
   const { parts, build } = bundleFixture(t);
-  const engine = ['engine/deck/deck-vocabulary.mjs', 'engine/offer.mjs', 'engine/deck/draw-cards.mjs', 'engine/table-time.mjs', 'engine/table.mjs', 'adapters/table-snapshot.mjs', 'engine/games/game-collect.mjs'];
+  const engine = ['engine/deck/deck-vocabulary.mjs', 'engine/offer.mjs', 'engine/deck/random-draws.mjs', 'engine/questions/choice-sampling.mjs', 'engine/table-time.mjs', 'engine/table.mjs', 'adapters/checkpoint-keys.mjs', 'engine/checkpoint-version.mjs', 'engine/games/game-collect.mjs'];
   for (const path of ['src/shared/adapters/random.mjs', 'src/cloudforest/adapters/answer-history.mjs', 'src/cloudforest/adapters/table-settings.mjs', 'src/cloudforest/adapters/checkpoint-store.mjs', ...engine.map(name => 'src/cloudforest/' + name)]) {
     assert.equal(parts.filter(part => part === path).length, 1, path);
   }
@@ -62,7 +62,7 @@ it('The page builder keeps the scheduled games and table layout out of the openi
 it('RR.01 the Forest page entry routes a typed state only in a review build', t => {
   const { root, manifest, build } = bundleFixture(t);
   const app = 'src/cloudforest';
-  const core = app + '/core.js';
+  const core = app + '/board-page.js';
   const probe = app + '/features/review-route.js';
   mkdirSync(dirname(join(root, probe)), { recursive: true });
   writeFileSync(join(root, probe), 'out.state = address.get(PARAM.state); return;');

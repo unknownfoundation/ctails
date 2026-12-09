@@ -283,7 +283,7 @@ describe('Focus when the table passes the turn',()=>{
     document.getElementById=id=>id==='h1' ? heading : drawButton;
     const table={ownerDocument:document,dataset:{},toggleAttribute:noPaint,querySelector:()=>null,querySelectorAll:()=>picks};
     const scope={
-      d:document,table,main:{dataset:{}},window:Object.assign(new EventTarget(),{ForestBoards:{focusAfterTableAction}}),
+      d:document,table,main:{dataset:{}},window:Object.assign(new EventTarget(),{CTales: { forestBoards:{focusAfterTableAction} }}),
       narrow:new EventTarget(),GAME_LAST_CARD:'last-card',lastCardGame,collect:{},GAME:{flash:'flash',collect:'collect'},
       PICK:'.pick',SUITS_BUTTON:'.suits button',PAGE_HEADING:'h1',DRAW_CARD:'draw-card',C_FIG:'.c-fig',
       ANSWERS_ALOUD:'aloud',RESUMED:'resumed',reviewSetup:false,questionFocus:null,questionPhase:null,

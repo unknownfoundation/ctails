@@ -42,7 +42,7 @@ The family template adds metadata to every page that requests no indexing, follo
 
 The family holds assets, styles and browser behaviour used by more than one product, as well as its own drawings. The app manifest selects these files in build order. [Build Manifest](../repository/build.md#build-manifest)
 
-| Place in `src/family/` | Holds |
+| Place in `src/shared/` | Holds |
 |---|---|
 | `assets/animals/` | Medallion portraits and whole animals for scenes. [Drawing and Motion](manner.md#animals) |
 | `assets/fonts/` | Local faces, licences and the font stylesheet. |
@@ -50,7 +50,7 @@ The family holds assets, styles and browser behaviour used by more than one prod
 | `assets/logos/` | Product logos and their smaller bar forms. |
 | `src/shared/views/` | Shared component styles and templates. Design System |
 | `config/` | The shared press sound settings and the [AWS icon inventory](../../src/shared/config/aws-icon-files.json). |
-| `src/shared/interaction/`, `src/shared/sound/` and `src/family/features/` | Keyboard, focus, clock, dialog and sound behaviour and the part loader. |
+| `src/shared/interaction/`, `src/shared/sound/` and `src/shared/features/` | Keyboard, focus, clock, dialog and sound behaviour and the part loader. |
 | `storage-keys.json` | Browser keys, formats and storage owners. [Browser Storage](keeping.md) |
 | `lib/` | Random draws, offered sizes and page addresses shared by pages and tests. [Browser Data](data.md) |
 | `locales/` | Shared namespaces for [interface words](locales.md). |

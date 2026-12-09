@@ -15,7 +15,7 @@ Find an asset by its name in the registry. The licence column gives its credit t
 | `drawings/grove-right.svg` | the pines and a star in the dark right of the stump | `table/table` | CC BY-SA 4.0 |
 | `drawings/hedgehog.svg` | the hedgehog round the stump, standing and as a ball of spines | `table/creatures` | CC BY-SA 4.0 |
 | `drawings/lantern.svg` | the lantern in the stump's middle, a second Pause | `table/pile` | CC BY-SA 4.0 |
-| `drawings/masthead-logo.svg` | the large masthead's frame for the family's logo, its star in a group of its own that turns; both are set by the code from the family's file | `masthead` | CC BY-SA 4.0 |
+| `drawings/masthead-logo.svg` | the large masthead's frame for the family's logo, its star in a group of its own that turns; both are set by the code from the shared file | `masthead` | CC BY-SA 4.0 |
 | `drawings/masthead-star.svg` | the small star after the masthead's word | `masthead` | CC BY-SA 4.0 |
 | `drawings/mushrooms.svg` | the mushrooms round the stump | `table/creatures` | CC BY-SA 4.0 |
 | `drawings/owl-asleep.svg` | the owl asleep, on the pause's cover | `table/pause` | CC BY-SA 4.0 |
@@ -27,6 +27,6 @@ Find an asset by its name in the registry. The licence column gives its credit t
 | `drawings/place-stump.svg` | a place's stump: its shadow, bark, cut top and two rings | `game-data` | CC BY-SA 4.0 |
 | `drawings/place-use.svg` | a part of the family's figures used by reference | `game-data` | CC BY-SA 4.0 |
 | `drawings/small-stump.svg` | the small stump of "Your table" with its rings | `setup/table-setup` | CC BY-SA 4.0 |
-| `drawings/sprite.svg` | the game's sprite with card creatures, suit signs, game marks, the deck arrow, icons, lantern and fir | `page`, `table/pile` | CC BY-SA 4.0 |
+| `drawings/sprite.svg` | the game's sprite with card creatures, suit signs, game marks, the deck arrow, icons, lantern and fir | `pages`, `table/pile` | CC BY-SA 4.0 |
 | `drawings/stump.svg` | the board: the stump flat, its roots, rings, crack and moss | `table/table` | CC BY-SA 4.0 |
 | `drawings/use.svg` | a symbol of the sprite used by reference: a suit's sign, a creature, a mark, an icon | `drawings` | CC BY-SA 4.0 |

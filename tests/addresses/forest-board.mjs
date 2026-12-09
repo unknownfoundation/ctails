@@ -258,7 +258,7 @@ export function forestBoardMeasures(address, board) {
   if (screen === 'end' && game==='last-card') {
     const first = rect('.end-seat[data-place="1"]');
     const places = rect('.end-places');
-    const actions = all('.end .family-sheet-actions .btn');
+    const actions = all('.end .dialog-sheet-actions .btn');
     const labels = actions.map(action=>action.textContent.trim());
     const tops = actions.map(action=>box(action).top);
     const order = all('.end-seat').sort((left,right) => phone ? box(left).top-box(right).top : box(left).left-box(right).left);

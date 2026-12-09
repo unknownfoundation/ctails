@@ -9,25 +9,25 @@ import { fileURLToPath } from 'node:url';
 
 const ENTRY = fileURLToPath(new URL('../../../scripts/check/all.mjs', import.meta.url));
 const APP = 'src/cloudsoup/';
-const FAMILY = 'src/family/';
+const CROSS_PRODUCT_ROOT = 'src/shared/';
 const CLEAN_FILES = {
   [APP + 'consts/keys.mjs']: 'export const KEYS = Object.freeze(["Enter"]);',
-  [APP + 'lib/day.mjs']: 'import { time } from "../../family/lib/time.mjs"; export const day = (now, random) => time(new Date(now)) + random();',
+  [APP + 'lib/day.mjs']: 'import { time } from "../../shared/lib/time.mjs"; export const day = (now, random) => time(new Date(now)) + random();',
   [APP + 'components/reading.mjs']: 'import { day } from "../lib/day.mjs"; export const reading = text => `<p>${text}</p>`;',
   [APP + 'features/open.mjs']: 'import { reading } from "../components/reading.mjs"; document.body.innerHTML = reading(Date.now());',
   [APP + 'build/records.mjs']: 'import { readFileSync } from "node:fs"; export const records = path => JSON.parse(readFileSync(path));',
-  [FAMILY + 'lib/time.mjs']: 'export const time = date => date.getTime();',
+  [CROSS_PRODUCT_ROOT + 'lib/time.mjs']: 'export const time = date => date.getTime();',
 };
 
 const CROSSINGS = [
   ['LY.02 library reads a browser global', APP + 'lib/plant.mjs', 'export const body = document.body;', 'document'],
-  ['LY.02 library reads directly from the window', FAMILY + 'lib/plant.mjs', 'export const width = window.innerWidth;', 'window'],
-  ['LY.02 family library reads the browser window', FAMILY + 'lib/plant.mjs', 'export const width = globalThis["window"].innerWidth;', 'window'],
+  ['LY.02 library reads directly from the window', CROSS_PRODUCT_ROOT + 'lib/plant.mjs', 'export const width = window.innerWidth;', 'window'],
+  ['LY.02 family library reads the browser window', CROSS_PRODUCT_ROOT + 'lib/plant.mjs', 'export const width = globalThis["window"].innerWidth;', 'window'],
   ['LY.02 library reads through the browser location', APP + 'lib/plant.mjs', 'export const search = location.search;', 'location'],
   ['LY.02 library opens a browser store', APP + 'lib/plant.mjs', 'export const store = origin.localStorage;', 'localStorage'],
   ['LY.02 library calls an injected storage API', APP + 'lib/plant.mjs', 'export const value = store.getItem(key);', 'getItem'],
   ['LY.02 library reads the date clock', APP + 'lib/plant.mjs', 'export const now = Date.now;', 'Date.now'],
-  ['LY.02 library constructs the current date', FAMILY + 'lib/plant.mjs', 'export const now = new Date();', 'Date()'],
+  ['LY.02 library constructs the current date', CROSS_PRODUCT_ROOT + 'lib/plant.mjs', 'export const now = new Date();', 'Date()'],
   ['LY.02 library calls Date as a clock', APP + 'lib/plant.mjs', 'export const now = Date(0);', 'Date()'],
   ['LY.02 library reads the elapsed clock', APP + 'lib/plant.mjs', 'export const now = performance.now();', 'performance'],
   ['LY.02 library reads random through an optional property', APP + 'lib/plant.mjs', 'export const draw = Math?.["random"];', 'Math.random'],
@@ -40,14 +40,14 @@ const CROSSINGS = [
   ['LY.02 library reads a Node file', APP + 'lib/plant.mjs', 'import { readFileSync } from "node:fs";', 'node:fs'],
   ['LY.02 library imports tools outside the domain', APP + 'lib/plant.mjs', 'export * from "../../../../scripts/build/words.mjs";', 'scripts/build/words.mjs'],
   ['LY.02 component uses session storage', APP + 'components/plant.mjs', 'const entered = self["sessionStorage"];', 'sessionStorage'],
-  ['LY.02 component starts a timer', FAMILY + 'components/plant.mjs', 'setTimeout(paint, delay);', 'setTimeout'],
+  ['LY.02 component starts a timer', CROSS_PRODUCT_ROOT + 'components/plant.mjs', 'setTimeout(paint, delay);', 'setTimeout'],
   ['LY.02 component requests an animation frame', APP + 'components/plant.mjs', 'view.ownerDocument.defaultView.requestAnimationFrame(paint);', 'requestAnimationFrame'],
   ['LY.02 component imports a feature', APP + 'components/plant.mjs', 'import "../features/open.mjs";', 'features/open.mjs'],
   ['LY.02 component opens a Node file', APP + 'components/plant.mjs', 'import "fs/promises";', 'fs/promises'],
   ['LY.02 feature imports a build reader', APP + 'features/plant.mjs', 'const reader = import("../build/records.mjs");', 'build/records.mjs'],
   ['LY.02 feature cannot use an uncheckable import path', APP + 'features/plant.mjs', 'const reader = import(path);', 'nonliteral module path'],
   ['LY.02 constants import a dependency', APP + 'consts/plant.mjs', 'import "../lib/day.mjs";', 'lib/day.mjs'],
-  ['LY.02 family constants re-export a dependency', FAMILY + 'consts/plant.mjs', 'export * as time from "../lib/time.mjs";', 'lib/time.mjs'],
+  ['LY.02 family constants re-export a dependency', CROSS_PRODUCT_ROOT + 'consts/plant.mjs', 'export * as time from "../lib/time.mjs";', 'lib/time.mjs'],
   ['LY.02 constants cannot call require', APP + 'consts/plant.mjs', 'const keys = require("./keys.mjs");', 'keys.mjs'],
 ];
 
@@ -78,7 +78,7 @@ describe('layers', () => {
   it('LY.01 LY.02 LY.05 clean modules use their own folders, including a separate build reader', t => {
     const { status, stdout } = runCheck(t, {
       ...CLEAN_FILES,
-      [FAMILY + 'components/notes.mjs']: '// setTimeout and import "../features/a.mjs" are examples.\n' +
+      [CROSS_PRODUCT_ROOT + 'components/notes.mjs']: '// setTimeout and import "../features/a.mjs" are examples.\n' +
         '/* document and Math.random */\n' +
         'export const notes = `setTimeout, window, ../features/a.mjs`;\n' +
         'export const browserStoreNames = ["localStorage"];\n' +
@@ -91,10 +91,10 @@ describe('layers', () => {
   it('LY.03 an app-scoped run also checks the family it can use', t => {
     const { status, stdout } = runCheck(t, {
       ...CLEAN_FILES,
-      [FAMILY + 'lib/plant.mjs']: 'export const body = document.body;',
+      [CROSS_PRODUCT_ROOT + 'lib/plant.mjs']: 'export const body = document.body;',
     }, ['cloudsoup']);
     assert.equal(status, 1, stdout);
-    assert.match(stdout, /layers: src\/family\/lib\/plant\.mjs:1:.*document/);
+    assert.match(stdout, /layers: src\/shared\/lib\/plant\.mjs:1:.*document/);
     assert.match(stdout, /layers: 7 source files read, 1 finding in cloudsoup/);
   });
 

@@ -95,7 +95,7 @@
     n = list.indexOf(String(n)) >= 0 ? String(n) : '1';
     var was = setEl.dataset.page || '1', at = list.indexOf(n), from = list.indexOf(was);
     closePortraitChoices();
-    if (n !== was) familyNotices.withdraw(startGame);
+    if (n !== was) pageNotices.withdraw(startGame);
     setEl.dataset.page = n;
     $(SET_NEXT,setEl).hidden = n==='2';
     d.getElementById(START).hidden = n!=='2';
@@ -124,8 +124,8 @@
   function closeSet(quiet) {
     if (!setEl || setEl.hidden) return;
     closePortraitChoices();
-    familyNotices.withdraw(loadDecks);
-    familyNotices.withdraw(startGame);
+    pageNotices.withdraw(loadDecks);
+    pageNotices.withdraw(startGame);
     setEl.close();
     setEl.hidden = true;
     if (!quiet) play('sheet');
@@ -135,7 +135,7 @@
   function px(name) { var v = tok(name); return v.slice(-REM.length) === REM ? parseFloat(v) * parseFloat(getComputedStyle(root).fontSize) : parseFloat(v); }
   function choosePortrait(img, animal) {
     img.dataset.animal = animal;
-    img.src = '../family/animals/' + animal + '.svg';
+    img.src = '../shared/animals/' + animal + '.svg';
   }
   let selection = 0;
   let gameSelection = null;
@@ -146,8 +146,8 @@
       const request = ++selection;
       const game = opener.dataset.game;
       const areas = setupAreas();
-      familyNotices.withdraw(gameSelection);
-      familyNotices.withdraw(openAddress);
+      pageNotices.withdraw(gameSelection);
+      pageNotices.withdraw(openAddress);
       if (soundOn) audio();
       const openGame = async () => {
         if (request !== selection) return;
@@ -165,7 +165,7 @@
   if (setEl) {
     $$(DRAW_ANIMAL_IMG,setEl).forEach(image=>{ image.dataset.defaultAnimal=image.dataset.animal; });
     setEl.addEventListener('change',event=>{
-      familyNotices.withdraw(startGame);
+      pageNotices.withdraw(startGame);
       if (event.target.matches(NAME_IN)) preferences.remember($$(NAME_IN,setEl).map(field=>field.value));
     });
     $$('input[name="' + PARAM_SEATS + '"], input[name="timer"], input[name="answers"]', setEl).forEach(function (r) {

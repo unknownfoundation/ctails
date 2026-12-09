@@ -11,7 +11,7 @@ const REPORTS = [
 const TOLERANCE = 1;
 
 function readRow() {
-  const row = [...document.querySelectorAll('.end-card .family-sheet-actions')].find(candidate => candidate.checkVisibility());
+  const row = [...document.querySelectorAll('.end-card .dialog-sheet-actions')].find(candidate => candidate.checkVisibility());
   const boxOf = element => {
     const { top, bottom, left, right, width } = element.getBoundingClientRect();
     return { middle: (top + bottom) / 2, left, right, width };

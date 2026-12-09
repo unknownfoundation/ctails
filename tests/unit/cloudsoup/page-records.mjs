@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parse, walk } from '../../../scripts/check/html.mjs';
-import { makeDomId } from '../../../src/family/lib/addresses.mjs';
+import { makeDomId } from '../../../src/shared/lib/addresses.mjs';
 import { NOT_SHOWN } from './unshown.mjs';
 const DIST = fileURLToPath(new URL('../../../dist/', import.meta.url));
 const TEMPLATE = /<template\b[\s\S]*?<\/template>/g;

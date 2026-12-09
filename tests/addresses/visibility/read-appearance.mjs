@@ -5,9 +5,9 @@ export function createAppearanceReader(layout, controls, shadowToken) {
   const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
   const ROW_HEADING = 'th[scope="row"], [role="rowheader"]';
   const BLOCK = 'main, article, section, aside, details, dialog, li, tr, dd, [role="dialog"], [role="alertdialog"], [data-explanation], [data-notice]';
-  const SHEET = 'dialog.family-sheet[open], .family-sheet:not(dialog):is([role="dialog"], [role="alertdialog"])';
+  const SHEET = 'dialog.dialog-sheet[open], .dialog-sheet:not(dialog):is([role="dialog"], [role="alertdialog"])';
   const SURFACE = SHEET + ', [popover]:popover-open';
-  const FOOTER = '.family-sheet-actions, footer, [role="contentinfo"]';
+  const FOOTER = '.dialog-sheet-actions, footer, [role="contentinfo"]';
   const ACTION = 'button, a[href], input:is([type="submit"], [type="button"]), [role="button"]';
   const CONTENT_BOX = 'img, svg, video, canvas, hr, input, select, textarea, button, a[href], label, summary, [role="button"], .question-content';
   const STANDALONE_ACTION = 'button:not([type]), [type="submit"], .btn';
@@ -217,7 +217,7 @@ export function createAppearanceReader(layout, controls, shadowToken) {
       !row.parentElement.closest(FOOTER));
     const options = [...sheet.querySelectorAll(OPTION)].filter(option => option.closest(SURFACE) === sheet &&
       !option.closest(FOOTER)).map(optionFace).filter(shown);
-    const kind = sheet.matches('.family-sheet-reading') ? 'reading' : 'action';
+    const kind = sheet.matches('.dialog-sheet-reading') ? 'reading' : 'action';
     const headerActions = [...sheet.querySelectorAll(':scope > header :is(' + ACTION + ')')]
       .filter(element => element.closest(SURFACE) === sheet && shown(element))
       .map(element => ({ selector: selector(element), quiet: element.matches('.btn-quiet'),
@@ -227,12 +227,12 @@ export function createAppearanceReader(layout, controls, shadowToken) {
         (rows.some(row => row.contains(element)) || element.matches(STANDALONE_ACTION) &&
           !element.closest('header, fieldset, .choice-face') && !options.some(option => element.contains(option))))
       .map(element => ({ selector: selector(element), box: rectangle(element),
-        quiet: element.matches('.btn-quiet'), main: element.hasAttribute('data-family-main'),
+        quiet: element.matches('.btn-quiet'), main: element.hasAttribute('data-page-main'),
         background: background(face(element)) }));
     const box = rectangle(sheet);
     const paddingBox = layout.clientBox(sheet);
     const row = rows[0];
-    const actionBlock = row?.closest('.family-sheet-foot') ?? row;
+    const actionBlock = row?.closest('.dialog-sheet-foot') ?? row;
     const bottom = actions.length ? contentBottom(sheet, rows) : null;
     const startY = actionBlock ? rectangle(actionBlock).top : Math.min(...actions.map(action => action.box.top));
     const endY = Math.min(...actions.map(action => action.box.bottom));

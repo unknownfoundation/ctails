@@ -1,6 +1,6 @@
 // Reconcile quiz questions and artwork with the indexed area, thread and reference cards.
-import { buildAddress } from '../../../src/family/lib/addresses.mjs';
-import { buildAwsIconPath, buildCardPagePath } from '../../../src/cloudsoup/build/paths.mjs';
+import { buildAddress } from '../../../src/shared/lib/addresses.mjs';
+import { buildCardPagePath } from '../../../src/cloudsoup/build/paths.mjs';
 import { isObject } from './relations.mjs';
 import { serviceRef, termRef } from './cloudsoup.mjs';
 import { checkThread } from './evidence.mjs';
@@ -38,8 +38,6 @@ function checkCards(reader, soup) {
       if (card) {
         if (row.reportField !== undefined) equal(row.reportName, card.name.text, path + '.reportName', 'report name must belong to ' + row.key);
         equal(row.icon, card.icon, path + '.icon', 'icon must be the artwork of ' + row.key);
-        equal(row.iconSrc, card.icon === null ? null : buildAddress({ page: buildAwsIconPath(card.icon), from: LANDING }),
-          path + '.iconSrc', 'icon address must match ' + row.key);
       } else expect(!Object.hasOwn(row, 'icon'), path + '.icon', 'term variant has no service artwork fields');
     }
     if (typeof row.icon === 'string') icon(row.icon, path + '.icon');

@@ -6,7 +6,7 @@ import { it } from 'node:test';
 import { copySourceFolder } from '../../lib/roots.mjs';
 import { copySourceFiles, makeTree, removeTrees } from '../checks/tree.mjs';
 
-it('audits a supported spacing step from the relocated family scale', t => {
+it('audits a supported spacing step from the relocated shared scale', t => {
   const physicalScale = 'src/shared/tokens/scale.tokens.json';
   const root = makeTree({
     [physicalScale]: { items: [{ tokens: [{ name: '--s-1', $value: '0.5rem' }] }] },

@@ -106,7 +106,7 @@ for (const { build, folder, product } of scopes) {
     pages++;
     findings.push(...inspectPage(file, { build, reviewParams, publicDate }));
   }
-  const scriptFolders = [folder, join(build, 'family')];
+  const scriptFolders = [folder, join(build, 'shared')];
   for (const directory of scriptFolders) {
     for (const file of walk(directory, name => /\.(?:m?js)$/.test(name))) {
       if (inspectedScripts.has(file)) continue;

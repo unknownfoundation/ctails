@@ -33,7 +33,7 @@ describe('Soup accessibility review', () => {
       const stops = [field, clear, sideLink, first, footer];
       const page = { about: { open: false }, drawerOpen: false, searchOpen: false, INERT: '[inert]', d: { activeElement: field },
         drop: { contains: el => el === first }, find: field, LINK: 'a[href]',
-        onFamilyLayer: close => { page.closeLayer = close; },
+        onPageLayer: close => { page.closeLayer = close; },
         onKeyboardFocus: moveFocus => { page.moveFocus = moveFocus; } };
       page.$$ = (_, parent) => parent === page.drop ? [first] : stops;
       for (const stop of stops) Object.assign(stop, { tabIndex: 0, closest: () => null, getClientRects: () => [{}],
@@ -84,7 +84,7 @@ describe('Soup accessibility review', () => {
   it('cycles between the first and last actions inside the drawer and skips inert controls', () => {
     const drawer = {};
     const page = { INERT: '[inert]', servB: { addEventListener() {} }, $: selector => selector === '#drawer' ? drawer : null,
-      d: {}, topbar: { children: [] }, main: null, bar: null, familyBar: null, side: null, search: null, foot: null };
+      d: {}, topbar: { children: [] }, main: null, bar: null, siteBar: null, side: null, search: null, foot: null };
     const control = inert => ({
       closest: () => inert ? {} : null, getClientRects: () => [{}], focus() { page.d.activeElement = this; },
     });
@@ -93,7 +93,7 @@ describe('Soup accessibility review', () => {
       assert.equal(scope, drawer);
       return [opener, last, search];
     };
-    page.familyNotices = { controls: () => [] };
+    page.pageNotices = { controls: () => [] };
     runInNewContext(read('managers/navigation/phone-layers.js'), page);
     for (const [from, shiftKey, to] of [[last, false, opener], [opener, true, last]]) {
       page.d.activeElement = from;

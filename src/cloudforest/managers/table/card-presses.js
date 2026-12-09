@@ -2,7 +2,7 @@
   function lowerLiftedCards() {
     $$(LIFTED_CARDS,table).forEach(card => card.classList.remove('picked'));
   }
-  onFamilyLayer(() => {
+  onPageLayer(() => {
     if (questionWindow && !questionWindow.hidden) { sendPlay('pause'); return true; }
     if ($(LIFTED_CARDS,table)) { lowerLiftedCards(); return true; }
     return toggleTablePause();
@@ -23,7 +23,7 @@
   d.addEventListener('click', function (e) {
     if (!e.target.closest(PICK)) lowerLiftedCards();
   });
-  onFamilyMainAction(() => {
+  onPageMainAction(() => {
     if (end?.classList.contains('end-animated')) return finishEndCeremony;
     if (main.dataset.screen === 'end') return document.getElementById(END_AGAIN);
     if (pauseShown) return resumePlaying;

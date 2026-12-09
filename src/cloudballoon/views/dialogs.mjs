@@ -14,11 +14,11 @@ function aboutSheet() {
 function setupActions() {
   return renderRuledSheetActions([
     `<button class="btn btn-quiet" type="button" data-do="back">${L('common.back')}</button>`,
-    `<button class="btn" type="button" data-do="start" data-family-main>${L('setup.start')}</button>`,
+    `<button class="btn" type="button" data-do="start" data-page-main>${L('setup.start')}</button>`,
   ].join(''));
 }
 
-const dialogs = () => `  <dialog class="family-sheet" id="d-set" aria-labelledby="d-set-heading" data-area="${E(DEFAULT_QUIZ_ROW.id)}">
+const dialogs = () => `  <dialog class="dialog-sheet" id="d-set" aria-labelledby="d-set-heading" data-area="${E(DEFAULT_QUIZ_ROW.id)}">
     ${L('setup.title', {}, 'h2', ' id="d-set-heading" tabindex="-1"')}
     <div class="set-fields">
       <div class="set-load"><span class="setup-load-space" aria-hidden="true">${L('setup.loading')}</span><span role="status"></span></div>
@@ -30,9 +30,9 @@ const dialogs = () => `  <dialog class="family-sheet" id="d-set" aria-labelledby
   </dialog>
   ${renderConfirmationSheet({ id: 'd-leave', question: L('leave.title'), consequence: L('leave.consequence'), urgent: true, compactActions: true, ruledActions: true,
     safe: { label: L('leave.stay'), action: 'stay' }, commit: { label: L('leave.go'), action: 'leave' } })}
-  <dialog class="family-sheet family-sheet-confirmation" id="d-away" aria-labelledby="d-away-heading">
+  <dialog class="dialog-sheet dialog-sheet-confirmation" id="d-away" aria-labelledby="d-away-heading">
     ${L('timer.paused', {}, 'h2', ' id="d-away-heading" tabindex="-1"')}
-    ${renderRuledSheetActions(`<button class="btn" type="button" data-do="resume" data-family-main>${L('timer.resume')}</button>`)}
+    ${renderRuledSheetActions(`<button class="btn" type="button" data-do="resume" data-page-main>${L('timer.resume')}</button>`)}
   </dialog>
   ${aboutSheet()}`;
 

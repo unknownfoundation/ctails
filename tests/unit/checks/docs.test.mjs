@@ -158,10 +158,10 @@ describe('docs check', () => {
 
   it('rejects a nested readme and release hosting instructions', () => {
     const result = runCheck('docs', tree({
-      'family/README.md': '# Repeated guide',
+      'shared/README.md': '# Repeated guide',
       'docs/soup/data.md': 'Publish with GitHub Pages.\n'
     }));
-    for (const finding of ['family/README.md: use the site documentation',
+    for (const finding of ['shared/README.md: use the site documentation',
       'docs/soup/data.md:1: release and hosting instructions belong outside the site documentation']) {
       assert.ok(result.lines.includes('docs: ' + finding), result.lines.join('\n'));
     }

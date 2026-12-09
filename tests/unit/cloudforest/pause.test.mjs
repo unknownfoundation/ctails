@@ -49,7 +49,7 @@ describe('Forest pause controls', () => {
     const covers = [];
     const { d, table, sent } = liveTable(covers);
     const button = { matches: selector => selector === '#pause', closest: () => null };
-    const click = { target: { closest: selector => selector.startsWith('.c-dialog') || selector === '#family-notices' ? null : button }, stopImmediatePropagation() {}, preventDefault() {} };
+    const click = { target: { closest: selector => selector.startsWith('.c-dialog') || selector === '#page-notices' ? null : button }, stopImmediatePropagation() {}, preventDefault() {} };
     d.dispatch('click', click);
     assert.deepEqual(sent, ['pause']);
     covers.push('pause');
@@ -109,7 +109,7 @@ describe('Forest pause controls', () => {
         readFileSync(resolveSourceUrl(new URL(name,features)),'utf8')).join('\n')+`
         readScene=()=>scene;
         ({rememberTableFocus,paintPlaying})`,{
-        d,table,scene,window:Object.assign(new EventTarget(),{ForestBoards:{focusAfterTableAction}}),
+        d,table,scene,window:Object.assign(new EventTarget(),{CTales: { forestBoards:{focusAfterTableAction} }}),
         narrow:new EventTarget(),pauseB:pause,HAND_LI:hand,QUESTION_CONTROLS:'button,a[href]',
         PICK:'.pick',DRAW_CARD:'draw-card',PAGE_HEADING:'h1',SUITS_BUTTON:'.suits button',
         COVER_ACTIONS:['pause','resume'],RESUMED:'resumed',motionBusy:true,soundOn:false,

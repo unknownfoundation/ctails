@@ -1,11 +1,11 @@
-// The masthead, large at the page's head and its h1: the logo, drawn into the page from the family's file
+// The masthead, large at the page's head and its h1: the logo, drawn into the page from the shared file
 // (scripts/build/logo.mjs) so that its sun can move, and the name, "Cloud" light and the site's word heavy.
 import { logoBody } from '../../../scripts/build/logo.mjs';
 import { drawing } from '../build/drawings.mjs';
 import { renderWord } from '../build/locales.mjs';
 import { warn } from '../../../scripts/build/problems.mjs';
 
-// the logo's geometry, in its own 64 units: the top of the sun's cut as the family's file draws it, and how much higher
+// the logo's geometry, in its own 64 units: the top of the sun's cut as the shared file draws it, and how much higher
 // the window it becomes reaches, so the sun can start up there and sink behind a cut that stands still
 const CUT_LEFT = 34, CUT_TOP = 30, CUT_WIDTH = 22, CUT_HEIGHT = 14.2;
 const CUT_REACH = 14;
@@ -22,7 +22,7 @@ function renderMastheadLogo() {
   const sun = SUN.exec(body);
   const top = renderRectangle(CUT_LEFT, CUT_TOP, CUT_WIDTH, CUT_HEIGHT);
   if (!sun || !body.includes(top)) {
-    warn("the family's cloud-sunset.svg: the sun or the top of its cut is not where the build looks for it");
+    warn("the shared cloud-sunset.svg: the sun or the top of its cut is not where the build looks for it");
     return '';
   }
   body = body.split(top).join(renderRectangle(CUT_LEFT, CUT_TOP - CUT_REACH, CUT_WIDTH, CUT_HEIGHT + CUT_REACH));

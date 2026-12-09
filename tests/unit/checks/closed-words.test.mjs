@@ -123,7 +123,7 @@ describe('closed-words check', () => {
     'src/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
     'src/cloudsoup/build.json': { parts: { out: 'cloudsoup/later', files: [{ name: 'sizes', source: 'input.js' }] } },
     'dist/cloudsoup/later/sizes.js':
-      `window.FamilyParts.register("sizes", ${JSON.stringify(shows('small', 'size.small', label))});`,
+      `window.CTales.parts.register("sizes", ${JSON.stringify(shows('small', 'size.small', label))});`,
   }), ['--check=closed-words']);
 
   it('N136 names the part that uses a sibling’s word while the page shows the same value correctly', () => {
@@ -147,7 +147,7 @@ describe('closed-words check', () => {
       'scripts/check/closed-words/words.json': MAP,
       'src/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
       'src/cloudsoup/build.json': { parts: { out: 'cloudsoup/later', files: [{ name: 'sizes', source: 'input.js' }] } },
-      'dist/cloudsoup/later/sizes.js': 'window.FamilyParts.register("sizes", "<i>large</i>");',
+      'dist/cloudsoup/later/sizes.js': 'window.CTales.parts.register("sizes", "<i>large</i>");',
     });
     const result = runCheck('closed-words', root);
     assert.equal(result.code, 1);
@@ -162,8 +162,8 @@ describe('closed-words check', () => {
       'scripts/check/closed-words/words.json': MAP,
       'src/cloudsoup/locales/size.json': { small: 'Small', large: 'Large' },
       'src/cloudsoup/build.json': { parts: { out: 'cloudsoup/later', files } },
-      'dist/cloudsoup/later/broken.js': 'window.FamilyParts.register("decoy", "<p>Small</p>");',
-      'dist/cloudsoup/later/sound.js': `window.FamilyParts.register("sound", ${JSON.stringify(shows('large', 'size.large', 'Large'))});`,
+      'dist/cloudsoup/later/broken.js': 'window.CTales.parts.register("decoy", "<p>Small</p>");',
+      'dist/cloudsoup/later/sound.js': `window.CTales.parts.register("sound", ${JSON.stringify(shows('large', 'size.large', 'Large'))});`,
     });
     const result = runCheck('closed-words', root);
     assert.equal(result.code, 1);

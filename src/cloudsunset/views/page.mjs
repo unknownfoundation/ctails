@@ -6,7 +6,7 @@ import { SITE_CONFIG } from '../build/config.mjs';
 import { calculateLinePosition } from '../build/register-model.mjs';
 import { drawing } from '../build/drawings.mjs';
 import { renderLabelledWord, usedWordKeys, renderWord } from '../build/locales.mjs';
-import { SHARED_ADDRESS, PRODUCT_ID } from '../build/paths.mjs';
+import { CROSS_PRODUCT_ADDRESS, PRODUCT_ID } from '../build/paths.mjs';
 import { bar } from '../../../scripts/build/bar.mjs';
 import { renderHero } from './scene/hero.mjs';
 import { renderSearch } from './register/search.mjs';
@@ -31,11 +31,11 @@ function renderPage(checkedOn, standing, icons = standing.icons, buildStamp) {
 <title>${renderWord('site.title')}</title>
 <meta name="description" content="${renderWord('site.description')}">
 <meta name="color-scheme" content="dark">
-<link rel="icon" href="${SHARED_ADDRESS}logos/cloud-sunset.svg">
-<link rel="stylesheet" href="${SHARED_ADDRESS}fonts/fonts.css">
+<link rel="icon" href="${CROSS_PRODUCT_ADDRESS}logos/cloud-sunset.svg">
+<link rel="stylesheet" href="${CROSS_PRODUCT_ADDRESS}fonts/fonts.css">
 <link rel="stylesheet" href="cloudsunset.css">
 <script type="application/json" id="sunset-words">${serializeRegisterPayload(checkedOn, standing)}</script>
-<script src="../family/sound/press.js" defer></script>
+<script src="../shared/sound/press.js" defer></script>
 <script src="sunset.js" defer></script>
 </head>
 <body>

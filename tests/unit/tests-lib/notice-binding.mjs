@@ -1,4 +1,4 @@
 // The product tests supply a notice receiver at the browser presentation boundary.
 export function withNoticeBinding(script) {
-  return script.replace('const familyNotices = bindNotices(document);', 'const familyNotices = window.notices;');
+  return script.replace('const pageNotices = bindNotices(document);', 'const pageNotices = window.notices;');
 }

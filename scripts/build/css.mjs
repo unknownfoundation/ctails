@@ -68,7 +68,16 @@ function renderStyles(site, root = ROOT) {
     const src = join(root, file);
     if (!sources.exists(src)) { faults.push(`css: no file ${file}`); continue; }
     const tokens = sources.isTokenFile(file) && JSON.parse(sources.read(src, 'utf8'));
-    if (tokens) queriesOf(tokens);
+    if (tokens) {
+      // Resolve width conditions in place, so their declarations retain the authored cascade order.
+      for (const item of tokens.items) if (item.tokens) {
+        item.tokens = item.tokens.flatMap(token => token.$conditions
+          ? JSON.parse(sources.read(join(root, token.$conditions), 'utf8'))
+            .map(({ name, predicate, description }) => ({ name: '--' + name, $value: predicate, $description: description }))
+          : [token]);
+      }
+      queriesOf(tokens);
+    }
     const css = tokens ? tokensCss(tokens) : sources.read(src, 'utf8').replace(NAMED_QUERY, (m, name) => {
       if (queries.has(name)) return `@media ${queries.get(name)}`;
       faults.push(`css: ${file} names the query ${name}, which no tokens file before it holds`); return m;

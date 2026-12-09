@@ -5,7 +5,7 @@ html[data-opening-table] main[data-screen="setup"] > .opening-table { display: g
 .opening-table .mh-small { container-type: normal; color: var(--ink); }
 main[data-screen="setup"] > .table, main[data-screen="end"] > .table { display: none; }
 .mk { inline-size: var(--icon-lg); block-size: var(--icon-lg); flex: none; fill: var(--ok); }
-:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"]) { --fam-h: calc(var(--s-7) + var(--s-1) + var(--family-hair)); }
+:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"]) { --fam-h: calc(var(--s-7) + var(--s-1) + var(--surface-hair)); }
 :root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"]) { --gutter: var(--s-5); --head-h: var(--s-8); --game-portrait: var(--s-7);
       --cw-deck: calc(var(--s-8) + var(--s-5)); --cw-pile: calc(var(--s-8) + var(--s-6)); --lamp-w: calc(var(--s-7) + var(--s-4)); }
 :root:is([data-screen-class="small-desktop"],[data-screen-class="desktop"]) { --face-w: calc(var(--s-8) * 2); }
@@ -22,7 +22,7 @@ body { margin: 0; font: var(--t-1)/var(--lh-text) var(--text); color: var(--ink)
 :focus-visible { outline: var(--focus-w) solid var(--ink); outline-offset: var(--focus-off); }
 /* Script-focused headings and focus returned after a pointer press draw no keyboard ring. */
 [tabindex="-1"]:focus, [data-quiet-focus]:focus-visible { outline: none; }
-a { color: inherit; text-underline-offset: var(--ul-off); text-decoration-thickness: var(--family-hair); }
+a { color: inherit; text-underline-offset: var(--ul-off); text-decoration-thickness: var(--surface-hair); }
 button { font: inherit; color: inherit; cursor: pointer; }
 h1, h2, h3 { font-family: var(--display); line-height: var(--lh-tight); margin: 0; }
 p, ol, ul, dl, dd, fieldset { margin: 0; }
@@ -43,7 +43,7 @@ button.btn { text-align: center; }
   color: var(--paper); font: 800 var(--t-2)/var(--lh-tight) var(--display); text-transform: uppercase; letter-spacing: var(--track); }
 /* every inner scroller has a thin scrollbar in Forest's colours: on paper the thumb in the paper's edge (3.09:1 on
    its track), the track in the paper's well; on the night the thumb green (5.60:1) on the deep night */
-.family-sheet, .set-pages, .r-body, .face { scrollbar-width: thin; scrollbar-color: var(--paper-edge) var(--paper-d); }
+.dialog-sheet, .set-pages, .r-body, .face { scrollbar-width: thin; scrollbar-color: var(--paper-edge) var(--paper-d); }
 .critter svg, .sleep { display: block; overflow: visible; }
 /* a window shorter than 768 in the tablet's arrangement (1280 x 720): shrink the central pieces to leave room for the hands */
 @media (max-height: 47.99rem) { :root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"]) { --default-card-width: calc(var(--s-8) + var(--s-6)); --cw-deck: calc(var(--s-7) + var(--s-3)); --cw-pile: calc(var(--s-8) + var(--s-2)); --lamp-w: var(--s-7); } }
@@ -84,8 +84,8 @@ svg.out { flex: none; inline-size: var(--game-icon); block-size: var(--game-icon
        the face a press on its block, as every raised thing does; a face that turned to the paper they lie on would merge with the ground */
   .tog:hover:not([aria-pressed="true"]):not(:active), .suits button:hover:not(:active),
     .choices .choice-item:hover:not(:has(> button[aria-checked="true"])):not(:active),
-    .set-choice:hover input:not(:checked) + span { translate: 0 calc(var(--family-press-depth) * -1); box-shadow: 0 calc(var(--family-press-depth) * 2) 0 0 var(--blk, var(--paper-edge)); }
-  .game:hover:not(:active) { translate: 0 var(--family-hover-lift); }
+    .set-choice:hover input:not(:checked) + span { translate: 0 calc(var(--control-press-depth) * -1); box-shadow: 0 calc(var(--control-press-depth) * 2) 0 0 var(--blk, var(--paper-edge)); }
+  .game:hover:not(:active) { translate: 0 var(--control-hover-lift); }
   /* an answer under the pointer fills its empty mark with the brown of the answer's own lower edge, the mark's edge kept,
      so the press is foretold in the answer's own colours */
   .choices .choice-item:hover:not(:has(.choice-mark:is([aria-checked="true"], :disabled))) .choice-mark { background: var(--paper-edge); }
@@ -103,5 +103,5 @@ svg.out { flex: none; inline-size: var(--game-icon); block-size: var(--game-icon
 .g-sheet :is(h2, h3) { margin-block-start: var(--s-3); font-size: var(--t-3); }
 /* forced colours: every edge and focus stays */
 @media (forced-colors: active) {
-  .card, .face, .choices .choice-item, .suits button, .set-choice > span, .critter, .tool, .rule, .panel, .leave, .rules { border: var(--family-hair) solid CanvasText; }
+  .card, .face, .choices .choice-item, .suits button, .set-choice > span, .critter, .tool, .rule, .panel, .leave, .rules { border: var(--surface-hair) solid CanvasText; }
 }

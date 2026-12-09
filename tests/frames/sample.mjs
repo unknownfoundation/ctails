@@ -2,7 +2,7 @@
 import { HOME_PAGE, buildAreaPagePath as areaPage, buildCardPagePath as cardPage } from '../../src/cloudsoup/build/paths.mjs';
 import { AREA_FULL, AREA_BRIEF, AREA_EMPTY } from '../../src/cloudsoup/reference/area-services.mjs';
 import { FOLDED_LEVEL } from '../../src/cloudsoup/reference/record-kinds.mjs';
-import { makeDomId } from '../../src/family/lib/addresses.mjs';
+import { makeDomId } from '../../src/shared/lib/addresses.mjs';
 import { resolveServicePanels as servicePanels } from '../../src/cloudsoup/build/prepare-reference-page.mjs';
 
 // Measure strings and lists by length. Keep the first

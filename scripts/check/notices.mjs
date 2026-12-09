@@ -12,7 +12,7 @@
 //                  a page that shows an icon, and no other
 // Each notice equals the words its product uses, except the icon credit which begins with those words and can add
 // generated credits. Linked notices hold an `<a href>` equal to the record’s address. An AWS icon is
-// an element with `data-aws-icon` or an `img` whose `src` has the path part `icons/aws/` (the folder of the family's AWS
+// an element with `data-aws-icon` or an `img` whose `src` has the path part `icons/aws/` (the folder of the shared AWS
 // icons). A notice in the head, a template, a fallback or a `hidden` subtree is no notice.
 //
 // Blind to: the meaning of the site's locale words, an icon drawn inline with no `data-aws-icon`

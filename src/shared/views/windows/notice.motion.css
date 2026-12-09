@@ -1,4 +1,4 @@
 @keyframes notice-enter { from { opacity: 0; transform: translateY(var(--notice-rise)); } }
 @keyframes notice-leave { to { opacity: 0; transform: translateY(var(--notice-rise)); } }
-.family-notice[data-enter] { animation: notice-enter var(--notice-enter) var(--e-out) both; }
-.family-notice[data-leave] { animation: notice-leave var(--notice-leave) var(--e-out) both; }
+.page-notice[data-enter] { animation: notice-enter var(--notice-enter) var(--e-out) both; }
+.page-notice[data-leave] { animation: notice-leave var(--notice-leave) var(--e-out) both; }

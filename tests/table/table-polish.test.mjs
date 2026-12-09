@@ -191,7 +191,7 @@ describe('Forest review table',()=>{
     it('shows the suit heading and its four keys in the footer at '+width,async()=>{
       await open('?state=suit',width);
       assert.equal(await page.js("document.querySelector('#ns-h').getBoundingClientRect().height>2"),true);
-      assert.equal(await page.js("document.querySelectorAll('.name-suit .family-sheet-actions [data-suit]').length"),4);
+      assert.equal(await page.js("document.querySelectorAll('.name-suit .dialog-sheet-actions [data-suit]').length"),4);
     });
     it('keeps the table tools reachable during the question and verdict at '+width,async()=>{
       for(const query of ['?state=played','?game=ladder&state=up']){
@@ -273,12 +273,12 @@ describe('Forest review table',()=>{
     it('starts the replacement before Got it and dismisses each storage notice at '+width,async()=>{
       await open('?notice=1&game=ladder',width);
       assert.equal(await page.js("document.querySelector('#table').dataset.engine"),'ladder');
-      assert.equal(await page.js("document.querySelector('.family-notice:popover-open .notice-words').textContent"),
+      assert.equal(await page.js("document.querySelector('.page-notice:popover-open .notice-words').textContent"),
         'Your saved game couldn’t be restored, so a new one starts.');
       await open('?notice=unavailable',width);
       assert.ok(await page.press("document.querySelector('[data-notice-acknowledge]')"));
       assert.ok(await read(async()=>{
-        const plate=document.querySelector('.family-notice');
+        const plate=document.querySelector('.page-notice');
         for(let attempt=0;attempt<30 && plate.matches(':popover-open');attempt++){
           await new Promise(done=>requestAnimationFrame(done));
         }
@@ -293,7 +293,7 @@ describe('Forest review table',()=>{
         assert.ok(await page.press("document.querySelector('#start')"));
         assert.ok(await read(async()=>{
           for(let attempt=0;attempt<50;attempt++){
-            if(document.querySelector('#set:modal .family-notice:popover-open')) return true;
+            if(document.querySelector('#set:modal .page-notice:popover-open')) return true;
             await new Promise(done=>setTimeout(done,30));
           }
           return false;
@@ -301,7 +301,7 @@ describe('Forest review table',()=>{
       }finally{await page.send('Network.setBlockedURLs',{urls:[]});}
       const hit=await read(async()=>{
         const button=document.querySelector('[data-notice-retry]');
-        await Promise.all(button.closest('.family-notice').getAnimations().map(animation=>animation.finished));
+        await Promise.all(button.closest('.page-notice').getAnimations().map(animation=>animation.finished));
         const {x,y,width,height}=button.getBoundingClientRect();
         return button.contains(document.elementFromPoint(x+width/2,y+height/2));
       });
@@ -310,7 +310,7 @@ describe('Forest review table',()=>{
       assert.ok(await read(async()=>{
         for(let attempt=0;attempt<50;attempt++){
           if(document.querySelector('#table').dataset.engine==='last-card' && !document.querySelector('#set').open &&
-            !document.querySelector('.family-notice:popover-open')) return true;
+            !document.querySelector('.page-notice:popover-open')) return true;
           await new Promise(done=>setTimeout(done,30));
         }
         return false;
@@ -321,11 +321,11 @@ describe('Forest review table',()=>{
       try{
         assert.ok(await page.load(balloonIndex.href,{width,height:heights[width],wait:300,origin:forestOrigin}));
       }finally{await page.send('Page.removeScriptToEvaluateOnNewDocument',{identifier:refusal.identifier});}
-      assert.equal(await page.js("document.querySelector('.family-notice:popover-open .notice-words').textContent"),
+      assert.equal(await page.js("document.querySelector('.page-notice:popover-open .notice-words').textContent"),
         'This browser won’t keep the questions you answered right, so each visit starts over.');
       assert.ok(await page.press("document.querySelector('[data-notice-acknowledge]')"));
       assert.ok(await read(async()=>{
-        const plate=document.querySelector('.family-notice');
+        const plate=document.querySelector('.page-notice');
         for(let attempt=0;attempt<30 && plate.matches(':popover-open');attempt++){
           await new Promise(done=>requestAnimationFrame(done));
         }

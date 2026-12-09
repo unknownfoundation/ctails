@@ -1,7 +1,7 @@
 /* The question clock keeps its counter and bar in the question card. */
 .question .timer { --bar-h: var(--bar-h-late); margin-block-end: var(--heading-gap); }
 .question .timer-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
-  min-block-size: calc(var(--target) + var(--family-press-depth)); }
+  min-block-size: calc(var(--target) + var(--control-press-depth)); }
 .timer-fig { font-variant-numeric: tabular-nums; }
 .question .bar { border-radius: var(--meter-corner); }
 .question .bar-fill { inset-inline-end: auto; inline-size: calc(var(--left) * 100%); border-radius: var(--meter-corner);

@@ -1,10 +1,10 @@
 // Fills the product's folder in dist/ and the shared resources its pages load.
 // A page addresses its files by the folders of dist/; this tool knows where each lives in
 // the repository:
-//   family/animals/…        src/shared/assets/animals/portraits/…   (the animals' portraits)
-//   family/logos/, icons/, fonts/   src/shared/assets/logos/, icons/, fonts/
-//   family/sound/press.js   written, not copied: the family's sound with its press (sound.mjs)
-//   family/…             src/shared/…      (the rest of what the four share)
+//   shared/animals/…        src/shared/assets/animals/portraits/…   (the animals' portraits)
+//   shared/logos/, icons/, fonts/   src/shared/assets/logos/, icons/, fonts/
+//   shared/sound/press.js   written, not copied: the family's sound with its press (sound.mjs)
+//   shared/…             src/shared/…      (the rest of what the four share)
 //   <site>/…                src/<site>/…          (the site's own; its pages are built, not copied)
 // It reads each page's href and src (stylesheets, scripts, pictures, the icon), then each stylesheet's url() and
 // @import, and copies each file once. A link to another page (.html) is not a file to copy: another site is reached
@@ -16,7 +16,7 @@ import { openSourceFiles } from '../repository/source-files.mjs';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, existsSync, unlinkSync, rmdirSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PRESS, familyPress } from './sound.mjs';
+import { PRESS, pressScript } from './sound.mjs';
 import { resolveParts, writeParts } from './parts.mjs';
 import { readApps } from './places.mjs';
 import { firstLoad } from '../lib/first-load.mjs';
@@ -26,21 +26,21 @@ const site = process.argv[2];
 if (!site || !openSourceFiles().hasPath(join('src', site))) { console.error('usage: node scripts/build/dist.mjs <site>'); process.exit(2); }
 const DIST = join(ROOT, 'dist');
 const SITE_DIST = join(DIST, site);
-const FAMILY = join(ROOT, 'src/shared');
+const CROSS_PRODUCT_ROOT = join(ROOT, 'src/shared');
 // a file written here, not copied
-const MADE = { [PRESS.at]: familyPress };
-const CODE_LICENCE = 'family/LICENSE';
-const CONTENT_LICENCE = 'family/LICENSE-CONTENT';
-const FONT_LICENCE = 'family/fonts/ofl.txt';
+const MADE = { [PRESS.at]: pressScript };
+const CODE_LICENCE = 'shared/LICENSE';
+const CONTENT_LICENCE = 'shared/LICENSE-CONTENT';
+const FONT_LICENCE = 'shared/fonts/ofl.txt';
 const FROM = [
   [CONTENT_LICENCE, join(ROOT, 'LICENSE-CONTENT')],
   [CODE_LICENCE, join(ROOT, 'LICENSE')],
-  ['family/animals/', join(FAMILY, 'assets', 'animals', 'portraits')],
-  ['family/logos/', join(FAMILY, 'assets', 'logos')],
-  ['family/icons/', join(FAMILY, 'assets', 'icons')],
-  ['family/fonts/', join(FAMILY, 'assets', 'fonts')],
-  ['family/features/loader.js', join(ROOT, 'src/family/features/loader.js')],
-  ['family/', FAMILY],
+  ['shared/animals/', join(CROSS_PRODUCT_ROOT, 'assets', 'animals', 'portraits')],
+  ['shared/logos/', join(CROSS_PRODUCT_ROOT, 'assets', 'logos')],
+  ['shared/icons/', join(CROSS_PRODUCT_ROOT, 'assets', 'icons')],
+  ['shared/fonts/', join(CROSS_PRODUCT_ROOT, 'assets', 'fonts')],
+  ['shared/features/loader.js', join(ROOT, 'src/shared/features/loader.js')],
+  ['shared/', CROSS_PRODUCT_ROOT],
   [`${site}/`, join(ROOT, 'src', site)],
   ...readApps(ROOT, undefined, openSourceFiles()).filter((s) => s !== site).map((s) => [`${s}/`, join(DIST, s)]),
 ];
@@ -96,8 +96,8 @@ for (const page of pages) {
   }
 }
 // The files a site's script asks for at run time, by an address it builds (Cloud Forest's "another animal" sets
-// '../family/animals/' + a + '.svg'): no page names them, so the site lists them in the `dist` part of its
-// src/<site>/build.json, { "files": ["family/animals/owl.svg", …] }, each a path in dist/.
+// '../shared/animals/' + a + '.svg'): no page names them, so the site lists them in the `dist` part of its
+// src/<site>/build.json, { "files": ["shared/animals/owl.svg", …] }, each a path in dist/.
 const build = JSON.parse(openSourceFiles().read(join(ROOT, 'src', site, 'build.json'), 'utf8'));
 const extra = build.dist;
 if (extra) for (const f of extra.files) take(join(DIST, f));
@@ -107,7 +107,7 @@ if (extra?.deferredFiles) {
 }
 // Copyright and licence notices travel with the files they cover without adding a first-load request.
 for (const notice of [CODE_LICENCE, CONTENT_LICENCE]) take(join(DIST, notice));
-if ([...copied].some(path => /^family\/fonts\/.*\.(?:woff2?|ttf|otf)$/i.test(path))) take(join(DIST, FONT_LICENCE));
+if ([...copied].some(path => /^shared\/fonts\/.*\.(?:woff2?|ttf|otf)$/i.test(path))) take(join(DIST, FONT_LICENCE));
 // The site's parts of the data (the `parts` of its build.json, written by parts.mjs), only where it names them: the list
 // of parts and each part go into dist/, and the budget of a part and of a page's first load is held.
 let partsWritten = null;

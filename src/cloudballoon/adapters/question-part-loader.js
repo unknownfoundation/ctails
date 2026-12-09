@@ -1,5 +1,5 @@
   // Reuse a checked part across setup requests, not an unchecked response.
-  const loader = window.FamilyParts.start({ base: 'parts/' });
+  const loader = window.CTales.parts.start({ base: 'parts/' });
   const decodedAreas = new Map();
   async function readArea(id, retry) {
     if (decodedAreas.has(id)) return decodedAreas.get(id);

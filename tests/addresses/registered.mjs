@@ -59,13 +59,13 @@ export function reachedState(request, ...visit) {
         visible('main .rules-page') && visible('main h1') && find('main h1').textContent.trim());
     }
     if (!document.documentElement.classList.contains('js') ||
-        document.documentElement.hasAttribute('data-opening-table') || visible('.family-notice[data-kind=error]:popover-open')) return false;
+        document.documentElement.hasAttribute('data-opening-table') || visible('.page-notice[data-kind=error]:popover-open')) return false;
     const askedScreen = query.get('screen'), game = query.get('game') ?? 'last-card';
     const step = Number(query.get('step'));
     const screen = askedScreen === 'end' ? 'end' :
       step || askedScreen === 'setup' || !state ? 'setup' : 'play';
     if (query.get('notice') === '1') return find('main')?.dataset.screen === 'play' &&
-      find('#table')?.dataset.engine === game && visible('.family-notice:popover-open [data-label="notice.lost"]');
+      find('#table')?.dataset.engine === game && visible('.page-notice:popover-open [data-label="notice.lost"]');
     if (find('main')?.dataset.screen !== screen) return false;
     if (query.has('dialog') && !visible('#' + CSS.escape(query.get('dialog')))) return false;
     const seats = query.get('seats');
@@ -119,8 +119,8 @@ export function reachedState(request, ...visit) {
           (!seats || setup.dataset.seats === seats);
       }
       return visible('.g-open[data-game=last-card]') &&
-        (query.get('notice') !== 'unavailable' || visible('.family-notice:popover-open [data-label="notice.store"]')) &&
-        (query.get('notice') !== 'tabs' || visible('.family-notice:popover-open [data-label="notice.tabs"]'));
+        (query.get('notice') !== 'unavailable' || visible('.page-notice:popover-open [data-label="notice.store"]')) &&
+        (query.get('notice') !== 'tabs' || visible('.page-notice:popover-open [data-label="notice.tabs"]'));
     }
     const table = find('#table')?.dataset;
     if (table?.engine !== game || !table.gstate) return false;
@@ -192,7 +192,7 @@ export function reachedState(request, ...visit) {
     if (state === 'setup') {
       if (!visible('#d-set')) return false;
       const load = query.get('load');
-      if (load === 'failed') return Boolean(find('.family-notice:popover-open [data-label="notice.questions"]'));
+      if (load === 'failed') return Boolean(find('.page-notice:popover-open [data-label="notice.questions"]'));
       if (load === 'loading') return Boolean(find('#d-set [role=status]:is([data-label="setup.loading"], [data-label="setup.loadingAll"])'));
       if (query.has('length') && find('#d-set input[name=len]:checked')?.value !== query.get('length')) return false;
       if (query.has('time') && find('#d-set input[name=time]:checked')?.value !== query.get('time')) return false;
@@ -200,7 +200,7 @@ export function reachedState(request, ...visit) {
     }
     if (query.get('dialog') === 'away' && !visible('#d-away')) return false;
     if (query.has('dialog') && query.get('dialog') !== 'away' && !visible('#d-' + CSS.escape(query.get('dialog')))) return false;
-    if (query.get('notice') === '1' && !visible('.family-notice:popover-open')) return false;
+    if (query.get('notice') === '1' && !visible('.page-notice:popover-open')) return false;
     if (!state || state === 'home') return world.dataset.state === 'home' && visible('#home button[data-area]');
     const catalogue = readJson('catalogue');
     const countOf = element => element?.textContent.match(/\d+/g)?.map(Number) ?? [];

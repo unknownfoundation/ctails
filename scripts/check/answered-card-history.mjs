@@ -7,7 +7,7 @@ import { APPS, ROOT, read, rel, report, walk } from './lib.mjs';
 const CLEAR_ANSWERED = /\b(?:reset|clear)[\s_.-]*(?:(?:the|all)[\s_-]+)?(?:answered(?:[\s_.-]*(?:cards|questions))?|(?:card|question|answer)[\s_.-]*history|questions|deck)\b|\bdata-opens\s*=\s*\\?['"]?clear\b|\bcommitRestarts\b/i;
 const TEXT = /\.(?:m?js|json|css|html|svg)$/;
 const sources = openSourceFiles(ROOT);
-const family = ['src/family', 'src/shared'].flatMap(folder => walk(join(ROOT, folder), name => TEXT.test(name)));
+const sharedFiles = ['src/shared'].flatMap(folder => walk(join(ROOT, folder), name => TEXT.test(name)));
 const products = APPS.flatMap(app => {
   const folder = join(ROOT, 'src', app);
   const entries = sources.list(folder).filter(path => path.endsWith('.js')).map(path => join(ROOT, path));
@@ -15,7 +15,7 @@ const products = APPS.flatMap(app => {
     walk(join(folder, role), (name, path) => TEXT.test(name) && !(role === 'styles' && sources.isTokenFile(path))));
   return [...entries, ...roles];
 });
-const files = [...family, ...products];
+const files = [...sharedFiles, ...products];
 const findings = [];
 
 for (const file of files) {

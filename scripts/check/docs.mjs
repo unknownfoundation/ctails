@@ -46,7 +46,7 @@ const npmScripts = pathExists(packageFile) ? JSON.parse(read(packageFile)).scrip
 // the generators are the tree's own, so a planted copy renders its own registries
 const GENERATORS = join(ROOT, 'scripts', 'generate');
 const supplementNames = new Set();
-for (const folder of [join(ROOT, 'src/family'), join(ROOT, 'src/shared'), ...ALL_APPS.map(site => join(ROOT, 'src', site))]) {
+for (const folder of [join(ROOT, 'src/shared'), ...ALL_APPS.map(site => join(ROOT, 'src', site))]) {
   for (const file of walk(join(folder, 'supplements'), name => name.endsWith('.json'))) supplementNames.add(basename(file));
 }
 
@@ -96,7 +96,7 @@ function codePathExists(doc, path) {
   const app = ALL_APPS.includes(site) ? `src/${site}` : null;
   const appDirs = app ? [app, `${app}/assets`, `${app}/config`, `data/${site}`, `data/${site}/content`, `docs/${site}`] : [];
   const family = doc.startsWith('docs/family/');
-  const subjects = [documentFolder, ...appDirs, ...(family ? ['src/family', 'src/shared', 'docs/family'] : [])];
+  const subjects = [documentFolder, ...appDirs, ...(family ? ['src/shared', 'docs/family'] : [])];
   if (subjects.some(folder => sourcePathExists(posix.normalize(posix.join(folder, path))))) return true;
 
   if (path === 'dist') return app ? files.has(`${app}/build.json`) : files.has('scripts/build/site.mjs');

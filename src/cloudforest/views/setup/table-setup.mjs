@@ -7,7 +7,7 @@ import { CONFIG } from '../../build/config.mjs';
 import { areaNames, forest, ruleBook } from '../../build/page-data.mjs';
 import { ANIMALS, SEATS, findPlayer } from '../../build/content.mjs';
 import { renderClockReading } from '../../build/figures.mjs';
-import { RING, ANSWERS_ALOUD } from '../../engine/seats.mjs';
+import { RING, ANSWERS_ALOUD } from '../../engine/game-vocabulary.mjs';
 
 const areas = forest.parts.map(({id,cards}) => ({id,cards:cards.length}));
 const nameSuggestions = forest.names;
@@ -130,7 +130,7 @@ ${areas.map(renderAreaChip).join('\n')}
 export function renderTableSetup(book = ruleBook) {
   const answerTimer = book.shared.timer;
   const gameId = CONFIG.firstGame;
-  return `<dialog class="family-sheet set" id="set" aria-labelledby="set-h" data-page="1" data-measure="min" data-game="${gameId}" data-seats="${SEAT_SETTINGS.chosen}" data-names="${E(forest.names.join('|'))}" hidden>
+  return `<dialog class="dialog-sheet set" id="set" aria-labelledby="set-h" data-page="1" data-measure="min" data-game="${gameId}" data-seats="${SEAT_SETTINGS.chosen}" data-names="${E(forest.names.join('|'))}" hidden>
   <header class="table-setup-head sheet-head">
     ${use('gm-' + gameId, 'set-mark', 'focusable')}
     <div class="set-heading">
@@ -141,11 +141,11 @@ export function renderTableSetup(book = ruleBook) {
   </header>
   <div class="set-pages">
 ${renderPortraitChoices()}${renderSeatSettingsPage()}${renderGameSettingsPage(answerTimer)}  </div>
-  <footer class="set-foot family-sheet-actions family-sheet-foot family-sheet-actions-setup">
+  <footer class="set-foot dialog-sheet-actions dialog-sheet-foot dialog-sheet-actions-setup">
     <button class="btn btn-quiet set-back" type="button"><span data-label="common.back">${T('common.back')}</span></button>
-    <button class="btn set-next" data-family-main type="button"><span data-label="setup.next">${T('setup.next')}</span></button>
+    <button class="btn set-next" data-page-main type="button"><span data-label="setup.next">${T('setup.next')}</span></button>
     <p class="start-reason" role="status" hidden></p>
-    <button class="btn set-start" data-family-main id="start" type="button" hidden disabled aria-disabled="true"><span data-label="setup.start">${T('setup.start')}</span></button>
+    <button class="btn set-start" data-page-main id="start" type="button" hidden disabled aria-disabled="true"><span data-label="setup.start">${T('setup.start')}</span></button>
   </footer>
 </dialog>
 

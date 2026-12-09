@@ -24,7 +24,7 @@
   --button-block-x: var(--button-shadow-x, var(--pr-dx, 0px));
 }
 :is(.btn, .pr) {
-  --button-depth: var(--button-shadow-depth, var(--family-press-depth));
+  --button-depth: var(--button-shadow-depth, var(--control-press-depth));
   --button-corner: var(--pr-r, var(--button-radius, var(--r-2)));
   position: relative; display: var(--button-display, inline-flex); padding: 0 0 var(--button-depth); border: 0; border-radius: var(--button-corner);
   background: none; color: inherit; font: inherit; text-align: center; cursor: pointer;
@@ -39,7 +39,7 @@
 .btn > span { padding: var(--button-padding, var(--button-default-padding)); }
 .pr > .pr-face { padding: var(--press-padding, var(--button-padding, var(--button-default-padding))); }
 .btn:is(:hover, .is-hover) > span, .pr:is(:hover, .is-hover) > .pr-face {
-  transform: translateY(var(--family-hover-lift));
+  transform: translateY(var(--control-hover-lift));
   background: var(--pr-face-hover, var(--button-face)); color: var(--pr-ink-hover, var(--button-ink));
 }
 .btn:is(:active, .is-down) > span, .pr:is(:active, .is-down) > .pr-face {
@@ -56,7 +56,7 @@
 :is(.btn:is(:disabled, [aria-disabled=true]), .pr:has(> input:disabled))::before { opacity: 0; }
 :is(.btn:is(:disabled, [aria-disabled=true]) > span, .pr:has(> input:disabled) > .pr-face) {
   background: var(--l-well); color: var(--l-soft); transform: translate(var(--button-shadow-x, 0px), var(--button-depth));
-  outline: var(--family-hair) solid var(--l-soft); outline-offset: calc(var(--family-hair) * -1);
+  outline: var(--surface-hair) solid var(--l-soft); outline-offset: calc(var(--surface-hair) * -1);
 }
 :is(.btn:is(:disabled, [aria-disabled=true]):has(> input) > span, .pr:has(> input:disabled) > .pr-face) { text-decoration: line-through; }
 /* A decorative leading mark has an equal slot at the other end of the label. */

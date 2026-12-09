@@ -11,7 +11,7 @@
      --fam-disc  the disc under the current logo     --fam-focus  the ring     --fam-hover  the plate under a pointer */
 
 /* The bar and the window use the same height, including the rule below the bar. */
-:root { --bar-height: calc(var(--s-7) + var(--s-1)); --bar-end: calc(var(--bar-height) + var(--family-hair)); }
+:root { --bar-height: calc(var(--s-7) + var(--s-1)); --bar-end: calc(var(--bar-height) + var(--surface-hair)); }
 @media (max-width: 40rem) { :root { --bar-height: var(--s-8); } }
 
 .fam {
@@ -21,14 +21,14 @@
   --fam-half: calc(var(--s-1) / 2);
   position: relative; z-index: var(--layer-bar); container: fam / inline-size;
   background: var(--fam-bg); color: var(--fam-ink);
-  border-block-end: var(--family-hair) solid var(--fam-line, currentColor);
+  border-block-end: var(--surface-hair) solid var(--fam-line, currentColor);
   font-family: "Atkinson Hyperlegible", system-ui, sans-serif; font-size: var(--t-1); line-height: 1;
 }
 .fam ul { display: flex; align-items: stretch; gap: var(--s-1); box-sizing: border-box; block-size: var(--bar-height);
   margin: 0; padding: 0 var(--s-3); list-style: none; inline-size: 100%; }
 .fam li { display: flex; }
 
-body:has(:modal, [data-window-open], dialog[open]:not(.family-sheet-reading)) {
+body:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) {
   /* Keep the opener at the same document position while pinning the bar in the viewport. */
   &::before { content: ""; display: block; flex: none; block-size: var(--bar-end); }
   & .fam { position: fixed; inset: 0 0 auto; }
@@ -101,7 +101,7 @@ body:has(:modal, [data-window-open], dialog[open]:not(.family-sheet-reading)) {
 @container fam (40rem < width < 48rem) {
   .fam ul { --fam-disc-s: calc(var(--s-6) - var(--s-1)); }
   .fam-item { gap: var(--s-1); padding-inline: var(--s-1); }
-  .fam-name, .fam-title { font-size: var(--family-wordmark-narrow); }
+  .fam-name, .fam-title { font-size: var(--wordmark-narrow-base); }
   .fam-project { padding-inline: var(--s-1); }
 }
 /* a phone: four equal cells, the logo above the product's one word; the round button keeps its target */
@@ -115,8 +115,8 @@ body:has(:modal, [data-window-open], dialog[open]:not(.family-sheet-reading)) {
   .fam-item::before { inset: var(--s-1) var(--fam-half); }
   .fam li.fam-end { gap: 0; }
   /* the product's one word only, a little smaller, so the longest ("Balloon") stands inside its plate */
-  .fam-name { --fam-name-size: var(--family-wordmark-narrow); }
-  .fam-name > .fam-cloud { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .fam-name { --fam-name-size: var(--wordmark-narrow-base); }
+  .fam-name > .fam-cloud { position: absolute; inline-size: var(--surface-hair); block-size: var(--surface-hair); margin: 0; overflow: hidden; clip-path: inset(50%); }
   .fam-maker { display: none; }
 }
 @container fam (max-width: 21rem) {

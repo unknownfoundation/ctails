@@ -21,7 +21,7 @@ import { pathExists, ROOT, ALL_APPS, APPS, only, rel, read, report, localPath } 
 import { openSourceFiles } from '../repository/source-files.mjs';
 
 
-const FAMILY_FOLDER = join(ROOT, 'src/shared', 'supplements');
+const CROSS_PRODUCT_FOLDER = join(ROOT, 'src/shared', 'supplements');
 const KEYS = ['holds', 'task', 'values'];
 const SUPPLEMENT_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const CALENDAR_DAY_LENGTH = 'YYYY-MM-DD'.length;
@@ -31,7 +31,7 @@ if (process.argv.some(arg => /^--tasks(?:=|$)/.test(arg))) {
   process.exit(2);
 }
 const taskRegister = site => join(ROOT, 'data', site, 'task-ids.json');
-const familyTaskRegisters = ALL_APPS.filter(site => site.startsWith('cloud')).map(taskRegister);
+const crossProductTaskRegisters = ALL_APPS.filter(site => site.startsWith('cloud')).map(taskRegister);
 
 const findings = [];
 let supplementsRead = 0;
@@ -147,11 +147,11 @@ for (const a of APPS) {
   for (const f of present.filter((p) => p.endsWith('.json'))) checkSupplement(join(folder, f), [taskRegister(a)]);
 }
 
-// the family's folder, read whole when the run is not narrowed to one site
+// the shared folder, read whole when the run is not narrowed to one site
 if (!only) {
-  for (const f of filesOf(FAMILY_FOLDER)) {
-    if (!f.endsWith('.json')) { findings.push(`${rel(join(FAMILY_FOLDER, f))}: a supplements folder holds .json files alone`); continue; }
-    checkSupplement(join(FAMILY_FOLDER, f), familyTaskRegisters);
+  for (const f of filesOf(CROSS_PRODUCT_FOLDER)) {
+    if (!f.endsWith('.json')) { findings.push(`${rel(join(CROSS_PRODUCT_FOLDER, f))}: a supplements folder holds .json files alone`); continue; }
+    checkSupplement(join(CROSS_PRODUCT_FOLDER, f), crossProductTaskRegisters);
   }
 }
 

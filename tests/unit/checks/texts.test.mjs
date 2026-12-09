@@ -627,8 +627,8 @@ describe('texts check', () => {
       'scripts/check/texts/sites.json': ['cloudsoup'],
       'scripts/check/texts/allowed.json': [],
       'src/cloudsoup/build.json': { parts: { out: 'cloudsoup/later', files } },
-      'dist/cloudsoup/later/rows.js': 'window.FamilyParts.register("rows", {cards:[{html:"<p>Fixture word</p>"}]});',
-      'input/absent.js': 'window.FamilyParts.register("absent", "<p>Source only</p>");',
+      'dist/cloudsoup/later/rows.js': 'window.CTales.parts.register("rows", {cards:[{html:"<p>Fixture word</p>"}]});',
+      'input/absent.js': 'window.CTales.parts.register("absent", "<p>Source only</p>");',
     });
     const result = runCheck('texts', root);
     assert.equal(result.code, 1);
@@ -644,8 +644,8 @@ describe('texts check', () => {
       'scripts/check/texts/sites.json': ['cloudsoup'],
       'scripts/check/texts/allowed.json': [{ ...soupRow, files: ['cloudsoup/later/rows.js'] }],
       'src/cloudsoup/build.json': { parts: { out: 'cloudsoup/later', files } },
-      'dist/cloudsoup/later/rows.js': `window.FamilyParts.register("rows", ${JSON.stringify([separator, separator])});`,
-      'dist/cloudsoup/later/other.js': `window.FamilyParts.register("other", ${JSON.stringify([separator])});`,
+      'dist/cloudsoup/later/rows.js': `window.CTales.parts.register("rows", ${JSON.stringify([separator, separator])});`,
+      'dist/cloudsoup/later/other.js': `window.CTales.parts.register("other", ${JSON.stringify([separator])});`,
     });
     const result = runCheck('texts', root);
     assert.equal(result.code, 1, result.stderr);
@@ -670,7 +670,7 @@ describe('texts check', () => {
       'src/cloudforest/locales/a.json': { b: 'Title' },
       'scripts/check/texts/allowed.json': [],
       ...Object.fromEntries(Object.entries(data).map(([name, value]) =>
-        ['dist/cloudforest/parts/' + name + '.js', `window.FamilyParts.register(${JSON.stringify(name)}, ${JSON.stringify(value)});`])),
+        ['dist/cloudforest/parts/' + name + '.js', `window.CTales.parts.register(${JSON.stringify(name)}, ${JSON.stringify(value)});`])),
     });
     const result = runCheck('texts', root, ['cloudforest', '--dry']);
     assert.equal(result.code, 1);
@@ -691,7 +691,7 @@ describe('texts check', () => {
       'src/cloudballoon/locales/kind.json': { what: 'What' },
       'src/cloudballoon/locales/common.json': { newTab: 'New tab' },
       'dist/cloudballoon/index.html': '<p data-label="kind.what">What</p>',
-      'dist/cloudballoon/parts/sample.js': `window.FamilyParts.register("sample", "${content}");`,
+      'dist/cloudballoon/parts/sample.js': `window.CTales.parts.register("sample", "${content}");`,
     });
     const result = runCheck('texts', root);
     assert.equal(result.code, 1);
@@ -754,8 +754,8 @@ describe('texts check', () => {
 
   it('takes a word from the family where the site’s file of the same name lacks the key, and a key’s number as a position in a list', () => {
     const pageText = '<html><body><h1 data-label="a.b">Title</h1><p data-label="a.c">Family</p><p data-label="a.lines.1">Second</p><i class="sep">·</i></body></html>';
-    const familyWords = { 'src/shared/locales/a.json': { c: 'Family', lines: ['First', 'Second'] } };
-    const result = runCheck('texts', treeWithRecords(pageText, undefined, familyWords), ['cloudsoup', '--dry']);
+    const crossProductWords = { 'src/shared/locales/a.json': { c: 'Family', lines: ['First', 'Second'] } };
+    const result = runCheck('texts', treeWithRecords(pageText, undefined, crossProductWords), ['cloudsoup', '--dry']);
     assert.equal(result.code, 0, result.lines.join('\n'));
   });
 

@@ -11,8 +11,8 @@
   function hideDialog() {
     if (dialog === set) {
       requestNumber++;
-      familyNotices.withdraw(openSet);
-      familyNotices.withdraw(startVisit);
+      pageNotices.withdraw(openSet);
+      pageNotices.withdraw(startVisit);
     }
     const closing = dialog;
     dialog = null;

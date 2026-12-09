@@ -25,11 +25,11 @@ export default () => `<div class="cover" id="cover">
     <p class="pause-reason" data-label="cover.slept" hidden>${T('cover.slept')}</p>
   </div>
 </div>
-<dialog id="leave" class="family-sheet family-sheet-confirmation leave" role="alertdialog" aria-labelledby="leave-h" aria-describedby="leave-owl">
+<dialog id="leave" class="dialog-sheet dialog-sheet-confirmation leave" role="alertdialog" aria-labelledby="leave-h" aria-describedby="leave-owl">
   <header class="sheet-head"><h2 id="leave-h" data-label="leave.title">${T('leave.title')}</h2></header>
   <p id="leave-owl"></p>
-  <footer class="family-sheet-actions family-sheet-actions-natural">
-    <button class="btn btn-quiet" type="button" data-go="resume" data-family-main autofocus>${wordSpan('leave.keep')}</button>
+  <footer class="dialog-sheet-actions dialog-sheet-actions-natural">
+    <button class="btn btn-quiet" type="button" data-go="resume" data-page-main autofocus>${wordSpan('leave.keep')}</button>
     <button class="btn btn-quiet" type="button" data-go="replay">${wordSpan('leave.restart')}</button>
     <a class="btn btn-leave" href="index.html">${wordSpan('common.leave')}</a>
   </footer>

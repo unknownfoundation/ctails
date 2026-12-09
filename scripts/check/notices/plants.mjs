@@ -34,9 +34,9 @@ const plant = (name, body, expect = []) => ({ name, pages: { 'index.html': page(
 
 export const PLANTS = [
   plant('every notice, no icon', EVERY),
-  plant('every notice, an icon and its credit', [...EVERY, NOTICES.icons, '<img src="../family/icons/aws/Arch_Amazon-S3_64.svg" alt="">']),
+  plant('every notice, an icon and its credit', [...EVERY, NOTICES.icons, '<img src="../shared/icons/aws/Arch_Amazon-S3_64.svg" alt="">']),
   plant('every notice, an icon set by its mark and its credit', [...EVERY, NOTICES.icons, '<svg data-aws-icon="Arch_Amazon-S3_64.svg"></svg>']),
-  plant('an icon of the site’s own is no AWS icon', [...EVERY, '<img src="../family/icons/own/cloud.svg" alt="">']),
+  plant('an icon of the site’s own is no AWS icon', [...EVERY, '<img src="../shared/icons/own/cloud.svg" alt="">']),
   plant('a notice set aside in a template is no notice', [...EVERY, '<template><p data-notice="icons">Icons</p></template>', '<img src="x/icons/aws/a.svg" alt="">'], ['holds no element marked data-notice="icons"']),
   plant('no notice that the site is unofficial', without('unofficial'), ['holds no element marked data-notice="unofficial"']),
   plant('no notice of AWS’s marks', without('marks'), ['holds no element marked data-notice="marks"']),
@@ -46,7 +46,7 @@ export const PLANTS = [
   plant('a notice of the marks without its link', [...without('marks'), NOTICES.marks.replace(/<a[^>]+>|<\/a>/g, '')], [`holds no link to ${AWS.trademark_guidelines}`]),
   plant('a notice of the marks with a copy of the address, off by a letter', [...without('marks'), NOTICES.marks.replace(AWS.trademark_guidelines, AWS.trademark_guidelines + 's')], [`holds no link to ${AWS.trademark_guidelines}`]),
   plant('a notice of the licence without its link', [...without('textLicence'), NOTICES.textLicence.replace(/<a[^>]+>|<\/a>/g, '')], [`holds no link to ${AWS.documentation_licence}`]),
-  plant('an icon and no credit', [...EVERY, '<img src="../family/icons/aws/Arch_Amazon-S3_64.svg" alt="">'], ['shows an AWS icon (line 13) and holds no element marked data-notice="icons"']),
+  plant('an icon and no credit', [...EVERY, '<img src="../shared/icons/aws/Arch_Amazon-S3_64.svg" alt="">'], ['shows an AWS icon (line 13) and holds no element marked data-notice="icons"']),
   plant('an icon marked and no credit', [...EVERY, '<svg data-aws-icon="a.svg"></svg>'], ['holds no element marked data-notice="icons"']),
   plant('an icon and a credit without its link', [...EVERY, NOTICES.icons.replace(/<a[^>]+>|<\/a>/g, ''), '<img src="a/icons/aws/x.svg" alt="">'], [`holds no link to ${AWS.architecture_icons}`]),
   plant('a notice the contract does not know', [...EVERY, '<p data-notice="trust-us">Trust us</p>'], ['names no notice of the contract']),

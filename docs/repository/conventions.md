@@ -4,7 +4,7 @@ Use these homes and names when adding a page, component, test or document. The [
 
 ## File Layout
 
-Each product lives under `src/<site>/`. Its code folders sit beside its settings, records and build manifest. Shared source lives under `src/family/`. Scripts, tests, documentation, the assembled `dist/`, package metadata, the README and the licences live at the repository root. The paths in the table are relative to that root.
+Each product lives under `src/<site>/`. Its code folders sit beside its settings, records and build manifest. Shared source lives under `src/shared/`. Scripts, tests, documentation, the assembled `dist/`, package metadata, the README and the licences live at the repository root. The paths in the table are relative to that root.
 
 | Place | Holds |
 |---|---|
@@ -16,7 +16,7 @@ Each product lives under `src/<site>/`. Its code folders sit beside its settings
 | `src/<site>/locales/` | Product [interface words](../family/locales.md), one file per namespace. |
 | `src/<site>/pages.json` | Addressable pages, states and review counterparts. |
 | `docs/` | Product, family and repository documentation. |
-| `src/family/` | [Shared resources](../family/contract.md#shared-files), reusable browser behaviour and family artwork. |
+| `src/shared/` | [Shared resources](../family/contract.md#shared-files), reusable browser behaviour and family artwork. |
 
 ### Dataset Fingerprint
 
@@ -93,7 +93,7 @@ Use details and summary for a disclosure, or a button with `aria-expanded` and a
 
 ### Page Registry
 
-The page registry connects a path to the ways it opens. Edit it when adding a page, parameter or review state. Browser features use the registered parameter names. The shared listener reads the family map before a product map. The product map lists bindings specific to that product. A window marks its primary or safe button with `data-family-main`.
+The page registry connects a path to the ways it opens. Edit it when adding a page, parameter or review state. Browser features use the registered parameter names. The shared listener reads the family map before a product map. The product map lists bindings specific to that product. A window marks its primary or safe button with `data-page-main`.
 
 ```text
 src/shared/config/keyboard.json

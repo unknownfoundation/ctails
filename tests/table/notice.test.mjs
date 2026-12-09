@@ -16,7 +16,7 @@ function readNotice() {
     const [lr,lg,lb] = [r,g,b].map(channel => { const value = channel/255; return value <= 0.03928 ? value/12.92 : ((value+0.055)/1.055)**2.4; });
     return 0.2126*lr+0.7152*lg+0.0722*lb;
   };
-  const notice = document.querySelector('.family-notice:popover-open');
+  const notice = document.querySelector('.page-notice:popover-open');
   const action = notice.querySelector('.notice-action:not([hidden])');
   const face = action.querySelector(':scope > span');
   const [light,dark] = face ? [toChannels(getComputedStyle(face).color),toChannels(getComputedStyle(face).backgroundColor)].map(luminance).sort((a,b) => b-a) : [1,1];
@@ -39,10 +39,10 @@ describe('The notice for a game the browser cannot save',()=>{
   it('keeps only the newest waiting information and ignores a replaced retry result',async()=>{
     await openTable(page,'',1440);
     const observed = await page.js(`(${async function exerciseQueue(bind) {
-      const host = document.getElementById('family-notices');
+      const host = document.getElementById('page-notices');
       host.replaceWith(host.cloneNode(true));
       const notices = bind(document);
-      const plate = document.querySelector('.family-notice');
+      const plate = document.querySelector('.page-notice');
       const retry = plate.querySelector('[data-notice-retry]');
       const close = plate.querySelector('.notice-close');
       const words = () => plate.querySelector('.notice-words').textContent;
@@ -77,7 +77,7 @@ describe('The notice for a game the browser cannot save',()=>{
   for (const width of WIDTHS) {
     it('shows the words of its action on a face of their own, legible, at '+width,async()=>{
       await openTable(page,'?notice=unavailable',width);
-      await page.js("Promise.all(document.querySelector('.family-notice').getAnimations().map(motion => motion.finished))");
+      await page.js("Promise.all(document.querySelector('.page-notice').getAnimations().map(motion => motion.finished))");
       const found = await page.js(`(${readNotice})()`);
       assert.equal(found.hasFace,true,'the action has no face for its words');
       assert.equal(found.faceWords,'Got it');
@@ -90,8 +90,8 @@ describe('The notice for a game the browser cannot save',()=>{
       assert.notEqual(found.barPosition,'fixed','a standalone notice does not pin the bar');
       assert.equal(found.holdsFocus,false,'a standalone notice does not take focus');
       await page.press('document.querySelector("[data-notice-acknowledge]")');
-      await page.js("Promise.all(document.querySelector('.family-notice').getAnimations().map(motion => motion.finished))");
-      assert.equal(await page.js('Boolean(document.querySelector(".family-notice:popover-open"))'),false);
+      await page.js("Promise.all(document.querySelector('.page-notice').getAnimations().map(motion => motion.finished))");
+      assert.equal(await page.js('Boolean(document.querySelector(".page-notice:popover-open"))'),false);
       assert.ok(found.contrast>=CONTRAST_AT_LEAST,'the words are at '+found.contrast.toFixed(2)+':1 on their face');
     });
   }

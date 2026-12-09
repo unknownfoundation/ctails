@@ -1,5 +1,5 @@
 // Next to go: the dated entries that close soonest after the day, each its name (a link to its row) and its date.
-import { makeDomId } from '../../../family/lib/addresses.mjs';
+import { makeDomId } from '../../../shared/lib/addresses.mjs';
 import { DAY_END, FIELD_ENDS, GROUP_AHEAD } from '../../chronology/register-vocabulary.mjs';
 import { resolveDateWordKey } from '../../chronology/entry-status.mjs';
 import { renderDaysLeft, renderDay } from './date-text.mjs';

@@ -11,7 +11,7 @@ import {createTableEngine as tableEngine} from '../../src/cloudforest/engine/tab
 import {buildReviewPosition as reviewPosition} from '../../src/cloudforest/build/review-position.mjs';
 import {collectGame as collect} from '../../src/cloudforest/engine/games/game-collect.mjs';
 import {lastCardGame} from '../../src/cloudforest/engine/games/game-last-card.mjs';
-import {snapshotKey,CURRENT_GAME_KEY} from '../../src/cloudforest/adapters/table-snapshot.mjs';
+import {snapshotKey,CURRENT_GAME_KEY} from '../../src/cloudforest/adapters/checkpoint-keys.mjs';
 import {seatsForTable} from '../../src/cloudforest/engine/table-seats.mjs';
 import { createSeededRandom as seeded } from '../../src/shared/adapters/random.mjs';
 
@@ -240,7 +240,7 @@ describe('The Forest table in motion',()=>{
     assert.equal(await page.js("document.querySelectorAll('.deck-arrow:not([hidden])').length"),1);
     const hand=snapshot+'.zones["hand:'+receiver+'"]';
     if(rank==='K') await page.js(`(()=>{
-      const sound=window.ForestSound, original=sound.play.bind(sound);
+      const sound=window.CTales.forestSound, original=sound.play.bind(sound);
       if(!sound.isOn()) document.querySelector('.fam-sound').click();
       window.shuffleCues=[];
       sound.play=(name,after)=>{
@@ -481,13 +481,13 @@ describe('The Forest table in motion',()=>{
     const {table}=reviewPosition(collect,new URLSearchParams('seats=2'));
     table.fingerprint='another-build';
     await savedOpening(page,table);
-    await until(page,"document.querySelector('.family-notice:popover-open [data-label=\"notice.lost\"]')");
+    await until(page,"document.querySelector('.page-notice:popover-open [data-label=\"notice.lost\"]')");
     await until(page,"document.querySelector('#main').dataset.screen==='play'");
     const fresh=await page.js(snapshot);
     assert.deepEqual(await page.js(
-      "Array.from(document.querySelectorAll('.family-notice:popover-open button:not([hidden])'), button => button.textContent.trim())"),['Got it']);
+      "Array.from(document.querySelectorAll('.page-notice:popover-open button:not([hidden])'), button => button.textContent.trim())"),['Got it']);
     assert.ok(await page.press("document.querySelector('[data-notice-acknowledge]')"));
-    await until(page,"!document.querySelector('.family-notice:popover-open')");
+    await until(page,"!document.querySelector('.page-notice:popover-open')");
     assert.equal((await page.js(snapshot)).tableId,fresh.tableId);
     assert.equal(fresh.game,table.game);
     assert.notEqual(fresh.tableId,table.tableId);

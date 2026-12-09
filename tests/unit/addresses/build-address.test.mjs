@@ -1,4 +1,4 @@
-// Unit tests of buildAddress (src/family/lib/addresses.mjs), written from its rule.
+// Unit tests of buildAddress (src/shared/lib/addresses.mjs), written from its rule.
 //
 // The rule, in claims:
 //   1. An address is the page's path under the built root, then `?` and the parameters, then `#` and the anchor; a
@@ -16,7 +16,7 @@
 //      anchor that is not a non-empty string.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAddress, makeDomId } from '../../../src/family/lib/addresses.mjs';
+import { buildAddress, makeDomId } from '../../../src/shared/lib/addresses.mjs';
 
 const SOUP_PAGE = 'cloudsoup/storage/index.html';
 const SUNSET_PAGE = 'cloudsunset/index.html';

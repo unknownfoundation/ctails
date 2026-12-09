@@ -4,7 +4,7 @@ import { viewsOf } from '../../lib/browser.mjs';
 import { setAddressViewport } from '../page.mjs';
 import { forestStateLabels, reachedState } from '../registered.mjs';
 import { forestBoardObservations } from '../forest-board.mjs';
-import { familyKeyCases } from '../family-keys.mjs';
+import { pageKeyCases } from '../page-keys.mjs';
 import { checkSunsetAddress, checkSunsetWithoutScripts } from '../sunset.mjs';
 import { measureVisibility } from './measure.mjs';
 import { formatFindingKind, groupFindingKinds } from './kinds.mjs';
@@ -90,7 +90,7 @@ export async function visitRegisteredViews({ tab, page, addresses, records, root
         }
         // Sunset's About check closes its window itself, so reopen before exercising the other key.
         if (product === 'cloudsunset' && new URL(url).searchParams.get('dialog') === 'about') await page.open(url);
-        for (const { name, run } of familyKeyCases(address)) {
+        for (const { name, run } of pageKeyCases(address)) {
           await run(page, view);
           page.clean();
           onObservation?.({ ...where, action: name });

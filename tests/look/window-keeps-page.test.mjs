@@ -32,7 +32,7 @@ describe('A family window reserves the page scrollbar',()=>{
     await sleep(WINDOW_SETTLE);
     const during=await page.js(readPage);
     assert.ok(during.open && during.locked,'the window locks scrolling');
-    assert.ok(await page.press('document.querySelector('+JSON.stringify(forest?'#cover [data-go=resume]':'dialog:modal .family-sheet-actions button')+')'),'the close control is pressed');
+    assert.ok(await page.press('document.querySelector('+JSON.stringify(forest?'#cover [data-go=resume]':'dialog:modal .dialog-sheet-actions button')+')'),'the close control is pressed');
     await sleep(WINDOW_SETTLE);
     const last=await page.js(readPage);
     assert.ok(!last.open && !last.locked,'closing the window restores scrolling');

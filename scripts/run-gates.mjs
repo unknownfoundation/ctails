@@ -12,7 +12,7 @@ import { REPORT_FOLDERS, resolveReportPath } from './test/report-run.mjs';
 
 const node = process.execPath;
 const build = { name: 'build', command: 'npm', args: ['run', '--silent', 'build'],
-  count: /^site: [1-9]\d* products, \d+ family files, [1-9]\d* files total$/ };
+  count: /^site: [1-9]\d* products, \d+ shared files, [1-9]\d* files total$/ };
 const reviewBuild = { ...build, name: 'review-build' };
 const TEST_SUMMARY = /(?:^|\n)# tests (\d+)\n# suites \d+\n# pass (\d+)\n# fail (\d+)\n# cancelled (\d+)\n# skipped (\d+)\n# todo (\d+)\n# duration_ms [\d.]+$/;
 const SKIPPED_TEST = /^ *ok \d+ - (.*?) # SKIP(?: (.*))?$/gm;

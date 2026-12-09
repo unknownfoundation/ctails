@@ -10,9 +10,9 @@
 .mi-correct { display: grid; gap: var(--list-gap); padding-inline-start: 0; }
 .missed [data-explanation] > p { margin: 0; }
 .missed [data-explanation] > * + * { margin-block-start: var(--heading-gap); }
-.end-ordinary .family-sheet-actions { inline-size: 100%; justify-content: space-between; }
+.end-ordinary .dialog-sheet-actions { inline-size: 100%; justify-content: space-between; }
 .end-card .question-actions .btn { --button-padding: var(--button-compact-padding); }
-.end-card .family-sheet-foot { border-block-start: var(--line) solid var(--l-well); padding-block-start: var(--window-row-gap); }
+.end-card .dialog-sheet-foot { border-block-start: var(--line) solid var(--l-well); padding-block-start: var(--window-row-gap); }
 .end-summit { display: none; }
 [data-state="summit"] .end-summit { display: block; }
 [data-state="summit"] .end-ordinary { display: none; }

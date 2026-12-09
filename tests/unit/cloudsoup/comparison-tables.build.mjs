@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { areas as AREAS } from '../../../src/cloudsoup/build/read-reference.mjs';
 import { buildCardPagePath as cardPage } from '../../../src/cloudsoup/build/paths.mjs';
-import { makeDomId } from '../../../src/family/lib/addresses.mjs';
+import { makeDomId } from '../../../src/shared/lib/addresses.mjs';
 import { textOf, walk } from '../../../scripts/check/html.mjs';
 import { built, cardArticle, DIST } from './page-records.mjs';
 

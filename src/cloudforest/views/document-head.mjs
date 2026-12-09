@@ -1,7 +1,7 @@
 // A page's <head>: its title, description, the icon, the faces and the one stylesheet; the game's page also runs the
 // one early line (the styles for a page with its script) and loads its sound and its script.
 import { T } from '../build/locales.mjs';
-import { FAMILY, LOGO } from '../build/paths.mjs';
+import { CROSS_PRODUCT_ADDRESS, LOGO } from '../build/paths.mjs';
 import { CONFIG } from '../build/config.mjs';
 import { TABLE_DIMENSIONS_STYLE } from '../build/table-dimensions.mjs';
 import { EARLY,SCREEN_CLASS_SCRIPT } from '../early-opening.js';
@@ -17,7 +17,7 @@ function renderDocumentHead({ title, description, isGamePage }) {
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="${LOGO}">
 <script>${SCREEN_CLASS_SCRIPT}</script>
-${isGamePage ? `<script>${EARLY}</script>\n` : ''}<link rel="stylesheet" href="${FAMILY}fonts/fonts.css">
+${isGamePage ? `<script>${EARLY}</script>\n` : ''}<link rel="stylesheet" href="${CROSS_PRODUCT_ADDRESS}fonts/fonts.css">
 <link rel="stylesheet" href="cloudforest.css">
 <link rel="stylesheet" href="components.css">
 ${isGamePage ? '' : '<link rel="stylesheet" href="table.css">\n'}<link rel="stylesheet" href="screens.css">

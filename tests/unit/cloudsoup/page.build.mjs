@@ -12,7 +12,7 @@ import { DIST, built, texts, excuse, cardArticle, cardFields } from './page-reco
 import { readPart } from '../../../scripts/build/parts.mjs';
 import { E } from '../../../scripts/build/escape.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
-import { makeDomId } from '../../../src/family/lib/addresses.mjs';
+import { makeDomId } from '../../../src/shared/lib/addresses.mjs';
 import { renderBriefArea as briefArea } from '../../../src/cloudsoup/views/reference/brief-and-empty-areas.mjs';
 
 const FIELD = (ref) => `data-field="${E(ref)}"`;
@@ -180,7 +180,7 @@ describe('the integrated pages', () => {
     }
     for (const path of Object.keys(registry.pages)) assert.ok(built(path).includes('data-part="search-index"'), path);
   });
-  it('ships the family-built heading id for each search result group', () => {
+  it('ships the cross-product-built heading id for each search result group', () => {
     const { content } = readPart({ name: 'search-index', text: readFileSync(DIST + 'cloudsoup/parts/search-index.js', 'utf8') });
     for (const area of content.areas) assert.equal(area.headingId, makeDomId('results-' + area.id));
     const element = () => ({

@@ -24,7 +24,7 @@
   startB?.addEventListener('click', () => {
     if (starting) return;
     const selection = readStart();
-    startGame(selection).then(() => familyNotices.withdraw(startGame), error => {
+    startGame(selection).then(() => pageNotices.withdraw(startGame), error => {
       if (readStart()?.scope === selection?.scope) showPartError(error, startGame, () => startGame(selection));
       else if (!(error instanceof ForestPartError)) showGameProblem(error);
     });

@@ -2,7 +2,7 @@
 // state (its word, its reason, and "try again" where it failed), and answers the test's calls, so the test reads what a visitor
 // would see and presses what a visitor would press.
 const PARTS_FOLDER = 'parts/';
-const loader = window.FamilyParts.start({ base: PARTS_FOLDER });
+const loader = window.CTales.parts.start({ base: PARTS_FOLDER });
 const scriptRequests = {};
 
 // every script tag the loader puts in, by the file it asks for, whether or not the file exists

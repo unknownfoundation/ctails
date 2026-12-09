@@ -3,7 +3,7 @@
 // dated list is still ahead.
 import { resolveEntryIcons } from './icons.mjs';
 import { SITE_CONFIG } from './config.mjs';
-import { CHECKED_DAY, CHECKED_DAY_FIELD, ENTRIES, RENAMES, VERSIONS } from './content.mjs';
+import { CHECKED_DAY, CHECKED_DAY_FIELD, ENTRIES, RENAMES, VERSIONS } from './read-register.mjs';
 import { listQuarterTicks, listAheadPeriods, sortNewestFirst, resolveSortName } from '../chronology/periods.mjs';
 import { countDaysBetween, readYear, calculateRegisterWindow, clampLinePosition, compareOrdered, toUtcDayIndex } from '../chronology/calendar.mjs';
 import { resolveUrgency, daysUntilPeriod } from '../chronology/urgency.mjs';

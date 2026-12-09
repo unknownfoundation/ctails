@@ -44,7 +44,7 @@ function creatureTable({ motion = true, soundOn = true } = {}) {
   const table = {};
   const creatures = Object.values(drawings);
   runInNewContext(presses + '\nbindCreatures();', {
-    table, playing:null, GAME:{ladder:'ladder'}, soundOn, onFamilyLayer() {}, onFamilyMainAction() {}, d: new EventTarget(),
+    table, playing:null, GAME:{ladder:'ladder'}, soundOn, onPageLayer() {}, onPageMainAction() {}, d: new EventTarget(),
     CRITTER: '.critter', CSSAnimation: DrawingAnimation,
     $$(selector, root) {
       assert.equal(selector, '.critter');

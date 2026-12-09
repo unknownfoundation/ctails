@@ -2,11 +2,11 @@
   var boardDetail, boardViewsLoad, flashAreas;
   var scheduledGames, boardScene;
   function sceneOf(t,events,options) {
-    boardScene ??= window.ForestBoards.scene({decksLeft:countDecksLeft,collectStandings:buildCollectStandings,rankedReportRows:buildRankedReportRows,places:assignPlaces,QUESTION_PHASE,tableOwlKey:findOwlPromptKey});
+    boardScene ??= window.CTales.forestBoards.scene({decksLeft:countDecksLeft,collectStandings:buildCollectStandings,rankedReportRows:buildRankedReportRows,places:assignPlaces,QUESTION_PHASE,tableOwlKey:findOwlPromptKey});
     return boardScene(t,events,options);
   }
   function readScheduledGames() {
-    return scheduledGames ??= window.ForestBoards.scheduled({
+    return scheduledGames ??= window.CTales.forestBoards.scheduled({
       GAME,clockwiseSeat,handZone,prepareRankedGame,
       flashBoardQuestions:selectFlashBoardQuestions,flashBoardSize:findFlashBoardSize,prepareFlash
     });
@@ -28,9 +28,9 @@
   function boardRender(t,actions) {
     if (t.game===GAME.flash) flashAreas ??= Object.fromEntries(areaChips.filter(chip=>chip.dataset.area!==AREA_ALL)
       .map(chip=>[chip.dataset.area,$(FIELD_MARK,chip).textContent]));
-    return window.ForestBoards.view({table:t,areaNames:t.game===GAME.flash ? flashAreas : undefined,
+    return window.CTales.forestBoards.view({table:t,areaNames:t.game===GAME.flash ? flashAreas : undefined,
       pointsForFlash:t.game===GAME.flash ? readScheduledGames().flashPoints : undefined,actions,cards:playingCards,names:boardNames(t),
-      captions:showCardCaptions,detail:boardDetail,serviceName:id=>collectServices?.get(id)?.service,word,knowsWord,escape:window.ForestBoards.escape,render:window.ForestBoards.render[t.game]});
+      captions:showCardCaptions,detail:boardDetail,serviceName:id=>collectServices?.get(id)?.service,word,knowsWord,escape:window.CTales.forestBoards.escape,render:window.CTales.forestBoards.render[t.game]});
   }
   function projectBoardState(t,view) {
     return {

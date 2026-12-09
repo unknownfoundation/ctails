@@ -23,7 +23,7 @@ const appTree = (changes = {}) => makeTree({
   'src/soup/components/bar/bar.mjs': "drawing('mark'); // mark.svg\n",
   ...changes,
 });
-const familyTree = (changes = {}) => makeTree({
+const crossProductWordsTree = (changes = {}) => makeTree({
   'src/shared/assets/assets.json': { licence: 'x', files: { 'icons/aws/': FOLDER_ROW } },
   'src/shared/assets/icons/aws/A.svg': SVG,
   'src/shared/assets/icons/aws/B.svg': SVG,
@@ -106,24 +106,24 @@ describe('assets check', () => {
   });
 
   it('ends green on a folder row whose files are the ones its supplement lists', () => {
-    const result = runCheck('assets', familyTree());
+    const result = runCheck('assets', crossProductWordsTree());
     assert.equal(result.code, 0);
     assert.equal(result.last, 'assets: 1 registry rows read, 2 asset files read, 0 findings');
   });
 
   it('finds a file of the folder the supplement does not list', () => {
-    const result = runCheck('assets', familyTree({ 'src/shared/assets/icons/aws/C.svg': SVG }));
+    const result = runCheck('assets', crossProductWordsTree({ 'src/shared/assets/icons/aws/C.svg': SVG }));
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes(`assets: src/shared/assets/assets.json: icons/aws/C.svg is in the folder and ${MANIFEST} does not list it`));
   });
 
   it('finds a file the supplement lists that is missing from the folder', () => {
-    const result = runCheck('assets', familyTree({ [MANIFEST]: { files: { 'A.svg': 'a', 'B.svg': 'b', 'D.svg': 'd' } } }));
+    const result = runCheck('assets', crossProductWordsTree({ [MANIFEST]: { files: { 'A.svg': 'a', 'B.svg': 'b', 'D.svg': 'd' } } }));
     assert.ok(result.lines.includes(`assets: src/shared/assets/assets.json: icons/aws/D.svg is listed by ${MANIFEST} and there is no such file`));
   });
 
   it('finds a folder row that names no supplement that exists', () => {
-    const result = runCheck('assets', familyTree({ 'src/shared/assets/assets.json': { licence: 'x', files: { 'icons/aws/': { ...FOLDER_ROW, listedBy: 'src/shared/supplements/none.json' } } } }));
+    const result = runCheck('assets', crossProductWordsTree({ 'src/shared/assets/assets.json': { licence: 'x', files: { 'icons/aws/': { ...FOLDER_ROW, listedBy: 'src/shared/supplements/none.json' } } } }));
     assert.ok(result.lines.includes('assets: src/shared/assets/assets.json: icons/aws/ names no listedBy file that exists'));
   });
 
@@ -141,7 +141,7 @@ describe('assets check', () => {
   });
   const unnamed = (result) => result.lines.filter((l) => l.includes('named by no source'));
 
-  it('counts a family icon named by a site’s supplement, or by its bare name in an "icon" field of a site whose code makes the file of it', () => {
+  it('counts a shared icon named by a site’s supplement, or by its bare name in an "icon" field of a site whose code makes the file of it', () => {
     assert.deepEqual(unnamed(runCheck('assets', iconsTree())), ['assets: src/shared/assets/assets.json: icons/gone.svg is named by no source']);
   });
 
@@ -154,13 +154,13 @@ describe('assets check', () => {
     ['ignored', true, false, ['assets: src/shared/assets/assets.json: mark.svg is named by no source']],
     ['unignored', false, false, []],
     ['tracked', true, true, []],
-  ]) it(`counts a family asset manifest consumer only in the source population (${name} app)`, () => {
+  ]) it(`counts a shared asset manifest consumer only in the source population (${name} app)`, () => {
     const manifest = 'src/local/build.json';
     const root = makeTree({
       '.gitignore': ignore ? 'src/local/\n' : '',
       [registry]: { licence: 'x', files: { 'mark.svg': { is: 'a mark' } } },
       'src/shared/assets/mark.svg': SVG,
-      [manifest]: { dist: { files: ['family/mark.svg'] } },
+      [manifest]: { dist: { files: ['shared/mark.svg'] } },
     });
     fixtureGit(root, 'init', '--quiet');
     if (tracked) fixtureGit(root, 'add', '--force', '--', manifest);

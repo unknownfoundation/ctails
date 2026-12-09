@@ -20,7 +20,7 @@ function registeredPart(site, name, content, context) {
   let result;
   assert.doesNotThrow(() => {
     result = scanPart({ site, name, file: 'part.js', context,
-      text: 'window.FamilyParts.register(' + JSON.stringify(name) + ',' + JSON.stringify(content) + ');' });
+      text: 'window.CTales.parts.register(' + JSON.stringify(name) + ',' + JSON.stringify(content) + ');' });
   });
   assert.ok(result, 'the part scan returns its findings');
   return result;
@@ -31,7 +31,7 @@ const forestPart = (name, content, context) => registeredPart('cloudforest', nam
 function pseudoFixture({ site, html, files = {}, parts = {}, declared = Object.keys(parts), listed = [site], allowed = [], buildMarker }) {
   const app = 'src/' + site;
   const registrations = Object.entries(parts).map(([name, content]) => [
-    name + '.js', `window.FamilyParts.register(${JSON.stringify(name)}, ${JSON.stringify(content)});`,
+    name + '.js', `window.CTales.parts.register(${JSON.stringify(name)}, ${JSON.stringify(content)});`,
   ]);
   const outputs = {
     'index.html': html,
@@ -69,7 +69,7 @@ describe('pseudo-locale check', () => {
     const budget = { default: 100, sites: {} };
     const word = 'Page '.repeat(60).trim();
     const page = `<h1>${word}</h1>`;
-    const part = "window.FamilyParts.register('sample', 'Page');";
+    const part = "window.CTales.parts.register('sample', 'Page');";
     const root = makeTree({
       'package.json': { version: '1.0.0' },
       LICENSE: 'Code licence', 'LICENSE-CONTENT': 'Content licence',

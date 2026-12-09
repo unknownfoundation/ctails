@@ -1,7 +1,7 @@
 // Page projections of the validated Forest content.
-import { buildAddress } from '../../family/lib/addresses.mjs';
+import { buildAddress } from '../../shared/lib/addresses.mjs';
 import { readForest, CARDS, rankFactsByRank } from './content.mjs';
-import { requireWrongChoices } from '../engine/deck/draw-cards.mjs';
+import { requireWrongChoices } from '../engine/questions/choice-sampling.mjs';
 import { buildEffectiveRules } from './rules.mjs';
 import { readCardSuit } from '../engine/deck/deck-vocabulary.mjs';
 import { buildCatalogueOffer, findSeatRange } from '../engine/offer.mjs';

@@ -1,5 +1,5 @@
 /* Forest’s paper is shared by the native reading and the game sheets. */
-.family-sheet {
+.dialog-sheet {
   --l-bg: var(--paper);
   --l-ink: var(--paper-ink);
   --l-soft: var(--paper-muted);

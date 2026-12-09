@@ -109,7 +109,7 @@ for (const view of prepareSitePages()) {
 }
 const partFolder = join(SITE_FOLDER, 'parts');
 mkdirSync(partFolder, { recursive: true });
-writeFileSync(join(partFolder, 'search-index.js'), `window.FamilyParts.register("search-index",${JSON.stringify(buildSearchIndex())});\n`);
+writeFileSync(join(partFolder, 'search-index.js'), `window.CTales.parts.register("search-index",${JSON.stringify(buildSearchIndex())});\n`);
 const optionalWords = [...SHOWN_WITH_THE_DATA];
 if (!areas.some(area => area.form === AREA_EMPTY)) optionalWords.push('area.noCards');
 if (!areas.some(area => area.form === AREA_BRIEF)) optionalWords.push('area.briefCards');

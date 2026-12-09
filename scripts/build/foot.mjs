@@ -1,5 +1,5 @@
 // The family's foot, its template (src/shared/views/navigation/foot.html) read as it stands: its comments dropped,
-// its words the family's about.json (each counted as used), the maker's address filled, and the product's own parts set
+// its words the shared about.json (each counted as used), the maker's address filled, and the product's own parts set
 // in: its scene, and where the product has them, its classes and attributes on the footer, its leaving mark on the
 // maker's link, its own links between the maker's and "About this page", and its "About this page" control. Nobody
 // writes the foot's markup but the template. A product's own link that leaves the product (a web address) opens a new
@@ -7,14 +7,14 @@
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { join } from 'node:path';
 import { E } from './escape.mjs';
-import { FAMILY_SRC } from './places.mjs';
+import { CROSS_PRODUCT_ROOT } from './places.mjs';
 import { warn } from './problems.mjs';
 
 const SHORT_COMMIT_LENGTH = 7;
 // the site's version, as package.json names it; a specimen with no version drops the item
 const VERSION_ITEM = /\s*<li class="ft-version" data-label="about\.foot\.version"><\/li>/;
 const BUILD_SLOT = /\s*<ul class="ft-in ft-build">\s*<li>\s*<\/li>\s*<\/ul>/;
-const TEMPLATE = join(FAMILY_SRC, 'views/navigation/foot.html');
+const TEMPLATE = join(CROSS_PRODUCT_ROOT, 'views/navigation/foot.html');
 const COMMENT = /<!--[\s\S]*?-->\s*/g;
 const FOOTER = /<footer class="ft">[\s\S]*?<\/footer>/;
 const OPENING = '<footer class="ft">';
@@ -54,10 +54,10 @@ function foot({ page, ABOUT, used, scene, newTab, cls = '', attrs = '', mark, ab
   if (links.length && !page) throw new Error('foot: links need the page they stand on');
   const found = FOOTER.exec(template.replace(COMMENT, ''));
   if (!found || !SCENE.test(found[0]) || !MARK.test(found[0]) || !BUTTON.test(found[0]) || !LINK_ITEM.test(found[0])) {
-    warn('the family\'s foot.html has no footer with a scene, a leaving mark, a link item and a button where the build looks');
+    warn('the shared foot.html has no footer with a scene, a leaving mark, a link item and a button where the build looks');
     return '';
   }
-  if (!BUILD_SLOT.test(found[0])) throw new Error("the family's foot.html has no build slot");
+  if (!BUILD_SLOT.test(found[0])) throw new Error("the shared foot.html has no build slot");
   const commit = buildCommit?.slice(0, SHORT_COMMIT_LENGTH);
   const buildLine = buildDate && commit
     ? ABOUT.foot.build.replace(/\{(date|commit)\}/g, (_, key) => key === 'date' ? buildDate : commit)

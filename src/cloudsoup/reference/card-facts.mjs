@@ -1,5 +1,5 @@
 // A figure may carry several shareable fact addresses, including their original order.
-import { makeDomId } from '../../family/lib/addresses.mjs';
+import { makeDomId } from '../../shared/lib/addresses.mjs';
 import { resolveSectionColumns } from './section-columns.mjs';
 
 export function prepareCardFacts(card) {

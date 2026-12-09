@@ -31,7 +31,7 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
         }
       }
     }
-    for (const folder of ['src/family', 'src/shared', ...apps.map(app => join('src', app)), 'data']) {
+    for (const folder of ['src/shared', ...apps.map(app => join('src', app)), 'data']) {
       if (sources.hasDirectory(folder)) copySourceFolder(folder);
     }
     for (const input of ['scripts', 'package.json', 'LICENSE', 'LICENSE-CONTENT']) {
@@ -41,11 +41,11 @@ export function openPseudoBuild({ root, site, reorder = true, reviewAddresses = 
     // Pseudo-marked words never ship, so their bytes must not prevent the locale check from reading them.
     const budgetFile = join(scratch, 'scripts/check/weight/budgets.json');
     if (existsSync(budgetFile)) writeFileSync(budgetFile, JSON.stringify({ default: Number.MAX_SAFE_INTEGER, sites: {} }));
-    const family = join(scratch, 'src/shared/locales');
+    const sharedLocales = join(scratch, 'src/shared/locales');
     const own = join(scratch, 'src', site, 'locales');
     const locales = [own];
     let files = 0;
-    for (const dir of [family, ...locales]) {
+    for (const dir of [sharedLocales, ...locales]) {
       const inputs = copiedSources.list(dir).filter(file => file.endsWith('.json'));
       if (!inputs.length) throw new Error(relative(scratch, dir) + ': no locale files');
       for (const file of inputs) {

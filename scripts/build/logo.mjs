@@ -1,12 +1,12 @@
-// A family logo for a masthead whose logo moves: the drawing inside the family's file
+// A family logo for a masthead whose logo moves: the drawing inside the shared file
 // (src/shared/assets/logos/<name>.svg) as it stands, its comments, title and style dropped, its ids prefixed so
 // they never meet the page's own, its white space between elements dropped. The site's drawing frames it and marks
-// the part that moves. A logo that stands still is the family's file itself, in an <img>.
+// the part that moves. A logo that stands still is the shared file itself, in an <img>.
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { join } from 'node:path';
-import { FAMILY_SRC } from './places.mjs';
+import { CROSS_PRODUCT_ROOT } from './places.mjs';
 
-const LOGOS = join(FAMILY_SRC, 'assets', 'logos');
+const LOGOS = join(CROSS_PRODUCT_ROOT, 'assets', 'logos');
 const PREFIX = 'mh-';
 
 function logoBody(name) {

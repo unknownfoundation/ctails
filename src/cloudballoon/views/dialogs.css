@@ -1,10 +1,10 @@
 /* Setup scrolls its fields between the title and the actions. */
 .world:has(#d-set:modal) .mh-large { visibility: hidden; }
-#d-set { --family-sheet-width: var(--compact-sheet-width); grid-template-rows: auto minmax(0, 1fr) auto; }
+#d-set { --dialog-sheet-width: var(--compact-sheet-width); grid-template-rows: auto minmax(0, 1fr) auto; }
 @media (max-width: 40rem) {
   #d-set { grid-template-rows: auto minmax(0, max-content) auto; align-content: start; }
 }
-.family-sheet-reading[open]:not(:modal) > .family-sheet-foot { display: none; }
+.dialog-sheet-reading[open]:not(:modal) > .dialog-sheet-foot { display: none; }
 .set-fields { display: grid; align-content: start; gap: var(--window-row-gap); overflow: auto;
   scrollbar-width: thin; scrollbar-color: var(--l-edge) var(--l-well); }
 .set-what { display: flex; flex-wrap: wrap; align-items: center; gap: var(--control-gap); font: var(--type-subheading); }
@@ -20,11 +20,11 @@
 .set-load { display: grid; font: var(--type-label); }
 .set-load > span { grid-area: 1 / 1; }
 .setup-load-space { visibility: hidden; }
-#d-set .family-sheet-foot .btn { min-block-size: calc(var(--target-large) + var(--family-press-depth)); }
-#d-set .family-sheet-actions > .btn[hidden] { display: none; }
-#d-set .family-sheet-actions > .btn:not(.btn-quiet):is(:disabled, [aria-disabled="true"]) > span { background: var(--l-bg); }
+#d-set .dialog-sheet-foot .btn { min-block-size: calc(var(--target-large) + var(--control-press-depth)); }
+#d-set .dialog-sheet-actions > .btn[hidden] { display: none; }
+#d-set .dialog-sheet-actions > .btn:not(.btn-quiet):is(:disabled, [aria-disabled="true"]) > span { background: var(--l-bg); }
 #d-set .btn:not(.notice-action):is(:disabled, [aria-disabled="true"]) > span { transform: none; }
 /* a length the area has too few questions for is flat, muted and outlined, as every option that cannot be chosen is; a
    line through its number would read as an error, and the reason stands in its name for a reader of the screen */
 #d-set .len-choice:has(> input:disabled) > span { text-decoration: none; }
-.family-sheet a:not(.source-link) { overflow-wrap: anywhere; }
+.dialog-sheet a:not(.source-link) { overflow-wrap: anywhere; }

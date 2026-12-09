@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
-import {pages} from '../../../src/cloudforest/build/page.mjs';
+import {pages} from '../../../src/cloudforest/build/pages.mjs';
 import {selectTableWords as tableWords} from '../../../src/cloudforest/build/script-words.mjs';
 
 const app = new URL('../../../src/cloudforest/',import.meta.url);
@@ -24,7 +24,7 @@ describe('Forest accessibility review',()=>{
       const header = dialog.match(/<header[\s\S]*?<\/header>/)[0];
       const footer = dialog.match(/<footer[\s\S]*?<\/footer>/)[0];
       assert.doesNotMatch(header,/<button\b/);
-      assert.match(footer,/family-sheet-actions/);
+      assert.match(footer,/dialog-sheet-actions/);
     }
     assert.doesNotMatch(index,/<dialog[^>]+id="rules"/,'the rules are a page of their own, not a window');
     const question = sheet('views/table/question.css');
@@ -89,7 +89,7 @@ describe('Forest accessibility review',()=>{
     assert.match(index,/<noscript>[\s\S]*?JavaScript[\s\S]*?<\/noscript>/);
     for (const html of Object.values(pages())) {
       const rules=[...html.matchAll(/href="([^"/]+\.css)"/g)].map(m=>built(m[1])).join('');
-      assert.match(rules,/\.family-sheet-reading\[open\]:not\(:modal\)\s*\{[^}]*position:\s*static/);
+      assert.match(rules,/\.dialog-sheet-reading\[open\]:not\(:modal\)\s*\{[^}]*position:\s*static/);
       assert.match(rules,/\.no-js [^{]*button[^{]*\{[^}]*display:\s*none/);
     }
   });

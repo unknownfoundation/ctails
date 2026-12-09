@@ -1,5 +1,5 @@
 .t-bar { display: flex; align-items: center; justify-content: center; min-block-size: var(--target); padding: 0 var(--s-3); border-radius: var(--r-2); background: var(--glass); color: var(--ink); font-weight: 700; }
-.t-word { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.t-word { position: absolute; inline-size: var(--surface-hair); block-size: var(--surface-hair); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .t-word > span, .t-fig > span:not(.s0) { display: none; }
 .t-fig { display: inline-block; font: 800 var(--t-2)/1 var(--display); font-variant-numeric: tabular-nums; }
 .question-window[data-signal="60"] .t-fig { animation: pulse var(--dur-pulse) var(--e-in-out) 2 alternate; }
@@ -22,10 +22,10 @@
 .verdict-late { background: var(--late); }
 .effect { padding: var(--s-2) var(--s-3); border-radius: var(--r-2); background: var(--paper-d); font-weight: 700; }
 .tog { min-block-size: var(--target); min-inline-size: var(--target); padding: 0 var(--s-2); border: 0; border-radius: var(--r-2); background: var(--paper-d); color: var(--paper-ink);
-  font-weight: 700; box-shadow: 0 var(--family-press-depth) 0 0 var(--paper-edge); transition: translate var(--dur-press) var(--e-out); }
-.tog[aria-pressed="true"] { translate: 0 var(--family-press-depth); background: var(--paper-ink); color: var(--paper); box-shadow: none; }
+  font-weight: 700; box-shadow: 0 var(--control-press-depth) 0 0 var(--paper-edge); transition: translate var(--dur-press) var(--e-out); }
+.tog[aria-pressed="true"] { translate: 0 var(--control-press-depth); background: var(--paper-ink); color: var(--paper); box-shadow: none; }
 
-.question-window { --family-sheet-width: var(--question-w); box-shadow: var(--window-shadow-on-wood); }
+.question-window { --dialog-sheet-width: var(--question-w); box-shadow: var(--window-shadow-on-wood); }
 .question-window[open] { position: fixed; z-index: var(--layer-sheet); inset: calc(var(--fam-h) + var(--head-h)) 0 var(--notice-room); margin: auto; block-size: fit-content;
   max-block-size: calc(100svh - var(--notice-room) - var(--fam-h) - var(--head-h) - var(--panel-padding)); grid-template-rows: minmax(0, 1fr);
   padding-block-start: calc(var(--s-7) / 2 + var(--panel-padding)); }

@@ -21,7 +21,7 @@ function fixture(t, siteFolder = '') {
   const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
   git('init', '-q');
   for (const site of ['cloudballoon', 'cloudsoup']) {
-    const styles = { files: site === 'cloudballoon' ? ['src/family/page.css'] : [] };
+    const styles = { files: site === 'cloudballoon' ? ['src/shared/page.css'] : [] };
     const scripts = { parts: ['src/' + site + '/lib/engine.mjs'] };
     write('src/' + site + '/build.json', JSON.stringify({ styles, scripts }));
     write('src/' + site + '/lib/engine.mjs', 'export const draw = () => 1;');
@@ -31,14 +31,14 @@ function fixture(t, siteFolder = '') {
     if (site === 'cloudballoon') write('tests/unit/' + site + '/bundle.test.mjs', '// Copy the browser bundle.');
     write('tests/unit/' + site + '/unrelated.test.mjs', '// A different subject.');
   }
-  write('src/family/page.css', 'p { color: red; }');
+  write('src/shared/page.css', 'p { color: red; }');
   write('docs/repository/testing.md', '# Testing');
   for (const path of [
     'tests/integration/checks/product-records.test.mjs',
     'tests/unit/build/site.test.mjs',
     'tests/unit/cloudforest/bundle.test.mjs',
-    'tests/unit/family/keyboard.test.mjs',
-    'tests/unit/family/storage-ownership.test.mjs',
+    'tests/unit/shared/keyboard.test.mjs',
+    'tests/unit/shared/storage-ownership.test.mjs',
     'tests/unit/scripts/forest-run-game.test.mjs',
     'tests/unit/scripts/forest-run-report.test.mjs',
     'tests/unit/scripts/forest-runs.test.mjs',
@@ -212,14 +212,14 @@ for (const input of [
 
 it('a shared stylesheet selects whole-product address checks and visual runs for manifest consumers', t => {
   const { git, run, tree, write } = fixture(t);
-  write('src/family/page.css', 'p { color: blue; }');
+  write('src/shared/page.css', 'p { color: blue; }');
   git('add', '.');
   const end = git('write-tree');
   write('docs/repository/testing.md', '# Changed in the working tree');
   const result = run(tree + '..' + end, '--json');
   assert.equal(result.status, 0, result.stderr);
   const plan = JSON.parse(result.stdout);
-  assert.deepEqual(plan.files, ['src/family/page.css']);
+  assert.deepEqual(plan.files, ['src/shared/page.css']);
   assert.deepEqual(plan.build, ['cloudballoon', 'cloudsoup']);
   assert.deepEqual(plan.units, []);
   assert.deepEqual(plan.browser, [
@@ -485,12 +485,12 @@ for (const path of [
   });
 }
 
-it('a family stylesheet selects the address gate of every public product', t => {
+it('a shared stylesheet selects the address gate of every public product', t => {
   const { git, run, write } = fixture(t);
   for (const site of ['cloudforest', 'cloudsunset']) write('src/' + site + '/build.json', '{}');
   git('add', '.');
   const tree = git('write-tree');
-  write('src/family/page.css', 'p { color: blue; }');
+  write('src/shared/page.css', 'p { color: blue; }');
   const result = run(tree, '--json');
   assert.equal(result.status, 0, result.stderr);
   const plan = JSON.parse(result.stdout);

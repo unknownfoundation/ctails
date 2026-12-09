@@ -27,14 +27,14 @@ async function confirmReachable(page) {
     const confirm=document.querySelector('.is-current .confirm-two');
     confirm.scrollIntoView({block:'center',behavior:'instant'});
     const {x,y,width,height}=confirm.getBoundingClientRect();
-    const notice=document.querySelector('.family-notice:popover-open');
+    const notice=document.querySelector('.page-notice:popover-open');
     return y >= 0 && y+height <= (notice?.getBoundingClientRect().top ?? innerHeight) &&
       confirm.contains(document.elementFromPoint(x+width/2,y+height/2));
   });
 }
 
 export async function reachConfirmWithNotice(page) {
-  assert.ok(await page.read(() => Boolean(document.querySelector('.family-notice:popover-open'))),
+  assert.ok(await page.read(() => Boolean(document.querySelector('.page-notice:popover-open'))),
     'the lost-answers notice is open');
   assert.notEqual(await page.read(() => getComputedStyle(document.documentElement).overflowY), 'hidden',
     'the notice leaves the question scrollable');
@@ -46,7 +46,7 @@ async function dismissLossBeforeConfirm({page,press}) {
   const before=await picks();
   await reachConfirmWithNotice(page);
   await press('[data-notice-acknowledge]');
-  await page.until(() => !document.querySelector('.family-notice:popover-open'), 'Got it dismisses the notice');
+  await page.until(() => !document.querySelector('.page-notice:popover-open'), 'Got it dismisses the notice');
   assert.equal(await confirmReachable(page),true,'Confirm is reachable after dismissing the notice');
   assert.deepEqual(await picks(),before);
 }
@@ -113,9 +113,9 @@ export const balloonReviewCases = [
           await document.fonts.ready;
           const dialog = document.querySelector('#d-set');
           const start = dialog.querySelector('[data-do=start]');
-          const plate = document.querySelector('.family-notice[data-kind=error]:popover-open');
+          const plate = document.querySelector('.page-notice[data-kind=error]:popover-open');
           const bounds = dialog.getBoundingClientRect();
-          const boxes = [dialog, ...['#d-set-heading', '.set-what', '.set-time', '.family-sheet-foot', '.set-load']
+          const boxes = [dialog, ...['#d-set-heading', '.set-what', '.set-time', '.dialog-sheet-foot', '.set-load']
             .map(selector => dialog.querySelector(selector))].map(element => {
             const { x, y, width, height } = element.getBoundingClientRect();
             return [x, y-bounds.y, width, height];
@@ -323,7 +323,7 @@ export const balloonReviewCases = [
     for (const state of ['end', 'summit']) {
       await open('?state=' + state);
       const geometry = await page.read(() => {
-        const group = [...document.querySelectorAll('.end-card .family-sheet-actions')].find(row => row.checkVisibility());
+        const group = [...document.querySelectorAll('.end-card .dialog-sheet-actions')].find(row => row.checkVisibility());
         const [first, second] = [...group.children].map(button => button.getBoundingClientRect());
         const natural = [...group.children].map(button=>{
           const face=button.firstElementChild, style=getComputedStyle(face), text=document.createRange();
@@ -343,7 +343,7 @@ export const balloonReviewCases = [
   ['BM.03 D14 setup places the actions at the content edges', async ({ open, page }) => {
     await open('?state=setup');
     const insets = await page.read(() => {
-      const row = document.querySelector('#d-set .family-sheet-actions');
+      const row = document.querySelector('#d-set .dialog-sheet-actions');
       const fields = document.querySelector('#d-set .set-fields').getBoundingClientRect();
       const actions = [...row.querySelectorAll('.btn:not([hidden])')].map(button => button.getBoundingClientRect());
       return [actions[0].left - fields.left, fields.right - actions.at(-1).right];
@@ -354,7 +354,7 @@ export const balloonReviewCases = [
     for (const state of ['home&notice=1', 'longstem&area=analytics&notice=1', 'longstem&area=analytics&notice=1&picked=1']) {
       await open('?state=' + state);
       const inset = await page.read(() => {
-        const notice = document.querySelector('.family-notice:popover-open');
+        const notice = document.querySelector('.page-notice:popover-open');
         return notice.getBoundingClientRect().right - parseFloat(getComputedStyle(notice).paddingRight)
           - notice.querySelector('.notice-action:not([hidden])').getBoundingClientRect().right;
       });
@@ -412,7 +412,7 @@ export const balloonReviewCases = [
     }, selector);
     await open('?state=setup');
     const expected = '3px solid ' + QUIET_GROUND;
-    assert.equal(await divider('#d-set .family-sheet-foot'), expected);
+    assert.equal(await divider('#d-set .dialog-sheet-foot'), expected);
     await open('?state=end');
     assert.equal(await divider('.end-ordinary .question-actions'), expected);
     await page.read(() => document.querySelector('.missed > li:first-child summary').scrollIntoView({ block: 'center' }));

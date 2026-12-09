@@ -19,7 +19,7 @@ const LOOK = UNIT.replaceAll('159', String(LOOK_TESTS))
   .replace('# cancelled 0\n', '# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1\n');
 const CHECKS = 'check\texit\tcount\nall: 26 checks run, 0 failed\n';
 const ADDRESS_COUNT = 'built-addresses: 1 addresses selected, 2 views checked, 2 views measured, 0 Forest cases checked, 0 Balloon cases checked, 0 skipped, 0 kinds, 0 findings in 91000 ms';
-const FAMILY = '# tests 40\n# pass 40\n# fail 0\n';
+const SHARED = '# tests 40\n# pass 40\n# fail 0\n';
 const addressWork = { scope: 'cloudsoup', selected: 1, views: 2, forest: 0, balloon: 0, skips: [],
   observations: [[360, 740], [1440, 900]].map(([width, height]) => ({
     product: 'cloudsoup', address: 'cloudsoup/index.html', width, height, action: 'registered view', kind: 'view',
@@ -31,7 +31,7 @@ const ADDRESSES = [
   'built-addresses scope: cloudsoup', ADDRESS_COUNT, '',
 ].join('\n');
 const judgeAddressesStep = result => judgeAddressWork(result, { plan: addressWork });
-const steps = planSteps('cloudsoup', { files: ['one.test.mjs'], familyFiles: ['family.test.mjs'], addressWork });
+const steps = planSteps('cloudsoup', { files: ['one.test.mjs'], groupFiles: ['shared.test.mjs'], addressWork });
 const stub = outputs => command => outputs.shift() ?? { status: 1, stdout: '', stderr: '' };
 const ok = stdout => ({ status: 0, stdout, stderr: '' });
 const accept = async (outputs, options = {}) => {
@@ -59,7 +59,7 @@ const SOUP_CASE_SUMMARY = `built-addresses: ${SOUP_CASE_COUNT} Cloud Soup cases 
 const HOME = 'dist/cloudsoup/index.html';
 const CARD = 'dist/cloudsoup/card.html';
 const SOURCE = 'src/cloudsoup/card.mjs';
-const SHARED_SOURCE = 'src/family/components/card.mjs';
+const CROSS_PRODUCT_SOURCE = 'src/shared/components/card.mjs';
 const BUILD_COMMAND = 'node scripts/build/build.mjs cloudsoup';
 const FIXTURE_TEST = "import { it } from 'node:test'; it('runs', () => {});";
 const checkStub = "console.log('all: 1 checks run, 0 failed');";
@@ -101,62 +101,62 @@ describe('a step passes only on its own rule', () => {
 
 describe('the line of a product', () => {
   it('accepts when every step passes', async () => {
-    const { accepted, line, lines } = await accept([ok(UNIT), ok(FAMILY), ok(CHECKS), ok(ADDRESSES), ok(LOOK)]);
+    const { accepted, line, lines } = await accept([ok(UNIT), ok(SHARED), ok(CHECKS), ok(ADDRESSES), ok(LOOK)]);
     assert.equal(accepted, true);
-    assert.equal(line, `cloudsoup: unit 159/159, family 40/40, checks 26 run 0 failed, addresses 1 0 findings, look ${LOOK_TESTS}/${LOOK_TESTS}: ACCEPTED`);
+    assert.equal(line, `cloudsoup: unit 159/159, shared 40/40, checks 26 run 0 failed, addresses 1 0 findings, look ${LOOK_TESTS}/${LOOK_TESTS}: ACCEPTED`);
     assert.ok(lines.includes('cloudsoup checks: all: 26 checks run, 0 failed'));
     assert.ok(lines.includes('cloudsoup checks: exit 0'));
   });
   it('names the refused step', async () => {
-    const { accepted, line } = await accept([ok(UNIT), ok(FAMILY), { status: 1, stdout: 'all: 26 checks run, 1 failed\n', stderr: '' }, ok(ADDRESSES), ok(LOOK)]);
+    const { accepted, line } = await accept([ok(UNIT), ok(SHARED), { status: 1, stdout: 'all: 26 checks run, 1 failed\n', stderr: '' }, ok(ADDRESSES), ok(LOOK)]);
     assert.equal(accepted, false);
     assert.match(line, /: REFUSED \(checks\)$/);
   });
-  it('refuses a planted failure of the family tests and still runs the later steps', async () => {
-    const { accepted, line, lines } = await accept([ok(UNIT), ok(FAMILY.replace('# pass 40', '# pass 39').replace('# fail 0', '# fail 1')), ok(CHECKS), ok(ADDRESSES), ok(LOOK)]);
+  it('refuses a planted failure of the shared tests and still runs the later steps', async () => {
+    const { accepted, line, lines } = await accept([ok(UNIT), ok(SHARED.replace('# pass 40', '# pass 39').replace('# fail 0', '# fail 1')), ok(CHECKS), ok(ADDRESSES), ok(LOOK)]);
     assert.equal(accepted, false);
-    assert.equal(line, `cloudsoup: unit 159/159, family 39/40, checks 26 run 0 failed, addresses 1 0 findings, look ${LOOK_TESTS}/${LOOK_TESTS}: REFUSED (family)`);
+    assert.equal(line, `cloudsoup: unit 159/159, shared 39/40, checks 26 run 0 failed, addresses 1 0 findings, look ${LOOK_TESTS}/${LOOK_TESTS}: REFUSED (shared)`);
     assert.ok(lines.includes('cloudsoup addresses: exit 0'));
   });
-  it('refuses when the family step exits non-zero or prints no summary line', async () => {
-    assert.match((await accept([ok(UNIT), { status: 1, stdout: FAMILY, stderr: '' }, ok(CHECKS), ok(ADDRESSES), ok(LOOK)])).line, /REFUSED \(family\)$/);
-    assert.match((await accept([ok(UNIT), ok(''), ok(CHECKS), ok(ADDRESSES), ok(LOOK)])).line, /REFUSED \(family\)$/);
+  it('refuses when the shared step exits non-zero or prints no summary line', async () => {
+    assert.match((await accept([ok(UNIT), { status: 1, stdout: SHARED, stderr: '' }, ok(CHECKS), ok(ADDRESSES), ok(LOOK)])).line, /REFUSED \(shared\)$/);
+    assert.match((await accept([ok(UNIT), ok(''), ok(CHECKS), ok(ADDRESSES), ok(LOOK)])).line, /REFUSED \(shared\)$/);
   });
-  it('uses a family verdict handed in, without running or printing it again', async () => {
-    const shared = planSteps('cloudsoup', { files: ['one.test.mjs'], familyFiles: [], addressWork, sharedFamily: { status: 0, stdout: FAMILY } });
+  it('uses a shared verdict handed in, without running or printing it again', async () => {
+    const shared = planSteps('cloudsoup', { files: ['one.test.mjs'], groupFiles: [], addressWork, cachedCrossProductTests: { status: 0, stdout: SHARED } });
     const lines = [], outputs = [ok(UNIT), ok(CHECKS), ok(ADDRESSES), ok(LOOK)];
     const { line } = await acceptProduct('cloudsoup', { steps: shared, run: () => outputs.shift(), log: text => lines.push(text) });
-    assert.equal(line, `cloudsoup: unit 159/159, family 40/40, checks 26 run 0 failed, addresses 1 0 findings, look ${LOOK_TESTS}/${LOOK_TESTS}: ACCEPTED`);
-    assert.equal(lines.some(text => text.startsWith('cloudsoup family')), false);
-    const refused = planSteps('cloudsoup', { files: [], familyFiles: [], addressWork, sharedFamily: { status: 1, stdout: FAMILY } });
+    assert.equal(line, `cloudsoup: unit 159/159, shared 40/40, checks 26 run 0 failed, addresses 1 0 findings, look ${LOOK_TESTS}/${LOOK_TESTS}: ACCEPTED`);
+    assert.equal(lines.some(text => text.startsWith('cloudsoup shared')), false);
+    const refused = planSteps('cloudsoup', { files: [], groupFiles: [], addressWork, cachedCrossProductTests: { status: 1, stdout: SHARED } });
     const remaining = [ok(UNIT), ok(CHECKS), ok(ADDRESSES), ok(LOOK)];
     const result = await acceptProduct('cloudsoup', { steps: refused, run: stub(remaining), log() {} });
-    assert.match(result.line, /REFUSED \(family\)$/);
+    assert.match(result.line, /REFUSED \(shared\)$/);
   });
   it('refuses a step that printed no summary line', async () => {
-    const { accepted, line } = await accept([ok(UNIT), ok(FAMILY), ok(CHECKS), ok(''), ok(LOOK)]);
+    const { accepted, line } = await accept([ok(UNIT), ok(SHARED), ok(CHECKS), ok(''), ok(LOOK)]);
     assert.equal(accepted, false);
     assert.match(line, /REFUSED \(addresses\)$/);
   });
   it('never says ACCEPTED when the browser step is skipped, and does not run it', async () => {
-    const ran = [], outputs = [ok(UNIT), ok(FAMILY), ok(CHECKS)];
+    const ran = [], outputs = [ok(UNIT), ok(SHARED), ok(CHECKS)];
     const { accepted, line } = await accept([], { skipBrowser: true, run: (command, args) => { ran.push(args); return outputs.shift(); } });
     assert.equal(accepted, true);
     assert.equal(ran.length, 3);
-    assert.equal(line, 'cloudsoup: unit 159/159, family 40/40, checks 26 run 0 failed, addresses skipped, look skipped: ACCEPTED WITHOUT BROWSER');
+    assert.equal(line, 'cloudsoup: unit 159/159, shared 40/40, checks 26 run 0 failed, addresses skipped, look skipped: ACCEPTED WITHOUT BROWSER');
   });
   it('still refuses with the browser skipped when a step fails', async () => {
-    assert.match((await accept([ok(UNIT), ok(FAMILY), { status: 1, stdout: CHECKS, stderr: '' }], { skipBrowser: true })).line, /REFUSED \(checks\)$/);
+    assert.match((await accept([ok(UNIT), ok(SHARED), { status: 1, stdout: CHECKS, stderr: '' }], { skipBrowser: true })).line, /REFUSED \(checks\)$/);
   });
-  it('runs the steps one after another, in the order unit, family, checks, addresses and Look', async () => {
+  it('runs the steps one after another, in the order unit, shared, checks, addresses and Look', async () => {
     const calls = [];
-    const outputs = [UNIT, FAMILY, CHECKS, ADDRESSES, LOOK];
+    const outputs = [UNIT, SHARED, CHECKS, ADDRESSES, LOOK];
     const { accepted } = await accept([], { run: (_command, args) => {
       calls.push(args.find(arg => !arg.startsWith('--')));
       return ok(outputs.shift());
     } });
     assert.equal(accepted, true);
-    assert.deepEqual(calls, ['one.test.mjs', 'family.test.mjs', 'scripts/check/all.mjs', 'tests/addresses/run.mjs', 'scripts/test/browser.mjs']);
+    assert.deepEqual(calls, ['one.test.mjs', 'shared.test.mjs', 'scripts/check/all.mjs', 'tests/addresses/run.mjs', 'scripts/test/browser.mjs']);
   });
 });
 
@@ -227,17 +227,17 @@ describe('the command', () => {
     const lines = stdout.trim().split('\n').filter(line => !line.startsWith('address observation: '));
     assert.equal(lines.length, 5);
     assert.match(lines[0], /^cloudsunset unit: node --test --test-reporter=tap tests\/unit\/cloudsunset\//);
-    assert.match(lines[1], /^cloudsunset family: node --test --test-reporter=tap tests\/unit\/family\//);
+    assert.match(lines[1], /^cloudsunset shared: node --test --test-reporter=tap tests\/unit\/shared\//);
     assert.equal(lines[2], 'cloudsunset checks: node scripts/check/all.mjs cloudsunset --review-build');
     assert.equal(lines[3], 'cloudsunset addresses: node tests/addresses/run.mjs cloudsunset --list-all --port=9501');
     assert.equal(lines[4], 'cloudsunset look: node scripts/test/browser.mjs look --port=9501');
   });
-  it('plans the family step once for all products', () => {
+  it('plans the shared step once for all products', () => {
     const lines = run('all', '--dry-run', '--skip-browser').stdout.trim().split('\n');
-    assert.equal(lines.filter(line => / family: /.test(line)).length, 1);
+    assert.equal(lines.filter(line => / shared: /.test(line)).length, 1);
     assert.equal(lines.length, 4 * 2 + 1);
   });
-  it('SC.04 prints one family step and the same address commands in two lanes with separate ports', () => {
+  it('SC.04 prints one shared step and the same address commands in two lanes with separate ports', () => {
     const serial = run('all', '--dry-run');
     const lanes = run('all', '--dry-run', '--lanes=2', '--port=9501');
     assert.equal(lanes.status, 0, lanes.stderr);
@@ -249,7 +249,7 @@ describe('the command', () => {
     assert.deepEqual(lines.filter(line => line.includes(' addresses:')).map(line => line.split(' ').at(-1)),
       ['--port=9501', '--port=9502', '--port=9502', '--port=9502']);
     for (const plan of [serial.stdout, lanes.stdout]) {
-      assert.equal((plan.match(/^all family: node /gm) ?? []).length, 1);
+      assert.equal((plan.match(/^all shared: node /gm) ?? []).length, 1);
       assert.equal((plan.match(/^all look: node /gm) ?? []).length, 1);
       assert.equal((plan.match(/^cloudforest table: node /gm) ?? []).length, 1);
       const rows = [...plan.matchAll(/^address observation: (.+)$/gm)].map(([, line]) => JSON.parse(line));
@@ -315,11 +315,11 @@ function acceptanceFixture(extraFiles = {}) {
       states: [{ page: 'cloudsoup/index.html', state: '' }] },
     'src/cloudsoup/build.json': {},
     [SOURCE]: '// Card template',
-    [SHARED_SOURCE]: '// Shared card template',
+    [CROSS_PRODUCT_SOURCE]: '// Shared card template',
     [HOME]: '<title>Home</title>',
     [CARD]: '<title>Card</title>',
     'tests/unit/cloudsoup/fixture.test.mjs': FIXTURE_TEST,
-    'tests/unit/family/fixture.test.mjs': FIXTURE_TEST,
+    'tests/unit/shared/fixture.test.mjs': FIXTURE_TEST,
     'tests/look/fixture.test.mjs': FIXTURE_TEST,
     'tests/table/fixture.test.mjs': FIXTURE_TEST,
     'scripts/check/all.mjs': checkStub,
@@ -333,13 +333,13 @@ function acceptanceFixture(extraFiles = {}) {
   cpSync(join(scripts, '../build'), join(root, 'scripts/build'), { recursive: true, preserveTimestamps: true });
   copySourceFiles(root, { timestamp: EARLIER });
   for (const name of readdirSync(join(root, 'scripts/build'))) utimesSync(join(root, 'scripts/build', name), EARLIER, EARLIER);
-  for (const path of ['src/cloudsoup/pages.json', 'src/cloudsoup/build.json', SOURCE, SHARED_SOURCE]) {
+  for (const path of ['src/cloudsoup/pages.json', 'src/cloudsoup/build.json', SOURCE, CROSS_PRODUCT_SOURCE]) {
     utimesSync(join(root, path), EARLIER, EARLIER);
   }
   for (const path of [HOME, CARD]) utimesSync(join(root, path), LATER, LATER);
   const site = join(scripts, '../..');
   for (const file of ['tests/lib/roots.mjs', 'tests/lib/shards.mjs', 'tests/lib/browser.mjs', 'tests/addresses/registered.mjs', 'tests/addresses/visibility',
-    'tests/addresses/family-keys.mjs', 'tests/addresses/interface-words',
+    'tests/addresses/page-keys.mjs', 'tests/addresses/interface-words',
     'tests/addresses/forest.mjs', 'tests/addresses/soup.mjs', 'tests/addresses/balloon.mjs', 'tests/addresses/windows.mjs',
     'tests/presses/cloudforest.json', 'tests/motion/cloudforest.json']) {
     mkdirSync(dirname(join(root, file)), { recursive: true });
@@ -397,12 +397,12 @@ function addressChild(...lines) {
 describe('the build required by acceptance', () => {
   after(removeTrees);
 
-  for (const [name, path] of [['product', SOURCE], ['family', SHARED_SOURCE]]) {
+  for (const [name, path] of [['product', SOURCE], ['shared', CROSS_PRODUCT_SOURCE]]) {
     it('stops with one line when a ' + name + ' source is newer than one built page', () => {
       const root = acceptanceFixture();
       utimesSync(join(root, path), LATER, LATER);
       utimesSync(join(root, CARD), EARLIER, EARLIER);
-      const result = runAcceptance(root, name === 'family' ? 'all' : PRODUCT, { flags: ['--skip-browser'] });
+      const result = runAcceptance(root, name === 'shared' ? 'all' : PRODUCT, { flags: ['--skip-browser'] });
       assert.equal(result.status, 3);
       assert.equal(result.stdout, '');
       assert.equal(result.stderr.trim(), `${PRODUCT}: stale build. Run ${BUILD_COMMAND}`);
@@ -423,16 +423,16 @@ describe('the build required by acceptance', () => {
       import assert from 'node:assert/strict';
       it('inherits the review mode', () => assert.equal(process.env.SITE_REVIEW_ADDRESSES, '1'));`;
     const root = acceptanceFixture({ 'tests/unit/cloudsoup/fixture.test.mjs': modeProbe,
-      'tests/unit/family/fixture.test.mjs': modeProbe });
+      'tests/unit/shared/fixture.test.mjs': modeProbe });
     const result = runAcceptance(root, PRODUCT, { flags: ['--skip-browser'], environment: { SITE_REVIEW_ADDRESSES: '' } });
     assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.match(result.stdout, /unit 1\/1, family 1\/1, checks 1 run 0 failed/);
+    assert.match(result.stdout, /unit 1\/1, shared 1\/1, checks 1 run 0 failed/);
   });
 
   it('runs the acceptance steps when every built page is current', () => {
     const result = runAcceptance(acceptanceFixture(), PRODUCT, { flags: ['--skip-browser'] });
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout.trimEnd(), /cloudsoup: unit 1\/1, family 1\/1, checks 1 run 0 failed, addresses skipped, look skipped: ACCEPTED WITHOUT BROWSER$/);
+    assert.match(result.stdout.trimEnd(), /cloudsoup: unit 1\/1, shared 1\/1, checks 1 run 0 failed, addresses skipped, look skipped: ACCEPTED WITHOUT BROWSER$/);
   });
 });
 
@@ -523,7 +523,7 @@ describe('Acceptance inputs', () => {
     assert.match(repeated.stderr, /expected one debugging port/);
   });
 
-  for (const folder of [PRODUCT, 'family']) {
+  for (const folder of [PRODUCT, 'shared']) {
     it(`N004 refuses empty ${folder} discovery before any child, even with an unrelated passing test`, () => {
       const root = acceptanceFixture({ 'tests/unit/unrelated/fixture.test.mjs': FIXTURE_TEST });
       unlinkSync(join(root, 'tests', 'unit', folder, 'fixture.test.mjs'));
@@ -720,8 +720,8 @@ describe('acceptance diagnostics', () => {
       assert.ok(result.stdout.split('\n').includes('cloudsunset addresses: ' + finding));
       assert.match(result.stdout, /^cloudsunset: .*REFUSED \(addresses\)$/m);
     }
-    assert.equal(lanes.stdout.split('\n').filter(line => line.startsWith('all family: # tests')).length, 1);
-    for (const product of PRODUCTS) assert.ok(lanes.stdout.includes(product + ': unit 1/1, family 1/1, checks 1 run 0 failed'));
+    assert.equal(lanes.stdout.split('\n').filter(line => line.startsWith('all shared: # tests')).length, 1);
+    for (const product of PRODUCTS) assert.ok(lanes.stdout.includes(product + ': unit 1/1, shared 1/1, checks 1 run 0 failed'));
     assert.match(lanes.stdout, /outstanding comparison with node .*accept\.mjs cloudsunset --port=9502 on the same build and inputs/);
     const laneEvents = readFileSync(events, 'utf8').trim().split('\n');
     assert.deepEqual(laneEvents.filter(line => line.endsWith('--port=9501')), [
@@ -834,7 +834,7 @@ describe('acceptance diagnostics', () => {
   });
 
   it('FR.31 gives each finding its step and names the combined-only comparison until its cause is measured', () => {
-    const sharedFindings = [
+    const crossProductFindings = [
       'FOUND cloudsoup cloudsoup/card.html 360x740 G8 #start is clipped',
       'FOUND cloudsunset cloudsunset/index.html 1440x900 G8 #start is clipped',
     ];
@@ -845,14 +845,14 @@ describe('acceptance diagnostics', () => {
       [FOREST]: forestSummary,
       [SUNSET]: addressSummary({ selected: 1, checked: 2, kinds: 1, findings: 1 }),
     };
-    const familyWitness = 'family-witness.txt';
+    const pageWitness = 'page-witness.txt';
     const root = addressFixture(`
       import { readFileSync, writeFileSync } from 'node:fs';
       const [, , product] = process.argv;
-      const remaining = Number(readFileSync(${JSON.stringify(familyWitness)}, 'utf8'));
-      writeFileSync(${JSON.stringify(familyWitness)}, String(remaining - 1));
+      const remaining = Number(readFileSync(${JSON.stringify(pageWitness)}, 'utf8'));
+      writeFileSync(${JSON.stringify(pageWitness)}, String(remaining - 1));
       const summaries = ${JSON.stringify(summaries)};
-      const findings = ${JSON.stringify({ [PRODUCT]: sharedFindings[0], [SUNSET]: sharedFindings[1] })};
+      const findings = ${JSON.stringify({ [PRODUCT]: crossProductFindings[0], [SUNSET]: crossProductFindings[1] })};
       if (product === 'cloudballoon' && remaining < 1) {
         findings[product] = ${JSON.stringify(combinedOnly)};
         summaries[product] = summaries[product].replace('0 kinds, 0 findings', '1 kinds, 1 findings');
@@ -862,15 +862,15 @@ describe('acceptance diagnostics', () => {
       console.log(summaries[product]);
       process.exitCode = Number(Boolean(findings[product]));
     `, PRODUCTS, {
-      'tests/unit/family/fixture.test.mjs': `
+      'tests/unit/shared/fixture.test.mjs': `
         import { writeFileSync } from 'node:fs';
         import { it } from 'node:test';
         it('sets the family witness uses', () => {
-          writeFileSync(${JSON.stringify(familyWitness)}, process.env.FAMILY_WITNESS_USES);
+          writeFileSync(${JSON.stringify(pageWitness)}, process.env.PAGE_WITNESS_USES);
         });
       `,
     });
-    const run = (product, uses) => runAcceptance(root, product, { environment: { FAMILY_WITNESS_USES: uses } });
+    const run = (product, uses) => runAcceptance(root, product, { environment: { PAGE_WITNESS_USES: uses } });
     const combined = run('all', '1');
     const individual = [PRODUCT, BALLOON, SUNSET].map(product => run(product, '1'));
     const moreUses = run('all', '4');
@@ -878,7 +878,7 @@ describe('acceptance diagnostics', () => {
     assert.deepEqual(individual.map(({ status }) => status), [1, 0, 1]);
     assert.equal(combined.status, 1, combined.stdout + combined.stderr);
     assert.equal(moreUses.status, 1, moreUses.stdout + moreUses.stderr);
-    for (const [product, finding, single] of [[PRODUCT, sharedFindings[0], individual[0]], [SUNSET, sharedFindings[1], individual[2]]]) {
+    for (const [product, finding, single] of [[PRODUCT, crossProductFindings[0], individual[0]], [SUNSET, crossProductFindings[1], individual[2]]]) {
       const line = `${product} addresses: ${finding}`;
       for (const result of [combined, single, moreUses]) assert.equal(result.stdout.split('\n').filter(text => text === line).length, 1);
     }

@@ -16,12 +16,12 @@ const VIEW = { width: 360, height: 740, mobile: true };
 const PORT = Number(process.env.APPEARANCE_BROWSER_PORT ?? process.env.LOOK_BROWSER_PORT ?? 9728);
 const SHADOW = '#123456';
 const MARK = '<svg width="12" height="12" aria-hidden="true"><rect width="12" height="12"/></svg>';
-const SHEET = `<dialog open class="family-sheet" id="sheet"><h2>Set up</h2>
+const SHEET = `<dialog open class="dialog-sheet" id="sheet"><h2>Set up</h2>
   <fieldset><legend>Length</legend>
     <label><input name="length" type="radio" checked><span>Short</span></label>
     <label><input name="length" type="radio"><span>Long</span></label>
   </fieldset>
-  <footer class="family-sheet-actions"><button class="btn-quiet">Back</button><button>Start</button></footer>
+  <footer class="dialog-sheet-actions"><button class="btn-quiet">Back</button><button>Start</button></footer>
 </dialog>`;
 const STYLES = `
   :root { --target: 40px; --window-row-gap: 16px; --shadow: ${SHADOW}; }
@@ -29,11 +29,11 @@ const STYLES = `
   body { font: 16px/24px sans-serif; }
   button { width: 72px; height: 40px; border: 1px solid; border-radius: 8px; background: white; }
   .source-link, .section-source { display: inline-flex; align-items: center; height: 30px; background: white; }
-  .family-sheet { width: 300px; display: grid; gap: var(--window-row-gap); padding: 12px; border: 1px solid;
+  .dialog-sheet { width: 300px; display: grid; gap: var(--window-row-gap); padding: 12px; border: 1px solid;
     box-shadow: 3px 4px 0 var(--shadow); }
   h2, fieldset { margin: 0; }
-  .family-sheet-actions { display: flex; justify-content: space-between; }
-  .family-sheet-actions button:last-child { background: navy; }
+  .dialog-sheet-actions { display: flex; justify-content: space-between; }
+  .dialog-sheet-actions button:last-child { background: navy; }
   label > span { background: silver; }
   input:checked + span { background: gold; }`;
 
@@ -104,8 +104,8 @@ describe('appearance in planted browser pages', () => {
   it('G13 requires the palette shadow only when the sheet leaves part of the viewport uncovered', async () => {
     const rule = 'G13';
     assert.deepEqual(await findings(rule, SHEET), []);
-    assert.deepEqual(await findings(rule, SHEET, '.family-sheet { box-shadow: 3px 4px 2px var(--shadow); }'), ['#sheet']);
-    assert.deepEqual(await findings(rule, SHEET, '.family-sheet { position:fixed; inset:0; width:100%; height:100%; box-shadow:none; }'), []);
+    assert.deepEqual(await findings(rule, SHEET, '.dialog-sheet { box-shadow: 3px 4px 2px var(--shadow); }'), ['#sheet']);
+    assert.deepEqual(await findings(rule, SHEET, '.dialog-sheet { position:fixed; inset:0; width:100%; height:100%; box-shadow:none; }'), []);
   });
 
   it('G14 puts distinct actions at the edges of one final row within the sheet', async () => {
@@ -115,11 +115,11 @@ describe('appearance in planted browser pages', () => {
       </dialog><script>document.getElementById('plate').showPopover()</script>`);
     assert.deepEqual(await findings(rule, withPopover, '#plate { position:fixed; inset:auto 0 0; }'), []);
     for (const css of [
-      '.family-sheet-actions button:last-child { background: gold; }',
-      '.family-sheet-actions { flex-direction: column; }',
-      '.family-sheet-actions { flex-direction: row-reverse; }',
-      '.family-sheet-actions { justify-content: center; }',
-      '.family-sheet-actions button:last-child { position:relative; left:24px; }',
+      '.dialog-sheet-actions button:last-child { background: gold; }',
+      '.dialog-sheet-actions { flex-direction: column; }',
+      '.dialog-sheet-actions { flex-direction: row-reverse; }',
+      '.dialog-sheet-actions { justify-content: center; }',
+      '.dialog-sheet-actions button:last-child { position:relative; left:24px; }',
       'footer { grid-row: 2; }',
     ]) assert.deepEqual(await findings(rule, SHEET, css), ['#sheet'], css);
   });

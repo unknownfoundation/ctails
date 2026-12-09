@@ -9,7 +9,7 @@
   border-radius: var(--r-1); text-decoration: none; }
 /* Shared padding and mark gaps give every source chip the same spacing. The quiet outline distinguishes it from a button. */
 .source-link { min-block-size: var(--s-6); inline-size: var(--source-link-inline-size, fit-content); max-inline-size: 100%; padding-inline: var(--source-link-padding, var(--s-2)); overflow-wrap: anywhere;
-  background: var(--l-bg); box-shadow: inset 0 0 0 var(--family-hair) var(--l-edge); color: var(--l-ink); font: var(--type-label); line-height: var(--source-link-leading, var(--lh-wrap)); }
+  background: var(--l-bg); box-shadow: inset 0 0 0 var(--surface-hair) var(--l-edge); color: var(--l-ink); font: var(--type-label); line-height: var(--source-link-leading, var(--lh-wrap)); }
 .section-source { min-inline-size: var(--s-5); min-block-size: var(--s-5); color: var(--l-link); }
 /* The empty strip belongs to the link, including when the face grows to fit wrapped words. */
 :is(.source-link, .section-source, .web-search-mark) { position: relative; }
@@ -22,19 +22,19 @@ p:not(.source-links):has(> a[href] ~ a[href]) > .source-link {
 :is(.source-link, .section-source, .web-search-mark) svg { inline-size: var(--sign); block-size: var(--sign); flex: none;
   fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .source-link:hover { box-shadow: inset 0 0 0 var(--underline) var(--l-edge); }
-.section-source:hover { box-shadow: inset 0 0 0 var(--family-hair) var(--l-edge); }
+.section-source:hover { box-shadow: inset 0 0 0 var(--surface-hair) var(--l-edge); }
 :is(.source-link, .section-source):focus-visible { outline: var(--line) solid var(--l-focus); outline-offset: var(--ring-gap); }
 :is(.source-link, .section-source):active { box-shadow: inset 0 0 0 var(--line) var(--l-edge); }
 @media (forced-colors: active) {
   .source-link { border: var(--ring-gap) solid CanvasText; }
-  :is(.source-link, .section-source):hover:not(:focus-visible) { outline: var(--family-hair) solid LinkText; }
+  :is(.source-link, .section-source):hover:not(:focus-visible) { outline: var(--surface-hair) solid LinkText; }
   :is(.source-link, .section-source):active:not(:focus-visible) { outline: var(--line) solid LinkText; }
 }
 
 /* On narrow answers the longest label can wrap while its outward mark stays with it. */
 @media (max-width: 24rem) {
   .source-links-compact { flex-wrap: nowrap; align-items: stretch; --source-link-padding: var(--s-1); }
-  .source-links-compact > .source-link { min-inline-size: 0; --source-mark-gap: var(--family-hair); }
+  .source-links-compact > .source-link { min-inline-size: 0; --source-mark-gap: var(--surface-hair); }
   .source-links-compact > .source-link svg { inline-size: var(--s-3); block-size: var(--s-3); }
 }
 

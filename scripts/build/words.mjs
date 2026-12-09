@@ -1,12 +1,12 @@
 // The words of a site's interface, read for its build. A key `<namespace>.<thing>[.<part>]` names a word in the
-// site's locales/<namespace>.json, or else in the family's src/shared/locales/<namespace>.json: a site adds its
+// site's locales/<namespace>.json, or else in the shared src/shared/locales/<namespace>.json: a site adds its
 // own words to a family's namespace and never redefines one the family holds. A word is a string, or { "one": …,
 // "many": … } for a word that counts; a part of a key may name an item of a list (about.foot.lines.0); a key that
 // starts with "_" is a note, not a word. A site's lib/locales.mjs calls wordsOf() with its folder and gives its pages
 // the front it needs (how it escapes, fills and marks a word).
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { basename, join } from 'node:path';
-import { FAMILY_SRC } from './places.mjs';
+import { CROSS_PRODUCT_ROOT } from './places.mjs';
 
 const JSON_ENDING = '.json';
 const INDEX = /^\d+$/;
@@ -48,7 +48,7 @@ function form(w, n, which) {
 // `ownDir` the site's locales/ folder
 function wordsOf(ownDir, root) {
   const OWN = read(ownDir, root);
-  const SHARED = read(join(FAMILY_SRC, 'locales'));
+  const SHARED = read(join(CROSS_PRODUCT_ROOT, 'locales'));
   const used = new Set();
   const find = (key) => at(OWN, key) ?? at(SHARED, key);
   // every key of the site's own files, with its word, for the build's checks (each shown, no figure typed in)
@@ -70,10 +70,10 @@ function wordsOf(ownDir, root) {
 // a word of the family's own locales by its key, for the family's shared markup (the bar), which no site's front reads
 let family;
 // the family's word whole (a string, or { one, many }), or its one form
-const familyTree = (key) => at(family ??= read(join(FAMILY_SRC, 'locales')), key);
-function familyWord(key, root) {
-  const w = root === undefined ? familyTree(key) : at(read('src/shared/locales', root), key);
+const crossProductWordsTree = (key) => at(family ??= read(join(CROSS_PRODUCT_ROOT, 'locales')), key);
+function crossProductWord(key, root) {
+  const w = root === undefined ? crossProductWordsTree(key) : at(read('src/shared/locales', root), key);
   return w === undefined ? undefined : form(w);
 }
 
-export { wordsOf, form, familyWord };
+export { wordsOf, form, crossProductWord };

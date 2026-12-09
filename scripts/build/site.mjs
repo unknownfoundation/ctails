@@ -10,7 +10,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { checkBalloonCatalogue } from '../lib/balloon-catalogue.mjs';
 import { firstLoad } from '../lib/first-load.mjs';
 import { listParts, readWeightBudgets, renderListScript, resolveParts } from './parts.mjs';
-import { foldersOverlap, FAMILY_OUTPUT, PUBLIC_PRODUCTS, ROOT, resolveScratchParent } from './places.mjs';
+import { foldersOverlap, CROSS_PRODUCT_OUTPUT, PUBLIC_PRODUCTS, ROOT, resolveScratchParent } from './places.mjs';
 import { buildProduct } from './product.mjs';
 import { rootPage } from './site-page.mjs';
 import { addRobotsMeta, readRobotsAgents, renderRobotsFile } from './robots.mjs';
@@ -80,8 +80,8 @@ function collect(root) {
     }
     if (product === 'cloudballoon') checkBalloonCatalogue(app, home);
   }
-  const shared = [...files(dist, FAMILY_OUTPUT)].length;
-  const sources = [...PUBLIC_PRODUCTS, FAMILY_OUTPUT].flatMap(folder => [...files(dist, folder)]);
+  const shared = [...files(dist, CROSS_PRODUCT_OUTPUT)].length;
+  const sources = [...PUBLIC_PRODUCTS, CROSS_PRODUCT_OUTPUT].flatMap(folder => [...files(dist, folder)]);
   return { sources, shared };
 }
 
@@ -97,7 +97,7 @@ function checkDestination(folder, output, { allowStale = false, allowPartial = f
     const manifest = join(folder, OWNERSHIP);
     if (!lstatSync(manifest, { throwIfNoEntry: false })?.isFile()) {
       if (allowPartial && readdirSync(folder, { withFileTypes: true }).every(entry =>
-        entry.isDirectory() && [...PUBLIC_PRODUCTS, FAMILY_OUTPUT].includes(entry.name))) return;
+        entry.isDirectory() && [...PUBLIC_PRODUCTS, CROSS_PRODUCT_OUTPUT].includes(entry.name))) return;
       throw new Error('missing build inventory');
     }
     const record = JSON.parse(readFileSync(manifest, 'utf8'));
@@ -137,7 +137,7 @@ function completeSite(root) {
   writeFileSync(join(dist, 'index.html'), addRobotsMeta(rootPage(root), agents));
   writeFileSync(join(dist, 'robots.txt'), renderRobotsFile(agents));
   writeFileSync(join(dist, OWNERSHIP), JSON.stringify(inventory(dist)) + '\n');
-  return `site: ${PUBLIC_PRODUCTS.length} products, ${shared} family files, ${sources.length + 3} files total`;
+  return `site: ${PUBLIC_PRODUCTS.length} products, ${shared} shared files, ${sources.length + 3} files total`;
 }
 
 export function assembleSite(root, output) {
@@ -222,7 +222,7 @@ function assembleOutput(root, out, output) {
     // If restoring the previous build itself failed, keep it for recovery.
     if (!lstatSync(previous, { throwIfNoEntry: false })) rmSync(work, { recursive: true });
   }
-  return `site: ${PUBLIC_PRODUCTS.length} products, ${shared} family files, ${sources.length + 3} files total`;
+  return `site: ${PUBLIC_PRODUCTS.length} products, ${shared} shared files, ${sources.length + 3} files total`;
 }
 
 if (process.argv[1] && existsSync(process.argv[1]) && pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url) {

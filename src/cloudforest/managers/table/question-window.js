@@ -110,12 +110,12 @@
     };
   }
   function paintPhysicalCard(container,place,t,copyNumber,followMark) {
-    container.innerHTML=place ? window.ForestBoards.renderLastCardFace({...place,caption:tableScene.captions[place.id]},{deck:t.rules.shared.deck,rule:t.rules.game,
+    container.innerHTML=place ? window.CTales.forestBoards.renderLastCardFace({...place,caption:tableScene.captions[place.id]},{deck:t.rules.shared.deck,rule:t.rules.game,
       ...projectCardFace(t,place,copyNumber,followMark),
       word,suitWord,escape:escapeHtml}) : '';
   }
   function readCardCopyNumbers(t) {
-    return window.ForestBoards.numberLastCardCopies(Object.values(t.cardPlaces));
+    return window.CTales.forestBoards.numberLastCardCopies(Object.values(t.cardPlaces));
   }
   function paintPile(t) {
     const pile=tableScene.pile.at(-1);
@@ -131,7 +131,7 @@
       }
       layer.dataset.card=id;
       const place=t.cardPlaces[id];
-      if(t.collect) layer.innerHTML=window.ForestBoards.collectFace(place,{service:collectServices.get(place.service),word,suitWord,escape:escapeHtml});
+      if(t.collect) layer.innerHTML=window.CTales.forestBoards.collectFace(place,{service:collectServices.get(place.service),word,suitWord,escape:escapeHtml});
       else paintPhysicalCard(layer,place,t,copies?.get(id),id===pile?tableScene.followMark:null);
     }
     if(!pile){top.replaceChildren();delete top.dataset.card;}

@@ -1,6 +1,6 @@
 // Unit tests of the locales check (scripts/check/locales.mjs), on made trees. Claims, from its header:
 //   1. Words of an app and of the family, a key the code names that a word holds, end green on `N words read, N keys named
-//      in code read, N family markup files read, 0 findings`.
+//      in code read, N shared markup files read, 0 findings`.
 //   2. A tree with no word ends red with the reason.
 //   3. A key the code names that no word holds is a finding.
 //   4. An app's word whose key the family already holds is a finding.
@@ -30,11 +30,11 @@ describe('locales check', () => {
     assert.equal(planted.code, 1, planted.stderr);
     assert.deepEqual(planted.lines, [
       'locales: src/soup/x.mjs: the key "menu.dialog.action" names no word',
-      'locales: 3 words read, 2 keys named in code read, 0 family markup files read, 1 finding',
+      'locales: 3 words read, 2 keys named in code read, 0 shared markup files read, 1 finding',
     ]);
     const lawful = run({ dialog: { action: 'Browse' } });
     assert.equal(lawful.code, 0, lawful.stderr);
-    assert.equal(lawful.last, 'locales: 4 words read, 2 keys named in code read, 0 family markup files read, 0 findings');
+    assert.equal(lawful.last, 'locales: 4 words read, 2 keys named in code read, 0 shared markup files read, 0 findings');
   });
 
   it('reads plural words without counting non-word values', () => {
@@ -48,7 +48,7 @@ describe('locales check', () => {
       'src/soup/x.mjs': '',
     }));
     assert.equal(result.code, 0, result.stderr || result.lines.join('\n'));
-    assert.equal(result.last, 'locales: 2 words read, 0 keys named in code read, 0 family markup files read, 0 findings');
+    assert.equal(result.last, 'locales: 2 words read, 0 keys named in code read, 0 shared markup files read, 0 findings');
   });
 
   it('reads the full key in data-label markup in code', () => {
@@ -58,7 +58,7 @@ describe('locales check', () => {
     assert.equal(result.code, 1, result.stderr);
     assert.deepEqual(result.lines, [
       'locales: src/soup/x.mjs: the key "menu.other.action" names no word',
-      'locales: 2 words read, 1 keys named in code read, 0 family markup files read, 1 finding',
+      'locales: 2 words read, 1 keys named in code read, 0 shared markup files read, 1 finding',
     ]);
   });
 
@@ -70,7 +70,7 @@ describe('locales check', () => {
       [markup]: '<a data-label="menu.action:first" data-label-aria="common.skip" aria-label="Skip">Menu</a>',
     }));
     assert.equal(result.code, 0, result.stderr || result.lines.join('\n'));
-    assert.equal(result.last, 'locales: 3 words read, 1 keys named in code read, 1 family markup files read, 0 findings');
+    assert.equal(result.last, 'locales: 3 words read, 1 keys named in code read, 1 shared markup files read, 0 findings');
   });
 
   for (const [name, html, finding] of [
@@ -83,7 +83,7 @@ describe('locales check', () => {
       assert.equal(result.code, 1, result.stderr);
       assert.deepEqual(result.lines, [
         `locales: ${markup}: ${finding}`,
-        'locales: 2 words read, 1 keys named in code read, 1 family markup files read, 1 finding',
+        'locales: 2 words read, 1 keys named in code read, 1 shared markup files read, 1 finding',
       ]);
     });
   }
@@ -98,7 +98,7 @@ describe('locales check', () => {
       'locales: menu.action: the same word in soup, sunset: it lives once, in the family',
       'locales: menu.pointer: the same word in soup, sunset: it lives once, in the family',
       'locales: the same word "Menu" under soup:menu.action, sunset:menu.action: it lives once, in the family',
-      'locales: 5 words read, 1 keys named in code read, 0 family markup files read, 3 findings',
+      'locales: 5 words read, 1 keys named in code read, 0 shared markup files read, 3 findings',
     ]);
   });
 
@@ -114,7 +114,7 @@ describe('locales check', () => {
   it('ends green where each key the code names has a word, naming the words, keys and markup files read', () => {
     const result = runCheck('locales', tree());
     assert.equal(result.code, 0);
-    assert.equal(result.last, 'locales: 2 words read, 1 keys named in code read, 0 family markup files read, 0 findings');
+    assert.equal(result.last, 'locales: 2 words read, 1 keys named in code read, 0 shared markup files read, 0 findings');
   });
 
   it('ends red, naming the reason, on a tree that holds no word', () => {

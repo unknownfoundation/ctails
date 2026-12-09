@@ -5,7 +5,7 @@
 import { join } from 'node:path';
 import { resolveSourceRoot } from '../../../scripts/repository/source-files.mjs';
 
-import { buildAddress, makeDomId } from '../../family/lib/addresses.mjs';
+import { buildAddress, makeDomId } from '../../shared/lib/addresses.mjs';
 
 const SOURCE_ROOT = resolveSourceRoot(import.meta.url, 'src/cloudsoup/build/paths.mjs');
 const SITE_SOURCE_FOLDER = join(SOURCE_ROOT, 'src/cloudsoup');
@@ -16,10 +16,10 @@ const HOME_PAGE = `${SITE_FOLDER}/${PAGE_FILE}`;
 const SUNSET_PAGE = `cloudsunset/${PAGE_FILE}`;
 const STYLESHEET_PATH = `${SITE_FOLDER}/cloudsoup.css`;
 const SCRIPT_PATH = `${SITE_FOLDER}/app.js`;
-const PRESS_SOUND_PATH = 'family/sound/press.js';
-const FONTS_STYLESHEET_PATH = 'family/fonts/fonts.css';
-const LOGO_PATH = 'family/logos/cloud-soup.svg';
-const AWS_ICONS = 'family/icons/aws';
+const PRESS_SOUND_PATH = 'shared/sound/press.js';
+const FONTS_STYLESHEET_PATH = 'shared/fonts/fonts.css';
+const LOGO_PATH = 'shared/logos/cloud-soup.svg';
+const AWS_ICONS = 'shared/icons/aws';
 const ANCHOR_MARK = '#';
 
 const buildAreaPagePath = (area) => `${SITE_FOLDER}/${area}/${PAGE_FILE}`;

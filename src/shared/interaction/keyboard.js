@@ -6,18 +6,18 @@
   function onKey(action, run) { keyActions.set(action, run); }
   function observeKeyboardInput(run) { keyObservers.push(run); }
   function onKeyboardFocus(run) { keyFocusObservers.push(run); }
-  function onFamilyLayer(close) { closePageLayer = close; }
-  function onFamilyMainAction(find) { pageMainAction = find; }
+  function onPageLayer(close) { closePageLayer = close; }
+  function onPageMainAction(find) { pageMainAction = find; }
 
   function findTopKeyWindow() {
     return document.activeElement?.closest('dialog:modal') ?? [...document.querySelectorAll('dialog:modal')].at(-1);
   }
 
-  function findFamilyMainAction(scope) {
-    return [...scope.querySelectorAll('[data-family-main]')].find(control => control.checkVisibility({ visibilityProperty: true }));
+  function findMainAction(scope) {
+    return [...scope.querySelectorAll('[data-page-main]')].find(control => control.checkVisibility({ visibilityProperty: true }));
   }
 
-  const familyKeyActions = {
+  const pageKeyActions = {
     closeTopLayer(event) {
       const dialog = findTopKeyWindow();
       if (dialog?.requestClose && dialog.contains(document.activeElement)) {
@@ -32,7 +32,7 @@
           event.target.closest?.('input,textarea,select,[contenteditable],a[href],button,summary')) return;
       const dialog = findTopKeyWindow();
       // A modal owns Space even when its main action is temporarily unavailable.
-      const action = dialog ? findFamilyMainAction(dialog) : pageMainAction?.();
+      const action = dialog ? findMainAction(dialog) : pageMainAction?.();
       if (typeof action === 'function') {
         event.preventDefault();
         action();
@@ -49,9 +49,9 @@
     if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'Tab') for (const moveFocus of keyFocusObservers) moveFocus(event);
     if (event.defaultPrevented) return;
-    const family = FAMILY_KEYBOARD.find(binding => binding.keys.includes(event.key));
+    const family = PAGE_KEYBOARD.find(binding => binding.keys.includes(event.key));
     if (family) {
-      familyKeyActions[family.action](event);
+      pageKeyActions[family.action](event);
       return;
     }
     for (const binding of KEYBOARD) {

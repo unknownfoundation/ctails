@@ -5,7 +5,7 @@ import { gunzipSync } from 'node:zlib';
 import { parse, walk } from '../check/html.mjs';
 import { cssResources, firstLoad } from '../lib/first-load.mjs';
 
-const PART = /^window\.FamilyParts\.register\("[a-z0-9-]+",([\s\S]*)\);\s*$/;
+const PART = /^window\.CTales\.parts\.register\("[a-z0-9-]+",([\s\S]*)\);\s*$/;
 const MAX_UNCOMPRESSED_BYTES = 16 * 1024 * 1024;
 const LOCAL = /^(?![\w+.-]+:|\/\/|#).+/;
 
@@ -77,7 +77,7 @@ function runtimeResources(dist, manifest) {
     if (node.name === 'script' && attrs.src && basename(attrs.src) === basename(manifest.scripts?.out ?? '') &&
         basename(page) === 'index.html') {
       // The Forest bundle chooses portraits after Start. The other consumers name their runtime URLs in markup.
-      urls.push(...(manifest.dist?.files ?? []).filter(file => file.startsWith('family/animals/')).map(file => '/' + file));
+      urls.push(...(manifest.dist?.files ?? []).filter(file => file.startsWith('shared/animals/')).map(file => '/' + file));
     }
     return urls;
   };

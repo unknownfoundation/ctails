@@ -9,7 +9,7 @@ import { copySourceFiles, makeTree, removeTrees } from '../checks/tree.mjs';
 it('N032 a stylesheet failure stops the product build before resource copying', t => {
   const sentinel = 'resource-copy.txt';
   const root = makeTree({
-    'src/cloudsoup/build.json': { styles: { files: ['src/family/missing.css'], layer: 'cloudsoup', out: 'cloudsoup/style.css' } },
+    'src/cloudsoup/build.json': { styles: { files: ['src/shared/missing.css'], layer: 'cloudsoup', out: 'cloudsoup/style.css' } },
     'src/cloudsoup/build.mjs': 'console.log("page stage ran");',
     'scripts/build/dist.mjs': `import { writeFileSync } from 'node:fs'; writeFileSync('${sentinel}', 'resources ran');`,
     [sentinel]: 'previous resources',
@@ -27,10 +27,10 @@ it('N032 a stylesheet failure stops the product build before resource copying', 
   assert.equal(readFileSync(join(root, sentinel), 'utf8'), 'previous resources');
   assert.equal(refused.status, 1, refused.stderr);
   assert.match(refused.stdout, /page stage ran/);
-  assert.match(refused.stderr, /family\/missing\.css/);
+  assert.match(refused.stderr, /shared\/missing\.css/);
 
-  mkdirSync(join(root, 'src/family'), { recursive: true });
-  writeFileSync(join(root, 'src/family/missing.css'), 'p { color: red; }');
+  mkdirSync(join(root, 'src/shared'), { recursive: true });
+  writeFileSync(join(root, 'src/shared/missing.css'), 'p { color: red; }');
   const passed = build();
   assert.equal(passed.status, 0, passed.stderr);
   assert.equal(readFileSync(join(root, sentinel), 'utf8'), 'resources ran');
@@ -38,8 +38,8 @@ it('N032 a stylesheet failure stops the product build before resource copying', 
 
 it('N033 keeps the configured stylesheet order and writes the same bytes on repeat builds', t => {
   const site = 'cloudsoup';
-  const first = 'src/family/z.css';
-  const second = 'src/family/a.css';
+  const first = 'src/shared/z.css';
+  const second = 'src/shared/a.css';
   const root = makeTree({
     [first]: '.first { color: red; }',
     [second]: '.second { color: blue; }',
@@ -63,7 +63,7 @@ it('N033 keeps the configured stylesheet order and writes the same bytes on repe
 
 it('joins stylesheet rules in order without source paths or file names', t => {
   const site = 'cloudsunset';
-  const first = 'src/family/shared-first.css';
+  const first = 'src/shared/shared-first.css';
   const second = 'src/cloudsunset/local-last.css';
   const root = makeTree({
     [first]: '/* Authored reason */\na { color: red; }',
@@ -113,10 +113,10 @@ it('moving and renaming a listed stylesheet and its motion preserves the deliver
   assert.deepEqual(reference.toString().match(/p \{ (?:color: red|transition: color 1s); \}/g),
     ['p { color: red; }', 'p { transition: color 1s; }']);
   mkdirSync(join(root, 'src'), { recursive: true });
-  renameSync(join(root, 'packages/family'), join(root, 'src/family'));
-  renameSync(join(root, 'src/family/chip'), join(root, 'src/family/badge'));
-  renameSync(join(root, 'src/family/badge/chip.css'), join(root, 'src/family/badge/badge.css'));
-  renameSync(join(root, 'src/family/badge/chip.motion.css'), join(root, 'src/family/badge/badge.motion.css'));
+  renameSync(join(root, 'packages/family'), join(root, 'src/shared'));
+  renameSync(join(root, 'src/shared/chip'), join(root, 'src/shared/badge'));
+  renameSync(join(root, 'src/shared/badge/chip.css'), join(root, 'src/shared/badge/badge.css'));
+  renameSync(join(root, 'src/shared/badge/chip.motion.css'), join(root, 'src/shared/badge/badge.motion.css'));
   rmSync(join(root, 'dist', site, 'style.css'));
-  assert.deepEqual(bundle('src/family/badge/badge.css'), reference);
+  assert.deepEqual(bundle('src/shared/badge/badge.css'), reference);
 });

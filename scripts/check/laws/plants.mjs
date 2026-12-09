@@ -53,11 +53,11 @@ export const PLANTS = [
   plant('two blocks are no price', '<p>$</p><p>5 a month</p>'),
   plant('a choice that names no file', '<li data-choice-from="#choices[0]">One</li>', ['names no <product>/<file>']),
   plant('every address of the page’s own, and the links a reader follows', [
-    '<a href="https://aws.example/page">AWS</a>', '<a href="//aws.example/page">AWS</a>', '<img src="../family/a.svg" alt="">', '<img src="data:image/gif;base64,R0lG" alt="">',
+    '<a href="https://aws.example/page">AWS</a>', '<a href="//aws.example/page">AWS</a>', '<img src="../shared/a.svg" alt="">', '<img src="data:image/gif;base64,R0lG" alt="">',
     '<svg><use href="#a"></use></svg>', '<form action="#"></form>',
   ].join('\n'), [], {
-    head: '<link rel="stylesheet" href="../app.css"><link rel="canonical" href="https://aws.example/canonical"><script src="../app.js" defer></script><style>.a { background: url(../family/a.svg) }</style>',
-    assets: { 'app.css': '@font-face { src: url("../family/f.woff2") } .b { background: url(data:image/svg+xml,%3Csvg%3E) }', 'app.js': "window.open('https://aws.example/x'); const link = 'https://aws.example/y'; fetch('../data.json');" },
+    head: '<link rel="stylesheet" href="../app.css"><link rel="canonical" href="https://aws.example/canonical"><script src="../app.js" defer></script><style>.a { background: url(../shared/a.svg) }</style>',
+    assets: { 'app.css': '@font-face { src: url("../shared/f.woff2") } .b { background: url(data:image/svg+xml,%3Csvg%3E) }', 'app.js': "window.open('https://aws.example/x'); const link = 'https://aws.example/y'; fetch('../data.json');" },
   }),
   plant('an image from another host', '<img src="https://cdn.example/a.png" alt="">', ['<img> src loads https://cdn.example/a.png from another host']),
   plant('an image with no scheme and two slashes', '<img src="//cdn.example/a.png" alt="">', ['src loads //cdn.example/a.png from another host']),

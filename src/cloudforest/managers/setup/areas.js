@@ -12,7 +12,7 @@
   let gameStorageUnavailable = false;
   function showGameStorageNotice() {
     gameStorageUnavailable = true;
-    familyNotices.withdraw(showAnswerStorageNotice);
+    pageNotices.withdraw(showAnswerStorageNotice);
     showForestNotice('notice.store', showGameStorageNotice);
   }
   function showAnswerStorageNotice() {
@@ -173,7 +173,7 @@
       });
       return;
     }
-    familyNotices.withdraw(loadDecks);
+    pageNotices.withdraw(loadDecks);
     const cards = ids.flatMap(id => decks.get(id));
     const seats=Number(chosen(PARAM_SEATS));
     currentOffer = selectedOffer({rule,cards,areas:ids,seats,answerSeconds:setupSeconds(),
@@ -196,8 +196,8 @@
     else start.removeAttribute('aria-disabled');
   }
   function pressArea(id) {
-    familyNotices.withdraw(loadDecks);
-    familyNotices.withdraw(startGame);
+    pageNotices.withdraw(loadDecks);
+    pageNotices.withdraw(startGame);
     var all = areaChip(AREA_ALL), c = areaChip(id);
     if (!all || !c) return;
     if (c === all) areaChips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === all)); });

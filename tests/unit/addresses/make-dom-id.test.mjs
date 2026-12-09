@@ -1,4 +1,4 @@
-// Unit tests of makeDomId (src/family/lib/addresses.mjs), written from its rule.
+// Unit tests of makeDomId (src/shared/lib/addresses.mjs), written from its rule.
 //
 // The rule, in claims:
 //   1. A DOM id made from a data id holds only the letters and figures of ASCII, `-` and `_`: no `/`, `:`, `#`, no
@@ -15,7 +15,7 @@
 //      not lowercase words joined by single hyphens.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeDomId } from '../../../src/family/lib/addresses.mjs';
+import { makeDomId } from '../../../src/shared/lib/addresses.mjs';
 
 const DOM_ID_ALPHABET = /^[A-Za-z0-9_-]+$/;
 // the characters the data's ids hold, and the ones that tempt a naive form, for the exhaustive pass

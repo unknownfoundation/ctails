@@ -7,7 +7,7 @@
 /* a plate that opens stands on an edge, as a button does; the plates that only name a group lie flat */
 /* and answers as a button does: it lifts under the pointer and sinks onto its edge when pressed */
 .year > summary, .gone-by > summary { box-shadow: 0 var(--btn-off) 0 var(--violet); transition: transform var(--d-1) var(--e-out); }
-.year > summary:hover, .gone-by > summary:hover { transform: translateY(var(--family-hover-lift)); }
+.year > summary:hover, .gone-by > summary:hover { transform: translateY(var(--control-hover-lift)); }
 .year > summary:active, .gone-by > summary:active { transform: translateY(var(--btn-off)); box-shadow: 0 0 0 var(--violet); }
 .group-knob {
   flex: none; position: relative; inline-size: var(--group-knob); block-size: var(--group-knob);

@@ -87,7 +87,7 @@
       layer.dataset.card=gathered[i];
       const card=position.cardPlaces[gathered[i]];
       const face=playElement('span','shuffle-face');
-      if(position.collect) face.innerHTML=window.ForestBoards.collectFace(card,{service:collectServices.get(card.service),word,suitWord,escape:escapeHtml});
+      if(position.collect) face.innerHTML=window.CTales.forestBoards.collectFace(card,{service:collectServices.get(card.service),word,suitWord,escape:escapeHtml});
       else paintPhysicalCard(face,card,position);
       layer.append(face);
       stack.prepend(layer);
@@ -158,7 +158,7 @@
     const pile=$(PILE_STACK,table);
     face=playElement('span','pile-flight');
     face.dataset.card=move.card;
-    if (t.collect) face.innerHTML=window.ForestBoards.collectFace(t.cardPlaces[move.card],
+    if (t.collect) face.innerHTML=window.CTales.forestBoards.collectFace(t.cardPlaces[move.card],
       {service:collectServices.get(t.cardPlaces[move.card].service),word,suitWord,escape:escapeHtml});
     else paintPhysicalCard(face,t.cardPlaces[move.card],t);
     pile.append(face);

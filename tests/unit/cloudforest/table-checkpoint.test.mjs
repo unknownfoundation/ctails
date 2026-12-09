@@ -5,7 +5,8 @@ import {flashGame as flash} from '../../../src/cloudforest/engine/games/game-fla
 import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
 import {collectGame as collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
 import {savedGame} from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
-import {CURRENT_GAME_KEY,isSnapshot,samePosition,snapshotKey} from '../../../src/cloudforest/adapters/table-snapshot.mjs';
+import { CURRENT_GAME_KEY, isSnapshot, snapshotKey } from '../../../src/cloudforest/adapters/checkpoint-keys.mjs';
+import { samePosition } from '../../../src/cloudforest/engine/checkpoint-version.mjs';
 import {storeFixture} from './fixtures.mjs';
 import {makeDeck,startBoardGame} from './board-game-position.mjs';
 import {ANSWER_MS, BOARD_SIZE as SOLO_BOARD_SIZE, START_MS, makeCards, makeKeeper, makeTable, step} from './flash-table-fixture.mjs';

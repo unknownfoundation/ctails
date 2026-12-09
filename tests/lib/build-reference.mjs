@@ -33,7 +33,7 @@ export function productFiles(root, site, historical = false) {
   const { pageResourceGraph } = require('../../scripts/test/page-resources.mjs');
   const graph = pageResourceGraph(dist, manifest);
   const shared = pages.flatMap(page => [...graph(join(dist, page)).sizes.keys()].map(file => relative(dist, file)));
-  const extras = [...(manifest.dist?.files ?? []), 'family/LICENSE', 'family/LICENSE-CONTENT', 'family/fonts/ofl.txt']
+  const extras = [...(manifest.dist?.files ?? []), 'shared/LICENSE', 'shared/LICENSE-CONTENT', 'shared/fonts/ofl.txt']
     .filter(file => existsSync(join(dist, file)));
   return { dist, files: [...new Set([...own, ...shared, ...extras])].sort() };
 }

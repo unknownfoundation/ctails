@@ -4,7 +4,7 @@ import { escapeHtmlValue } from '../../../scripts/build/escape.mjs';
 import { resolveConditionReference } from '../reference/condition-reference.mjs';
 import { renderLabelledWord, renderWord } from './locales.mjs';
 import { dmy } from '../../../scripts/build/dates.mjs';
-import { makeDomId } from '../../family/lib/addresses.mjs';
+import { makeDomId } from '../../shared/lib/addresses.mjs';
 
 const renderField = (text, { tag = 'span', attrs: attributes = '' } = {}) => `<${tag} data-field="${escapeHtmlValue(text.ref)}"${attributes}>${escapeHtmlValue(text.text)}</${tag}>`;
 

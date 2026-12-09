@@ -12,7 +12,7 @@
     "drawings/heron.svg": { "is": "the scene's heron: awake (it pecks), asleep once nothing is left, in flight at the third press", "usedBy": ["scene/sky", "scene/sky"] },
     "drawings/leave.svg": { "is": "the mark after a link that opens a new tab, used from the sprite", "usedBy": ["register/about-dialog", "register/entry-card", "register/entry-groups", "foot", "scene/hero"] },
     "drawings/letter-tile.svg": { "is": "the tile for an entry without an icon, showing the first letter or digit after any leading Amazon or AWS", "usedBy": ["register/entry-row"] },
-    "drawings/masthead-logo.svg": { "is": "the large masthead's frame for the family's logo, set by the code from the family's file with the sun's cut a window the sun sinks behind", "usedBy": ["masthead"] },
+    "drawings/masthead-logo.svg": { "is": "the large masthead's frame for the family's logo, set by the code from the shared file with the sun's cut a window the sun sinks behind", "usedBy": ["masthead"] },
     "drawings/sprite.svg": { "is": "the mark for a link that opens a new tab", "usedBy": ["page"] }
   }
 }

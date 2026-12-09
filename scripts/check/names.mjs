@@ -93,7 +93,7 @@ function name(path, n) {
   if (STOP.some((w) => s.split('-').includes(w))) findings.push(`${path}: "${n}" is on the stop list`);
 }
 
-const roots = [...APPS.flatMap(a => ['src', 'data'].map(folder => join(ROOT, folder, a))), join(ROOT, 'src/shared'), join(ROOT, 'src/family')];
+const roots = [...APPS.flatMap(a => ['src', 'data'].map(folder => join(ROOT, folder, a))), join(ROOT, 'src/shared')];
 for (const r of roots) {
   for (const f of walk(r)) {
     const p = rel(f);
@@ -137,4 +137,4 @@ for (const a of APPS) {
 // the family's own classes, read when the whole tree is checked
 if (!only) for (const role of ['views', 'styles']) classes(join(ROOT, 'src/shared', role));
 
-report('names', findings, [[judged.size, 'file and folder names', 'no file under an app or the family'], [BANNED.size, 'banned words', 'the glossary holds no table "Words every site shares" with a "Not" column'], [keysRead, 'word keys'], [manifestsRead, 'icon manifests']]);
+report('names', findings, [[judged.size, 'file and folder names', 'no file under an app or the shared folder'], [BANNED.size, 'banned words', 'the glossary holds no table "Words every site shares" with a "Not" column'], [keysRead, 'word keys'], [manifestsRead, 'icon manifests']]);

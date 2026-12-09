@@ -22,8 +22,8 @@ const SOURCE_DECLARATIONS = sourceDeclarations('source-links');
 const WEB_SEARCH_LINK = sourceDeclarations('web-search-link').replace(SOURCE_COMMENTS, '').trim();
 const WEB_SEARCH_DECLARATIONS = ['web-search-config', 'web-search', 'web-search-link'].map(name =>
   sourceDeclarations(name).replace(SOURCE_COMMENTS, '').trim());
-const SHARED_MODELS = SOURCE_MODELS.map(declarations => declarations.replace(SOURCE_COMMENTS, '').trim());
-const SHARED_SOURCE = SOURCE_DECLARATIONS.replace(SOURCE_COMMENTS, '').trim();
+const SOURCE_MODELS_CODE = SOURCE_MODELS.map(declarations => declarations.replace(SOURCE_COMMENTS, '').trim());
+const CROSS_PRODUCT_SOURCE = SOURCE_DECLARATIONS.replace(SOURCE_COMMENTS, '').trim();
 const BALLOON_SOURCE = SOURCE_DECLARATIONS.replace(/^\/\/[^\n]*\n/, '');
 // The answer evidence is drawn once the card's answer is revealed; the view reads only these fields of the table for it.
 const REVEALED_TABLE = { question: { revealed: true, judged: false, picks: [], choices: [] }, phase: 'answered', answerLeftMs: 0 };
@@ -54,25 +54,25 @@ function wordPayload(page, id) {
   return JSON.parse(node?.children.map(child => child.text ?? '').join('') ?? '');
 }
 
-function familySourceBundle(text) {
+function crossProductSourceBundle(text) {
   if (!text.includes('const SOURCE_MARK =')) return '';
   const withoutComments = text.replace(SOURCE_COMMENTS, '');
-  if (![...SHARED_MODELS, SHARED_SOURCE].every(declarations => withoutComments.includes(declarations))) throw new Error('browser bundle differs from the family source renderer');
-  if (!withoutComments.includes('function renderWebSearch(')) return [...SHARED_MODELS, SHARED_SOURCE].join('\n');
+  if (![...SOURCE_MODELS_CODE, CROSS_PRODUCT_SOURCE].every(declarations => withoutComments.includes(declarations))) throw new Error('browser bundle differs from the family source renderer');
+  if (!withoutComments.includes('function renderWebSearch(')) return [...SOURCE_MODELS_CODE, CROSS_PRODUCT_SOURCE].join('\n');
   if (!WEB_SEARCH_DECLARATIONS.every(declarations => withoutComments.includes(declarations))) throw new Error('browser bundle differs from the family web search generator');
-  return [...WEB_SEARCH_DECLARATIONS, ...SHARED_MODELS, SHARED_SOURCE].join('\n');
+  return [...WEB_SEARCH_DECLARATIONS, ...SOURCE_MODELS_CODE, CROSS_PRODUCT_SOURCE].join('\n');
 }
 
-export function withoutFamilySource(text) {
+export function withoutCrossProductSource(text) {
   const blank = source => source.replace(/[^\n]/g, ' ');
-  return [...SOURCE_MODELS, ...SHARED_MODELS, SOURCE_DECLARATIONS, BALLOON_SOURCE, SHARED_SOURCE, WEB_SEARCH_LINK]
+  return [...SOURCE_MODELS, ...SOURCE_MODELS_CODE, SOURCE_DECLARATIONS, BALLOON_SOURCE, CROSS_PRODUCT_SOURCE, WEB_SEARCH_LINK]
     .reduce((remaining, declarations) => remaining.replace(declarations, blank), text);
 }
 
-function watchFamilySource(text) {
+function watchCrossProductSource(text) {
   const watch = source => source + '\nrenderSourceLinks = watchSourceRow(renderSourceLinks);';
   if (text.includes(SOURCE_DECLARATIONS)) return text.replace(SOURCE_DECLARATIONS, watch);
-  return text.replace(SHARED_SOURCE, watch);
+  return text.replace(CROSS_PRODUCT_SOURCE, watch);
 }
 
 function watchRows(calls) {
@@ -94,7 +94,7 @@ function producerAnchors(anchors, calls, line) {
     const key = identity(anchor);
     const count = emitted.get(key) ?? 0;
     if (count) emitted.set(key, count - 1);
-    return { ...anchor, line, madeByFamily: count > 0 };
+    return { ...anchor, line, madeByGroup: count > 0 };
   });
 }
 
@@ -137,7 +137,7 @@ function balloonSources({ assets, pages, page }) {
   const declarations = ['questionSource', 'cardKey', 'resolveLinkSources', 'verdictReasonField', 'prepareAnswerLinks', 'prepareVerdictAnswerLinks'].map(name => readDeclaration(output.text, name).text);
   const say = readDeclaration(output.text, 'say', { arrow: true });
   const WORDS = wordPayload(readOutput(pages, page), 'script-words');
-  const run = [watchFamilySource(familySourceBundle(output.text)), ...declarations, say.text, entry.text,
+  const run = [watchCrossProductSource(crossProductSourceBundle(output.text)), ...declarations, say.text, entry.text,
     readDeclaration(output.text, 'verdictAnswerLinks').text,
     `const verdicts = questions.flatMap(question => {
       const order = question.choices.map(choice => choice.id).reverse();
@@ -172,7 +172,7 @@ function balloonSources({ assets, pages, page }) {
   const anchors = [];
   let parts;
   runInNewContext(readOutput(assets, 'parts/parts.js').text, {
-    window: { FamilyParts: { declare: declared => { parts = declared; } } },
+    window: { CTales: { parts: { declare: declared => { parts = declared; } } } },
   }, { timeout: TIMEOUT });
   for (const { name } of parts) {
     const { questions, services } = JSON.parse(gunzipSync(Buffer.from(partContent(assets, name), 'base64')));
@@ -262,7 +262,7 @@ function forestSources(input) {
   const WORDS = forestWords(input);
   const card = partContent(assets, 'deck-storage').find(card => card.page.sources.length && card.page.soup.length);
   if (!card) throw new Error('Forest storage deck has no answer evidence');
-  const shared = familySourceBundle(output.text);
+  const shared = crossProductSourceBundle(output.text);
   const entry = readDeclaration(output.text, 'answerLinks');
   const declarations = ['word', 'knowsWord', 'resolveSourceTopic', 'playElement']
     .map(name => readDeclaration(output.text, name).text);
@@ -271,16 +271,16 @@ function forestSources(input) {
   const table = { ...REVEALED_TABLE, question: { ...REVEALED_TABLE.question, id: card.id } };
   const sandbox = createContext({ WORDS, card, table, URL, escapeHtml, d: { createElement }, window: {},
     watchSourceRow: watchRows(calls) });
-  const paintedLinks = runInContext([watchFamilySource(shared), ...declarations, adapter?.text, entry.text,
+  const paintedLinks = runInContext([watchCrossProductSource(shared), ...declarations, adapter?.text, entry.text,
     'answerLinks(card);'].join('\n'), sandbox, { timeout: TIMEOUT });
   const line = entry.line;
   const painted = typeof paintedLinks === 'string' ? markupOutput({ output, page, html: paintedLinks, line, calls }) :
     { output, page, anchors: producerAnchors(anchorsIn(paintedLinks), calls, line) };
   calls.length = 0;
-  familySourceBundle(views.text);
-  runInContext(watchFamilySource(views.text), sandbox, { timeout: TIMEOUT });
-  const view = `window.ForestBoards.view({ table, actions: [], cards: new Map([[card.id, card]]),
-    names: {}, word, knowsWord, escape: window.ForestBoards.escape, render: ({ question }) => question().body })`;
+  crossProductSourceBundle(views.text);
+  runInContext(watchCrossProductSource(views.text), sandbox, { timeout: TIMEOUT });
+  const view = `window.CTales.forestBoards.view({ table, actions: [], cards: new Map([[card.id, card]]),
+    names: {}, word, knowsWord, escape: window.CTales.forestBoards.escape, render: ({ question }) => question().body })`;
   const viewLine = readDeclaration(views.text, 'sources').line;
   const webSearches = [];
   let evidence;

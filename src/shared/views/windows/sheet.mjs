@@ -2,33 +2,33 @@
 import { escapeHtml } from '../../../../scripts/build/escape.mjs';
 
 function renderSheetAction({ label, action, quiet: isQuiet, autofocus = false, main: isMainAction = false }) {
-  return `<button class="btn${isQuiet ? ' btn-quiet' : ''}" type="button" data-do="${escapeHtml(action)}"${autofocus ? ' autofocus' : ''}${isMainAction ? ' data-family-main' : ''}><span>${label}</span></button>`;
+  return `<button class="btn${isQuiet ? ' btn-quiet' : ''}" type="button" data-do="${escapeHtml(action)}"${autofocus ? ' autofocus' : ''}${isMainAction ? ' data-page-main' : ''}><span>${label}</span></button>`;
 }
 
 function renderSheet({ id, shape, heading, body, attributes = '' }) {
   const name = escapeHtml(id);
   const title = `<h2 id="${name}-heading" tabindex="-1">${heading}</h2>`;
-  return `<dialog class="family-sheet family-sheet-${shape}" id="${name}" aria-labelledby="${name}-heading"${attributes}>
+  return `<dialog class="dialog-sheet dialog-sheet-${shape}" id="${name}" aria-labelledby="${name}-heading"${attributes}>
   ${title}
   ${body}
 </dialog>`;
 }
 
 function renderSheetActionRow(actions, hasCompactActions) {
-  const actionSizing = hasCompactActions ? ' family-sheet-actions-natural' : '';
-  return `<div class="family-sheet-actions${actionSizing}">${actions}</div>`;
+  const actionSizing = hasCompactActions ? ' dialog-sheet-actions-natural' : '';
+  return `<div class="dialog-sheet-actions${actionSizing}">${actions}</div>`;
 }
 
 export function renderRuledSheetActions(actions, { compactActions: hasCompactActions = false, tag = 'div' } = {}) {
-  return `<${tag} class="family-sheet-foot">${renderSheetActionRow(actions, hasCompactActions)}</${tag}>`;
+  return `<${tag} class="dialog-sheet-foot">${renderSheetActionRow(actions, hasCompactActions)}</${tag}>`;
 }
 
 export function renderReadingSheet({ id, heading, close, body, initiallyOpen: isInitiallyOpen = false, ruledActions: hasRuledActions = false }) {
   const closeAction = renderSheetAction({ label: close, action: 'close', quiet: true, main: true });
   const foot = hasRuledActions ? renderRuledSheetActions(closeAction, { tag: 'footer' }) :
-    `<footer class="family-sheet-actions family-sheet-foot">${closeAction}</footer>`;
+    `<footer class="dialog-sheet-actions dialog-sheet-foot">${closeAction}</footer>`;
   return renderSheet({ id, heading, shape: 'reading', attributes: isInitiallyOpen ? ' open' : '',
-    body: `<div class="family-sheet-body">${body}</div>
+    body: `<div class="dialog-sheet-body">${body}</div>
   ${foot}` });
 }
 

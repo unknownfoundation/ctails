@@ -9,7 +9,7 @@
   }
   function owlPortrait(t,actor) {
     const portrait = playElement('img','owl-actor');
-    portrait.src = '../family/animals/'+t.seats.find(seat=>seat.id===actor).animals[0]+'.svg';
+    portrait.src = '../shared/animals/'+t.seats.find(seat=>seat.id===actor).animals[0]+'.svg';
     portrait.alt = '';
     return portrait;
   }

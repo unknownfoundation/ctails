@@ -1,4 +1,4 @@
-// Hold the search address in family config and check the placement of links in built documents.
+// Hold the search address in shared config and check the placement of links in built documents.
 //   node scripts/check/web-search-links.mjs [<site>] [--root=<folder>]
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';

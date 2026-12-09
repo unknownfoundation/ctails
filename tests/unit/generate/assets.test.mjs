@@ -133,7 +133,7 @@ describe('asset generators', () => {
     assert.equal(result.stdout.trim(), '6 families, 6 files, fonts.css written with 6 faces');
     assert.equal(existsSync(join(root, 'src/family')), false);
     const {'fonts.css': css, 'ofl.txt': licence, ...faces} = heldFonts(root);
-    const familyNames = {
+    const productNames = {
       'atkinson-hyperlegible': 'Atkinson Hyperlegible',
       besley: 'Besley',
       fraunces: 'Fraunces',
@@ -141,9 +141,9 @@ describe('asset generators', () => {
       outfit: 'Outfit',
       'source-serif-4': 'Source Serif 4',
     };
-    const paths = Object.keys(familyNames).map(family => `${family}/${family}-normal-1.woff2`);
+    const paths = Object.keys(productNames).map(family => `${family}/${family}-normal-1.woff2`);
     assert.deepEqual(Object.keys(faces).sort(), paths);
-    for (const [index, name] of Object.values(familyNames).entries()) {
+    for (const [index, name] of Object.values(productNames).entries()) {
       assert.deepEqual(faces[paths[index]], Buffer.from(`complete:/${name}.woff2`));
     }
     assert.deepEqual([...css.toString().matchAll(/url\(([^)]+)\)/g)].map(match => match[1]).sort(), paths);

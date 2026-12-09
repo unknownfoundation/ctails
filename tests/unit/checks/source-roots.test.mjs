@@ -19,7 +19,7 @@ function emptyTree(t) {
 
 function movedTree(t, products = PRODUCTS) {
   const root = emptyTree(t);
-  for (const directory of [...products.map(product => `src/${product}`), 'src/family', 'tests/apps', 'tests/family']) {
+  for (const directory of [...products.map(product => `src/${product}`), 'src/shared', 'tests/apps', 'tests/family']) {
     mkdirSync(join(root, directory), { recursive: true });
   }
   return root;

@@ -1,23 +1,23 @@
 /* Full-opacity secondary ink preserves the chip’s text contrast. */
 .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
 .chip { --chip-corner: var(--chip-radius, var(--r-round));
-  position: relative; display: inline-flex; padding: 0 0 var(--family-press-depth); border: 0; background: none; font: inherit;
+  position: relative; display: inline-flex; padding: 0 0 var(--control-press-depth); border: 0; background: none; font: inherit;
   color: inherit; cursor: pointer; border-radius: var(--chip-corner); text-decoration: none; }
-.chip::before { content: ""; position: absolute; inset: var(--family-press-depth) 0 0; border-radius: var(--chip-corner); background: var(--l-edge); }
+.chip::before { content: ""; position: absolute; inset: var(--control-press-depth) 0 0; border-radius: var(--chip-corner); background: var(--l-edge); }
 .chip > span { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: var(--s-2); min-block-size: var(--target);
   padding: 0 var(--s-3); text-align: center; justify-content: center; border-radius: var(--chip-corner); background: var(--l-well); color: var(--l-ink);
   font-weight: var(--label-w); transition: transform var(--d-1) var(--e-out); }
 .chip .n { display: inline-grid; place-items: center; min-inline-size: var(--s-6); block-size: var(--s-6); padding-inline: var(--s-2);
   border-radius: var(--r-round); background: var(--l-bg); color: var(--l-ink); }
-.chip:hover > span, .chip.is-hover > span { transform: translateY(var(--family-hover-lift)); }
-.chip:active > span, .chip.is-down > span { transform: translateY(var(--family-press-depth)); }
+.chip:hover > span, .chip.is-hover > span { transform: translateY(var(--control-hover-lift)); }
+.chip:active > span, .chip.is-down > span { transform: translateY(var(--control-press-depth)); }
 .chip:focus-visible, .chip.is-focus { outline: var(--line) solid var(--l-focus); outline-offset: var(--ring-gap); }
 .chip > span::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--here); opacity: 0;
   transition: opacity var(--d-2) var(--e-out); }
-.chip[aria-pressed="true"] > span, .chip[aria-current] > span { color: var(--here-ink); transform: translateY(calc(var(--family-press-depth) / 2)); }
+.chip[aria-pressed="true"] > span, .chip[aria-current] > span { color: var(--here-ink); transform: translateY(calc(var(--control-press-depth) / 2)); }
 .chip[aria-pressed="true"] > span::after, .chip[aria-current] > span::after { opacity: 1; }
 .chip[aria-disabled="true"] { cursor: not-allowed; }
 .chip[aria-disabled="true"]::before { opacity: 0; }
-.chip[aria-disabled="true"] > span { color: var(--l-soft); transform: translateY(var(--family-press-depth)); outline: var(--family-hair) solid var(--l-soft);
-  outline-offset: calc(var(--family-hair) * -1); text-decoration: line-through; }
+.chip[aria-disabled="true"] > span { color: var(--l-soft); transform: translateY(var(--control-press-depth)); outline: var(--surface-hair) solid var(--l-soft);
+  outline-offset: calc(var(--surface-hair) * -1); text-decoration: line-through; }
 .chip[aria-pressed="true"] .n, .chip[aria-current] .n { background: var(--here-ink); color: var(--here); }

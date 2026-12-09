@@ -3,7 +3,7 @@ import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { escapeHtml } from '../../../scripts/build/escape.mjs';
-import { familyWord } from '../../../scripts/build/words.mjs';
+import { crossProductWord } from '../../../scripts/build/words.mjs';
 import { parse } from '../../../scripts/check/html.mjs';
 import { anchorsIn, findLinkFaults } from '../../../scripts/check/source-links/judge.mjs';
 import { renderSourceList as sourceList } from '../../../src/cloudsoup/views/reference/source-list.mjs';
@@ -85,7 +85,7 @@ describe('source links check', () => {
 
   it('treats Search the web as an outside link and still refuses an AWS anchor carrying its role', () => {
     const link = renderWebSearch({ subject: { type: 'section', kind: 'access', service: 'Amazon EFS', subHeading: 'Access' },
-      word: familyWord, escape: escapeHtml });
+      word: crossProductWord, escape: escapeHtml });
     const input = { site: 'cloudsoup', page: 'cloudsoup/index.html', path: 'index.html', kind: 'page' };
     const faults = html => findLinkFaults({ ...input, anchor: anchorsIn(parse(html))[0] }).map(fault => fault.rule);
     assert.deepEqual(faults(link), []);
@@ -153,7 +153,7 @@ describe('source links check', () => {
     const [anchor] = anchorsIn(parse(approved));
     const input = { site: 'cloudballoon', page: 'cloudballoon/index.html', path: SCRIPT, kind: 'producer' };
     assert.ok(findLinkFaults({ ...input, anchor }).some(fault => fault.rule === 'aws-component'));
-    assert.deepEqual(findLinkFaults({ ...input, anchor: { ...anchor, madeByFamily: true } }), []);
+    assert.deepEqual(findLinkFaults({ ...input, anchor: { ...anchor, madeByGroup: true } }), []);
   });
 
   it('resolves a nested script link against the document that writes it', () => {
@@ -211,7 +211,7 @@ describe('source links check', () => {
     const script = 'dist/cloudsoup/parts/search-index.js';
     const result = run({ 'src/cloudsoup/build.json': { parts: { out: 'cloudsoup/parts', files: [{ name: 'search-index' }] } },
       'dist/cloudsoup/index.html': approved,
-      [script]: 'window.FamilyParts.register("search-index",{"areas":[],"uncovered":[{"html":"<p>Item</p>"}]});\n' +
+      [script]: 'window.CTales.parts.register("search-index",{"areas":[],"uncovered":[{"html":"<p>Item</p>"}]});\n' +
         'if (typeof document !== "undefined") document.body.innerHTML = `<a href="https://example.org/">Guide</a>`;' });
     assert.equal(result.code, 1, result.last);
     assert.ok(result.lines.some(line => line.includes(script + ':2: leaves its product')));

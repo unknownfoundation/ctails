@@ -100,7 +100,8 @@ describe('Table motion',()=>{
     }};
     const noop=()=>{};
     window.scrollTo=noop;
-    window.ForestBoards={focusAfterTableAction:noop};
+    window.CTales ??= {};
+  window.CTales.forestBoards={focusAfterTableAction:noop};
     // The browser settles each finite animation. Wall-clock timers do not receive that finish.
     window.setTimeout=noop;
     const view=runInNewContext(['managers/scene/entrance.js','managers/scene/table-motion.mjs','managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js','managers/table/table-control-routing.js','managers/table/question-window.js','managers/table/deferred-board-views.js'].map(read).join('\n')+`

@@ -18,5 +18,5 @@ export function renderAboutBody({ id = 'about', about, product, label, descripti
     const heading = escapeHtml(id + '-' + part + '-heading');
     return `<section data-part="${escapeHtml(part)}" aria-labelledby="${heading}"><h3 id="${heading}">${label('about.parts.' + part + '.title')}</h3>${content[part]()}</section>`;
   });
-  return '<div class="family-about-body"><p class="about-tagline">' + label('about.tagline') + '</p>' + sections.join('\n') + '</div>';
+  return '<div class="about-sheet-body"><p class="about-tagline">' + label('about.tagline') + '</p>' + sections.join('\n') + '</div>';
 }

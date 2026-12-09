@@ -20,7 +20,7 @@
 .cloud-carrier { transform: translateX(calc(min(var(--now-t), var(--cloud-max)) * 100%)); }
 .cloud-carrier { --cloud-left: calc(var(--sun-d) / -2 + var(--cloud-dx)); }
 /* Keep the cloud's antialiased edge above the first fully painted pixel of the shared stripe. */
-.hero-cloud { position: absolute; bottom: calc(var(--cloud-y) + var(--family-hair)); left: var(--cloud-left); width: var(--cloud-w); height: auto; display: block; }
+.hero-cloud { position: absolute; bottom: calc(var(--cloud-y) + var(--surface-hair)); left: var(--cloud-left); width: var(--cloud-w); height: auto; display: block; }
 .cloud-shadow {
   position: absolute; bottom: 0; height: var(--st-3);
   left: calc(var(--cloud-left) + var(--cloud-w) * 12 / 50); width: calc(var(--cloud-w) * 37 / 50);

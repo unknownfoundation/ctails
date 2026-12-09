@@ -15,7 +15,7 @@ function timeBar(timer) {
 }
 
 export default (book = ruleBook) => ({
-  markup: `<dialog id="question-window" class="family-sheet question-window" aria-labelledby="question-heading" aria-describedby="question-turn" hidden>
+  markup: `<dialog id="question-window" class="dialog-sheet question-window" aria-labelledby="question-heading" aria-describedby="question-turn" hidden>
       <div class="question-portraits" aria-hidden="true"></div>
       <p id="question-turn" class="vh question-turn" role="status"></p>
       <article class="face question-panel">
@@ -24,7 +24,7 @@ export default (book = ruleBook) => ({
           <div class="question-timer"></div>
           <div class="question-content"><h2 id="question-heading" tabindex="-1"></h2></div>
         </div>
-        <footer class="question-actions family-sheet-actions family-sheet-foot"></footer>
+        <footer class="question-actions dialog-sheet-actions dialog-sheet-foot"></footer>
       </article>
     </dialog>`,
   pieces: {timer: timeBar(book.shared.timer)}

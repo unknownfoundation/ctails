@@ -1,5 +1,5 @@
   // Parts are checked by the family loader and applied only to the view that requested them.
-  var loader = window.FamilyParts.start({ base: 'parts/' });
+  var loader = window.CTales.parts.start({ base: 'parts/' });
   var decks = new Map();
   var tableStyles;
   class ForestPartError extends Error {}
@@ -11,7 +11,7 @@
   }
 
   function showForestNotice(key, owner, retry) {
-    familyNotices.show({ owner, words: word(key), label: key, retry });
+    pageNotices.show({ owner, words: word(key), label: key, retry });
   }
 
   function showPartError(error, owner, retry) {

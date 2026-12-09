@@ -408,6 +408,23 @@ describe('product records on installed and staged products', () => {
     }
   });
 
+  test('DC.03 the exported icon address does not decide the named card artwork', () => {
+    const file = balloon + 'cards/services.json';
+    const key = 'storage/amazon-s3';
+    const selectCard = rows => rows.find(row => row.key === key);
+    for (const folder of ['family', 'shared']) {
+      const setAddress = rows => {
+        const card = selectCard(rows);
+        card.iconSrc = '../' + folder + '/icons/aws/' + card.icon;
+      };
+      withRecordEdit(file, setAddress, clean);
+      plant(file, rows => {
+        setAddress(rows);
+        selectCard(rows).icon = rows.find(row => row.key === 'storage/amazon-ebs').icon;
+      }, /\.icon:.*amazon-s3/);
+    }
+  });
+
   for (const [rule, file, edit, diagnostic, findingFile] of [
     ['DC.03 a service key names that service page', balloon + 'cards/services.json',
       rows => { rows.find(row => row.key === 'storage/amazon-s3').href = rows.find(row => row.key === 'storage/amazon-ebs').href; }, /\.href:.*amazon-s3/],
@@ -428,8 +445,6 @@ describe('product records on installed and staged products', () => {
         const question = part.questions.find(q => q.thread.some(line => line.pointer === pointer));
         question.thread.find(line => line.pointer === pointer).pages[0] = 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html';
       }, /\.pages\[0\]:.*s3-glacier-deep-archive:retrieval-time/],
-    ['DC.03 a valid icon file is the artwork of the named card', balloon + 'cards/services.json',
-      rows => { const ebs = rows.find(row => row.key === 'storage/amazon-ebs'); Object.assign(rows.find(row => row.key === 'storage/amazon-s3'), { icon: ebs.icon, iconSrc: ebs.iconSrc }); }, /\.icon:.*amazon-s3/],
     ['DC.03 a Soup claim names its own statement', soup + 'cards/storage.json',
       rows => { rows[0].definitions[0].claim.ref = rows[1].definitions[0].claim.ref; }, /\.definitions\[0\]\.claim\.ref:.*definition-1/],
     ['DC.03 a retirement points at its own Sunset entry', soup + 'cards/business-applications.json',

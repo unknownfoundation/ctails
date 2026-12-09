@@ -1,8 +1,8 @@
 /* ---------- 2. a choice of an answer ---------- */
 .choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
-.choice { position: relative; display: block; inline-size: 100%; padding: 0 0 var(--family-press-depth); border: 0; background: none;
+.choice { position: relative; display: block; inline-size: 100%; padding: 0 0 var(--control-press-depth); border: 0; background: none;
   color: inherit; font: inherit; text-align: center; cursor: pointer; border-radius: var(--r-2); }
-.choice::before { content: ""; position: absolute; inset: var(--family-press-depth) 0 0; border-radius: var(--r-2); background: var(--l-edge); }
+.choice::before { content: ""; position: absolute; inset: var(--control-press-depth) 0 0; border-radius: var(--r-2); background: var(--l-edge); }
 .choice-face { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--s-3);
   min-block-size: var(--choice-h); padding: var(--s-1) var(--s-4); border-radius: var(--r-2); background: var(--l-well);
   color: var(--l-ink); font-size: var(--t-2); font-weight: var(--label-w); line-height: var(--lh-wrap);
@@ -28,10 +28,10 @@
 [role="checkbox"][aria-checked="true"] > .choice-face > .choice-mark::after { inline-size: 30%; block-size: 60%; border: solid var(--_mark-ground);
   border-width: 0 var(--line) var(--line) 0; transform: translateY(-10%) rotate(var(--tick-turn)); }
 .choice-note { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--t-1); white-space: nowrap; }
-.choice:hover .choice-face, .choice.is-hover .choice-face { transform: translateY(var(--family-hover-lift)); }
-.choice:active .choice-face, .choice.is-down .choice-face { transform: translateY(var(--family-press-depth)); }
+.choice:hover .choice-face, .choice.is-hover .choice-face { transform: translateY(var(--control-hover-lift)); }
+.choice:active .choice-face, .choice.is-down .choice-face { transform: translateY(var(--control-press-depth)); }
 .choice:focus-visible, .choice.is-focus { outline: var(--line) solid var(--l-focus); outline-offset: var(--ring-gap); }
-.choice[data-state="picked"] .choice-face { color: var(--picked-ink); transform: translateY(calc(var(--family-press-depth) / 2)); }
+.choice[data-state="picked"] .choice-face { color: var(--picked-ink); transform: translateY(calc(var(--control-press-depth) / 2)); }
 .choice[data-state="picked"] .choice-face::after { --_fill: var(--picked); --_stripe: inset var(--s-2) 0 0 var(--picked-edge); opacity: 1; }
 .choice[data-state="right"] .choice-face, .choice[data-state="answer"] .choice-face { color: var(--right-ink); }
 .choice[data-state="right"] .choice-face::after, .choice[data-state="answer"] .choice-face::after { --_fill: var(--right); opacity: 1; }
@@ -41,14 +41,14 @@
 .choice[data-state="wrong"] .choice-face::after { --_fill: var(--wrong); opacity: 1; }
 .choice[data-state="right"], .choice[data-state="answer"], .choice[data-state="wrong"], .choice[data-state="locked"] { cursor: default; }
 .choice[data-state="right"]::before, .choice[data-state="answer"]::before, .choice[data-state="wrong"]::before, .choice[data-state="locked"]::before { opacity: 0; }
-.choice[data-state="right"] .choice-face, .choice[data-state="answer"] .choice-face, .choice[data-state="wrong"] .choice-face, .choice[data-state="locked"] .choice-face { transform: translateY(var(--family-press-depth)); }
+.choice[data-state="right"] .choice-face, .choice[data-state="answer"] .choice-face, .choice[data-state="wrong"] .choice-face, .choice[data-state="locked"] .choice-face { transform: translateY(var(--control-press-depth)); }
 .choice[data-state="locked"] .choice-face { color: var(--l-soft); font-weight: var(--text-w); }
 /* A choice that cannot be pressed because the picks are made looks as an unavailable choice does: flat, muted,
    in a quiet solid outline, its words struck through; its name says why. */
 .choice.is-capped { cursor: not-allowed; }
 .choice.is-capped::before { opacity: 0; }
-.choice.is-capped .choice-face { background: var(--l-well); color: var(--l-soft); font-weight: var(--text-w); transform: translateY(var(--family-press-depth));
-  outline: var(--family-hair) solid var(--l-soft); outline-offset: calc(var(--family-hair) * -1); }
+.choice.is-capped .choice-face { background: var(--l-well); color: var(--l-soft); font-weight: var(--text-w); transform: translateY(var(--control-press-depth));
+  outline: var(--surface-hair) solid var(--l-soft); outline-offset: calc(var(--surface-hair) * -1); }
 .choice.is-capped .choice-text > span:first-child { text-decoration: line-through; }
 .rule-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); margin: 0; font-weight: var(--label-w); }
 .rule-line .count { font-weight: var(--text-w); color: var(--l-soft); }

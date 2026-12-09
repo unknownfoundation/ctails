@@ -94,7 +94,7 @@
   observeKeyboardInput(event => {
     if (!pauseShown || event.target !== $(PAUSE_OWL,pauseCover) || event.repeat || event.shiftKey ||
         event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
-    const mainAction = FAMILY_KEYBOARD.find(binding => binding.action === 'pressMainAction');
+    const mainAction = PAGE_KEYBOARD.find(binding => binding.action === 'pressMainAction');
     if (!mainAction.keys.includes(event.key)) return;
     event.preventDefault();
     resumePlaying();

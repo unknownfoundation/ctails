@@ -1,6 +1,6 @@
 // Flash keeps the remaining question order between boards and can deal from a new pass.
 import { BANDS } from '../deck/deck-vocabulary.mjs';
-import { shuffleCards } from '../deck/draw-cards.mjs';
+import { shuffleCards } from '../deck/random-draws.mjs';
 import {independentQuestions} from '../questions/evidence-supply.mjs';
 
 const isAce=card=>card.band===BANDS.at(-1);

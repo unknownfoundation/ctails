@@ -45,7 +45,7 @@
   async function openSet(button, { retry = false, onReady, preview, poolSize = null } = {}) {
     selectSetRow(button);
     capacity = poolSize ?? poolSizeFor(button);
-    if (!retry) familyNotices.withdraw(openSet);
+    if (!retry) pageNotices.withdraw(openSet);
     const ticket = ++requestNumber;
     const ids = getAreaIds(row.dataset.area);
     activeParts = [];
@@ -93,5 +93,5 @@
   }));
   startButton.addEventListener('click', () => begin());
   function showQuestionLoadFailure(owner, retry) {
-    familyNotices.show({ owner, words: say('notice.questions'), label: 'notice.questions', retry });
+    pageNotices.show({ owner, words: say('notice.questions'), label: 'notice.questions', retry });
   }

@@ -28,7 +28,7 @@
     var tokenValue = css(name), numericValue = parseFloat(tokenValue);
     return /rem$/.test(tokenValue) ? numericValue * parseFloat(getComputedStyle(root).fontSize) : numericValue;
   };
-  var familyBar = $('.fam');
+  var siteBar = $('.fam');
   var main = $('#main'), side = $('#side'), bar = $('#bar'), topbar = $('#topbar'), foot = $('#foot');
   var servB = $('#services');
   var search = $('#search'), find = $('#find'), results = $(RESULTS), searchOpenB = $('#search-open'), closeB = $('#search-close');

@@ -1,4 +1,4 @@
-// The loader of parts in a browser: a planted page with three parts (the family's loader, src/family/features/loader.js,
+// The loader of parts in a browser: a planted page with three parts (the shared loader, src/shared/features/loader.js,
 // as it is, or the file `--loader` names) opened from a file and from a local host this test starts on a free port above the
 // browser's, in the browser of tests/lib/. Each of the three cases is run from each origin, and held to its sentence:
 //   1. a part asked for twice, together and after, is loaded once: one script tag, one request, one list, and its content
@@ -44,7 +44,7 @@ const CASES = [
   ['a part whose file is missing shows failed and try again, and try again loads it once the file is there', missingThenThere],
   ['a part fails on a different checksum and loads after its advertised bytes are restored', tamperedPart],
 ];
-const registerText = (name, content) => `window.FamilyParts.register(${JSON.stringify(name)}, ${JSON.stringify(content)});\n`;
+const registerText = (name, content) => `window.CTales.parts.register(${JSON.stringify(name)}, ${JSON.stringify(content)});\n`;
 
 // the planted site: the parts and their list written by the build's writer, the loader and the page's script in one page; the
 // ghost part is listed and has no file, the tampered one has a file that is not the content its list was made from
@@ -130,7 +130,7 @@ async function open({ page, origin, local }) {
   const [[, width, height]] = viewsOf(VIEW);
   await page.load(origin.url, { width, height, wait: PAGE_WAIT });
   assert.equal(await page.js('location.href'), origin.url, 'the loader page stayed at its requested origin');
-  assert.equal(await page.js('typeof window.FamilyParts'), 'object', 'the loader is on the page');
+  assert.equal(await page.js('typeof window.CTales.parts'), 'object', 'the loader is on the page');
 }
 const stateOf = (page, name) => page.js(`shownState(${JSON.stringify(name)})`);
 const requestsOf = (page, file) => page.js(`requestsOf(${JSON.stringify(file)})`);
@@ -193,7 +193,7 @@ export async function tamperedPart({ page, origin, planted }) {
 
 async function main(args) {
   const port = Number(flag(args, 'port', DEFAULT_PORT));
-  const loaderFile = resolve(flag(args, 'loader', undefined) ?? openSourceFiles(ROOT).locate('src/family/features/loader.js'));
+  const loaderFile = resolve(flag(args, 'loader', undefined) ?? openSourceFiles(ROOT).locate('src/shared/features/loader.js'));
   let root, local, page;
   let passed = 0;
   let failed = 0;

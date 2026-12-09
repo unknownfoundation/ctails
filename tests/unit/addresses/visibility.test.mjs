@@ -158,9 +158,9 @@ describe('Registered state visibility', () => {
       { selector: '#opener', text: 'Guide', link: { ...external, rel: 'opener noopener' } },
       { selector: '#sibling-product', text: 'Play', link: { href: 'file:///build/cloudforest/index.html', target: '', rel: '' } },
       // The final mend made the family bar's sibling links same-tab only.
-      { selector: '#family-new-tab', text: 'Play', link: { href: 'file:///build/cloudforest/index.html',
-        familyBar: true, target: '_blank', rel: 'noopener' } },
-      { selector: '#family-external', text: 'Guide', link: { ...external, familyBar: true, target: '' } },
+      { selector: '#site-new-tab', text: 'Play', link: { href: 'file:///build/cloudforest/index.html',
+        siteBar: true, target: '_blank', rel: 'noopener' } },
+      { selector: '#site-external', text: 'Guide', link: { ...external, siteBar: true, target: '' } },
       { selector: '#field', text: fieldKey, dataRegion: true },
     ];
     expectFindings({ elements }, elements.map(({ selector }) => ['G6', selector]));
@@ -172,7 +172,7 @@ describe('Registered state visibility', () => {
       { selector: '#internal', text: 'Storage', link: { href: PRODUCT_URL + 'storage/index.html', target: '', rel: '' } },
       // The final mend made links between the four sites in the family bar same-tab.
       { selector: '#another-site', text: 'Cloud Forest', link: { href: 'file:///build/cloudforest/index.html',
-        familyBar: true, target: '', rel: '' } },
+        siteBar: true, target: '', rel: '' } },
       { selector: '#sentence', text: 'The page_address property', dataRegion: true },
       { selector: '#outside', text: fieldKey, dataRegion: false },
       { selector: '#emphasis', text: 'Ordinary emphasis', quotation: '' },

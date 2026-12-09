@@ -1,6 +1,6 @@
 // Legal moves on the generated deck keep gallery positions reachable in live play.
-import {ANSWERS_ALOUD} from '../engine/seats.mjs';
-import {VERDICT_RIGHT} from '../engine/states.mjs';
+import {ANSWERS_ALOUD} from '../engine/game-vocabulary.mjs';
+import {VERDICT_RIGHT} from '../engine/game-vocabulary.mjs';
 import { createSeededRandom } from '../../shared/adapters/random.mjs';
 import {forest, ruleBook} from './page-data.mjs';
 import {SEATS, findSeatedPlayer} from './content.mjs';

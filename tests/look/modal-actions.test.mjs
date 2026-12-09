@@ -46,8 +46,8 @@ const windowsWithRules = ACTION_WINDOWS.filter(([site, state]) =>
 
 function ruleWidth(container) {
   const panel = document.querySelector(container);
-  const row = panel.querySelector('.family-sheet-actions');
-  const foot = row.closest('.family-sheet-foot') ?? row;
+  const row = panel.querySelector('.dialog-sheet-actions');
+  const foot = row.closest('.dialog-sheet-foot') ?? row;
   const panelStyle = getComputedStyle(panel);
   const content = panel.clientWidth - parseFloat(panelStyle.paddingLeft) - parseFloat(panelStyle.paddingRight);
   const style = getComputedStyle(foot);

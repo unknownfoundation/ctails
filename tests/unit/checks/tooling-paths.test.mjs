@@ -51,8 +51,8 @@ it('the acceptance plan prints runnable paths for all five planned steps', () =>
   const result = spawnSync(process.execPath, [join(root, 'scripts/test/accept.mjs'), 'cloudsunset', '--dry-run'],
     { cwd: root, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr + result.stdout);
-  const steps = [...result.stdout.matchAll(/^cloudsunset (unit|family|checks|addresses|look): node (.+)$/gm)];
-  assert.deepEqual(steps.map(([, name]) => name), ['unit', 'family', 'checks', 'addresses', 'look']);
+  const steps = [...result.stdout.matchAll(/^cloudsunset (unit|shared|checks|addresses|look): node (.+)$/gm)];
+  assert.deepEqual(steps.map(([, name]) => name), ['unit', 'shared', 'checks', 'addresses', 'look']);
   const paths = steps.flatMap(([, , args]) => args.split(' ').filter(arg => arg.endsWith('.mjs')));
   assert.ok(paths.length >= 5);
   assert.deepEqual(paths.filter(path => !existsSync(join(root, path))), []);

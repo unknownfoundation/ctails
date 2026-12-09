@@ -142,7 +142,7 @@ describe('names check', () => {
   it('ends red, naming the reason, where no file lies under an app', () => {
     const result = runCheck('names', makeTree({ 'docs/repository/glossary.md': GLOSSARY }));
     assert.equal(result.code, 1);
-    assert.ok(result.lines.includes('names: read no file and folder names: no file under an app or the family'));
+    assert.ok(result.lines.includes('names: read no file and folder names: no file under an app or the shared folder'));
   });
 
   it('finds a file that is not kebab-case and one on the stop list', () => {

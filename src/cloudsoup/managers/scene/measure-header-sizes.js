@@ -8,9 +8,9 @@
     if (window.ResizeObserver) {
       var measureBars = new ResizeObserver(function () {
         root.style.setProperty('--top-h', topbar.offsetHeight + 'px');
-        root.style.setProperty('--fam-h', familyBar.offsetHeight + 'px');
+        root.style.setProperty('--fam-h', siteBar.offsetHeight + 'px');
       });
       measureBars.observe(topbar);
-      measureBars.observe(familyBar);
+      measureBars.observe(siteBar);
     }
   }

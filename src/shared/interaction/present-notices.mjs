@@ -2,8 +2,8 @@
 export function bindNotices(document) {
   const root = document.documentElement;
   const view = document.defaultView;
-  const host = document.getElementById('family-notices');
-  const plate = host.querySelector('.family-notice');
+  const host = document.getElementById('page-notices');
+  const plate = host.querySelector('.page-notice');
   const words = plate.querySelector('.notice-words');
   const [retry, close, acknowledge] = plate.querySelectorAll('button');
   const [alert, status] = host.querySelectorAll('[role]');

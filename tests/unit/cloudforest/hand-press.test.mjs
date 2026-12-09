@@ -33,7 +33,7 @@ function flashPressScene(isNarrow=true,withheld=null) {
   runInNewContext((read('managers/table/table-control-routing.js')+read('managers/table/question-window.js'))+read('managers/table/card-presses.js')+read('managers/table/deferred-board-views.js'),{
     handPress,tableScene:{controls:actions.filter(a=>a.id!==withheld).map(action=>({target:action.id,action}))},playing:{table:{},actions:()=>actions},main:{dataset:{screen:'play'}},table:{dataset:{}},
     d:{addEventListener:(type,listener)=>{if (type==='click') clicked.push(listener);}},
-    onFamilyLayer: handler => keys.set('Escape', handler), onFamilyMainAction: noop, questionWindow: null,narrow:{matches:isNarrow},CRITTER:'.critter',PICK:'.pick',
+    onPageLayer: handler => keys.set('Escape', handler), onPageMainAction: noop, questionWindow: null,narrow:{matches:isNarrow},CRITTER:'.critter',PICK:'.pick',
     HAND_LI:'.hand > li',FLASH_PLACES:'.flash-board > li',HAND_LI_PICKED:'.hand > li.picked',
     LIFTED_CARDS:'.hand > li.picked, .flash-board > li.picked',
     LEAVE_DIALOG:'#leave',PAUSE_ART:'.pause-art',PAUSE_CONTROLS:'#pause',RULES_OPEN:'rules-open',PAUSE_RULES:'[data-paused-tool=rules]',PAUSE_END:'[data-paused-tool=end]',DRAW_CARD:'draw-card',HAND_TOGGLE:'.hand-toggle',END_GAME: 'over',CHOICE_ITEM:'.choice-item',

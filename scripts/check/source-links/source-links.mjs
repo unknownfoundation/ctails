@@ -10,7 +10,7 @@ import { pathExists, APPS, read, report, ROOT } from '../lib.mjs';
 import { partMarkup } from '../texts/parts.mjs';
 import { reconcileExceptions } from './exceptions.mjs';
 import { anchorsIn, findLinkFaults } from './judge.mjs';
-import { renderBrowserSources, withoutFamilySource } from './producers.mjs';
+import { renderBrowserSources, withoutCrossProductSource } from './producers.mjs';
 import { inlineScriptAnchors, scriptAnchors } from './script.mjs';
 
 const CHECK = 'source-links';
@@ -95,7 +95,7 @@ function collectSourceLinkProblems({ sites, assembled }) {
       if (!script.trim()) continue;
       measures.scripts++;
       const documents = owners.get(documentName(site, asset.file)) ?? [home];
-      inspectAnchors({ site, output: asset, anchors: scriptAnchors(withoutFamilySource(script)), kind: 'script', documents });
+      inspectAnchors({ site, output: asset, anchors: scriptAnchors(withoutCrossProductSource(script)), kind: 'script', documents });
     }
   }
   return { findings, problems, measures };

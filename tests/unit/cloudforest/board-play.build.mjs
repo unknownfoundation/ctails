@@ -55,15 +55,15 @@ const dist=new URL('../../dist/cloudforest/',site);
 const read=(name,base=dist)=>readFileSync(base===site ? resolveSourceUrl(new URL(name,base)) : new URL(name,base),'utf8');
 function part(name) {
   let data;
-  runInNewContext(read('parts/'+name+'.js'),{window:{FamilyParts:{register:(id,value)=>{
+  runInNewContext(read('parts/'+name+'.js'),{window:{CTales: { parts:{register:(id,value)=>{
     assert.equal(id,name);
     data=structuredClone(value);
-  }}}});
+  }} }}});
   return typeof data==='string' ? JSON.parse(gunzipSync(Buffer.from(data,'base64'))) : data;
 }
 const window={};
 runInNewContext(read('board-views.js'),{window,URL});
-const views=window.ForestBoards;
+const views=window.CTales.forestBoards;
 it('every opening can render its scene from the shipped board script',()=>{
   const readScene=runInNewContext(read('managers/table/deferred-board-views.js',site)+'\nsceneOf',{
     window,countDecksLeft:decksLeft,buildCollectStandings:collectStandings,buildRankedReportRows:rankedReportRows,assignPlaces:places,QUESTION_PHASE,findOwlPromptKey:tableOwlKey
@@ -143,7 +143,7 @@ function wrapHandCardSource() {
 }
 function spokenCardNameSource() {
   const source=['managers/table/card-names.js','managers/table/card-presses.js','managers/scene/creature-motion.js'].map(path=>read(path,site)).join('\n');
-  return source.slice(source.indexOf('  function spokenCardName'),source.indexOf("  onFamilyLayer("));
+  return source.slice(source.indexOf('  function spokenCardName'),source.indexOf("  onPageLayer("));
 }
 // the caption a painted card holds: its words are what a reader of the screen hears, and a caption put in its place says the words of the new one
 function captionOf(html) {
@@ -192,7 +192,7 @@ function mountBoard(game,way,store,history,now,loadHistory=async()=>history,seat
     d:{addEventListener:(type,listener)=>listeners.set(type,listener),getElementById:id=>id==='rules-open'?rulesLinks.table:undefined,createElement},
     main:{dataset:{screen:'play'}},CARD_SEAL:'.sp',CARD:'.card',CARD_CAPTION:'.caption',SERVICE_NAME:'.service-name',CRITTER:'.critter',DECK_STACK:'.deck',END_GAME: 'over',
     RULES_OPEN:'rules-open',PAUSE_RULES:'[data-paused-tool=rules]',PAUSE_END:'[data-paused-tool=end]',DRAW_CARD:'draw-card',LEAVE_DIALOG:'#leave',PAUSE_ART:'.pause-art',PAUSE_CONTROLS:'#pause',CHOICE_ITEM:'.choice-item',SUITS_BUTTON:'.suits button',PICK:'.pick',
-    HAND_TOGGLE:'.hand-toggle',HAND_LI:'.hand > li',FLASH_PLACES:'.flash-board > li',lowerLiftedCards:noop,play:noop,window:{ForestBoards:views,history:{state:null},addEventListener:noop,scrollTo:noop,
+    HAND_TOGGLE:'.hand-toggle',HAND_LI:'.hand > li',FLASH_PLACES:'.flash-board > li',lowerLiftedCards:noop,play:noop,window:{CTales: { forestBoards:views },history:{state:null},addEventListener:noop,scrollTo:noop,
       setInterval:()=>1,clearInterval:noop}};
   runtime.click=button=>listeners.get('click')({target:button,detail:0,stopImmediatePropagation:noop,preventDefault:noop});
   return runInNewContext(read('managers/table/deferred-board-views.js',site)+['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(path=>read(path,site)).join('\n')+(read('managers/table/table-control-routing.js',site)+read('managers/table/question-window.js',site))+`
@@ -316,7 +316,7 @@ it('the three-seat review ending shows missed answers with their source links',a
 });
 
 it('LR-10c the built Ladder script restocks a miss and restores its ordered hand',()=>{
-  const window={ForestBoards:views};
+  const window={CTales: { forestBoards:views }};
   const readGames=runInNewContext(read('managers/table/deferred-board-views.js',site)+'\nreadScheduledGames',{
     window,...SCHEDULED_ENGINE_INPUTS
   });

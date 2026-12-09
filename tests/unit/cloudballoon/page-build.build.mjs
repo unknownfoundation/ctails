@@ -38,7 +38,7 @@ before(() => {
     mkdirSync(dirname(join(scratch, path)), { recursive: true });
     cpSync(join(root, path), join(scratch, path), { recursive: true, filter: source => !source.endsWith('/dist') });
   }
-  copySourceTree(scratch, [app, 'src/family', 'src/shared', 'data/' + app.split('/').at(-1)]);
+  copySourceTree(scratch, [app, 'src/shared', 'data/' + app.split('/').at(-1)]);
 });
 after(() => rmSync(scratch, { recursive: true, force: true }));
 
@@ -111,11 +111,11 @@ it('RR.03 R002 VF.01 the result ends in an action row, in either form, after the
   assert.deepEqual(names(ordinary), ['Retry missed', 'Start new'], 'the quiet actions first, the main action last');
   assert.equal(ordinary.parentElement.children.at(-1), ordinary, 'the row is the last thing of its form');
   assert.match(ordinary.querySelector('.retry').className, /btn-quiet/);
-  assert.ok(ordinary.querySelector('.again').hasAttribute('data-family-main'));
+  assert.ok(ordinary.querySelector('.again').hasAttribute('data-page-main'));
   const [summit] = page.document.querySelectorAll('.end-summit .question-actions');
   assert.deepEqual(names(summit), ['Other quizzes', 'Start new']);
   assert.match(summit.querySelector('.other-quizzes').className, /btn-quiet/);
-  assert.ok(summit.querySelector('.again').hasAttribute('data-family-main'));
+  assert.ok(summit.querySelector('.again').hasAttribute('data-page-main'));
   assert.equal(page.document.querySelectorAll('.acts').length, 0, 'no second row of the same actions');
   for (const form of page.document.querySelectorAll('.end-ordinary, .end-summit')) {
     assert.deepEqual(form.querySelectorAll('.end-groups, .by-svc'), []);

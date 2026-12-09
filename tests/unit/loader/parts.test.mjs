@@ -17,13 +17,13 @@ import { firstLoad } from '../../../scripts/lib/first-load.mjs';
 const FIVE_HUNDRED_KILOBYTES = 512000;
 const TEST_BUDGETS = Object.freeze({ default: FIVE_HUNDRED_KILOBYTES, sites: {} });
 const SHA256_OF_ARRAY_1_2_3 = 'a615eeaee21de5179de080de8c3052c8da901138406ba71c38c032845f7d54f4';
-const REGISTER_HEAD = "window.FamilyParts.register('big', '";
+const REGISTER_HEAD = "window.CTales.parts.register('big', '";
 const REGISTER_TAIL = "');";
 const PAGE_BYTES = 1000;
 const CONTENT_OF_THREE = [1, 2, 3];
 const STORAGE_CONTENT = { q: [3] };
 
-const registerText = (name, content) => `window.FamilyParts.register('${name}', ${JSON.stringify(content)});\n`;
+const registerText = (name, content) => `window.CTales.parts.register('${name}', ${JSON.stringify(content)});\n`;
 const partsOf = (...entries) => ({ out: 'parts', files: entries.map(([name, source]) => ({ name, source })) });
 const readFrom = (sources) => (source) => (source in sources ? sources[source] : null);
 // a part's script of exactly `bytes` bytes
@@ -108,7 +108,7 @@ describe('the list of parts', () => {
   });
 
   it('a content with no JSON form is a problem', () => {
-    const { problems } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': "window.FamilyParts.register('compute', () => 1);" }) });
+    const { problems } = listParts({ budgets: TEST_BUDGETS, parts: partsOf(['compute', 'a.js']), read: readFrom({ 'a.js': "window.CTales.parts.register('compute', () => 1);" }) });
     assert.deepEqual(problems, ['part compute: its content has no JSON form']);
   });
 
@@ -128,12 +128,12 @@ describe('the budget of a first load', () => {
   it('holds measured bytes including a stylesheet beside fonts but excluding font files', t => {
     const root = mkdtempSync(join(tmpdir(), 'parts-weight-'));
     t.after(() => rmSync(root, { recursive: true }));
-    const html = '<link rel="stylesheet" href="family/fonts/face.css">';
+    const html = '<link rel="stylesheet" href="shared/fonts/face.css">';
     const css = '@font-face { src: url(face.woff2); }';
-    mkdirSync(join(root, 'family/fonts'), { recursive: true });
+    mkdirSync(join(root, 'shared/fonts'), { recursive: true });
     writeFileSync(join(root, 'index.html'), html);
-    writeFileSync(join(root, 'family/fonts/face.css'), css);
-    writeFileSync(join(root, 'family/fonts/face.woff2'), 'x'.repeat(1000));
+    writeFileSync(join(root, 'shared/fonts/face.css'), css);
+    writeFileSync(join(root, 'shared/fonts/face.woff2'), 'x'.repeat(1000));
     const { bytes } = firstLoad(join(root, 'index.html'), { dist: root });
     const expected = Buffer.byteLength(html + css);
     assert.equal(bytes, expected);
@@ -235,7 +235,7 @@ describe('the parts written into dist', () => {
     try {
       const { list } = writeParts({ root, dist: join(root, 'dist'), parts, pages: light });
       const declared = [];
-      vm.runInNewContext(readFileSync(join(root, 'dist', 'parts', 'parts.js'), 'utf8'), { window: { FamilyParts: { declare: (items) => declared.push(items) } } });
+      vm.runInNewContext(readFileSync(join(root, 'dist', 'parts', 'parts.js'), 'utf8'), { window: { CTales: { parts: { declare: (items) => declared.push(items) } } } });
       assert.equal(declared.length, 1);
       assert.deepEqual(JSON.parse(JSON.stringify(declared[0])), list);
     } finally { rmSync(root, { recursive: true }); }

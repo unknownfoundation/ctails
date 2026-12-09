@@ -1,4 +1,4 @@
-// Application and family folders keep rules, browser effects, drawing and build inputs apart.
+// Application and shared folders keep rules, browser effects, drawing and build inputs apart.
 // Reads module declarations, re-exports and direct import/require calls, including in template slots.
 // Checks direct names and literal properties for browser effects. This is a source check, with no
 // name resolution for aliases, computed properties, generated script text or names shared by a bundle.
@@ -38,13 +38,11 @@ const ROLE_BY_FILE = new Map([
   ['src/cloudforest/build/collect-review.mjs', 'components'],
   ['src/cloudforest/build/flash-review.mjs', 'components'],
   ['src/cloudforest/build/game-data.mjs', 'components'],
-  ['src/cloudforest/build/page.mjs', 'components'],
+  ['src/cloudforest/build/pages.mjs', 'components'],
+  ['src/cloudforest/build/review-cases-page.mjs', 'components'],
   ['src/cloudforest/build/script-words.mjs', 'components'],
   ['src/cloudforest/managers/table/ending-summary.mjs', 'components'],
-  ['src/cloudforest/engine/captions.mjs', 'consts'],
-  ['src/cloudforest/engine/games.mjs', 'consts'],
-  ['src/cloudforest/engine/seats.mjs', 'consts'],
-  ['src/cloudforest/engine/states.mjs', 'consts'],
+  ['src/cloudforest/engine/game-vocabulary.mjs', 'consts'],
   ['src/cloudsoup/reference/record-kinds.mjs', 'consts'],
   ['src/cloudsoup/reference/views.mjs', 'consts'],
   ['src/cloudsunset/chronology/core.js', 'features'],
@@ -53,7 +51,7 @@ const ROLE_BY_FILE = new Map([
   ['src/cloudballoon/adapters/question-parts.mjs', 'lib'],
   ['src/cloudballoon/managers/session/evidence.mjs', 'lib'],
   ['src/cloudballoon/views/marked-words.mjs', 'lib'],
-  ['src/cloudforest/adapters/table-snapshot.mjs', 'lib'],
+  ['src/cloudforest/adapters/checkpoint-keys.mjs', 'lib'],
   ['src/cloudforest/managers/table/hand-press.mjs', 'lib'],
   ['src/cloudforest/managers/table/owl.mjs', 'lib'],
   ['src/cloudforest/managers/table/play-session.mjs', 'lib'],
@@ -186,7 +184,7 @@ function* crossings(tokens, file, folder, parent) {
   }
 }
 
-const domains = [join(ROOT, 'src/family'), join(ROOT, 'src/shared'), ...APPS.map(app => join(ROOT, 'src', app))];
+const domains = [join(ROOT, 'src/shared'), ...APPS.map(app => join(ROOT, 'src', app))];
 const findings = new Set();
 let filesRead = 0;
 for (const domain of domains) {
@@ -196,4 +194,4 @@ for (const domain of domains) {
     for (const [line, message] of crossings(lexemes(read(path)), file, sourceRole(file))) findings.add(`${file}:${line}: ${message}`);
   }
 }
-report('layers', findings, [[filesRead, 'source files', 'no JavaScript files in the app or family code folders']]);
+report('layers', findings, [[filesRead, 'source files', 'no JavaScript files in the app or shared code folders']]);

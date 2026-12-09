@@ -38,7 +38,7 @@ async function waitFor(selector,text) {
 }
 
 async function assertClean() {
-  assert.equal(await page.js("!document.querySelector('.family-notice[data-kind=error]:popover-open')"),true,'a part failed to load');
+  assert.equal(await page.js("!document.querySelector('.page-notice[data-kind=error]:popover-open')"),true,'a part failed to load');
   assert.deepEqual(page.errors(),[]);
 }
 

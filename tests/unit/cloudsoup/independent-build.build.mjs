@@ -1,4 +1,4 @@
-// The public build starts from an empty dist with only Soup and the family's build resources available.
+// The public build starts from an empty dist with only Soup and the shared build resources available.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
@@ -23,7 +23,7 @@ it('builds every shipped file from the isolated Soup inputs', t => {
       filter: file => !['dist', 'supplements', 'area.mjs'].includes(basename(file)),
     });
   }
-  copySourceTree(scratch, [APP, 'src/family', 'src/shared', 'data/' + APP.split('/').at(-1)], path => !['supplements', 'area.mjs'].includes(basename(path)));
+  copySourceTree(scratch, [APP, 'src/shared', 'data/' + APP.split('/').at(-1)], path => !['supplements', 'area.mjs'].includes(basename(path)));
   assert.deepEqual(readdirSync(scratch).sort(), ['LICENSE', 'LICENSE-CONTENT', 'data', 'package.json', 'scripts', 'src']);
   assert.equal(realpathSync(join(scratch, 'scripts/lib/schema.mjs')), join(realpathSync(scratch), 'scripts/build/schema.mjs'));
   const run = spawnSync(process.execPath, [join(scratch, 'scripts/build/build.mjs'), 'cloudsoup'], { encoding: 'utf8' });

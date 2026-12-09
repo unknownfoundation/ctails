@@ -16,7 +16,7 @@ const CHECK_FOLDER = join('scripts', 'check');
 const SITES_FILE = 'sites.json';
 const DRY = process.argv.includes('--dry');
 const BUILT_FILE = /\.(html|css|js|svg)$/;
-const FAMILY_FOLDER = 'src/shared';
+const CROSS_PRODUCT_FOLDER = 'src/shared';
 const LOCALES_FOLDER = 'locales';
 const SUPPLEMENTS_FOLDER = 'supplements';
 
@@ -78,7 +78,7 @@ export function readParts(site, assets, markup, context, findings) {
         if (problem) throw new Error(problem);
         const fragments = markup({ site, name, content, context });
         if (fragments.some(({ html }) => typeof html !== 'string' || !html.trim())) throw new Error('part holds missing or empty markup');
-        registrations.set(path, `window.FamilyParts.register(${JSON.stringify(name)},${JSON.stringify(content)});`);
+        registrations.set(path, `window.CTales.parts.register(${JSON.stringify(name)},${JSON.stringify(content)});`);
         documents.push(...fragments.map(({ at, html }) => ({
           path: at ? file.path + '#' + at : file.path, file: path, tree: parse(html),
         })));
@@ -126,8 +126,8 @@ export function prove(plants, judge) {
 export function realContext(site) {
   const wordTree = (folder) => Object.fromEntries(jsonFiles(folder).map((file) => [localeNamespace(file), JSON.parse(read(file))]));
   const siteWords = wordTree(join(ROOT, 'src', site, LOCALES_FOLDER));
-  const familyWords = wordTree(join(ROOT, FAMILY_FOLDER, LOCALES_FOLDER));
-  const supplementFile = (name) => [join(ROOT, 'src', site, SUPPLEMENTS_FOLDER, `${name}.json`), join(ROOT, FAMILY_FOLDER, SUPPLEMENTS_FOLDER, `${name}.json`)].find(pathExists);
+  const crossProductWords = wordTree(join(ROOT, CROSS_PRODUCT_FOLDER, LOCALES_FOLDER));
+  const supplementFile = (name) => [join(ROOT, 'src', site, SUPPLEMENTS_FOLDER, `${name}.json`), join(ROOT, CROSS_PRODUCT_FOLDER, SUPPLEMENTS_FOLDER, `${name}.json`)].find(pathExists);
   return {
     resolve: recordReader(site),
     setting: recordReader(site),
@@ -145,7 +145,7 @@ export function realContext(site) {
       // Locale keys use dots between members. A member may itself name a URL path.
       const lookup = tree => key.split('.').reduce((value, member) =>
         value && typeof value === 'object' && Object.hasOwn(value, member) ? value[member] : undefined, tree);
-      return lookup(siteWords) ?? lookup(familyWords);
+      return lookup(siteWords) ?? lookup(crossProductWords);
     },
     aws(product) {
       if (product === 'cloudsoup') return readRecord(product, 'index').aws;

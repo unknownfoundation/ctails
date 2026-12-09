@@ -75,7 +75,7 @@ describe('The visible owl line',()=>{
   });
   it('the verdict names the answerer once and gives the Continue action',async()=>{
     const parts=await draw({key:'verdict.right',game:'ladder'});
-    assert.deepEqual(parts.filter(part=>part.tag==='img').map(part=>part.src),['../family/animals/hare.svg']);
+    assert.deepEqual(parts.filter(part=>part.tag==='img').map(part=>part.src),['../shared/animals/hare.svg']);
     assert.doesNotMatch(parts.map(part=>part.text).join(' '),/Al|Bo/);
     assert.match(parts.map(part=>part.text).join(''),/continue/i);
     assert.deepEqual((await draw({key:'cover.away',game:'ladder'})).map(part=>part.tag),['span']);
@@ -89,7 +89,7 @@ describe('The visible owl line',()=>{
   });
   it('the king draw prompt shows the owing seat and the two-card instruction',async()=>{
     const parts=await draw({key:'take.king',actor:'two',owed:2});
-    assert.equal(parts[0].src,'../family/animals/hare.svg');
+    assert.equal(parts[0].src,'../shared/animals/hare.svg');
     assert.equal(parts[1].text,'Take two and then play');
   });
   it('S1.13 the opening invites any card without asking for a suit',async()=>{

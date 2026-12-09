@@ -72,7 +72,7 @@
       "src/shared/interaction/hold-site-bar.js",
       "src/shared/adapters/random.mjs",
       "src/shared/adapters/stored-progress-record.mjs",
-      "src/family/features/loader.js",
+      "src/shared/features/loader.js",
       "src/cloudballoon/engine/quiz-availability.mjs",
       "src/cloudballoon/engine/answer-choices.mjs",
       "src/cloudballoon/engine/quiz-setup.mjs",

@@ -1,7 +1,7 @@
 // Reconcile the register partitions, presentation links and configured rename identities.
 import { openSourceFiles } from '../../repository/source-files.mjs';
 import { join } from 'node:path';
-import { buildAddress } from '../../../src/family/lib/addresses.mjs';
+import { buildAddress } from '../../../src/shared/lib/addresses.mjs';
 import { buildCardPagePath, SUNSET_PAGE } from '../../../src/cloudsoup/build/paths.mjs';
 import { SERVICE_ICON_FILE } from '../../build/service-icon.mjs';
 import { isObject } from './relations.mjs';
@@ -39,7 +39,7 @@ function checkIcon(reader, soup, judge, item, path, localIcons, localFiles) {
     if (SERVICE_ICON_FILE.test(file)) icon(file, path + '.value');
     else expect(/^[a-z0-9-]+\.svg$/.test(file) &&
       openSourceFiles(reader.root).isRegularFile(join('src/shared/assets/icons', file)),
-    path + '.value', 'no family artwork file ' + file);
+    path + '.value', 'no shared artwork file ' + file);
   }
 }
 

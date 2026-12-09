@@ -12,9 +12,9 @@ const suitButton = (s) => `        <button class="btn" type="button" data-suit="
 // The suit chooser puts the leaf last and keeps the deck order for the other suits.
 const SUITS_IN_CONTROL_ORDER = DECK.playSuits.toSorted((first, second) => Number(first === 'leaf') - Number(second === 'leaf'));
 
-export const renderSuitChoice = () => `  <div class="family-sheet name-suit" role="group" aria-labelledby="ns-h">
+export const renderSuitChoice = () => `  <div class="dialog-sheet name-suit" role="group" aria-labelledby="ns-h">
     <h2 id="ns-h"></h2>
-    <div class="suits family-sheet-actions family-sheet-foot">
+    <div class="suits dialog-sheet-actions dialog-sheet-foot">
 ${SUITS_IN_CONTROL_ORDER.map(suitButton).join('\n')}
     </div>
   </div>

@@ -8,7 +8,7 @@
     if (!links.length) return false;
     var stops = $$('a[href], button, input, summary, [tabindex="0"]', searchOpen ? search : d)
       .filter(element => element.tabIndex >= 0 && !element.disabled && !element.closest(INERT) && element.getClientRects().length);
-    if (searchOpen) stops.push(...familyNotices.controls());
+    if (searchOpen) stops.push(...pageNotices.controls());
     var ordered = stops.filter(element => !drop.contains(element));
     ordered.splice(ordered.indexOf(find) + 1, 0, ...links);
     var focusIndex = ordered.indexOf(d.activeElement);
@@ -21,7 +21,7 @@
     keyEvent.preventDefault(); target.focus(); return true;
   }
 
-  onFamilyLayer(function () {
+  onPageLayer(function () {
     if (drawerOpen) { closeDrawer(true); return true; }
     if (searchOpen) { closeSearch(true); return true; }
     if (d.activeElement === find && find.value) { clearSearch(); return true; }

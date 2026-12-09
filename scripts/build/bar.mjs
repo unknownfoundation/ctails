@@ -1,6 +1,6 @@
 // The family's bar, the one way between the four products, its template (src/shared/views/navigation/site-bar.html)
-// read as it stands: its comments dropped, its words filled from the family's locales by the keys it marks, each
-// relative href and src (written from the family's folder of the built root) rewritten for the page, and the item of the
+// read as it stands: its comments dropped, its words filled from the shared locales by the keys it marks, each
+// relative href and src (written from the shared folder of the built root) rewritten for the page, and the item of the
 // product the page belongs to (the page's first folder) marked current, on its home and on every page under it. Dressed
 // by data-product alone. A site the texts check holds passes the words its page
 // shows, and each word the bar shows then names its key: an element of one word carries data-label="<key>"; a name
@@ -10,12 +10,12 @@
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { join, posix } from 'node:path';
 import { E } from './escape.mjs';
-import { FAMILY_SRC } from './places.mjs';
+import { CROSS_PRODUCT_ROOT } from './places.mjs';
 import { warn } from './problems.mjs';
-import { familyWord } from './words.mjs';
+import { crossProductWord } from './words.mjs';
 
-const TEMPLATE = join(FAMILY_SRC, 'views/navigation/site-bar.html');
-const FAMILY = 'family';
+const TEMPLATE = join(CROSS_PRODUCT_ROOT, 'views/navigation/site-bar.html');
+const CROSS_PRODUCT_OUTPUT = 'shared';
 const PAGE_FILE = /\.html$/;
 // a path's first folder under the built root: its product's
 const productOf = (path) => path.split('/')[0];
@@ -35,7 +35,7 @@ const SPACE = ' ';
 function wordsOf(mark) {
   return mark.split(SPACE).map((key) => {
     const [, whole, part] = PART.exec(key) || [, key];
-    const w = familyWord(whole);
+    const w = crossProductWord(whole);
     if (w === undefined) { warn(`the bar names the word "${whole}", which the family's locales do not hold`); return ''; }
     if (!part) return w;
     const at = w.indexOf(SPACE);
@@ -73,7 +73,7 @@ function bar(page, { banner = false, used = null } = {}) {
     })
     .replace(ADDRESS, (all, attr, url) => {
     if (KEPT.test(url)) return all;
-    const target = posix.join(FAMILY, url);
+    const target = posix.join(CROSS_PRODUCT_OUTPUT, url);
     const rel = posix.relative(page, target);
     if (attr === 'href' && PAGE_FILE.test(target) && productOf(target) === productOf(page)) { current++; return `href="${rel}" aria-current="page"`; }
     if (attr === 'href' && PAGE_FILE.test(target)) {

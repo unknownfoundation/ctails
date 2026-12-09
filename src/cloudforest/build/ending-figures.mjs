@@ -2,12 +2,12 @@
 import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 import { join } from 'node:path';
 import { ANIMALS } from './content.mjs';
-import { FAMILY_SRC } from './paths.mjs';
+import { CROSS_PRODUCT_ROOT } from './paths.mjs';
 
-const SOURCE = join(FAMILY_SRC, 'assets', 'animals', 'figures.svg');
+const SOURCE = join(CROSS_PRODUCT_ROOT, 'assets', 'animals', 'figures.svg');
 const OPEN = '<defs>';
 const CLOSE = '</defs>';
-const SHARED_PARTS = new Set(['w-in','w-bite','w-trunk','w-arms','w-arms-up','w-star']);
+const CROSS_PRODUCT_PARTS = new Set(['w-in','w-bite','w-trunk','w-arms','w-arms-up','w-star']);
 const FIGURE_PART = /^    <\w+ id="([^"]+)"/;
 
 export function readEndingFigures() {
@@ -16,7 +16,7 @@ export function readEndingFigures() {
   let isIncluded = false;
   return lines.filter(line => {
     const part = FIGURE_PART.exec(line)?.[1];
-    if (part) isIncluded = SHARED_PARTS.has(part) || ANIMALS.some(animal => part.startsWith('w-'+animal+'-'));
+    if (part) isIncluded = CROSS_PRODUCT_PARTS.has(part) || ANIMALS.some(animal => part.startsWith('w-'+animal+'-'));
     return isIncluded && line.trim();
   }).join('\n');
 }

@@ -83,11 +83,11 @@ function score({ muted, dealt = [] }) {
     shown: () => true, ms: () => 100, RULES_DEPARTURE: 'forestRulesTable',
   };
   context.Math.random = () => 0.75;
-  runInNewContext(soundScript({ title: 'Fixture score', from: 'Forest', settings, api: 'ForestSound' }) +
+  runInNewContext(soundScript({ title: 'Fixture score', from: 'Forest', settings, api: 'forestSound' }) +
     feature('managers/table/sound-cues.js') + readFileSync(resolveSourceUrl('src/cloudforest/managers/scene/table-motion.mjs'),'utf8'), context);
   return {
     deal() { runInNewContext('audio(); moveToSlots(dealt,"deal").catch(showPartError)', context); return events.splice(0); },
-    cue(name, after) { window.ForestSound.play(name, after); return events.splice(0); },
+    cue(name, after) { window.CTales.forestSound.play(name, after); return events.splice(0); },
   };
 }
 

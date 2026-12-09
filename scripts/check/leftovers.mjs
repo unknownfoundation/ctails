@@ -2,7 +2,7 @@
 // The leftovers check (docs/repository/conventions.md, Where things live): a value of an app's content, words or config that its
 // code or templates write as a literal: a string of five characters or more, quoted in a script or a template (or
 // standing as a text in an HTML partial), equal to a string held in its content/, locales/ or config/, or in the
-// family's locales/ (which every app reads). It lists them; it does not judge
+// shared locales/ (which every app reads). It lists them; it does not judge
 // whether two equal strings mean the same. Not counted: comments; a named constant's value (`const UPPER_SNAKE = …`,
 // the place where an id of the data's contract is named once); a class attribute's value in markup; the names
 // JavaScript's typeof gives. The script scan reads ordinary single-line literals and literals in template expressions.
@@ -15,7 +15,7 @@ import { lexemes } from './interface-words/lexemes.mjs';
 import { ROOT, APPS, rel, read, walk, report, walkAppCode } from './lib.mjs';
 
 const MIN = 5;
-const FAMILY_LOCALES = join(ROOT, 'src/shared', 'locales');
+const SITE_LOCALES = join(ROOT, 'src/shared', 'locales');
 const TYPE_NAMES = new Set(['object', 'string', 'number', 'boolean', 'function', 'undefined', 'symbol', 'bigint']);
 const DECLARATIONS = new Set(['const', 'let', 'var']);
 const INITIALIZER_OFFSET = 3; // The declaration keyword, name and equals sign precede the value.
@@ -93,7 +93,7 @@ function strings(v, acc) {
 for (const a of APPS) {
   const A = join(ROOT, 'src', a);
   const held = new Set();
-  const places = [join(ROOT, 'data', a, 'content'), join(A, 'locales'), join(A, 'config'), FAMILY_LOCALES];
+  const places = [join(ROOT, 'data', a, 'content'), join(A, 'locales'), join(A, 'config'), SITE_LOCALES];
   for (const d of places) for (const f of walk(d, (n) => n.endsWith('.json') && !n.endsWith('.schema.json') && n !== 'keyboard.json')) strings(JSON.parse(read(f)), held);
   if (!held.size) continue;
   appsRead++;

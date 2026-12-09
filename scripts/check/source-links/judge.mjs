@@ -1,5 +1,5 @@
 // Resolve one anchor from its owning document and report each breach of the family source-link contract.
-import { familyWord } from '../../build/words.mjs';
+import { crossProductWord } from '../../build/words.mjs';
 import { PUBLIC_PRODUCTS } from '../../build/places.mjs';
 import { isAwsHost } from '../../../src/shared/lib/source-addresses.mjs';
 import { SOURCE_MARK } from '../../../src/shared/views/sources/source-links.mjs';
@@ -12,13 +12,13 @@ const SCHEME = /^[a-z][a-z\d+.-]*:/i;
 const RAW_ADDRESS = /(?:\b[a-z][a-z\d+.-]*:\/\/|(?:^|[\s(])\/\/|\bwww\.)[^\s<>]+/i;
 const EXPRESSION = /⟦[^⟧]+⟧/;
 const SAFE_REL = /(?:^|\s)noopener(?:\s|$)/i;
-const NEW_TAB = familyWord('common.newTab');
+const NEW_TAB = crossProductWord('common.newTab');
 const MIN_NAME = 2;
 const GLYPH = [...walk(parse(SOURCE_MARK))].find(node => node.name === 'svg');
 
 const messages = Object.freeze({
   'new-tab': 'leaves its product without a new tab',
-  'family-navigation': 'family bar product link must stay in the same tab',
+  'site-navigation': 'family bar product link must stay in the same tab',
   'raw-address': 'shows a raw address',
   'source-chip': 'source chip needs the family source component with a destination name and safe new-tab link',
   'aws-component': 'AWS link must use the family source component with a destination name and safe new-tab link',
@@ -36,7 +36,7 @@ function sameGlyph(node, model) {
     model.children.every((child, index) => sameGlyph(node.children[index], child));
 }
 
-function hasFamilySource({ anchor, text, target, safe, listLink }) {
+function hasCrossProductSource({ anchor, text, target, safe, listLink }) {
   const label = normalized(anchor.attributes['aria-label']);
   if (target !== '_blank' || !safe || !label.endsWith(' ' + NEW_TAB)) return false;
   const name = normalized(label.slice(0, -NEW_TAB.length));
@@ -77,15 +77,15 @@ export function findLinkFaults({ site, page, path, file, kind, anchor }) {
     anchor.parent?.name === 'li' && anchor.parent.parent?.name === 'ol' && list?.name === 'section' &&
     list.attributes.class?.split(/\s+/).includes('source-list') && Object.hasOwn(anchor.attributes, ADDRESS_PATH_MARK) &&
     !findAddressPathProblem(anchor, text);
-  const familySource = (sourceClass || listLink) && (kind !== 'producer' || anchor.madeByFamily) && hasFamilySource({ anchor, text, target, safe, listLink });
+  const crossProductSource = (sourceClass || listLink) && (kind !== 'producer' || anchor.madeByGroup) && hasCrossProductSource({ anchor, text, target, safe, listLink });
   const rules = [
-    siblingNavigation && target && target.toLowerCase() !== '_self' && 'family-navigation',
+    siblingNavigation && target && target.toLowerCase() !== '_self' && 'site-navigation',
     !siblingNavigation && (outside || dynamic) && !opensTab && 'new-tab',
     outside && opensTab && !safe && !sourceClass && 'unsafe-relation',
     outside && opensTab && !normalized(anchor.attributes['aria-label'] ?? text) && !sourceClass && 'destination-name',
     raw && !listLink && 'raw-address',
-    isAws && !familySource && 'aws-component',
-    sourceClass && !isAws && !familySource && 'source-chip',
+    isAws && !crossProductSource && 'aws-component',
+    sourceClass && !isAws && !crossProductSource && 'source-chip',
     dynamic && 'unresolved-destination',
   ].filter(Boolean);
   return rules.map(rule => ({ site, rule, kind, address, path, file, line: anchor.line, message: messages[rule] }));

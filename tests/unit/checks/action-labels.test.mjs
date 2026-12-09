@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const FAMILY = 'src/shared/views/controls/button.css';
+const BASE_BUTTON = 'src/shared/views/controls/button.css';
 const PRODUCT = 'src/cloudsoup/features/controls.css';
 const GROUP = '.action button, .row';
 const ROW = '.row { text-align: start; }';
@@ -12,12 +12,12 @@ describe('FR.01b and FR.22 button label alignment', () => {
   after(removeTrees);
 
   for (const [claim, selector, declaration, path, faults] of [
-    ['N131 names the grouped button rule and the start declaration once', GROUP, 'text-align: start', FAMILY, [1]],
-    ['N131 keeps a centred grouped rule beside a start-aligned row', GROUP, 'text-align: center', FAMILY, []],
+    ['N131 names the grouped button rule and the start declaration once', GROUP, 'text-align: start', BASE_BUTTON, [1]],
+    ['N131 keeps a centred grouped rule beside a start-aligned row', GROUP, 'text-align: center', BASE_BUTTON, []],
     ['names a declaration outside a product component folder', '.pr-face', 'justify-content: flex-start', PRODUCT, [1]],
-    ['does not mistake a longer class for a button face', '.pr-face-caption', 'text-align: start', FAMILY, []],
-    ['does not mistake an attribute value for a button selector', '[title=".btn"]', 'text-align: start', FAMILY, []],
-    ['names the button rule inside a media query', '@media (min-width: 30rem) {\n.pr > .pr-face', 'justify-content: flex-start', FAMILY, [2]],
+    ['does not mistake a longer class for a button face', '.pr-face-caption', 'text-align: start', BASE_BUTTON, []],
+    ['does not mistake an attribute value for a button selector', '[title=".btn"]', 'text-align: start', BASE_BUTTON, []],
+    ['names the button rule inside a media query', '@media (min-width: 30rem) {\n.pr > .pr-face', 'justify-content: flex-start', BASE_BUTTON, [2]],
   ]) {
     it(claim, () => {
       const rule = `${selector} { ${declaration}; }` + (selector.startsWith('@media') ? '\n}' : '');
@@ -34,11 +34,11 @@ describe('FR.01b and FR.22 button label alignment', () => {
   for (const selector of ['button', '.btn', '.pr', '.pr-face', '.choice', '.choice-text', '.chip', '.source-link', '.cell-press', '.web-search-mark']) {
     it(`refuses start-aligned text on ${selector}`, () => {
       const result = runCheck('action-labels', makeTree({
-        [FAMILY]: `${selector} { text-align: start; }`,
+        [BASE_BUTTON]: `${selector} { text-align: start; }`,
       }));
       assert.equal(result.code, 1);
       assert.deepEqual(result.lines, [
-        `action-labels: ${FAMILY}:1: ${selector} aligns a button label to the start (text-align: start)`,
+        `action-labels: ${BASE_BUTTON}:1: ${selector} aligns a button label to the start (text-align: start)`,
         'action-labels: 1 stylesheets read, 1 finding',
       ]);
     });
@@ -47,11 +47,11 @@ describe('FR.01b and FR.22 button label alignment', () => {
   for (const declaration of ['text-align: left', 'justify-content: flex-start', 'justify-items: self-start']) {
     it(`refuses ${declaration} in a selector list naming a button`, () => {
       const result = runCheck('action-labels', makeTree({
-        [FAMILY]: `:is(.btn, .pr) { ${declaration}; }`,
+        [BASE_BUTTON]: `:is(.btn, .pr) { ${declaration}; }`,
       }));
       assert.equal(result.code, 1);
       assert.deepEqual(result.lines, [
-        `action-labels: ${FAMILY}:1: :is(.btn, .pr) aligns a button label to the start (${declaration})`,
+        `action-labels: ${BASE_BUTTON}:1: :is(.btn, .pr) aligns a button label to the start (${declaration})`,
         'action-labels: 1 stylesheets read, 1 finding',
       ]);
     });

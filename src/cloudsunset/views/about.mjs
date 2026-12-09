@@ -3,7 +3,7 @@ import { renderAboutBody } from '../../shared/views/windows/about.mjs';
 import { renderMakerLink } from '../../shared/views/windows/maker-link.mjs';
 import { renderReadingSheet } from '../../shared/views/windows/sheet.mjs';
 import { SITE_CONFIG } from '../build/config.mjs';
-import { CHECKED_DAY, CHECKED_DAY_FIELD, ABOUT_RECORD } from '../build/content.mjs';
+import { CHECKED_DAY, CHECKED_DAY_FIELD, ABOUT_RECORD } from '../build/read-register.mjs';
 import { renderDay } from './register/date-text.mjs';
 import { E } from '../../../scripts/build/escape.mjs';
 import { renderOutwardLink } from './register/entry-sources.mjs';

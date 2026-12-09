@@ -26,7 +26,7 @@
   const world = $('.world');
   const qs = $$('.question');
   const end = $('#end');
-  const sound = window.BalloonSound || { play() {}, set() {}, isOn: () => false };
+  const sound = window.CTales?.balloonSound || { play() {}, set() {}, isOn: () => false };
 
   const WORDS = JSON.parse($('#script-words').textContent);
   const RULES = JSON.parse($('#rules').textContent);

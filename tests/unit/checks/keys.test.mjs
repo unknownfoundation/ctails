@@ -8,7 +8,7 @@ import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
-const MANAGER_FILE = 'src/family/features/memory.js';
+const MANAGER_FILE = 'src/shared/features/memory.js';
 const REGISTRY = { managers: [{ manager: 'memory', file: MANAGER_FILE }], keys: [{ key: 'volume', manager: 'memory' }] };
 const tree = (changes = {}) => makeTree({
   'src/shared/storage-keys.json': REGISTRY,
@@ -29,7 +29,7 @@ describe('keys check', () => {
 
 
   it('LY.05 a manager reads keys declared in a separate module, and only the manager touches storage', () => {
-    const keyFile = 'src/family/lib/memory-key.mjs';
+    const keyFile = 'src/shared/lib/memory-key.mjs';
     const registry = {
       managers: [{ manager: 'memory', file: MANAGER_FILE, keyFile }],
       keys: [{ key: 'cloudforest.current-table-key', manager: 'memory' }],
@@ -55,7 +55,7 @@ describe('keys check', () => {
     const result = runCheck('keys', makeTree());
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('keys: read no registry keys: src/shared/storage-keys.json holds none'));
-    assert.ok(result.lines.includes('keys: read no script files: no script file under an app or the family'));
+    assert.ok(result.lines.includes('keys: read no script files: no script file under an app or the shared folder'));
     assert.ok(result.lines.includes("keys: read no areas: data/cloudsoup/index.json holds none"));
   });
 
@@ -101,7 +101,7 @@ describe('keys check', () => {
   it('finds a key a manager names that the registry does not hold', () => {
 
     const result = runCheck('keys', tree({ [MANAGER_FILE]: "// memory\nlocalStorage.getItem('volume');\nlocalStorage.getItem('brightness');\n" }));
-    assert.ok(result.lines.includes('keys: src/family/features/memory.js: names the key "brightness", which src/shared/storage-keys.json does not hold'));
+    assert.ok(result.lines.includes('keys: src/shared/features/memory.js: names the key "brightness", which src/shared/storage-keys.json does not hold'));
   });
 
   it('checks a retired snapshot key in its owner alongside the current key',()=>{
@@ -120,7 +120,7 @@ describe('keys check', () => {
 
   it('FR.10 refuses the retired Forest game key even in the saved-game key module', () => {
     const file = 'src/cloudforest/adapters/checkpoint-store.mjs';
-    const keyFile = 'src/cloudforest/adapters/table-snapshot.mjs';
+    const keyFile = 'src/cloudforest/adapters/checkpoint-keys.mjs';
     const manager = 'Forest saved-game';
     const files = {
       'src/shared/storage-keys.json': { managers: [{ manager, file, keyFile }],

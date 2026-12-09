@@ -3,7 +3,7 @@
   const windowBarControls = document.querySelector('.fam > ul');
   function holdWindowBar() {
     windowBarControls.inert = Boolean(document.querySelector(
-      '[data-window-open], dialog[open]:not(:modal,.family-sheet-reading)'
+      '[data-window-open], dialog[open]:not(:modal,.dialog-sheet-reading)'
     ));
   }
   // a notice is no window: the page and the bar stay usable while it shows

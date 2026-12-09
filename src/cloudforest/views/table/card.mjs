@@ -8,7 +8,7 @@ import { ICONS } from '../../build/paths.mjs';
 import { areaNames, findRankFieldPath } from '../../build/page-data.mjs';
 import { stripServicePrefix } from '../../build/content.mjs';
 import { suitWord } from '../../engine/deck/deck-vocabulary.mjs';
-import { AREA_CAPTION } from '../../engine/captions.mjs';
+import { AREA_CAPTION } from '../../engine/game-vocabulary.mjs';
 
 function suitShape(suit) {
   const key = suitWord(suit);

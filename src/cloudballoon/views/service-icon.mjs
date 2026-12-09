@@ -1,10 +1,10 @@
-// The small mark several screens draw: a service's AWS icon on its tile (from the family's icons; nothing for a thing
+// The small mark several screens draw: a service's AWS icon on its tile (from the shared icons; nothing for a thing
 // that is no service with an icon).
 import { ICON_ADDRESS } from '../build/paths.mjs';
 import { escapeHtml as E } from '../../../scripts/build/escape.mjs';
 import { SERVICES_BY_CARD_KEY } from '../build/read-catalogue.mjs';
 
-// the icons' own size, in px, as the family's files draw them
+// the icons' own size, in px, as the shared files draw them
 const ICON_SIZE = 64;
 
 const renderServiceIcon = (id) => (SERVICES_BY_CARD_KEY[id]?.icon

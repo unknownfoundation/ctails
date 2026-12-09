@@ -1,5 +1,5 @@
 // Referenced locale keys exist, shared markup has word keys and site words respect the family namespaces.
-// The locales check: the words of an app (src/<site>/locales/) and of the family (src/shared/locales/). An app
+// The locales check: the words of an app (src/<site>/locales/) and of the shared folder (src/shared/locales/). An app
 // may add its own words to a family's namespace. A key the code names in full (T('…'), L('…'), data-label="…") that no
 // word holds; an app's word whose key the family already holds; the same word in two places, under one key or two (it
 // lives once, in the family, unless the keys name things of their own); a word of the family's shared markup with no
@@ -16,7 +16,7 @@ if (only && !ALL_APPS.includes(only)) {
   process.exit(2);
 }
 
-const FAMILY = join(ROOT, 'src/shared', 'locales');
+const SITE_LOCALES = join(ROOT, 'src/shared', 'locales');
 const KEY_IN_CODE = /\b(?:[TL]|renderWord|renderLabelledWord)\('([a-z]+(?:\.[A-Za-z0-9]+)+)'|data-label="([a-z]+(?:\.[A-Za-z0-9]+)+)"/g;
 // the family's shared markup: an element, its attributes and its text; the marks of a word's key; a named attribute
 const TAG = /<([a-z][a-z0-9]*)\b([^>]*)>([^<]*)/g;
@@ -52,7 +52,7 @@ function words(tree, prefix = '') {
   return Object.entries(tree).flatMap(([k, v]) => (k.startsWith('_') ? [] : isWord(v) ? [[prefix + k, JSON.stringify(v)]] : v && typeof v === 'object' && !Array.isArray(v) ? words(v, prefix + k + '.') : []));
 }
 
-const shared = load(FAMILY);
+const shared = load(SITE_LOCALES);
 let wordsRead = Object.values(shared).reduce((sum, tree) => sum + words(tree).length, 0);
 let keysRead = 0;
 let markupRead = 0;
@@ -101,7 +101,7 @@ if (!only) {
 // carries the key of its word (data-label or data-word; data-label-aria or data-word-aria), and every key it names
 // is the family's word, or a word every product holds of its own; a name's two parts are key:first and key:rest
 if (!only) {
-  const shared = load(FAMILY);
+  const shared = load(SITE_LOCALES);
   const products = APPS.map((a) => load(join(ROOT, 'src', a, 'locales')));
   const known = (key) => find(shared, key) || products.every((own) => find(own, key));
   for (const f of walk(join(ROOT, 'src/shared', 'views'), (n) => n.endsWith('.html'))) {
@@ -117,4 +117,4 @@ if (!only) {
     }
   }
 }
-report('locales', findings, [[wordsRead, 'words', 'no locales file holds a word'], [keysRead, 'keys named in code'], [markupRead, 'family markup files']]);
+report('locales', findings, [[wordsRead, 'words', 'no locales file holds a word'], [keysRead, 'keys named in code'], [markupRead, 'shared markup files']]);

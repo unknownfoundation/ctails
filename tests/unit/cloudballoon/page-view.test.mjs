@@ -28,7 +28,7 @@ function feature(choices = []) {
     world: { dataset: {} }, window: element, document: element, end: element, qs: [{ cloneNode: () => element }],
     controls: () => ({ question: { id: 'fixture', choices } }), evidence: () => ({ choices }),
     verdictAnswerLinks: () => () => '', renderSourceLinks() {}, say, explanationMark, questionSource, pendingSignals: [], SIGNAL_LOG: '.signal-log', STEM: '.stem', TIMER: '.timer',
-    escapeHtml: E, put() {}, drawTimer() {}, stopClock() {}, onFamilyMainAction() {}, ANSWER: '', CHOICES: '.choices', CHOICE: '', CONFIRM_TWO: '', CONFIRM_WORD: '', NEXT: '', NEXT_WORD: '',
+    escapeHtml: E, put() {}, drawTimer() {}, stopClock() {}, onPageMainAction() {}, ANSWER: '', CHOICES: '.choices', CHOICE: '', CONFIRM_TWO: '', CONFIRM_WORD: '', NEXT: '', NEXT_WORD: '',
   };
   runInNewContext(wrappedSelectionSource + '\n' + questionScript +
     '\nliveCard = {classList:{add(){}}}; sitting = {choiceOrders:{fixture:[]}}; setScore = () => {};', context);

@@ -22,7 +22,7 @@ const PRODUCT_ROWS = { cloudballoon: ['index.html?state=question', 'index.html?s
 const HALF_PIXEL = 0.5;
 
 // rows of the family's choice of one to four lines, for each shape and each marked state, put on a built page
-function putFamilyChoices(lines, shapes, states) {
+function putPageChoices(lines, shapes, states) {
   const linesOf = count => Array.from({ length: count }, (_, index) => `Line ${index + 1} of a choice`).join('<br>');
   const rows = shapes.flatMap(shape => states.flatMap(state => lines.map(count => `<li><button class="choice" type="button" role="${shape}"
     aria-checked="true" data-state="${state}" data-lines="${count}"><span class="choice-face"><span class="choice-mark"></span>
@@ -54,7 +54,7 @@ describe('The mark of a choice', () => {
     for (const view of VIEWS) {
       it(`stands on the middle of a family row of one to four lines, in every state, for ${product} at ${view.width}`, async () => {
         assert.ok(await tab.load(builtAddress(product, 'index.html'), view));
-        const rows = await tab.js(`(${putFamilyChoices.toString()})(${JSON.stringify(LINES)}, ${JSON.stringify(SHAPES)}, ${JSON.stringify(MARKED_STATES)})`);
+        const rows = await tab.js(`(${putPageChoices.toString()})(${JSON.stringify(LINES)}, ${JSON.stringify(SHAPES)}, ${JSON.stringify(MARKED_STATES)})`);
         assert.equal(rows.length, LINES.length * SHAPES.length * MARKED_STATES.length);
         assert.ok(rows.some(row => row.lines === MOST_LINES && row.height > rows.find(other => other.lines === 1).height), 'a row of four lines is taller than a row of one');
         assert.deepEqual(rows.filter(row => Math.abs(row.off) > HALF_PIXEL).map(row => `${row.shape} ${row.state} ${row.lines} lines: ${row.off}`), []);

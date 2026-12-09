@@ -158,7 +158,7 @@
     }
     if (handsOnPhone!==narrow.matches) positionHands(t,narrow.matches);
     const active = t.seats.map(row => row.id);
-    const {findSeatsKey,layoutTable,seatMeasurements}=window.ForestBoards.layout;
+    const {findSeatsKey,layoutTable,seatMeasurements}=window.CTales.forestBoards.layout;
     const isStacked = narrow.matches || !DATA.layout.seatPlaces[findSeatsKey(active.length)];
     if (isStacked) {
       tableLayout = null;

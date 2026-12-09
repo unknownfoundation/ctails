@@ -1,6 +1,6 @@
 // Forest renders its pages from the locale words, review records and gameplay settings. The build uses no clock.
 import {NUMBER_KIND} from './engine/deck/deck-vocabulary.mjs';
-import {doPicksMatchVerdict,exactPicks} from './engine/deck/draw-cards.mjs';
+import {doPicksMatchVerdict,exactPicks} from './engine/questions/choice-sampling.mjs';
 import {countFlashBoards} from './engine/games/flash-supply.mjs';
 import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
 import { requireWebSearchRules } from '../../scripts/build/web-search-words.mjs';
@@ -14,13 +14,13 @@ import { renderServiceLetterTile } from './build/drawings.mjs';
 import { SERVICES } from './build/content.mjs';
 import { readCardSuit, suitWord, cardChoiceLabel, JOKER_KIND_ID } from './engine/deck/deck-vocabulary.mjs';
 import { CONFIG, SOUNDS } from './build/config.mjs';
-import { pages, parts } from './build/page.mjs';
+import { pages, parts } from './build/pages.mjs';
 import { endReviews } from './build/end-reviews.mjs';
 import { buildReviewTables } from './build/table-reviews.mjs';
 import { buildBoardReviewParts } from './build/board-review-parts.mjs';
-import * as states from './engine/states.mjs';
-import { GAME_FLASH } from './engine/games.mjs';
-import { ANSWERS_ALOUD } from './engine/seats.mjs';
+import { HAND_DRAWN, STATE_QUESTION, STATE_RESULT, VERDICT_LATE, VERDICT_RIGHT, VERDICT_WRONG } from './engine/game-vocabulary.mjs';
+import { GAME_FLASH } from './engine/game-vocabulary.mjs';
+import { ANSWERS_ALOUD } from './engine/game-vocabulary.mjs';
 import { E, escapeHtml } from '../../scripts/build/escape.mjs';
 import { resolveAceReasonWordKey } from './engine/deck/ace-reason.mjs';
 import { GAME } from './engine/offer.mjs';
@@ -40,6 +40,8 @@ import { buildStamp } from '../../scripts/build/build-stamp.mjs';
 import { addRobotsMeta, readRobotsAgents } from '../../scripts/build/robots.mjs';
 
 import { REVIEW_ADDRESSES, REVIEW_CASES_FILE } from '../../scripts/build/review-addresses.mjs';
+
+const states = { HAND_DRAWN, STATE_QUESTION, STATE_RESULT, VERDICT_LATE, VERDICT_RIGHT, VERDICT_WRONG };
 
 requireWebSearchRules();
 
@@ -62,12 +64,12 @@ function writeDeferredIcons(contents, manifest) {
   const deferredIcons = new Set();
   function collectIcons(value) {
     if (typeof value === 'string') {
-      for (const [, path] of value.matchAll(/<img\b[^>]*\ssrc="\.\.\/(family\/icons\/[^"#?]+\.svg)"/g)) deferredIcons.add(path);
+      for (const [, path] of value.matchAll(/<img\b[^>]*\ssrc="\.\.\/(shared\/icons\/[^"#?]+\.svg)"/g)) deferredIcons.add(path);
     } else if (value && typeof value === 'object') Object.values(value).forEach(collectIcons);
   }
   collectIcons(contents);
   for (const { id, icon, iconFile, iconLetter } of SERVICES) {
-    const path = 'family/icons/' + icon + '.svg';
+    const path = 'shared/icons/' + icon + '.svg';
     if (!deferredIcons.has(path)) continue;
     if (iconFile !== null) requireServiceIconAsset(SOURCE_ROOT, iconFile, id);
     if (iconLetter !== null) {
@@ -83,7 +85,7 @@ function writePageParts(contents) {
   const folder = join(PAGE_DIR, 'parts');
   mkdirSync(folder, { recursive: true });
   for (const [name, content] of Object.entries(contents)) {
-    const registration = 'window.FamilyParts.register(' + JSON.stringify(name) + ',' + JSON.stringify(content) + ');\n';
+    const registration = 'window.CTales.parts.register(' + JSON.stringify(name) + ',' + JSON.stringify(content) + ');\n';
     writeFileSync(join(folder, name + '.js'), registration);
   }
 }
@@ -117,8 +119,8 @@ const labels = checkRenderedWords(built,contents);
 // the sound, one file that plays alone (the design system's sheet of sounds loads it as it is): the family's sound with
 // this site's settings; every sound the page's script plays, by its name or by a constant that holds it, is one the
 // settings hold
-soundsPlayed(APP, ['core.js', 'game-tables.js'], SOUNDS, warn, SOURCE_ROOT);
-const sound = soundScript({ title: "Cloud Forest's sound", settings: SOUNDS, api: 'ForestSound' });
+soundsPlayed(APP, ['board-page.js', 'game-tables.js'], SOUNDS, warn, SOURCE_ROOT);
+const sound = soundScript({ title: "Cloud Forest's sound", settings: SOUNDS, api: 'forestSound' });
 
 if (!problems) {
   if (!REVIEW_ADDRESSES) rmSync(join(PAGE_DIR,REVIEW_CASES_FILE),{force:true});
@@ -146,7 +148,7 @@ return buildScene;
 ${scheduledCode}
 return {[GAME.lastCard]:lastCardGame,ladder:ladderGame,ladderWeight:findLadderWeight,flash:flashGame,flashPoints:calculateFlashPoints};
 }`;
-  writeFileSync(join(PAGE_DIR,'board-views.js'),'(() => {\n'+bindings+'\n'+escapeHtml+'\n'+sourceCode+'\n'+exactPicks+'\n'+doPicksMatchVerdict+'\n'+countFlashBoards+'\n'+resolveAceReasonWordKey+'\nconst readCardSuit='+readCardSuit+';\nconst suitWord='+suitWord+';\n'+cardChoiceLabel+'\nconst layout = (() => {\n'+layoutCode+'\nreturn {deckSpotlight:calculateDeckSpotlight,findSeatsKey:buildSeatCountKey,handSpotlight:calculateHandSpotlight,layoutTable,seatMeasurements:measureSeats,tableLights:calculateTableLights};\n})();\nwindow.ForestBoards = {scene:'+browserScene+',focusAfterTableAction:'+focusAfterTableAction.toString()+',layout,renderLastCardFace,numberLastCardCopies,collectFace,collectAim,escape:'+E.toString()+',view:'+boardView.toString()+',scheduled:'+browserScheduled+',render:{'+browserViews+'}};\n})();\n');
+  writeFileSync(join(PAGE_DIR,'board-views.js'),'(() => {\n'+bindings+'\n'+escapeHtml+'\n'+sourceCode+'\n'+exactPicks+'\n'+doPicksMatchVerdict+'\n'+countFlashBoards+'\n'+resolveAceReasonWordKey+'\nconst readCardSuit='+readCardSuit+';\nconst suitWord='+suitWord+';\n'+cardChoiceLabel+'\nconst layout = (() => {\n'+layoutCode+'\nreturn {deckSpotlight:calculateDeckSpotlight,findSeatsKey:buildSeatCountKey,handSpotlight:calculateHandSpotlight,layoutTable,seatMeasurements:measureSeats,tableLights:calculateTableLights};\n})();\nwindow.CTales ??= {}; window.CTales.forestBoards = {scene:'+browserScene+',focusAfterTableAction:'+focusAfterTableAction.toString()+',layout,renderLastCardFace,numberLastCardCopies,collectFace,collectAim,escape:'+E.toString()+',view:'+boardView.toString()+',scheduled:'+browserScheduled+',render:{'+browserViews+'}};\n})();\n');
   writePageParts(contents);
   for (const [file, sheet] of renderScreenStyles(manifest, ROOT)) writeFileSync(join(PAGE_DIR, file), sheet);
   for (const [page, html] of Object.entries(built)) writeFileSync(join(PAGE_DIR, page), html);

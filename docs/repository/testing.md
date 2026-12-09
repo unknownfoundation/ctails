@@ -62,7 +62,7 @@ The selector follows imports from integration tests and the checks they run. The
 | A script, sound or resource a page loads | Build the affected sites. Include the product’s bundle test where required, or its build and page tests. Run `domains`, `layout`, `magic`, `leftovers`, `locales`, `hooks`, `keyboard`, `keys`, `laws`, `params`, `weight`. Use `frames`, `motion`, `presses` on changed pages where applicable, with press sound. |
 | A build-time template, adapter or site setting | Build the affected sites. Include product build and page tests. Run `web-search-links`, `domains`, `link-fragments`, `links`, `notices`, `robots`, `texts`, `closed-words`, `weight`, `laws`. Use `frames`, `geometry`, `presses` on changed pages where applicable. |
 | A stylesheet, component style or token | Build the affected sites. Run `assets`, `laws`, `magic`, `weight`, `window-shadow-token`, `wrapped-paint`. Use `frames`, `geometry`, `motion` on changed pages where applicable. |
-| A public product’s source or registry, a family file, or the address suite | Build the affected sites. Run `addresses` at both widths for every registered address of each affected public product. |
+| A public product’s source or registry, a shared file, or the address suite | Build the affected sites. Run `addresses` at both widths for every registered address of each affected public product. |
 | The registered-state visibility gate or its proofs | Build the affected sites. Include `tests/unit/addresses/visibility.test.mjs`, `tests/unit/addresses/visibility-kinds.test.mjs`, `tests/unit/addresses/visibility-records.test.mjs`, `tests/unit/addresses/visibility-registered.test.mjs`, `tests/unit/addresses/visibility-visit.test.mjs`, `tests/unit/addresses/appearance.test.mjs`, `tests/unit/addresses/wrapped-paint.test.mjs`. Run `addresses` at both widths for every registered address of each affected public product. |
 | The build’s resource graph | Build the affected sites. Include `tests/unit/checks/weight.test.mjs`, `tests/unit/selection/changed-pages.test.mjs`, `tests/unit/build/site.test.mjs`. Run `weight`. |
 | A browser runner, fixture or case registry | Refresh affected generated documents. Run the affected browser runner. |
@@ -82,10 +82,10 @@ The unit suite covers product behaviour, checks and tools. The build suite exerc
 npm run test:suite -- unit
 npm run test:suite -- build
 npm test
-npm run test:file -- tests/unit/family/random.test.mjs
+npm run test:file -- tests/unit/shared/random.test.mjs
 ```
 
-The [seeded-draw tests](../../tests/unit/family/random.test.mjs) give a starting point for a unit test. In this example, a deliberately reduced expectation makes the length assertion fail. The `not ok` entry names the case. The stack identifies the assertion.
+The [seeded-draw tests](../../tests/unit/shared/random.test.mjs) give a starting point for a unit test. In this example, a deliberately reduced expectation makes the length assertion fail. The `not ok` entry names the case. The stack identifies the assertion.
 
 ```text
 not ok 1 - seed 0: every draw is a number of [0, 1)
@@ -93,7 +93,7 @@ not ok 1 - seed 0: every draw is a number of [0, 1)
   actual: 100000
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (…/tests/unit/family/random.test.mjs:41:14)
+    TestContext.<anonymous> (…/tests/unit/shared/random.test.mjs:41:14)
 ```
 
 | Subject | Evidence |
@@ -174,13 +174,13 @@ The catalogue groups checks by what they hold. Build an app before a check of it
 | Built Resources | `links` | Relative page destinations resolve and public builds follow the family source-link contract; exceptions name exact occurrences. |
 | Built Resources | `notices` | Built pages carry the required notices and links, including the credit wherever an AWS icon appears. |
 | Built Resources | `robots` | Every built document carries the family crawler template exactly once in its head. |
-| Built Resources | `web-search-links` | Hold the search address in family config and check the placement of links in built documents. |
+| Built Resources | `web-search-links` | Hold the search address in shared config and check the placement of links in built documents. |
 | Built Resources | `weight` | Each held page’s first load fits the site’s byte budget excluding fonts. Each declared loader part fits the default budget. |
 | Built Resources | `window-shadow-token` | Require a shadow colour token in each public product palette. |
 | Built Resources | `wrapped-paint` | Refuse line-height declarations too small for wrapped inline paint in built stylesheets. |
 | Repository | `docpaths` | Mapped documents exist. With two revisions, each changed mapped path also has a changed document. |
 | Repository | `docs` | Required documents exist, named paths resolve, prose describes the present and generated documents match their sources. |
-| Repository | `layers` | Application and family folders keep rules, browser effects, drawing and build inputs apart. |
+| Repository | `layers` | Application and shared folders keep rules, browser effects, drawing and build inputs apart. |
 | Repository | `layout` | Code files open with a header and keep imports and named constants in declaration order. |
 | Repository | `leftovers` | Script and template literals are checked for copies of content, locale and configuration strings. |
 | Repository | `magic` | Styles use tokens for measured values and scripts use named constants for numbers outside the allowed forms. |
@@ -188,7 +188,7 @@ The catalogue groups checks by what they hold. Build an app before a check of it
 | Repository | `names` | File, folder, key and style names follow the naming conventions and the glossary. |
 | Other Checks | `action-labels` | Refuse explicit start alignment on button labels. The address suite measures the applied layout. |
 | Other Checks | `answered-card-history` | Refuse feature hooks, controls, labels and assets that erase records of answered cards. |
-| Other Checks | `family-cycle` | The cycle of coloured area marks belongs to Cloud Soup. Refuse retired family names in tokens and styles. |
+| Other Checks | `area-cycle-ownership` | The cycle of coloured area marks belongs to Cloud Soup. Refuse retired family names in tokens and styles. |
 | Other Checks | `interface-words` | Check authored pages, templates, scripts and styles for interface words outside the locale files. |
 | Other Checks | `metadata` | Built meta elements carry no AWS, Amazon or service names. The release rule covers every meta attribute. |
 | Other Checks | `motion-tokens` | Keep CSS and inline shorthands on the family motion scale and limit system preference reads to the named controls. |
@@ -449,7 +449,7 @@ node scripts/look/capture-table-layout.mjs --out=reports/frames/table --base=htt
 Run the look suite with a frame output folder to save the Family key actions screenshots before and after each action at both widths. Leaving the folder unset disables keyboard screenshots.
 
 ```sh
-FAMILY_KEY_FRAMES=reports/frames/keyboard npm run browser:suite -- look
+PAGE_KEY_FRAMES=reports/frames/keyboard npm run browser:suite -- look
 ```
 
 ### Review Differences

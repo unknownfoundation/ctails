@@ -47,14 +47,14 @@ describe('Forest renders the locale in page templates and during play', () => {
       const app = join(root,'src/cloudforest');
       mkdirSync(app,{recursive:true});
       cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
-      copySourceTree(root, ['src/family', 'src/shared', 'src/cloudforest', 'data/cloudforest']);
+      copySourceTree(root, ['src/shared', 'src/cloudforest', 'data/cloudforest']);
       for (const [group,changes] of Object.entries(translations)) {
         const path = openSourceFiles(root).resolvePhysicalFile(join(app,'locales',({ act:'action', gamedescription:'game-description' }[group] ?? group)+'.json'));
         const tree = JSON.parse(readFileSync(path,'utf8'));
         substitute(tree,changes);
         writeFileSync(path,JSON.stringify(tree));
       }
-      const page = await import(pathToFileURL(openSourceFiles(root).locate(join(app,'build/page.mjs'))));
+      const page = await import(pathToFileURL(openSourceFiles(root).locate(join(app,'build/pages.mjs'))));
       ({siteWord} = await import(pathToFileURL(openSourceFiles(root).locate(join(app,'build/locales.mjs')))));
       pages = page.pages();
       parts = page.parts();
@@ -99,7 +99,7 @@ describe('Forest renders the locale in page templates and during play', () => {
 
   it('renders the selected animal labels and the spoken card without reading a filename as a word', () => {
     assert.match(textOf(parts.table.board),/\[seen as masked\]Friday Deployer/);
-    const state=runtime({table:{addEventListener:noop},onFamilyLayer:noop,onFamilyMainAction:noop,CARD_RANK:'rank',CARD_CAPTION:'caption',
+    const state=runtime({table:{addEventListener:noop},onPageLayer:noop,onPageMainAction:noop,CARD_RANK:'rank',CARD_CAPTION:'caption',
       $:k=>({textContent:k==='rank'?'Q':'Storage'})});
     runInNewContext(feature('presses'),state);
     assert.equal(state.cardName({matches:()=>false,dataset:{kind:'how'}}),'Storage (Q / How it works)');

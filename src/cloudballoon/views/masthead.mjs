@@ -1,4 +1,4 @@
-// The masthead: large on the home, where it is the page's h1, its logo drawn into the page from the family's file
+// The masthead: large on the home, where it is the page's h1, its logo drawn into the page from the shared file
 // (scripts/build/logo.mjs), so that its aerostat alone can rise once as the page opens and again at a press; small on
 // a question and on the end, one line, a link home, the logo's file.
 import { logoParts } from '../../../scripts/build/logo.mjs';

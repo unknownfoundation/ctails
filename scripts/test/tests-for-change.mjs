@@ -9,7 +9,7 @@ import { PUBLIC_PRODUCTS, readApps, requireGitTree } from '../build/places.mjs';
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { ROOT } from '../../tests/lib/roots.mjs';
 import { REPORT_FOLDERS } from './report-run.mjs';
-import { BUNDLE_TEST_PRODUCTS, checkCommand, FAMILY_KEYBOARD, FAMILY_STORAGE_KEYS, SELECTION_RULES, shellWord } from './selection-map.mjs';
+import { BUNDLE_TEST_PRODUCTS, checkCommand, PAGE_KEYBOARD, STORAGE_KEYS_PATH, SELECTION_RULES, STYLESHEET_INPUT, shellWord } from './selection-map.mjs';
 import { discoverIntegrationTests, requireTestFiles } from './suites.mjs';
 import { productFiles } from '../../tests/lib/build-reference.mjs';
 
@@ -101,9 +101,9 @@ function siteCheck(name, site, root, path) {
 }
 
 function copiedPath(path) {
-  if (!path.startsWith('src/family/') && !path.startsWith('src/shared/')) return null;
-  return path.slice('src/'.length).replace(/^shared\/assets\//, 'family/').replace(/^family\/assets\//, 'family/')
-    .replace(/^family\/animals\/portraits\//, 'family/animals/');
+  if (!path.startsWith('src/shared/')) return null;
+  return path.slice('src/'.length).replace(/^shared\/assets\//, 'shared/')
+    .replace(/^shared\/animals\/portraits\//, 'shared/animals/');
 }
 
 function selectedSites(path, site, manifests, kind, root) {
@@ -113,29 +113,29 @@ function selectedSites(path, site, manifests, kind, root) {
   const ships = (site, manifest) => copied && (manifest.dist?.files?.includes(copied) ||
     productFiles(root, site).files.includes(copied));
   if (kind === 'style') return [...manifests].filter(([site, manifest]) =>
-    manifest.styles?.files?.includes(path) || ships(site, manifest) || copied === 'family/fonts/fonts.css').map(([site]) => site);
+    manifest.styles?.files?.includes(path) || ships(site, manifest) || copied === 'shared/fonts/fonts.css').map(([site]) => site);
   if (kind === 'bundled') {
     const consumers = [...manifests].filter(([site, manifest]) =>
       manifest.scripts?.parts?.includes(path) || ships(site, manifest)).map(([site]) => site);
-    if (path === 'scripts/build/js.mjs' || path === FAMILY_KEYBOARD) {
+    if (path === 'scripts/build/js.mjs' || path === PAGE_KEYBOARD) {
       return [...manifests.keys()].filter(site => manifests.get(site).scripts);
     }
     return consumers;
   }
-  if (/^(?:scripts\/build\/parts\.mjs|src\/family\/features\/loader\.js)$/.test(path)) {
+  if (/^(?:scripts\/build\/parts\.mjs|src\/shared\/features\/loader\.js)$/.test(path)) {
     return LOADER_SITES.filter(site => manifests.has(site));
   }
   return [...manifests.keys()];
 }
 
 function pathEffects(path, manifest, site, root) {
-  const style = /(?:\.css|\.tokens\.json|\/styles\/tokens\.json)$/.test(path);
+  const style = STYLESHEET_INPUT.test(path);
   const copied = copiedPath(path);
   const bundled = manifest.scripts?.parts?.includes(path) ||
     (copied && MODULE.test(path) && (manifest.dist?.files?.includes(copied) ||
       productFiles(root, site).files.includes(copied))) || /^src\/[^/]+\/(?:features|managers|adapters)\//.test(path) ||
     (/\/sound(?:\/|\.js$)/.test(path) && path.startsWith('src/shared/')) ||
-    path === 'scripts/build/js.mjs' || path === FAMILY_KEYBOARD;
+    path === 'scripts/build/js.mjs' || path === PAGE_KEYBOARD;
   return { style, bundled, markup: !style, buildSource: !style && !bundled && path !== 'scripts/build/site.mjs' };
 }
 
@@ -143,9 +143,9 @@ function documentationTargets(path, site, manifests) {
   const casesSite = /^tests\/(?:presses|motion)\/([^/.]+)(?:\.sweep)?\.json$/.exec(path)?.[1];
   if (site || casesSite) return [site ?? casesSite];
   switch (path) {
-    case FAMILY_KEYBOARD:
+    case PAGE_KEYBOARD:
       return [...manifests.keys()];
-    case FAMILY_STORAGE_KEYS:
+    case STORAGE_KEYS_PATH:
       return ['family'];
     case 'scripts/generate/docs.mjs':
       return [...manifests.keys(), 'family', 'repository'];
@@ -258,12 +258,12 @@ function createPlan(root, entries) {
     }
   }
   if (paths.some(path => /^data\/cloudsoup\//.test(path))) generate.add('cloudsoup');
-  if (changed.has(FAMILY_STORAGE_KEYS)) {
-    units.add('tests/unit/family/storage-ownership.test.mjs');
+  if (changed.has(STORAGE_KEYS_PATH)) {
+    units.add('tests/unit/shared/storage-ownership.test.mjs');
     addCheck({ name: 'keys' });
   }
-  if (changed.has(FAMILY_KEYBOARD)) {
-    units.add('tests/unit/family/keyboard.test.mjs');
+  if (changed.has(PAGE_KEYBOARD)) {
+    units.add('tests/unit/shared/keyboard.test.mjs');
   }
   if (paths.some(path => /^(?:tests\/loader\/|scripts\/test\/accept\.mjs$)/.test(path))) {
     for (const site of PUBLIC_PRODUCTS.filter(site => manifests.has(site))) {
@@ -280,7 +280,7 @@ function createPlan(root, entries) {
     const site = file.split('/')[2];
     if (manifests.has(site)) build.add(site);
   }
-  if (units.has('tests/unit/family/about.build.mjs')) {
+  if (units.has('tests/unit/shared/about.build.mjs')) {
     for (const site of manifests.keys()) build.add(site);
   }
   if (assemble) for (const site of PUBLIC_PRODUCTS) build.add(site);

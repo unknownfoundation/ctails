@@ -10,7 +10,7 @@ const WORLD_FLOOR = '--d-4';      // a world's motion is watched: never shorter 
 const LOOP = 2000;                // a duration this long with no named role is a resting loop
 const BIG_RADIUS = 100;           // a radius this large draws a disc
 const ROUND_RADIUS = 400;
-// the scale's steps, by kind, read from the family's tokens: [name, px or ms]
+// the scale's steps, by kind, read from the shared tokens: [name, px or ms]
 const STEP = { type: /^--t-\d$/, space: /^--s-\d$/, radius: /^--r-\d$/, duration: /^--d-\d$/ };
 const KEYWORD_CURVES = { ease: [0.25, 0.1, 0.25, 1], 'ease-in': [0.42, 0, 1, 1], 'ease-out': [0, 0, 0.58, 1], 'ease-in-out': [0.42, 0, 0.58, 1], linear: [0, 0, 1, 1] };
 const SYMMETRY = 0.12;            // a curve this near its mirror, starting flat, moves from place to place

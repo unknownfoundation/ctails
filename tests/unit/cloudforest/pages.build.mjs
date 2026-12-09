@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { pages, parts } from '../../../src/cloudforest/build/page.mjs';
+import { pages, parts } from '../../../src/cloudforest/build/pages.mjs';
 import { forest, buildPrintedCard as printedCard, buildPrintedRank, ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
 import { CARDS } from '../../../src/cloudforest/build/content.mjs';
 import { isOfferReady, selectedOffer } from '../../../src/cloudforest/engine/offer.mjs';
@@ -97,8 +97,8 @@ describe('Forest pages', () => {
 
   it('ships one question shell with its timer, scroll body and action footer', () => {
     const question = chunks['game-last-card'];
-    assert.match(question.markup, /id="question-window" class="family-sheet question-window" aria-labelledby="question-heading" aria-describedby="question-turn" hidden/);
-    assert.match(question.markup, /class="question-body"[\s\S]*<footer class="question-actions family-sheet-actions family-sheet-foot"/);
+    assert.match(question.markup, /id="question-window" class="dialog-sheet question-window" aria-labelledby="question-heading" aria-describedby="question-turn" hidden/);
+    assert.match(question.markup, /class="question-body"[\s\S]*<footer class="question-actions dialog-sheet-actions dialog-sheet-foot"/);
     assert.match(question.pieces.timer, /role="timer"/);
     assert.doesNotMatch(question.markup, /<[^>]+class="(?:open|back-face|question-face|to)"/);
   });
@@ -206,11 +206,11 @@ describe('Forest pages', () => {
       const main = {dataset:{screen:'setup'}}, table = {dataset:{}};
       const context = {address,main,table,routeTable:()=>false,setup:element,setEl:element, PARAM:params, PARAM_SEATS:'seats',
         GAME_LAST_CARD:'last-card',ANSWERS_ALOUD:'aloud',GAMES:ruleBook.games, DATA:gameData,
-        checkpoints:{peek:()=>null},familyNotices:{show:noop},word:key=>key,
+        checkpoints:{peek:()=>null},pageNotices:{show:noop},word:key=>key,
         gameCard:()=>element, STORE_NOTICE:'notice', replaceLostGame:noop,showGameStorageNotice:noop,showForestNotice:noop, soundOn:false, standings:noop,wrapNames:noop,chosen:noop,setSeats:noop,openAbout:noop,
         twinkle:noop,later:noop,ms:()=>0,grow:noop, $:()=>element,$$:()=>[],setupAreas:()=>[],loadAnswerIndex:noop,
         d:{getElementById:()=>element,createElement:()=>({}),querySelector:()=>null},console:{error:error=>errors.push(error.message)},
-        window:{history:{state:null},FamilyParts:{start:()=>({retry:async name=>({state:'ready',content:chunks[name]})})}} };
+        window:{history:{state:null},CTales: { parts:{start:()=>({retry:async name=>({state:'ready',content:chunks[name]})})} }} };
       runInNewContext(feature('adapters/parts.js'),context);
       context.routeTable = async ({gameId, playView, screen}) => {
         if (!(playView || screen === 'end')) return false;

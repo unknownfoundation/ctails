@@ -1,5 +1,5 @@
 // The words of the interface, read by the family's reader (scripts/build/words.mjs) from this app's locales/ and the
-// family's; here, the pages' front: a word escaped, its {slots} filled from vars, which may hold markup, and a slot
+// shared locales folder; here, the pages' front: a word escaped, its {slots} filled from vars, which may hold markup, and a slot
 // given no value left as it is (the script fills it).
 import { join } from 'node:path';
 import { wordsOf, form } from '../../../scripts/build/words.mjs';

@@ -6,7 +6,7 @@
 //
 //   node scripts/check/domains.mjs [<site>] [--root=<folder>]
 import { join, dirname, resolve, sep } from 'node:path';
-import { FAMILY_OUTPUT } from '../build/places.mjs';
+import { CROSS_PRODUCT_OUTPUT } from '../build/places.mjs';
 import { ROOT, APPS, ALL_APPS as ALL, rel, read, walk, report } from './lib.mjs';
 
 const findings = [];
@@ -25,7 +25,7 @@ for (const a of APPS) {
     });
   }
   const DIST = join(ROOT, 'dist');
-  const allowed = [join(DIST, a), join(DIST, FAMILY_OUTPUT)];
+  const allowed = [join(DIST, a), join(DIST, CROSS_PRODUCT_OUTPUT)];
   for (const page of walk(allowed[0], (n) => n.endsWith('.html'))) {
     pagesRead++;
     for (const m of read(page).matchAll(/\s(?:href|src)="([^"#?]+)/g)) {

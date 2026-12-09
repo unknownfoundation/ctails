@@ -272,7 +272,7 @@ const BALLOON_ACTIONS = Object.freeze([
       window.dispatchEvent(new StorageEvent('storage'));
     });
     const status = await page.read(() => {
-      const plate = document.querySelector('.family-notice:popover-open');
+      const plate = document.querySelector('.page-notice:popover-open');
       return { shown: plate.checkVisibility(), height: plate.getBoundingClientRect().height,
         words: plate.querySelector('.notice-words').textContent, modal: Boolean(document.querySelector('dialog:modal')) };
     });
@@ -295,7 +295,7 @@ const BALLOON_ACTIONS = Object.freeze([
       window.dispatchEvent(new StorageEvent('storage'));
     });
     await press('[data-notice-acknowledge]');
-    await page.until(() => !document.querySelector('.family-notice:popover-open') && document.activeElement.matches('.qz'),
+    await page.until(() => !document.querySelector('.page-notice:popover-open') && document.activeElement.matches('.qz'),
       'the notice action must dismiss the notice and return focus');
   }],
   ['Capture verdict and review source regions', async ({ open, page, tab, width }) => {
@@ -393,7 +393,7 @@ export function balloonAddressFindings(address, whole) {
   if (modal) {
     const heading = document.getElementById(modal.getAttribute('aria-labelledby'));
     require(whole(heading), 'the native window has its whole heading in sight');
-    const actions = [...modal.querySelectorAll('.family-sheet-actions button, header button')].filter(button => !button.hidden);
+    const actions = [...modal.querySelectorAll('.dialog-sheet-actions button, header button')].filter(button => !button.hidden);
     const order = { 'd-set': ['back', 'start'], 'd-clear': ['keep', 'clear'],
       'd-leave': ['stay', 'leave'], 'd-away': ['resume'], 'd-about': ['close'] };
     const inOrder = order[modal.id]?.join('/') === actions.map(action => action.dataset.do).join('/');
@@ -433,19 +433,19 @@ export function balloonAddressFindings(address, whole) {
       require(radios.length > 0 && new Set(radios.map(radio => radio.offsetHeight)).size === 1,
         'the setup choices have the same height');
       if (params.get('load') === 'failed') {
-        const retry = find('.family-notice:popover-open [data-notice-retry]');
+        const retry = find('.page-notice:popover-open [data-notice-retry]');
         require(pressable(retry) && actions[1].disabled && whole(actions[1]), 'Retry is reachable while Start waits');
       }
     }
   }
-  const notice = find('.family-notice:popover-open');
+  const notice = find('.page-notice:popover-open');
   if (params.get('notice') === '1') require(visible(notice), 'the requested notice is visible');
   if (visible(notice)) {
     const dismiss = notice.querySelector('.notice-action:not([hidden])');
     require(pressable(dismiss) && !notice.contains(document.activeElement),
       'the notice offers an uncovered action without taking focus');
     if (modal) {
-      const aboveNotice = width <= PHONE_WIDTH ? modal.querySelector('.family-sheet-actions') : modal;
+      const aboveNotice = width <= PHONE_WIDTH ? modal.querySelector('.dialog-sheet-actions') : modal;
       require(above(aboveNotice,notice), 'the native window actions stay above the notice');
     }
   }
@@ -754,7 +754,7 @@ async function reselectPick({ open, press, page }) {
 async function checkRedeployedAnswers({ open, press, page }) {
   const key = 'cloudballoon.answered.storage', id = 'amazon-s3-bucket-policy-scope';
   const next = 'amazon-s3-distant-upload';
-  const modal = () => page.read(() => Boolean(document.querySelector('.family-notice:popover-open')));
+  const modal = () => page.read(() => Boolean(document.querySelector('.page-notice:popover-open')));
   const written = () => page.read(key => JSON.parse(localStorage.getItem(key)), key);
   for (const old of [{ v: 2, fingerprint: 'previous' }, { v: 1 }]) {
     await open('?state=home', { [key]: { ...old, ids: ['removed-first', id, 'removed-last'] } });
@@ -781,11 +781,11 @@ async function checkRedeployedAnswers({ open, press, page }) {
   assert.equal(await modal(), false);
   for (const raw of ['{', { v: UNKNOWN_ANSWER_FORMAT, ids: [id] }]) {
     await open('?state=home', { [key]: raw });
-    await page.until(() => Boolean(document.querySelector('.family-notice:popover-open')), 'Lost progress dialog');
-    assert.equal(await page.read(() => document.querySelector('.family-notice:popover-open .notice-words').textContent), 'Your saved right answers couldn’t be restored, so questions you answered may come up again.');
-    assert.equal(await page.read(() => document.querySelectorAll('.family-notice:popover-open button:not([hidden])').length), 1);
+    await page.until(() => Boolean(document.querySelector('.page-notice:popover-open')), 'Lost progress dialog');
+    assert.equal(await page.read(() => document.querySelector('.page-notice:popover-open .notice-words').textContent), 'Your saved right answers couldn’t be restored, so questions you answered may come up again.');
+    assert.equal(await page.read(() => document.querySelectorAll('.page-notice:popover-open button:not([hidden])').length), 1);
     await press('[data-notice-acknowledge]');
-    await page.until(() => !document.querySelector('.family-notice:popover-open'), 'Got it dismisses the notice');
+    await page.until(() => !document.querySelector('.page-notice:popover-open'), 'Got it dismisses the notice');
     assert.equal(await written(), null);
   }
 }

@@ -483,7 +483,7 @@ function readRegisterAddress(address, { mobile: phone, width }, deadlines, upcom
     if (phone) check(bounds.top === barBottom && bounds.bottom === innerHeight, 'About fills the phone below the bar');
     const inAbout = element => inView(element, { bottom: innerHeight, width }, painted);
     const close = dialog.querySelector('[data-do=close]');
-    const body = dialog.querySelector('.family-about-body');
+    const body = dialog.querySelector('.about-sheet-body');
     const last = [...body.querySelectorAll('section a[href]')].at(-1);
     check(!/\d+\.\d+\.\d+/.test(body.textContent) && /^v\d+\.\d+\.\d+$/.test(document.querySelector('.ft .ft-version')?.textContent),
       'the version stands in the foot, not in About');

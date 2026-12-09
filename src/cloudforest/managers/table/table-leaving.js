@@ -2,7 +2,7 @@
   const NOTE_DURATION_TOKEN = '--snd-note';
   function focusTableAfterPlay(t,{action,handover}) {
     if (action==='resume' && (!questionWindow.hidden || tablePauseFocus && restoreTableFocus())) return;
-    window.ForestBoards.focusAfterTableAction(t,{
+    window.CTales.forestBoards.focusAfterTableAction(t,{
       table,seat:mover(),drawButton:d.getElementById(DRAW_CARD),focusTarget:tableScene.focus,
       heading:d.getElementById(PAGE_HEADING),handover,action,pickSelector:PICK,suitSelector:SUITS_BUTTON,visiblePlayTarget,focusPlay,
     });

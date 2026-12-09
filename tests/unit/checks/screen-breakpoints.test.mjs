@@ -45,10 +45,10 @@ it('allows a container width, an unscoped root and a comment naming a forbidden 
 
 
 it('leaves the family sheet\'s own phone query to the family, while the same query in Forest is refused',()=>{
-  const family='src/shared/views/windows/sheet-shapes.css';
+  const SHEET_SHAPES='src/shared/views/windows/sheet-shapes.css';
   const query='@media (max-width: 47.99rem) { .actions { gap: 1rem } }';
   const base={[app+'features/page.js']:'matchMedia("(hover:hover)")'};
-  assert.equal(runCheck('screen-breakpoints',makeTree({...base,[family]:query})).code,0);
+  assert.equal(runCheck('screen-breakpoints',makeTree({...base,[SHEET_SHAPES]:query})).code,0);
   const found=runCheck('screen-breakpoints',makeTree({...base,[app+'components/sheet.css']:query}));
   assert.equal(found.code,1);
   assert.ok(found.lines.some(line=>line.includes(app+'components/sheet.css:1')));

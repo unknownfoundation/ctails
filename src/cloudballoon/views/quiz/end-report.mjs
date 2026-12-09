@@ -17,18 +17,18 @@ const endReport = () => `    <section class="screen end" id="end" aria-labelledb
           <ol class="missed">
             ${ordinary.missed}
           </ol>
-          <div class="question-actions family-sheet-foot">
-            <div class="family-sheet-actions">
+          <div class="question-actions dialog-sheet-foot">
+            <div class="dialog-sheet-actions">
               <button type="button" class="btn btn-quiet retry" disabled>${L('end.retry')}</button>
-              <button type="button" class="btn again" data-family-main disabled>${L('end.again')}</button>
+              <button type="button" class="btn again" data-page-main disabled>${L('end.again')}</button>
             </div>
           </div>
         </div>
         <div class="end-summit">
           <h2 class="verdict-h" id="summit-h" tabindex="-1">${counted('end.right', REVIEW_QUESTIONS.length, 'e-up')} ${L('end.none')}</h2>
-          <div class="question-actions family-sheet-actions">
+          <div class="question-actions dialog-sheet-actions">
             <a class="btn btn-quiet other-quizzes" href="${HOME_ADDRESS}"><span>${L('end.other')}</span></a>
-            <button type="button" class="btn again" data-family-main disabled>${L('end.again')}</button>
+            <button type="button" class="btn again" data-page-main disabled>${L('end.again')}</button>
           </div>
         </div>
       </div>

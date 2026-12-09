@@ -27,7 +27,7 @@ const unit = words.duration.replace('{ms}', 40);
 const fallback = words.retry;
 const portrait = words.animal;
 writeFileSync(out + '/index.html', '<title>' + title + '</title><button aria-label="' + label + '">'+plural+'</button><p>'+unit+'</p><p>'+fallback+'</p><img alt="'+portrait+'">');
-writeFileSync(out + '/parts/result.js', 'window.FamilyParts.register("result",' + JSON.stringify({html:'<button>'+part+'</button>'}) + ');');
+writeFileSync(out + '/parts/result.js', 'window.CTales.parts.register("result",' + JSON.stringify({html:'<button>'+part+'</button>'}) + ');');
 writeFileSync(out + '/parts/parts.json', JSON.stringify({parts:[{name:'result', file:'result.js'}]}));
 `;
 const PLANTS = [
@@ -88,7 +88,7 @@ describe('pseudo-locale', () => {
   });
   it('keeps question source pointers and search heading IDs out of displayed loader text', () => {
     const part = (site, name, content) => scanPart({ site, name, file: 'part.js', context: {},
-      text: 'window.FamilyParts.register(' + JSON.stringify(name) + ',' + JSON.stringify(content) + ');' }).findings;
+      text: 'window.CTales.parts.register(' + JSON.stringify(name) + ',' + JSON.stringify(content) + ');' }).findings;
     assert.deepEqual(part('cloudballoon', 'quiz', { questions: [{ field: 'groups/object.json#questions[0]', label: 'Leak' }] }),
       ['part.js#questions[0].label:1: <#document> text "Leak"']);
     assert.deepEqual(part('cloudsoup', 'search-index', { areas: [{ headingId: 'results-storage', label: 'Leak' }] }),
@@ -98,7 +98,7 @@ describe('pseudo-locale', () => {
     function part(ids) {
       const name = 'answer-index';
       const payload = gzipSync(JSON.stringify({ storage: ids })).toString('base64');
-      const text = 'window.FamilyParts.register(' + JSON.stringify(name) + ',' + JSON.stringify(payload) + ');';
+      const text = 'window.CTales.parts.register(' + JSON.stringify(name) + ',' + JSON.stringify(payload) + ');';
       return scanPart({ name, text, file: 'part.js', site: 'cloudforest' });
     }
     assert.deepEqual(part(['amazon-s3/definition-2#job-to-name']).findings, []);
@@ -144,13 +144,13 @@ describe('pseudo-locale', () => {
     const question = { id: 'first', situation: 'Stored wording' };
     const context = { resolve: ref => ({ found: ref === 'record', value: question }) };
     const part = field => scanPart({ name: 'quiz', site: 'cloudballoon', file: 'quiz.js', context,
-      text: 'window.FamilyParts.register("quiz",' + JSON.stringify({ questions: [{ ...question, field }] }) + ');' });
+      text: 'window.CTales.parts.register("quiz",' + JSON.stringify({ questions: [{ ...question, field }] }) + ');' });
     assert.deepEqual(part('record').findings, []);
     assert.ok(part('wrong').findings.some(line => line.includes('Stored wording')));
   });
   it('reads nested markup and plain words inside a compressed loader payload', () => {
     const payload = gzipSync(JSON.stringify({ records: [{ html: '<b title="Here">⟦B⟧</b>', label: 'New' }] })).toString('base64');
-    const text = 'window.FamilyParts.register("sample",' + JSON.stringify(payload) + ');';
+    const text = 'window.CTales.parts.register("sample",' + JSON.stringify(payload) + ');';
     assert.deepEqual(scanPart({ file: 'part.js', name: 'sample', text }).findings,
       ['part.js#records[0].html:1: <b> title "Here"', 'part.js#records[0].label:1: <#document> text "New"']);
   });

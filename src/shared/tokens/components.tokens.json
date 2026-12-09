@@ -72,7 +72,7 @@
           "$description": "3 px: a stripe, a ring, a field's underline (a weight, not a step)"
         },
         {
-          "name": "--family-hair",
+          "name": "--surface-hair",
           "$value": "1px",
           "$type": "dimension",
           "$description": "a hairline: the bar's rule under it, and the clip of a visually hidden word"
@@ -114,19 +114,19 @@
           "$description": "the tick of a check box mark: an L drawn by two edges, turned to lean as a tick"
         },
         {
-          "name": "--family-wordmark-narrow",
+          "name": "--wordmark-narrow-base",
           "$value": "0.875rem",
           "$type": "dimension",
           "$description": "14 px: a product's one word in the bar on a phone, so the longest stands inside its plate (a drawn word-mark, not text)"
         },
         {
-          "name": "--family-press-depth",
+          "name": "--control-press-depth",
           "$value": "var(--s-1)",
           "$description": "the block under a control: how far a press goes"
         },
         {
-          "name": "--family-hover-lift",
-          "$value": "calc(var(--family-press-depth) * -1)",
+          "name": "--control-hover-lift",
+          "$value": "calc(var(--control-press-depth) * -1)",
           "$description": "a hover lifts the face a whole press: its block shows twice as deep"
         },
         {
@@ -157,7 +157,7 @@
           "$description": "56 px: a choice; holds a name of two lines, so no state grows it"
         },
         {
-          "name": "--family-service-icon",
+          "name": "--service-icon-base",
           "$value": "var(--s-6)",
           "$description": "AWS's icon, 32 px, on its backing"
         },
@@ -167,7 +167,7 @@
           "$description": "24 px, inside a chip or a row"
         },
         {
-          "name": "--family-verdict-mark",
+          "name": "--verdict-mark-base",
           "$value": "var(--s-5)",
           "$description": "a tick or a cross, 24 px"
         },
@@ -232,23 +232,23 @@
         },
         {
           "name": "--hair",
-          "$value": "var(--family-hair)"
+          "$value": "var(--surface-hair)"
         },
         {
           "name": "--press",
-          "$value": "var(--family-press-depth)"
+          "$value": "var(--control-press-depth)"
         },
         {
           "name": "--lift",
-          "$value": "var(--family-hover-lift)"
+          "$value": "var(--control-hover-lift)"
         },
         {
           "name": "--icon",
-          "$value": "var(--family-service-icon)"
+          "$value": "var(--service-icon-base)"
         },
         {
           "name": "--mark",
-          "$value": "var(--family-verdict-mark)"
+          "$value": "var(--verdict-mark-base)"
         },
         {
           "name": "--notice-width",
@@ -280,7 +280,7 @@
         },
         {
           "name": "--notice-edge-info",
-          "$value": "var(--family-hair)"
+          "$value": "var(--surface-hair)"
         },
         {
           "name": "--notice-edge-error",

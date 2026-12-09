@@ -5,7 +5,7 @@ import {buildCollectStandings} from '../../engine/games/game-collect.mjs';
 import {buildRankedReportRows} from '../../engine/table-rank.mjs';
 import {QUESTION_PHASE} from '../../engine/table.mjs';
 import {assignPlaces} from '../../engine/table-rank.mjs';
-import {VERDICT_RIGHT,VERDICT_WRONG} from '../../engine/states.mjs';
+import {VERDICT_RIGHT,VERDICT_WRONG} from '../../engine/game-vocabulary.mjs';
 import {GAME} from '../../engine/offer.mjs';
 import {findOwlPromptKey} from './owl.mjs';
 

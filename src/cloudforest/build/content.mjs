@@ -55,10 +55,10 @@ export function readReviewCases() {
   if (findings.length) throw new Error(findings.join('\n'));
   const {states}=JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(APP,'pages.json'),'utf8'));
   const registered=new Set([REVIEW_CASES_FILE,...states.filter(row=>row.page==='cloudforest/index.html').map(row=>row.state)]);
-  const familyHomes=new Set(PUBLIC_PRODUCTS.map(product=>'../'+product+'/index.html'));
+  const productHomes=new Set(PUBLIC_PRODUCTS.map(product=>'../'+product+'/index.html'));
   const ids=new Set();
   for (const row of catalogue.cases) {
-    if (ids.has(row.id) || !registered.has(row.state) && !familyHomes.has(row.state.split('?')[0])) {
+    if (ids.has(row.id) || !registered.has(row.state) && !productHomes.has(row.state.split('?')[0])) {
       throw new Error('Invalid Forest review case '+row.id);
     }
     ids.add(row.id);

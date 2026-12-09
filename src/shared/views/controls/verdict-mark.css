@@ -1,1 +1,1 @@
-.mk { inline-size: var(--family-verdict-mark); block-size: var(--family-verdict-mark); flex: none; fill: currentColor; }
+.mk { inline-size: var(--verdict-mark-base); block-size: var(--verdict-mark-base); flex: none; fill: currentColor; }

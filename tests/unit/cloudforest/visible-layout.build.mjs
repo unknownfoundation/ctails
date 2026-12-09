@@ -81,7 +81,7 @@ describe('Visibility at the Forest page boundary',()=>{
   });
 
   it('uses the family backdrop veil',()=>{
-    const backdrops = matching(/\.family-sheet::backdrop$/, /background/);
+    const backdrops = matching(/\.dialog-sheet::backdrop$/, /background/);
     assert.equal(backdrops.length,1);
     assert.match(backdrops[0].body,/background:\s*var\(--sheet-veil\)/);
   });

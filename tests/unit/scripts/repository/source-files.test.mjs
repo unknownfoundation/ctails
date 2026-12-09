@@ -60,7 +60,7 @@ it('the Git population lists only the real source files, not an ignored file', t
   assert.deepEqual(openSourceFiles(root).list(FOLDER), [FIRST, SECOND]);
 });
 
-it('app discovery lists physical product folders and standalone built products, not the family', t => {
+it('app discovery lists physical product folders and standalone built products, not the shared folder', t => {
   const root = fixture(t, { 'src/demo/build.json': '{}', 'src/other/build.json': '{}',
     'src/shared/locales/first.json': '{}', 'src/family/features/loader.js': '',
     'dist/old/index.html': '' });

@@ -38,25 +38,25 @@ describe('The family bar and About',()=>{
   remark('FM.F01','names the project in the bar and About',async()=>{
     assert.deepEqual(await read(()=>[document.querySelector('.fam-title')?.textContent.trim(),
       document.querySelector('dialog[open] h2')?.textContent.trim(),
-      document.querySelector('dialog[open] .family-about-body > p')?.textContent.trim()]),
+      document.querySelector('dialog[open] .about-sheet-body > p')?.textContent.trim()]),
     ['CTales','CTales','Once upon a cloud...']);
   });
   remark('I5','shows the package version in the foot as v and its number, and not in About',async()=>{
     const reading=await read(()=>{
-      const body=document.querySelector('dialog[open] .family-about-body');
+      const body=document.querySelector('dialog[open] .about-sheet-body');
       const line=document.querySelector('.ft .ft-version');
       return {about:/\d+\.\d+\.\d+/.test(body.textContent),text:line.textContent.trim(),label:line.dataset.label,
         visible:line.checkVisibility()};
     });
     assert.deepEqual(reading,{about:false,text:'v'+version,label:'about.foot.version',visible:true});
-    const close="document.querySelector('dialog[open] .family-sheet-actions > button')";
+    const close="document.querySelector('dialog[open] .dialog-sheet-actions > button')";
     assert.ok(await page.press(close));
     assert.equal(await page.js("Boolean(document.querySelector('dialog[open]'))"),false);
   });
 
   remark('FM.F02','sizes the dialog action to its content',async()=>{
     assert.equal(await read(()=>{
-      const button=document.querySelector('dialog[open] .family-sheet-actions > button');
+      const button=document.querySelector('dialog[open] .dialog-sheet-actions > button');
       const face=button.firstElementChild, range=document.createRange(), style=getComputedStyle(face);
       range.selectNodeContents(face);
       const natural=range.getBoundingClientRect().width+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
@@ -65,7 +65,7 @@ describe('The family bar and About',()=>{
   });
   remark('FM.F03','groups About links with one link style',async()=>{
     assert.equal(await read(()=>{
-      const body=document.querySelector('dialog[open] .family-about-body');
+      const body=document.querySelector('dialog[open] .about-sheet-body');
       const links=[...body.querySelectorAll('a[href]')];
       return links.length>0 && links.every(link=>link.closest('section[aria-labelledby]') && getComputedStyle(link).display==='inline' &&
           getComputedStyle(link).textDecorationLine==='underline' && getComputedStyle(link).backgroundColor==='rgba(0, 0, 0, 0)') &&
@@ -75,7 +75,7 @@ describe('The family bar and About',()=>{
 
   remark('RF.03','separates adjacent underlined About links',async()=>{
     const credits=await read(()=>{
-      const body=document.querySelector('dialog[open] .family-about-body');
+      const body=document.querySelector('dialog[open] .about-sheet-body');
       const links=[...body.querySelectorAll('a[href]')];
       return {
         touching:links.filter(link=>link.nextSibling?.matches?.('a[href]')).map(link=>link.textContent.trim()),

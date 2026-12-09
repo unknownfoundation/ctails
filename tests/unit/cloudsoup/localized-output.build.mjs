@@ -28,7 +28,7 @@ describe('Soup reads visitor wording from the locales', () => {
         recursive: true, verbatimSymlinks: true, filter: file => basename(file) !== 'dist'
       });
     }
-    copySourceTree(scratch, [app, 'src/family', 'src/shared', 'data/' + app.split('/').at(-1)]);
+    copySourceTree(scratch, [app, 'src/shared', 'data/' + app.split('/').at(-1)]);
     assert.equal(realpathSync(join(scratch, 'scripts/lib/schema.mjs')), join(realpathSync(scratch), 'scripts/build/schema.mjs'));
     function translate(folder, name, changes) {
       const path = openSourceFiles(scratch).resolvePhysicalFile(join(folder, 'locales', name + '.json'));
@@ -70,7 +70,7 @@ describe('Soup reads visitor wording from the locales', () => {
     assert.ok(has(/aria-label="StepsX"/)); assert.ok(has(/StepX/));
   });
   it('localizes the About name and tagline and the credits', () => {
-    const about = [...walk(parse(pages[0]))].find(n => n.attributes?.class === 'family-about-body');
+    const about = [...walk(parse(pages[0]))].find(n => n.attributes?.class === 'about-sheet-body');
     assert.ok([...walk(about)].some(node => node.name === 'p' && /^An unofficial reference for AWS services DotX Cloud Soup$/.test(textOf(node))), textOf(about));
     assert.ok(textOf(about).includes('FacesX'));
   });

@@ -37,12 +37,12 @@
 }
 .pause-reason { max-inline-size: var(--measure); font-weight: 700; }
 .leave { box-shadow: var(--window-shadow-on-veil); }
-.leave .family-sheet-actions > .btn { --button-padding: var(--button-compact-padding); }
+.leave .dialog-sheet-actions > .btn { --button-padding: var(--button-compact-padding); }
 @scope (:root[data-screen-class="phone"]) {
   .leave { --action-compact-type: var(--game-label-min); }
 }
 @scope (:root[data-phone-dialog="narrow"]) {
-  .leave .family-sheet-actions > :last-child { margin-inline-start: auto; }
+  .leave .dialog-sheet-actions > :last-child { margin-inline-start: auto; }
 }
 @scope (:root[data-screen-class="phone"]) {
   .cover { --pause-owl-size: var(--pause-owl-phone); --pause-title-size: var(--pause-title-phone); }

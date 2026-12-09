@@ -1,5 +1,5 @@
 // Index the reference cards for the family and reconcile their local records.
-import { buildAddress } from '../../../src/family/lib/addresses.mjs';
+import { buildAddress } from '../../../src/shared/lib/addresses.mjs';
 import { buildCardPagePath, SUNSET_PAGE } from '../../../src/cloudsoup/build/paths.mjs';
 import { visitRecords } from './relations.mjs';
 

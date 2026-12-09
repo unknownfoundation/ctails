@@ -12,7 +12,7 @@
 .stand { grid-column: 2; grid-row: 2; min-inline-size: 0; }
 .answer-counts { white-space: nowrap; font-size: var(--t-1); line-height: var(--lh-tight); }
 .plate .pts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); min-inline-size: 0; }
-.plate .place { position: absolute; inline-size: var(--family-hair); block-size: var(--family-hair); min-inline-size: 0; min-block-size: 0;
+.plate .place { position: absolute; inline-size: var(--surface-hair); block-size: var(--surface-hair); min-inline-size: 0; min-block-size: 0;
   padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .plate .portraits:has(.pl:not([hidden])) { margin-inline-end: calc(var(--pl-d) * .618 - var(--pd) * .146); }
 .portraits { display: flex; }
@@ -135,7 +135,7 @@
     max-inline-size: max(0px, calc(var(--row-step) - var(--card-rim) - var(--card-caption-clearance)));
   }
   .table[data-engine="collect"] .seat.is-turn .hand > li:not(.gone, .drawn, :nth-last-child(1 of :not(.gone, .drawn))) .card {
-    --collect-icon-inset: var(--family-hair);
+    --collect-icon-inset: var(--surface-hair);
   }
   /* A waiting hand's icon fits the strip its neighbour leaves open, even while the cards lean (as published). */
   .table[data-engine="collect"] .seat:not(.is-turn) .hand > li:not(.gone, .drawn, :nth-last-child(1 of :not(.gone, .drawn))) .card {
@@ -170,7 +170,7 @@
   .seat .hand > li { position: relative; isolation: isolate; flex-basis: var(--cw); }
   /* The frame and its inset share the exposed strip when the next card overlaps it. */
   .table[data-engine="collect"] .seat.is-turn .hand > li:not(.gone, .drawn, :nth-last-child(1 of :not(.gone, .drawn))) .card {
-    --collect-icon-inset: min(var(--card-index-inset), calc(var(--phone-hand-step) - var(--collect-icon-size) - var(--family-hair)));
+    --collect-icon-inset: min(var(--card-index-inset), calc(var(--phone-hand-step) - var(--collect-icon-size) - var(--surface-hair)));
   }
   .seat .hand > li:not(.gone, .drawn) ~ li:not(.gone, .drawn) { margin-inline-start: calc(var(--phone-hand-step) - var(--cw)); }
   .seat .hand > li:has(:focus-visible:not([data-quiet-focus])) { z-index: 1; }

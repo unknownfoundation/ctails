@@ -1,5 +1,5 @@
 /* a chosen area, like a chosen setting, wears the one chosen ground on both steps; the accent is the main action's alone */
-.set { --family-sheet-width: var(--set-w); --window-row-gap: var(--s-3); --here: var(--chosen); --here-ink: var(--chosen-ink); }
+.set { --dialog-sheet-width: var(--set-w); --window-row-gap: var(--s-3); --here: var(--chosen); --here-ink: var(--chosen-ink); }
 dialog.set:modal { display: flex; flex-direction: column; overflow: hidden; --sheet-limit: calc(min(var(--set-h), var(--dialog-room)) - var(--notice-room)); }
 .set[hidden] { display: none; }
 .table-setup-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); }
@@ -122,7 +122,7 @@ textarea.name-in { resize: none; overflow: hidden; block-size: calc(var(--lh-tig
 
 /* The quiet field must remain distinct from raised controls, with a visible edge and stronger focus contrast. */
 .name-field { position: relative; display: flex; align-items: center; justify-self: stretch; min-block-size: var(--target); border-radius: var(--r-2);
-  background: var(--paper-d); box-shadow: inset 0 0 0 calc(var(--family-hair) * 2) var(--paper-edge); }
+  background: var(--paper-d); box-shadow: inset 0 0 0 calc(var(--surface-hair) * 2) var(--paper-edge); }
 .name-field:has(.name-in:focus-visible), .name-field.is-focus { box-shadow: inset 0 0 0 var(--line) var(--paper-ink); }
 .name-in { flex: 1 1 auto; align-self: stretch; min-inline-size: 0; margin: 0; padding: var(--s-1) 0 var(--s-1) var(--s-3); border: 0; border-radius: inherit;
   background: none; color: var(--paper-ink); caret-color: var(--paper-ink); font: 700 var(--t-2)/var(--lh-tight) var(--display); }
@@ -139,7 +139,7 @@ textarea.name-in { resize: none; overflow: hidden; block-size: calc(var(--lh-tig
    Placed up and to the left, equally, a little over the portrait: a quarter of the disc up and a quarter
    left of the corner's middle, so it lies over the medallion's ring by about a quarter of itself */
 .turn-mk, .name-mk { flex: none; inline-size: var(--game-icon); block-size: var(--game-icon); padding: 0;
-  border-radius: var(--r-round); background: var(--paper-ink); fill: var(--paper); color: var(--paper); box-shadow: 0 0 0 var(--family-hair) var(--paper), 0 0 0 calc(var(--family-hair) * 2) var(--paper); }
+  border-radius: var(--r-round); background: var(--paper-ink); fill: var(--paper); color: var(--paper); box-shadow: 0 0 0 var(--surface-hair) var(--paper), 0 0 0 calc(var(--surface-hair) * 2) var(--paper); }
 .turn-mk { position: absolute; inset-inline-end: calc(var(--game-icon) / -4); inset-block-end: calc(var(--game-icon) / -4); }
 .draw-animal { margin-inline-end: calc(var(--game-icon) / 2); min-inline-size: var(--target); }
 /* a row of equal buttons, one row at every width */
@@ -153,7 +153,7 @@ textarea.name-in { resize: none; overflow: hidden; block-size: calc(var(--lh-tig
 .set.m-back .table-setup-page { animation: page-step-back var(--dur-arrive) var(--e-out) both; }
 @media (forced-colors: active) {
   .set-choice input:not(:checked) + span, .chip[aria-pressed="false"] > span {
-    border: var(--family-hair) solid ButtonText;
+    border: var(--surface-hair) solid ButtonText;
   }
   .set-choice input:checked + span, .chip[aria-pressed="true"] > span {
     border: var(--line) solid Highlight;
@@ -167,6 +167,6 @@ textarea.name-in { resize: none; overflow: hidden; block-size: calc(var(--lh-tig
 .set-choice:has(input:checked) { --pr-face: var(--chosen); --pr-ink: var(--chosen-ink); --pr-edge: var(--chosen); }
 .set-choice:has(input:disabled) { --pr-face: var(--paper); --pr-ink: var(--ink-muted); box-shadow: none; }
 .set-choice input:disabled { cursor: default; }
-.set-choice input:checked + span { transform: translateY(var(--family-press-depth)); }
+.set-choice input:checked + span { transform: translateY(var(--control-press-depth)); }
 .set-choice input:focus-visible + span { outline: var(--focus-w) solid var(--paper-ink); outline-offset: var(--focus-off); }
 .set-choices.row .set-choice > span { justify-content: center; white-space: nowrap; }

@@ -31,7 +31,7 @@ it('Set the quiz renders the three time radios and carries their selection into 
   element('.lengths').closest = () => element('fieldset');
   const context = {
     $: element, row: scope, rows: [], D_SET: '#d-set', TIME_CHOICES: '.times', LENGTH_CHOICES: '.lengths',
-    window: { FamilyParts: { start: () => ({}) } }, preference: lengthPreference(rules),
+    window: { CTales: { parts: { start: () => ({}) } } }, preference: lengthPreference(rules),
     catalogue: { areas: { A: Array(80) } },
     RULES: rules, SECONDS_PER_MINUTE: 60, MS_PER_SECOND: 1000, say, escapeHtml: String,
     put: (el, key, values) => { el.textContent = say(key, values); },

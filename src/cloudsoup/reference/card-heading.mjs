@@ -1,5 +1,5 @@
 // The full name and short name share a label when a reader would hear the same words twice.
-import { makeDomId } from '../../family/lib/addresses.mjs';
+import { makeDomId } from '../../shared/lib/addresses.mjs';
 import { AREA_BRIEF } from './area-services.mjs';
 import { LINE_DEFINITION, LINE_PURPOSE } from './record-kinds.mjs';
 

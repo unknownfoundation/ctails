@@ -1,5 +1,5 @@
 // Writes a site's parts of the data and their list into its dist/, and holds the budget: a part is a script file that
-// registers its content under a name (window.FamilyParts.register('<name>', <content>), read by family/
+// registers its content under a name (window.CTales.parts.register('<name>', <content>), read by shared/
 // features/loader.js); the list gives each part's name, file, bytes and checksum (the SHA-256 of the JSON of its
 // content, as the loader computes it), as parts.json and as parts.js, which declares it to a page opened from a file.
 // Each part uses the default byte budget. A site's first-load budget covers the page and the files it loads,
@@ -20,11 +20,11 @@ const READ_LIMIT_MS = 1000;
 
 const checksumOf = (content) => createHash('sha256').update(JSON.stringify(content), 'utf8').digest('hex');
 
-// What a part's script registers: the script runs where only window.FamilyParts.register exists. A problem names the
+// What a part's script registers: the script runs where only window.CTales.parts.register exists. A problem names the
 // part and what is wrong; the content comes back only for a script that registers its own name once.
 export function readPart({ name, text }) {
   const registered = [];
-  const sandbox = { window: { FamilyParts: { register: (registeredName, content) => registered.push({ registeredName, content }) } } };
+  const sandbox = { window: { CTales: { parts: { register: (registeredName, content) => registered.push({ registeredName, content }) } } } };
   try {
     vm.runInNewContext(text, sandbox, { timeout: READ_LIMIT_MS });
   } catch (err) {
@@ -123,7 +123,7 @@ export function weighFirstLoads(pages, site, budgets = readWeightBudgets()) {
   return problems;
 }
 
-export const renderListScript = (list) => `window.FamilyParts.declare(${JSON.stringify(list)});\n`;
+export const renderListScript = (list) => `window.CTales.parts.declare(${JSON.stringify(list)});\n`;
 
 // Writes the parts and their list under dist/<out>/ when nothing is wrong; answers the list, the files it wrote (paths
 // in dist/) and the problems, and writes nothing where there is one.

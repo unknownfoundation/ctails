@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
 import {parse,textOf,walk} from '../../../scripts/check/html.mjs';
-import {AREA_CAPTION} from '../../../src/cloudforest/engine/captions.mjs';
+import {AREA_CAPTION} from '../../../src/cloudforest/engine/game-vocabulary.mjs';
 import {card,cardCaption} from '../../../src/cloudforest/views/table/card.mjs';
 import {buildAreaCardRecords} from '../../../src/cloudforest/build/game-data.mjs';
 import {forest,buildPrintedCard as printedCard} from '../../../src/cloudforest/build/page-data.mjs';

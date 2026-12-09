@@ -8,7 +8,7 @@ const SOURCE_PATH = 'docs.aws.amazon.com/…/features.html';
 
 export const plants = [
   { name: 'word assigned in a Forest deck face beside a card id', site: 'cloudforest', part: 'deck-grove',
-    script: 'const word = "Read"; window.FamilyParts.register("deck-grove", [{id:"oak",face:"<button>"+word+"</button>"}]);',
+    script: 'const word = "Read"; window.CTales.parts.register("deck-grove", [{id:"oak",face:"<button>"+word+"</button>"}]);',
     want: 'part.js#[0].face:1: <button> text "Read"' },
   { name: 'title separator', html: '<title>⟦A⟧ · ⟦B⟧</title>', want: '<title> text "·"' },
   { name: 'literal accessible name', html: '<button aria-label="Next">⟦N⟧</button>', want: '<button> aria-label "Next"' },

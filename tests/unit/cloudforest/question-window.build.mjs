@@ -18,7 +18,7 @@ function registeredPart(id) {
     assert.equal(name,id);
     part = content;
   };
-  runInNewContext(read('parts/'+id+'.js'),{window:{FamilyParts:{register}}});
+  runInNewContext(read('parts/'+id+'.js'),{window:{CTales: { parts:{register} }}});
   return part;
 }
 
@@ -29,13 +29,13 @@ describe('The built question window', () => {
     assert.equal(windows.length,1,'there is one shared question window');
     const [window] = windows;
     assert.equal(window.name,'dialog');
-    assert.match(window.attributes.class,/\bfamily-sheet\b/);
+    assert.match(window.attributes.class,/\bdialog-sheet\b/);
     assert.equal(window.attributes['aria-labelledby'],'question-heading');
     const panel = [...walk(window)].find(node=>node.attributes?.class==='face question-panel');
     assert.ok(panel,'the window contains its panel');
     const rows = panel.children.filter(node=>node.name);
     assert.deepEqual(rows.map(node=>[node.name,node.attributes.class]),
-      [['div','question-body'],['footer','question-actions family-sheet-actions family-sheet-foot']]);
+      [['div','question-body'],['footer','question-actions dialog-sheet-actions dialog-sheet-foot']]);
     assert.deepEqual(rows[0].children.filter(node=>node.name).map(node=>node.attributes.class),
       ['question-context','question-timer','question-content']);
   });
@@ -65,7 +65,7 @@ describe('The built question window', () => {
   it('T.19 OX.21 keeps the owl and the three pause actions in one window', () => {
     const cover = [...walk(parse(registeredPart('table').cover))].find(node => node.attributes?.id === 'cover');
     assert.equal(cover?.name, 'div');
-    assert.doesNotMatch(cover.attributes.class ?? '', /\bfamily-sheet\b/);
+    assert.doesNotMatch(cover.attributes.class ?? '', /\bdialog-sheet\b/);
     const controls = [...walk(cover)].filter(node => ['button','a'].includes(node.name));
     assert.deepEqual(controls.slice(1).map(node=>[...walk(node)].find(child=>child.attributes?.['data-label']).attributes['data-label']),
       ['tool.end','tool.rules','act.resume']);

@@ -1,7 +1,7 @@
 // A view receives the engine's legal controls and the text/face of each dealt card.
-import {VERDICT_WRONG} from '../../engine/states.mjs';
-import {GAME_FLASH} from '../../engine/games.mjs';
-import {ANSWERS_ALOUD} from '../../engine/seats.mjs';
+import {VERDICT_WRONG} from '../../engine/game-vocabulary.mjs';
+import {GAME_FLASH} from '../../engine/game-vocabulary.mjs';
+import {ANSWERS_ALOUD} from '../../engine/game-vocabulary.mjs';
 import {readCardSuit,cardChoiceLabel} from '../../engine/deck/deck-vocabulary.mjs';
 import {renderWebSearch} from '../../../shared/views/sources/web-search-link.mjs';
 import {renderSourceLinks} from '../../../shared/views/sources/source-links.mjs';
@@ -12,7 +12,7 @@ export function boardView({table:t,actions,cards,names,word,knowsWord,escape,ren
   const card = id => cards.get(id);
   const name = id => names[id];
   const icon = (id,cls) => '<svg class="'+escape(cls)+'" aria-hidden="true"><use href="#'+escape(id)+'"></use></svg>';
-  const portrait = id => '<img src="../family/animals/'+escape(t.seats.find(s=>s.id===id).animals[0])+'.svg" alt="">';
+  const portrait = id => '<img src="../shared/animals/'+escape(t.seats.find(s=>s.id===id).animals[0])+'.svg" alt="">';
   function button(action,label,cls='btn',attrs='') {
     const intent = typeof action === 'string' ? actions.find(a=>a.type===action) : action;
     const face = cls.split(' ').includes('btn') ? '<span>'+label+'</span>' : label;

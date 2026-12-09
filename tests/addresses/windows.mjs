@@ -44,8 +44,8 @@ function windowBoxes(dialogSelector, optionSelector, chosenSelector) {
   dialog.append(probe);
   const inset = parseFloat(getComputedStyle(probe).paddingLeft);
   probe.remove();
-  const row = dialog.querySelector('.family-sheet-actions');
-  const foot = row?.closest('.family-sheet-foot');
+  const row = dialog.querySelector('.dialog-sheet-actions');
+  const foot = row?.closest('.dialog-sheet-foot');
   const actions = row ? [...row.querySelectorAll('.btn')].filter(button => button.checkVisibility()) : [];
   const headerActions = [...dialog.querySelectorAll('header .btn')].filter(button => button.checkVisibility()).map(button => { const { left, top, right, bottom } = button.getBoundingClientRect(); return { left, top, right, bottom, text: button.textContent.trim() }; });
   const face = button => button.querySelector(':scope > span') ?? button;

@@ -8,14 +8,14 @@ const SITE = 'src/cloudsunset';
 const PAGE = 'dist/cloudsunset/index.html';
 const SPRITE = SITE + '/assets/aws-icons.html';
 const ICONS = 'src/shared/assets/icons/';
-const OUTPUT = 'dist/family/icons/';
+const OUTPUT = 'dist/shared/icons/';
 const ACTIVE = 'Arch_Amazon-Quick_64.svg';
 const UNUSED = 'Arch_AWS-Chatbot_64.svg';
 
 const artwork = '<svg viewBox="0 0 64 64"><path fill="#abcdef" d="M0 0h64v64z"/></svg>';
 const manifest = (...icons) => ({ files: Object.fromEntries(icons.map(icon => [icon, createHash('sha256').update(artwork).digest('hex')])) });
 const MANIFEST = 'src/shared/config/aws-icon-files.json';
-const image = '<img src="../family/icons/aws/' + ACTIVE + '" alt="">';
+const image = '<img src="../shared/icons/aws/' + ACTIVE + '" alt="">';
 const symbol = id => '<symbol id="' + id + '"><path d="M0 0h24v24z"/></symbol>';
 const use = id => '<svg><use href="#' + id + '"/></svg>';
 
@@ -32,16 +32,16 @@ function run(html, files = {}) {
 function deferredIcon(site, markup, icon) {
   const app = 'src/' + site;
   const dist = 'dist';
-  const registration = `window.FamilyParts.register("sample", ${JSON.stringify(markup)});`;
+  const registration = `window.CTales.parts.register("sample", ${JSON.stringify(markup)});`;
   return {
     [MANIFEST]: manifest(icon),
     [app + '/build.json']: { parts: { out: site + '/parts', files: [{ name: 'sample', source: app + '/sample.js' }] } },
     [app + '/sample.js']: registration,
     [dist + `/${site}/index.html`]: '<p>Home</p>',
     [dist + '/' + site + '/parts/sample.js']: registration,
-    [dist + '/family/icons/aws/' + icon]: artwork,
+    [dist + '/shared/icons/aws/' + icon]: artwork,
     [ICONS + 'aws/' + icon]: artwork,
-    ['dist/family/icons/aws/' + icon]: artwork,
+    ['dist/shared/icons/aws/' + icon]: artwork,
   };
 }
 
@@ -77,7 +77,7 @@ describe('service icon use', () => {
   });
 
   it('leaves external artwork outside the local scan', () => {
-    const result = run(image + '<img src="https://example.test/family/icons/aws/remote.svg">');
+    const result = run(image + '<img src="https://example.test/shared/icons/aws/remote.svg">');
     assert.equal(result.code, 0, result.stderr || result.lines.join('\n'));
     assert.equal(result.last, 'service-icons: 1 built pages read, 1 source icons read, 1 built icons read, 0 symbols read, 0 findings');
   });
@@ -117,7 +117,7 @@ describe('service icon use', () => {
       [OUTPUT + 'aws/' + UNUSED]: artwork,
     });
     assert.equal(result.code, 1);
-    assert.match(result.lines.join('\n'), /dist\/family\/icons\/aws\/Arch_AWS-Chatbot_64\.svg: no page uses this icon/);
+    assert.match(result.lines.join('\n'), /dist\/shared\/icons\/aws\/Arch_AWS-Chatbot_64\.svg: no page uses this icon/);
   });
 
   it('refuses a dormant source sprite symbol and an unused symbol in the built page', () => {
@@ -152,11 +152,11 @@ describe('service icon use', () => {
 it('refuses unused artwork added to the assembled site', () => {
   const result = run(image, {
     'dist/cloudsunset/index.html': image,
-    ['dist/family/icons/aws/' + ACTIVE]: artwork,
-    ['dist/family/icons/aws/' + UNUSED]: artwork,
+    ['dist/shared/icons/aws/' + ACTIVE]: artwork,
+    ['dist/shared/icons/aws/' + UNUSED]: artwork,
   });
   assert.equal(result.code, 1);
-  assert.match(result.lines.join('\n'), /dist\/family\/icons\/aws\/Arch_AWS-Chatbot_64\.svg: no page uses this icon/);
+  assert.match(result.lines.join('\n'), /dist\/shared\/icons\/aws\/Arch_AWS-Chatbot_64\.svg: no page uses this icon/);
 });
 
 it('refuses an edit to a package original even when the build copies the edit', () => {

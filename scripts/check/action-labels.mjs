@@ -1,5 +1,5 @@
 // Refuse explicit start alignment on button labels. The address suite measures the applied layout.
-// Reads source stylesheets under the family and selected products. It checks literal selectors and
+// Reads source stylesheets under the shared folder and selected products. It checks literal selectors and
 // declarations, including rule lists inside at-rules. Selector escapes and computed values are outside its scan.
 //   node scripts/check/action-labels.mjs [<site>] [--root=<folder>]
 import { join } from 'node:path';
@@ -10,7 +10,7 @@ const ATTRIBUTE_SELECTOR = /\[(?:[^\]"']|"[^"]*"|'[^']*')*\]/g;
 const START_DECLARATION = /(?:^|;)\s*((?:text-align|justify-content|justify-items)\s*:\s*(?:start|left|flex-start|self-start))(?=\s*(?:!important\s*)?(?:;|$))/;
 const RULE = /([^{}]+)\{([^{}]*)\}/g;
 const findings = [];
-const folders = [join(ROOT, 'src/family'), join(ROOT, 'src/shared'), ...APPS.map(app => join(ROOT, 'src', app))];
+const folders = [join(ROOT, 'src/shared'), ...APPS.map(app => join(ROOT, 'src', app))];
 const sheets = folders.flatMap(folder => walk(folder, name => name.endsWith('.css')));
 
 for (const file of sheets) {

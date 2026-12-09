@@ -14,25 +14,25 @@ function readActions({ recovery, reversed = false, onlyMain = false, ruled = fal
   const mainBox = box(168, 328, 80, 128);
   const action = (id, quiet, main, bounds) => ({
     id, box: bounds, children: [], matches: selector => selector === '.btn-quiet' && quiet,
-    hasAttribute: name => name === 'data-family-main' && main,
+    hasAttribute: name => name === 'data-page-main' && main,
     closest: selector => selector === '[inert]' ? null : sheet,
   });
   const back = action('#back', true, false, reversed ? mainBox : backBox);
   const proceed = action(recovery ? '#retry' : '#start', recovery, recovery, reversed ? backBox : mainBox);
   const buttons = onlyMain ? [proceed] : [back, proceed];
   const option = { ...action('#time', false, false, box(0, 60, 20, 48)),
-    closest: selector => selector.startsWith('dialog.family-sheet') ? sheet : null };
+    closest: selector => selector.startsWith('dialog.dialog-sheet') ? sheet : null };
   const optionBackground = 'rgb(255, 255, 255)';
   const foot = { box: box(0, 328, 61, 128) };
   const content = { box: box(0, 328, 15, 45),
     closest: selector => selector === '[inert]' ? null : sheet };
   const row = { box: rowBox, parentElement: { closest: () => null }, contains: element => buttons.includes(element),
-    closest: selector => selector.startsWith('dialog.family-sheet') ? sheet : selector === '.family-sheet-foot' && ruled ? foot : null };
+    closest: selector => selector.startsWith('dialog.dialog-sheet') ? sheet : selector === '.dialog-sheet-foot' && ruled ? foot : null };
   const sheet = {
     id: '#setup', box: box(0, 328, 0, 128), matches: () => false, closest: () => null,
     querySelector: () => null,
     querySelectorAll(selector) {
-      if (selector.startsWith('.family-sheet-actions')) return [row];
+      if (selector.startsWith('.dialog-sheet-actions')) return [row];
       if (selector.startsWith(':scope > header')) return [];
       if (selector.startsWith('.choice-face')) return [option];
       if (selector.startsWith('img, svg')) return ruled ? [content, ...buttons] : buttons;
@@ -41,7 +41,7 @@ function readActions({ recovery, reversed = false, onlyMain = false, ruled = fal
   };
   const document = {
     documentElement: {}, createElement: () => ({ style: {} }), createTreeWalker: () => ({ nextNode: () => null }),
-    querySelectorAll: selector => selector.startsWith('dialog.family-sheet') ? [sheet] : [],
+    querySelectorAll: selector => selector.startsWith('dialog.dialog-sheet') ? [sheet] : [],
   };
   const layout = {
     selector: element => element.id, rectangle: element => element.box, clientBox: element => element.box,

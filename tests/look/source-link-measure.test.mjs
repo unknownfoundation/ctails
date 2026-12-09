@@ -35,7 +35,7 @@ const TAB_POLLS = 40;
 const TAB_POLL_MS = 50;
 
 function measureSourceLinks() {
-  const visible = [...document.querySelectorAll('.source-link')].filter(link => link.getBoundingClientRect().height > 0 && !link.closest('.family-about-body'));
+  const visible = [...document.querySelectorAll('.source-link')].filter(link => link.getBoundingClientRect().height > 0 && !link.closest('.about-sheet-body'));
   const boxOf = link => {
     const style = getComputedStyle(link), box = link.getBoundingClientRect();
     const label = link.firstElementChild.getBoundingClientRect(), mark = link.querySelector('svg').getBoundingClientRect();

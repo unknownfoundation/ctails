@@ -65,9 +65,9 @@ function madePage(search, { catalogue = JSON.stringify(envelope), delay = false,
     html: html.replace(catalogueMarkup, (_, open, value, close) => open + catalogue + close),
     loadPart(file, window) {
       if (file === 'parts.js') return renderListScript(Object.entries(compressed).map(([name, content]) =>
-        ({ name, file: name + '.js', checksum: window.FamilyParts.checksumOf(content) })));
+        ({ name, file: name + '.js', checksum: window.CTales.parts.checksumOf(content) })));
       const name = file.slice(0, -3);
-      return 'window.FamilyParts.register(' + JSON.stringify(name) + ',' + JSON.stringify(compressed[name]) + ');';
+      return 'window.CTales.parts.register(' + JSON.stringify(name) + ',' + JSON.stringify(compressed[name]) + ');';
     },
   });
 }

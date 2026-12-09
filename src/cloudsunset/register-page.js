@@ -3,7 +3,7 @@
   // transitions follow the hand only after the first paint, so an address with ?at= lands without a slide.
   root.classList.add("js", "has-dial");
   bindWrappedSelection(document, window, document.querySelector(".sec-lists"));
-  if (window.FamilySound) root.classList.add("has-sound");
+  if (window.CTales?.sound) root.classList.add("has-sound");
   dial.hidden = false;
   show(Number(input.value));
   settleList(Number(input.value));

@@ -161,7 +161,7 @@ function isOutbound(href, productUrl) {
     !destination.pathname.startsWith(root.pathname);
 }
 
-function isFamilyBarDestination(href, productUrl) {
+function isSiteBarDestination(href, productUrl) {
   return PUBLIC_PRODUCTS.some(product => href === new URL('../' + product + '/index.html', productUrl).href);
 }
 
@@ -186,7 +186,7 @@ function findForbiddenFindings({ elements }, { productUrl, fieldNames }) {
       if (key !== undefined) findings.push(finding('G6', selector, { fieldKey: key }));
     }
     if (!link) continue;
-    const { href, rawHref, target, rel, familyBar, sourceAddresses, addressLabel, fullAddress } = link;
+    const { href, rawHref, target, rel, siteBar, sourceAddresses, addressLabel, fullAddress } = link;
     const shortened = sourceAddresses && sourceAddressLabel(href, sourceAddresses);
     const listedLabel = shortened && fullAddress ? href : shortened;
     const wrongAddress = sourceAddresses ? (addressLabel ?? text) !== listedLabel :
@@ -194,7 +194,7 @@ function findForbiddenFindings({ elements }, { productUrl, fieldNames }) {
     if (wrongAddress) {
       findings.push(finding('G6', selector, { rawAddress: text, href }));
     }
-    const sameTab = familyBar && isFamilyBarDestination(href, productUrl);
+    const sameTab = siteBar && isSiteBarDestination(href, productUrl);
     const targetName = target.toLowerCase();
     const wrongTarget = sameTab ? !['', '_self'].includes(targetName) :
       isOutbound(href, productUrl) && (targetName !== '_blank' || !hasSafeRel(rel));

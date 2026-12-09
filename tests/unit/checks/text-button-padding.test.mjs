@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
-const family = 'src/shared/views/controls/button.css';
+const BASE_BUTTON = 'src/shared/views/controls/button.css';
 const stylesheet = 'src/cloudballoon/views/quiz/end-report.css';
 const defaults = `:root {
   --button-default-padding: var(--s-2) var(--s-5);
@@ -21,7 +21,7 @@ const scale = {
 
 function check(css, button = defaults) {
   return runCheck('text-button-padding', makeTree({
-    [family]: button,
+    [BASE_BUTTON]: button,
     [stylesheet]: css,
     'src/shared/tokens/scale.tokens.json': scale,
   }));
@@ -98,6 +98,6 @@ describe('Text button padding', () => {
   it('BT.05 refuses a change to the family default', () => {
     const result = check('.end-card {}', defaults.replace('var(--s-2) var(--s-5)', '8px 16px'));
     assert.equal(result.code, 1, result.stderr);
-    assert.ok(result.lines.some(line => line.includes(family) && line.includes('8px vertically and 24px horizontally')));
+    assert.ok(result.lines.some(line => line.includes(BASE_BUTTON) && line.includes('8px vertically and 24px horizontally')));
   });
 });

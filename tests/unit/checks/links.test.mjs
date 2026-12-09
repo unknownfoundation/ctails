@@ -105,7 +105,7 @@ describe('links check', () => {
   });
 
   it('reads no link out, link within the page, file that is no page or gap as a link to a page', () => {
-    const result = runCheck('links', makeTree({ [SUNSET]: page(['https://aws.amazon.com/x.html', '#top', '../family/fonts/fonts.css', '[needs copy: the address]', '../cloudsoup/storage/index.html']), [SOUP]: SOUP_PAGE }));
+    const result = runCheck('links', makeTree({ [SUNSET]: page(['https://aws.amazon.com/x.html', '#top', '../shared/fonts/fonts.css', '[needs copy: the address]', '../cloudsoup/storage/index.html']), [SOUP]: SOUP_PAGE }));
     assert.equal(result.code, 0, result.lines.join('\n'));
     assert.match(result.last, /1 links to pages read, 0 findings$/);
   });
