@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
 	mkdirSync,
 	mkdtempSync,
+	existsSync,
 	readFileSync,
 	rmSync,
 	writeFileSync,
@@ -88,7 +89,17 @@ it("the Git population lists only the real source files, not an ignored file", (
 		[FOLDER + "/ignored.json"]: "ignored",
 		".gitignore": "ignored.json\n",
 	});
+	const template = fixture(t, {
+		"hooks/pre-commit": "# A fixture hook from the configured template\n",
+	});
+	const previous = process.env.GIT_TEMPLATE_DIR;
+	process.env.GIT_TEMPLATE_DIR = template;
+	t.after(() => {
+		if (previous === undefined) delete process.env.GIT_TEMPLATE_DIR;
+		else process.env.GIT_TEMPLATE_DIR = previous;
+	});
 	fixtureGit(root, "init", "-q");
+	assert.equal(existsSync(join(root, ".git/hooks/pre-commit")), false);
 	fixtureGit(root, "add", "--", FIRST, SECOND, ".gitignore");
 	assert.deepEqual(openSourceFiles(root).list(FOLDER), [FIRST, SECOND]);
 });

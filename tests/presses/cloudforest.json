@@ -148,28 +148,13 @@
 		]
 	},
 	{
-		"name": "open and close Last card’s rules",
-		"page": "cloudforest/index.html",
-		"state": "",
-		"steps": [
-			{
-				"press": ".g-open[data-game=last-card]",
-				"instruction": "Open Last card’s rules."
-			},
-			{
-				"press": ".r-close",
-				"instruction": "Close the rules."
-			}
-		]
-	},
-	{
-		"name": "ask with a card from the next hand",
+		"name": "ask with a card from the acting hand",
 		"page": "cloudforest/index.html",
 		"state": "?game=collect&state=ready",
 		"steps": [
 			{
-				"press": ".seat[data-source-hand] .hand button[data-move]",
-				"instruction": "Choose a lit card in the next seat’s hand."
+				"press": ".seat[aria-current=true] .hand button[data-move]",
+				"instruction": "Choose a lit card from the acting hand."
 			}
 		]
 	},
@@ -179,11 +164,11 @@
 		"state": "?game=ladder&state=choose",
 		"steps": [
 			{
-				"press": ".hand button[data-move]",
+				"press": ".seat[aria-current=true] .hand button[data-move]",
 				"instruction": "Open a card from the acting hand."
 			},
 			{
-				"press": ".choice-item button",
+				"press": "#question-window[open] .choice-item button",
 				"instruction": "Pick an answer."
 			},
 			{

@@ -313,6 +313,7 @@ function mountBoard(
 	now,
 	loadHistory = async () => history,
 	seatCount = 2,
+	address = new URLSearchParams(),
 ) {
 	const noop = () => {},
 		fields = ["<Fox>", "Hare", "Owl", "Bear"]
@@ -388,6 +389,8 @@ function mountBoard(
 	}
 	const rulesLinks = { table: {}, pause: {} };
 	const runtime = {
+		address,
+		PARAM: { seed: "seed" },
 		tableSceneFor,
 		motionBusy: false,
 		ANIMALS: ruleBook.shared.portraits,
@@ -624,7 +627,12 @@ function endNode(tag, className, textContent = "") {
 	};
 }
 
-function renderEnding(table, names, variant) {
+function renderEnding(
+	table,
+	names,
+	variant,
+	playingCards = new Map(cards.map((card) => [card.id, card])),
+) {
 	const nodes = new Map(
 		[
 			".end-winner",
@@ -671,7 +679,7 @@ function renderEnding(table, names, variant) {
 			END_OTHER: "end-other",
 			END_HEADING: "end-h",
 			drawings: part("end").drawings,
-			playingCards: new Map(cards.map((card) => [card.id, card])),
+			playingCards,
 			play() {},
 			readMilliseconds: (name) => (name === "--award-unit" ? 100 : 0),
 			narrow: { matches: false },
@@ -775,7 +783,7 @@ for (const game of [lastCardGame, collect, ladder, flash]) {
 	);
 }
 
-it("the three-seat review ending shows missed answers with their source links", async () => {
+function threeSeatEnding() {
 	const review = part("review-last-card");
 	const stored = review.positions["?screen=end&seats=3"];
 	const table = Object.fromEntries(
@@ -785,6 +793,11 @@ it("the three-seat review ending shows missed answers with their source links", 
 		]),
 	);
 	const names = Object.fromEntries(table.seats.map(({ id }) => [id, id]));
+	return { table, names };
+}
+
+it("the three-seat review ending shows missed answers with their source links", async () => {
+	const { table, names } = threeSeatEnding();
 	const { nodes } = await renderEnding(table, names, 0);
 	assert.equal(nodes.get(".end-misses").hidden, false);
 	const rows = nodes.get(".missed").children;
@@ -811,6 +824,52 @@ it("the three-seat review ending shows missed answers with their source links", 
 			),
 		);
 	}
+});
+
+it("the ending refuses an invalid AWS source from a missed card", async () => {
+	const { table, names } = threeSeatEnding();
+	const [miss] = table.report.misses;
+	const playingCards = new Map(cards.map((card) => [card.id, card]));
+	const card = playingCards.get(miss.id);
+	playingCards.set(miss.id, {
+		...card,
+		page: { ...card.page, sources: ["file:///not-an-aws-page"] },
+	});
+
+	await assert.rejects(
+		renderEnding(table, names, 0, playingCards),
+		/Invalid source address file:\/\/\/not-an-aws-page/,
+	);
+});
+
+it("the Last card motion review starts the table with the addressed seed", async () => {
+	const [scene] = JSON.parse(
+		readFileSync(
+			new URL("../../motion/cloudforest.json", import.meta.url),
+			"utf8",
+		),
+	);
+	assert.equal(scene.name, "Last card deals one card per seat in order");
+	const address = new URLSearchParams(scene.state);
+	const store = storeFixture();
+	const history = answers({
+		areas: Object.fromEntries(
+			forest.parts.map((part) => [part.id, part.cards.map((card) => card.id)]),
+		),
+		store,
+	});
+	const session = mountBoard(
+		lastCardGame,
+		"pick",
+		store,
+		history,
+		() => 0,
+		async () => history,
+		2,
+		address,
+	);
+	await session.start();
+	assert.equal(session.table.seed, 42);
 });
 
 it("LR-10c the built Ladder script restocks a miss and restores its ordered hand", () => {

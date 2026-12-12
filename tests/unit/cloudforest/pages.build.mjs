@@ -276,7 +276,10 @@ describe("Forest pages", () => {
 				scene.steps.every((step) => !/r-full/.test(step.press ?? "")),
 			),
 		);
-		const statesDoc = read("docs/cloudforest/states.md");
+		const statesDoc = readFileSync(
+			new URL("../../../docs/cloudforest/states.md", import.meta.url),
+			"utf8",
+		);
 		assert.match(statesDoc, /\?state=suit/);
 		assert.doesNotMatch(statesDoc, /full=1|Back again|deck’s questions left/);
 	});

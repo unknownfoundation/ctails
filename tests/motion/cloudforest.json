@@ -2,7 +2,7 @@
 	{
 		"name": "Last card deals one card per seat in order",
 		"page": "cloudforest/index.html",
-		"state": "?step=3&game=last-card",
+		"state": "?step=3&game=last-card&seed=42",
 		"steps": [
 			{
 				"press": "#start",
@@ -14,7 +14,7 @@
 	{
 		"name": "Collect deals one card per seat in order",
 		"page": "cloudforest/index.html",
-		"state": "?step=3&game=collect",
+		"state": "?step=3&game=collect&seed=42",
 		"steps": [
 			{
 				"press": "#start",
@@ -38,7 +38,7 @@
 	{
 		"name": "Ladder deals cards clockwise from the deck",
 		"page": "cloudforest/index.html",
-		"state": "?step=3&game=ladder&seats=4",
+		"state": "?step=3&game=ladder&seats=4&seed=42",
 		"steps": [
 			{
 				"press": "#start",
@@ -50,7 +50,7 @@
 	{
 		"name": "Flash lays out the complete board",
 		"page": "cloudforest/index.html",
-		"state": "?step=3&game=flash&seats=4",
+		"state": "?step=3&game=flash&seats=4&seed=42",
 		"steps": [
 			{
 				"press": "#start",

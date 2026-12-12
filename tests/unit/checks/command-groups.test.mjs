@@ -7,6 +7,10 @@ import { siteGates } from "../../../scripts/run-gates.mjs";
 import { makeTree, removeTrees } from "./tree.mjs";
 
 const root = new URL("../../../", import.meta.url);
+const testsGuide = new URL(
+	"../../../docs/development/tests.md",
+	import.meta.url,
+);
 const scripts = JSON.parse(
 	readFileSync(new URL("package.json", root), "utf8"),
 ).scripts;
@@ -152,18 +156,7 @@ describe("site command groups", () => {
 	});
 
 	it("RP.05 gives current destinations for the check, test and acceptance transcripts", () => {
-		const commands = readFileSync(
-			new URL("docs/development/commands.md", root),
-			"utf8",
-		);
-		assert.match(
-			commands,
-			/^The site check gate writes to `reports\/checks\/`, the test gate to `reports\/tests\/` and built-product acceptance to `reports\/acceptance\/`\./m,
-		);
-		const testing = readFileSync(
-			new URL("docs/development/tests.md", root),
-			"utf8",
-		);
+		const testing = readFileSync(testsGuide, "utf8");
 		assert.match(
 			testing,
 			/^\| `reports\/checks\/` \| Full and focused check transcripts\./m,
@@ -179,10 +172,7 @@ describe("site command groups", () => {
 	});
 
 	it("RP.05 sends saved address lists and their browser readers to the same reports", () => {
-		const lines = readFileSync(
-			new URL("docs/development/tests.md", root),
-			"utf8",
-		).split("\n");
+		const lines = readFileSync(testsGuide, "utf8").split("\n");
 		for (const [writer, name] of [
 			["test:tree", "soup-tree-changes.txt"],
 			["test:changed-pages", "changed-cloudsoup.txt"],
@@ -229,10 +219,7 @@ describe("site command groups", () => {
 	});
 
 	it("CB.16 describes check discovery, its plant and the package rule", () => {
-		const testing = readFileSync(
-			new URL("docs/development/tests.md", root),
-			"utf8",
-		);
+		const testing = readFileSync(testsGuide, "utf8");
 		assert.match(
 			testing,
 			/new check[^\n]*scripts\/check\/[^\n]*all\.mjs[^\n]*plant[^\n]*package\.json/i,

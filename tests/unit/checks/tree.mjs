@@ -81,6 +81,7 @@ export function copySourceFiles(root, { timestamp } = {}) {
 
 // Make the fixture's Git population independent of the surrounding repository.
 export function fixtureGit(root, ...args) {
+	if (args[0] === "init") args.push("--template=");
 	const run = spawnSync("git", ["-C", root, ...args], { encoding: "utf8" });
 	assert.equal(run.status, 0, run.stderr || run.error?.message);
 }

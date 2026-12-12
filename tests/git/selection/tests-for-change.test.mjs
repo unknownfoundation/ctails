@@ -807,6 +807,84 @@ it("a shared stylesheet selects the address gate of every public product", (t) =
 	assert.deepEqual(plan.build, products);
 });
 
+for (const [command, look] of [
+	["button-registry", true],
+	["button-padding-and-forest", false],
+]) {
+	it("selects the fixture proof that runs " + command, (t) => {
+		const { git, run, write } = fixture(t);
+		const path = "scripts/test/" + command + ".mjs";
+		const unit = "tests/unit/test/button-review.test.mjs";
+		const browser = "tests/look/button-registry.test.mjs";
+		for (const test of [unit, browser])
+			write(
+				test,
+				readFileSync(new URL("../../../" + test, import.meta.url), "utf8"),
+			);
+		write(path, "export const probe = 'before';");
+		git("add", ".");
+		const base = git("write-tree");
+		write(path, "export const probe = 'after';");
+		const result = run(base, "--json");
+		assert.equal(result.status, 0, result.stderr);
+		const plan = JSON.parse(result.stdout);
+		assert.deepEqual(plan.units, [unit]);
+		assert.deepEqual(plan.browser, look ? [{ runner: "look" }] : []);
+	});
+}
+
+for (const [document, ...proofs] of [
+	["development/commands.md", "checks/repository-docs.test.mjs"],
+	[
+		"development/tests.md",
+		"checks/command-groups.test.mjs",
+		"checks/repository-docs.test.mjs",
+	],
+	["family/locales.md", "checks/interface-word-gates.test.mjs"],
+	["family/acceptance.md", "build/product-guides.test.mjs"],
+	["cloudballoon/rules/quiz.md", "build/product-guides.test.mjs"],
+	[
+		"cloudforest/states.md",
+		"cloudforest/board-references.test.mjs",
+		"cloudforest/pages.build.mjs",
+	],
+	...[
+		"config",
+		"rules/last-card",
+		"rules/ladder",
+		"rules/collect",
+		"rules/flash",
+	].map((name) => [
+		"cloudforest/" + name + ".md",
+		"cloudforest/shared-rules.test.mjs",
+	]),
+]) {
+	it("selects the test files that read docs/" + document, (t) => {
+		const { git, run, write } = fixture(t);
+		const path = "docs/" + document;
+		const files = proofs.map((proof) => "tests/unit/" + proof);
+		write("src/cloudforest/pages/config.mjs", "{}");
+		write(path, "# Before");
+		for (const file of files)
+			write(
+				file,
+				readFileSync(new URL("../../../" + file, import.meta.url), "utf8"),
+			);
+		git("add", ".");
+		const base = git("write-tree");
+		write(path, "# After");
+		const result = run(base, "--json");
+		assert.equal(result.status, 0, result.stderr);
+		const plan = JSON.parse(result.stdout);
+		assert.deepEqual(plan.files, [path]);
+		assert.deepEqual(plan.units, files);
+		assert.deepEqual(
+			plan.build,
+			document === "cloudforest/states.md" ? ["cloudforest"] : [],
+		);
+	});
+}
+
 it("SC.03 shared acceptance and loader changes select addresses for all public products", (t) => {
 	const { git, run, write } = fixture(t);
 	for (const site of ["cloudforest", "cloudsunset"])

@@ -20,6 +20,7 @@
 				"notice": "1 shows the lost-game notice as a fresh game starts. unavailable shows the storage notice. tabs shows the other-tab notice.",
 				"screen": "setup or end: \"Choose a game\" or the end of a game",
 				"seats": "1, 2, 3 or 4: the seats at the table, or the podium of that many at the end",
+				"seed": "An unsigned 32-bit decimal number fixes the opening deal of a game for its review",
 				"sound": "off: the bar's sound switch off",
 				"state": "a review state of the game on the table (Last card's choose, joker-ready, suit, remove, jack, king, reverse, special-miss, played, picked, signal60, signal30, signal10, right, wrong, late, queen, paused, resumed, away, back, slept, shown; another game's own), or of the way in (small, naming, setup)",
 				"step": "1 opens Choose a game, 2 opens Your table and 3 opens The game.",
@@ -175,6 +176,11 @@
 			"page": "cloudforest/index.html",
 			"state": "?step=3&game=last-card",
 			"shows": "The game setup step for Last card."
+		},
+		{
+			"page": "cloudforest/index.html",
+			"state": "?step=3&game=last-card&seed=42",
+			"shows": "Last card setup with a repeatable opening deal"
 		},
 		{
 			"page": "cloudforest/index.html",

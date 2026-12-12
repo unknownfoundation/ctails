@@ -1,7 +1,7 @@
 // The rendered reference uses the browser and preview flags and links the played-game trigger to its guide.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, renameSync, writeFileSync } from "node:fs";
+import { cpSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { repositoryDocs } from "../../../scripts/generate/repository.mjs";
@@ -36,9 +36,14 @@ describe("repository command references", () => {
 	});
 
 	it("shows the optional preview port", () => {
+		const guide = readFileSync(
+			new URL("../../../docs/development/commands.md", import.meta.url),
+			"utf8",
+		);
 		assert.ok(
 			commands.split("\n").includes("npm run serve -- [--port=<port>]"),
 		);
+		assert.ok(guide.split("\n").includes("npm run serve -- [--port=<port>]"));
 	});
 
 	it("lists the discovered path to run an integration check directly", (t) => {
@@ -118,14 +123,20 @@ describe("repository command references", () => {
 	});
 
 	it("links the Forest measurement trigger to the played-game guide", () => {
-		const recommendation = testing
-			.split("\n")
-			.find((line) => line.includes("A Cloud Forest played-game input"));
-		assert.ok(
-			recommendation?.includes(
-				"[Cloud Forest played games](../cloudforest/played-games.md)",
-			),
-			recommendation,
+		const guide = readFileSync(
+			new URL("../../../docs/development/tests.md", import.meta.url),
+			"utf8",
 		);
+		for (const text of [testing, guide]) {
+			const recommendation = text
+				.split("\n")
+				.find((line) => line.includes("A Cloud Forest played-game input"));
+			assert.ok(
+				recommendation?.includes(
+					"[Cloud Forest played games](../cloudforest/played-games.md)",
+				),
+				recommendation,
+			);
+		}
 	});
 });

@@ -27,6 +27,7 @@ The game's page: the way in ("Choose a game" and "Set the table"), the table of 
 | `outcome` | The sharing of places in an end review |
 | `screen` | setup or end: "Choose a game" or the end of a game |
 | `seats` | 1, 2, 3 or 4: the seats at the table, or the podium of that many at the end |
+| `seed` | An unsigned 32-bit decimal number fixes the opening deal of a game for its review |
 | `services` | 3, 4 or 5 services to collect on setup and review tables |
 | `sound` | off: the bar's sound switch off |
 | `state` | a review state of the game on the table (Last card's choose, joker-ready, suit, remove, jack, king, reverse, special-miss, played, picked, signal60, signal30, signal10, right, wrong, late, queen, paused, resumed, away, back, slept, shown; another game's own), or of the way in (small, naming, setup) |
@@ -185,6 +186,7 @@ The game's page: the way in ("Choose a game" and "Set the table"), the table of 
 | `?step=3&game=last-card&seats=2&areas=storage` | Storage Last card with two seats |  |
 | `?step=3&game=last-card&seats=3` | Last card with three seats |  |
 | `?step=3&game=last-card&seats=4` | The full deck at four seats |  |
+| `?step=3&game=last-card&seed=42` | Last card setup with a repeatable opening deal |  |
 
 ## Last Card Rules
 

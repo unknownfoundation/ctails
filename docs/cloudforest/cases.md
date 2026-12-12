@@ -6,7 +6,7 @@ Use this guide to find the pages included in the frame comparison and the contro
 
 ## Frames
 
-The frame comparison opens all 156 [registered states](states.md) at its default widths and captures the first viewports.
+The frame comparison opens all 157 [registered states](states.md) at its default widths and captures the first viewports.
 
 ## Presses
 
@@ -26,8 +26,7 @@ Named scenes exercise chains of actions in the registered order.
 | every sound by its name | `cloudforest/index.html?state=choose` | Play the knock cue. Play the turn cue. Play the right answer cue. Play the wrong answer cue. Play the one-minute warning cue. Play the thirty-second warning cue. Play the ten-second warning cue. Play the deal cue. Play the pick cue. Play the choose cue. Play the change cue. Play the confirm cue. Play the pass cue. Play the pause cue. Play the resume cue. Play the sheet cue. Play the suit cue. Play the deal won cue. Play the climb cue. Play the flip cue. Play the reveal cue. Play the count cue. Play the late cue. Play the critter cue. Play the win cue. Play the lantern cue. |
 | a deal of four cards, each quieter and lower | `cloudforest/index.html?state=choose` | Play the deal cue four times at spaced intervals. |
 | start Last card | `cloudforest/index.html?step=3&game=last-card&seats=2` | Press Start. |
-| open and close Last card’s rules | `cloudforest/index.html` | Open Last card’s rules. Close the rules. |
-| ask with a card from the next hand | `cloudforest/index.html?game=collect&state=ready` | Choose a lit card in the next seat’s hand. |
+| ask with a card from the acting hand | `cloudforest/index.html?game=collect&state=ready` | Choose a lit card from the acting hand. |
 | choose and answer a Ladder hand card | `cloudforest/index.html?game=ladder&state=choose` | Open a card from the acting hand. Pick an answer. Confirm the answer. |
 | mark a Flash answer and return to the board | `cloudforest/index.html?game=flash&state=shown` | Mark the answer Missed. Return to the board. |
 
@@ -39,8 +38,8 @@ These scenes start motion through an action and capture the indicated moments.
 
 | Scene | Opens At | Steps | Held At (ms) |
 |---|---|---|---|
-| Last card deals one card per seat in order | `cloudforest/index.html?step=3&game=last-card` | Start the game. | 0, 200, 600, 1000, 1500, 2100, 2400 |
-| Collect deals one card per seat in order | `cloudforest/index.html?step=3&game=collect` | Start the game. | 0, 200, 600, 1000, 1500, 2100, 2400 |
+| Last card deals one card per seat in order | `cloudforest/index.html?step=3&game=last-card&seed=42` | Start the game. | 0, 200, 600, 1000, 1500, 2100, 2400 |
+| Collect deals one card per seat in order | `cloudforest/index.html?step=3&game=collect&seed=42` | Start the game. | 0, 200, 600, 1000, 1500, 2100, 2400 |
 | the Flash question reveals its answer and judging in the question window | `cloudforest/index.html?game=flash&state=question` | Reveal the answer and judging controls. | 0, 100, 320, 640 |
-| Ladder deals cards clockwise from the deck | `cloudforest/index.html?step=3&game=ladder&seats=4` | Deal the opening hands. | 0, 100, 320, 640, 960, 1500, 2100, 2400 |
-| Flash lays out the complete board | `cloudforest/index.html?step=3&game=flash&seats=4` | Open the first board. | 0, 100, 320, 640, 960 |
+| Ladder deals cards clockwise from the deck | `cloudforest/index.html?step=3&game=ladder&seats=4&seed=42` | Deal the opening hands. | 0, 100, 320, 640, 960, 1500, 2100, 2400 |
+| Flash lays out the complete board | `cloudforest/index.html?step=3&game=flash&seats=4&seed=42` | Open the first board. | 0, 100, 320, 640, 960 |

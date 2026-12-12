@@ -3,7 +3,7 @@
 		"name": "the day moved away, then brought back to the day of the check",
 		"page": "cloudsunset/index.html",
 		"state": "?at=2027-03",
-		"steps": [{ "press": ".plate button", "instruction": "Press Back." }]
+		"steps": [{ "press": "#back", "instruction": "Press Back." }]
 	},
 	{
 		"name": "Enter at the start, then Tab to the skip link",

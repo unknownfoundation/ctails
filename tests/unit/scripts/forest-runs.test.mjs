@@ -169,6 +169,32 @@ describe("forest-runs command", () => {
 		assert.equal(replay.stderr, failure.stderr);
 	});
 
+	it("accepts a Last Card handoff when the next seat needs to draw from the spent deck", () => {
+		const row = result(
+			run([
+				"--cell=last-card/3/6/containers/aloud/120/middle/0.5/none/strategic/plain",
+				"--seed=123",
+				"--game-index=1",
+			]),
+		);
+		assert.equal(row.steps, 394);
+		assert.equal(row.endings["empty-hand"], 1);
+		assert.deepEqual(row.winShare, { 1: 0, 2: 1, 3: 0 });
+	});
+
+	it("accepts a Ladder handoff when the next seat needs to draw from the spent deck", () => {
+		const row = result(
+			run([
+				"--cell=ladder/3/15/containers/aloud/120/middle/0.5/none/strategic/plain",
+				"--seed=155",
+				"--game-index=0",
+			]),
+		);
+		assert.equal(row.steps, 502);
+		assert.equal(row.endings.top, 1);
+		assert.deepEqual(row.winShare, { 1: 1, 2: 0, 3: 0 });
+	});
+
 	it("a cell whose games keep reaching the step limit is a finding, not a clean row", () => {
 		// One step is too few for any game to end, so every game of this cell is cut at the limit.
 		const shortLimit = plantHook(

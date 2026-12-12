@@ -361,12 +361,13 @@ export function playForestGame(
 			if (increment !== 1) fail("turn pass", "one completed turn", increment);
 			passedTurns++;
 		}
-		// Last card and Ladder check supply at the new seat when it must search or pay a king's draws.
+		// A supply stop at the incoming seat keeps the goal reason during a finishing round.
 		const endsAtNextSeat =
-			table.endReason === "decks-spent" &&
 			!table.collect &&
 			increment &&
-			(table.phase === "choose" || table.phase === "owing");
+			(table.phase === "choose" || table.phase === "owing") &&
+			(table.endReason === "decks-spent" ||
+				(table.endReason && table.finishingRound?.toPlay.length));
 		const expected =
 			table.endReason && !endsAtNextSeat
 				? before.actor

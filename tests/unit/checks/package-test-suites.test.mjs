@@ -536,17 +536,29 @@ it("SC.02 a missing indexed unit test fails the ordinary suite and names the fil
 		files: { [path]: testSource("calendar parameter probe") },
 		tracked: [path],
 	};
-	for (const staged of [false, true]) {
-		const missing = runTests(args, { ...options, remove: path, staged });
-		assert.equal(missing.status, 1, missing.stderr + missing.stdout);
-		assert.ok(
-			missing.stderr.includes(path + ": missing test file"),
-			missing.stderr,
-		);
-	}
+	const missing = runTests(args, { ...options, remove: path });
+	assert.equal(missing.status, 1, missing.stderr + missing.stdout);
+	assert.ok(
+		missing.stderr.includes(path + ": missing test file"),
+		missing.stderr,
+	);
 	const present = runTests(args, options);
 	assert.equal(present.status, 0, present.stderr + present.stdout);
 	assert.match(present.stdout, /^# pass 2$/m);
+});
+
+it("the ordinary unit suite runs the remaining test when a deletion is staged", () => {
+	const path = "tests/unit/probes/retired.test.mjs";
+	const run = runTests(["test:suite", "--", "unit"], {
+		files: { [path]: recordFile(testSource("retired unit case")) },
+		unitSource: recordFile(testSource(unitTitle)),
+		tracked: [path],
+		remove: path,
+		staged: true,
+	});
+	assert.equal(run.status, 0, run.stderr + run.stdout);
+	assertPaths(recordedFiles(run.stdout), [unitProbe]);
+	assert.match(run.stdout, /^# pass 1$/m);
 });
 
 it("SC.02 the build suite names an indexed integration test that is missing", () => {

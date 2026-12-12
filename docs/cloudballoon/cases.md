@@ -30,7 +30,7 @@ Named scenes exercise chains of actions in the registered order.
 | leaving a quiz, then staying | `cloudballoon/index.html?state=question&dialog=leave` | Press Keep answering. Press Escape. |
 | the last ten seconds behind About and the storage notice | `cloudballoon/index.html?state=question&signal=10&notice=1` | Open About. Wait longer than the remaining time. Press Escape. Dismiss the storage notice. Wait for time to run out. |
 | choose a length, open a short area, then reopen a larger area | `cloudballoon/index.html?state=setup` | Choose a length of 40 questions. Check that 40 is selected in Storage. Press Back. Open Cost, where the entire 18-question pool is offered. Press Back. Open Compute. Check that Compute restores 40. |
-| retry a failed area load | `cloudballoon/index.html?state=setup&load=failed` | Press Try again. Press Start. |
+| retry a failed area load | `cloudballoon/index.html?state=setup&area=cost&load=failed` | Press Try again. Press Start. |
 | show the two source chips | `cloudballoon/index.html?state=evidence` | Check the named AWS page link. |
 | toggle a numbered pick before confirming | `cloudballoon/index.html?state=picktwo` | Clear the selected answer. Pick an answer. Confirm the answers. Press Next question. |
 

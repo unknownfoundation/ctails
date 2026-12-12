@@ -62,11 +62,17 @@ describe("generated product guides", () => {
 			/Press Keep answering\. Press Escape\./,
 		);
 		assert.match(
-			readFileSync(new URL("docs/cloudballoon/rules/quiz.md", root), "utf8"),
+			readFileSync(
+				new URL("../../../docs/cloudballoon/rules/quiz.md", import.meta.url),
+				"utf8",
+			),
 			/“Missed answers” lists each missed question/,
 		);
 		assert.match(
-			readFileSync(new URL("docs/family/acceptance.md", root), "utf8"),
+			readFileSync(
+				new URL("../../../docs/family/acceptance.md", import.meta.url),
+				"utf8",
+			),
 			/The ordinary report puts Retry missed on the left and Start new on the right/,
 		);
 	});

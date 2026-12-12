@@ -224,10 +224,17 @@ function makePlaying(g, areas, options = {}) {
 		history: options.keeper ? undefined : history,
 		areaOf: (id) => playingCards.get(id).area,
 		now: () => performance.now(),
-		opening: () => ({
-			seed: crypto.getRandomValues(new Uint32Array(1))[0],
-			tableId: crypto.randomUUID(),
-		}),
+		opening: () => {
+			const reviewSeed = address.get(PARAM.seed);
+			const seed = Number(reviewSeed);
+			return {
+				seed:
+					/^\d+$/.test(reviewSeed ?? "") && seed === seed >>> 0
+						? seed
+						: crypto.getRandomValues(new Uint32Array(1))[0],
+				tableId: crypto.randomUUID(),
+			};
+		},
 		paint: paintPlaying,
 		...options,
 	});

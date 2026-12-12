@@ -171,7 +171,10 @@
 			{ "press": ".about-open", "instruction": "Open About." },
 			{ "wait": 11000, "instruction": "Wait longer than the remaining time." },
 			{ "key": "Escape", "instruction": "Press Escape." },
-			{ "press": ".notice .btn", "instruction": "Dismiss the storage notice." },
+			{
+				"press": "[data-notice-acknowledge]",
+				"instruction": "Dismiss the storage notice."
+			},
 			{ "wait": 11000, "instruction": "Wait for time to run out." }
 		]
 	},
@@ -204,10 +207,10 @@
 	{
 		"name": "retry a failed area load",
 		"page": "cloudballoon/index.html",
-		"state": "?state=setup&load=failed",
+		"state": "?state=setup&area=cost&load=failed",
 		"steps": [
 			{
-				"press": "[data-do=\"retry-load\"]",
+				"press": "[data-notice-retry]",
 				"instruction": "Press Try again."
 			},
 			{ "press": "[data-do=\"start\"]", "instruction": "Press Start." }
@@ -219,7 +222,7 @@
 		"state": "?state=evidence",
 		"steps": [
 			{
-				"expect": ".answer[open] .source-links a[data-stands-on]",
+				"expect": ".is-current [data-explanation] .source-links a[data-stands-on]",
 				"instruction": "Check the named AWS page link."
 			}
 		]

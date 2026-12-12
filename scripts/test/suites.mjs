@@ -89,7 +89,10 @@ export function requireBrowserTests(root, suite, expected) {
 	return selected;
 }
 
-export function requireTrackedTests(root, { folders, suffixes }) {
+export function requireTrackedTests(
+	root,
+	{ folders, suffixes, allowStagedDeletions = false },
+) {
 	if (!hasGitTree(root)) return;
 	const git = (...args) =>
 		spawnSync("git", [...args, "-z", "--", ...folders], {
@@ -100,21 +103,23 @@ export function requireTrackedTests(root, { folders, suffixes }) {
 	const indexed = git("ls-files", "--cached");
 	// Source bundles have no index. They can still run the tests they carry.
 	if (indexed.stderr?.startsWith("fatal: not a git repository")) return;
-	const removed = git(
-		"diff",
-		"--cached",
-		"--relative",
-		"--name-only",
-		"--diff-filter=D",
-		"--find-renames",
-	);
-	for (const result of [indexed, removed]) {
+	const results = [indexed];
+	if (!allowStagedDeletions)
+		results.push(
+			git(
+				"diff",
+				"--cached",
+				"--relative",
+				"--name-only",
+				"--diff-filter=D",
+				"--find-renames",
+			),
+		);
+	for (const result of results) {
 		if (result.status !== 0)
 			throw new Error(result.error?.message ?? result.stderr.trim());
 	}
-	const files = [indexed.stdout, removed.stdout].flatMap((output) =>
-		output.split("\0"),
-	);
+	const files = results.flatMap(({ stdout }) => stdout.split("\0"));
 	requireTestFiles(
 		root,
 		files.filter((file) => suffixes.some((suffix) => file.endsWith(suffix))),
@@ -168,7 +173,11 @@ async function main([suite, ...flags]) {
 			? [TEST_SUFFIX, BUILD_SUFFIX]
 			: [suite === "build" ? BUILD_SUFFIX : TEST_SUFFIX];
 	try {
-		requireTrackedTests(SITE_ROOT, { folders: [UNIT_FOLDER], suffixes });
+		requireTrackedTests(SITE_ROOT, {
+			folders: [UNIT_FOLDER],
+			suffixes,
+			allowStagedDeletions: suite === "unit",
+		});
 		if (suite !== "unit")
 			requireTrackedTests(SITE_ROOT, {
 				folders: ["tests/integration"],

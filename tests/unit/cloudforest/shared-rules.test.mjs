@@ -108,24 +108,22 @@ describe("Shared Forest rules", () => {
 	});
 
 	it("M.04 the Forest rule reference describes supply and has no turn bound", () => {
-		const docs = new URL("../../../docs/cloudforest/", import.meta.url);
+		const docs = [
+			new URL("../../../docs/cloudforest/config.md", import.meta.url),
+			new URL("../../../docs/cloudforest/rules/last-card.md", import.meta.url),
+			new URL("../../../docs/cloudforest/rules/ladder.md", import.meta.url),
+			new URL("../../../docs/cloudforest/rules/collect.md", import.meta.url),
+			new URL("../../../docs/cloudforest/rules/flash.md", import.meta.url),
+		].map((path) => readFileSync(path, "utf8"));
+		const [config, lastCard] = docs;
+		assert.match(config, /Ladder offers three heights for any selected area/);
 		assert.match(
-			readFileSync(new URL("config.md", docs), "utf8"),
-			/Ladder offers three heights for any selected area/,
-		);
-		assert.match(
-			readFileSync(new URL("rules/last-card.md", docs), "utf8"),
+			lastCard,
 			/Unasked questions come before any answered question returns/,
 		);
-		for (const name of [
-			"config",
-			"rules/last-card",
-			"rules/ladder",
-			"rules/collect",
-			"rules/flash",
-		]) {
+		for (const document of docs) {
 			assert.doesNotMatch(
-				readFileSync(new URL(name + ".md", docs), "utf8"),
+				document,
 				/maxTurns|questionBudget|at the last play|last allowed play/,
 			);
 		}

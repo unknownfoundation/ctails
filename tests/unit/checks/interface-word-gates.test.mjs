@@ -49,7 +49,10 @@ test("WC.04 check discovers the source scan and test reaches the state scan thro
 });
 
 test("WC.06 the locales guide gives both check commands and their data provenance", () => {
-	const guide = readFileSync(new URL("docs/family/locales.md", SITE), "utf8");
+	const guide = readFileSync(
+		new URL("../../../docs/family/locales.md", import.meta.url),
+		"utf8",
+	);
 	assert.match(guide, /npm run check -- interface-words/);
 	const command = /node (tests\/addresses\/interface-words\/run\.mjs) all/.exec(
 		guide,

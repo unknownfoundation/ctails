@@ -9,7 +9,8 @@ import {
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { after, it } from "node:test";
 import { fixtureGit, makeTree, removeTrees } from "../checks/tree.mjs";
 
@@ -21,14 +22,26 @@ function reviewFixture() {
 		".gitignore": "scratch/\n",
 		...Object.fromEntries(
 			[
-				"scripts/test/button-registry.mjs",
-				"scripts/test/button-padding-and-forest.mjs",
-				"scripts/test/button-registry/measure.mjs",
-				"scripts/test/button-registry/forest-observations.mjs",
-				"tests/lib/roots.mjs",
-				"tests/lib/build-reference.mjs",
-				"scripts/build/places.mjs",
-			].map((path) => [path, readFileSync(new URL(path, site), "utf8")]),
+				new URL("../../../scripts/test/button-registry.mjs", import.meta.url),
+				new URL(
+					"../../../scripts/test/button-padding-and-forest.mjs",
+					import.meta.url,
+				),
+				new URL(
+					"../../../scripts/test/button-registry/measure.mjs",
+					import.meta.url,
+				),
+				new URL(
+					"../../../scripts/test/button-registry/forest-observations.mjs",
+					import.meta.url,
+				),
+				new URL("../../lib/roots.mjs", import.meta.url),
+				new URL("../../lib/build-reference.mjs", import.meta.url),
+				new URL("../../../scripts/build/places.mjs", import.meta.url),
+			].map((file) => [
+				relative(fileURLToPath(site), fileURLToPath(file)),
+				readFileSync(file, "utf8"),
+			]),
 		),
 		"tests/lib/browser.mjs": "export const sleep = () => {};",
 		"scripts/test/button-registry/review-views.mjs": `
