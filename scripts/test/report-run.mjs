@@ -25,6 +25,7 @@ export const REPORT_FOLDERS = Object.freeze({
 	addresses: "reports/addresses",
 	frames: "reports/frames",
 	changes: "reports/changes",
+	smoke: "reports/smoke",
 });
 
 function canonicalPath(path) {

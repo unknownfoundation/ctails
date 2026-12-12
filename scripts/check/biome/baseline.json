@@ -349,17 +349,17 @@
 		1
 	],
 	[
-		"src/cloudballoon/managers/session/review-address.mjs",
+		"src/cloudballoon/features/quiz/managers/review-address.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudballoon/managers/session/start-visit.mjs",
+		"src/cloudballoon/features/quiz/managers/start-visit.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudforest/adapters/address.mjs",
+		"src/cloudforest/features/setup/managers/address-opening.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
@@ -434,98 +434,98 @@
 		2
 	],
 	[
-		"src/cloudforest/managers/scene/hand-layout.mjs",
+		"src/cloudforest/features/table/managers/hand-layout.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudforest/managers/scene/table-layout.mjs",
+		"src/cloudforest/features/table/managers/table-layout.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		2
 	],
 	[
-		"src/cloudforest/managers/scene/table-motion.mjs",
+		"src/cloudforest/features/table/managers/table-motion.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudforest/managers/scene/table-motion.mjs",
+		"src/cloudforest/features/table/managers/table-motion.mjs",
 		"lint/complexity/noExcessiveLinesPerFunction",
 		1
 	],
 	[
-		"src/cloudforest/managers/scene/table-scenery.mjs",
+		"src/cloudforest/features/table/managers/table-scenery.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudforest/managers/table/owl-prompt.mjs",
+		"src/cloudforest/features/table/managers/owl-prompt.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudforest/managers/table/table-control-routing.mjs",
+		"src/cloudforest/features/table/managers/table-control-routing.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudforest/managers/table/table-focus.mjs",
+		"src/cloudforest/features/table/managers/table-focus.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudforest/managers/table/table-painting.mjs",
+		"src/cloudforest/features/table/managers/table-painting.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudforest/managers/table/table-painting.mjs",
+		"src/cloudforest/features/table/managers/table-painting.mjs",
 		"lint/complexity/noExcessiveLinesPerFunction",
 		1
 	],
 	[
-		"src/cloudforest/managers/table/table-scene.mjs",
+		"src/cloudforest/features/table/managers/table-scene.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		3
 	],
-	["src/cloudforest/views/page.css", "lint/style/noDescendingSpecificity", 1],
+	["src/cloudforest/styles/page.css", "lint/style/noDescendingSpecificity", 1],
 	[
-		"src/cloudforest/views/setup/table-setup.css",
+		"src/cloudforest/features/setup/views/table-setup.css",
 		"lint/style/noDescendingSpecificity",
 		1
 	],
 	[
-		"src/cloudforest/views/table/board-view.mjs",
+		"src/cloudforest/features/table/views/board-view.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudforest/views/table/board-view.mjs",
+		"src/cloudforest/features/table/views/board-view.mjs",
 		"lint/complexity/noExcessiveLinesPerFunction",
 		1
 	],
 	[
-		"src/cloudforest/views/table/card.css",
+		"src/cloudforest/features/table/views/card.css",
 		"lint/style/noDescendingSpecificity",
 		4
 	],
 	[
-		"src/cloudforest/views/table/last-card-face.mjs",
+		"src/cloudforest/features/table/views/last-card-face.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudforest/views/table/seat.css",
+		"src/cloudforest/features/table/views/seat.css",
 		"lint/style/noDescendingSpecificity",
 		1
 	],
 	[
-		"src/cloudsoup/views/reference/brief-and-empty-areas.css",
+		"src/cloudsoup/features/reference/views/brief-and-empty-areas.css",
 		"lint/style/noDescendingSpecificity",
 		1
 	],
 	[
-		"src/cloudsoup/views/reference/search.css",
+		"src/cloudsoup/features/search/views/search.css",
 		"lint/style/noDescendingSpecificity",
 		1
 	],
@@ -534,16 +534,7 @@
 		"lint/suspicious/noControlCharactersInRegex",
 		2
 	],
-	[
-		"src/cloudsunset/chronology/calendar.mjs",
-		"lint/complexity/useMathMinMax",
-		1
-	],
-	[
-		"src/cloudsunset/views/register/entry-row.mjs",
-		"lint/style/useDefaultSwitchClause",
-		1
-	],
+	["src/cloudsunset/engine/calendar.mjs", "lint/complexity/useMathMinMax", 1],
 	[
 		"src/shared/interaction/present-notices.mjs",
 		"lint/complexity/noExcessiveLinesPerFunction",

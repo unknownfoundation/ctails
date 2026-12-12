@@ -11,10 +11,10 @@ Choose a product and use its configuration guide to find its settings. Open the 
 
 | Command | Home Page | Settings |
 |---|---|---|
-| `npm run build:product -- cloudsoup` | `cloudsoup/index.html` | [Cloud Soup](../cloudsoup/config.md) |
-| `npm run build:product -- cloudballoon` | `cloudballoon/index.html` | [Cloud Balloon](../cloudballoon/config.md) |
-| `npm run build:product -- cloudforest` | `cloudforest/index.html` | [Cloud Forest](../cloudforest/config.md) |
-| `npm run build:product -- cloudsunset` | `cloudsunset/index.html` | [Cloud Sunset](../cloudsunset/config.md) |
+| `node scripts/build/build.mjs cloudsoup` | `cloudsoup/index.html` | [Cloud Soup](../cloudsoup/config.md) |
+| `node scripts/build/build.mjs cloudballoon` | `cloudballoon/index.html` | [Cloud Balloon](../cloudballoon/config.md) |
+| `node scripts/build/build.mjs cloudforest` | `cloudforest/index.html` | [Cloud Forest](../cloudforest/config.md) |
+| `node scripts/build/build.mjs cloudsunset` | `cloudsunset/index.html` | [Cloud Sunset](../cloudsunset/config.md) |
 
 ## Build Manifest
 
@@ -61,7 +61,7 @@ To export existing app builds into a scratch folder, use an empty folder or a pr
 Only one assembly can use a destination at a time. Assembly holds a lock file beside the destination (for example, `dist.assembly-lock` for `dist`). A second assembly exits without replacing the destination. Wait for the active assembly to finish; if an interrupted assembly left a lock, remove the lock at the exact path printed in the error only after confirming that no assembly is running.
 
 ```sh
-npm run build:assemble -- --out=../ctales-dist
+node scripts/build/site.mjs --out=../ctales-dist
 ```
 
 The product build invokes one renderer before applying styles, scripts and resources. The renderers write the product's HTML and its build-owned parts.
@@ -90,9 +90,9 @@ A regular build opens public addresses and accepts a date query on Cloud Sunset.
 Once the owner accepts a commit, save the index of the root distribution. The save command builds the accepted sources and stores member paths and SHA-256 digests in the build-golden folder of the local reports folder, which git ignores. The strict comparison names added, removed or changed files and fails if the golden is absent or the built files differ.
 
 ```text
-npm run build:golden -- save
+node scripts/test/build-golden.mjs save
 npm run build
-npm run build:golden -- strict
+node scripts/test/build-golden.mjs strict
 ```
 
 To compare two committed revisions, build each from its own sources rather than the distributions in the working tree. Give the comparison an absolute scratch folder. Inside a repository, the scratch folder must be ignored by Git and contain no tracked files; a folder under the session's ignored scratch folder is valid. The comparison saves each manifest there under the full commit hash and reuses it only when the build inputs and environment are unchanged.

@@ -7,7 +7,7 @@ import { SOURCE_ROOT, APP } from "./paths.mjs";
 import { CONFIG, DECK } from "./page-settings.mjs";
 import { GAME, GAME_LAST_CARD } from "../engine/offer.mjs";
 import { BANDS } from "../engine/deck/deck-vocabulary.mjs";
-import { ANIMALS, OWL_VARIANTS } from "./content.mjs";
+import { ANIMALS, OWL_VARIANTS, initializePageContent } from "./content.mjs";
 
 const RULES_FOLDER = join(APP, "config", "rules");
 const GAME_IDS = Object.freeze({
@@ -32,10 +32,57 @@ const areValuesIncreasing = (values) =>
 const read = (path) =>
 	JSON.parse(openSourceFiles(SOURCE_ROOT).read(path, "utf8"));
 
-const SITE_RULES = readRules(RULES_FOLDER, CONFIG);
-export const findGameRules = (id) => SITE_RULES.games[id];
+let siteRules;
+export function initializeRuleSettings() {
+	initializePageContent();
+	siteRules ??= readRules(RULES_FOLDER, CONFIG);
+}
+export const findGameRules = (id) => siteRules.games[id];
 export const listSeatCounts = (id) =>
 	findGameRules(id).seats.filter(Number.isInteger);
+
+export function buildEffectiveRules(exported, options) {
+	initializeRuleSettings();
+	// A caller's rules folder is independent of the site's logical source locations.
+	const readRule = options?.sources
+		? (path) => JSON.parse(options.sources.read(path, "utf8"))
+		: options?.rulesFolder == null
+			? read
+			: (path) => JSON.parse(readFileSync(path, "utf8"));
+	const site = options
+		? readRules(
+				options.rulesFolder ?? RULES_FOLDER,
+				options.sharedConfig ?? CONFIG,
+				readRule,
+			)
+		: siteRules;
+	const games = {};
+	for (const row of exported.games) {
+		const id = Object.hasOwn(GAME_IDS, row.game) && GAME_IDS[row.game];
+		if (!id || Object.hasOwn(games, id))
+			throw new Error("Game catalogue: unknown or duplicate game " + row.game);
+		games[id] = {
+			id,
+			...site.games[id],
+			dataGame: row.game,
+			fingerprint: exported.fingerprint,
+			enabled: row.is_offered,
+		};
+	}
+	if (Object.keys(games).length !== Object.keys(site.games).length) {
+		throw new Error("The rules book has an incomplete game catalogue");
+	}
+	return freezeRules({
+		shared: {
+			...site.shared,
+			portraits: ANIMALS,
+			deck: DECK,
+			owlVariants: OWL_VARIANTS,
+			rankBands: structuredClone(exported.rank_bands),
+		},
+		games,
+	});
+}
 
 function freezeRules(value) {
 	if (value && typeof value === "object") {
@@ -216,9 +263,9 @@ function validateDeckChoices(id, game, rejectSetting) {
 }
 
 function validateLastCardRules(game, rejectSetting) {
+	if (!isPositiveInteger(game.wrongDrawCount)) rejectSetting("wrongDrawCount");
+	if (!isPositiveInteger(game.jackSkipCount)) rejectSetting("jackSkipCount");
 	for (const key of [
-		"wrongDrawCount",
-		"jackSkipCount",
 		"queenExtraCount",
 		"kingDrawCount",
 		"aceReplaySeatCount",
@@ -303,46 +350,4 @@ function readRules(rulesFolder, sharedConfig, readRule = read) {
 		]),
 	);
 	return freezeRules({ shared, games });
-}
-
-export function buildEffectiveRules(exported, options) {
-	// A caller's rules folder is independent of the site's logical source locations.
-	const readRule = options?.sources
-		? (path) => JSON.parse(options.sources.read(path, "utf8"))
-		: options?.rulesFolder == null
-			? read
-			: (path) => JSON.parse(readFileSync(path, "utf8"));
-	const site = options
-		? readRules(
-				options.rulesFolder ?? RULES_FOLDER,
-				options.sharedConfig ?? CONFIG,
-				readRule,
-			)
-		: SITE_RULES;
-	const games = {};
-	for (const row of exported.games) {
-		const id = Object.hasOwn(GAME_IDS, row.game) && GAME_IDS[row.game];
-		if (!id || Object.hasOwn(games, id))
-			throw new Error("Game catalogue: unknown or duplicate game " + row.game);
-		games[id] = {
-			id,
-			...site.games[id],
-			dataGame: row.game,
-			fingerprint: exported.fingerprint,
-			enabled: row.is_offered,
-		};
-	}
-	if (Object.keys(games).length !== Object.keys(site.games).length) {
-		throw new Error("The rules book has an incomplete game catalogue");
-	}
-	return freezeRules({
-		shared: {
-			...site.shared,
-			portraits: ANIMALS,
-			deck: DECK,
-			owlVariants: OWL_VARIANTS,
-			rankBands: structuredClone(exported.rank_bands),
-		},
-		games,
-	});
 }

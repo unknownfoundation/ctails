@@ -1,4 +1,18 @@
 // Exercise selected Forest managers with their real imports and the existing DOM and engine doubles.
+import {
+	hasTableAddress,
+	readReviewNormalization,
+} from "../../../src/cloudforest/adapters/address.mjs";
+import { ENDED_VISIT } from "../../../src/cloudforest/consts/table-address.mjs";
+import {
+	STATE_QUESTION,
+	VERDICT_WRONG,
+} from "../../../src/cloudforest/engine/game-vocabulary.mjs";
+import {
+	PARTS_DIRECTORY,
+	TABLE_STYLE_FILE,
+	DEFERRED_BOARD_FILE,
+} from "../../../src/cloudforest/pages/resource-addresses.mjs";
 import { parse } from "acorn";
 import {
 	readFileSync,
@@ -192,15 +206,28 @@ function stateDoubles(sandbox) {
 			sandbox.lostGame = null;
 			return game;
 		},
-		bindQuestionWindow: (element, timer) => {
+		setQuestionWindow: (element, timer) => {
 			sandbox.questionWindow = element;
 			sandbox.questionTimer = timer;
 		},
-		bindTableSeats: assign("seats"),
-		bindEndingDrawings: assign("endDrawings"),
-		showEndingScreen: assign("end"),
-		bindSpokenWordField: assign("say"),
-		bindPauseControls: (lantern, tablePauseButton, lampB) =>
+		hasTableAddress,
+		readReviewNormalization,
+		ENDED_VISIT,
+		STATE_QUESTION,
+		VERDICT_WRONG,
+		PARTS_DIRECTORY,
+		TABLE_STYLE_FILE,
+		DEFERRED_BOARD_FILE,
+		normalizeReviewAddress: ({ invalidGame, state }) => {
+			if (invalidGame) sandbox.address.delete(sandbox.PARAM.game);
+			if (state !== undefined) sandbox.address.set(sandbox.PARAM.state, state);
+		},
+		mergeTableWords: (words) => Object.assign(sandbox.WORDS, words),
+		setTableSeats: assign("seats"),
+		setEndingDrawings: assign("endDrawings"),
+		setEndingScreen: assign("end"),
+		setSpokenWordField: assign("say"),
+		setPauseControls: (lantern, tablePauseButton, lampB) =>
 			Object.assign(sandbox, { lantern, tablePauseButton, lampB }),
 	};
 	for (const [name, value] of Object.entries(defaults))

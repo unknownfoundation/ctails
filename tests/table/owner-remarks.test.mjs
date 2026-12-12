@@ -1,4 +1,5 @@
 // The owners’ Forest cases observed in the two published layouts.
+import { initializePageInputs } from "../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../lib/roots.mjs";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -9,6 +10,8 @@ import { pixelsAt } from "../lib/pixels.mjs";
 import { openPage } from "../../scripts/look/page.mjs";
 import { openTable, setHandCount } from "./table-page.mjs";
 import { TABLE_LAYOUT } from "../../src/cloudforest/pages/page-settings.mjs";
+
+initializePageInputs();
 
 const games = ["last-card", "ladder", "collect", "flash"];
 const ready = ["choose", "choose", "ready", "pick"];
@@ -507,7 +510,9 @@ describe("Forest owners’ remarks", () => {
 			const title = { textContent: "" },
 				pause = { textContent: "" };
 			const source = readFileSync(
-				resolveSourceUrl("src/cloudforest/managers/table/clock-display.mjs"),
+				resolveSourceUrl(
+					"src/cloudforest/features/table/managers/clock-display.mjs",
+				),
 				"utf8",
 			);
 			const paint = runInNewContext(source + "\npaintTableClock", {

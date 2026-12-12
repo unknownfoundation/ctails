@@ -8,8 +8,8 @@ import {
 	AREA_FULL,
 	AREA_BRIEF,
 	AREA_EMPTY,
-} from "../../src/cloudsoup/reference/area-services.mjs";
-import { FOLDED_LEVEL } from "../../src/cloudsoup/reference/record-kinds.mjs";
+} from "../../src/cloudsoup/engine/area-services.mjs";
+import { FOLDED_LEVEL } from "../../src/cloudsoup/consts/record-kinds.mjs";
 import { makeDomId } from "../../src/shared/lib/addresses.mjs";
 import { resolveServicePanels as servicePanels } from "../../src/cloudsoup/pages/prepare-reference-page.mjs";
 

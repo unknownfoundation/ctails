@@ -13,8 +13,8 @@ const APP = fileURLToPath(
 );
 const SOURCE_FOLDERS = [
 	"pages",
-	"views",
-	"managers",
+	"features",
+	"shared",
 	"adapters",
 	"engine",
 	"styles",
@@ -22,16 +22,16 @@ const SOURCE_FOLDERS = [
 	"locales",
 ];
 const SOURCE_FILE = /\.(?:mjs|js|css|json)$/;
-const CARD_COMPONENT = "views/table/card.mjs";
+const CARD_COMPONENT = "features/table/views/card.mjs";
 
 // the files that read a field of a card's service, each for a job that is not a caption
 const FILES_READING_SERVICE_IS_ANSWER = [
 	"pages/game-data.mjs",
-	"views/table/board-view.mjs",
+	"features/table/views/board-view.mjs",
 ];
 const FILES_READING_SERVICE_NAME = [
-	"views/table/board-view.mjs",
-	"managers/table/ending.mjs",
+	"features/table/views/board-view.mjs",
+	"features/ending/managers/ending.mjs",
 ];
 
 const filesUnder = (folder) =>
@@ -57,9 +57,12 @@ describe("Where a card's caption is decided", () => {
 	it("keeps each caption kind in the shared card component", () => {
 		assert.deepEqual(
 			sourcesMentioning(/<span class="caption/).filter(
-				(file) => file !== "views/table/flash-board.mjs",
+				(file) => file !== "features/table/views/flash-board.mjs",
 			),
-			["views/table/area-card-caption.mjs", "views/table/collect-face.mjs"],
+			[
+				"features/table/views/area-card-caption.mjs",
+				"features/table/views/collect-face.mjs",
+			],
 		);
 	});
 

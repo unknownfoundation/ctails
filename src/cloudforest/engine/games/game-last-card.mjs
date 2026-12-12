@@ -19,6 +19,122 @@ const LAST_CARD_STATE_KEYS = [
 	"pending",
 ];
 
+export function createLastCardGame({
+	GAME,
+	clockwiseSeat,
+	handZone,
+	prepareRankedGame,
+}) {
+	function findFollowingSeat(
+		table,
+		seat,
+		steps = table.rules.shared.starterAdvance,
+	) {
+		return clockwiseSeat(
+			table,
+			seat,
+			steps * table.lastCard.direction + table.seats.length,
+		);
+	}
+
+	function rightPlayAfterAcknowledgement(table, id, seat) {
+		const { kind } = table.cardPlaces[id];
+		const rules = table.rules.game;
+		const steps = [];
+		const remaining = table.zones[handZone(seat)].length;
+		const effect = pendingCardEffect({
+			kind,
+			remaining,
+			rule: rules,
+			outcome: VERDICT_RIGHT,
+		});
+		if (effect?.kind === "jack")
+			steps.push({
+				kind: "nextSeat",
+				seat: findFollowingSeat(
+					table,
+					seat,
+					table.rules.shared.starterAdvance + effect.count,
+				),
+			});
+		if (effect?.kind === LAST_CARD_QUEEN)
+			steps.push({ kind: "choice", of: "drop", count: effect.count });
+		if (effect?.kind === "king")
+			steps.push({
+				kind: "owe",
+				seat: findFollowingSeat(table, seat),
+				reason: "king",
+				count: effect.count,
+			});
+		if (effect?.kind === "ace") {
+			steps.push({ kind: "reverse" });
+			if (table.seats.length === rules.aceReplaySeatCount)
+				steps.push({ kind: "nextSeat", seat });
+		}
+		if (effect?.kind === LAST_CARD_JOKER)
+			steps.push({ kind: "choice", of: "suit", count: 1 });
+		return steps;
+	}
+
+	function buildRightPlaySteps(table, id, seat) {
+		const follow = followAfterVerdict(table, id, true);
+		return [
+			...(follow ? [follow] : []),
+			...rightPlayAfterAcknowledgement(table, id, seat),
+		];
+	}
+
+	return Object.freeze({
+		id: GAME.lastCard,
+		phases: [
+			"choose",
+			STATE_QUESTION,
+			"shown",
+			"judged",
+			"owing",
+			"remove",
+			"suit",
+		],
+		endReasons: ["empty-hand", "decks-spent"],
+		prepare: prepareRankedGame,
+		deal(table, play) {
+			table.lastCard = {
+				followSuit: null,
+				followCard: null,
+				direction: 1,
+				pending: null,
+			};
+			play.dealRankedDeck();
+		},
+		fits: canFollowLastCard,
+		hit: buildRightPlaySteps,
+		miss: buildMissedPlaySteps,
+		nextSeat: findFollowingSeat,
+		applyVerdict(table, row) {
+			const follow = followAfterVerdict(
+				table,
+				row.placeId,
+				row.outcome === VERDICT_RIGHT,
+			);
+			if (follow) acceptFollow(table, follow);
+		},
+		acknowledgeVerdict: (table, row) =>
+			applyLastCardAcknowledgement(table, row, rightPlayAfterAcknowledgement),
+		chooseAfterVerdict(table, action, play) {
+			return applyLastCardChoice(table, action, play, handZone, (...args) =>
+				this.resolve(...args),
+			);
+		},
+		resolve: resolveLastCardChoice,
+		keepsOnRebuild: keepLastCardFaces,
+		wins: (table) =>
+			table.zones[handZone(table.turnSeat)].length ? [] : [table.turnSeat],
+		rank: (table) =>
+			rankSeats(table, (seat) => table.answerCounts[seat].rightAnswers),
+		validate: (table) => isLastCardPositionValid(table, handZone),
+	});
+}
+
 function canFollowLastCard(table, id) {
 	const face = table.cardPlaces[id];
 	const { followSuit, followCard } = table.lastCard;
@@ -192,120 +308,4 @@ function keepLastCardFaces(table) {
 	const kept = followCard ? [followCard] : [];
 	if (pending && pending.id !== followCard) kept.push(pending.id);
 	return kept;
-}
-
-export function createLastCardGame({
-	GAME,
-	clockwiseSeat,
-	handZone,
-	prepareRankedGame,
-}) {
-	function findFollowingSeat(
-		table,
-		seat,
-		steps = table.rules.shared.starterAdvance,
-	) {
-		return clockwiseSeat(
-			table,
-			seat,
-			steps * table.lastCard.direction + table.seats.length,
-		);
-	}
-
-	function rightPlayAfterAcknowledgement(table, id, seat) {
-		const { kind } = table.cardPlaces[id];
-		const rules = table.rules.game;
-		const steps = [];
-		const remaining = table.zones[handZone(seat)].length;
-		const effect = pendingCardEffect({
-			kind,
-			remaining,
-			rule: rules,
-			outcome: VERDICT_RIGHT,
-		});
-		if (effect?.kind === "jack")
-			steps.push({
-				kind: "nextSeat",
-				seat: findFollowingSeat(
-					table,
-					seat,
-					table.rules.shared.starterAdvance + effect.count,
-				),
-			});
-		if (effect?.kind === LAST_CARD_QUEEN)
-			steps.push({ kind: "choice", of: "drop", count: effect.count });
-		if (effect?.kind === "king")
-			steps.push({
-				kind: "owe",
-				seat: findFollowingSeat(table, seat),
-				reason: "king",
-				count: effect.count,
-			});
-		if (effect?.kind === "ace") {
-			steps.push({ kind: "reverse" });
-			if (table.seats.length === rules.aceReplaySeatCount)
-				steps.push({ kind: "nextSeat", seat });
-		}
-		if (effect?.kind === LAST_CARD_JOKER)
-			steps.push({ kind: "choice", of: "suit", count: 1 });
-		return steps;
-	}
-
-	function buildRightPlaySteps(table, id, seat) {
-		const follow = followAfterVerdict(table, id, true);
-		return [
-			...(follow ? [follow] : []),
-			...rightPlayAfterAcknowledgement(table, id, seat),
-		];
-	}
-
-	return Object.freeze({
-		id: GAME.lastCard,
-		phases: [
-			"choose",
-			STATE_QUESTION,
-			"shown",
-			"judged",
-			"owing",
-			"remove",
-			"suit",
-		],
-		endReasons: ["empty-hand", "decks-spent"],
-		prepare: prepareRankedGame,
-		deal(table, play) {
-			table.lastCard = {
-				followSuit: null,
-				followCard: null,
-				direction: 1,
-				pending: null,
-			};
-			play.dealRankedDeck();
-		},
-		fits: canFollowLastCard,
-		hit: buildRightPlaySteps,
-		miss: buildMissedPlaySteps,
-		nextSeat: findFollowingSeat,
-		applyVerdict(table, row) {
-			const follow = followAfterVerdict(
-				table,
-				row.placeId,
-				row.outcome === VERDICT_RIGHT,
-			);
-			if (follow) acceptFollow(table, follow);
-		},
-		acknowledgeVerdict: (table, row) =>
-			applyLastCardAcknowledgement(table, row, rightPlayAfterAcknowledgement),
-		chooseAfterVerdict(table, action, play) {
-			return applyLastCardChoice(table, action, play, handZone, (...args) =>
-				this.resolve(...args),
-			);
-		},
-		resolve: resolveLastCardChoice,
-		keepsOnRebuild: keepLastCardFaces,
-		wins: (table) =>
-			table.zones[handZone(table.turnSeat)].length ? [] : [table.turnSeat],
-		rank: (table) =>
-			rankSeats(table, (seat) => table.answerCounts[seat].rightAnswers),
-		validate: (table) => isLastCardPositionValid(table, handZone),
-	});
 }

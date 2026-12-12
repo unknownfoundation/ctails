@@ -1,7 +1,7 @@
 // The setup hands the table its seats in clockwise slot order, whatever the players are called or hold.
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/table/table-opening.mjs";
+import "../../../src/cloudforest/features/table/managers/table-opening.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { seatsForTable } from "../../../src/cloudforest/engine/table-seats.mjs";
@@ -39,7 +39,7 @@ function setupPositionFor(
 	};
 	const listener = { addEventListener() {} };
 	return runForestModules(
-		["managers/table/table-opening.mjs"],
+		["features/table/managers/table-opening.mjs"],
 		"\nsetupPosition",
 		{
 			GAME: { ladder: "ladder" },

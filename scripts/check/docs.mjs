@@ -49,7 +49,7 @@ const ROUTINE_NAME = /\b(?:function|method)\s+`([\w$.]+)`/gi;
 const SOURCE_LINE = /\.(?:m?js|py|css|html)(?::\d+|#L\d+)\b/i;
 const IMPLEMENTATION = /\.(?:m?js|py|css)$/i;
 const FILE_COMMAND =
-	/\b(?:node|python3?|npm run test:file --) (?:--?[\w-]+\s+)*([\w./-]+\.(?:m?js|py))(?=$|[\s`])/g;
+	/\b(?:node|python3?) (?:--?[\w-]+\s+)*([\w./-]+\.(?:m?js|py))(?=$|[\s`])/g;
 const RELEASE_INSTRUCTIONS = /\b(?:GitHub (?:Actions|Pages)|workflows?)\b/i;
 // These AWS names describe services and their features in the reference.
 const AWS_WORKFLOWS =

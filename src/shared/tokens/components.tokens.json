@@ -53,7 +53,7 @@
 					"name": "--action-compact-type",
 					"$value": "0.875rem",
 					"$type": "dimension",
-					"$description": "Label size for three actions sharing a phone window foot, read by sheet/shapes.css."
+					"$description": "Label size for three actions sharing a phone window foot."
 				},
 				{
 					"name": "--target-large",

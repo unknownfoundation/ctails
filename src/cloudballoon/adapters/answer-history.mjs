@@ -1,4 +1,5 @@
 // Each tab reads the last completed write before appending its own answer.
+import { ANSWER_HISTORY_VERSION } from "../consts/answer-history.mjs";
 import { compareStoredProgress } from "../../shared/adapters/stored-progress-record.mjs";
 import {
 	retainAnsweredIds,
@@ -6,7 +7,6 @@ import {
 } from "../engine/answer-history-migration.mjs";
 
 const ANSWERED_PROGRESS_KEY_PREFIX = "cloudballoon.answered.";
-const VERSION = 2;
 const PREVIOUS_VERSION = 1;
 
 export function createAnswerHistory({
@@ -21,7 +21,7 @@ export function createAnswerHistory({
 	);
 	const memory = new Map();
 	const format = {
-		version: VERSION,
+		version: ANSWER_HISTORY_VERSION,
 		previousVersion: PREVIOUS_VERSION,
 		fingerprint,
 		valid: (record) =>
@@ -67,7 +67,11 @@ export function createAnswerHistory({
 	}
 
 	function write(area, ids) {
-		const value = JSON.stringify({ v: VERSION, fingerprint, ids });
+		const value = JSON.stringify({
+			v: ANSWER_HISTORY_VERSION,
+			fingerprint,
+			ids,
+		});
 		access(() => store.setItem(ANSWERED_PROGRESS_KEY_PREFIX + area, value));
 	}
 

@@ -1,4 +1,5 @@
 // A table driven by accepted actions and an injected clock.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { bindQuestion } from "../../../src/cloudforest/engine/questions/question-ledger.mjs";
 import assert from "node:assert/strict";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
@@ -9,6 +10,8 @@ import { collectGame as collect } from "../../../src/cloudforest/engine/games/ga
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { card, makeSeats } from "./fixtures.mjs";
+
+initializePageInputs();
 
 const games = { collect, ladder, "last-card": lastCardGame };
 export const cards = Array.from({ length: 240 }, (_, i) =>

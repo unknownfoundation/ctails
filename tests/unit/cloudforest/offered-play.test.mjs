@@ -1,4 +1,5 @@
 // Start the configured games on both local areas and their union.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { collectGame as collect } from "../../../src/cloudforest/engine/games/game-collect.mjs";
@@ -8,6 +9,8 @@ import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-ru
 import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { card } from "./fixtures.mjs";
 import { offerFor, startBoardGame } from "./board-game-position.mjs";
+
+initializePageInputs();
 
 const AREAS = ["one", "two"];
 const questionsWithServices = (services) =>

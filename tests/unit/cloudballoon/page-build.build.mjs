@@ -784,7 +784,9 @@ it("a multi-answer list follows its own format inside the translated answer line
 	const { REVIEW_QUESTIONS: QUESTIONS } = await import(
 		source("build/read-catalogue.mjs")
 	);
-	const { renderQuestion } = await import(source("views/quiz/question.mjs"));
+	const { renderQuestion } = await import(
+		source("features/quiz/views/question.mjs")
+	);
 	const item = structuredClone(QUESTIONS[0]);
 	item.choices.forEach((choice, index) => {
 		choice.is_right = true;

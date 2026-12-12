@@ -3,10 +3,10 @@ import { areas, uncoveredEntries } from "./read-reference.mjs";
 import { makeDomId } from "./field-markup.mjs";
 import { resolveAreaCycle } from "./plate-cycles.mjs";
 import { HOME_PAGE } from "./paths.mjs";
-import { selectFirstDefinition } from "../reference/area-services.mjs";
+import { selectFirstDefinition } from "../engine/area-services.mjs";
 
-import { renderServiceRow } from "../views/reference/overview.mjs";
-import { renderUncoveredService } from "../views/reference/search.mjs";
+import { renderServiceRow } from "../features/reference/views/overview.mjs";
+import { renderUncoveredService } from "../features/search/views/search.mjs";
 export const NAME_COLLATOR = new Intl.Collator("en");
 
 export function buildSearchIndex(

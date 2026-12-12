@@ -1,7 +1,7 @@
 // The clock and visibility decide when the natural and deliberate pecks can play.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { observeHeronPeck } from "../../../src/cloudsunset/managers/scene/heron-peck.mjs";
+import { observeHeronPeck } from "../../../src/cloudsunset/features/scene/managers/heron-peck.mjs";
 
 const BEFORE_WINDOW = 7_999;
 const FIRST_ALLOWED = 8_000;

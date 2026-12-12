@@ -13,6 +13,7 @@ import {
 } from "node:fs";
 import { join, relative } from "node:path";
 import { it } from "node:test";
+import { renderScreenStyles } from "../../../scripts/build/css.mjs";
 import { ROOT, copyFixtureFiles } from "../../lib/roots.mjs";
 import {
 	copySourceFiles,
@@ -233,4 +234,74 @@ it("moving and renaming a listed stylesheet and its motion preserves the deliver
 	);
 	rmSync(join(root, "dist", site, "style.css"));
 	assert.deepEqual(bundle("src/shared/badge/badge.css"), reference);
+});
+
+it("resolves the same media token in token blocks and stylesheets", (t) => {
+	const site = "cloudsoup";
+	const query = "(width < 30rem)";
+	const { root, script } = makeStylesFixture(t, site, {
+		"src/shared/scale.tokens.json": {
+			items: [
+				{
+					selector: ":root",
+					tokens: [{ name: "--q-compact", $value: query }],
+				},
+			],
+		},
+		"src/shared/site.tokens.json": {
+			items: [
+				{
+					selector: ".panel",
+					media: "(--q-compact)",
+					tokens: [{ name: "--panel-size", $value: "2rem" }],
+				},
+			],
+		},
+		"src/shared/panel.css":
+			"@media (--q-compact) {.panel { width: var(--panel-size); }}",
+		[`src/${site}/styles/app.css`]: [
+			'@import "../../shared/scale.tokens.json";',
+			'@import "../../shared/site.tokens.json";',
+			'@import "../../shared/panel.css";',
+		].join("\n"),
+	});
+	const run = spawnSync(process.execPath, [join(root, script), site], {
+		encoding: "utf8",
+	});
+	assert.equal(run.status, 0, run.stderr);
+	const css = readFileSync(join(root, "dist", site, "style.css"), "utf8");
+	assert.match(css, /@media ?\(width<30rem\)\{[^}]*--panel-size:\s*2rem/);
+	assert.match(css, /width:var\(--panel-size\)/);
+	assert.doesNotMatch(css, /@media ?\(--q-compact\)/);
+});
+
+it("shares application media queries with a screen bundle without emitting the tokens again", async (t) => {
+	const site = "cloudsoup";
+	const application = `src/${site}/styles/app.css`;
+	const screen = `src/${site}/styles/screen.css`;
+	const { root } = makeStylesFixture(t, site, {
+		[application]: '@import "../../shared/scale.tokens.json";',
+		[screen]: '@import "../../shared/panel.css";',
+		"src/shared/scale.tokens.json": {
+			items: [
+				{
+					selector: ":root",
+					tokens: [{ name: "--q-compact", $value: "(width < 30rem)" }],
+				},
+			],
+		},
+		"src/shared/panel.css": "@media (--q-compact) {.panel { width: 2rem; }}",
+	});
+	const linkedRoot = join(makeTree(), "linked");
+	symlinkSync(root, linkedRoot, "dir");
+	const [[name, css]] = await renderScreenStyles(
+		{
+			styles: { entry: application, layer: site },
+			screenStyles: { "screen.css": screen },
+		},
+		linkedRoot,
+	);
+	assert.equal(name, "screen.css");
+	assert.match(css, /@media ?\(width<30rem\)\{\.panel\{width:2rem/);
+	assert.doesNotMatch(css, /--q-compact/);
 });

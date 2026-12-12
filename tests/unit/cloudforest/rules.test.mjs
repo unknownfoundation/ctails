@@ -1,4 +1,5 @@
 // Cloud Forest contract cases for rules.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { copySourceFolder } from "../../lib/roots.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -13,8 +14,10 @@ import {
 import { readForest } from "../../../src/cloudforest/pages/content.mjs";
 import { T, used } from "../../../src/cloudforest/pages/locales.mjs";
 import { calculateFlashPoints as flashPoints } from "../../../src/cloudforest/engine/games/game-flash.mjs";
-import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/views/rules/rules.mjs";
-import { renderGameCards as gameCards } from "../../../src/cloudforest/views/rules/game-cards.mjs";
+import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/features/rules/views/rules.mjs";
+import { renderGameCards as gameCards } from "../../../src/cloudforest/features/rules/views/game-cards.mjs";
+
+initializePageInputs();
 const exported = readForest().rules;
 describe("effective rules", () => {
 	it("F09 takes Flash scores from the rules file and refuses invalid score order, floor and quota", (t) => {

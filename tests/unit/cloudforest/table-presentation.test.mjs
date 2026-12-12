@@ -1,4 +1,5 @@
 // RULE SCOPE EARN FILE ASSERT TWIN DOUBLE DETERMINISM HONEST RUN
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { readSiteBuild } from "../../../scripts/build/places.mjs";
 import {
 	parseScript,
@@ -10,18 +11,18 @@ import { resolveSourceUrl, ROOT } from "../../lib/roots.mjs";
 import { browserModulePaths } from "../../../scripts/build/browser-bundle.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/scene/seats.mjs";
-import "../../../src/cloudforest/managers/table/acting-seat.mjs";
-import "../../../src/cloudforest/managers/table/focus.mjs";
-import "../../../src/cloudforest/managers/table/owl-prompt.mjs";
-import "../../../src/cloudforest/managers/table/pause.mjs";
-import "../../../src/cloudforest/managers/table/question-window.mjs";
-import "../../../src/cloudforest/managers/table/table-control-routing.mjs";
-import "../../../src/cloudforest/managers/table/table-leaving.mjs";
-import "../../../src/cloudforest/managers/table/table-opening.mjs";
-import "../../../src/cloudforest/managers/table/table-painting.mjs";
-import "../../../src/cloudforest/managers/table/table-session-actions.mjs";
-import { findSeatSignals as seatSignals } from "../../../src/cloudforest/managers/table/table-scene.mjs";
+import "../../../src/cloudforest/features/table/managers/seats.mjs";
+import "../../../src/cloudforest/features/table/managers/acting-seat.mjs";
+import "../../../src/cloudforest/features/table/managers/focus.mjs";
+import "../../../src/cloudforest/features/table/managers/owl-prompt.mjs";
+import "../../../src/cloudforest/features/table/managers/pause.mjs";
+import "../../../src/cloudforest/features/table/managers/question-window.mjs";
+import "../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
+import "../../../src/cloudforest/features/table/managers/table-leaving.mjs";
+import "../../../src/cloudforest/features/table/managers/table-opening.mjs";
+import "../../../src/cloudforest/features/table/managers/table-painting.mjs";
+import "../../../src/cloudforest/features/table/managers/table-session-actions.mjs";
+import { findSeatSignals as seatSignals } from "../../../src/cloudforest/features/table/managers/table-scene.mjs";
 import { tableSceneFor } from "./scene-fixture.mjs";
 // Presentation contracts at the boundary between the engine position, templates and table styles.
 import assert from "node:assert/strict";
@@ -33,18 +34,20 @@ import {
 	forest,
 	buildPrintedCard as printedCard,
 } from "../../../src/cloudforest/pages/page-data.mjs";
-import * as cardTemplate from "../../../src/cloudforest/views/table/card.mjs";
+import * as cardTemplate from "../../../src/cloudforest/features/table/views/card.mjs";
 
-import { focusAfterTableAction } from "../../../src/cloudforest/managers/table/table-focus.mjs";
-import { boardView } from "../../../src/cloudforest/views/table/board-view.mjs";
-import { lastCardBoard } from "../../../src/cloudforest/views/table/last-card-board.mjs";
+import { focusAfterTableAction } from "../../../src/cloudforest/features/table/managers/table-focus.mjs";
+import { boardView } from "../../../src/cloudforest/features/table/views/board-view.mjs";
+import { lastCardBoard } from "../../../src/cloudforest/features/table/views/last-card-board.mjs";
 import { siteWord } from "../../../src/cloudforest/pages/locales.mjs";
-import { suitWord } from "../../../src/cloudforest/engine/deck/deck-vocabulary.mjs";
+import { suitWord } from "../../../src/cloudforest/shared/suit-words.mjs";
 import { questionCardEffect } from "../../../src/cloudforest/engine/games/last-card-effect.mjs";
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { game, lastCardTable } from "./sheet-table.mjs";
 
 import { reachedState } from "../../addresses/registered.mjs";
+
+initializePageInputs();
 
 const app = new URL("../../../src/cloudforest/", import.meta.url);
 const read = (path) =>
@@ -69,7 +72,7 @@ describe("The playing table at the page boundary", () => {
 		const prompt = { textContent: "" };
 		const questionPrompt = { textContent: "" };
 		const paint = runForestModules(
-			["managers/table/owl-prompt.mjs"],
+			["features/table/managers/owl-prompt.mjs"],
 			"\npaintTableOwl",
 			{
 				gameData: {
@@ -113,7 +116,7 @@ describe("The playing table at the page boundary", () => {
 		const ring = ["bottom", "left", "top", "right"];
 		const els = ring.map((at, i) => ({ dataset: { p: String(i + 1), at } }));
 		const position = runForestModules(
-			["managers/scene/seats.mjs"],
+			["features/table/managers/seats.mjs"],
 			"\n(t,phone)=>positionHands(t,phone)",
 			{
 				seats: els,
@@ -190,7 +193,10 @@ describe("The playing table at the page boundary", () => {
 			requests = [];
 		const refusal = new Error("Wake lock unavailable");
 		const paint = runForestModules(
-			["managers/table/pause.mjs", "managers/table/table-leaving.mjs"],
+			[
+				"features/table/managers/pause.mjs",
+				"features/table/managers/table-leaving.mjs",
+			],
 			"\npaintPlayCover",
 			{
 				observeKeyboardInput() {},
@@ -239,7 +245,7 @@ describe("The playing table at the page boundary", () => {
 		const table = { dataset: {}, setAttribute() {} };
 		const context = { dataset: {}, textContent: "", hidden: true };
 		const paint = runForestModules(
-			["managers/table/pause.mjs"],
+			["features/table/managers/pause.mjs"],
 			"\nbindPauseCover(); paintPlayCover",
 			{
 				onKey() {},
@@ -296,8 +302,8 @@ describe("The playing table at the page boundary", () => {
 			top = { replaceChildren() {}, dataset: { card: "old" } };
 		const paint = runForestModules(
 			[
-				"managers/table/table-control-routing.mjs",
-				"managers/table/question-window.mjs",
+				"features/table/managers/table-control-routing.mjs",
+				"features/table/managers/question-window.mjs",
 			],
 			"\npaintPile",
 			{
@@ -336,7 +342,7 @@ describe("The playing table at the page boundary", () => {
 			},
 		};
 		const acts = runForestModules(
-			["managers/table/acting-seat.mjs"],
+			["features/table/managers/acting-seat.mjs"],
 			"\n(t,actions)=>paintActingSeat(t,playSeat(seatSignals(t,actions).inTurn),seatSignals(t,actions).gold)",
 			{
 				table,
@@ -400,9 +406,9 @@ describe("The playing table at the page boundary", () => {
 		const turn = { textContent: "" };
 		const paint = runForestModules(
 			[
-				"managers/table/acting-seat.mjs",
-				"managers/table/table-control-routing.mjs",
-				"managers/table/question-window.mjs",
+				"features/table/managers/acting-seat.mjs",
+				"features/table/managers/table-control-routing.mjs",
+				"features/table/managers/question-window.mjs",
 			],
 			`
       (position,actions)=>{
@@ -425,7 +431,7 @@ describe("The playing table at the page boundary", () => {
 				word: (_, slots) => slots.name + "'s turn.",
 				nameOf: (seat) => (seat === seats[0] ? "Fox" : "Hare"),
 			},
-			{ skipInitializers: ["managers/table/question-window.mjs"] },
+			{ skipInitializers: ["features/table/managers/question-window.mjs"] },
 		);
 		paint(
 			{
@@ -590,8 +596,8 @@ describe("The playing table at the page boundary", () => {
 		};
 		const restore = runForestModules(
 			[
-				"managers/table/table-control-routing.mjs",
-				"managers/table/question-window.mjs",
+				"features/table/managers/table-control-routing.mjs",
+				"features/table/managers/question-window.mjs",
 			],
 			"\nrestoreQuestionFocus",
 			state,
@@ -707,11 +713,11 @@ describe("Focus when the table passes the turn", () => {
 		};
 		const paint = runForestModules(
 			[
-				"managers/table/focus.mjs",
-				"managers/table/table-opening.mjs",
-				"managers/table/table-session-actions.mjs",
-				"managers/table/table-painting.mjs",
-				"managers/table/table-leaving.mjs",
+				"features/table/managers/focus.mjs",
+				"features/table/managers/table-opening.mjs",
+				"features/table/managers/table-session-actions.mjs",
+				"features/table/managers/table-painting.mjs",
+				"features/table/managers/table-leaving.mjs",
 			],
 			"\npaintPlaySeats=noPaint; playTableEvent=noPaint; paintPlaying",
 			scope,
@@ -759,10 +765,10 @@ it("the first rung of a ladder starting at one leaves the progress bar empty", (
 		label = {};
 	const bar = { querySelector: (key) => (key === "progress" ? meter : label) };
 	const paint = runForestModules(
-		["managers/table/table-painting.mjs"],
+		["features/table/managers/table-painting.mjs"],
 		"paintRungBar",
 		{},
-		{ skipInitializers: ["managers/table/table-painting.mjs"] },
+		{ skipInitializers: ["features/table/managers/table-painting.mjs"] },
 	);
 	const table = structuredClone(game("ladder", 2, 5).table);
 	table.rules.game.base = 1;

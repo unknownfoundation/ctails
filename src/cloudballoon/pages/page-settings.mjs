@@ -1,6 +1,4 @@
-// What sets the page: config/site.json (the quiz the page draws, the names allowed to hold a figure in a word) and the
-// sound's settings, config/sounds.json (the volume, the limiter, each sound's kind, pitches and level). The quiz's
-// rules, config/rules/quiz.json, are read by rules.mjs alone.
+// Page configuration supplies the quiz heading, review states and sound settings.
 import { openSourceFiles } from "../../../scripts/repository/source-files.mjs";
 import { join } from "node:path";
 import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from "./paths.mjs";

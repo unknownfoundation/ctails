@@ -1,4 +1,5 @@
 // One encoded web search from the visible facts of an answer, section or entry.
+import { REPLACEMENT_NOT_RECORDED } from "../../consts/replacement-status.mjs";
 import {
 	WEB_SEARCH_ENABLED,
 	WEB_SEARCH_MAX_LENGTH,
@@ -106,9 +107,9 @@ function buildEntrySlots(subject, word) {
 	);
 	const state = readWebSearchField(subject.state, "state");
 	const destination = cleanWebSearchText(subject.destination);
-	if (!destination && replacement !== "not-recorded")
+	if (!destination && replacement !== REPLACEMENT_NOT_RECORDED)
 		throw new Error("Empty Search the web field destination");
-	if (destination && replacement === "not-recorded")
+	if (destination && replacement === REPLACEMENT_NOT_RECORDED)
 		throw new Error("Unexpected Search the web destination");
 	return {
 		rule,

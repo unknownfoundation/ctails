@@ -2,7 +2,7 @@
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/scene/creature-motion.mjs";
+import "../../../src/cloudforest/features/table/managers/creature-motion.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -45,7 +45,11 @@ function creatureTable({ motion = true, soundOn = true } = {}) {
 	const table = {};
 	const creatures = Object.values(drawings);
 	runForestModules(
-		[resolveSourceUrl("src/cloudforest/managers/scene/creature-motion.mjs")],
+		[
+			resolveSourceUrl(
+				"src/cloudforest/features/table/managers/creature-motion.mjs",
+			),
+		],
 		"\nbindCreatures();",
 		{
 			table,

@@ -6,12 +6,12 @@ import {
 	KIND_COST,
 	prepareServicePanels,
 	listUseRecords,
-} from "../reference/card-sections.mjs";
+} from "../engine/card-sections.mjs";
 import { areas } from "./read-reference.mjs";
 import { buildAreaPagePath, buildCardPagePath } from "./paths.mjs";
 import { resolveAreaCycle } from "./plate-cycles.mjs";
-import { prepareSideNavigation } from "../managers/navigation/side-navigation.mjs";
-import { prepareBowlLetters } from "../managers/scene/bowl-layout.mjs";
+import { prepareSideNavigation } from "../engine/side-navigation.mjs";
+import { prepareBowlLetters } from "../engine/bowl-layout.mjs";
 
 export function prepareReferenceNavigation(page) {
 	return prepareSideNavigation(page, areas, {

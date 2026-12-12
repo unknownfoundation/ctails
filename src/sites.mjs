@@ -1,9 +1,13 @@
+// Match the order in the family bar. The Node registry loads a renderer only when it is called.
 import { PAGE_CONFIG as soupPages } from "./cloudsoup/pages/config.mjs";
 import { PAGE_CONFIG as balloonPages } from "./cloudballoon/pages/config.mjs";
-import { PAGE_CONFIG as forestPages } from "./cloudforest/pages/config.mjs";
+import {
+	COMPONENT_STYLE_FILE,
+	PAGE_CONFIG as forestPages,
+	SCREEN_STYLE_FILE,
+} from "./cloudforest/pages/config.mjs";
+import { TABLE_STYLE_FILE } from "./cloudforest/pages/resource-addresses.mjs";
 import { PAGE_CONFIG as sunsetPages } from "./cloudsunset/pages/config.mjs";
-
-// Match the order in the family bar. The Node registry loads a renderer only when it is called.
 export const SITES = Object.freeze({
 	cloudsoup: Object.freeze({
 		config: soupPages,
@@ -41,13 +45,13 @@ export const SITES = Object.freeze({
 		scripts: Object.freeze({
 			entry: "src/cloudforest/app.mjs",
 			deferred: Object.freeze({
-				entry: "src/cloudforest/board-views.mjs",
+				entry: "src/cloudforest/features/table/board-views.mjs",
 			}),
 		}),
 		screenStyles: Object.freeze({
-			"components.css": "src/cloudforest/styles/components.css",
-			"table.css": "src/cloudforest/styles/table.css",
-			"screens.css": "src/cloudforest/styles/screens.css",
+			[COMPONENT_STYLE_FILE]: "src/cloudforest/styles/components.css",
+			[TABLE_STYLE_FILE]: "src/cloudforest/styles/table.css",
+			[SCREEN_STYLE_FILE]: "src/cloudforest/styles/screens.css",
 		}),
 		renderPages: async (settings, args) =>
 			(await import("./cloudforest/pages/render-pages.mjs")).renderPages(

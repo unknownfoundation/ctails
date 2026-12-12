@@ -1,10 +1,10 @@
 // Render command options and check purposes from the command headers, and selection from the selector's rules.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ALL_PRODUCTS } from "../build/places.mjs";
 import { checkFiles } from "../check/all.mjs";
 import { selectionTable } from "../test/selection-map.mjs";
 import { discoverTests } from "../test/suites.mjs";
+import { COMMANDS } from "./repository-commands.mjs";
 
 const COMMAND = /^(?:node |python3? )/;
 const CHECK_GROUPS = {
@@ -44,50 +44,6 @@ const CHECK_GROUPS = {
 		"mentions",
 		"names",
 	],
-};
-const COMMANDS = {
-	"Build Commands": {
-		"build:assemble": "scripts/build/site.mjs",
-		"build:styles": "scripts/build/css.mjs",
-		"build:scripts": "scripts/build/js.mjs",
-		"build:resources": "scripts/build/dist.mjs",
-		serve: "scripts/serve.mjs",
-	},
-	"Test Commands": {
-		"test:select": "scripts/test/tests-for-change.mjs",
-		"build:golden": "scripts/test/build-golden.mjs",
-	},
-	"Browser Commands": {
-		"browser:addresses": "tests/addresses/run.mjs",
-		"browser:frames": "tests/frames/run.mjs",
-		"browser:geometry": "tests/geometry/run.mjs",
-		"browser:geometry-proof": "tests/geometry/prove.mjs",
-		"browser:loader": "tests/loader/run.mjs",
-		"browser:motion": "tests/motion/run.mjs",
-		"browser:presses": "tests/presses/run.mjs",
-		"browser:shards": "tests/lib/shards.mjs",
-	},
-	"Review Commands": {
-		"browser:capture": "scripts/look/capture.mjs",
-		"browser:markup": "scripts/look/dump.mjs",
-		"browser:review": "tests/lib/review-page.mjs",
-		"inventory:styles": "scripts/inventory/unused-css.mjs",
-		"inventory:style-audit": "scripts/inventory/style-audit/audit.mjs",
-		"inventory:weight": "scripts/inventory/weight-by-kind.mjs",
-		"journal:add": "scripts/changes/add.mjs",
-		"journal:page": "scripts/changes/page.mjs",
-		"runs:forest": "scripts/test/forest-runs.mjs",
-		"test:changed-pages": "scripts/test/changed-pages.mjs",
-		"test:mutate": "scripts/test/mutate.mjs",
-		"test:pages": "tests/pages/run.mjs",
-		"test:tree": "tests/pages/same-tree.mjs",
-	},
-	"Generate Commands": {
-		"generate:docs": "scripts/generate/docs.mjs",
-		"generate:fonts": "scripts/generate/fetch-fonts.py",
-		"generate:schema": "scripts/generate/schema.mjs",
-		"generate:wordmarks": "scripts/generate/wordmarks.py",
-	},
 };
 
 function header(root, path) {
@@ -129,14 +85,17 @@ function usages(root, path) {
 	return result;
 }
 
-function synopsis(root, alias, path) {
+function synopsis(root, path, npmCommand) {
 	return usages(root, path).map((options) => {
-		if (alias === "browser:frames")
+		if (path === "tests/frames/run.mjs")
 			options = options.replace(
 				" [any same.mjs flag]",
 				" [--out=<folder>] [--max-bytes=<capture-budget>]",
 			);
-		return "npm run " + alias + (options ? " -- " + options : "");
+		const entry = npmCommand
+			? "npm run " + npmCommand + (options ? " --" : "")
+			: "node " + path;
+		return entry + (options ? " " + options : "");
 	});
 }
 
@@ -180,26 +139,26 @@ export function repositoryDocs(root) {
 
 	const commandDoc = "docs/development/commands.md";
 	let catalogue = readFileSync(join(root, commandDoc), "utf8");
-	for (const [name, aliases] of Object.entries(COMMANDS)) {
-		const calls = Object.entries(aliases).flatMap(([alias, path]) =>
-			synopsis(root, alias, path),
+	for (const [name, entries] of Object.entries(COMMANDS)) {
+		const calls = entries.flatMap(([path, npmCommand]) =>
+			synopsis(root, path, npmCommand),
 		);
 		if (name === "Build Commands") {
-			calls.unshift(
-				"npm run build",
-				"npm run build:product -- <" + ALL_PRODUCTS.join("|") + ">",
-			);
+			calls.unshift("npm run build");
 		}
 		if (name === "Test Commands") {
 			const checkTests = discoverTests(root, "tests/integration/checks", [
 				".test.mjs",
 			]);
 			calls.unshift(
-				"npm test",
-				"npm run test:suite -- unit|build|all",
-				"npm run test:git",
-				"npm run test:file -- <file>",
-				...checkTests.map((file) => "npm run test:file -- " + file),
+				"npm test -- unit|change|smoke|full",
+				"node scripts/test/suites.mjs unit|build|all",
+				"node scripts/test/git.mjs",
+				"node scripts/build/node-version.mjs && node --test <file>",
+				...checkTests.map(
+					(file) =>
+						"node scripts/build/node-version.mjs && node --test " + file,
+				),
 				"npm run check",
 			);
 			for (const [check, path] of Object.entries(checks)) {
@@ -211,7 +170,7 @@ export function repositoryDocs(root) {
 		}
 		if (name === "Browser Commands")
 			calls.unshift(
-				"npm run browser:suite -- look|table|all [--dry-run] [node test flags]",
+				"node scripts/test/browser.mjs look|table|all [--dry-run] [node test flags]",
 			);
 		catalogue = section(
 			commandDoc,

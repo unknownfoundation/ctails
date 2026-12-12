@@ -18,6 +18,12 @@ const SOURCE_CHECKS = ["domains", "layout", "magic", "leftovers", "locales"];
 const VISUAL = ["frames", "geometry", "presses"];
 const RUNTIME = ["frames", "motion", "presses"];
 const MATCH = (pattern) => new RegExp(pattern.replaceAll("<site>", SITE));
+export const SITE_FEATURE_VIEW = MATCH(
+	"^src/(?:<site>/features/[^/]+/(?:views/|[^/]+-view\\.mjs$)|cloudforest/features/about/about\\.mjs$)",
+);
+const MARKUP_PATH = MATCH(
+	"^(?:src/<site>/(?:build\\.mjs$|pages/|assets/|(?:components|views|styles|shared)/|(?:styles/)?[^/]+\\.?tokens\\.json$)|src/shared/assets/)",
+);
 const DOCUMENTATION_INPUT_PATH = MATCH(
 	"^scripts/generate/|^scripts/test/|^src/<site>/(?:pages\\.json$|assets/assets\\.json$|(?:config|consts)/keyboard\\.json$|config/(?:rules/|quiz-rules\\.json$))|^tests/(?:presses|motion)/[^/]+\\.json$",
 );
@@ -37,7 +43,7 @@ export const LOADER_BUILDERS = new Set([
 	"scripts/build/dist.mjs",
 ]);
 const LOADER_SOURCE = MATCH(
-	"^(?:src/shared/features/loader\\.m?js$|scripts/build/parts\\.mjs$|src/<site>/(?:(?:lib|adapters)/load-areas\\.mjs$|(?:features/|managers/search/)(?:search|search-results)\\.(?:js|mjs)$))",
+	"^(?:src/shared/features/loader\\.m?js$|scripts/build/parts\\.mjs$|src/<site>/(?:(?:lib|adapters)/load-areas\\.mjs$|(?:features/search/|engine/)(?:search-manager|search-results)\\.(?:js|mjs)$))",
 );
 
 export const SELECTION_RULES = Object.freeze([
@@ -108,7 +114,7 @@ export const SELECTION_RULES = Object.freeze([
 	{
 		change: "A rule, engine or saved position",
 		match: MATCH(
-			"^src/<site>/(?:config/|(?:lib|engine|reference|chronology)/)",
+			"^src/<site>/(?:config/|(?:lib|engine|reference|chronology|consts)/)|^src/cloudsunset/adapters/register-page\\.mjs$",
 		),
 		checks: ["rules"],
 		detail:
@@ -122,7 +128,7 @@ export const SELECTION_RULES = Object.freeze([
 	{
 		change: "A Cloud Forest played-game input",
 		match: MATCH(
-			"^src/cloudforest/config/(?:forest-runs\\.json|site\\.json|rules/)|^data/cloudforest/deck/(?:areas|cards)\\.json",
+			"^src/cloudforest/(?:(?:build|pages)/rules\\.mjs$|engine/|config/(?:forest-runs\\.json|site\\.json|rules/))|^data/cloudforest/deck/(?:areas|cards)\\.json|^scripts/(?:lib/forest-run[^/]*|test/forest-runs)\\.mjs$",
 		),
 		units: [
 			"tests/unit/scripts/forest-runs.test.mjs",
@@ -141,9 +147,7 @@ export const SELECTION_RULES = Object.freeze([
 	},
 	{
 		change: "A page, word or drawing",
-		match: MATCH(
-			"^(?:src/<site>/(?:build\\.mjs$|pages/|assets/|(?:components|views|styles)/|(?:styles/)?[^/]+\\.?tokens\\.json$)|src/shared/assets/)",
-		),
+		matchPath: (path) => MARKUP_PATH.test(path) || SITE_FEATURE_VIEW.test(path),
 		when: "markup",
 		checks: [...CONTENT_CHECKS, "assets", ...SOURCE_CHECKS],
 		units: ["@built"],
@@ -162,7 +166,7 @@ export const SELECTION_RULES = Object.freeze([
 	{
 		change: "A script, sound or resource a page loads",
 		match: MATCH(
-			"^(?:src/<site>/(?:(?:components|views|styles)/|(?:consts|config)/|(?:features|managers|adapters)/|(?:lib|engine|reference|chronology)/|(?:styles/)?[^/]+\\.?tokens\\.json$|pages/render-pages\\.mjs$|[^/]+\\.mjs$)|src/(?:family|shared)/|scripts/build/)",
+			"^(?:src/<site>/(?:(?:components|views|styles)/|(?:consts|config)/|(?:features|managers|adapters|shared)/|(?:lib|engine|reference|chronology)/|(?:styles/)?[^/]+\\.?tokens\\.json$|pages/render-pages\\.mjs$|[^/]+\\.mjs$)|src/(?:family|shared)/|scripts/build/)",
 		),
 		when: "bundled",
 		checks: [
@@ -182,7 +186,7 @@ export const SELECTION_RULES = Object.freeze([
 	{
 		change: "A build-time template, adapter or site setting",
 		match: MATCH(
-			"^(?:src/<site>/(?:config/|(?:lib|engine|reference|chronology|pages|adapters)/)|src/(?:family|shared)/(?:components|views|config|lib)/|scripts/build/)",
+			"^(?:src/<site>/(?:config/|(?:lib|engine|reference|chronology|pages|adapters|consts)/)|src/(?:family|shared)/(?:components|views|config|lib)/|scripts/build/)",
 		),
 		when: "buildSource",
 		checks: CONTENT_CHECKS,
@@ -209,7 +213,7 @@ export const SELECTION_RULES = Object.freeze([
 		change:
 			"A public product’s source or registry, a shared file, or the address suite",
 		match: MATCH(
-			"^(?:data/<site>/|src/<site>/(?:(?:components|views|styles)/|(?:consts|config)/|(?:features|managers|adapters)/|(?:lib|engine|reference|chronology)/|(?:styles/)?[^/]+\\.?tokens\\.json$|pages/|assets/|supplements/|locales/|(?:[^/]+\\.mjs|build\\.js|pages\\.json)$)|src/(?:family|shared)/|tests/addresses/(?!visibility/)|tests/lib/browser\\.mjs$|tests/(?:presses|motion)/cloudforest\\.json$|scripts/test/browser\\.mjs$)",
+			"^(?:data/<site>/|src/<site>/(?:(?:components|views|styles)/|(?:consts|config)/|(?:features|managers|adapters|shared)/|(?:lib|engine|reference|chronology)/|(?:styles/)?[^/]+\\.?tokens\\.json$|pages/|assets/|supplements/|locales/|(?:[^/]+\\.mjs|build\\.js|pages\\.json)$)|src/(?:family|shared)/|tests/addresses/(?!visibility/)|tests/lib/browser\\.mjs$|tests/(?:presses|motion)/cloudforest\\.json$|scripts/test/browser\\.mjs$)",
 		),
 		browser: ["addresses"],
 		build: true,

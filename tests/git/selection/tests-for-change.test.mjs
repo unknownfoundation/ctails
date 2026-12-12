@@ -1,4 +1,5 @@
 // Select tests and checks for isolated source, registry and documentation changes.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { writeFixtureSiteRegistry } from "../../lib/site-registry.mjs";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -14,6 +15,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+initializePageInputs();
 
 const SCRIPT = fileURLToPath(
 	new URL("../../../scripts/test/tests-for-change.mjs", import.meta.url),
@@ -122,6 +125,41 @@ it("an engine change selects transitive consumers and the browser bundle for its
 	assert.ok(plan.browser.every((row) => row.site === "cloudballoon"));
 });
 
+for (const [site, view, checks] of [
+	["cloudsoup", "reference/views/overview", ["robots"]],
+	["cloudforest", "rules/views/game-cards", ["assets"]],
+	["cloudforest", "about/about", ["assets", "robots"]],
+	["cloudballoon", "quiz/views/home", ["texts"]],
+]) {
+	it(`selects markup proof when ${site} changes only ${view}`, (t) => {
+		const { git, run, write } = fixture(t);
+		const subject = `src/${site}/features/${view}.mjs`;
+		const proof = `tests/unit/${site}/render-page.build.mjs`;
+		if (site === "cloudforest") write(`src/${site}/pages/config.mjs`, "{}");
+		write(subject, 'export const page = "<main>Before</main>";');
+		write(proof, "// A page-rendering test.");
+		for (const check of checks)
+			write(`scripts/check/${check}.mjs`, "// A content check.");
+		git("add", ".");
+		const tree = git("write-tree");
+		write(subject, 'export const page = "<main>After</main>";');
+		const result = run(tree, "--json");
+		assert.equal(result.status, 0, result.stderr);
+		const plan = JSON.parse(result.stdout);
+		for (const name of checks)
+			assert.ok(
+				plan.checks.some((check) => check.name === name),
+				name,
+			);
+		assert.ok(plan.units.includes(proof));
+		assert.ok(
+			plan.browser.some(
+				(check) => check.runner === "geometry" && check.site === site,
+			),
+		);
+	});
+}
+
 it("selects actual imports through a chain and ignores import lookalikes in comments", (t) => {
 	const { git, run, write } = fixture(t);
 	const source = "src/cloudballoon/lib/engine.mjs";
@@ -149,9 +187,9 @@ it("selects actual imports through a chain and ignores import lookalikes in comm
 
 for (const [test, subject] of [
 	["address", "adapters/address.mjs"],
-	["browser-stores", "managers/table/table-opening.mjs"],
-	["saved-game", "managers/setup/areas.mjs"],
-	["sound", "managers/table/sound-cues.mjs"],
+	["browser-stores", "features/table/managers/table-opening.mjs"],
+	["saved-game", "features/setup/managers/areas.mjs"],
+	["sound", "features/table/managers/sound-cues.mjs"],
 ])
 	it("selects the Forest " + test + " probe when its subject changes", (t) => {
 		const { git, run, write } = fixture(t);
@@ -159,6 +197,13 @@ for (const [test, subject] of [
 		const proof = "tests/unit/cloudforest/" + test + ".test.mjs";
 		write("src/cloudforest/pages/config.mjs", "{}");
 		write(file, "export const ready = true;");
+		write(
+			"tests/unit/cloudforest/module-probe.mjs",
+			readFileSync(
+				new URL("../../unit/cloudforest/module-probe.mjs", import.meta.url),
+				"utf8",
+			),
+		);
 		write(
 			proof,
 			readFileSync(new URL("../../../" + proof, import.meta.url), "utf8"),
@@ -410,7 +455,10 @@ for (const input of [
 			assert.ok(
 				commands.stdout
 					.split("\n")
-					.includes("npm run test:file -- " + expected.join(" ")),
+					.includes(
+						"node scripts/build/node-version.mjs && node --test " +
+							expected.join(" "),
+					),
 				commands.stdout,
 			);
 		},
@@ -507,20 +555,22 @@ it("RP.01 selects changed-address reports and uses them for browser runs at 360 
 	const commands = result.stdout.trim().split("\n");
 	assert.ok(
 		commands.includes(
-			'npm run test:changed-pages -- cloudballoon --against="$REFERENCE" --list=reports/addresses/changed-cloudballoon.txt',
+			'node scripts/test/changed-pages.mjs cloudballoon --against="$REFERENCE" --list=reports/addresses/changed-cloudballoon.txt',
 		),
 	);
 	assert.deepEqual(
-		commands.filter((line) => line.startsWith("npm run browser:")),
+		commands.filter((line) =>
+			/^node tests\/(?:addresses|frames|geometry|presses)\//.test(line),
+		),
 		[
-			"npm run browser:addresses -- cloudballoon",
-			"npm run browser:addresses -- cloudsoup",
-			'npm run browser:frames -- cloudballoon --all --only=reports/addresses/changed-cloudballoon.txt --against="$REFERENCE" --views=360',
-			'npm run browser:frames -- cloudsoup --all --only=reports/addresses/changed-cloudsoup.txt --against="$REFERENCE" --views=360',
-			"npm run browser:geometry -- cloudballoon --only=reports/addresses/changed-cloudballoon.txt --views=360",
-			"npm run browser:geometry -- cloudsoup --only=reports/addresses/changed-cloudsoup.txt --views=360",
-			'npm run browser:presses -- cloudballoon --only=reports/addresses/changed-cloudballoon.txt --against="$REFERENCE" --views=360',
-			'npm run browser:presses -- cloudsoup --only=reports/addresses/changed-cloudsoup.txt --against="$REFERENCE" --views=360',
+			"node tests/addresses/run.mjs cloudballoon",
+			"node tests/addresses/run.mjs cloudsoup",
+			'node tests/frames/run.mjs cloudballoon --all --only=reports/addresses/changed-cloudballoon.txt --against="$REFERENCE" --views=360',
+			'node tests/frames/run.mjs cloudsoup --all --only=reports/addresses/changed-cloudsoup.txt --against="$REFERENCE" --views=360',
+			"node tests/geometry/run.mjs cloudballoon --only=reports/addresses/changed-cloudballoon.txt --views=360",
+			"node tests/geometry/run.mjs cloudsoup --only=reports/addresses/changed-cloudsoup.txt --views=360",
+			'node tests/presses/run.mjs cloudballoon --only=reports/addresses/changed-cloudballoon.txt --against="$REFERENCE" --views=360',
+			'node tests/presses/run.mjs cloudsoup --only=reports/addresses/changed-cloudsoup.txt --against="$REFERENCE" --views=360',
 		],
 	);
 });
@@ -532,10 +582,10 @@ it("generated quiz data selects local build, test and check commands", (t) => {
 	const result = run(tree);
 	assert.equal(result.status, 0, result.stderr);
 	const commands = result.stdout.trim().split("\n");
-	assert.ok(commands.includes("npm run build:product -- cloudballoon"));
+	assert.ok(commands.includes("node scripts/build/build.mjs cloudballoon"));
 	assert.ok(
 		commands.includes(
-			"npm run test:file -- tests/integration/checks/product-records.test.mjs tests/unit/cloudballoon/page-build.build.mjs",
+			"node scripts/build/node-version.mjs && node --test tests/integration/checks/product-records.test.mjs tests/unit/cloudballoon/page-build.build.mjs",
 		),
 	);
 	assert.ok(
@@ -568,18 +618,18 @@ it("prints the prerequisites before test paths and quotes path arguments for the
 	assert.equal(result.status, 0, result.stderr);
 	const commands = result.stdout.trim().split("\n");
 	const test =
-		"npm run test:file -- tests/integration/checks/product-records.test.mjs 'tests/unit/cloudballoon/area checks/quiz.build.mjs'";
+		"node scripts/build/node-version.mjs && node --test tests/integration/checks/product-records.test.mjs 'tests/unit/cloudballoon/area checks/quiz.build.mjs'";
 	assert.ok(commands.includes(test), result.stdout);
 	assert.ok(
-		commands.indexOf("npm run build:product -- cloudballoon") <
+		commands.indexOf("node scripts/build/build.mjs cloudballoon") <
 			commands.indexOf(test),
 	);
 	const list =
-		'npm run test:changed-pages -- cloudballoon --against="$REFERENCE" --list=reports/addresses/changed-cloudballoon.txt';
+		'node scripts/test/changed-pages.mjs cloudballoon --against="$REFERENCE" --list=reports/addresses/changed-cloudballoon.txt';
 	assert.ok(commands.includes(list), result.stdout);
 	assert.ok(
 		commands.indexOf(list) <
-			commands.findIndex((command) => command.startsWith("npm run browser:")),
+			commands.findIndex((command) => command.startsWith("node tests/")),
 	);
 });
 
@@ -641,15 +691,15 @@ it("builds the public products before assembly and checks the assembled links", 
 		.split("\n")
 		.filter(
 			(command) =>
-				command.startsWith("npm run build:") ||
+				command.split(" && ").at(-1).startsWith("node scripts/build/") ||
 				command.startsWith("npm run check -- links"),
 		);
 	assert.deepEqual(commands, [
-		"npm run build:product -- cloudballoon",
-		"npm run build:product -- cloudforest",
-		"npm run build:product -- cloudsoup",
-		"npm run build:product -- cloudsunset",
-		"npm run build:assemble",
+		"node scripts/build/build.mjs cloudballoon",
+		"node scripts/build/build.mjs cloudforest",
+		"node scripts/build/build.mjs cloudsoup",
+		"node scripts/build/build.mjs cloudsunset",
+		"node scripts/build/site.mjs",
 		"npm run check -- links --assembled=dist",
 	]);
 });
@@ -668,7 +718,7 @@ it("a renamed app source prints the byte comparison from the site root", (t) => 
 			.trim()
 			.split("\n")
 			.includes(
-				'npm run test:pages -- cloudballoon --against="$REFERENCE" --strict',
+				'node tests/pages/run.mjs cloudballoon --against="$REFERENCE" --strict',
 			),
 	);
 });
@@ -685,12 +735,12 @@ it("C08 credits a cross-product rename to both names and keeps adds and deletes 
 		return result.stdout
 			.trim()
 			.split("\n")
-			.filter((command) => command.startsWith("npm run test:pages -- "));
+			.filter((command) => command.startsWith("node tests/pages/run.mjs "));
 	};
 	git("mv", oldPath, newPath);
 	assert.deepEqual(compare(), [
-		'npm run test:pages -- cloudballoon --against="$REFERENCE" --strict',
-		'npm run test:pages -- cloudsoup --against="$REFERENCE" --strict',
+		'node tests/pages/run.mjs cloudballoon --against="$REFERENCE" --strict',
+		'node tests/pages/run.mjs cloudsoup --against="$REFERENCE" --strict',
 	]);
 
 	rmSync(join(root, newPath));
@@ -710,7 +760,10 @@ it("a Forest interface change selects its table suite once as a browser run", (t
 		"src/cloudforest/components/table/table.css",
 		"button { color: blue; }",
 	);
-	write("src/cloudsoup/managers/search/search.js", "// Search controls");
+	write(
+		"src/cloudsoup/features/search/search-manager.js",
+		"// Search controls",
+	);
 	const result = run(tree, "--json");
 	assert.equal(result.status, 0, result.stderr);
 	const plan = JSON.parse(result.stdout);
@@ -722,8 +775,9 @@ it("a Forest interface change selects its table suite once as a browser run", (t
 
 	const commands = run(tree).stdout.trim().split("\n");
 	assert.equal(
-		commands.filter((command) => command === "npm run browser:suite -- table")
-			.length,
+		commands.filter(
+			(command) => command === "node scripts/test/browser.mjs table",
+		).length,
 		1,
 	);
 });
@@ -754,16 +808,21 @@ for (const [path, measures] of [
 		const commands = run(tree);
 		assert.equal(commands.status, 0, commands.stderr);
 		assert.equal(
-			commands.stdout.includes("# Optional played games: npm run runs:forest"),
+			commands.stdout.includes(
+				"# Optional played games: node scripts/test/forest-runs.mjs",
+			),
 			Boolean(measures.length),
 		);
-		assert.doesNotMatch(commands.stdout, /^npm run runs:forest/m);
+		assert.doesNotMatch(
+			commands.stdout,
+			/^node scripts\/test\/forest-runs\.mjs/m,
+		);
 	});
 }
 
 for (const path of [
 	"src/cloudballoon/app.mjs",
-	"src/cloudballoon/views/page.mjs",
+	"src/cloudballoon/pages/page.mjs",
 	"src/cloudballoon/styles/page.css",
 	"data/cloudballoon/quiz.json",
 	"src/cloudballoon/pages.json",
@@ -783,7 +842,7 @@ for (const path of [
 		);
 		assert.ok(plan.build.includes("cloudballoon"));
 		const commands = run(tree).stdout.trim().split("\n");
-		assert.ok(commands.includes("npm run browser:addresses -- cloudballoon"));
+		assert.ok(commands.includes("node tests/addresses/run.mjs cloudballoon"));
 	});
 }
 

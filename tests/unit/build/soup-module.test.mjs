@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { ROOT } from "../../lib/roots.mjs";
 import { browserModulePaths } from "../../../scripts/build/browser-bundle.mjs";
-import * as referencePage from "../../../src/cloudsoup/reference-page.mjs";
+import * as referencePage from "../../../src/cloudsoup/adapters/reference-page.mjs";
 
 const manifest = readSiteBuild("cloudsoup");
 
@@ -12,8 +12,8 @@ it("Soup has one acyclic browser entry with no joined part list", () => {
 	assert.equal(typeof manifest.scripts.entry, "string");
 	assert.equal(manifest.scripts.parts, undefined);
 	const paths = browserModulePaths(ROOT, manifest.scripts.entry);
-	assert.ok(paths.includes("src/cloudsoup/reference-page.mjs"));
-	assert.ok(paths.includes("src/cloudsoup/managers/search/search.mjs"));
+	assert.ok(paths.includes("src/cloudsoup/adapters/reference-page.mjs"));
+	assert.ok(paths.includes("src/cloudsoup/features/search/search-manager.mjs"));
 	assert.ok(paths.every((path) => path.endsWith(".mjs")));
 });
 

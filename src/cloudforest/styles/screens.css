@@ -1,5 +1,6 @@
-@import "../views/dialogs.css";
-@import "../views/setup/game-choice.css";
-@import "../views/foot.css";
-@import "../views/setup/entrance.css";
-@import "../views/table/table.motion.css";
+@import "./conditions.tokens.json";
+@import "./dialogs.css";
+@import "../features/setup/views/game-choice.css";
+@import "./foot.css";
+@import "../features/setup/views/entrance.css";
+@import "../features/table/views/table.motion.css";

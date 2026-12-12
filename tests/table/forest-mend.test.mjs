@@ -1,12 +1,13 @@
 // The review's question, setup, rules and table cases at the two approved widths.
+import { initializePageInputs } from "../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { assertPauseActions, readPauseActions } from "./pause-actions.mjs";
 import { after, before, describe, it } from "node:test";
-import { buildScene as sceneOf } from "../../src/cloudforest/managers/table/table-scene.mjs";
+import { buildScene as sceneOf } from "../../src/cloudforest/features/table/managers/table-scene.mjs";
 import { lastCardGame } from "../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { lastCardTable, shared } from "../unit/cloudforest/sheet-table.mjs";
 import { pixelsAt } from "../lib/pixels.mjs";
-import { boardView } from "../../src/cloudforest/views/table/board-view.mjs";
+import { boardView } from "../../src/cloudforest/features/table/views/board-view.mjs";
 import { siteWord } from "../../src/cloudforest/pages/locales.mjs";
 import { TABLE_LAYOUT } from "../../src/cloudforest/pages/page-settings.mjs";
 import { E } from "../../src/shared/lib/escape.mjs";
@@ -22,6 +23,8 @@ import {
 	openTable,
 	setHandCount,
 } from "./table-page.mjs";
+
+initializePageInputs();
 
 const WIDTHS = [360, 1440];
 const TOLERANCE = 1;

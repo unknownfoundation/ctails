@@ -11,7 +11,7 @@ import { ABOUT_WORDS, readOwnWords, usedWordKeys } from "./locales.mjs";
 import { OUTPUT_FOLDER } from "./paths.mjs";
 import { problems, warn } from "../../../scripts/build/problems.mjs";
 import { buildRegisterModel } from "./register-model.mjs";
-import { renderPage } from "../views/page.mjs";
+import { renderPage } from "./page.mjs";
 import {
 	checkPage,
 	figuresInWords,

@@ -210,7 +210,9 @@ it("a guarded quiz entry binds the family keyboard once and only after initializ
 	const entry = "src/cloudballoon/app.mjs";
 	const tree = (calls) =>
 		makeTree({
-			"src/cloudballoon/pages/config.mjs": { scripts: { entry } },
+			"src/cloudballoon/pages/config.mjs": {
+				scripts: { entry, out: "cloudballoon/app.js" },
+			},
 			"src/shared/config/keyboard.json": {
 				keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
 			},
@@ -262,7 +264,13 @@ it("accepts a refusing Forest initializer guard but not a void Soup initializer 
 			"if (!main) return false; return true;",
 			0,
 		],
-		["cloudsoup", "reference-page.mjs", "initializeReferencePage", "", 1],
+		[
+			"cloudsoup",
+			"adapters/reference-page.mjs",
+			"initializeReferencePage",
+			"",
+			1,
+		],
 	]) {
 		const entry = "src/" + site + "/entry.mjs";
 		const root = makeTree({

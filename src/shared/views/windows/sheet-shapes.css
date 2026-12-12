@@ -20,7 +20,7 @@
 	position: static;
 	margin: var(--section-gap) auto;
 }
-/* Locking a page that scrolls keeps its scrollbar's room (features/scrollbar-room.js marks it); a page that fits has none. */
+/* Locking a page that scrolls keeps its scrollbar's room (as marked by page scrolling); a page that fits has none. */
 :root[data-page-scrolls] {
 	scrollbar-gutter: stable;
 }
@@ -113,7 +113,7 @@
 .dialog-sheet-actions > .btn:not(.btn-quiet) {
 	--button-min-block: var(--target-large);
 }
-@media (max-width: 47.99rem) {
+@media (--q-under-tablet) {
 	.dialog-sheet-actions > .btn {
 		--button-padding: var(--button-compact-padding);
 	}
@@ -162,7 +162,7 @@
 	overflow: auto;
 	overscroll-behavior: contain;
 }
-@media (max-width: 40rem) {
+@media (--q-phone) {
 	/* A retry inside a window remains reachable alongside that window's own actions. */
 	:is(
 		dialog.dialog-sheet:modal,

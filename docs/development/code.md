@@ -7,7 +7,7 @@ These rules govern code files, functions, values and errors.
 Keep the code's reason and order visible.
 
 - `file-header` — Open a code file with its enduring reason; comments explain why, not implementation. (review)
-- `file-mentions` — Keep machine paths, working folders, dates, plans, implementation history and agents out of authored code comments. [scanner]
+- `file-mentions` — Keep machine paths, working folders, dates, plans, implementation history and names of automated authors out of authored code comments. [scanner]
 - `file-order` — After the header and imports, put fixed non-callable constants, mutable module state, public then private callable bindings and terminal effects (entries only). Preserve initialization and execution order, including side-effectful initializers and manifests; resolve export-list aliases to declarations, not the export list. [scanner for imports and constants; review for the full order]
 - `file-decomposition` — Give decomposed parts distinct responsibilities; split stylesheets by concern. Do not split solely to satisfy a metric. (review)
 

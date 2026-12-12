@@ -1,15 +1,18 @@
 // Every game teaches its goal, turn, scoring or places, and finish in one sheet.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { CONFIG } from "../../../src/cloudforest/pages/page-settings.mjs";
 import { forest } from "../../../src/cloudforest/pages/page-data.mjs";
-import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/views/rules/rules.mjs";
+import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/features/rules/views/rules.mjs";
 import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
 import {
 	buildNumericRuleLine as numericRuleLine,
 	findRuleSheetProblems as ruleSheetProblems,
-} from "../../../src/cloudforest/views/rules/rule-sheet.mjs";
-import { renderGameCards as gameCards } from "../../../src/cloudforest/views/rules/game-cards.mjs";
+} from "../../../src/cloudforest/features/rules/views/rule-sheet.mjs";
+import { renderGameCards as gameCards } from "../../../src/cloudforest/features/rules/views/game-cards.mjs";
+
+initializePageInputs();
 
 describe("Forest rule sheets", () => {
 	it("FN.06 every game reads in the same three sections, and teaches the game, not the site", () => {

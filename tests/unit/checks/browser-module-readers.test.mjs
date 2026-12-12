@@ -5,7 +5,7 @@ import { makeTree, removeTrees, runCheck } from "./tree.mjs";
 
 const SITE = "src/cloudsunset/";
 const ENTRY = SITE + "register-entry.mjs";
-const CORE = SITE + "chronology/core.mjs";
+const CORE = SITE + "adapters/register-page.mjs";
 const FEATURE = SITE + "managers/register/find.mjs";
 const KEYBOARD = "src/shared/interaction/keyboard.mjs";
 const SOUND = "src/shared/sound/sound-preference.mjs";
@@ -31,13 +31,13 @@ function moduleTree(
 			keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
 		},
 		[ENTRY]:
-			'import { initializeRegister } from "./chronology/core.mjs"; import { bindKeyboard } from "../shared/interaction/keyboard.mjs"; import { bindFind } from "./managers/register/find.mjs"; export function startPage() { ' +
+			'import { initializeRegister } from "./adapters/register-page.mjs"; import { bindKeyboard } from "../shared/interaction/keyboard.mjs"; import { bindFind } from "./managers/register/find.mjs"; export function startPage() { ' +
 			start +
 			" }",
 		[CORE]:
 			'export const PARAM = { find: "find" }; export function initializeRegister() { if (!document.querySelector("#filter")) return false; return true; }',
 		[FEATURE]:
-			'import { PARAM } from "../../chronology/core.mjs"; import { onKey } from "../../../shared/interaction/keyboard.mjs"; export function bindFind() { onKey("find", () => PARAM.find); ' +
+			'import { PARAM } from "../../adapters/register-page.mjs"; import { onKey } from "../../../shared/interaction/keyboard.mjs"; export function bindFind() { onKey("find", () => PARAM.find); ' +
 			feature +
 			" }",
 		[KEYBOARD]:
@@ -175,7 +175,7 @@ for (const [behavior, calls, expected] of [
 	it("keyboard " + behavior, () => {
 		const site = "src/cloudsoup/";
 		const entry = site + "reference-entry.mjs";
-		const core = site + "reference-page.mjs";
+		const core = site + "adapters/reference-page.mjs";
 		const tree = makeTree({
 			[site + "pages/config.mjs"]: {
 				scripts: { out: "cloudsoup/app.js", entry },
@@ -185,7 +185,7 @@ for (const [behavior, calls, expected] of [
 				keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
 			},
 			[entry]:
-				'import { initializeReference } from "./reference-page.mjs"; import { bindKeyboard } from "../shared/interaction/keyboard.mjs"; function initializeRegister() {} export function startPage() { ' +
+				'import { initializeReference } from "./adapters/reference-page.mjs"; import { bindKeyboard } from "../shared/interaction/keyboard.mjs"; function initializeRegister() {} export function startPage() { ' +
 				calls +
 				" }",
 			[core]:

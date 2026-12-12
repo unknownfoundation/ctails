@@ -54,7 +54,7 @@ export function buildLadderReviewPosition(params) {
 	if (state === "signal30") return position.firstWarning();
 	if (COVER_STATES.includes(state)) return position.cover(state);
 	if (state === "up") answer(VERDICT_RIGHT);
-	if (state === "down" || state === "stay") answer("wrong");
+	if (state === "down" || state === "stay") answer(VERDICT_WRONG);
 	if (state === "late") answer("late");
 	if (state === "shown") move("show");
 	return position.table;

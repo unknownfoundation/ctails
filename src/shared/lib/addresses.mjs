@@ -53,7 +53,7 @@ export function makeDomId(id, part = null) {
 	return part === null ? encodedId : encodedId + DOM_ID_PART_SEPARATOR + part;
 }
 
-function checkAddressPagePath(functionName, argument, path) {
+function requireAddressPagePath(functionName, argument, path) {
 	const segments = typeof path === "string" ? path.split("/") : [];
 	if (
 		typeof path !== "string" ||
@@ -68,6 +68,7 @@ function checkAddressPagePath(functionName, argument, path) {
 			path,
 		);
 	}
+	return path;
 }
 
 // the way from the page a link stands on to the page it names, both paths under the same root
@@ -120,7 +121,7 @@ export function buildAddress({
 	anchor = null,
 	part = null,
 }) {
-	checkAddressPagePath("buildAddress", "page", page);
+	const pagePath = requireAddressPagePath("buildAddress", "page", page);
 	if (base !== null && (typeof base !== "string" || base === ""))
 		throw refuseAddressArgument(
 			"buildAddress",
@@ -130,10 +131,10 @@ export function buildAddress({
 		);
 	let path;
 	if (base === null) {
-		checkAddressPagePath("buildAddress", "from", from);
-		path = buildRelativeAddressPath(from, page);
+		const fromPath = requireAddressPagePath("buildAddress", "from", from);
+		path = buildRelativeAddressPath(fromPath, pagePath);
 	} else {
-		path = `${base.replace(/\/+$/, "")}/${page}`;
+		path = `${base.replace(/\/+$/, "")}/${pagePath}`;
 	}
 	if (anchor !== null && (typeof anchor !== "string" || anchor === ""))
 		throw refuseAddressArgument(

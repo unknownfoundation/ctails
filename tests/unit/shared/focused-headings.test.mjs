@@ -33,7 +33,7 @@ it("no site draws a focus ring on a heading that a window focuses when it opens"
 it("Sunset’s schedule links fill their tiles instead of shrinking to their words", () => {
 	const css = readFileSync(
 		resolveSourceUrl(
-			new URL("cloudsunset/views/register/entry-groups.css", apps),
+			new URL("cloudsunset/features/register/views/entry-groups.css", apps),
 		),
 		"utf8",
 	);
@@ -54,7 +54,7 @@ it("a stretched link button keeps its words on its axis and a fitted one keeps i
 	);
 	const sunset = readFileSync(
 		resolveSourceUrl(
-			new URL("cloudsunset/views/register/entry-groups.css", apps),
+			new URL("cloudsunset/features/register/views/entry-groups.css", apps),
 		),
 		"utf8",
 	);

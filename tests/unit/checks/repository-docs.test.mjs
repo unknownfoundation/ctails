@@ -64,11 +64,11 @@ describe("repository command references", () => {
 		const [[, reference]] = repositoryDocs(root);
 		assert.match(
 			reference,
-			/^npm run test:file -- tests\/integration\/checks\/sample\.test\.mjs$/m,
+			/^node scripts\/build\/node-version\.mjs && node --test tests\/integration\/checks\/sample\.test\.mjs$/m,
 		);
 		assert.doesNotMatch(
 			reference,
-			/test:file -- tests\/integration\/checks\/product-records\.test\.mjs/,
+			/--test tests\/integration\/checks\/product-records\.test\.mjs/,
 		);
 	});
 
@@ -77,7 +77,8 @@ describe("repository command references", () => {
 			.split("\n")
 			.find(
 				(line) =>
-					line.startsWith("npm run test:tree --") && line.includes("--list="),
+					line.startsWith("node tests/pages/same-tree.mjs") &&
+					line.includes("--list="),
 			);
 		assert.match(synopsis ?? "", /--list=<output-file>/);
 	});
@@ -85,7 +86,7 @@ describe("repository command references", () => {
 	it("CB.08 lists each browser suite and its dry-run option", () => {
 		assert.match(
 			commands,
-			/npm run browser:suite -- look\|table\|all \[--dry-run\]/,
+			/node scripts\/test\/browser\.mjs look\|table\|all \[--dry-run\]/,
 		);
 	});
 
@@ -93,7 +94,7 @@ describe("repository command references", () => {
 		it(`shows the browser width argument for ${runner}`, () => {
 			const synopsis = commands
 				.split("\n")
-				.find((line) => line.startsWith(`npm run browser:${runner} --`));
+				.find((line) => line.startsWith(`node tests/${runner}/run.mjs `));
 			assert.ok(synopsis?.includes("[--views=<widths>]"), synopsis);
 		});
 	}

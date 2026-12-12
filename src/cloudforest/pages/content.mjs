@@ -7,89 +7,85 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { SOURCE_ROOT, APP } from "./paths.mjs";
 import { validate } from "../../../scripts/build/schema.mjs";
-import { CONFIG, DECK } from "./page-settings.mjs";
+import { CONFIG, DECK, initializePageSettings } from "./page-settings.mjs";
 import { buildRankFactsFromBands } from "../engine/deck/deck-vocabulary.mjs";
 import { warn } from "../../../scripts/build/problems.mjs";
 
 const QUESTION_NOUN = "question";
 const SERVICE_NOUN = "service";
-const readData = (name) =>
-	JSON.parse(
+let fieldOrder,
+	exportedRuleBook,
+	aboutCredits,
+	SERVICES,
+	CARDS,
+	QUESTIONS,
+	ANIMALS,
+	PLAYERS,
+	TYPING,
+	SEATS,
+	OWL_BOARD_LINES,
+	OWL_VARIANTS,
+	RULE_SECTIONS,
+	findService,
+	findPlayer,
+	findQuestion,
+	findTableCard,
+	prints,
+	rankFactsByRank;
+
+export function initializePageContent() {
+	if (rankFactsByRank) return;
+	initializePageSettings();
+	fieldOrder = readData("display/fields");
+	exportedRuleBook = readData("rules/book");
+	const read = (name) => readOrderedRecord("review/" + name);
+	aboutCredits = readOrderedRecord("about/credits");
+	SERVICES = read("services");
+	CARDS = read("cards");
+	QUESTIONS = read("questions");
+	({ animals: ANIMALS, players: PLAYERS, typing: TYPING } = read("players"));
+	SEATS = read("seats");
+	const owlLocale = JSON.parse(
+		openSourceFiles(SOURCE_ROOT).read(join(APP, "locales", "owl.json"), "utf8"),
+	);
+	const {
+		table: tableLines,
+		pause: pauseLines,
+		detail,
+		receipt,
+		...gameLines
+	} = owlLocale;
+	OWL_BOARD_LINES = Object.freeze(
+		buildOwlVariants({ table: tableLines, pause: pauseLines }, 1),
+	);
+	OWL_VARIANTS = Object.freeze(
+		buildOwlVariants(gameLines, CONFIG.owl.minimumVariants),
+	);
+	RULE_SECTIONS = JSON.parse(
 		openSourceFiles(SOURCE_ROOT).read(
-			join(SOURCE_ROOT, DATA_FOLDER, "cloudforest", name + ".json"),
+			join(
+				SOURCE_ROOT,
+				DATA_FOLDER,
+				"cloudforest/content",
+				"rule-sections.json",
+			),
 			"utf8",
 		),
 	);
-const fieldOrder = readData("display/fields");
-const exportedRuleBook = readData("rules/book");
-const read = (name) => readOrderedRecord("review/" + name);
-export const aboutCredits = readOrderedRecord("about/credits");
+
+	findService = createIdLookup(SERVICES, SERVICE_NOUN);
+	findPlayer = createIdLookup(PLAYERS, "player");
+	findQuestion = createIdLookup(QUESTIONS, QUESTION_NOUN);
+	findTableCard = createIdLookup(CARDS.table, "card");
+	prints = new Map(DECK.ranks.map(({ rank, print }) => [rank, print]));
+	rankFactsByRank = buildRankFactsFromBands(exportedRuleBook.rank_bands);
+}
+
 export const stripServicePrefix = (name) =>
 	name.replace(/^(?:Amazon|AWS) /, "");
-const SERVICES = read("services");
-const CARDS = read("cards");
-const QUESTIONS = read("questions");
-const { animals: ANIMALS, players: PLAYERS, typing: TYPING } = read("players");
-const SEATS = read("seats");
-const owlLocale = JSON.parse(
-	openSourceFiles(SOURCE_ROOT).read(join(APP, "locales", "owl.json"), "utf8"),
-);
-const {
-	table: tableLines,
-	pause: pauseLines,
-	detail,
-	receipt,
-	...gameLines
-} = owlLocale;
-export const OWL_BOARD_LINES = Object.freeze(
-	buildOwlVariants({ table: tableLines, pause: pauseLines }, 1),
-);
-export const OWL_VARIANTS = Object.freeze(
-	buildOwlVariants(gameLines, CONFIG.owl.minimumVariants),
-);
-const RULE_SECTIONS = JSON.parse(
-	openSourceFiles(SOURCE_ROOT).read(
-		join(SOURCE_ROOT, DATA_FOLDER, "cloudforest/content", "rule-sections.json"),
-		"utf8",
-	),
-);
 
-const createIdLookup = (list, what) => {
-	const recordsById = new Map(list.map((record) => [record.id, record]));
-	return (id) => {
-		const record = recordsById.get(id);
-		if (record) return record;
-		warn(`no ${what} ${id}`);
-		return {};
-	};
-};
-const findService = createIdLookup(SERVICES, SERVICE_NOUN);
-const findPlayer = createIdLookup(PLAYERS, "player");
-const findQuestion = createIdLookup(QUESTIONS, QUESTION_NOUN);
-const findTableCard = createIdLookup(CARDS.table, "card");
-const prints = new Map(DECK.ranks.map(({ rank, print }) => [rank, print]));
-export const rankFactsByRank = buildRankFactsFromBands(
-	exportedRuleBook.rank_bands,
-);
 export const resolvePlayerWordKey = (playerRecord) =>
 	"review.players." + PLAYERS.indexOf(playerRecord);
-
-function buildOwlVariants(record, minimum, prefix = "") {
-	return Object.fromEntries(
-		Object.entries(record).flatMap(([key, value]) => {
-			const path = prefix + key;
-			if (!Array.isArray(value))
-				return Object.entries(buildOwlVariants(value, minimum, path + "."));
-			if (
-				value.length < minimum ||
-				new Set(value).size !== value.length ||
-				value.some((line) => typeof line !== "string" || !line.trim())
-			)
-				throw new Error("locales/owl.json: " + path);
-			return [[path, Object.freeze(value)]];
-		}),
-	);
-}
 
 export function readReviewCases() {
 	const catalogue = JSON.parse(
@@ -138,31 +134,6 @@ export function readReviewCases() {
 	return catalogue;
 }
 
-function readOrderedRecord(name) {
-	const value =
-		name === "rules/book" ? structuredClone(exportedRuleBook) : readData(name);
-	for (const { file, path, fields } of fieldOrder) {
-		if (file !== name) continue;
-		const parent = path
-			.slice(0, -1)
-			.reduce((record, key) => record[key], value);
-		const key = path.at(-1);
-		const record = parent[key];
-		if (
-			new Set(fields).size !== Object.keys(record).length ||
-			fields.some((field) => !Object.hasOwn(record, field))
-		) {
-			throw new Error(
-				"Invalid Forest display order for " + name + "#" + path.join("."),
-			);
-		}
-		parent[key] = Object.fromEntries(
-			fields.map((field) => [field, record[field]]),
-		);
-	}
-	return value;
-}
-
 // a card of a hand by the hook it is played by (its data-card)
 const findPlayedCard = (play) => {
 	let held = SEATS.flatMap((seat) => seat.hand).find(
@@ -188,11 +159,106 @@ function assembleCard(card) {
 		...card,
 		...rankFacts,
 		print: prints.get(card.rank),
-		svc: findService(card.service),
+		svc: findService(card.service) ?? {},
 	};
 }
 
 const findSeatedPlayer = (i) => findPlayer(SEATS[i].player);
+
+// Forest stores the deal order and catalogue order separately. Parts share the dealt cards.
+export function readForest(readExported = readOrderedRecord) {
+	initializePageContent();
+	const gameRecords = [];
+	const readRecord = (name) => {
+		const record = readExported(name);
+		gameRecords.push([name, structuredClone(record)]);
+		return record;
+	};
+	const pages = indexDeckPages(readRecord("deck/pages"));
+	const cards = prepareDealtCards(readRecord("deck/cards"), pages);
+	const areas = readRecord("deck/areas");
+	const parts = prepareAreaDecks(areas, cards);
+	const nameSuggestions = freezeRecord(readRecord("setup/names"));
+	const names = validateNameSuggestions(nameSuggestions);
+	const places = readRecord("deck/places"),
+		review = readRecord("deck/review");
+	const asks = freezeRecord(readRecord("setup/asks")),
+		book = readRecord("rules/book");
+	const fingerprint = calculateGameFingerprint(gameRecords);
+	return {
+		fingerprint,
+		parts,
+		cards,
+		pages,
+		areaNames: Object.fromEntries(areas.map(({ id, name }) => [id, name])),
+		places,
+		review,
+		names,
+		nameSuggestions,
+		nameLimit: CONFIG.seatNames.maximumCharacters,
+		asks,
+		rules: freezeRecord({ ...book, fingerprint }),
+	};
+}
+
+const readData = (name) =>
+	JSON.parse(
+		openSourceFiles(SOURCE_ROOT).read(
+			join(SOURCE_ROOT, DATA_FOLDER, "cloudforest", name + ".json"),
+			"utf8",
+		),
+	);
+
+const createIdLookup = (list, what) => {
+	const recordsById = new Map(list.map((record) => [record.id, record]));
+	return (id) => {
+		const record = recordsById.get(id);
+		if (record) return record;
+		warn(`no ${what} ${id}`);
+	};
+};
+
+function buildOwlVariants(record, minimum, prefix = "") {
+	return Object.fromEntries(
+		Object.entries(record).flatMap(([key, value]) => {
+			const path = prefix + key;
+			if (!Array.isArray(value))
+				return Object.entries(buildOwlVariants(value, minimum, path + "."));
+			if (
+				value.length < minimum ||
+				new Set(value).size !== value.length ||
+				value.some((line) => typeof line !== "string" || !line.trim())
+			)
+				throw new Error("locales/owl.json: " + path);
+			return [[path, Object.freeze(value)]];
+		}),
+	);
+}
+
+function readOrderedRecord(name) {
+	const value =
+		name === "rules/book" ? structuredClone(exportedRuleBook) : readData(name);
+	for (const { file, path, fields } of fieldOrder) {
+		if (file !== name) continue;
+		const parent = path
+			.slice(0, -1)
+			.reduce((record, key) => record[key], value);
+		const key = path.at(-1);
+		const record = parent[key];
+		if (
+			new Set(fields).size !== Object.keys(record).length ||
+			fields.some((field) => !Object.hasOwn(record, field))
+		) {
+			throw new Error(
+				"Invalid Forest display order for " + name + "#" + path.join("."),
+			);
+		}
+		parent[key] = Object.fromEntries(
+			fields.map((field) => [field, record[field]]),
+		);
+	}
+	return value;
+}
 
 function freezeRecord(value) {
 	if (value && typeof value === "object") {
@@ -286,42 +352,11 @@ function validateNameSuggestions(nameSuggestions) {
 	return names;
 }
 
-// Forest stores the deal order and catalogue order separately. Parts share the dealt cards.
-export function readForest(readExported = readOrderedRecord) {
-	const gameRecords = [];
-	const readRecord = (name) => {
-		const record = readExported(name);
-		gameRecords.push([name, structuredClone(record)]);
-		return record;
-	};
-	const pages = indexDeckPages(readRecord("deck/pages"));
-	const cards = prepareDealtCards(readRecord("deck/cards"), pages);
-	const areas = readRecord("deck/areas");
-	const parts = prepareAreaDecks(areas, cards);
-	const nameSuggestions = freezeRecord(readRecord("setup/names"));
-	const names = validateNameSuggestions(nameSuggestions);
-	const places = readRecord("deck/places"),
-		review = readRecord("deck/review");
-	const asks = freezeRecord(readRecord("setup/asks")),
-		book = readRecord("rules/book");
-	const fingerprint = calculateGameFingerprint(gameRecords);
-	return {
-		fingerprint,
-		parts,
-		cards,
-		pages,
-		areaNames: Object.fromEntries(areas.map(({ id, name }) => [id, name])),
-		places,
-		review,
-		names,
-		nameSuggestions,
-		nameLimit: CONFIG.seatNames.maximumCharacters,
-		asks,
-		rules: freezeRecord({ ...book, fingerprint }),
-	};
-}
-
 export {
+	aboutCredits,
+	OWL_BOARD_LINES,
+	OWL_VARIANTS,
+	rankFactsByRank,
 	CARDS,
 	ANIMALS,
 	TYPING,

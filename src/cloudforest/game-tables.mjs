@@ -8,7 +8,7 @@ export const LANTERN_LOOKS = { 60: "1", 30: "2", 10: "3" };
 export let ANIMALS;
 
 export let narrow;
-export function bindTableSeats(elements) {
+export function setTableSeats(elements) {
 	seats = elements;
 }
 

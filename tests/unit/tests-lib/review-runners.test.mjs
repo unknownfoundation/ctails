@@ -12,6 +12,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { parse, walk } from "../../../scripts/check/html.mjs";
 import { reportFixture } from "../../lib/report-fixture.mjs";
@@ -66,7 +67,7 @@ function plant(dir, runner) {
 				join(dir, "tests/lib", name + ".mjs"),
 			);
 		symlinkSync(
-			join(ROOT, "tests/unit/tests-lib/review-browser.mjs"),
+			fileURLToPath(new URL("./review-browser.mjs", import.meta.url)),
 			join(dir, "tests/lib/browser.mjs"),
 		);
 	}

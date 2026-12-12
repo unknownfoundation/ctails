@@ -16,6 +16,7 @@ const CODE_ROLES = Object.freeze([
 	"components",
 	"consts",
 	"features",
+	"shared",
 	"lib",
 	"views",
 	"styles",

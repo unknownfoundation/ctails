@@ -2,9 +2,9 @@
 // the new in the same moment, and placed again at the same seat it follows that seat's latest bounds.
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/scene/seat-lights.mjs";
-import "../../../src/cloudforest/managers/scene/seats.mjs";
-import "../../../src/cloudforest/managers/scene/table-scenery.mjs";
+import "../../../src/cloudforest/features/table/managers/seat-lights.mjs";
+import "../../../src/cloudforest/features/table/managers/seats.mjs";
+import "../../../src/cloudforest/features/table/managers/table-scenery.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -23,9 +23,9 @@ function lightFixture() {
 	const timers = [];
 	const apply = runForestModules(
 		[
-			"managers/scene/seats.mjs",
-			"managers/scene/table-scenery.mjs",
-			"managers/scene/seat-lights.mjs",
+			"features/table/managers/seats.mjs",
+			"features/table/managers/table-scenery.mjs",
+			"features/table/managers/seat-lights.mjs",
 		],
 		"\napplyLight",
 		{

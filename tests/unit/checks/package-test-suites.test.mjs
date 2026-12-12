@@ -23,6 +23,7 @@ import { writeFixtureSiteRegistry } from "../../lib/site-registry.mjs";
 const manifest = JSON.parse(
 	readFileSync(new URL("../../../package.json", import.meta.url), "utf8"),
 );
+const levelsPath = new URL("../../../scripts/test/levels.mjs", import.meta.url);
 const runnerPath = new URL("../../../scripts/test/suites.mjs", import.meta.url);
 const runner = readFileSync(runnerPath, "utf8");
 const browserRunnerPath = new URL(
@@ -77,6 +78,7 @@ function runTests(
 		"prepare.mjs":
 			'import { writeFileSync } from "node:fs"; writeFileSync("prepared", "");',
 		"scripts/test/suites.mjs": runner,
+		"scripts/test/levels.mjs": readFileSync(levelsPath, "utf8"),
 		"scripts/build/review-addresses.mjs": readFileSync(
 			new URL("scripts/build/review-addresses.mjs", site),
 			"utf8",
@@ -152,7 +154,8 @@ function runTests(
 	delete env.NODE_TEST_CONTEXT;
 	delete env.SITE_TEST_BUILD_READY;
 	if (prepared) env.SITE_TEST_BUILD_READY = "1";
-	return spawnSync("npm", ["run", ...args], {
+	const [entry] = args;
+	return spawnSync(entry === "test" ? "npm" : process.execPath, args, {
 		cwd: root,
 		encoding: "utf8",
 		env,
@@ -225,7 +228,11 @@ for (const [script, expectedTitles] of [
 	["build", [buildTitle, integrationTitle]],
 ]) {
 	it(`N24.02 ${script} reports the requested test files exactly once in TAP`, () => {
-		const run = runTests(["test:suite", "--", script]);
+		const run = runTests(
+			script === "unit"
+				? ["test", "--", "unit"]
+				: ["scripts/test/suites.mjs", script],
+		);
 		assert.equal(run.status, 0, run.stderr || run.stdout);
 		const titles = [...run.stdout.matchAll(/^# Subtest: (.+)$/gm)].map(
 			([, title]) => title,
@@ -327,11 +334,15 @@ for (const hasPublishedBuild of [true, false]) {
 				hasPublishedBuild ? distributions.length : 0,
 			);
 			writeFixtureSiteRegistry(root, { includeAllSites: true });
-			const run = spawnSync("npm", ["run", "test:suite", "--", "build"], {
-				cwd: root,
-				encoding: "utf8",
-				env,
-			});
+			const run = spawnSync(
+				process.execPath,
+				["scripts/test/suites.mjs", "build"],
+				{
+					cwd: root,
+					encoding: "utf8",
+					env,
+				},
+			);
 			assert.equal(run.status, 0, run.stdout + run.stderr);
 			assert.match(
 				run.stdout,
@@ -399,11 +410,15 @@ it("a failed build restores every prior distribution and publication file", () =
 		distributions.length,
 	);
 
-	const run = spawnSync("npm", ["run", "test:suite", "--", "build"], {
-		cwd: root,
-		encoding: "utf8",
-		env,
-	});
+	const run = spawnSync(
+		process.execPath,
+		["scripts/test/suites.mjs", "build"],
+		{
+			cwd: root,
+			encoding: "utf8",
+			env,
+		},
+	);
 	assert.equal(run.status, 1, run.stdout + run.stderr);
 	assert.match(
 		run.stderr,
@@ -422,7 +437,7 @@ it("RR.01 reuses a prepared review build and refuses prepared publication output
 		["", 1],
 		["location.search", 0],
 	]) {
-		const run = runTests(["test:suite", "--", "build"], {
+		const run = runTests(["scripts/test/suites.mjs", "build"], {
 			prepared: true,
 			files: {
 				prepared: "",
@@ -457,7 +472,7 @@ it("RR.01 reuses a prepared review build and refuses prepared publication output
 });
 
 it("the all selector still runs the build suite when a unit test fails", () => {
-	const run = runTests(["test:suite", "--", "all"], {
+	const run = runTests(["scripts/test/suites.mjs", "all"], {
 		unitSource: testSource(unitTitle).replace(
 			"() => {}",
 			'() => { throw new Error("planted failure"); }',
@@ -471,7 +486,7 @@ it("the all selector still runs the build suite when a unit test fails", () => {
 
 it("a failed build leaves only the all suite’s unit tests to run", () => {
 	const files = { "prepare.mjs": "process.exitCode = 1;" };
-	const all = runTests(["test:suite", "--", "all"], { files });
+	const all = runTests(["scripts/test/suites.mjs", "all"], { files });
 	assert.equal(all.status, 1, all.stderr + all.stdout);
 	assert.match(all.stdout, /^ok \d+ - unit suite probe$/m);
 	assert.doesNotMatch(
@@ -479,7 +494,7 @@ it("a failed build leaves only the all suite’s unit tests to run", () => {
 		/^# Subtest: (?:build|integration) suite probe$/m,
 	);
 
-	const build = runTests(["test:suite", "--", "build"], { files });
+	const build = runTests(["scripts/test/suites.mjs", "build"], { files });
 	assert.equal(build.status, 1, build.stderr + build.stdout);
 	assert.doesNotMatch(build.stdout, /^# Subtest:/m);
 });
@@ -496,18 +511,18 @@ it("N011, N24.02 and N24.05 report the exact nested unit, build and Git test fil
 	};
 	for (const [args, expected] of [
 		[
-			["test:suite", "--", "unit"],
+			["test", "--", "unit"],
 			[nestedUnit, unitProbe],
 		],
 		[
-			["test:suite", "--", "build"],
+			["scripts/test/suites.mjs", "build"],
 			[buildProbe, integrationProbe],
 		],
 		[
-			["test:suite", "--", "all"],
+			["scripts/test/suites.mjs", "all"],
 			[buildProbe, integrationProbe, nestedUnit, unitProbe],
 		],
-		[["test:git"], [gitProbe]],
+		[["scripts/test/git.mjs"], [gitProbe]],
 	]) {
 		const result = runTests(args, { files });
 		assert.equal(result.status, 0, result.stderr + result.stdout);
@@ -517,8 +532,13 @@ it("N011, N24.02 and N24.05 report the exact nested unit, build and Git test fil
 
 it("N011 refuses a removed file when it leaves a required suite empty", () => {
 	for (const [args, path, folder, suffix] of [
-		[["test:suite", "--", "all"], buildProbe, "tests/unit", ".build.mjs"],
-		[["test:git"], gitProbe, "tests/git", ".test.mjs"],
+		[
+			["scripts/test/suites.mjs", "all"],
+			buildProbe,
+			"tests/unit",
+			".build.mjs",
+		],
+		[["scripts/test/git.mjs"], gitProbe, "tests/git", ".test.mjs"],
 	]) {
 		const result = runTests(args, { remove: path });
 		assert.equal(result.status, 1, result.stdout + result.stderr);
@@ -531,7 +551,7 @@ it("N011 refuses a removed file when it leaves a required suite empty", () => {
 
 it("SC.02 a missing indexed unit test fails the ordinary suite and names the file", () => {
 	const path = "tests/unit/cloudsunset/calendar-parameter.test.mjs";
-	const args = ["test:suite", "--", "unit"];
+	const args = ["test", "--", "unit"];
 	const options = {
 		files: { [path]: testSource("calendar parameter probe") },
 		tracked: [path],
@@ -549,7 +569,7 @@ it("SC.02 a missing indexed unit test fails the ordinary suite and names the fil
 
 it("the ordinary unit suite runs the remaining test when a deletion is staged", () => {
 	const path = "tests/unit/probes/retired.test.mjs";
-	const run = runTests(["test:suite", "--", "unit"], {
+	const run = runTests(["test", "--", "unit"], {
 		files: { [path]: recordFile(testSource("retired unit case")) },
 		unitSource: recordFile(testSource(unitTitle)),
 		tracked: [path],
@@ -563,7 +583,7 @@ it("the ordinary unit suite runs the remaining test when a deletion is staged", 
 
 it("SC.02 the build suite names an indexed integration test that is missing", () => {
 	const path = "tests/integration/probes/missing.test.mjs";
-	const result = runTests(["test:suite", "--", "build"], {
+	const result = runTests(["scripts/test/suites.mjs", "build"], {
 		files: { [path]: preparedTest("integration case") },
 		tracked: [path],
 		remove: path,
@@ -630,13 +650,13 @@ it("N011 names missing, repeated and wrong-product files in the real acceptance 
 });
 
 it("N007 and N24.04 run Look, Forest table and all built addresses with the built-in WebSocket and report a failed suite", () => {
-	const clean = runTests(["browser:suite", "--", "all"]);
+	const clean = runTests(["scripts/test/browser.mjs", "all"]);
 	assert.equal(clean.status, 0, clean.stderr || clean.stdout);
 	assert.match(clean.stdout, /ok \d+ - look suite probe/);
 	assert.match(clean.stdout, /ok \d+ - table suite probe/);
 	assert.match(clean.stdout, /ok \d+ - nested table suite probe/);
 	assert.equal(clean.stdout.split("built address suite probe").length - 1, 1);
-	const failure = runTests(["browser:suite", "--", "all"], {
+	const failure = runTests(["scripts/test/browser.mjs", "all"], {
 		tableFails: true,
 	});
 	assert.equal(failure.status, 1, failure.stderr || failure.stdout);
@@ -646,7 +666,7 @@ it("N007 and N24.04 run Look, Forest table and all built addresses with the buil
 });
 
 it("reports a missing Chrome executable once before starting the browser suites", () => {
-	const run = runTests(["browser:suite", "--", "all"], {
+	const run = runTests(["scripts/test/browser.mjs", "all"], {
 		chrome: "/unavailable-ctales-browser",
 	});
 	assert.equal(run.status, 2, run.stderr || run.stdout);

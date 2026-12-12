@@ -61,8 +61,6 @@ export function buildRankFactsFromBands(rows) {
 // Legacy deck exports stored the suit under kind.
 export const readCardSuit = (card) => card.suit ?? card.kind;
 
-export const suitWord = (suit) => "suit." + suit;
-
 export function cardChoiceLabel(card, id) {
 	if (card.choiceLabels && Object.hasOwn(card.choiceLabels, id))
 		return card.choiceLabels[id];

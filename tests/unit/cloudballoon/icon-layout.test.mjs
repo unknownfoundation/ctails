@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 
-const sheets = [["quiz selection", "src/cloudballoon/views/quiz/home.css"]];
+const sheets = [
+	["quiz selection", "src/cloudballoon/features/quiz/views/home.css"],
+];
 
 describe("Quiz service icons", () => {
 	for (const [screen, path] of sheets) {

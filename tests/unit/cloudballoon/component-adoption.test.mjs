@@ -10,14 +10,14 @@ import {
 	REVIEW_CASES_BY_STATE as reviewCases,
 	SERVICES_BY_CARD_KEY as SERVICES,
 } from "../../../src/cloudballoon/pages/read-catalogue.mjs";
-import { page } from "../../../src/cloudballoon/views/page.mjs";
+import { page } from "../../../src/cloudballoon/pages/page.mjs";
 import { escapeHtml as E } from "../../../src/shared/lib/escape.mjs";
 import { say } from "../../../src/cloudballoon/pages/locales.mjs";
 import {
 	answerLinks,
 	questionView,
-} from "../../../src/cloudballoon/views/quiz/question-view.mjs";
-import { reportView } from "../../../src/cloudballoon/views/quiz/report-view.mjs";
+} from "../../../src/cloudballoon/features/quiz/question-view.mjs";
+import { reportView } from "../../../src/cloudballoon/features/quiz/report-view.mjs";
 
 const tree = parse(page());
 const nodes = (root, test) => [...walk(root)].filter(test);

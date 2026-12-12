@@ -2,6 +2,7 @@
 // node --test tests/unit/cloudforest/table-layout-rules.test.mjs
 // The owners' rules of the desktop table, asserted on every table the model lays: every seated game, one to four seats, every seat in turn,
 // hands of 1, 6, 12 and 20 cards, on every proof box of the layout config. Each rule is one check, named as the owners said it.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import {
 	parseScript,
 	scriptNodes,
@@ -11,14 +12,16 @@ import { combinations } from "../../lib/combinations.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { layoutTable } from "../../../src/cloudforest/managers/scene/table-layout.mjs";
+import { layoutTable } from "../../../src/cloudforest/features/table/managers/table-layout.mjs";
 import { browserModulePaths } from "../../../scripts/build/browser-bundle.mjs";
 
 import { TABLE_LAYOUT as config } from "../../../src/cloudforest/pages/page-settings.mjs";
+
+initializePageInputs();
 // Screen classification and card tilt have their own proofs; this rule governs the geometry calculations.
 const source = browserModulePaths(
 	ROOT,
-	"src/cloudforest/managers/scene/table-layout.mjs",
+	"src/cloudforest/features/table/managers/table-layout.mjs",
 )
 	.filter((path) => !/(?:screen-class|laid-tilt)\.mjs$/.test(path))
 	.map((path) =>

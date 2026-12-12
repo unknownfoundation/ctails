@@ -74,7 +74,7 @@ describe("Soup accessibility review", () => {
 					},
 				});
 			runInNewContext(
-				moduleBody(read("managers/navigation/layer-keys.mjs")) +
+				moduleBody(read("features/phone-layers/managers/layer-keys.mjs")) +
 					"\nbindLayerKeys();",
 				page,
 			);
@@ -167,7 +167,9 @@ describe("Soup accessibility review", () => {
 			);
 			assert.equal(table.parent.attributes.tabindex, undefined);
 		}
-		const sizing = read("managers/scene/fit-comparison-tables.mjs");
+		const sizing = read(
+			"features/reference/managers/fit-comparison-tables.mjs",
+		);
 		assert.ok(
 			sizing.includes("removeAttribute('tabindex')") &&
 				sizing.includes("frame.tabIndex = 0"),
@@ -206,7 +208,7 @@ describe("Soup accessibility review", () => {
 		};
 		page.pageNotices = { controls: () => [] };
 		runInNewContext(
-			moduleBody(read("managers/navigation/phone-layers.mjs")) +
+			moduleBody(read("features/phone-layers/managers/phone-layers.mjs")) +
 				"\nbindPhoneLayers();",
 			page,
 		);

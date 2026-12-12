@@ -1,0 +1,588 @@
+/* a chosen area, like a chosen setting, wears the one chosen ground on both steps; the accent is the main action's alone */
+.set {
+	--dialog-sheet-width: var(--set-w);
+	--window-row-gap: var(--s-3);
+	--here: var(--chosen);
+	--here-ink: var(--chosen-ink);
+}
+dialog.set:modal {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	--sheet-limit: calc(
+		min(var(--set-h), var(--dialog-room)) -
+		var(--notice-room)
+	);
+}
+.set[hidden] {
+	display: none;
+}
+.table-setup-head {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--s-3);
+}
+.set-mark {
+	inline-size: var(--setup-game-mark);
+	block-size: var(--setup-game-mark);
+	overflow: visible;
+}
+.table-setup-head h2 {
+	display: grid;
+	font-size: var(--t-4);
+}
+.setup-owl {
+	font-size: var(--t-1);
+	line-height: var(--lh-tight);
+}
+.table-setup-dots {
+	display: flex;
+	gap: var(--s-2);
+}
+.table-setup-dots .dot {
+	inline-size: var(--s-3);
+	block-size: var(--s-3);
+	border-radius: var(--r-round);
+	box-shadow: inset 0 0 0 var(--line) var(--paper-ink);
+}
+.set[data-page="1"] .dot[data-of="1"],
+.set[data-page="2"] .dot[data-of="2"] {
+	background: var(--paper-ink);
+}
+/* the side room keeps the focus ring of a control at the page's edge from being cut by the scrolling box */
+.set-pages {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	overflow-y: auto;
+	margin-inline: calc(var(--s-2) * -1);
+	padding-inline: var(--s-2);
+}
+.table-setup-page {
+	display: flex;
+	flex-direction: column;
+	gap: var(--window-row-gap);
+}
+.set:not([data-page="1"]) [data-page-of="1"],
+.set:not([data-page="2"]) [data-page-of="2"] {
+	display: none;
+}
+.table-setup-page h3 {
+	font-size: var(--t-3);
+}
+/* Every game's settings fill two columns in their own order, as Ladder's do, so no row stands half empty and the
+   areas below come into view with them. */
+@scope (
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	)
+) {
+	.set[data-page="2"] [data-page-of="2"] {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+	}
+	.set [data-page-of="2"] > :is(.areas, h3) {
+		grid-column: 1 / -1;
+	}
+}
+.table-setup-grid {
+	display: grid;
+	gap: var(--s-5);
+}
+.table-setup-column {
+	display: grid;
+	gap: var(--s-3);
+	align-content: start;
+}
+.grp legend,
+.grp h4 {
+	padding: 0;
+	font: 700 var(--t-2) / var(--lh-tight) var(--display);
+}
+.grp legend.vh {
+	padding: 0;
+}
+.grp .set-choices {
+	margin-block-start: var(--s-2);
+}
+.set-foot .btn[hidden] {
+	display: none;
+}
+/* why Start is unavailable stands beside it, where the eye goes when it does not press; on a phone above the row */
+.start-reason {
+	flex: 1 1 0;
+	align-self: center;
+	margin: 0;
+	text-align: end;
+	color: var(--verdict-wrong);
+	font-weight: 700;
+}
+@scope (:root[data-screen-class="phone"]) {
+	.start-reason {
+		flex-basis: 100%;
+		order: -1;
+	}
+}
+.areas {
+	--l-bg: var(--raised);
+	--l-ink: var(--card-ink);
+	--l-soft: var(--card-soft);
+	--l-edge: var(--card-edge);
+	--l-focus: var(--card-focus);
+	--l-well: var(--well);
+}
+.areas .area-chips {
+	margin-block-start: var(--s-2);
+}
+.areas .sub {
+	margin-block-start: var(--s-3);
+}
+.set:not([data-ways]) .grp.way {
+	display: none;
+}
+.set :is(.len, .decks-choice, .caption-setting) [hidden],
+.set :is(.len, .decks-choice, .caption-setting)[hidden] {
+	display: none;
+}
+
+/* The name wraps on a phone; on wider screens it keeps the minimum control target. */
+textarea.name-in {
+	resize: none;
+	overflow: hidden;
+	block-size: calc(var(--lh-tight) * var(--t-2) * 2 + var(--s-2) * 2);
+	padding-block: var(--s-2);
+}
+@scope (
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	)
+) {
+	textarea.name-in {
+		block-size: var(--target);
+		padding-block: calc((var(--target) - var(--lh-tight) * var(--t-2)) / 2);
+	}
+}
+/* a game the chosen areas cannot deal: the line says why, in the warning's tone, and Start holds */
+.areas .warn.not-offered {
+	display: block;
+}
+/* a window too short for the sheet's head, its page and its foot at once (a phone on its side, a page zoomed to 400%):
+   the whole sheet scrolls, its head with it, and the foot with Back, Next and Start stays at its bottom */
+@media (--q-setup-shallow) {
+	dialog.set:modal {
+		overflow-y: auto;
+	}
+	.set-pages {
+		flex: none;
+		overflow: visible;
+	}
+	.set-foot {
+		position: sticky;
+		inset-block-end: 0;
+		background: var(--paper);
+	}
+}
+.warn {
+	display: none;
+	margin-block-start: var(--s-3);
+	padding: var(--s-2) var(--s-3);
+	border-radius: var(--r-2);
+	background: var(--paper-d);
+	color: var(--paper-ink);
+	font-weight: 700;
+}
+@scope (:root[data-screen-class="phone"]) {
+	.set-pages {
+		flex-grow: 0;
+	}
+	@media (--q-setup-height) {
+		/* Keep the Areas heading with its first row on Ladder's longer settings page. */
+		.set[data-game="ladder"][data-page="2"] {
+			--window-row-gap: var(--s-2);
+		}
+		/* The footer keeps its height on every page. */
+		.set[data-game="ladder"][data-page="2"] > .set-foot {
+			--window-row-gap: var(--s-3);
+		}
+		.set[data-game="ladder"] [data-page-of="2"] {
+			row-gap: var(--s-1);
+		}
+	}
+	@media (--q-setup-short) {
+		/* A compact head leaves the Areas row whole without changing the gaps under headings or the foot. */
+		.set[data-game="ladder"][data-page="2"] {
+			container: ladder-settings / inline-size;
+		}
+		@container ladder-settings (max-width: 20.5rem) {
+			.table-setup-head h2 {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: baseline;
+				gap: var(--s-2);
+				font-size: var(--t-3);
+			}
+			.set-mark {
+				inline-size: var(--target);
+				block-size: var(--target);
+			}
+		}
+	}
+	.table-setup-head .table-setup-dots {
+		position: absolute;
+		inset-inline-start: var(--panel-padding);
+		inset-block-end: var(--s-2);
+		display: none;
+	}
+	.set .area-chips {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--s-1);
+	}
+	.set .area-chips .chip > span {
+		inline-size: 100%;
+		justify-content: center;
+		padding: 0 var(--s-1);
+		text-align: center;
+		font-size: var(--game-label-min);
+		line-height: var(--lh-tight);
+	}
+	.set .ring {
+		display: none;
+	}
+}
+@scope (
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	)
+) {
+	.table-setup-grid {
+		position: relative;
+		grid-template-columns: minmax(0, 1fr) var(--ring-w);
+	}
+	/* The seats and names set the row height. The stump scales to the room they leave beside them. */
+	.ring {
+		position: absolute;
+		grid-column: 2 / 3;
+		inset-block-start: 0;
+		inset-inline: 0;
+		justify-self: center;
+		inline-size: auto;
+		block-size: min(100%, var(--ring-w));
+	}
+	.table-setup-grid:has(.portrait-choices:not([hidden])) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.table-setup-grid:has(.portrait-choices:not([hidden])) .ring {
+		display: none;
+	}
+}
+/* the seats around a small stump seen from above, the made object of the setup; its animals are the players' list in
+   its order: the first at the foot, then clockwise */
+.ring {
+	aspect-ratio: 1;
+	margin: 0;
+}
+.ring svg {
+	position: absolute;
+	inset: 12%;
+	inline-size: 76%;
+	block-size: 76%;
+}
+.ring .small-stump-wood {
+	fill: var(--wood);
+}
+.ring .small-stump-wood-dark {
+	fill: var(--wood-d);
+}
+.ring .small-stump-bark {
+	fill: var(--bark);
+}
+.ring img {
+	position: absolute;
+	inline-size: var(--s-7);
+	block-size: var(--s-7);
+	translate: -50% -50%;
+}
+.ring .at-bottom {
+	inset-inline-start: 50%;
+	inset-block-start: 88%;
+}
+.ring .at-left {
+	inset-inline-start: 12%;
+	inset-block-start: 50%;
+}
+.ring .at-top {
+	inset-inline-start: 50%;
+	inset-block-start: 12%;
+}
+.ring .at-right {
+	inset-inline-start: 88%;
+	inset-block-start: 50%;
+}
+.set[data-seats="1"] .ring :is(.at-left, .at-top, .at-right),
+.set[data-seats="2"] .ring :is(.at-top, .at-right),
+.set[data-seats="3"] .ring .at-right {
+	display: none;
+}
+.set[data-seats="2"] .ring .at-left {
+	inset-inline-start: 50%;
+	inset-block-start: 12%;
+}
+/* the players, one row a seat: the animal with its small turn mark, the name with its own */
+.players {
+	display: grid;
+	gap: var(--s-3);
+	margin-block-start: var(--s-2);
+	padding: 0 0 calc(var(--game-icon) / 4);
+	list-style: none;
+}
+.players li {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	gap: var(--s-3);
+}
+.set[data-seats="1"] .players li:nth-child(n + 2),
+.set[data-seats="2"] .players li:nth-child(n + 3),
+.set[data-seats="3"] .players li:nth-child(n + 4) {
+	display: none;
+}
+.draw {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--s-2);
+	min-block-size: var(--target);
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-2);
+	background: none;
+	color: var(--paper-ink);
+	text-align: start;
+}
+.draw img {
+	inline-size: var(--s-7);
+	block-size: var(--s-7);
+}
+.portrait-choices {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--s-2);
+	padding: var(--s-2);
+	background: var(--paper-d);
+	border-radius: var(--r-2);
+}
+.portrait-choices[hidden] {
+	display: none;
+}
+.portrait-option {
+	position: relative;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-round);
+	inline-size: var(--setup-portrait-size);
+	block-size: var(--setup-portrait-size);
+	background: transparent;
+}
+.portrait-option img {
+	inline-size: 100%;
+	block-size: 100%;
+}
+.portrait-option[aria-pressed="true"] {
+	box-shadow: inset 0 0 0 var(--line) var(--chosen);
+}
+.portrait-option[aria-pressed="true"] img {
+	padding: var(--line);
+}
+.portrait-option:disabled {
+	outline: var(--underline) dashed var(--paper-edge);
+	outline-offset: calc(-1 * var(--underline));
+}
+.portrait-option:disabled img {
+	opacity: var(--waiting-portrait-opacity);
+}
+.portrait-owner:not(:empty) {
+	position: absolute;
+	inset: 0 0 auto auto;
+	display: grid;
+	place-items: center;
+	inline-size: var(--s-5);
+	block-size: var(--s-5);
+	border-radius: var(--r-round);
+	background: var(--paper);
+	color: var(--paper-ink);
+}
+
+/* The quiet field must remain distinct from raised controls, with a visible edge and stronger focus contrast. */
+.name-field {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-self: stretch;
+	min-block-size: var(--target);
+	border-radius: var(--r-2);
+	background: var(--paper-d);
+	box-shadow: inset 0 0 0 calc(var(--surface-hair) * 2) var(--paper-edge);
+}
+.name-field:has(.name-in:focus-visible),
+.name-field.is-focus {
+	box-shadow: inset 0 0 0 var(--line) var(--paper-ink);
+}
+.name-in {
+	flex: 1 1 auto;
+	align-self: stretch;
+	min-inline-size: 0;
+	margin: 0;
+	padding: var(--s-1) 0 var(--s-1) var(--s-3);
+	border: 0;
+	border-radius: inherit;
+	background: none;
+	color: var(--paper-ink);
+	caret-color: var(--paper-ink);
+	font: 700 var(--t-2) / var(--lh-tight) var(--display);
+}
+.name-in::placeholder {
+	color: var(--paper-muted);
+	opacity: 1;
+}
+.name-in:focus,
+.name-in:focus-visible {
+	outline: none;
+}
+.name-in::selection {
+	background: var(--paper-ink);
+	color: var(--paper);
+}
+.draw-name {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	min-inline-size: var(--target);
+	align-self: stretch;
+	margin: 0;
+	padding: 0 var(--s-2) 0 var(--s-3);
+	border: 0;
+	border-radius: var(--r-2);
+	background: none;
+}
+.draw-animal {
+	position: relative;
+}
+/* The marks must not cover the portraits: a small
+   disc centred on the portrait's lower right corner, half outside its edge, clear of every animal's face (the medallion's
+   ring lies inside the corner); no padding, so the round arrow fills about two thirds of it. Flat, with a ring of the
+   paper (a block would not read at this size). The press is the whole portrait's button, a full target and more.
+   Placed up and to the left, equally, a little over the portrait: a quarter of the disc up and a quarter
+   left of the corner's middle, so it lies over the medallion's ring by about a quarter of itself */
+.turn-mk,
+.name-mk {
+	flex: none;
+	inline-size: var(--game-icon);
+	block-size: var(--game-icon);
+	padding: 0;
+	border-radius: var(--r-round);
+	background: var(--paper-ink);
+	fill: var(--paper);
+	color: var(--paper);
+	box-shadow:
+		0 0 0 var(--surface-hair) var(--paper),
+		0 0 0 calc(var(--surface-hair) * 2) var(--paper);
+}
+.turn-mk {
+	position: absolute;
+	inset-inline-end: calc(var(--game-icon) / -4);
+	inset-block-end: calc(var(--game-icon) / -4);
+}
+.draw-animal {
+	margin-inline-end: calc(var(--game-icon) / 2);
+	min-inline-size: var(--target);
+}
+/* a row of equal buttons, one row at every width */
+.set-choices:is(.row, .seats-row) {
+	grid-template-columns: none;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	gap: var(--s-2);
+}
+@scope (:root[data-screen-class="phone"]) {
+	:is(.set-choices.row, .seats-row) .set-choice > span {
+		padding-inline: var(--s-1);
+	}
+}
+/* a page of "Set the table" slides in by s-6 and fades, within 320 ms, from the side it is paged from; the
+     dialog and its foot stay */
+.set.m-fwd .table-setup-page {
+	animation: page-step-forward var(--dur-arrive) var(--e-out) both;
+}
+.set.m-back .table-setup-page {
+	animation: page-step-back var(--dur-arrive) var(--e-out) both;
+}
+@media (--q-forced-colors) {
+	.chip[aria-pressed="false"] > span,
+	.set-choice input:not(:checked) + span {
+		border: var(--surface-hair) solid ButtonText;
+	}
+	.set-choice input:checked + span,
+	.chip[aria-pressed="true"] > span {
+		border: var(--line) solid Highlight;
+	}
+}
+
+/* The label supplies the family press face while the radio keeps native focus and selection. */
+.set-choice {
+	--pr-face: var(--paper-d);
+	--pr-ink: var(--paper-ink);
+	--pr-edge: var(--paper-edge);
+	--press-padding: var(--s-2) var(--s-3);
+}
+.set-choice input {
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	opacity: 0;
+	margin: 0;
+	cursor: pointer;
+}
+.set-choice > span {
+	flex-wrap: wrap;
+	justify-content: space-between;
+	inline-size: 100%;
+}
+.seats-row .set-choice > span {
+	justify-content: center;
+	block-size: 100%;
+	text-align: center;
+}
+.set-choice:has(input:checked) {
+	--pr-face: var(--chosen);
+	--pr-ink: var(--chosen-ink);
+	--pr-edge: var(--chosen);
+}
+.set-choice:has(input:disabled) {
+	--pr-face: var(--paper);
+	--pr-ink: var(--ink-muted);
+	box-shadow: none;
+}
+.set-choice input:disabled {
+	cursor: default;
+}
+.set-choice input:checked + span {
+	transform: translateY(var(--control-press-depth));
+}
+.set-choice input:focus-visible + span {
+	outline: var(--focus-w) solid var(--paper-ink);
+	outline-offset: var(--focus-off);
+}
+.set-choices.row .set-choice > span {
+	justify-content: center;
+	white-space: nowrap;
+}

@@ -7,9 +7,12 @@
 //   4. A word of the rules that holds a figure is a finding.
 //   5. An app's rule sections stand in one file, content/rule-sections.json; a file of that name under any other folder
 //      of the app is a finding that names the one home, and a file of a like name is not.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { describe, it, after } from "node:test";
 import assert from "node:assert/strict";
 import { makeTree, runCheck, removeTrees } from "./tree.mjs";
+
+initializePageInputs();
 
 const tree = (changes = {}) =>
 	makeTree({

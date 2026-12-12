@@ -38,7 +38,7 @@ let sourcePopulation;
 
 const argRoot = process.argv.find((a) => a.startsWith("--root="));
 export const ROOT = argRoot
-	? resolve(argRoot.slice(7))
+	? resolve(argRoot.slice("--root=".length))
 	: resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const only = process.argv.slice(2).find((a) => !a.startsWith("--"));
 export const rel = (p) => relative(ROOT, p).split(sep).join(posix.sep);

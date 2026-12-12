@@ -32,11 +32,15 @@ const {
 	ownWords: readOwnWords,
 } = wordsOf(LOCALES_FOLDER, SOURCE_ROOT);
 
+function markWordUsed(key) {
+	usedWordKeys.add(key);
+}
+
 // a word as the locales hold it, unescaped and unfilled: what the page's script is handed to fill
 function readRawWord(key, which = "one") {
 	const found = find(key);
 	if (found === undefined) throw new Error("no word " + key);
-	usedWordKeys.add(key);
+	markWordUsed(key);
 	return form(found, undefined, which);
 }
 
@@ -45,7 +49,7 @@ function readRawWord(key, which = "one") {
 function renderWord(key, count, fill = {}) {
 	const found = find(key);
 	if (found === undefined) throw new Error("no word " + key);
-	usedWordKeys.add(key);
+	markWordUsed(key);
 	const slots =
 		count !== undefined && !(COUNT in fill)
 			? { ...fill, [COUNT]: String(count) }
@@ -81,6 +85,7 @@ function readMonthNames() {
 
 export {
 	ABOUT_WORDS,
+	markWordUsed,
 	renderLabelledWord,
 	readMonthNames,
 	readOwnWords,

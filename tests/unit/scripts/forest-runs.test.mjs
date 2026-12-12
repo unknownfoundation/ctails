@@ -269,7 +269,7 @@ describe("forest-runs command", () => {
 				/cards_a_game_takes|games_without_repeat/,
 			],
 			["../../data/cloudforest/review/table.json", /"round"|"nextRound"/],
-			["views/table/table.mjs", /round-big|round\.big/],
+			["features/table/views/table.mjs", /round-big|round\.big/],
 		])
 			assert.doesNotMatch(
 				readFileSync(resolveSourceUrl(new URL(file, app)), "utf8"),
@@ -280,7 +280,13 @@ describe("forest-runs command", () => {
 			readFileSync(new URL("../../../package.json", import.meta.url), "utf8"),
 		);
 		assert.equal(scripts["calibrate:forest"], undefined);
-		assert.match(scripts["runs:forest"], /forest-runs\.mjs/);
+		assert.match(
+			readFileSync(
+				new URL("../../../docs/cloudforest/played-games.md", import.meta.url),
+				"utf8",
+			),
+			/^node scripts\/test\/forest-runs\.mjs /m,
+		);
 	});
 
 	it("7.16 keeps the played-game command out of the ordinary project check", () => {
@@ -292,6 +298,6 @@ describe("forest-runs command", () => {
 			new URL("../../../scripts/check/all.mjs", import.meta.url),
 			"utf8",
 		);
-		assert.doesNotMatch(gate + checks, /forest-runs|runs:forest/);
+		assert.doesNotMatch(gate + checks, /forest-runs/);
 	});
 });

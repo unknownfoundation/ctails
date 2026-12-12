@@ -12,9 +12,8 @@ export const STATE_RESULT = "result";
 
 export const VERDICT_RIGHT = "right";
 export const VERDICT_WRONG = "wrong";
-const VERDICT_LATE = "late";
+export const VERDICT_LATE = "late";
 
-const _STATE_ROUND = "round";
 export const STATE_RIGHT = VERDICT_RIGHT;
 export const STATE_WRONG = VERDICT_WRONG;
 export const STATE_LATE = VERDICT_LATE;
@@ -23,8 +22,6 @@ export const COVER_SLEPT = "slept";
 export const ANSWERS_ALOUD = "aloud";
 // the small stump's places, round the table from the bottom, as the seats' data-at names them
 export const RING = ["bottom", "left", "top", "right"];
-const _AT_BOTTOM = RING[0],
-	_AT_TOP = RING[2];
 export const CREATURE_OWL = "owl";
 export const CREATURE_HEDGEHOG = "hedgehog";
 export const CREATURE_MUSHROOM = "mushroom";

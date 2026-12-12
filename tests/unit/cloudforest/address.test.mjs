@@ -1,7 +1,8 @@
 // Address startup uses the selected route, updates its controls and always releases the opening screen.
 import { runForestModules } from "./module-probe.mjs";
 // The VM probe exercises this module with browser doubles.
-import "../../../src/cloudforest/adapters/address.mjs";
+import "../../../src/cloudforest/board-page.mjs";
+import "../../../src/cloudforest/features/setup/managers/address-opening.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -177,7 +178,12 @@ async function openAddress(
 		showRules: (game, opener) => calls.push("rules " + game + " " + opener),
 		named: (name) => calls.push("name " + name.value),
 	};
-	await runForestModules(["adapters/address.mjs"], "", context);
+	await runForestModules(
+		["board-page.mjs", "features/setup/managers/address-opening.mjs"],
+		"",
+		context,
+		{ skipInitializers: ["board-page.mjs"] },
+	);
 	const setupCalls = calls.slice();
 	releaseFocus?.();
 	return {

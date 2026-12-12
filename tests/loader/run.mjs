@@ -26,14 +26,13 @@ import {
 } from "node:fs";
 import { PARTS_LOADER } from "../../scripts/build/parts-loader.mjs";
 import { createServer } from "node:http";
-import { dirname, extname, join, resolve } from "node:path";
+import { extname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { writeParts } from "../../scripts/build/parts.mjs";
 import { resolveScratchParent } from "../../scripts/build/places.mjs";
 import { browser, sleep, viewsOf } from "../lib/browser.mjs";
 import { ROOT, RUN_FAILED, flag } from "../lib/roots.mjs";
 
-const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_PORT = 9800;
 const LAST_PORT = 9849; // the last port of this test's range
 const VIEW = "1440";
@@ -117,7 +116,7 @@ ${items.join("\n")}
 <script>(function () {
 ${readFileSync(loaderFile, "utf8")}
 })();</script>
-<script>${readFileSync(join(HERE, "planted-page.js"), "utf8")}</script>
+<script>${readFileSync(new URL("./planted-page.js", import.meta.url), "utf8")}</script>
 </body></html>
 `;
 	writeFileSync(join(dist, "index.html"), html);

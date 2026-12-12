@@ -13,7 +13,7 @@ node scripts/test/forest-runs.mjs --game=ladder --seats=3 --setting=10 --games=1
 Select a single timer with `--timer`. Select areas with their IDs joined by `+`. The full matrix includes each offered answer mode, narrow pools, accuracy profiles, several speeds for Ladder, and hand and strategy trials.
 
 ```sh
-npm run runs:forest -- --matrix --game=collect --seats=3 --games=1
+node scripts/test/forest-runs.mjs --matrix --game=collect --seats=3 --games=1
 ```
 
 ## Read the Results
@@ -27,5 +27,5 @@ A game that reaches the configured observation limit contributes to the unfinish
 Copy the exact cell ID, root seed and game index from the table or error line. The fingerprint identifies the input set. Errors in play exit with a diagnostic on standard error. Invalid command inputs exit before playing.
 
 ```sh
-npm run runs:forest -- --cell="$CELL" --seed="$SEED" --game-index="$INDEX"
+node scripts/test/forest-runs.mjs --cell="$CELL" --seed="$SEED" --game-index="$INDEX"
 ```

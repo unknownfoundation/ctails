@@ -31,7 +31,7 @@ if (only && !ALL_APPS.includes(only)) {
 
 const SITE_LOCALES = join(ROOT, "src/shared", "locales");
 const KEY_IN_CODE =
-	/\b(?:[TL]|renderWord|renderLabelledWord)\('([a-z]+(?:\.[A-Za-z0-9]+)+)'|data-label="([a-z]+(?:\.[A-Za-z0-9]+)+)"/g;
+	/\b(?:[TL]|renderWord|renderLabelledWord)\(\s*(["'])([a-z]+(?:\.[A-Za-z0-9]+)+)\1(?=(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*)*[,)])|data-label=(["'])([a-z]+(?:\.[A-Za-z0-9]+)+)\3/g;
 // the family's shared markup: an element, its attributes and its text; the marks of a word's key; a named attribute
 const TAG = /<([a-z][a-z0-9]*)\b([^>]*)>([^<]*)/g;
 const MARK = /\bdata-(?:label|word)="([^"]+)"/;
@@ -138,7 +138,8 @@ for (const a of APPS) {
 		for (const m of read(f).matchAll(KEY_IN_CODE)) {
 			if (a !== "cloudsoup" && m[0].startsWith("renderWord(")) continue;
 			if (a !== "cloudsoup" && m[0].startsWith("renderLabelledWord(")) continue;
-			const key = m[1] || m[2];
+			const [, , callKey, , labelKey] = m;
+			const key = callKey ?? labelKey;
 			keysRead++;
 			if (!find(own, key) && !find(shared, key))
 				findings.push(`${rel(f)}: the key "${key}" names no word`);

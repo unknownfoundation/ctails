@@ -1,3 +1,15 @@
+// A question supply keeps questions with overlapping evidence apart.
+export function independentQuestions(questions, random, answered, preferred) {
+	return selectIndependentStock(
+		questions.toSorted((first, second) => first.id.localeCompare(second.id)),
+		random,
+		{ answered, preferred },
+	);
+}
+
+export const countIndependentStock = (cards) =>
+	selectIndependentStock(cards).length;
+
 // Card supply groups shared facts before counting or choosing compatible cards.
 function findEvidenceConflicts(cards) {
 	const byPointer = new Map();
@@ -79,14 +91,3 @@ function selectIndependentStock(
 	}
 	return stock;
 }
-
-export function independentQuestions(questions, random, answered, preferred) {
-	return selectIndependentStock(
-		questions.toSorted((first, second) => first.id.localeCompare(second.id)),
-		random,
-		{ answered, preferred },
-	);
-}
-
-export const countIndependentStock = (cards) =>
-	selectIndependentStock(cards).length;

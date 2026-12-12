@@ -1,7 +1,4 @@
-// ---------- the family's focus ring: a ring is the keyboard's alone. The last thing used is remembered (a key, or a
-// pointer); focus a script hands back (a layer closed, a dialog shut) after a pointer is marked data-quiet-focus until
-// it is left, and the stylesheet draws no ring on it. A part of a site's script (its build.json), before the parts
-// that hand focus back ----------
+// Remember the last input so focus returned after a pointer press can omit the keyboard ring.
 export let byKey = false;
 export function bindFocusRing() {
 	document.addEventListener(

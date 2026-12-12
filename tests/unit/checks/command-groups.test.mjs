@@ -14,8 +14,8 @@ const testsGuide = new URL(
 const scripts = JSON.parse(
 	readFileSync(new URL("package.json", root), "utf8"),
 ).scripts;
-const npm = (...args) =>
-	spawnSync("npm", ["run", "--silent", ...args], {
+const run = (executable, ...args) =>
+	spawnSync(executable, args, {
 		cwd: root,
 		encoding: "utf8",
 	});
@@ -85,7 +85,7 @@ describe("site command groups", () => {
 			Object.keys(scripts).filter((name) => name.startsWith("check:")),
 			[],
 		);
-		const selected = npm("check", "--", "names");
+		const selected = run("npm", "run", "--silent", "check", "--", "names");
 		assert.equal(selected.status, 0, selected.stderr + selected.stdout);
 		assert.match(selected.stdout, /all: 1 checks run, 0 failed/);
 		assert.match(
@@ -97,7 +97,14 @@ describe("site command groups", () => {
 			selected.stdout,
 		);
 		assert.doesNotMatch(selected.stdout, /assets\.mjs/);
-		const unknown = npm("check", "--", "absent-check");
+		const unknown = run(
+			"npm",
+			"run",
+			"--silent",
+			"check",
+			"--",
+			"absent-check",
+		);
 		assert.notEqual(unknown.status, 0);
 		assert.match(unknown.stdout, /assets.*names/s);
 		assert.match(
@@ -174,24 +181,21 @@ describe("site command groups", () => {
 	it("RP.05 sends saved address lists and their browser readers to the same reports", () => {
 		const lines = readFileSync(testsGuide, "utf8").split("\n");
 		for (const [writer, name] of [
-			["test:tree", "soup-tree-changes.txt"],
-			["test:changed-pages", "changed-cloudsoup.txt"],
+			["tests/pages/same-tree.mjs", "soup-tree-changes.txt"],
+			["scripts/test/changed-pages.mjs", "changed-cloudsoup.txt"],
 		]) {
 			const path = "reports/addresses/" + name;
 			assert.deepEqual(
 				lines.filter(
 					(line) =>
-						line.startsWith("npm run " + writer + " --") &&
-						line.includes("--list="),
+						line.startsWith("node " + writer + " ") && line.includes("--list="),
 				),
-				[
-					`npm run ${writer} -- cloudsoup --against="$REFERENCE" --list=${path}`,
-				],
+				[`node ${writer} cloudsoup --against="$REFERENCE" --list=${path}`],
 			);
 			assert.ok(
 				lines.some(
 					(line) =>
-						line.startsWith("npm run browser:frames --") &&
+						line.startsWith("node tests/frames/run.mjs") &&
 						line.endsWith("--only=" + path),
 				),
 				path,
@@ -200,7 +204,7 @@ describe("site command groups", () => {
 		assert.ok(
 			lines.some(
 				(line) =>
-					line.startsWith("npm run browser:shards -- frames ") &&
+					line.startsWith("node tests/lib/shards.mjs frames ") &&
 					line.endsWith("--only=reports/addresses/changed-cloudsoup.txt"),
 			),
 		);
@@ -208,11 +212,14 @@ describe("site command groups", () => {
 
 	it("CB.08 the grouped selectors list their accepted arguments on refusal", () => {
 		for (const [name, choices] of [
-			["build:product", /cloudballoon.*cloudforest.*cloudsoup.*cloudsunset/s],
-			["test:suite", /unit.*build.*all/s],
-			["browser:suite", /look.*table.*all/s],
+			[
+				[process.execPath, "scripts/build/build.mjs"],
+				/cloudballoon.*cloudforest.*cloudsoup.*cloudsunset/s,
+			],
+			[["npm", "test", "--"], /unit.*change.*smoke.*full/s],
+			[[process.execPath, "scripts/test/browser.mjs"], /look.*table.*all/s],
 		]) {
-			const result = npm(name, "--", "absent");
+			const result = run(...name, "absent");
 			assert.notEqual(result.status, 0);
 			assert.match(result.stderr, choices);
 		}

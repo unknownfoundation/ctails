@@ -12,7 +12,8 @@ import { openSourceFiles } from "../repository/source-files.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const IMPORT = /\s*@import\s+["'](\.{1,2}\/[^"'\r\n]+)["']\s*;/gy;
 const QUERY = /^--q-[a-z-]+$/;
-const NAMED_QUERY = /@media \((--q-[a-z-]+)\)/g;
+const NAMED_QUERY = /\((--q-[a-z-]+)\)/g;
+const MEDIA_QUERY = /@media ([^{]+)/g;
 
 export function stylesheetSourcePaths(root, entry) {
 	const sources = openSourceFiles(root);
@@ -41,6 +42,16 @@ export function stylesheetSourcePaths(root, entry) {
 	return paths;
 }
 
+function resolveMediaQuery(media, file, queries) {
+	return media.replace(NAMED_QUERY, (_match, name) => {
+		if (!queries.has(name))
+			throw new Error(
+				`css: ${file} names the query ${name}, which no tokens file before it holds`,
+			);
+		return queries.get(name);
+	});
+}
+
 function renderTokens(sources, file, queries) {
 	const { items } = JSON.parse(sources.read(file, "utf8"));
 	const blocks = [];
@@ -63,7 +74,11 @@ function renderTokens(sources, file, queries) {
 			declarations.push(`${token.name}: ${token.$value};`);
 		}
 		const block = `${item.selector} {\n${declarations.join("\n")}\n}`;
-		blocks.push(item.media ? `@media ${item.media} {\n${block}\n}` : block);
+		blocks.push(
+			item.media
+				? `@media ${resolveMediaQuery(item.media, file, queries)} {\n${block}\n}`
+				: block,
+		);
 	}
 	return blocks.join("\n");
 }
@@ -71,13 +86,13 @@ function renderTokens(sources, file, queries) {
 function checkedCss(sources, file, queries) {
 	const contents = sources.isTokenFile(file)
 		? renderTokens(sources, file, queries)
-		: sources.read(file, "utf8").replace(NAMED_QUERY, (_match, name) => {
-				if (!queries.has(name))
-					throw new Error(
-						`css: ${file} names the query ${name}, which no tokens file before it holds`,
-					);
-				return `@media ${queries.get(name)}`;
-			});
+		: sources
+				.read(file, "utf8")
+				.replace(
+					MEDIA_QUERY,
+					(_match, media) =>
+						`@media ${resolveMediaQuery(media, file, queries)}`,
+				);
 	const bare = contents.replace(/\/\*[\s\S]*?\*\//g, "");
 	if (/@import\b/i.test(bare)) throw new Error(`css: ${file} holds an @import`);
 	for (const [, doubleQuoted, singleQuoted, unquoted] of bare.matchAll(
@@ -94,20 +109,22 @@ async function bundleStyles(
 	root,
 	entry,
 	layer,
-	{ registerLayer = false } = {},
+	{ registerLayer = false, applicationQueries } = {},
 ) {
 	const sources = openSourceFiles(root);
 	const [main, ...imports] = stylesheetSourcePaths(root, entry);
-	const queries = new Map();
+	const entryPath = realpathSync(sources.locate(main));
+	const queries = new Map(applicationQueries);
 	const contents = new Map(
 		imports.map((file) => [
-			sources.locate(file),
+			realpathSync(sources.locate(file)),
 			checkedCss(sources, file, queries),
 		]),
 	);
+	contents.set(entryPath, sources.read(main, "utf8"));
 	const result = await build({
 		absWorkingDir: root,
-		entryPoints: [sources.locate(main)],
+		entryPoints: [entryPath],
 		bundle: true,
 		write: false,
 		minify: MINIFY_BUNDLES,
@@ -121,7 +138,10 @@ async function bundleStyles(
 				setup(builder) {
 					builder.onLoad({ filter: /\.(?:css|json)$/ }, ({ path }) => {
 						const css = contents.get(path);
-						if (css === undefined) return;
+						if (css === undefined)
+							throw new Error(
+								`css: ${path} is outside the checked stylesheet set`,
+							);
 						return { contents: css, loader: "css", resolveDir: dirname(path) };
 					});
 				},
@@ -135,11 +155,47 @@ async function bundleStyles(
 	};
 }
 
+function readApplicationQueries(root, entry) {
+	const sources = openSourceFiles(root);
+	const queries = new Map();
+	if (entry && sources.exists(entry)) {
+		for (const file of stylesheetSourcePaths(root, entry)) {
+			if (sources.isTokenFile(file)) renderTokens(sources, file, queries);
+		}
+	}
+	return queries;
+}
+
+export function* stylesheetQueryScopes(root, application, screens = []) {
+	const sources = openSourceFiles(root);
+	const applicationQueries = readApplicationQueries(root, application);
+	for (const entry of [application, ...screens]) {
+		if (!entry || !sources.exists(entry)) continue;
+		const queries =
+			entry === application ? new Map() : new Map(applicationQueries);
+		for (const file of stylesheetSourcePaths(root, entry)) {
+			if (sources.isTokenFile(file)) renderTokens(sources, file, queries);
+			else yield { file, queries: new Map(queries) };
+		}
+	}
+}
+
 export async function renderScreenStyles(manifest, root = ROOT) {
+	const entries = Object.entries(manifest.screenStyles ?? {});
+	if (!entries.length) return [];
+	// Screen styles can use an available application entry's queries without repeating its declarations.
+	const applicationQueries = readApplicationQueries(
+		root,
+		manifest.styles.entry,
+	);
 	return Promise.all(
-		Object.entries(manifest.screenStyles ?? {}).map(async ([file, entry]) => [
+		entries.map(async ([file, entry]) => [
 			file,
-			(await bundleStyles(root, entry, manifest.styles.layer)).css,
+			(
+				await bundleStyles(root, entry, manifest.styles.layer, {
+					applicationQueries,
+				})
+			).css,
 		]),
 	);
 }

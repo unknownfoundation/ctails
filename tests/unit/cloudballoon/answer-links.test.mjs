@@ -6,7 +6,7 @@ import {
 	answerLinks,
 	questionView,
 	verdictAnswerLinks,
-} from "../../../src/cloudballoon/views/quiz/question-view.mjs";
+} from "../../../src/cloudballoon/features/quiz/question-view.mjs";
 import { choiceFace } from "../../../src/shared/views/controls/choice-face.mjs";
 import { escapeHtml as E } from "../../../src/shared/lib/escape.mjs";
 import { say } from "../../../src/cloudballoon/pages/locales.mjs";

@@ -1,9 +1,10 @@
 // Forest browser actions trigger a scheduled score. The audio nodes record calls without a speaker.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probe exercises these modules with browser and audio doubles.
-import "../../../src/cloudforest/managers/table/sound-cues.mjs";
-import "../../../src/cloudforest/managers/scene/table-motion.mjs";
+import "../../../src/cloudforest/features/table/managers/sound-cues.mjs";
+import "../../../src/cloudforest/features/table/managers/table-motion.mjs";
 import {
 	CONFIG as sharedConfig,
 	DECK,
@@ -19,6 +20,8 @@ import { createSeededRandom as seeded } from "../../../src/shared/adapters/rando
 import { findGameRules as rules } from "../../../src/cloudforest/pages/rules.mjs";
 import { dealFlights } from "./deal-flights.mjs";
 import { card, makeSeats } from "./fixtures.mjs";
+
+initializePageInputs();
 
 const config = JSON.parse(
 	readFileSync(resolveSourceUrl("src/cloudforest/config/sounds.json")),
@@ -183,7 +186,10 @@ function score({ muted, dealt = [] }) {
 	};
 	context.Math.random = () => 0.75;
 	runForestModules(
-		["managers/table/sound-cues.mjs", "managers/scene/table-motion.mjs"],
+		[
+			"features/table/managers/sound-cues.mjs",
+			"features/table/managers/table-motion.mjs",
+		],
 		"",
 		context,
 		{

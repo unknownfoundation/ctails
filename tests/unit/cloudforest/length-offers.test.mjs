@@ -1,4 +1,5 @@
 // Ladder's setup offers every configured height for a selected area.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
@@ -8,6 +9,8 @@ import {
 	selectedOffer,
 } from "../../../src/cloudforest/engine/offer.mjs";
 import { card } from "./fixtures.mjs";
+
+initializePageInputs();
 
 it("CS.06 Ladder offers every height at four seats with a single question", () => {
 	const rule = ruleBook.games.ladder;

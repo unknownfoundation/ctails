@@ -1,4 +1,5 @@
 // A registered position must open in the state its address promises.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildReviewTable as frozenTable } from "../../../src/cloudforest/pages/table-reviews.mjs";
@@ -9,6 +10,8 @@ import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/sche
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { forest, ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
+
+initializePageInputs();
 
 describe("Review addresses for the cycle", () => {
 	for (const [state, predicate] of [

@@ -1,13 +1,13 @@
 // Cloud Forest cases for touch legality.
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/table/card-presses.mjs";
-import "../../../src/cloudforest/managers/table/deferred-board-views.mjs";
-import "../../../src/cloudforest/managers/table/question-window.mjs";
-import "../../../src/cloudforest/managers/table/table-control-routing.mjs";
+import "../../../src/cloudforest/features/table/managers/card-presses.mjs";
+import "../../../src/cloudforest/features/table/managers/deferred-board-views.mjs";
+import "../../../src/cloudforest/features/table/managers/question-window.mjs";
+import "../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { handPress } from "../../../src/cloudforest/managers/table/hand-press.mjs";
+import { handPress } from "../../../src/cloudforest/features/table/managers/hand-press.mjs";
 
 describe("Hand cards on touch screens", () => {
 	it("1.16 touch reveals then plays a legal card and leaves a dimmed card fixed", () => {
@@ -69,10 +69,10 @@ function flashPressScene(isNarrow = true, withheld = null) {
 	const actions = rows.map((row) => ({ type: "choose", id: row.dataset.card }));
 	runForestModules(
 		[
-			"managers/table/table-control-routing.mjs",
-			"managers/table/question-window.mjs",
-			"managers/table/card-presses.mjs",
-			"managers/table/deferred-board-views.mjs",
+			"features/table/managers/table-control-routing.mjs",
+			"features/table/managers/question-window.mjs",
+			"features/table/managers/card-presses.mjs",
+			"features/table/managers/deferred-board-views.mjs",
 		],
 		"",
 		{

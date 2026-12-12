@@ -89,7 +89,11 @@ export function createSoundPlayer(SETTINGS, isSoundOn) {
 			masterGain.connect(limiter);
 			limiter.connect(audioContext.destination);
 		}
-		if (audioContext.state === "suspended") audioContext.resume();
+		if (audioContext.state === "suspended") {
+			audioContext.resume().catch((error) => {
+				console.warn("Audio resume failed", error);
+			});
+		}
 		return audioContext;
 	}
 	// `after` (ms) lets a sound be laid along a motion, as the deal's flicks are along its cards

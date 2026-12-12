@@ -1,6 +1,7 @@
 // Collect: a seat plays a card it does not need from its hand and answers it. A right answer sends the card to the pile and
 // the seat takes the deck's top in its place; a wrong or late one leaves the card in the hand, to be asked again with
 // another question. A seat finishes when its hand fills its list of services; a joker fills any one missing entry.
+import { STATE_QUESTION, VERDICT_RIGHT } from "../game-vocabulary.mjs";
 import { countDecksLeft } from "../deck/card-deck.mjs";
 import { hasConservedPlaceCount } from "../deck/card-places.mjs";
 import { JOKER_KIND_ID } from "../deck/deck-vocabulary.mjs";
@@ -12,15 +13,11 @@ import {
 	calculateCollectDeckCounts,
 } from "./collect-supply.mjs";
 import { clockwiseSeat, handZone, orderSeatsFromStarter } from "../hands.mjs";
-import {
-	findQuestionCandidates,
-	RIGHT_VERDICT,
-} from "../questions/question-ledger.mjs";
+import { findQuestionCandidates } from "../questions/question-ledger.mjs";
 import { rankSeats } from "../table-rank.mjs";
 
 const COLLECT_STATE_KEYS = ["aims"];
 const CHOOSE = "ready";
-const QUESTION = "question";
 const JUDGED = "judged";
 const OWING = "owing";
 const LIST_MET = "list-met";
@@ -63,6 +60,24 @@ export function calculateCollectProgress(entries, places) {
 	});
 }
 
+// A card asks about another service in the selected areas; where none is free, any free question at its height will do,
+// so a hand is never left without a card to play.
+const canAskCollectQuestion = (question, place) =>
+	place.service === undefined || question.service !== place.service;
+
+export function buildCollectStandings(table) {
+	const { aims } = table.collect;
+	return table.seats.map(({ id: seat }) => {
+		const matched = findMatchedEntries(table, seat);
+		return {
+			seat,
+			keys: [matched.filter(Boolean).length],
+			aimEntries: aims[seat],
+			matchedEntries: matched,
+		};
+	});
+}
+
 function findMatchedEntries(table, seat) {
 	return calculateCollectProgress(
 		table.collect.aims[seat],
@@ -77,11 +92,6 @@ function listPlayActions(table, { askable }) {
 		.filter(askable)
 		.map((id) => ({ type: "play", seat, id }));
 }
-
-// A card asks about another service in the selected areas; where none is free, any free question at its height will do,
-// so a hand is never left without a card to play.
-const canAskCollectQuestion = (question, place) =>
-	place.service === undefined || question.service !== place.service;
 
 function findCollectQuestionCandidates(table, id, bands) {
 	const matches = findQuestionCandidates(table.ledger, table.cardPlaces[id], {
@@ -151,19 +161,6 @@ function dealCollect(table, play, admission) {
 	for (const seat of clockwise) play.emit("dealt", { seat, ids: hands[seat] });
 }
 
-export function buildCollectStandings(table) {
-	const { aims } = table.collect;
-	return table.seats.map(({ id: seat }) => {
-		const matched = findMatchedEntries(table, seat);
-		return {
-			seat,
-			keys: [matched.filter(Boolean).length],
-			aimEntries: aims[seat],
-			matchedEntries: matched,
-		};
-	});
-}
-
 function validateCollect(table, { askable, offer }) {
 	const {
 		collect: collectPosition,
@@ -221,7 +218,7 @@ function validateCollect(table, { askable, offer }) {
 
 export const collectGame = Object.freeze({
 	id: GAME.collect,
-	phases: [CHOOSE, QUESTION, "shown", JUDGED, OWING],
+	phases: [CHOOSE, STATE_QUESTION, "shown", JUDGED, OWING],
 	endReasons: [LIST_MET, "decks-spent"],
 	prepare: prepareCollect,
 	deal: dealCollect,
@@ -236,7 +233,7 @@ export const collectGame = Object.freeze({
 	],
 	miss: (table) => [{ kind: "discard", card: table.zones.deck[0] }],
 	acknowledgeVerdict(table, row, play) {
-		const steps = this[row.outcome === RIGHT_VERDICT ? "hit" : "miss"](
+		const steps = this[row.outcome === VERDICT_RIGHT ? "hit" : "miss"](
 			table,
 			row.placeId,
 			row.seat,

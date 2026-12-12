@@ -27,8 +27,8 @@ const MANAGER = "src/shared/interaction/keyboard.mjs";
 const CORE = {
 	cloudballoon: "adapters/core.mjs",
 	cloudforest: "board-page.mjs",
-	cloudsoup: "reference-page.mjs",
-	cloudsunset: "chronology/core.mjs",
+	cloudsoup: "adapters/reference-page.mjs",
+	cloudsunset: "adapters/register-page.mjs",
 };
 const LET_LISTEN = ["src/shared/interaction/focus-ring.mjs"];
 const findings = [];

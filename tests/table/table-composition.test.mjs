@@ -1,4 +1,5 @@
 // Run against the review build with the other table browser tests.
+import { initializePageInputs } from "../../src/cloudforest/pages/page-inputs.mjs";
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { openPage } from "../../scripts/look/page.mjs";
@@ -9,8 +10,10 @@ import {
 	tableWithSeats,
 } from "./table-page.mjs";
 import { TABLE_LAYOUT } from "../../src/cloudforest/pages/page-settings.mjs";
-import { calculateDeckArrowBox as deckArrowBox } from "../../src/cloudforest/managers/scene/table-layout.mjs";
+import { calculateDeckArrowBox as deckArrowBox } from "../../src/cloudforest/features/table/managers/table-layout.mjs";
 import { startGame, pressNext } from "./live-table.mjs";
+
+initializePageInputs();
 
 describe("The playing table composition", () => {
 	let page;

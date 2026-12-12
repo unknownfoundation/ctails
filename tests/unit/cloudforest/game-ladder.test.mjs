@@ -1,12 +1,13 @@
 // RULE, SCOPE, FILE, ASSERT, TWIN, DOUBLE, DETERMINISM, HONEST, RUN
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { ensureDeck } from "../../../src/cloudforest/engine/deck/card-deck.mjs";
 import { bindQuestion } from "../../../src/cloudforest/engine/questions/question-ledger.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import { buildGameRuleSource as gameRuleSource } from "../../../src/cloudforest/views/rules/rule-fields.mjs";
-import { renderGameCards as gameCards } from "../../../src/cloudforest/views/rules/game-cards.mjs";
+import { buildGameRuleSource as gameRuleSource } from "../../../src/cloudforest/features/rules/views/rule-fields.mjs";
+import { renderGameCards as gameCards } from "../../../src/cloudforest/features/rules/views/game-cards.mjs";
 import { card } from "./fixtures.mjs";
 import {
 	defaultLengthOf,
@@ -14,6 +15,8 @@ import {
 	offerFor,
 	startBoardGame,
 } from "./board-game-position.mjs";
+
+initializePageInputs();
 
 const HEIGHTS = [5, 10, 15];
 const OPENING_HAND_SIZE = 6;

@@ -145,18 +145,142 @@ describe("Family motion check", () => {
 	it("OX.19 allows the single system preference read that controls Forest card flight", () => {
 		const preference = ["prefers", "reduced", "motion"].join("-");
 		const flight =
+			"return window.matchMedia(readToken('--q-" +
+			"reduced" +
+			"-motion')).matches;";
+		const raw =
 			"return window.matchMedia('(" + preference + ": reduce)').matches;";
 		const checkFlights = (source) =>
 			runCheck(
 				"motion-tokens",
 				makeTree({
-					"src/cloudforest/managers/scene/table-motion.mjs": source,
+					"src/cloudforest/features/table/managers/table-motion.mjs": source,
 					[sheet]: ".card { animation: flight var(--d-2) var(--e-out) }",
 					"src/shared/tokens/scale.tokens.json": scale,
 				}),
 			);
 		assert.equal(checkFlights(flight).code, 0);
 		assert.equal(checkFlights(flight + "\n" + flight).code, 1);
+		assert.equal(checkFlights(raw).code, 1);
+	});
+
+	it("resolves the Forest lantern query before it checks for other motion controls", () => {
+		const preference = ["prefers", "reduced", "motion"].join("-");
+		const name = "--q-full-motion";
+		const lantern = "src/cloudforest/features/table/views/pile.css";
+		const extra = "src/cloudforest/features/table/views/extra.css";
+		const guard = `@media (${name}) { .lantern { --firefly-motion: drift; } }`;
+		const run = (extraSheet) =>
+			runCheck(
+				"all",
+				makeTree({
+					"src/shared/tokens/scale.tokens.json": scale,
+					"src/cloudforest/styles/conditions.tokens.json": {
+						items: [
+							{ tokens: [{ name, $value: `(${preference}: no-preference)` }] },
+						],
+					},
+					[sheet]: ".picture { animation: drift var(--d-2) var(--e-out) }",
+					[lantern]: guard,
+					[extra]: extraSheet,
+				}),
+				["--check=motion-tokens"],
+			);
+		assert.equal(run(".other { animation: none; }").code, 0);
+		const planted = run(guard.replace(".lantern", ".other"));
+		assert.equal(planted.code, 1, planted.lines.join("\n"));
+		assert.match(planted.lines.join("\n"), /FR\.06 .*extra\.css: reads/);
+	});
+
+	it("checks a shared stylesheet against each consuming bundle's queries", () => {
+		const preference = ["prefers", "reduced", "motion"].join("-");
+		const name = "--q-full-motion";
+		const root = makeTree({
+			"src/shared/tokens/scale.tokens.json": scale,
+			[sheet]: `@media (${name}) { .sheet { animation: none; } }`,
+			"src/cloudforest/pages/config.mjs": {
+				styles: { entry: "src/cloudforest/styles/app.css" },
+				screenStyles: { "screen.css": "src/cloudforest/styles/screen.css" },
+			},
+			"src/cloudforest/styles/app.css": '@import "./conditions.tokens.json";',
+			"src/cloudforest/styles/screen.css":
+				'@import "../../shared/views/motion.css";',
+			"src/cloudforest/styles/conditions.tokens.json": {
+				items: [
+					{
+						selector: ":root",
+						tokens: [{ name, $value: `(${preference}: no-preference)` }],
+					},
+				],
+			},
+			"src/cloudsoup/pages/config.mjs": {
+				styles: { entry: "src/cloudsoup/styles/app.css" },
+			},
+			"src/cloudsoup/styles/app.css":
+				'@import "./tokens.json"; @import "../../shared/views/motion.css";',
+			"src/cloudsoup/styles/tokens.json": {
+				items: [
+					{ selector: ":root", tokens: [{ name, $value: "(hover: hover)" }] },
+				],
+			},
+		});
+		const plant = runCheck("all", root, ["--check=motion-tokens"]);
+		assert.equal(plant.code, 1, plant.stderr);
+		assert.deepEqual(
+			plant.lines.filter((line) => line.startsWith("motion-tokens: FR.06")),
+			[
+				`motion-tokens: FR.06 ${sheet}: reads or describes a system motion preference`,
+			],
+		);
+		const lawful = runCheck("motion-tokens", root, ["cloudsoup"]);
+		assert.equal(lawful.code, 0, lawful.lines.join("\n"));
+	});
+
+	it("checks literal query arguments to Forest's token reader after applying the flight exception", () => {
+		const preference = ["prefers", "reduced", "motion"].join("-");
+		const token = "--q-full-motion";
+		const path = "src/cloudforest/features/table/managers/table-motion.mjs";
+		for (const call of [
+			`readToken("${token}");`,
+			`readToken /* query */ ('${token}');`,
+			'import { readToken as query } from "./token-reads.mjs"; query(`' +
+				token +
+				"`);",
+			`import * as tokens from "./token-reads.mjs"; tokens.readToken?.("${token}");`,
+		]) {
+			const check = (source) =>
+				runCheck(
+					"all",
+					makeTree({
+						"src/shared/tokens/scale.tokens.json": scale,
+						[sheet]: ".sheet { animation: none; }",
+						"src/cloudforest/styles/conditions.tokens.json": {
+							items: [
+								{
+									tokens: [
+										{ name: token, $value: `(${preference}: no-preference)` },
+									],
+								},
+							],
+						},
+						[path]:
+							"return window.matchMedia(readToken('--q-" +
+							"reduced" +
+							"-motion')).matches;\n" +
+							source,
+					}),
+					["--check=motion-tokens"],
+				);
+			const plant = check(call);
+			assert.equal(plant.code, 1, plant.stderr);
+			assert.ok(
+				plant.lines.includes(
+					`motion-tokens: FR.06 ${path}: reads or describes a system motion preference`,
+				),
+			);
+			const lawful = check(call.replace(token, "--d-2"));
+			assert.equal(lawful.code, 0, lawful.lines.join("\n"));
+		}
 	});
 
 	it("E3 permits the Forest lantern guard and still rejects other uses of the system preference", () => {
@@ -164,7 +288,7 @@ describe("Family motion check", () => {
 		const guard = `@media (${preference}: no-preference) {
       .lantern { --firefly-motion: drift; }
     }`;
-		const lantern = "src/cloudforest/views/table/pile.css";
+		const lantern = "src/cloudforest/features/table/views/pile.css";
 		const checkLantern = (files) =>
 			runCheck(
 				"motion-tokens",

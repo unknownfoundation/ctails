@@ -1,11 +1,14 @@
 // Exercise prepared ranks through printed faces.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildRankFactsFromBands as ranksFromBands } from "../../../src/cloudforest/engine/deck/deck-vocabulary.mjs";
 import { readForest } from "../../../src/cloudforest/pages/content.mjs";
 import { buildPrintedCard as printedCard } from "../../../src/cloudforest/pages/page-data.mjs";
-import { card as paintCard } from "../../../src/cloudforest/views/table/card.mjs";
+import { card as paintCard } from "../../../src/cloudforest/features/table/views/card.mjs";
 import { buildAreaCardRecords } from "../../../src/cloudforest/pages/game-data.mjs";
+
+initializePageInputs();
 
 const DECK = readForest();
 const BANDS = [

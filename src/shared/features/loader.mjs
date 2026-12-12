@@ -6,7 +6,7 @@
 // and ending in '/'. A script tag alone does it, so it works from file:// as from a host. A part is idle, loading,
 // ready or failed; a failed one is loaded again by retry, and a page draws the three states from stateOf and
 // subscribe. The promise never rejects: it gives { state: 'ready', name, content } or { state: 'failed', name,
-// reason }. A part of a site's script (its build.json), before the parts that load a part ----------
+// reason }. The site installs the registration API before requesting any part.
 const PART_STATE = Object.freeze({
 	idle: "idle",
 	loading: "loading",

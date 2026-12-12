@@ -9,7 +9,7 @@ import {
 	anchorsIn,
 	findLinkFaults,
 } from "../../../scripts/check/source-links/judge.mjs";
-import { renderSourceList as sourceList } from "../../../src/cloudsoup/views/reference/source-list.mjs";
+import { renderSourceList as sourceList } from "../../../src/cloudsoup/features/reference/views/source-list.mjs";
 import { renderWebSearch } from "../../../src/shared/views/sources/web-search-link.mjs";
 import { renderSectionSources } from "../../../src/shared/views/sources/source-links.mjs";
 import { makeTree, removeTrees, runCheck } from "./tree.mjs";

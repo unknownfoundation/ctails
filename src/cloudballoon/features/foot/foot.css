@@ -1,0 +1,29 @@
+/* the foot: the family's, its button the page's own quiet button (the well's face, the navy block, the same face
+   lifted and pressed) */
+.ft {
+	z-index: 1;
+}
+html[data-product="cloudballoon"] .ft {
+	--ft-btn: var(--well);
+	--ft-btn-ink: var(--card-ink);
+	--ft-btn-edge: var(--card-edge);
+}
+.ft-maker-li {
+	padding-block: 0;
+}
+.ft-maker {
+	display: block;
+	min-block-size: var(--target);
+	align-content: center;
+}
+@media (--q-balloon-wide) {
+	/* on the scene the foot is a plate in the panel's column (the card's form and its flat shadow), so the aerostat's
+     side of the scene stays clear */
+	.ft {
+		max-inline-size: var(--card-w);
+		margin-inline-start: var(--page-edge);
+		margin-block-end: var(--s-6);
+		border-radius: var(--r-3) var(--r-3) 0 var(--r-3);
+		box-shadow: var(--s-2) var(--s-2) 0 var(--shadow);
+	}
+}

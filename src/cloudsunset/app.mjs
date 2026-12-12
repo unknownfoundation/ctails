@@ -8,41 +8,41 @@ import {
 	params,
 	PARAM,
 	initializeRegister,
-} from "./chronology/core.mjs";
+} from "./adapters/register-page.mjs";
 import { bindWrappedSelection } from "../shared/interaction/wrapped-selection.mjs";
-import { show } from "./managers/register/day-display.mjs";
+import { show } from "./features/register/managers/day-display.mjs";
 import {
 	settleList,
 	initializeRegisterOrder,
-} from "./managers/register/settle-register.mjs";
+} from "./features/register/managers/settle-register.mjs";
 import {
 	q,
 	filter,
 	finder,
 	bindRegisterSearch,
-} from "./managers/register/search.mjs";
+} from "./features/register/managers/search.mjs";
 import {
 	openFromHash,
 	bindRegisterAddress,
-} from "./managers/register/address.mjs";
-import { markCountsLive } from "./managers/register/counts.mjs";
+} from "./features/register/managers/address.mjs";
+import { markCountsLive } from "./features/register/managers/counts.mjs";
 import { bindKeyboard } from "../shared/interaction/keyboard.mjs";
 import { bindScrollbarRoom } from "../shared/interaction/scrollbar-room.mjs";
 import { bindFocusRing } from "../shared/interaction/focus-ring.mjs";
-import { indexRegisterCounts } from "./managers/register/count-index.mjs";
-import { indexRetirementQuestions } from "./views/register/web-search.mjs";
-import { bindEntryContext } from "./managers/register/entry-context.mjs";
-import { bindDateDial } from "./managers/register/date-dial.mjs";
-import { bindHeroOrder } from "./managers/register/hero-order.mjs";
-import { bindPeriodJumps } from "./managers/register/period-jump.mjs";
-import { bindHeronVisibility } from "./managers/scene/heron-visibility.mjs";
-import { bindHeronReplay } from "./managers/scene/heron-replay.mjs";
-import { bindDrawingReplay } from "./managers/scene/drawing-replay.mjs";
-import { bindEntryDisclosure } from "./managers/register/entry-disclosure.mjs";
-import { bindAboutDialog } from "./managers/register/about-dialog.mjs";
-import { bindRegisterFocus } from "./managers/register/focus.mjs";
-import { bindGroupDrawings } from "./managers/scene/group-drawings.mjs";
-import { bindEntrance } from "./managers/scene/entrance.mjs";
+import { indexRegisterCounts } from "./features/register/managers/count-index.mjs";
+import { indexRetirementQuestions } from "./features/register/managers/web-search.mjs";
+import { bindEntryContext } from "./features/register/managers/entry-context.mjs";
+import { bindDateDial } from "./features/register/managers/date-dial.mjs";
+import { bindHeroOrder } from "./features/register/managers/hero-order.mjs";
+import { bindPeriodJumps } from "./features/register/managers/period-jump.mjs";
+import { bindHeronVisibility } from "./features/scene/managers/heron-visibility.mjs";
+import { bindHeronReplay } from "./features/scene/managers/heron-replay.mjs";
+import { bindDrawingReplay } from "./features/scene/managers/drawing-replay.mjs";
+import { bindEntryDisclosure } from "./features/register/managers/entry-disclosure.mjs";
+import { bindAboutDialog } from "./features/about/about-manager.mjs";
+import { bindRegisterFocus } from "./features/register/managers/focus.mjs";
+import { bindGroupDrawings } from "./features/scene/managers/group-drawings.mjs";
+import { bindEntrance } from "./features/scene/managers/entrance.mjs";
 
 export function startPage(settings) {
 	initializeRegister(settings);

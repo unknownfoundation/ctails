@@ -9,17 +9,21 @@ import {
 	card as smallCard,
 	renderServiceIcon,
 	SERVICE_ICON_SIZE,
-} from "../views/table/card.mjs";
+} from "../features/table/views/card.mjs";
 import { CONFIG, TABLE_LAYOUT } from "./page-settings.mjs";
 import { ANIMALS, OWL_BOARD_LINES, TYPING } from "./content.mjs";
-import { resolveRulesFileName } from "../views/rules/rules.mjs";
+import { resolveRulesFileName } from "../features/rules/views/rules.mjs";
 
-const serviceNames = new Map(
-	forest.cards.map((card) => [
-		card.service,
-		forest.pages[card.id].service.name,
-	]),
-);
+let serviceNames;
+
+export function initializePageGameData() {
+	serviceNames = new Map(
+		forest.cards.map((card) => [
+			card.service,
+			forest.pages[card.id].service.name,
+		]),
+	);
+}
 
 export const buildAreaCardRecords = (cards) =>
 	cards.map((record) => {

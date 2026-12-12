@@ -1,4 +1,10 @@
 // Starts and advances a single shared-screen game using injected services.
+import {
+	STATE_QUESTION,
+	VERDICT_RIGHT,
+	VERDICT_WRONG,
+	VERDICT_LATE,
+} from "./game-vocabulary.mjs";
 import { chooseCollectListRule } from "./games/game-collect.mjs";
 import {
 	COLLECT_NO_LIST,
@@ -15,7 +21,7 @@ import {
 	requireWrongChoices,
 } from "./questions/choice-sampling.mjs";
 import {
-	countSeatAnswers,
+	buildSeatAnswerCounts,
 	retainOpenedPass,
 	recordAcceptedResults,
 } from "./questions/answer-counts.mjs";
@@ -37,13 +43,10 @@ import {
 
 export const ABANDON = "abandon";
 export const answerSecondsOf = (milliseconds) => milliseconds / MILLISECONDS;
-export const QUESTION_PHASE = "question";
 const RESUMED = "resumed";
-export const RIGHT = "right";
-const WRONG = "wrong";
 const MILLISECONDS = 1000;
 const SEED_RANGE = 4294967296;
-const OUTCOMES = [RIGHT, WRONG, "late"];
+const OUTCOMES = [VERDICT_RIGHT, VERDICT_WRONG, VERDICT_LATE];
 const QUESTION_MODES = ["pick", SPOKEN_WAY];
 export const COVER_ACTIONS = [
 	"pause",
@@ -54,121 +57,9 @@ export const COVER_ACTIONS = [
 	"resume",
 ];
 
-function matchesAction(legalAction, action) {
-	const fields = Object.keys(action).filter(
-		(k) => !["now", "revision", "tableId"].includes(k),
-	);
-	return (
-		fields.length === Object.keys(legalAction).length &&
-		fields.every(
-			(k) => Object.hasOwn(legalAction, k) && legalAction[k] === action[k],
-		)
-	);
-}
-
 const uniqueList = (list) =>
 	Array.isArray(list) && new Set(list).size === list.length;
 const whole = (n) => Number.isSafeInteger(n) && n >= 0;
-
-function createZoneOperations(t) {
-	const zone = (name) => {
-		if (name === "stock") return t.stock;
-		if (!Object.hasOwn(t.zones, name)) t.zones[name] = [];
-		return t.zones[name];
-	};
-	const move = (id, from, to, { index } = {}) => {
-		const source = zone(from);
-		const i = source.indexOf(id);
-		if (i < 0 || from === to || to === "stock")
-			throw new Error(
-				"Invalid card move " + id + " from " + from + " to " + to,
-			);
-		source.splice(i, 1);
-		const destination = zone(to);
-		destination.splice(index ?? destination.length, 0, id);
-	};
-	return { zone, move };
-}
-
-function applyTablePress(
-	t,
-	action,
-	play,
-	{ q, judge, card: readCard, advance, usesPlaces },
-) {
-	switch (action.type) {
-		case "next":
-			if (q?.judged && !usesPlaces) t.completedTurns++;
-			advance(t, action, play);
-			break;
-		case "pick":
-			if (q.required === 1) q.picks = [action.choice];
-			else if (q.picks.includes(action.choice))
-				q.picks = q.picks.filter((choice) => choice !== action.choice);
-			else q.picks.push(action.choice);
-			play.emit("picksChanged", { id: q.id, picks: [...q.picks] });
-			break;
-		case "confirm":
-			play.reveal();
-			judge(exactPicks(q.picks, readCard(q.id).right) ? RIGHT : WRONG);
-			break;
-		case "show":
-			play.reveal();
-			break;
-		case "mark":
-			judge(action.outcome);
-			break;
-		default:
-			advance(t, action, play);
-	}
-}
-
-function advanceCheckpointRevision(t, action, events, clockExpired) {
-	if (
-		action.type !== "clock" ||
-		clockExpired ||
-		events.some((event) => event.type === "signal") ||
-		t.activeMs - t.checkpointMs >= CHECKPOINT_MS
-	) {
-		t.revision++;
-		t.checkpointMs = t.activeMs;
-	}
-}
-
-function readSeatedDraft(draft, areaOrder, validSeat, nameLimit) {
-	if (
-		draft.seats.some((s) => !s || typeof s !== "object") ||
-		(draft.areas !== undefined &&
-			(!uniqueList(draft.areas) ||
-				draft.areas.some((id) => !areaOrder.includes(id))))
-	)
-		return null;
-	const seats = draft.seats.map(({ id, slots, animals }) => ({
-		id,
-		slots,
-		animals,
-	}));
-	if (
-		!uniqueList(seats.map((s) => s.id)) ||
-		!seats.every(validSeat) ||
-		!uniqueList(seats.flatMap((s) => s.slots))
-	)
-		return null;
-	if (
-		seats.some((s) => s.slots.length !== 1 || s.animals.length !== 1) ||
-		!uniqueList(seats.flatMap((s) => s.animals))
-	)
-		return null;
-	const playerNames = Object.fromEntries(
-		seats.flatMap(({ id, slots }) => {
-			const name = draft.players?.[slots[0]]?.name;
-			return typeof name === "string" && name.trim()
-				? [[id, [...name.trim()].slice(0, nameLimit).join("")]]
-				: [];
-		}),
-	);
-	return { seats, playerNames };
-}
 
 export function createTableEngine({
 	cards,
@@ -304,7 +195,7 @@ export function createTableEngine({
 			};
 			t.answerLeftMs = t.answerMs;
 			t.signalsSent = [];
-			t.phase = QUESTION_PHASE;
+			t.phase = STATE_QUESTION;
 			emit("questionOpened", {
 				id: questionId,
 				seats: [...seats],
@@ -313,45 +204,54 @@ export function createTableEngine({
 			});
 		}
 		function reveal(extraPointers = []) {
-			const q = t.question;
-			if (q.revealed) return;
-			const c = card(q.id);
+			const activeQuestion = t.question;
+			if (activeQuestion.revealed) return;
+			const c = card(activeQuestion.id);
 			const pointers = [...new Set([...c.rests_on, ...extraPointers])];
-			q.revealed = true;
+			activeQuestion.revealed = true;
 			t.answerLeftMs = null;
 			delete t.answerDeadline;
 			t.phase = "shown";
-			emit("answerShown", { area: c.area, id: q.id, pointers });
+			emit("answerShown", { area: c.area, id: activeQuestion.id, pointers });
 		}
 		function verdict(rows) {
-			const q = t.question;
+			const activeQuestion = t.question;
 			if (
-				q.judged ||
-				!q.revealed ||
-				rows.length !== q.seats.length ||
-				!q.seats.every((s) => rows.some((row) => row.seat === s))
+				activeQuestion.judged ||
+				!activeQuestion.revealed ||
+				rows.length !== activeQuestion.seats.length ||
+				!activeQuestion.seats.every((s) => rows.some((row) => row.seat === s))
 			) {
-				throw new Error("Invalid verdict for " + q.id);
+				throw new Error("Invalid verdict for " + activeQuestion.id);
 			}
-			const c = card(q.id);
-			q.judged = true;
+			const c = card(activeQuestion.id);
+			activeQuestion.judged = true;
 			const accepted = rows.map((row) => {
 				if (!OUTCOMES.includes(row.outcome))
 					throw new Error("Unknown outcome " + row.outcome);
-				const physical = usesPlaces ? place(t, q.placeId) : null;
+				const physical = usesPlaces ? place(t, activeQuestion.placeId) : null;
 				const fields = physical
 					? {
-							placeId: q.placeId,
+							placeId: activeQuestion.placeId,
 							kind: physical.kind,
 							...(physical.suit && { suit: physical.suit }),
 						}
-					: { kind: c.kind, suit: readCardSuit(c), slotId: q.slotId };
-				return { ...row, id: q.id, ...fields, picks: [...q.picks] };
+					: {
+							kind: c.kind,
+							suit: readCardSuit(c),
+							slotId: activeQuestion.slotId,
+						};
+				return {
+					...row,
+					id: activeQuestion.id,
+					...fields,
+					picks: [...activeQuestion.picks],
+				};
 			});
 			recordAcceptedResults(t, accepted, usesPlaces);
 			const event = {
 				type: "verdict",
-				id: q.id,
+				id: activeQuestion.id,
 				seatOutcomes: accepted,
 				deltas: [],
 			};
@@ -475,7 +375,7 @@ export function createTableEngine({
 			zones: {},
 			results: [],
 			question: null,
-			answerCounts: countSeatAnswers(seats, []),
+			answerCounts: buildSeatAnswerCounts(seats, []),
 			completedTurns: 0,
 			starter: seats[0].id,
 			turnSeat: seats[0].id,
@@ -486,7 +386,7 @@ export function createTableEngine({
 			...initialTime(now, seats),
 		};
 		if (usesPlaces) {
-			t.earlierAnswers = countSeatAnswers(seats, []);
+			t.earlierAnswers = buildSeatAnswerCounts(seats, []);
 			t.earlierMisses = [];
 		}
 		if (rule.heights) t.height = draft.height;
@@ -537,21 +437,23 @@ export function createTableEngine({
 				? cycleActions(t, game, access)
 				: game.legalActions(t, access)),
 		);
-		const q = t.question;
-		if (!q || q.judged) return actions;
-		const fields = { id: q.id, seat: q.seats[0] };
-		if (q.mode === "pick" && !q.revealed) {
-			const full = q.required > 1 && q.picks.length >= q.required;
-			for (const choice of q.choices) {
-				if (!full || q.picks.includes(choice))
+		const activeQuestion = t.question;
+		if (!activeQuestion || activeQuestion.judged) return actions;
+		const fields = { id: activeQuestion.id, seat: activeQuestion.seats[0] };
+		if (activeQuestion.mode === "pick" && !activeQuestion.revealed) {
+			const full =
+				activeQuestion.required > 1 &&
+				activeQuestion.picks.length >= activeQuestion.required;
+			for (const choice of activeQuestion.choices) {
+				if (!full || activeQuestion.picks.includes(choice))
 					actions.push({ type: "pick", choice, ...fields });
 			}
-			if (q.picks.length === q.required)
+			if (activeQuestion.picks.length === activeQuestion.required)
 				actions.push({ type: "confirm", ...fields });
 		}
-		if (q.mode === SPOKEN_WAY) {
-			if (q.revealed)
-				for (const outcome of [RIGHT, WRONG])
+		if (activeQuestion.mode === SPOKEN_WAY) {
+			if (activeQuestion.revealed)
+				for (const outcome of [VERDICT_RIGHT, VERDICT_WRONG])
 					actions.push({ type: "mark", outcome, ...fields });
 			else actions.push({ type: "show", ...fields });
 		}
@@ -583,12 +485,12 @@ export function createTableEngine({
 		const t = ownedCandidate ? previous : clonePosition(previous);
 		const events = settleTime(t, action.now, answerStartsAt);
 		const play = context(t, events);
-		const q = t.question;
+		const activeQuestion = t.question;
 		const clockExpired = events.some((event) => event.type === "timeUp");
 		const judge = (outcome) =>
-			play.verdict(q.seats.map((seat) => ({ seat, outcome })));
+			play.verdict(activeQuestion.seats.map((seat) => ({ seat, outcome })));
 		if (clockExpired) {
-			q.picks = [];
+			activeQuestion.picks = [];
 			play.reveal();
 			judge("late");
 		}
@@ -607,7 +509,13 @@ export function createTableEngine({
 			t.runningSince = null;
 			play.emit("abandoned");
 		} else if (!clockExpired && action.type !== "clock") {
-			applyTablePress(t, action, play, { q, judge, card, advance, usesPlaces });
+			applyTablePress(t, action, play, {
+				activeQuestion,
+				judge,
+				card,
+				advance,
+				usesPlaces,
+			});
 		}
 		advanceCheckpointRevision(t, action, events, clockExpired);
 		return { table: t, events };
@@ -706,4 +614,125 @@ export function createTableEngine({
 			return step(table, action, true);
 		},
 	};
+}
+
+function matchesAction(legalAction, action) {
+	const fields = Object.keys(action).filter(
+		(k) => !["now", "revision", "tableId"].includes(k),
+	);
+	return (
+		fields.length === Object.keys(legalAction).length &&
+		fields.every(
+			(k) => Object.hasOwn(legalAction, k) && legalAction[k] === action[k],
+		)
+	);
+}
+
+function createZoneOperations(t) {
+	const zone = (name) => {
+		if (name === "stock") return t.stock;
+		if (!Object.hasOwn(t.zones, name)) t.zones[name] = [];
+		return t.zones[name];
+	};
+	const move = (id, from, to, { index } = {}) => {
+		const source = zone(from);
+		const i = source.indexOf(id);
+		if (i < 0 || from === to || to === "stock")
+			throw new Error(
+				"Invalid card move " + id + " from " + from + " to " + to,
+			);
+		source.splice(i, 1);
+		const destination = zone(to);
+		destination.splice(index ?? destination.length, 0, id);
+	};
+	return { zone, move };
+}
+
+function applyTablePress(
+	t,
+	action,
+	play,
+	{ activeQuestion, judge, card: readCard, advance, usesPlaces },
+) {
+	switch (action.type) {
+		case "next":
+			if (activeQuestion?.judged && !usesPlaces) t.completedTurns++;
+			advance(t, action, play);
+			break;
+		case "pick":
+			if (activeQuestion.required === 1) activeQuestion.picks = [action.choice];
+			else if (activeQuestion.picks.includes(action.choice))
+				activeQuestion.picks = activeQuestion.picks.filter(
+					(choice) => choice !== action.choice,
+				);
+			else activeQuestion.picks.push(action.choice);
+			play.emit("picksChanged", {
+				id: activeQuestion.id,
+				picks: [...activeQuestion.picks],
+			});
+			break;
+		case "confirm":
+			play.reveal();
+			judge(
+				exactPicks(activeQuestion.picks, readCard(activeQuestion.id).right)
+					? VERDICT_RIGHT
+					: VERDICT_WRONG,
+			);
+			break;
+		case "show":
+			play.reveal();
+			break;
+		case "mark":
+			judge(action.outcome);
+			break;
+		default:
+			advance(t, action, play);
+	}
+}
+
+function advanceCheckpointRevision(t, action, events, clockExpired) {
+	if (
+		action.type !== "clock" ||
+		clockExpired ||
+		events.some((event) => event.type === "signal") ||
+		t.activeMs - t.checkpointMs >= CHECKPOINT_MS
+	) {
+		t.revision++;
+		t.checkpointMs = t.activeMs;
+	}
+}
+
+function readSeatedDraft(draft, areaOrder, validSeat, nameLimit) {
+	if (
+		draft.seats.some((s) => !s || typeof s !== "object") ||
+		(draft.areas !== undefined &&
+			(!uniqueList(draft.areas) ||
+				draft.areas.some((id) => !areaOrder.includes(id))))
+	)
+		return null;
+	const seats = draft.seats.map(({ id, slots, animals }) => ({
+		id,
+		slots,
+		animals,
+	}));
+	if (
+		!uniqueList(seats.map((s) => s.id)) ||
+		!seats.every(validSeat) ||
+		!uniqueList(seats.flatMap((s) => s.slots))
+	)
+		return null;
+	if (
+		seats.some((s) => s.slots.length !== 1 || s.animals.length !== 1) ||
+		!uniqueList(seats.flatMap((s) => s.animals))
+	)
+		return null;
+	const playerNames = Object.fromEntries(
+		seats.flatMap(({ id, slots }) => {
+			const name = draft.players?.[slots[0]]?.name;
+			return typeof name === "string" && name.trim()
+				? [[id, [...name.trim()].slice(0, nameLimit).join("")]]
+				: [];
+		}),
+	);
+	return { seats, playerNames };
 }

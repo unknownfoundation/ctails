@@ -25,21 +25,17 @@ import {
 	homeArea,
 	siteIdentity,
 } from "./read-reference.mjs";
-import { orderViews, resolveSteps } from "../reference/steps.mjs";
-import {
-	AREA_BRIEF,
-	AREA_EMPTY,
-	AREA_FULL,
-} from "../reference/area-services.mjs";
-import { VIEW_AREA, VIEW_CARD } from "../reference/views.mjs";
-import { renderPage } from "../views/page.mjs";
+import { orderViews, resolveSteps } from "../engine/steps.mjs";
+import { AREA_BRIEF, AREA_EMPTY, AREA_FULL } from "../engine/area-services.mjs";
+import { VIEW_AREA, VIEW_CARD } from "../consts/views.mjs";
+import { renderPage } from "./page.mjs";
 import { buildSearchIndex } from "./search-index.mjs";
-import { renderOverview } from "../views/reference/overview.mjs";
-import { renderServiceCard } from "../views/reference/service-card.mjs";
+import { renderOverview } from "../features/reference/views/overview.mjs";
+import { renderServiceCard } from "../features/reference/views/service-card.mjs";
 import {
 	renderBriefArea,
 	renderEmptyArea,
-} from "../views/reference/brief-and-empty-areas.mjs";
+} from "../features/reference/views/brief-and-empty-areas.mjs";
 import {
 	checkPage,
 	figuresInWords,

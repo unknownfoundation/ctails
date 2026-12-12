@@ -6,10 +6,13 @@ import { writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { ownWords, used } from "./locales.mjs";
 import { warn, problems } from "../../../scripts/build/problems.mjs";
+import { PARTS_DIRECTORY } from "./resource-addresses.mjs";
+import { SOUND_FILE } from "./config.mjs";
 import { APP, PAGE_DIR, SOURCE_ROOT } from "./paths.mjs";
 import { renderServiceLetterTile } from "./drawings.mjs";
 import { SERVICES } from "./content.mjs";
 import { CONFIG, SOUNDS } from "./page-settings.mjs";
+import { initializePageInputs } from "./page-inputs.mjs";
 import { pages, parts } from "./pages.mjs";
 import { endReviews } from "./end-reviews.mjs";
 import { buildReviewTables } from "./table-reviews.mjs";
@@ -40,12 +43,70 @@ import {
 	REVIEW_CASES_FILE,
 } from "../../../scripts/build/review-addresses.mjs";
 
-requireWebSearchRules();
-
-const ROBOTS_AGENTS = readRobotsAgents();
-
 // The system’s choice specimen reads these words from Forest’s locale.
 const NOT_IN_SIGHT = ["hint.none", "question.owner"];
+
+export async function renderPages(manifest) {
+	initializePageInputs();
+	requireWebSearchRules();
+	const robotsAgents = readRobotsAgents();
+	figuresInWords(ownWords(), CONFIG.namesWithFigures, warn);
+	const built = Object.fromEntries(
+		Object.entries(
+			pages({ reviewAddresses: REVIEW_ADDRESSES, buildStamp }),
+		).map(([name, html]) => [name, addRobotsMeta(html, robotsAgents)]),
+	);
+	const contents = buildPageParts();
+	const partFiles = resolveParts(ROOT, "cloudforest", manifest.parts).files.map(
+		(file) => file.name,
+	);
+	if (Object.keys(contents).sort().join() !== partFiles.sort().join())
+		warn("The built parts differ from the manifest");
+
+	mkdirSync(PAGE_DIR, { recursive: true });
+	const labels = checkRenderedWords(built, contents);
+
+	// the sound, one file that plays alone (the design system's sheet of sounds loads it as it is): the family's sound with
+	// this site's settings; every sound the page's script plays, by its name or by a constant that holds it, is one the
+	// settings hold
+	soundsPlayed(manifest.scripts, SOUNDS, warn, SOURCE_ROOT);
+	const sound = soundScript({
+		title: "Cloud Forest's sound",
+		settingsFile: join(APP, "config/sounds.json"),
+		api: "forestSound",
+	});
+
+	if (!problems) {
+		if (!REVIEW_ADDRESSES)
+			rmSync(join(PAGE_DIR, REVIEW_CASES_FILE), { force: true });
+		writeDeferredIcons(contents, manifest);
+		const deferred = manifest.scripts.deferred;
+		browserModulePaths(ROOT, deferred.entry);
+		const { text } = browserBundle(ROOT, {
+			contents:
+				'import { startBoardViews } from "./' +
+				deferred.entry +
+				'"; startBoardViews();',
+			output: deferred.out,
+		});
+		writeFileSync(join(ROOT, "dist", deferred.out), text);
+		writePageParts(contents);
+		for (const [file, sheet] of await renderScreenStyles(manifest, ROOT))
+			writeFileSync(join(PAGE_DIR, file), sheet);
+		for (const [page, html] of Object.entries(built))
+			writeFileSync(join(PAGE_DIR, page), html);
+		writeFileSync(join(PAGE_DIR, SOUND_FILE), sound);
+	}
+	const formatKibibytes = (html) => (Buffer.byteLength(html) / 1024).toFixed(1);
+	console.log(
+		`cloudforest: ${Object.entries(built)
+			.map(([pageName, html]) => `${pageName} ${formatKibibytes(html)} KB`)
+			.join(
+				", ",
+			)} written, ${labels.size} words in sight, ${problems} problems`,
+	);
+	return problems ? 1 : 0;
+}
 
 function buildPageParts() {
 	const contents = parts();
@@ -102,7 +163,7 @@ function writeDeferredIcons(contents, manifest) {
 }
 
 function writePageParts(contents) {
-	const folder = join(PAGE_DIR, "parts");
+	const folder = join(PAGE_DIR, PARTS_DIRECTORY);
 	mkdirSync(folder, { recursive: true });
 	for (const [name, content] of Object.entries(contents)) {
 		const registration =
@@ -139,65 +200,6 @@ function checkRenderedWords(built, contents) {
 	checkPageMarkup("end", shell + contents.end.markup);
 	wordsShown(ownWords(), used, warn, NOT_IN_SIGHT);
 	return labels;
-}
-
-figuresInWords(ownWords(), CONFIG.namesWithFigures, warn);
-export async function renderPages(manifest) {
-	const built = Object.fromEntries(
-		Object.entries(
-			pages({ reviewAddresses: REVIEW_ADDRESSES, buildStamp }),
-		).map(([name, html]) => [name, addRobotsMeta(html, ROBOTS_AGENTS)]),
-	);
-	const contents = buildPageParts();
-	const partFiles = resolveParts(ROOT, "cloudforest", manifest.parts).files.map(
-		(file) => file.name,
-	);
-	if (Object.keys(contents).sort().join() !== partFiles.sort().join())
-		warn("The built parts differ from the manifest");
-
-	mkdirSync(PAGE_DIR, { recursive: true });
-	const labels = checkRenderedWords(built, contents);
-
-	// the sound, one file that plays alone (the design system's sheet of sounds loads it as it is): the family's sound with
-	// this site's settings; every sound the page's script plays, by its name or by a constant that holds it, is one the
-	// settings hold
-	soundsPlayed(manifest.scripts, SOUNDS, warn, SOURCE_ROOT);
-	const sound = soundScript({
-		title: "Cloud Forest's sound",
-		settingsFile: join(APP, "config/sounds.json"),
-		api: "forestSound",
-	});
-
-	if (!problems) {
-		if (!REVIEW_ADDRESSES)
-			rmSync(join(PAGE_DIR, REVIEW_CASES_FILE), { force: true });
-		writeDeferredIcons(contents, manifest);
-		const deferred = manifest.scripts.deferred;
-		browserModulePaths(ROOT, deferred.entry);
-		const { text } = browserBundle(ROOT, {
-			contents:
-				'import { startBoardViews } from "./' +
-				deferred.entry +
-				'"; startBoardViews();',
-			output: deferred.out,
-		});
-		writeFileSync(join(ROOT, "dist", deferred.out), text);
-		writePageParts(contents);
-		for (const [file, sheet] of await renderScreenStyles(manifest, ROOT))
-			writeFileSync(join(PAGE_DIR, file), sheet);
-		for (const [page, html] of Object.entries(built))
-			writeFileSync(join(PAGE_DIR, page), html);
-		writeFileSync(join(PAGE_DIR, "sound.js"), sound);
-	}
-	const formatKibibytes = (html) => (Buffer.byteLength(html) / 1024).toFixed(1);
-	console.log(
-		`cloudforest: ${Object.entries(built)
-			.map(([pageName, html]) => `${pageName} ${formatKibibytes(html)} KB`)
-			.join(
-				", ",
-			)} written, ${labels.size} words in sight, ${problems} problems`,
-	);
-	return problems ? 1 : 0;
 }
 
 if (import.meta.main) {

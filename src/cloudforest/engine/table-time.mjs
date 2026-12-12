@@ -1,22 +1,10 @@
 // Settles active play and answer durations against supplied monotonic instants.
 
 const SECOND_MS = 1000;
-const MINUTE_SECONDS = 60;
-const HOUR_SECONDS = MINUTE_SECONDS * MINUTE_SECONDS;
 export const CHECKPOINT_MS = 5000;
 
 const OPEN_COVERS = { pause: "pause", hide: "away", sleep: "sleep" };
 const CLOSE_COVERS = { visible: "away", wake: "sleep" };
-
-export function tableClock(milliseconds) {
-	const seconds = Math.floor(milliseconds / SECOND_MS);
-	const hours = Math.floor(seconds / HOUR_SECONDS);
-	const minutes = Math.floor(seconds / MINUTE_SECONDS) % MINUTE_SECONDS;
-	const digits = (value) => String(value).padStart(2, "0");
-	return hours
-		? hours + ":" + digits(minutes) + ":" + digits(seconds % MINUTE_SECONDS)
-		: minutes + ":" + digits(seconds % MINUTE_SECONDS);
-}
 
 export function initialTime(now, seats = []) {
 	if (!Number.isFinite(now)) throw new Error("Invalid monotonic instant");

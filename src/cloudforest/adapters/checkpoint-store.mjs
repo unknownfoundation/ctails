@@ -12,14 +12,6 @@ import {
 	snapshotVersion,
 	samePosition,
 } from "../engine/checkpoint-version.mjs";
-function hasSavedGame(origin, pointer, keys) {
-	try {
-		return keys.includes(origin.localStorage.getItem(pointer));
-	} catch {
-		return false;
-	}
-}
-
 export function savedGameOpeningScript() {
 	return (
 		"(" +
@@ -244,4 +236,12 @@ export function savedGame({
 			key === null || key === CURRENT_GAME_KEY || snapshotKeys.has(key),
 		matches: (expected) => samePosition(head(), expected),
 	};
+}
+
+function hasSavedGame(origin, pointer, keys) {
+	try {
+		return keys.includes(origin.localStorage.getItem(pointer));
+	} catch {
+		return false;
+	}
 }

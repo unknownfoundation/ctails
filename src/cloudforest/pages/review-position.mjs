@@ -52,7 +52,7 @@ export function buildReviewPosition(game, params, options = {}) {
 	const count = Number(params.get(PARAM_SEATS) ?? SEATS.length);
 	const animals = Array.from(
 		{ length: count },
-		(_, slot) => findSeatedPlayer(slot).animal,
+		(_, slot) => findSeatedPlayer(slot)?.animal,
 	);
 	const seats = seatsForTable(count, animals);
 	const engine = createTableEngine({

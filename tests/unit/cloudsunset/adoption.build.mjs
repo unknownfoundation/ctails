@@ -1,12 +1,12 @@
 // Hold the built register to the family source, control and reading contracts.
 import { resolveSourceUrl } from "../../lib/roots.mjs";
-import { GROUP_AHEAD as STATE_AHEAD } from "../../../src/cloudsunset/chronology/register-vocabulary.mjs";
+import { GROUP_AHEAD as STATE_AHEAD } from "../../../src/cloudsunset/consts/register-vocabulary.mjs";
 import { sourcePageAddress } from "../../../src/shared/views/sources/source-links.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
-import { renderEntryCard as renderCard } from "../../../src/cloudsunset/views/register/entry-card.mjs";
+import { renderEntryCard as renderCard } from "../../../src/cloudsunset/pages/render-entry-card.mjs";
 
 const app = new URL("../../../src/cloudsunset/", import.meta.url);
 const read = (path) =>

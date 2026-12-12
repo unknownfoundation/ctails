@@ -7,7 +7,7 @@ import {
 	sourceLabelOf,
 } from "../texts/address-path.mjs";
 import { parse, walk, isCode, collapse, textOf } from "../html.mjs";
-import { resolveLetterTileInitial } from "../../../src/cloudsoup/views/reference/letter-tile-initial.mjs";
+import { resolveLetterTileInitial } from "../../../src/cloudsoup/features/reference/views/letter-tile-initial.mjs";
 import { resolveServiceInitial as letterOf } from "../../../src/cloudsunset/pages/icons.mjs";
 
 const ATTRIBUTES = ["aria-label", "title", "alt", "placeholder"];

@@ -125,7 +125,7 @@ describe("tests for change", () => {
 	it("selects Forest runtime proof when its separate board-view builder changes", () => {
 		const builder = "src/cloudforest/pages/render-pages.mjs";
 		const entry = "src/cloudforest/app.mjs";
-		const deferred = "src/cloudforest/board-views.mjs";
+		const deferred = "src/cloudforest/features/table/board-views.mjs";
 		const root = makeTree({
 			"src/cloudforest/pages/config.mjs": {
 				scripts: {
@@ -224,12 +224,12 @@ it("a public product module entry selects its registered addresses", () => {
 
 it("selects creature press proof when creature motion alone changes", (t) => {
 	t.after(removeTrees);
-	const motion = "src/cloudforest/managers/scene/creature-motion.mjs";
+	const motion = "src/cloudforest/features/table/managers/creature-motion.mjs";
 	const proof = "tests/unit/cloudforest/creature-press.test.mjs";
 	const entry = "src/cloudforest/app.mjs";
 	const root = makeTree({
 		"src/cloudforest/pages/config.mjs": { scripts: { entry } },
-		[entry]: `import { bindCreatures } from "./managers/scene/creature-motion.mjs"; export function startPage() { bindCreatures(); }`,
+		[entry]: `import { bindCreatures } from "./features/table/managers/creature-motion.mjs"; export function startPage() { bindCreatures(); }`,
 		[motion]: "export function bindCreatures() {}",
 		[proof]: readFileSync(
 			new URL("../cloudforest/creature-press.test.mjs", import.meta.url),

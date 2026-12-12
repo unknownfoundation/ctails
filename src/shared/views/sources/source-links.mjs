@@ -1,7 +1,7 @@
 // Source rows place the family web search after the citations when the view supplies one.
 import {
 	resolveSourcePageAddress,
-	checkSourceAddress,
+	requireSourceAddress,
 } from "../../lib/source-addresses.mjs";
 import {
 	CARD_LABEL,
@@ -123,7 +123,7 @@ export function renderSourceLink({
 	const addressField = hrefRef
 		? ` data-href-field="${escapeHtml(hrefRef)}"`
 		: "";
-	return `<a class="${className}"${addressLabel}${markLabel}${addressField} href="${escapeHtml(resolveSourcePageAddress(checkSourceAddress(source.address)))}" target="_blank" rel="noopener" aria-label="${escapeHtml(label)}"${provenance}${nameField}>${text}${SOURCE_MARK}</a>`;
+	return `<a class="${className}"${addressLabel}${markLabel}${addressField} href="${escapeHtml(resolveSourcePageAddress(requireSourceAddress(source.address)))}" target="_blank" rel="noopener" aria-label="${escapeHtml(label)}"${provenance}${nameField}>${text}${SOURCE_MARK}</a>`;
 }
 
 function renderSourceMark({ source, word, escape: escapeHtml }) {

@@ -1,7 +1,7 @@
 // Reopen a position after competing edits and remove incompatible positions.
 import { runForestModules } from "./module-probe.mjs";
 // The VM probe exercises this module with browser doubles.
-import "../../../src/cloudforest/managers/setup/areas.mjs";
+import "../../../src/cloudforest/features/setup/managers/areas.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
@@ -230,7 +230,7 @@ describe("The saved table at opening", () => {
 		const started = [];
 		const notices = [];
 		const replace = runForestModules(
-			["managers/setup/areas.mjs"],
+			["features/setup/managers/areas.mjs"],
 			"\nloadAnswerIndex=async()=>{};replaceLostGame",
 			{
 				window: {},

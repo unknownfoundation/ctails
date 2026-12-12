@@ -42,3 +42,16 @@ export function createCardPlace(place, deck) {
 		...(suit !== undefined && { suit }),
 	};
 }
+
+export function numberLastCardCopies(places) {
+	// The place order survives a draw, a move and a restore, and returned places are appended.
+	const counts = new Map();
+	const copies = new Map();
+	for (const { id, rank, suit, artId } of places) {
+		const face = rank + "/" + (artId ?? suit);
+		const number = (counts.get(face) ?? 0) + 1;
+		counts.set(face, number);
+		copies.set(id, number);
+	}
+	return copies;
+}

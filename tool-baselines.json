@@ -6,19 +6,19 @@
     "heldExports": [
       [
         "exports",
-        "src/cloudsoup/reference/record-kinds.mjs",
+        "src/cloudsoup/consts/record-kinds.mjs",
         "SECTION_USE",
         "Used locally; no consumer of the export. Remove the export during site refactoring."
       ],
       [
         "exports",
-        "src/cloudsoup/reference/record-kinds.mjs",
+        "src/cloudsoup/consts/record-kinds.mjs",
         "SECTION_ELSE",
         "Used locally; no consumer of the export. Remove the export during site refactoring."
       ],
       [
         "exports",
-        "src/cloudsoup/reference/record-kinds.mjs",
+        "src/cloudsoup/consts/record-kinds.mjs",
         "LEVELS_OPEN",
         "No consumer; remove during site refactoring."
       ],
@@ -83,7 +83,7 @@
       ],
       [
         [
-          "src/cloudforest/managers/scene/seat-measurements.mjs",
+          "src/cloudforest/features/table/managers/seat-measurements.mjs",
           "3af86a3d9bc774093edcc17fa2c8dc37cef52f0cbf208862c5e44fe6dd98e1f7",
           "tests/table/seats-around-the-stump.test.mjs",
           "74e81dc09ec2836bb7b1c0f88b72917d5d8f23d47855fa9bdf273d9aabb112be"
@@ -228,7 +228,7 @@
       [
         [
           "tests/git/selection/tests-for-change.test.mjs",
-          "356bb751412b3682de1d68a5b4af0492804bba8c9ebe4268e293e96a880540d3",
+          "566e41f42cd193e82aed13b77c02f46cae96a67b428242c153bf42c7822c51c0",
           "tests/git/selection/tests-for-change.test.mjs",
           "b7acd3e0ae9667c65c902c6e5eca3309fc0d642df86ae85c2c2e371dff5f35d4"
         ],
@@ -237,9 +237,9 @@
       [
         [
           "tests/git/selection/tests-for-change.test.mjs",
-          "66beda1fadee3c3a3167292d6a8e4b7be3aa7408d5deed271b59c407f2966401",
+          "356bb751412b3682de1d68a5b4af0492804bba8c9ebe4268e293e96a880540d3",
           "tests/git/selection/tests-for-change.test.mjs",
-          "b7acd3e0ae9667c65c902c6e5eca3309fc0d642df86ae85c2c2e371dff5f35d4"
+          "66beda1fadee3c3a3167292d6a8e4b7be3aa7408d5deed271b59c407f2966401"
         ],
         "pre-existing duplication that formatting made visible"
       ],
@@ -534,9 +534,9 @@
       [
         [
           "tests/table/choice-mark-centre.test.mjs",
-          "50fcc2792717502cad2761b2955ebace04f049651c159ceabef9e20dcb0b1868",
+          "993b048979705bc45337896a6c320d697af7926d8b66e58a95370287e9566b5d",
           "tests/table/two-answers.test.mjs",
-          "50fcc2792717502cad2761b2955ebace04f049651c159ceabef9e20dcb0b1868"
+          "993b048979705bc45337896a6c320d697af7926d8b66e58a95370287e9566b5d"
         ],
         "pre-existing duplication"
       ],
@@ -1146,9 +1146,9 @@
       [
         [
           "tests/unit/cloudsunset/adoption.build.mjs",
-          "75a1503cee66ebbe5c07f43b01d316730c4af520d0451619a09be717825d45a4",
+          "58118b2c3a7d9aaca503c2b85b579f9e42eee822b20539e661ea625bc1c9dce4",
           "tests/unit/cloudsunset/entry-card.build.mjs",
-          "dd957468059f01d40d57a3086fb85ecac79b3d0ad623425a69d80534a762eeb7"
+          "37ea822f153f4a719b6ea417cb1ffcf45b24def4461be8ebb8fb7a939a4ecf42"
         ],
         "pre-existing duplication"
       ],
@@ -1268,260 +1268,248 @@
     ],
     [
       "layout",
-      "src/cloudforest/managers/scene/seats.mjs",
+      "src/cloudforest/features/table/managers/seats.mjs",
       "LAYOUT_PROPERTY_PREFIX",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/scene/seats.mjs",
+      "src/cloudforest/features/table/managers/seats.mjs",
       "PLATE_BOX",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/scene/seats.mjs",
+      "src/cloudforest/features/table/managers/seats.mjs",
       "PX",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/scene/seats.mjs",
+      "src/cloudforest/features/table/managers/seats.mjs",
       "TENTHS",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/scene/table-motion.mjs",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
       "SHUFFLE_FALLS",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/scene/table-motion.mjs",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
       "SHUFFLE_LAYERS",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/setup/areas.mjs",
+      "src/cloudforest/features/setup/managers/areas.mjs",
       "AREAS_PARAMETER",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/setup/areas.mjs",
-      "AREA_ALL",
-      "found by the parser reading; reordered by the source refactoring"
-    ],
-    [
-      "layout",
-      "src/cloudforest/managers/setup/setup.mjs",
+      "src/cloudforest/features/setup/managers/setup.mjs",
       "REVIEW_SETUP_SEED",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "FIG_BADGER",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "FIG_BEAR",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "FIG_FOX",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "FIG_FROG",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "FIG_HARE",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "FIG_HEDGEHOG",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "FIG_HERON",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "FIG_OWL",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "FIG_RACCOON",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "FIG_SNAIL",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "FIREFLIES",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "FOUR_WINNERS",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "RING_IN",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "RING_OUT",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "STAR_OFFSET",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "STUMP_CENTRE",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "STUMP_FACE",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "STUMP_HEIGHTS",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "STUMP_RADIUS",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "STUMP_SHADOW",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "STUMP_TOP",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "STUMP_WIDTH",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "STUMP_X",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "THREE_WINNERS",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/ending.mjs",
+      "src/cloudforest/features/ending/managers/ending.mjs",
       "WHOLE",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/pause.mjs",
+      "src/cloudforest/features/table/managers/pause.mjs",
       "AT_TABLE",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/pause.mjs",
+      "src/cloudforest/features/table/managers/pause.mjs",
       "BEFORE_TABLE",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/pause.mjs",
+      "src/cloudforest/features/table/managers/pause.mjs",
       "PAUSE_BUBBLE",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/pause.mjs",
+      "src/cloudforest/features/table/managers/pause.mjs",
       "PAUSE_OWL",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/pause.mjs",
+      "src/cloudforest/features/table/managers/pause.mjs",
       "PREVIOUS_PAGE_OFFSET",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/pause.mjs",
+      "src/cloudforest/features/table/managers/pause.mjs",
       "TABLE_HISTORY",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudforest/managers/table/table-opening.mjs",
+      "src/cloudforest/features/table/managers/table-opening.mjs",
       "STORAGE_EVENT",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "layout",
-      "src/cloudsunset/chronology/core.mjs",
+      "src/cloudsunset/adapters/register-page.mjs",
       "PARAM",
-      "found by the parser reading; reordered by the source refactoring"
-    ],
-    [
-      "leftovers",
-      "src/cloudforest/pages/ladder-review.mjs",
-      "wrong",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
@@ -1646,38 +1634,38 @@
     ],
     [
       "magic",
-      "src/cloudforest/managers/scene/table-motion.mjs",
-      ".body[39].declaration.body.body[19].body.body[16].consequent.body[0].declarations[0].init.left:0.12",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      ".body[35].declaration.body.body[19].body.body[16].consequent.body[0].declarations[0].init.left:0.12",
       "found by the parser reading; named by the source refactoring"
     ],
     [
       "magic",
-      "src/cloudforest/managers/scene/table-motion.mjs",
-      ".body[39].declaration.body.body[19].body.body[16].consequent.body[0].declarations[0].init.right.left.left:0.42",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      ".body[35].declaration.body.body[19].body.body[16].consequent.body[0].declarations[0].init.right.left.left:0.42",
       "found by the parser reading; named by the source refactoring"
     ],
     [
       "magic",
-      "src/cloudforest/managers/scene/table-motion.mjs",
-      ".body[47].body.body[0].body.body[5].expression.arguments[1].elements[1].properties[1].value:0.5",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      ".body[50].body.body[0].body.body[5].expression.arguments[1].elements[1].properties[1].value:0.5",
       "found by the parser reading; named by the source refactoring"
     ],
     [
       "magic",
-      "src/cloudforest/managers/scene/table-motion.mjs",
-      ".body[49].declaration.body.body[10].argument.arguments[0].arguments[0].body.body[18].declarations[0].init.arguments[1].elements[1].properties[0].value:0.2",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      ".body[41].declaration.body.body[10].argument.arguments[0].arguments[0].body.body[18].declarations[0].init.arguments[1].elements[1].properties[0].value:0.2",
       "found by the parser reading; named by the source refactoring"
     ],
     [
       "magic",
-      "src/cloudforest/managers/scene/table-motion.mjs",
-      ".body[50].body.body[0].argument.elements[1].properties[0].value:0.5",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      ".body[51].body.body[0].argument.elements[1].properties[0].value:0.5",
       "found by the parser reading; named by the source refactoring"
     ],
     [
       "magic",
-      "src/cloudforest/managers/scene/table-motion.mjs",
-      ".body[50].body.body[0].argument.elements[2].properties[0].value:0.85",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      ".body[51].body.body[0].argument.elements[2].properties[0].value:0.85",
       "found by the parser reading; named by the source refactoring"
     ],
     [
@@ -1689,25 +1677,25 @@
     [
       "magic",
       "tests/addresses/forest.mjs",
-      ".body[124].declaration.body.body[14].expression.arguments[1].body.body[8].body.body[1].expression.arguments[0].left.right:0.1",
+      ".body[126].declaration.body.body[14].expression.arguments[1].body.body[8].body.body[1].expression.arguments[0].left.right:0.1",
       "found by the parser reading; named by the source refactoring"
     ],
     [
       "magic",
       "tests/addresses/forest.mjs",
-      ".body[124].declaration.body.body[14].expression.arguments[1].body.body[8].body.body[1].expression.arguments[0].right.right:0.001",
+      ".body[126].declaration.body.body[14].expression.arguments[1].body.body[8].body.body[1].expression.arguments[0].right.right:0.001",
       "found by the parser reading; named by the source refactoring"
     ],
     [
       "magic",
       "tests/addresses/forest.mjs",
-      ".body[124].declaration.body.body[8].expression.arguments[2].body.body[16].expression.arguments[1]:29000",
+      ".body[126].declaration.body.body[8].expression.arguments[2].body.body[16].expression.arguments[1]:29000",
       "found by the parser reading; named by the source refactoring"
     ],
     [
       "magic",
       "tests/addresses/forest.mjs",
-      ".body[124].declaration.body.body[8].expression.arguments[2].body.body[8].declarations[0].init.properties[2].value:29000",
+      ".body[126].declaration.body.body[8].expression.arguments[2].body.body[8].declarations[0].init.properties[2].value:29000",
       "found by the parser reading; named by the source refactoring"
     ],
     [

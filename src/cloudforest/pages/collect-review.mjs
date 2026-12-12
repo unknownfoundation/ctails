@@ -1,4 +1,5 @@
 // The review advances Collect through the same legal moves as the live table.
+import { JOKER_KIND_ID } from "../engine/deck/deck-vocabulary.mjs";
 import {
 	STATE_QUESTION,
 	VERDICT_RIGHT,
@@ -9,7 +10,6 @@ import { COVER_STATES, buildReviewPosition } from "./review-position.mjs";
 
 const COLLECT_REVIEW_SEED = 11;
 const MUST_TAKE = "must-take";
-const REVIEW_JOKER = "joker";
 
 // A review plays a card the mover can spare: one that is neither a service of its list nor a joker, else the first.
 export function spareCard(table, plays) {
@@ -18,7 +18,7 @@ export function spareCard(table, plays) {
 		plays.find(
 			({ id }) =>
 				!list.includes(table.cardPlaces[id].service) &&
-				table.cardPlaces[id].kind !== REVIEW_JOKER,
+				table.cardPlaces[id].kind !== JOKER_KIND_ID,
 		) ?? plays[0]
 	);
 }

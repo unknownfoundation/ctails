@@ -19,7 +19,7 @@ const USAGE =
 const USAGE_EXIT = 2;
 const PAGE_FILE = "index.html";
 const STYLE_FILE = join(HERE, "journal-page.css");
-const SCRIPT_FILE = join(HERE, "journal-page.js");
+const SCRIPT_FILE = new URL("./journal-page.js", import.meta.url);
 const ALLOWED_OPTION = "--allowed=";
 
 function readAllowedRemovals(path) {

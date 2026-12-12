@@ -1,10 +1,11 @@
 // Check control focus, announcements, forced colours and fallback markup across Forest’s screens.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { readSiteBuild } from "../../../scripts/build/places.mjs";
 import { ROOT, resolveSourceUrl } from "../../lib/roots.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/table/clock-display.mjs";
-import "../../../src/cloudforest/managers/table/focus.mjs";
+import "../../../src/cloudforest/features/table/managers/clock-display.mjs";
+import "../../../src/cloudforest/features/table/managers/focus.mjs";
 import { browserModulePaths } from "../../../scripts/build/browser-bundle.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -12,16 +13,17 @@ import { describe, it } from "node:test";
 import { pages } from "../../../src/cloudforest/pages/pages.mjs";
 import { selectTableWords as tableWords } from "../../../src/cloudforest/pages/script-words.mjs";
 
+initializePageInputs();
+
 const app = new URL("../../../src/cloudforest/", import.meta.url);
 const read = (path) =>
 	readFileSync(resolveSourceUrl(new URL(path, app)), "utf8");
 const built = (file) => read("../../dist/cloudforest/" + file);
 const feature = (name) => read(name);
 const entry = readSiteBuild("cloudforest").scripts.entry;
-const managerSources = browserModulePaths(ROOT, entry)
-	.filter((path) => path.startsWith("src/cloudforest/managers/"))
-	.map((path) => readFileSync(resolveSourceUrl(path), "utf8"))
-	.join("\n");
+const managers = browserModulePaths(ROOT, entry).filter((path) =>
+	/^src\/cloudforest\/features\/[^/]+\/managers\//.test(path),
+);
 const index = pages()["index.html"];
 const words = {
 	...JSON.parse(index.match(/id="words">([^<]+)/)[1]),
@@ -29,11 +31,20 @@ const words = {
 };
 const word = (key, slots = {}) =>
 	words[key].one.replace(/\{(\w+)\}/g, (_, k) => slots[k]);
+const conditions = new Map(
+	JSON.parse(read("styles/conditions.tokens.json")).items.flatMap(
+		({ tokens }) => tokens.map(({ name, $value }) => [name, $value]),
+	),
+);
 const forced = (css) =>
 	[
-		...css.matchAll(
-			/@media\s*\(forced-colors:\s*active\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g,
-		),
+		...css
+			.replace(/@media\s*\((--q-[a-z-]+)\)/g, (query, name) =>
+				conditions.has(name) ? "@media " + conditions.get(name) : query,
+			)
+			.matchAll(
+				/@media\s*\(forced-colors:\s*active\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g,
+			),
 	]
 		.map((m) => m[1])
 		.join("\n");
@@ -55,7 +66,7 @@ describe("Forest accessibility review", () => {
 			/<dialog[^>]+id="rules"/,
 			"the rules are a page of their own, not a window",
 		);
-		const question = sheet("views/table/question.css");
+		const question = sheet("features/table/views/question.css");
 		assert.match(
 			question,
 			/\.question-window\s*\{[^}]*box-shadow: var\(--window-shadow-on-wood\)/,
@@ -102,7 +113,7 @@ describe("Forest accessibility review", () => {
 			CLOCK_FIGURE: ".t-fig .s0",
 		};
 		const paint = runForestModules(
-			["managers/table/clock-display.mjs"],
+			["features/table/managers/clock-display.mjs"],
 			"\npaintQuestionClock",
 			runtime,
 		);
@@ -135,8 +146,15 @@ describe("Forest accessibility review", () => {
 		assert.equal(region.textContent, "1 s left");
 		assert.deepEqual(heard, ["30 s left", "1 min left"]);
 		assert.equal(Object.hasOwn(runtime, "EXTEND_BUTTON"), false);
+		assert.ok(
+			managers.includes(
+				"src/cloudforest/features/table/managers/clock-display.mjs",
+			),
+		);
 		assert.doesNotMatch(
-			managerSources,
+			managers
+				.map((path) => readFileSync(resolveSourceUrl(path), "utf8"))
+				.join("\n"),
 			/data-extend|extendTime|answerExtended|timer\.extend/,
 		);
 		assert.doesNotMatch(
@@ -149,9 +167,9 @@ describe("Forest accessibility review", () => {
 	});
 	it("3 selected controls keep a distinct system-colour mark and buttons retain an edge", () => {
 		for (const [file, selector] of [
-			["views/table/question.css", ".choice-item"],
-			["views/setup/table-setup.css", ":checked"],
-			["views/table/seat.css", "[data-playable]"],
+			["features/table/views/question.css", ".choice-item"],
+			["features/setup/views/table-setup.css", ":checked"],
+			["features/table/views/seat.css", "[data-playable]"],
 		]) {
 			const css = forced(sheet(file));
 			assert.ok(
@@ -159,7 +177,7 @@ describe("Forest accessibility review", () => {
 				file + " " + selector,
 			);
 		}
-		assert.match(forced(sheet("views/button.css")), /ButtonText/);
+		assert.match(forced(sheet("styles/button.css")), /ButtonText/);
 		assert.match(
 			forced(read("../shared/views/navigation/site-bar.css")),
 			/CanvasText/,
@@ -173,17 +191,21 @@ describe("Forest accessibility review", () => {
 			focus: quiet,
 			scrollIntoView: (o) => calls.push({ ...o }),
 		};
-		runForestModules(["managers/table/focus.mjs"], "\nfocusQuiet(card)", {
-			card,
-			narrow: { matches: true },
-			PICK: ".pick",
-		});
+		runForestModules(
+			["features/table/managers/focus.mjs"],
+			"\nfocusQuiet(card)",
+			{
+				card,
+				narrow: { matches: true },
+				PICK: ".pick",
+			},
+		);
 		assert.deepEqual(calls, [{ block: "nearest", inline: "nearest" }]);
 		assert.match(
-			feature("managers/table/ending.mjs").split(
+			feature("features/ending/managers/ending.mjs").split(
 				"async function showPlayReport",
 			)[1],
-			/window\.scrollTo\(\{top:0,behavior:'instant'\}\)/,
+			/window\.scrollTo\(\{\s*top:\s*0,\s*behavior:\s*["']instant["']\s*\}\)/,
 		);
 	});
 	it("6 About starts as document content and every page loads its fallback stylesheet", () => {
@@ -205,8 +227,8 @@ describe("Forest accessibility review", () => {
 	});
 	it("9 Another name and the skip link have a full target", () => {
 		for (const [file, selector, axis] of [
-			["views/setup/table-setup.css", ".draw-name", "inline"],
-			["views/page.css", ".skip", "block"],
+			["features/setup/views/table-setup.css", ".draw-name", "inline"],
+			["styles/page.css", ".skip", "block"],
 		]) {
 			const rules = sheet(file)
 				.split("}")
@@ -228,9 +250,9 @@ describe("Forest accessibility review", () => {
 		assert.match(built("parts/table.js"), /data-label=\\"act.resume/);
 	});
 	it("13 the question owns the clock reading and setup has no card counts", () => {
-		const pile = read("views/table/pile.mjs");
+		const pile = read("features/table/views/pile.mjs");
 		assert.doesNotMatch(pile, /class="time"|class="t-set"/);
-		assert.match(read("views/table/question.mjs"), /role="timer"/);
+		assert.match(read("features/table/views/question.mjs"), /role="timer"/);
 		const chip = index.match(
 			/<button[^>]+data-area="all"[\s\S]+?<\/button>/,
 		)[0];

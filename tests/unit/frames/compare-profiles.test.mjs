@@ -64,7 +64,12 @@ put(
 function command(...args) {
 	return spawnSync(
 		process.execPath,
-		[join(root, "tests/frames/compare-profiles.mjs"), ...args],
+		[
+			fileURLToPath(
+				new URL("../../frames/compare-profiles.mjs", import.meta.url),
+			),
+			...args,
+		],
 		{ encoding: "utf8" },
 	);
 }

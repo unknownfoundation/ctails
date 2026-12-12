@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { areaById } from "../../../src/cloudsoup/pages/read-reference.mjs";
-import { renderServiceCard as service } from "../../../src/cloudsoup/views/reference/service-card.mjs";
+import { renderServiceCard as service } from "../../../src/cloudsoup/features/reference/views/service-card.mjs";
 import {
 	buildAreaPagePath as areaPage,
 	buildCardPagePath as cardPage,

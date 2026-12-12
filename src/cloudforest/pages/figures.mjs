@@ -17,4 +17,4 @@ export function renderClockReading(
 
 export { MINUTE };
 
-export { tableClock } from "../engine/table-time.mjs";
+export { tableClock } from "../shared/table-clock.mjs";

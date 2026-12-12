@@ -38,7 +38,7 @@
 		inset 0 0 0 var(--notice-edge-error) var(--verdict-wrong),
 		var(--notice-offset) var(--notice-offset) 0 var(--shadow);
 }
-@media (min-width: 40rem) {
+@media (--q-small-screen) {
 	.page-notice[popover] {
 		inset: auto var(--notice-inset) var(--notice-inset) auto;
 		inline-size: var(--notice-width);

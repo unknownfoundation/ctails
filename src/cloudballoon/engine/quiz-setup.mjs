@@ -4,7 +4,7 @@ export function canSelectQuizLength(size, total, rules) {
 	return !(size > total) && rules.length.includes(size);
 }
 
-export function bindQuizSetup(resolveDuration) {
+export function buildQuizSetup(resolveDuration) {
 	function calculateQuizSetup({
 		total,
 		rules,

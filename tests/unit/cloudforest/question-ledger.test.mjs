@@ -1,8 +1,9 @@
 // Cloud Forest cases for physical places and question admission.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
-import { countSeatAnswers } from "../../../src/cloudforest/engine/questions/answer-counts.mjs";
+import { buildSeatAnswerCounts as countSeatAnswers } from "../../../src/cloudforest/engine/questions/answer-counts.mjs";
 import { CONFIG, DECK } from "../../../src/cloudforest/pages/page-settings.mjs";
 import { findGameRules as rules } from "../../../src/cloudforest/pages/rules.mjs";
 import {
@@ -14,6 +15,8 @@ import {
 } from "../../../src/cloudforest/engine/questions/question-ledger.mjs";
 import { createCardPlace as cardPlace } from "../../../src/cloudforest/engine/deck/card-places.mjs";
 import { dealOpeningHands } from "../../../src/cloudforest/engine/deck/card-deck.mjs";
+
+initializePageInputs();
 
 const question = (id, area = "storage", band = "low", pointer = id) => ({
 	id,

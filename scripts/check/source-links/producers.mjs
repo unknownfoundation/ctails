@@ -7,12 +7,13 @@ import { resolveSourcePageAddress } from "../../../src/shared/lib/source-address
 import { escapeHtml } from "../../../src/shared/lib/escape.mjs";
 import { readPart } from "../../build/parts.mjs";
 import { ROOT } from "../../build/places.mjs";
-import { parse, textOf, walk } from "../html.mjs";
+import { lineage, parse, textOf, walk } from "../html.mjs";
 import { anchorsIn } from "./judge.mjs";
 
-const BALLOON_PAINTER = "src/cloudballoon/views/quiz/question-view.mjs";
-const FOREST_ANSWER = "src/cloudforest/engine/questions/source-topic.mjs";
-const FOREST_BOARD = "src/cloudforest/views/table/board-view.mjs";
+const BALLOON_PAINTER = "src/cloudballoon/features/quiz/question-view.mjs";
+const BALLOON_REPORT = "src/cloudballoon/features/quiz/report-view.mjs";
+const FOREST_ANSWER = "src/cloudforest/shared/source-topic.mjs";
+const FOREST_BOARD = "src/cloudforest/features/table/views/board-view.mjs";
 const SAMPLE_AWS_PAGE = "https://docs.aws.amazon.com/storage/";
 const TIMEOUT = 1000;
 const OUTSIDE_ADDRESS = /^https?:\/\//i;
@@ -152,12 +153,87 @@ function isMarkedEvidence(link) {
 	);
 }
 
+function balloonEvidence({
+	question,
+	services,
+	word,
+	render,
+	questionView,
+	reportView,
+	resolveLinkSources,
+	prepareMissedPicks,
+}) {
+	const options = { services, say: word, escape: escapeHtml, render };
+	const statements = question.choices.flatMap((choice, index) =>
+		choice.statement?.pointer ? [{ index, explanation: "statement" }] : [],
+	);
+	const correct = statements.filter(
+		({ index }) => question.choices[index].is_right,
+	);
+	const reading = questionView({
+		...options,
+		question,
+		order: question.choices.map(({ id }) => id),
+		staticReading: true,
+		renderFace: ({ text }) => text,
+	}).choices;
+	const views = [observe(reading, statements)];
+	for (const choice of question.choices.filter((choice) => !choice.is_right)) {
+		const miss = { id: question.id, pickedIds: [choice.id] };
+		const { index, statement, showsDifference } = prepareMissedPicks(
+			question,
+			miss,
+		)(choice.id);
+		const expected = [...correct];
+		if (statement && choice.statement.pointer)
+			expected.push({ index, explanation: "statement" });
+		if (showsDifference && choice.difference.pointer)
+			expected.push({ index, explanation: "difference" });
+		const report = reportView({
+			...options,
+			questions: [question],
+			result: { missed: [miss], timed: [] },
+		}).missed;
+		views.push(observe(report, expected));
+	}
+	return views.flat();
+
+	function observe(html, expected) {
+		const linksFor = new Map(
+			expected.map(({ index, explanation }) => [
+				`choices[${index}].${explanation}`,
+				[],
+			]),
+		);
+		for (const link of anchorsIn(parse(html))) {
+			const container = [...lineage(link)].find((node) =>
+				Object.hasOwn(node.attributes, "data-explanation"),
+			);
+			const links = linksFor.get(container?.attributes["data-explanation"]);
+			if (!links)
+				throw new Error(
+					question.id + ": source link has no expected explanation",
+				);
+			links.push(link);
+		}
+		return expected.map(({ index, explanation }) => ({
+			question,
+			index,
+			explanation,
+			sources: resolveLinkSources({ question, index, explanation, services }),
+			links: linksFor.get(`choices[${index}].${explanation}`),
+		}));
+	}
+}
+
 function balloonPaint({
 	questions,
 	services,
 	word,
 	render,
-	answerLinks,
+	questionView,
+	reportView,
+	prepareMissedPicks,
 	verdictAnswerLinks,
 	resolveLinkSources,
 	prepareVerdictReason,
@@ -210,30 +286,16 @@ function balloonPaint({
 		});
 	});
 	const evidence = questions.flatMap((question) =>
-		question.choices.flatMap((choice, index) =>
-			["statement", "difference"]
-				.filter((kind) => choice[kind]?.text)
-				.map((explanation) => ({
-					question,
-					index,
-					explanation,
-					sources: resolveLinkSources({
-						question,
-						index,
-						explanation,
-						services,
-					}),
-					html: answerLinks({
-						question,
-						index,
-						explanation,
-						services,
-						word,
-						render,
-						escape: escapeHtml,
-					}),
-				})),
-		),
+		balloonEvidence({
+			question,
+			services,
+			word,
+			render,
+			questionView,
+			reportView,
+			prepareMissedPicks,
+			resolveLinkSources,
+		}),
 	);
 	return { verdicts, evidence };
 }
@@ -241,9 +303,10 @@ function balloonPaint({
 async function balloonSources({ assets, pages, page, root }) {
 	const output = sourceOutput(BALLOON_PAINTER);
 	const painters = await sourceModule(root, BALLOON_PAINTER);
+	const report = await sourceModule(root, BALLOON_REPORT);
 	const evidence = await sourceModule(
 		root,
-		"src/cloudballoon/managers/session/evidence.mjs",
+		"src/cloudballoon/engine/evidence.mjs",
 	);
 	const { renderSourceLinks } = await sourceModule(
 		root,
@@ -278,6 +341,7 @@ async function balloonSources({ assets, pages, page, root }) {
 		const calls = [];
 		const results = balloonPaint({
 			...painters,
+			...report,
 			...evidence,
 			questions,
 			services,
@@ -291,9 +355,8 @@ async function balloonSources({ assets, pages, page, root }) {
 			index,
 			explanation,
 			sources,
-			html,
+			links,
 		} of results.evidence) {
-			const links = anchorsIn(parse(html));
 			const choice = question.choices[index];
 			const pointer = choice[explanation].pointer;
 			const fact = question.thread.find((line) => line.pointer === pointer);
@@ -502,7 +565,7 @@ async function forestSources(input) {
 
 async function staticSources({ site, root, page }) {
 	if (site === "cloudsoup") {
-		const path = "src/cloudsoup/views/reference/source-list.mjs";
+		const path = "src/cloudsoup/features/reference/views/source-list.mjs";
 		const { renderSourceList } = await sourceModule(root, path);
 		const anchors = anchorsIn(
 			parse(renderSourceList([SAMPLE_AWS_PAGE], "example")),
@@ -510,7 +573,7 @@ async function staticSources({ site, root, page }) {
 		requireEvidence(anchors);
 		return [{ output: sourceOutput(path), page, anchors, kind: "page" }];
 	}
-	const path = "src/cloudsunset/views/register/entry-sources.mjs";
+	const path = "src/cloudsunset/features/register/views/entry-sources.mjs";
 	const { renderNamedSource } = await sourceModule(root, path);
 	const anchors = anchorsIn(
 		parse(

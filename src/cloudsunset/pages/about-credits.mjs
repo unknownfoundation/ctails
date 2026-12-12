@@ -5,7 +5,7 @@ import { ABOUT_RECORD } from "./read-register.mjs";
 import {
 	renderNamedSource,
 	renderOutwardLink,
-} from "../views/register/entry-sources.mjs";
+} from "../features/register/views/entry-sources.mjs";
 import { renderLabelledWord, readRawWord, renderWord } from "./locales.mjs";
 
 const PRODUCT = SITE_CONFIG.productId;

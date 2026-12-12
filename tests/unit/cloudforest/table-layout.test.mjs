@@ -1,16 +1,19 @@
 // RULE SCOPE EARN FILE ASSERT TWIN DOUBLE DETERMINISM HONEST RUN
 // node --test tests/unit/cloudforest/table-layout.test.mjs
-// Where everything of Forest's table stands, as one model (the layout config and features/table-layout.mjs): the seats stand round the stump
+// Where everything of Forest's table stands, as one model (the layout config and features/table/managers/table-layout.mjs): the seats stand round the stump
 // at even angles, mirrored, each hand one row at one even step on the bark, the middle one fixed place that no hand enters, a game's board and
 // creatures where the game's settings put them. The claims are the owners' words and the layout sheet's rules; every sweep states its floor.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { combinations } from "../../lib/combinations.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { buildSeatCountKey as findSeatsKey } from "../../../src/cloudforest/managers/scene/table-geometry.mjs";
-import { layoutTable } from "../../../src/cloudforest/managers/scene/table-layout.mjs";
-import { calculateLeastHandStep as leastHandStep } from "../../../src/cloudforest/managers/scene/hand-layout.mjs";
+import { buildSeatCountKey as findSeatsKey } from "../../../src/cloudforest/features/table/managers/table-geometry.mjs";
+import { layoutTable } from "../../../src/cloudforest/features/table/managers/table-layout.mjs";
+import { calculateLeastHandStep as leastHandStep } from "../../../src/cloudforest/features/table/managers/hand-layout.mjs";
 
 import { TABLE_LAYOUT as config } from "../../../src/cloudforest/pages/page-settings.mjs";
+
+initializePageInputs();
 
 const TALL = { width: 1440, height: 847 };
 const LOW = { width: 1440, height: 727 };

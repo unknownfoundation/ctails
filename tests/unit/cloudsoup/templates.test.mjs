@@ -7,16 +7,16 @@ import {
 	uncoveredEntries as UNCOVERED,
 } from "../../../src/cloudsoup/pages/read-reference.mjs";
 import { buildSearchIndex as searchIndex } from "../../../src/cloudsoup/pages/search-index.mjs";
-import { matchSearchResults as searchResults } from "../../../src/cloudsoup/managers/search/search-results.mjs";
+import { matchSearchResults as searchResults } from "../../../src/cloudsoup/engine/search-results.mjs";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
-import { renderServiceCard as service } from "../../../src/cloudsoup/views/reference/service-card.mjs";
+import { renderServiceCard as service } from "../../../src/cloudsoup/features/reference/views/service-card.mjs";
 
-import { renderServiceIcon as icon } from "../../../src/cloudsoup/views/reference/service-icon.mjs";
+import { renderServiceIcon as icon } from "../../../src/cloudsoup/features/reference/views/service-icon.mjs";
 
 import {
 	renderBriefArea as briefArea,
 	renderEmptyArea as emptyArea,
-} from "../../../src/cloudsoup/views/reference/brief-and-empty-areas.mjs";
+} from "../../../src/cloudsoup/features/reference/views/brief-and-empty-areas.mjs";
 
 const EBS = byId.get("amazon-ebs");
 const STORAGE = areaById.get("storage");

@@ -1,8 +1,9 @@
 // Play and reload a table through the page's session.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { playSession } from "../../../src/cloudforest/managers/table/play-session.mjs";
+import { playSession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
 import { forest, ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { buildAreaCardRecords } from "../../../src/cloudforest/pages/game-data.mjs";
 import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
@@ -23,6 +24,8 @@ import {
 	makeKeeper,
 	makeTable,
 } from "./flash-table-fixture.mjs";
+
+initializePageInputs();
 
 describe("Forest play session", () => {
 	for (const [game, way] of [

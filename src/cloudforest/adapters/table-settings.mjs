@@ -13,24 +13,6 @@ export function seatName(value, limit) {
 	return [...value.trim()].slice(0, limit).join("");
 }
 
-function buildOpeningSettings({ game, rule, areas, offer, shared }) {
-	if (game !== rule.id) throw new Error("Unknown settings game " + game);
-	const value = findDefaultOfferCount(rule, offer);
-	return {
-		game,
-		areas: [...areas],
-		way: rule.ways[0],
-		answerSeconds: shared.timer.chosen,
-		...(rule.deckChoices && { decks: rule.deckRebuildLimit }),
-		...(rule.listKits && { services: rule.defaultListEntries }),
-		...(game === GAME.ladder
-			? { height: value ?? null, captionShown: rule.captionShown }
-			: game === GAME_LAST_CARD || game === GAME.flash
-				? { captionShown: rule.captionShown }
-				: {}),
-	};
-}
-
 export function settings({
 	store,
 	origin,
@@ -185,4 +167,22 @@ export function settings({
 	}
 
 	return { read, commit, remember, reset, newTable, draft, forTable };
+}
+
+function buildOpeningSettings({ game, rule, areas, offer, shared }) {
+	if (game !== rule.id) throw new Error("Unknown settings game " + game);
+	const value = findDefaultOfferCount(rule, offer);
+	return {
+		game,
+		areas: [...areas],
+		way: rule.ways[0],
+		answerSeconds: shared.timer.chosen,
+		...(rule.deckChoices && { decks: rule.deckRebuildLimit }),
+		...(rule.listKits && { services: rule.defaultListEntries }),
+		...(game === GAME.ladder
+			? { height: value ?? null, captionShown: rule.captionShown }
+			: game === GAME_LAST_CARD || game === GAME.flash
+				? { captionShown: rule.captionShown }
+				: {}),
+	};
 }

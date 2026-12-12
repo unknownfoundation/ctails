@@ -10,7 +10,7 @@ Open the [browser key registry](../../src/shared/storage-keys.json) to change wh
 
 | Key | Product | Holds | Written When | Version |
 | --- | --- | --- | --- | --- |
-| `cloudballoon.answered.<area>` | Cloud Balloon | the area's question IDs answered right | a right answer is confirmed | 1 |
+| `cloudballoon.answered.<area>` | Cloud Balloon | the area's question IDs answered right | a right answer is confirmed | 2 |
 | `cloudforest.answered.<area>` | Cloud Forest | the area's card IDs answered right | a right verdict is accepted | 1 |
 | `cloudforest.table-checkpoint.v18.last-card` | Cloud Forest | the Last card game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |
 | `cloudforest.table-checkpoint.v18.ladder` | Cloud Forest | the Ladder game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |

@@ -1,17 +1,17 @@
 // The words the script writes, as the page carries them for it, never shown: each word whole, its slots left for the
 // script to fill; data-form="many" is the form a count other than one takes.
+import { suitWord } from "../shared/suit-words.mjs";
 import { webSearchAnswerWords } from "../../../scripts/build/web-search-words.mjs";
 import { listAnswerSourceWordKeys } from "../../shared/views/sources/source-links.mjs";
 import { ANIMALS } from "./content.mjs";
-import { SUITS, suitWord } from "../engine/deck/deck-vocabulary.mjs";
+import { SUITS } from "../engine/deck/deck-vocabulary.mjs";
 import { CONFIG, DECK } from "./page-settings.mjs";
-import { ownWords, find, used } from "./locales.mjs";
+import { ownWords, find, markWordUsed } from "./locales.mjs";
 const QUESTION_KINDS = Object.freeze(["what", "how", "when", "which"]);
 const JOKER_SUIT_WORD = "joker";
 
 // the words, and other words used during play
 const MORE = [
-	...ANIMALS.map((animal) => "review.animals." + animal),
 	"set.page",
 	"set.of",
 	"rules.title",
@@ -31,17 +31,9 @@ const SAID = [
 	"setup.stepGame",
 ];
 
-function templates(keys) {
-	return Object.fromEntries(
-		keys.map((key) => {
-			used.add(key);
-			const value = find(key);
-			if (value === undefined)
-				throw new Error("Missing Forest locale key " + key);
-			return [key, typeof value === "string" ? { one: value } : value];
-		}),
-	);
-}
+const listAnimalWordKeys = () =>
+	ANIMALS.map((animal) => "review.animals." + animal);
+
 export const selectTableWords = () =>
 	templates([
 		...Array.from(ownWords(), ([key]) => key).filter(
@@ -53,7 +45,7 @@ export const selectTableWords = () =>
 				key.startsWith("review.sign.") ||
 				key === "review.figure",
 		),
-		...ANIMALS.map((animal) => "review.animals." + animal),
+		...listAnimalWordKeys(),
 		...new Set([...listAnswerSourceWordKeys(), ...webSearchAnswerWords()]),
 		"deck.slotCount",
 		"clock.decksLeft",
@@ -96,8 +88,21 @@ export const renderScriptWords = () => {
 		"setup.rungs",
 		"setup.services",
 		...CONFIG.games.map((game) => "game." + game),
+		...listAnimalWordKeys(),
 		...MORE,
 		...SAID,
 	]);
 	return `<script type="application/json" id="words">${JSON.stringify(words).replaceAll("<", "\\u003c")}</script>\n`;
 };
+
+function templates(keys) {
+	return Object.fromEntries(
+		keys.map((key) => {
+			markWordUsed(key);
+			const value = find(key);
+			if (value === undefined)
+				throw new Error("Missing Forest locale key " + key);
+			return [key, typeof value === "string" ? { one: value } : value];
+		}),
+	);
+}

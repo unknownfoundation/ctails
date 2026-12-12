@@ -1,4 +1,5 @@
 // The catalogue points reviewers to the same addresses that drive the table fixtures.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -6,6 +7,8 @@ import { it } from "node:test";
 import { escapeHtml } from "../../../src/shared/lib/escape.mjs";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
 import { pages } from "../../../src/cloudforest/pages/pages.mjs";
+
+initializePageInputs();
 
 it("S1.19 only the review build lists the visible cases with their words, verdict and registered state", () => {
 	const page = pages({ reviewAddresses: true })["review-cases.html"];

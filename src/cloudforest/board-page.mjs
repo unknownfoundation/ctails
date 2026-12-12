@@ -1,4 +1,4 @@
-// marks a table left for its rules page
+// The page exposes shared handles only after its board is present.
 
 export const RULES_DEPARTURE = "forestRulesTable";
 export const SOUND_KNOCK = "knock"; // a sound's name, as config/sounds.json holds it (the others are said once, where played)
@@ -26,13 +26,18 @@ export function pausedIs(on) {
 	if (lampB) lampB.setAttribute("aria-pressed", String(on));
 }
 
-export function bindPauseControls(lanternElement, pauseButton, lampButton) {
+export function setPauseControls(lanternElement, pauseButton, lampButton) {
 	lantern = lanternElement;
 	tablePauseButton = pauseButton;
 	lampB = lampButton;
 }
-export function showEndingScreen(ending) {
+export function setEndingScreen(ending) {
 	end = ending;
+}
+
+export function normalizeReviewAddress({ invalidGame, state }) {
+	if (invalidGame) address.delete(PARAM.game);
+	if (state !== undefined) address.set(PARAM.state, state);
 }
 
 export function initializeBoardPage(settings) {

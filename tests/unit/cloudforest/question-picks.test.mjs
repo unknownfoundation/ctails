@@ -2,7 +2,7 @@
 // count to pick, and the choices left when the picks are made.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { boardView } from "../../../src/cloudforest/views/table/board-view.mjs";
+import { boardView } from "../../../src/cloudforest/features/table/views/board-view.mjs";
 
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { startBoardGame, makeDeck } from "./board-game-position.mjs";

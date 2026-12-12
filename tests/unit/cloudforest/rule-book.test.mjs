@@ -1,4 +1,5 @@
 // Exercise the validated rule book through the offer, table and saved-game keeper.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { copySourceFolder } from "../../lib/roots.mjs";
 import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
 import { selectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
@@ -11,9 +12,9 @@ import { createSeededRandom as seeded } from "../../../src/shared/adapters/rando
 import { readForest } from "../../../src/cloudforest/pages/content.mjs";
 import { CONFIG } from "../../../src/cloudforest/pages/page-settings.mjs";
 import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
-import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/views/rules/rules.mjs";
-import { renderTableSetup as tableSetup } from "../../../src/cloudforest/views/setup/table-setup.mjs";
-import questionPart from "../../../src/cloudforest/views/table/question.mjs";
+import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/features/rules/views/rules.mjs";
+import { renderTableSetup as tableSetup } from "../../../src/cloudforest/features/setup/views/table-setup.mjs";
+import questionPart from "../../../src/cloudforest/features/table/views/question.mjs";
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { flashGame as flash } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/engine/games/game-collect.mjs";
@@ -21,6 +22,8 @@ import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/sche
 import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { cards as collectCards } from "./sheet-table.mjs";
 import { makeSeats, card, storeFixture, storeSnapshot } from "./fixtures.mjs";
+
+initializePageInputs();
 
 const exported = readForest().rules;
 const source = new URL(

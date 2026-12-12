@@ -1,4 +1,5 @@
 // node --test tests/table/cloudforest.test.mjs
+import { initializePageInputs } from "../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../lib/roots.mjs";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
@@ -14,6 +15,8 @@ import { buildLadderReviewPosition as ladderReview } from "../../src/cloudforest
 import { snapshotKey } from "../../src/cloudforest/adapters/checkpoint-keys.mjs";
 import { buildFlashReviewPosition as flashReview } from "../../src/cloudforest/pages/flash-review.mjs";
 import { forest, ruleBook } from "../../src/cloudforest/pages/page-data.mjs";
+
+initializePageInputs();
 
 const app = new URL("../../src/cloudforest/", import.meta.url);
 

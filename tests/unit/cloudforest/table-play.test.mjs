@@ -1,4 +1,5 @@
 // Drive every game through legal actions and through the saved-game reader at every live position.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -21,6 +22,8 @@ import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/
 import RULES from "../../../data/cloudforest/rules/book.json" with {
 	type: "json",
 };
+
+initializePageInputs();
 
 const { games, shared } = effectiveRules(RULES);
 const SEEDS = [17, 42, 93];

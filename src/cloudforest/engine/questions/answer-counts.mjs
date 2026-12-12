@@ -1,14 +1,14 @@
 // Count accepted attempts by the seat recorded in each verdict.
+import { VERDICT_RIGHT } from "../game-vocabulary.mjs";
 import { recordQuestionVerdict } from "./question-ledger.mjs";
-const RIGHT_OUTCOME = "right";
 
-export function countSeatAnswers(seats, results) {
+export function buildSeatAnswerCounts(seats, results) {
 	const counts = Object.fromEntries(
 		seats.map(({ id }) => [id, { rightAnswers: 0, missedAnswers: 0 }]),
 	);
 	for (const { seat, outcome } of results)
 		counts[seat][
-			outcome === RIGHT_OUTCOME ? "rightAnswers" : "missedAnswers"
+			outcome === VERDICT_RIGHT ? "rightAnswers" : "missedAnswers"
 		]++;
 	return counts;
 }
@@ -22,7 +22,7 @@ export function mergeMisses(earlier, results) {
 		]),
 	);
 	for (const { seat, id, outcome } of results) {
-		if (outcome === RIGHT_OUTCOME) continue;
+		if (outcome === VERDICT_RIGHT) continue;
 		const key = keyOf(seat, id);
 		const previous = misses.get(key);
 		if (previous) previous.count++;
@@ -38,7 +38,7 @@ export function retainOpenedPass(t, opened, game) {
 	if (dropped) t.earlierMisses = mergeMisses(t.earlierMisses, retired);
 	for (const { seat, outcome } of retired) {
 		const summary = t.earlierAnswers[seat];
-		summary[outcome === RIGHT_OUTCOME ? "rightAnswers" : "missedAnswers"]++;
+		summary[outcome === VERDICT_RIGHT ? "rightAnswers" : "missedAnswers"]++;
 	}
 	t.ledger = opened.ledger;
 }
@@ -49,13 +49,13 @@ export function recordAcceptedResults(t, accepted, usesPlaces) {
 		t.ledger = recordQuestionVerdict(t.ledger, accepted[0].outcome);
 	for (const { seat, outcome } of accepted) {
 		t.answerCounts[seat][
-			outcome === RIGHT_OUTCOME ? "rightAnswers" : "missedAnswers"
+			outcome === VERDICT_RIGHT ? "rightAnswers" : "missedAnswers"
 		]++;
 	}
 }
 
 export function areAnswerCountsValid(seats, results, counts) {
-	const expected = countSeatAnswers(seats, results);
+	const expected = buildSeatAnswerCounts(seats, results);
 	return (
 		Boolean(counts) &&
 		Object.keys(counts).length === seats.length &&

@@ -1,11 +1,17 @@
 // Outputs and resource settings for the site build.
+import { PARTS_DIRECTORY, DEFERRED_BOARD_FILE } from "./resource-addresses.mjs";
+
+export const COMPONENT_STYLE_FILE = "components.css";
+export const SCREEN_STYLE_FILE = "screens.css";
+export const SOUND_FILE = "sound.js";
+
 export const PAGE_CONFIG = Object.freeze({
 	styles: Object.freeze({
 		out: "cloudforest/cloudforest.css",
 		layer: "cloud",
 	}),
 	parts: Object.freeze({
-		out: "cloudforest/parts",
+		out: `cloudforest/${PARTS_DIRECTORY}`,
 		areaRecords: Object.freeze({
 			file: "cloudforest/deck/areas.json",
 			populated: "cards",
@@ -41,7 +47,7 @@ export const PAGE_CONFIG = Object.freeze({
 	scripts: Object.freeze({
 		out: "cloudforest/board.js",
 		deferred: Object.freeze({
-			out: "cloudforest/board-views.js",
+			out: `cloudforest/${DEFERRED_BOARD_FILE}`,
 		}),
 	}),
 	dist: Object.freeze({

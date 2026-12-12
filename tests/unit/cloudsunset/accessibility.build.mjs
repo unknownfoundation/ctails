@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import vm from "node:vm";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
-import { observeHeronPeck } from "../../../src/cloudsunset/managers/scene/heron-peck.mjs";
+import { observeHeronPeck } from "../../../src/cloudsunset/features/scene/managers/heron-peck.mjs";
 import { ROOT, resolveSourcePath } from "../../lib/roots.mjs";
 import { browserBundle } from "../../../scripts/build/browser-bundle.mjs";
 
@@ -31,7 +31,7 @@ function runRegisterProbe(contents, document, search, globals = {}) {
 	const { text } = browserBundle(ROOT, {
 		output: "register-probe.js",
 		contents: `
-    import { initializeRegister } from './src/cloudsunset/chronology/core.mjs';
+    import { initializeRegister } from './src/cloudsunset/adapters/register-page.mjs';
     ${contents.imports}
     initializeRegister({ params: { dialog: 'dialog', peck: 'peck' }, reviewQuery: search });
     ${contents.calls}
@@ -91,9 +91,9 @@ function dialogAt(search) {
 	runRegisterProbe(
 		{
 			imports: `
-      import { bindAboutDialog } from './src/cloudsunset/managers/register/about-dialog.mjs';
-      import { bindRegisterSearch } from './src/cloudsunset/managers/register/search.mjs';
-      import { bindRegisterFocus } from './src/cloudsunset/managers/register/focus.mjs';`,
+      import { bindAboutDialog } from './src/cloudsunset/features/about/about-manager.mjs';
+      import { bindRegisterSearch } from './src/cloudsunset/features/register/managers/search.mjs';
+      import { bindRegisterFocus } from './src/cloudsunset/features/register/managers/focus.mjs';`,
 			calls: "bindAboutDialog(); bindRegisterSearch(); bindRegisterFocus();",
 		},
 		{
@@ -177,7 +177,8 @@ describe("Cloud Sunset accessibility", () => {
 			append: (name) => moveTo(dialOrder, dialOrder.length, [name]),
 		};
 		vm.runInNewContext(
-			feature("managers/register/hero-order.mjs") + "\nbindHeroOrder();\n",
+			feature("features/register/managers/hero-order.mjs") +
+				"\nbindHeroOrder();\n",
 			{
 				dial,
 				input: "slider",
@@ -243,7 +244,7 @@ describe("Cloud Sunset accessibility", () => {
 			}
 			const observing = withObserver ? { IntersectionObserver: Observer } : {};
 			vm.runInNewContext(
-				feature("managers/scene/heron-visibility.mjs") +
+				feature("features/scene/managers/heron-visibility.mjs") +
 					"\nbindHeronVisibility();\n",
 				{
 					HERO_HERON: ".hero-heron",
@@ -329,9 +330,9 @@ describe("Cloud Sunset accessibility", () => {
 		runRegisterProbe(
 			{
 				imports: `
-          import { bindHeronVisibility } from './src/cloudsunset/managers/scene/heron-visibility.mjs';
-          import { bindHeronReplay } from './src/cloudsunset/managers/scene/heron-replay.mjs';
-          import { bindDrawingReplay } from './src/cloudsunset/managers/scene/drawing-replay.mjs';`,
+          import { bindHeronVisibility } from './src/cloudsunset/features/scene/managers/heron-visibility.mjs';
+          import { bindHeronReplay } from './src/cloudsunset/features/scene/managers/heron-replay.mjs';
+          import { bindDrawingReplay } from './src/cloudsunset/features/scene/managers/drawing-replay.mjs';`,
 				calls: "bindHeronVisibility(); bindHeronReplay(); bindDrawingReplay();",
 			},
 			{

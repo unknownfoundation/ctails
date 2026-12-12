@@ -223,6 +223,63 @@ describe("magic formatting", () => {
 		);
 		assert.equal(lawful.code, 0, lawful.lines.join("\n"));
 	});
+	it("finds multiline initializer literals and decimals spelled outside the allowed forms", () => {
+		const plant = runCheck(
+			"magic",
+			tree({
+				[path]: "const TABLE = [\n  7771, 7772\n];\nconst scale = x * 2.0;",
+			}),
+		);
+		assert.equal(plant.code, 1, plant.stderr);
+		assert.deepEqual(plant.lines, [
+			`magic: ${path}:2: number 7771`,
+			`magic: ${path}:2: number 7772`,
+			`magic: ${path}:4: number 2.0`,
+			"magic: 2 stylesheets and scripts read, 3 findings",
+		]);
+		const lawful = runCheck(
+			"magic",
+			tree({ [path]: "const TABLE = [7771, 7772];\nconst scale = x * 2;" }),
+		);
+		assert.equal(lawful.code, 0, lawful.lines.join("\n"));
+	});
+
+	it("checks unnamed call arguments even when the result is named", () => {
+		for (const source of [
+			"const invalidate = () => {},\n TIMER_HANDLE = setTimeout(invalidate, 7135);",
+			"const TIMER_HANDLE = setTimeout(invalidate, 7135);",
+			"const ready = true, TIMER_HANDLE = setTimeout(invalidate, 7135);",
+			"const SUBSCRIPTION = observe({ delay: -7135 });",
+			'const HANDLE = Number(flag("delay", 7135));',
+			"const CAPTION = label.repeat(7135);",
+		]) {
+			const plant = runCheck("magic", tree({ [path]: source }));
+			assert.equal(plant.code, 1, plant.stderr);
+			assert.ok(plant.lines.some((line) => /number -?7135$/.test(line)));
+			const lawful = runCheck(
+				"magic",
+				tree({
+					[path]: "const DELAY = 7135;\n" + source.replace(/-?7135/, "DELAY"),
+				}),
+			);
+			assert.equal(lawful.code, 0, lawful.lines.join("\n"));
+		}
+	});
+
+	it("accepts numbers that supply the named collection, string or flag default", () => {
+		const lawful = runCheck(
+			"magic",
+			tree({
+				[path]: [
+					"const SAMPLE_WIDTHS = Object.freeze([360, 1440]);",
+					"const OTHER_WIDTHS = new Set([360, 1440]);",
+					'const CAPTION = "Application integration ".repeat(6);',
+					'const WAIT = Number(flag(args, "wait", 7135));',
+				].join("\n"),
+			}),
+		);
+		assert.equal(lawful.code, 0, lawful.lines.join("\n"));
+	});
 	it("finds a raw value in a wrapped media body, not the condition", () => {
 		const sheet = "src/soup/components/bar/bar.css";
 		const plant = runCheck(

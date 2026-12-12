@@ -118,7 +118,7 @@
 }
 /* the site's version stands at the foot's right end, out of the centred row, level with the button, on every foot wider
    than a phone (a narrow foot box too, as Balloon's card); on a phone it closes the stack */
-@media (min-width: 48rem) {
+@media (--q-tablet) {
 	.ft-version {
 		position: absolute;
 		inset-inline-end: var(--s-5);

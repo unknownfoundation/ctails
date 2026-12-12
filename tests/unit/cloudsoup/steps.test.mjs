@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
 	orderViews,
 	resolveSteps as stepsOf,
-} from "../../../src/cloudsoup/reference/steps.mjs";
+} from "../../../src/cloudsoup/engine/steps.mjs";
 
 const area = (id, cards = []) => ({
 	id,

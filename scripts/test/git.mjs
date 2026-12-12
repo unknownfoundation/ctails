@@ -11,7 +11,7 @@ const TEST_SUFFIX = ".test.mjs";
 function main(paths) {
 	const git = spawnSync("git", ["--version"], { stdio: "ignore" });
 	if (git.status !== 0) {
-		console.error("test:git requires Git on PATH");
+		console.error("git tests requires Git on PATH");
 		return 2;
 	}
 	const files = paths.length
@@ -20,7 +20,9 @@ function main(paths) {
 				join(root, path),
 			);
 	if (!files.length) {
-		console.error(`test:git: ${TEST_FOLDER}: no ${TEST_SUFFIX} files selected`);
+		console.error(
+			`git tests: ${TEST_FOLDER}: no ${TEST_SUFFIX} files selected`,
+		);
 		return 1;
 	}
 	const tests = spawnSync(
@@ -29,7 +31,7 @@ function main(paths) {
 		{ stdio: "inherit" },
 	);
 	if (tests.error || tests.signal)
-		console.error(`test:git: ${tests.error?.message ?? tests.signal}`);
+		console.error(`git tests: ${tests.error?.message ?? tests.signal}`);
 	return tests.status ?? 1;
 }
 

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { parse, walk } from "../../../scripts/check/html.mjs";
-import { dialogs } from "../../../src/cloudballoon/views/dialogs.mjs";
+import { dialogs } from "../../../src/cloudballoon/features/quiz/views/dialogs.mjs";
 
 it("the loading status scrolls with the fields while Back and Start stand in the window's action row", () => {
 	const setup = [...walk(parse(dialogs()))].find(

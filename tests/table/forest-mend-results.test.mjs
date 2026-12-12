@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "../../scripts/look/page.mjs";
-import { tableClock } from "../../src/cloudforest/engine/table-time.mjs";
+import { tableClock } from "../../src/cloudforest/shared/table-clock.mjs";
 import {
 	forestOrigin,
 	forestIndex,
@@ -10,7 +10,7 @@ import {
 	setHandCount,
 	tableWithSeats,
 } from "./table-page.mjs";
-import { layoutTable } from "../../src/cloudforest/managers/scene/table-layout.mjs";
+import { layoutTable } from "../../src/cloudforest/features/table/managers/table-layout.mjs";
 import { pressNext, startGame } from "./live-table.mjs";
 
 const PHONE = 360;

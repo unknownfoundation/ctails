@@ -1,18 +1,12 @@
 // A board keeps its physical slots until the last verdict on it is acknowledged.
 import { doPicksMatchVerdict } from "../questions/choice-sampling.mjs";
-import { VERDICT_RIGHT } from "../game-vocabulary.mjs";
+import { VERDICT_RIGHT, STATE_QUESTION } from "../game-vocabulary.mjs";
 import { countFlashBoards } from "./flash-supply.mjs";
 
 const FLASH_BOARD_ZONE = "laid";
 
-const FLASH_QUESTION = "question";
-
 export function calculateFlashPoints(card, rule) {
 	return rule.pointsByPrintedBand[card.band];
-}
-
-function findSlotPass(board, size, slot, capacity) {
-	return Math.floor((board * size + slot) / capacity);
 }
 
 export function findFlashQuestionForSlot({
@@ -40,6 +34,81 @@ export function findFlashQuestionForSlot({
 			);
 		}) ?? null
 	);
+}
+
+export function createFlashGame({
+	GAME,
+	clockwiseSeat,
+	flashBoardQuestions: selectFlashBoardQuestions,
+	flashBoardSize: findFlashBoardSize,
+	prepareFlash,
+}) {
+	function layBoard(table, play, ordered, index) {
+		const rule = table.rules.game;
+		const seats = table.seats.length;
+		const size = findFlashBoardSize(rule, seats);
+		const total = countFlashBoards(rule, seats);
+		const { questions, ordered: nextOrder } = selectFlashBoardQuestions({
+			ordered,
+			offset: index * size,
+			size,
+			hardPlaces: rule.hardPlacesPerBoard,
+			laterBoards: total - index - 1,
+			card: play.card,
+		});
+		table.flash = { index, total, ordered: nextOrder, questions, slots: {} };
+		table.asked = [];
+		table.zones.laid = questions.map((_, slot) =>
+			buildFlashSlotId(index, slot),
+		);
+		play.emit("boardLaid", { ids: table.zones.laid });
+	}
+
+	function closeFlashTurn(table, play) {
+		table.question = null;
+		if (table.asked.length === table.zones.laid.length) {
+			const { index, total, ordered } = table.flash;
+			if (index + 1 === total) return play.end("board-empty");
+			layBoard(table, play, ordered, index + 1);
+		}
+		table.phase = "choose";
+		table.turnSeat = clockwiseSeat(table, table.turnSeat, 1);
+		play.emit("turnOpened", { seat: table.turnSeat });
+	}
+
+	return Object.freeze({
+		id: GAME.flash,
+		prepare: prepareFlash,
+		endReasons: ["board-empty"],
+		phases: ["choose", STATE_QUESTION, "shown", "judged"],
+		deal(table, play, { ordered }) {
+			table.phase = "choose";
+			layBoard(table, play, ordered, 0);
+			play.emit("turnOpened", { seat: table.turnSeat });
+		},
+		validate: (table, services) =>
+			isFlashCheckpointValid(table, services, {
+				findFlashBoardSize,
+				selectFlashBoardQuestions,
+				clockwiseSeat,
+			}),
+		legalActions: listFlashActions,
+		step: (table, action, play) =>
+			stepFlashGame(table, action, play, closeFlashTurn),
+		standings: function buildFlashStandings(table) {
+			return table.seats.map(({ id: seat }) => ({
+				seat,
+				keys: [
+					calculateFlashScore(table, seat),
+					table.answerCounts[seat].rightAnswers,
+				],
+			}));
+		},
+	});
+}
+
+function findSlotPass(board, size, slot, capacity) {
+	return Math.floor((board * size + slot) / capacity);
 }
 
 function calculateFlashScoreAfter(before, outcome, points) {
@@ -159,7 +228,7 @@ function isFlashCheckpointValid(
 					? "judged"
 					: question.revealed
 						? "shown"
-						: FLASH_QUESTION))
+						: STATE_QUESTION))
 	)
 		return false;
 	if (!question && table.phase !== "choose") return false;
@@ -334,75 +403,4 @@ function stepFlashGame(table, action, play, closeFlashTurn) {
 		default:
 			throw new Error("Unknown Flash action " + action.type);
 	}
-}
-
-export function createFlashGame({
-	GAME,
-	clockwiseSeat,
-	flashBoardQuestions: selectFlashBoardQuestions,
-	flashBoardSize: findFlashBoardSize,
-	prepareFlash,
-}) {
-	function layBoard(table, play, ordered, index) {
-		const rule = table.rules.game;
-		const seats = table.seats.length;
-		const size = findFlashBoardSize(rule, seats);
-		const total = countFlashBoards(rule, seats);
-		const { questions, ordered: nextOrder } = selectFlashBoardQuestions({
-			ordered,
-			offset: index * size,
-			size,
-			hardPlaces: rule.hardPlacesPerBoard,
-			laterBoards: total - index - 1,
-			card: play.card,
-		});
-		table.flash = { index, total, ordered: nextOrder, questions, slots: {} };
-		table.asked = [];
-		table.zones.laid = questions.map((_, slot) =>
-			buildFlashSlotId(index, slot),
-		);
-		play.emit("boardLaid", { ids: table.zones.laid });
-	}
-
-	function closeFlashTurn(table, play) {
-		table.question = null;
-		if (table.asked.length === table.zones.laid.length) {
-			const { index, total, ordered } = table.flash;
-			if (index + 1 === total) return play.end("board-empty");
-			layBoard(table, play, ordered, index + 1);
-		}
-		table.phase = "choose";
-		table.turnSeat = clockwiseSeat(table, table.turnSeat, 1);
-		play.emit("turnOpened", { seat: table.turnSeat });
-	}
-
-	return Object.freeze({
-		id: GAME.flash,
-		prepare: prepareFlash,
-		endReasons: ["board-empty"],
-		phases: ["choose", FLASH_QUESTION, "shown", "judged"],
-		deal(table, play, { ordered }) {
-			table.phase = "choose";
-			layBoard(table, play, ordered, 0);
-			play.emit("turnOpened", { seat: table.turnSeat });
-		},
-		validate: (table, services) =>
-			isFlashCheckpointValid(table, services, {
-				findFlashBoardSize,
-				selectFlashBoardQuestions,
-				clockwiseSeat,
-			}),
-		legalActions: listFlashActions,
-		step: (table, action, play) =>
-			stepFlashGame(table, action, play, closeFlashTurn),
-		standings: function buildFlashStandings(table) {
-			return table.seats.map(({ id: seat }) => ({
-				seat,
-				keys: [
-					calculateFlashScore(table, seat),
-					table.answerCounts[seat].rightAnswers,
-				],
-			}));
-		},
-	});
 }

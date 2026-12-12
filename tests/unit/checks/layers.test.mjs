@@ -27,6 +27,24 @@ const CLEAN_FILES = {
 };
 
 const CROSSINGS = [
+	...[
+		[APP + "shared/bounds.mjs", "window"],
+		[APP + "pages/page.mjs", "document"],
+		["src/cloudballoon/pages/page.mjs", "document"],
+		["src/cloudsunset/pages/page.mjs", "document"],
+		...[
+			"document-head",
+			"document-close",
+			"body-opening",
+			"foot",
+			"masthead",
+		].map((name) => [`src/cloudforest/pages/${name}.mjs`, "document"]),
+	].map(([file, global]) => [
+		`LY.02 ${file} cannot read ${global}`,
+		file,
+		`export const field = ${global}.title;`,
+		global,
+	]),
 	[
 		"LY.02 library reads a browser global",
 		APP + "lib/plant.mjs",

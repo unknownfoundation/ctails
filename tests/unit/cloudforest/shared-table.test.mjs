@@ -1,4 +1,5 @@
 // Cloud Forest cases for clocks, prompts, saves and profiles.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { tableSceneFor } from "./scene-fixture.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -6,7 +7,7 @@ import { tableClock } from "../../../src/cloudforest/pages/figures.mjs";
 import {
 	chooseOwlPrompt as constellateOwl,
 	findOwlPromptKey as tableOwlKey,
-} from "../../../src/cloudforest/managers/table/owl.mjs";
+} from "../../../src/cloudforest/features/table/managers/owl.mjs";
 import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { CURRENT_GAME_KEY } from "../../../src/cloudforest/adapters/checkpoint-keys.mjs";
 import { readForest } from "../../../src/cloudforest/pages/content.mjs";
@@ -20,6 +21,8 @@ import {
 	lastCardCards,
 	game as startSheetGame,
 } from "./sheet-table.mjs";
+
+initializePageInputs();
 
 const read = (table) =>
 	table.seats.map(({ id }) => [id, table.answerCounts?.[id]]);

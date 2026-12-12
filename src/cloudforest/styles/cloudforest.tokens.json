@@ -864,7 +864,7 @@
 					"name": "--ring-flatten",
 					"$value": ".675",
 					"$type": "number",
-					"$description": "how flat the stump's rings are in its drawing (a ring 352 high by 522 wide): The other games' spotlight follows this ratio after managers/scene/seats.mjs accounts for the drawn stump's stretch"
+					"$description": "how flat the stump's rings are in its drawing (a ring 352 high by 522 wide): The other games' spotlight follows this ratio after features/table/managers/seats.mjs accounts for the drawn stump's stretch"
 				},
 				{
 					"name": "--r-ellipse",

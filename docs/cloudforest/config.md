@@ -52,7 +52,7 @@ The [deck settings](../../src/cloudforest/config/deck.json) order the suits and 
 
 ## Table Layout
 
-The [table layout](../../src/cloudforest/config/table-layout.json) supplies the model for the wide table. The layout module `managers/scene/table-layout.mjs` returns positions in pixels. The page writes them as custom properties. Each setting is described in the file. The schema beside it validates the model.
+The [table layout](../../src/cloudforest/config/table-layout.json) supplies the model for the wide table. The layout module `features/table/managers/table-layout.mjs` returns positions in pixels. The page writes them as custom properties. Each setting is described in the file. The schema beside it validates the model.
 
 The screen manager reads the ordered phone, tablet, small-desktop and desktop bounds before the first paint. The phone row also sets the width below which the suit keys use less space. The build checks their order. [Screen classes](../../src/cloudforest/config/screen-classes.json)
 

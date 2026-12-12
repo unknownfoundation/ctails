@@ -6,7 +6,7 @@ import {
 	areas as AREAS,
 	groupsHoldingCards,
 } from "../../../src/cloudsoup/pages/read-reference.mjs";
-import { renderOverview as overview } from "../../../src/cloudsoup/views/reference/overview.mjs";
+import { renderOverview as overview } from "../../../src/cloudsoup/features/reference/views/overview.mjs";
 import { parse, walk } from "../../../scripts/check/html.mjs";
 
 const group = (id, services = []) => ({

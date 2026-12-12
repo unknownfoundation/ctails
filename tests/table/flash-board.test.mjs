@@ -2,14 +2,17 @@
 // Flash's board is a board of cards: each place is the card every game plays with, laid by hand at its own steady tilt, with what the card is
 // worth, as the engine reckons it, in its corner. The whole board stands in the window at 1440 and scrolls as the page at 360; a place keeps
 // its box as cards are asked.
+import { initializePageInputs } from "../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { sleep } from "../lib/browser.mjs";
 import { openPage } from "../../scripts/look/page.mjs";
 import { forest } from "../../src/cloudforest/pages/page-data.mjs";
-import { layoutTable } from "../../src/cloudforest/managers/scene/table-layout.mjs";
+import { layoutTable } from "../../src/cloudforest/features/table/managers/table-layout.mjs";
 import { openTable } from "./table-page.mjs";
 import { pressNext, startGame } from "./live-table.mjs";
+
+initializePageInputs();
 
 const BOARD = "?game=flash&state=pick";
 const PHONE = 360;

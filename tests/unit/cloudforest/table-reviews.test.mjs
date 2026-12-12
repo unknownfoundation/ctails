@@ -1,4 +1,5 @@
 // Addressed reviews carry the same playable position and verdict the page restores.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -10,6 +11,8 @@ import { flashGame as flash } from "../../../src/cloudforest/engine/games/schedu
 import { buildFlashReviewPosition as flashReview } from "../../../src/cloudforest/pages/flash-review.mjs";
 import { buildBoardReviewParts } from "../../../src/cloudforest/pages/board-review-parts.mjs";
 import { forest, ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
+
+initializePageInputs();
 
 describe("Table reviews on the generated deck", () => {
 	const registry = resolveSourceUrl("src/cloudforest/pages.json");

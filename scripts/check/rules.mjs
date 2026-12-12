@@ -25,7 +25,7 @@ import { decodedLiteral, lexemes } from "./interface-words/lexemes.mjs";
 import {
 	buildNumericRuleLine as numericRuleLine,
 	findRuleSheetProblems as ruleSheetProblems,
-} from "../../src/cloudforest/views/rules/rule-sheet.mjs";
+} from "../../src/cloudforest/features/rules/views/rule-sheet.mjs";
 
 const RULE_READER = "pages/rules.mjs";
 const RULE_SECTIONS_FILE = "rule-sections.json";

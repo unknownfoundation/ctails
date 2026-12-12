@@ -18,6 +18,30 @@ export const cycleReviewStates = [
 	"round-finishing",
 ];
 
+export function buildCycleReview(rule, params, cards) {
+	const state = params.get("state");
+	for (let seed = 0; seed < REVIEW_SEEDS; seed++) {
+		const position = buildReviewPosition(rule, params, { seed, cards });
+		let before = position.table.rebuilds;
+		for (
+			let press = 0;
+			press < REVIEW_PRESSES && !position.table.endReason;
+			press++
+		) {
+			const table = position.table;
+			if (
+				reachedReview(table, state, position) &&
+				(state !== "shuffle" || table.rebuilds !== before) &&
+				position.canRestore()
+			)
+				return table;
+			before = table.rebuilds;
+			reviewPress(position, state);
+		}
+	}
+	throw new Error("Could not reach " + rule.id + " " + state);
+}
+
 function reachedReview(table, state, position) {
 	switch (state) {
 		case "must-take":
@@ -79,28 +103,4 @@ function reviewPress(position, state) {
 		default:
 			throw new Error("Unknown review phase " + t.phase);
 	}
-}
-
-export function buildCycleReview(rule, params, cards) {
-	const state = params.get("state");
-	for (let seed = 0; seed < REVIEW_SEEDS; seed++) {
-		const position = buildReviewPosition(rule, params, { seed, cards });
-		let before = position.table.rebuilds;
-		for (
-			let press = 0;
-			press < REVIEW_PRESSES && !position.table.endReason;
-			press++
-		) {
-			const table = position.table;
-			if (
-				reachedReview(table, state, position) &&
-				(state !== "shuffle" || table.rebuilds !== before) &&
-				position.canRestore()
-			)
-				return table;
-			before = table.rebuilds;
-			reviewPress(position, state);
-		}
-	}
-	throw new Error("Could not reach " + rule.id + " " + state);
 }

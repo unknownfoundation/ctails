@@ -100,24 +100,29 @@ describe("mentions check", () => {
 		);
 	});
 
-	it("leaves the documentation tree unscanned but refuses a date in source", () => {
+	it("reads product documentation in the default and product-specific checks", () => {
 		const date = "2026-01-02";
-		const document = { "docs/soup/states.md": date + "\n" };
-		const lawful = runCheck("mentions", tree(document));
+		const path = "docs/soup/states.md";
+		const lawful = runCheck(
+			"mentions",
+			tree({ [path]: "A published state.\n" }),
+		);
 		assert.equal(lawful.code, 0, lawful.stderr);
 		assert.equal(
 			lawful.last,
-			"mentions: 2 docs and code files read, 0 findings",
+			"mentions: 3 docs and code files read, 0 findings",
 		);
-		const planted = runCheck(
-			"mentions",
-			tree({ ...document, "src/soup/x.mjs": "// " + date + "\n" }),
-		);
-		assert.equal(planted.code, 1, planted.stderr);
-		assert.deepEqual(planted.lines, [
-			"mentions: src/soup/x.mjs:1: a calendar date: // " + date,
-			"mentions: 2 docs and code files read, 1 finding",
-		]);
+		for (const scope of [[], ["soup"]]) {
+			const planted = runCheck(
+				"mentions",
+				tree({ [path]: date + "\n" }),
+				scope,
+			);
+			assert.equal(planted.code, 1, planted.stderr);
+			assert.ok(
+				planted.lines.includes(`mentions: ${path}:1: a calendar date: ${date}`),
+			);
+		}
 	});
 
 	it("ends red, naming the reason, on a tree with no doc and no code file", () => {

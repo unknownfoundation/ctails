@@ -1,12 +1,13 @@
 // Each game supplies its opening flight with the places that were actually dealt.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
 import "../../../src/cloudforest/adapters/script-words.mjs";
-import "../../../src/cloudforest/managers/scene/table-motion.mjs";
-import "../../../src/cloudforest/managers/table/table-leaving.mjs";
-import "../../../src/cloudforest/managers/table/table-opening.mjs";
-import "../../../src/cloudforest/managers/table/table-painting.mjs";
-import "../../../src/cloudforest/managers/table/table-session-actions.mjs";
+import "../../../src/cloudforest/features/table/managers/table-motion.mjs";
+import "../../../src/cloudforest/features/table/managers/table-leaving.mjs";
+import "../../../src/cloudforest/features/table/managers/table-opening.mjs";
+import "../../../src/cloudforest/features/table/managers/table-painting.mjs";
+import "../../../src/cloudforest/features/table/managers/table-session-actions.mjs";
 import { tableSceneFor } from "./scene-fixture.mjs";
 import { dealFlights } from "./deal-flights.mjs";
 import assert from "node:assert/strict";
@@ -23,6 +24,8 @@ import {
 	selectTableWords as tableWords,
 } from "../../../src/cloudforest/pages/script-words.mjs";
 import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
+
+initializePageInputs();
 
 const GAME = { flash: "flash", ladder: "ladder", collect: "collect" };
 const GAME_LAST_CARD = "last-card";
@@ -96,10 +99,10 @@ describe("The opening deal", () => {
 				const notify = runForestModules(
 					[
 						"adapters/script-words.mjs",
-						"managers/table/table-opening.mjs",
-						"managers/table/table-session-actions.mjs",
-						"managers/table/table-painting.mjs",
-						"managers/table/table-leaving.mjs",
+						"features/table/managers/table-opening.mjs",
+						"features/table/managers/table-session-actions.mjs",
+						"features/table/managers/table-painting.mjs",
+						"features/table/managers/table-leaving.mjs",
 					],
 					"\nsay=spoken; playTableEvent",
 					{
@@ -162,10 +165,10 @@ describe("The opening deal", () => {
 		const listener = { addEventListener: noop };
 		const notify = runForestModules(
 			[
-				"managers/table/table-opening.mjs",
-				"managers/table/table-session-actions.mjs",
-				"managers/table/table-painting.mjs",
-				"managers/table/table-leaving.mjs",
+				"features/table/managers/table-opening.mjs",
+				"features/table/managers/table-session-actions.mjs",
+				"features/table/managers/table-painting.mjs",
+				"features/table/managers/table-leaving.mjs",
 			],
 			"\nplayTableEvent",
 			{
@@ -207,7 +210,7 @@ it("S1.09 every landing face stays transparent through its own delay and flight,
 			]),
 	});
 	const deal = runForestModules(
-		["managers/scene/table-motion.mjs"],
+		["features/table/managers/table-motion.mjs"],
 		"\nmoveToSlots",
 		{
 			...seam,

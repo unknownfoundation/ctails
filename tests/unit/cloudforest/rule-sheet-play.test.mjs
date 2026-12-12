@@ -1,4 +1,5 @@
 // Rule sheets give the expected play through the public table actions.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
@@ -14,6 +15,8 @@ import {
 	shared,
 } from "./sheet-table.mjs";
 import { defaultLengthOf } from "./board-game-position.mjs";
+
+initializePageInputs();
 
 // All seat counts offer the same heights in Ladder.
 const expectedMenus = {

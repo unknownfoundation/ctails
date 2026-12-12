@@ -1,4 +1,5 @@
 // Exercise count-only setup, the released minute snapshot and the answer timer.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
 import { selectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
@@ -9,8 +10,10 @@ import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { settings } from "../../../src/cloudforest/adapters/table-settings.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
-import { renderTableSetup as tableSetup } from "../../../src/cloudforest/views/setup/table-setup.mjs";
+import { renderTableSetup as tableSetup } from "../../../src/cloudforest/features/setup/views/table-setup.mjs";
 import { card, makeSeats, storeFixture } from "./fixtures.mjs";
+
+initializePageInputs();
 
 const APP = new URL("../../../src/cloudforest/", import.meta.url);
 const read = (path) =>
@@ -113,9 +116,12 @@ describe("Count-only lengths", () => {
 			false,
 		);
 		assert.doesNotMatch(read("config/keyboard.json"), /"lengthTab"/);
-		assert.doesNotMatch(read("adapters/address.mjs"), /UNIT_MINUTES/);
 		assert.doesNotMatch(
-			read("managers/setup/areas.mjs"),
+			read("features/setup/managers/address-opening.mjs"),
+			/UNIT_MINUTES/,
+		);
+		assert.doesNotMatch(
+			read("features/setup/managers/areas.mjs"),
 			/lengthTab|LENGTH_TABS/,
 		);
 	});

@@ -1,5 +1,6 @@
 // Build-time table positions. Play the same legal actions as the controls, then
 // share identical checkpoint fields between addresses in each game's review part.
+import { JOKER_KIND_ID } from "../engine/deck/deck-vocabulary.mjs";
 import { constants, gzipSync } from "node:zlib";
 import { buildCycleReview, cycleReviewStates } from "./cycle-review.mjs";
 import {
@@ -26,7 +27,7 @@ import {
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
 } from "../engine/game-vocabulary.mjs";
-const REVIEW_JOKER = "joker";
+
 const REVIEW_QUEEN = "queen";
 
 const modules = {
@@ -34,27 +35,32 @@ const modules = {
 	ladder: ladderGame,
 	collect: collectGame,
 };
-const areaOrder = forest.parts.map((parameters) => parameters.id);
-const defaultFaces = new Set([...Object.values(CONFIG.cardReviews.faces)]);
-const faceAreas = new Set(
-	forest.cards
-		.filter((card) => defaultFaces.has(card.id))
-		.map((card) => card.area),
-);
-const reviewAreas = areaOrder.filter((area) => faceAreas.has(area));
-const reviewCards = forest.cards.filter((card) => faceAreas.has(card.area));
-const stressAreas = new Map(
-	["clue", "explanation"].map((face) => [
-		face,
-		forest.cards.find((card) => card.id === faceIds[face]).area,
-	]),
-);
 const QUEEN_STATE = REVIEW_QUEEN;
 const RESUMED_STATE = "resumed";
 const SEATS_QUERY = "seats";
 const SEED_SEARCH_LIMIT = 4096;
 const SECOND = 1000;
 const SHARED_SECOND_SEATS = 3;
+let areaOrder, faceAreas, reviewAreas, reviewCards, stressAreas;
+
+export function initializeTableReviews() {
+	areaOrder = forest.parts.map((parameters) => parameters.id);
+	const defaultFaces = new Set([...Object.values(CONFIG.cardReviews.faces)]);
+	faceAreas = new Set(
+		forest.cards
+			.filter((card) => defaultFaces.has(card.id))
+			.map((card) => card.area),
+	);
+	reviewAreas = areaOrder.filter((area) => faceAreas.has(area));
+	reviewCards = forest.cards.filter((card) => faceAreas.has(card.area));
+	stressAreas = new Map(
+		["clue", "explanation"].map((face) => [
+			face,
+			forest.cards.find((card) => card.id === faceIds[face]).area,
+		]),
+	);
+}
+
 export function buildReviewTable(gameId, params) {
 	const state = params.get("state"),
 		screen = params.get("screen");
@@ -82,7 +88,7 @@ export function buildReviewTable(gameId, params) {
 	const occupied = SEATS.slice(0, Number(value));
 	const seats = seatsForTable(
 		occupied.length,
-		occupied.map((row) => findPlayer(row.player).animal),
+		occupied.map((row) => findPlayer(row.player)?.animal),
 	);
 	const rule = ruleBook.games[gameId];
 	const stressArea = stressAreas.get(params.get("face"));
@@ -112,7 +118,7 @@ export function buildReviewTable(gameId, params) {
 	};
 	const effectState =
 		{
-			suit: REVIEW_JOKER,
+			suit: JOKER_KIND_ID,
 			remove: REVIEW_QUEEN,
 			queen: REVIEW_QUEEN,
 			"special-miss": "king",
@@ -151,7 +157,7 @@ export function buildReviewTable(gameId, params) {
 			!readLegalActions().some(
 				(action) =>
 					action.type === "play" &&
-					table.cardPlaces[action.id].kind === REVIEW_JOKER,
+					table.cardPlaces[action.id].kind === JOKER_KIND_ID,
 			)
 		)
 			continue;

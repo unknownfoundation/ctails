@@ -10,7 +10,7 @@ import { warn, problems } from "../../../scripts/build/problems.mjs";
 import { OUTPUT_FOLDER, SITE_SOURCE_FOLDER } from "./paths.mjs";
 import { SITE_CONFIG, SOUND_CONFIG } from "./page-settings.mjs";
 import { AREA_PART_IDS, QUESTION_POOL } from "./read-catalogue.mjs";
-import { page } from "../views/page.mjs";
+import { page } from "./page.mjs";
 import {
 	checkPage,
 	figuresInWords,

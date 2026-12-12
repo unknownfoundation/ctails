@@ -1,4 +1,5 @@
 // Cloud Forest contract cases for table-time.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -14,6 +15,8 @@ import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/sche
 import { flashGame as flash } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { startBoardGame } from "./board-game-position.mjs";
 import { CONFIG } from "../../../src/cloudforest/pages/page-settings.mjs";
+
+initializePageInputs();
 const clock = () => ({
 	...initialTime(1000),
 	answerLeftMs: 180000,

@@ -12,7 +12,7 @@ it("The area loader and verdict evidence each have one module", async () => {
 		"engine/draw-questions.mjs",
 		"engine/sitting.mjs",
 		"engine/answer-clock.mjs",
-		"managers/session/evidence.mjs",
+		"engine/evidence.mjs",
 		"adapters/load-areas.mjs",
 	];
 	for (const name of [...modules, "adapters/answer-history.mjs"]) {

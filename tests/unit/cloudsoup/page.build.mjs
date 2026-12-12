@@ -11,7 +11,7 @@ import {
 } from "../../../src/cloudsoup/pages/read-reference.mjs";
 import { NAME_COLLATOR } from "../../../src/cloudsoup/pages/search-index.mjs";
 import { NOT_SHOWN } from "./unshown.mjs";
-import { matchSearchResults as searchResults } from "../../../src/cloudsoup/managers/search/search-results.mjs";
+import { matchSearchResults as searchResults } from "../../../src/cloudsoup/engine/search-results.mjs";
 import {
 	DIST,
 	built,
@@ -24,7 +24,7 @@ import { readPart } from "../../../scripts/build/parts.mjs";
 import { E } from "../../../src/shared/lib/escape.mjs";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
 import { makeDomId } from "../../../src/shared/lib/addresses.mjs";
-import { renderBriefArea as briefArea } from "../../../src/cloudsoup/views/reference/brief-and-empty-areas.mjs";
+import { renderBriefArea as briefArea } from "../../../src/cloudsoup/features/reference/views/brief-and-empty-areas.mjs";
 
 const FIELD = (ref) => `data-field="${E(ref)}"`;
 const registry = JSON.parse(
@@ -327,7 +327,7 @@ describe("the integrated pages", () => {
 	it("uses one English name collator for the card order and search index", () => {
 		assert.ok(NAME_COLLATOR instanceof Intl.Collator);
 		const search = readFileSync(
-			resolveSourceUrl("src/cloudsoup/views/reference/search.mjs"),
+			resolveSourceUrl("src/cloudsoup/features/search/views/search.mjs"),
 			"utf8",
 		);
 		assert.doesNotMatch(search, /new Intl\.Collator/);

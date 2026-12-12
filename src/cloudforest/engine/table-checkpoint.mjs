@@ -1,17 +1,14 @@
 // Check a complete persisted position against the engine and its admitted stock.
+import { STATE_QUESTION, VERDICT_RIGHT } from "./game-vocabulary.mjs";
 import { GAME, SPOKEN_WAY } from "./offer.mjs";
 import { JOKER_KIND_ID } from "./deck/deck-vocabulary.mjs";
-import {
-	OPEN_QUESTION_PHASE,
-	RIGHT_VERDICT,
-	verifyQuestionLedger,
-} from "./questions/question-ledger.mjs";
+import { verifyQuestionLedger } from "./questions/question-ledger.mjs";
 import {
 	createCardPlace,
 	hasConservedPlaceCount,
 } from "./deck/card-places.mjs";
 import {
-	countSeatAnswers,
+	buildSeatAnswerCounts,
 	areAnswerCountsValid,
 } from "./questions/answer-counts.mjs";
 import { doPicksMatchVerdict } from "./questions/choice-sampling.mjs";
@@ -28,14 +25,6 @@ const FINGERPRINT_OFFSET = 0x811c9dc5;
 const FINGERPRINT_PRIME = 0x01000193;
 const HEXADECIMAL = 16;
 const FINGERPRINT_WIDTH = 8;
-
-function fingerprintRules(rules) {
-	let hash = FINGERPRINT_OFFSET;
-	const source = JSON.stringify(rules);
-	for (let index = 0; index < source.length; index++)
-		hash = Math.imul(hash ^ source.charCodeAt(index), FINGERPRINT_PRIME);
-	return (hash >>> 0).toString(HEXADECIMAL).padStart(FINGERPRINT_WIDTH, "0");
-}
 
 export function resolveCheckpointRules(
 	game,
@@ -69,6 +58,117 @@ export function resolveCheckpointRules(
 	};
 }
 
+export function isTableCheckpointValid(
+	t,
+	{
+		version,
+		fingerprint,
+		ruleFingerprint,
+		game,
+		rule,
+		shared,
+		areaOrder,
+		records,
+		playRules,
+		tableOffer,
+		validSetup,
+		card,
+		validSeat,
+		legacyCollectRules,
+		legacyCollectFingerprint,
+		legacyFlashRules,
+		legacyFlashFingerprint,
+		configuredRules,
+		whole,
+		uniqueList,
+		cardSuit,
+		seedRange,
+		outcomes,
+		answerSecondsOf,
+		lastTicks,
+		place,
+		askable,
+		opening,
+		replayChoices,
+	},
+) {
+	if (
+		!isCheckpointIdentityValid(t, {
+			version,
+			fingerprint,
+			game,
+			whole,
+			validSeat,
+			uniqueList,
+			place,
+			seedRange,
+		})
+	)
+		return false;
+	const services = t.rules?.game?.fixedListEntries;
+	if (rule.listKits && !rule.listKits.some((kit) => kit.services === services))
+		return false;
+	const expectedRules =
+		t.ruleFingerprint === ruleFingerprint
+			? rule.listKits
+				? configuredRules(services)
+				: playRules
+			: t.ruleFingerprint === legacyCollectFingerprint
+				? legacyCollectRules
+				: t.ruleFingerprint === legacyFlashFingerprint
+					? legacyFlashRules
+					: null;
+	if (!expectedRules) return false;
+	if (RETIRED_SETUP_FIELDS.some((field) => Object.hasOwn(t, field)))
+		return false;
+	if (
+		!areCheckpointSettingsValid(t, {
+			shared,
+			uniqueList,
+			areaOrder,
+			expectedRules,
+			answerSecondsOf,
+			lastTicks,
+		})
+	)
+		return false;
+	if (place)
+		return validPlaceCheckpoint(t, {
+			game,
+			rule,
+			shared,
+			records,
+			validSetup,
+			tableOffer,
+			card,
+			whole,
+			uniqueList,
+			place,
+			askable,
+			opening,
+		});
+	return isFlashCheckpointValid(t, {
+		tableOffer,
+		validSetup,
+		uniqueList,
+		whole,
+		card,
+		outcomes,
+		cardSuit,
+		game,
+		opening,
+		replayChoices,
+	});
+}
+
+function fingerprintRules(rules) {
+	let hash = FINGERPRINT_OFFSET;
+	const source = JSON.stringify(rules);
+	for (let index = 0; index < source.length; index++)
+		hash = Math.imul(hash ^ source.charCodeAt(index), FINGERPRINT_PRIME);
+	return (hash >>> 0).toString(HEXADECIMAL).padStart(FINGERPRINT_WIDTH, "0");
+}
+
 // a table differs from its rule config only in the decks it chose
 function hasTableRules(rules, playRules) {
 	const chosen = rules?.game?.deckRebuildLimit;
@@ -79,20 +179,27 @@ function hasTableRules(rules, playRules) {
 	return JSON.stringify(rules) === JSON.stringify(expected);
 }
 
-function isActiveQuestionValid(t, q, card, uniqueList) {
+function isActiveQuestionValid(t, activeQuestion, card, uniqueList) {
 	return (
-		q.mode === t.way &&
-		typeof q.revealed === "boolean" &&
-		typeof q.judged === "boolean" &&
-		(q.revealed ? t.answerLeftMs === null : t.answerLeftMs > 0) &&
-		!(q.mode === "pick" && q.revealed && !q.judged) &&
-		uniqueList(q.choices) &&
-		uniqueList(q.picks) &&
-		q.picks.length <= q.required &&
-		q.picks.every((pick) => q.choices.includes(pick)) &&
-		(!q.judged ||
-			JSON.stringify(q.picks) === JSON.stringify(t.results.at(-1)?.picks)) &&
-		q.required === card(q.id).right.length
+		activeQuestion.mode === t.way &&
+		typeof activeQuestion.revealed === "boolean" &&
+		typeof activeQuestion.judged === "boolean" &&
+		(activeQuestion.revealed ? t.answerLeftMs === null : t.answerLeftMs > 0) &&
+		!(
+			activeQuestion.mode === "pick" &&
+			activeQuestion.revealed &&
+			!activeQuestion.judged
+		) &&
+		uniqueList(activeQuestion.choices) &&
+		uniqueList(activeQuestion.picks) &&
+		activeQuestion.picks.length <= activeQuestion.required &&
+		activeQuestion.picks.every((pick) =>
+			activeQuestion.choices.includes(pick),
+		) &&
+		(!activeQuestion.judged ||
+			JSON.stringify(activeQuestion.picks) ===
+				JSON.stringify(t.results.at(-1)?.picks)) &&
+		activeQuestion.required === card(activeQuestion.id).right.length
 	);
 }
 
@@ -203,109 +310,6 @@ function areCheckpointSettingsValid(
 	return true;
 }
 
-export function isTableCheckpointValid(
-	t,
-	{
-		version,
-		fingerprint,
-		ruleFingerprint,
-		game,
-		rule,
-		shared,
-		areaOrder,
-		records,
-		playRules,
-		tableOffer,
-		validSetup,
-		card,
-		validSeat,
-		legacyCollectRules,
-		legacyCollectFingerprint,
-		legacyFlashRules,
-		legacyFlashFingerprint,
-		configuredRules,
-		whole,
-		uniqueList,
-		cardSuit,
-		seedRange,
-		outcomes,
-		answerSecondsOf,
-		lastTicks,
-		place,
-		askable,
-		opening,
-		replayChoices,
-	},
-) {
-	if (
-		!isCheckpointIdentityValid(t, {
-			version,
-			fingerprint,
-			game,
-			whole,
-			validSeat,
-			uniqueList,
-			place,
-			seedRange,
-		})
-	)
-		return false;
-	const services = t.rules?.game?.fixedListEntries;
-	if (rule.listKits && !rule.listKits.some((kit) => kit.services === services))
-		return false;
-	const expectedRules =
-		t.ruleFingerprint === ruleFingerprint
-			? rule.listKits
-				? configuredRules(services)
-				: playRules
-			: t.ruleFingerprint === legacyCollectFingerprint
-				? legacyCollectRules
-				: t.ruleFingerprint === legacyFlashFingerprint
-					? legacyFlashRules
-					: null;
-	if (!expectedRules) return false;
-	if (RETIRED_SETUP_FIELDS.some((field) => Object.hasOwn(t, field)))
-		return false;
-	if (
-		!areCheckpointSettingsValid(t, {
-			shared,
-			uniqueList,
-			areaOrder,
-			expectedRules,
-			answerSecondsOf,
-			lastTicks,
-		})
-	)
-		return false;
-	if (place)
-		return validPlaceCheckpoint(t, {
-			game,
-			rule,
-			shared,
-			records,
-			validSetup,
-			tableOffer,
-			card,
-			whole,
-			uniqueList,
-			place,
-			askable,
-			opening,
-		});
-	return isFlashCheckpointValid(t, {
-		tableOffer,
-		validSetup,
-		uniqueList,
-		whole,
-		card,
-		outcomes,
-		cardSuit,
-		game,
-		opening,
-		replayChoices,
-	});
-}
-
 function isFlashCheckpointValid(
 	t,
 	{
@@ -338,15 +342,15 @@ function isFlashCheckpointValid(
 		return false;
 	const pointers = t.pool.flatMap((id) => card(id).rests_on);
 	if (!uniqueList(pointers)) return false;
-	const q = t.question;
-	if (q === null && t.answerLeftMs !== null) return false;
+	const activeQuestion = t.question;
+	if (activeQuestion === null && t.answerLeftMs !== null) return false;
 	if (
-		q !== null &&
-		(!q ||
-			!t.pool.includes(q.id) ||
-			!isActiveQuestionValid(t, q, card, uniqueList) ||
-			(q.judged && !q.revealed) ||
-			!Array.isArray(q.seats))
+		activeQuestion !== null &&
+		(!activeQuestion ||
+			!t.pool.includes(activeQuestion.id) ||
+			!isActiveQuestionValid(t, activeQuestion, card, uniqueList) ||
+			(activeQuestion.judged && !activeQuestion.revealed) ||
+			!Array.isArray(activeQuestion.seats))
 	)
 		return false;
 	if (
@@ -373,7 +377,7 @@ function validRetainedAnswers(table, whole) {
 		earlierAnswers,
 		earlierMisses,
 	} = table;
-	const current = countSeatAnswers(seats, results);
+	const current = buildSeatAnswerCounts(seats, results);
 	if (
 		!earlierAnswers ||
 		!Array.isArray(earlierMisses) ||
@@ -488,35 +492,44 @@ function arePlaceSourcesValid(t, deck, collect, records, opening) {
 	return true;
 }
 
-function isPlaceQuestionValid(t, ledger, q, card, uniqueList, shared) {
-	if (!q) {
+function isPlaceQuestionValid(
+	t,
+	ledger,
+	activeQuestion,
+	card,
+	uniqueList,
+	shared,
+) {
+	if (!activeQuestion) {
 		if (t.answerLeftMs !== null || ledger.attempts.at(-1)?.outcome === null)
 			return false;
 	} else {
 		const attempt = ledger.attempts.at(-1);
 		if (
 			!attempt ||
-			q.id !== attempt.questionId ||
-			q.placeId !== attempt.placeId ||
-			q.seats?.length !== 1 ||
-			q.seats[0] !== attempt.seat ||
-			!t.zones[q.owner]?.includes(q.placeId) ||
-			q.judged !== (attempt.outcome !== null) ||
-			!isActiveQuestionValid(t, q, card, uniqueList) ||
-			JSON.stringify(q.choices) !== JSON.stringify(attempt.choices)
+			activeQuestion.id !== attempt.questionId ||
+			activeQuestion.placeId !== attempt.placeId ||
+			activeQuestion.seats?.length !== 1 ||
+			activeQuestion.seats[0] !== attempt.seat ||
+			!t.zones[activeQuestion.owner]?.includes(activeQuestion.placeId) ||
+			activeQuestion.judged !== (attempt.outcome !== null) ||
+			!isActiveQuestionValid(t, activeQuestion, card, uniqueList) ||
+			JSON.stringify(activeQuestion.choices) !== JSON.stringify(attempt.choices)
 		)
 			return false;
-		const source = card(q.id);
+		const source = card(activeQuestion.id);
 		if (
-			q.choices.length !==
-				(q.mode === "pick"
+			activeQuestion.choices.length !==
+				(activeQuestion.mode === "pick"
 					? source.right.length + shared.wrongChoiceCount
 					: 0) ||
-			q.choices.some(
+			activeQuestion.choices.some(
 				(choice) => ![...source.right, ...source.wrong].includes(choice),
 			) ||
-			(q.mode === "pick" &&
-				!source.right.every((choice) => q.choices.includes(choice)))
+			(activeQuestion.mode === "pick" &&
+				!source.right.every((choice) =>
+					activeQuestion.choices.includes(choice),
+				))
 		)
 			return false;
 	}
@@ -540,7 +553,7 @@ function validPlaceCheckpoint(
 		opening,
 	},
 ) {
-	const { cardPlaces, ledger, question: q, results } = t;
+	const { cardPlaces, ledger, question: activeQuestion, results } = t;
 	const { deck } = shared;
 	const collect = Boolean(game.acceptsQuestion);
 	const owned = Object.values(t.zones).flat();
@@ -578,7 +591,7 @@ function validPlaceCheckpoint(
 			ledger.discarded +
 				settled.length -
 				Number(
-					t.askedThisTurn && ![OPEN_QUESTION_PHASE, "shown"].includes(t.phase),
+					t.askedThisTurn && ![STATE_QUESTION, "shown"].includes(t.phase),
 				) ||
 		!isCycleCheckpointValid(t, game)
 	)
@@ -603,11 +616,13 @@ function validPlaceCheckpoint(
 				row.picks.some((value) => !attempt.choices.includes(value))
 			)
 				return true;
-			return !doPicksMatchVerdict(t.way, row, card, RIGHT_VERDICT);
+			return !doPicksMatchVerdict(t.way, row, card, VERDICT_RIGHT);
 		})
 	)
 		return false;
-	if (!isPlaceQuestionValid(t, ledger, q, card, uniqueList, shared))
+	if (
+		!isPlaceQuestionValid(t, ledger, activeQuestion, card, uniqueList, shared)
+	)
 		return false;
 	return game.validate(t, { place, askable, offer });
 }

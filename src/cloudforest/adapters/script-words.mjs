@@ -1,8 +1,12 @@
 // ---------- words: every word this script writes is in the page, a template of #words as locales/ holds it ----------
 import { pageDocument, $$ } from "../board-page.mjs";
-import { DATA_LABEL } from "../managers/table/dom-hooks.mjs";
+import { DATA_LABEL } from "../consts/table-markup.mjs";
 
-export let WORDS;
+let WORDS;
+
+export function mergeTableWords(words) {
+	Object.assign(WORDS, words);
+}
 export function readWord(el) {
 	const k = el.dataset.label,
 		f = el.dataset.form || "one",
@@ -46,7 +50,7 @@ export function tell(text) {
 	}
 }
 
-export function bindSpokenWordField(element) {
+export function setSpokenWordField(element) {
 	say = element;
 }
 

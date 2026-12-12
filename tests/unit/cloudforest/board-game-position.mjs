@@ -1,4 +1,5 @@
 // Drive scheduled board games through their actual table and save entry points.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
 import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
@@ -8,6 +9,8 @@ import { createTableEngine as tableEngine } from "../../../src/cloudforest/engin
 import { card, makeSeats, storeFixture, storeSnapshot } from "./fixtures.mjs";
 import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { settings } from "../../../src/cloudforest/adapters/table-settings.mjs";
+
+initializePageInputs();
 
 const { shared } = ruleBook;
 export const makeDeck = (count) =>

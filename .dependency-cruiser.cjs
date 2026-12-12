@@ -58,6 +58,18 @@ const scriptEdges = {
   ]
 };
 const products = ["cloudballoon","cloudforest","cloudsoup","cloudsunset"];
+// Feature folders preserve the same roles as the original site-wide shelves.
+const views = [
+  '^src/[^/]+/(?:views/|features/[^/]+/(?:views/|[^/]+-view[.]mjs$))',
+  '^src/cloudforest/features/about/(?:about|face)[.]mjs$',
+  '^src/cloudforest/pages/(?:body-opening|document-close|document-head|foot|masthead)[.]mjs$',
+  '^src/(?:cloudballoon|cloudsoup|cloudsunset)/pages/page[.]mjs$',
+].join('|');
+const managers = [
+  '^src/[^/]+/(?:managers/|features/[^/]+/(?:managers/|[^/]+-manager[.]mjs$))',
+  '^src/cloudforest/features/about/about-sheet[.]mjs$',
+].join('|');
+const adapters = '^src/[^/]+/(?:adapters/|features/[^/]+/(?:adapters/|[^/]+-adapter[.]mjs$))';
 module.exports = {
   forbidden: [
     {
@@ -100,17 +112,17 @@ module.exports = {
     {
       name: 'view-does-not-use-manager', severity: 'error',
       comment: 'A view draws what its manager gives it; the manager decides.',
-      from: { path: '^src/[^/]+/views/' }, to: { path: '^src/[^/]+/managers/' },
+      from: { path: views }, to: { path: managers },
     },
     {
       name: 'adapter-does-not-use-manager-or-view', severity: 'error',
       comment: 'An adapter connects the engine to the browser for managers; it neither decides nor draws.',
-      from: { path: '^src/[^/]+/adapters/' }, to: { path: '^src/[^/]+/(?:managers|views)/' },
+      from: { path: adapters }, to: { path: [managers, views].join('|') },
     },
     {
       name: 'engine-uses-engine-only', severity: 'error',
       comment: 'Engine rules are pure: no manager, view or adapter reaches into them.',
-      from: { path: '^src/[^/]+/engine/' }, to: { path: '^src/[^/]+/(?:managers|views|adapters)/' },
+      from: { path: '^src/[^/]+/engine/' }, to: { path: [managers, views, adapters].join('|') },
     },
   ],
   options: {

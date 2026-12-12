@@ -1,12 +1,15 @@
 // The first paint and subsequent resizes share the same screen class.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 import { it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { validate } from "../../../scripts/build/schema.mjs";
 import { runInNewContext } from "node:vm";
-import { findScreenClass } from "../../../src/cloudforest/managers/scene/screen-class.mjs";
-import { renderTableDocumentHead as tableHead } from "../../../src/cloudforest/views/document-head.mjs";
+import { findScreenClass } from "../../../src/cloudforest/features/table/managers/screen-class.mjs";
+import { renderTableDocumentHead as tableHead } from "../../../src/cloudforest/pages/document-head.mjs";
+
+initializePageInputs();
 
 it("sets the class before styles on the table, and updates it across every boundary", () => {
 	for (const head of [tableHead()]) {

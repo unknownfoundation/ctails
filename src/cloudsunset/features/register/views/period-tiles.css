@@ -1,0 +1,124 @@
+/* The period counts show as facts before the button can move the dial. */
+.ends-bar {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--list-gap);
+	margin-bottom: var(--s-3);
+}
+.cell {
+	--act: var(--soon, var(--far));
+	--act-ink: var(--ink-dark);
+	--l-act-edge: var(--violet);
+	border-radius: var(--r-2);
+}
+.cell[data-passed] {
+	--act: var(--inset);
+	--act-ink: var(--ink);
+}
+/* the key to the colours of how soon: each step's colour beside its word */
+.soon-key {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--heading-gap) var(--s-4);
+	color: var(--ink-soft);
+	font: var(--type-secondary);
+}
+.soon-key li {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--heading-gap);
+}
+.soon-key li::before {
+	content: "";
+	flex: none;
+	inline-size: var(--s-3);
+	block-size: var(--s-3);
+	border-radius: var(--r-round);
+	background: var(--soon, var(--far));
+}
+.cell-press {
+	--button-display: flex;
+	--button-shadow-x: 0px;
+	inline-size: 100%;
+	block-size: 100%;
+}
+.cell-facts {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--s-1);
+	padding: var(--list-gap) var(--s-2);
+	min-block-size: var(--target);
+	inline-size: 100%;
+	font: var(--type-label);
+}
+.cell-press .cell-facts {
+	padding: 0;
+	min-block-size: 0;
+}
+.cell > .cell-facts {
+	block-size: 100%;
+	border-radius: inherit;
+	background: var(--act);
+	color: var(--act-ink);
+}
+.cell-n {
+	font-size: var(--t-figure);
+	font-weight: var(--w-semi);
+	line-height: 1;
+}
+/* a period's months stay on one line: a tile's words are at most two lines, "end in" and the months */
+.cell-when {
+	display: block;
+	font-weight: var(--text-w);
+	white-space: nowrap;
+}
+/* what has ended is a fact, not a control: flat, on the night's tone, with no edge to press */
+.cell.is-gone {
+	grid-column: 1 / -1;
+	--act: var(--plate-night);
+	--act-ink: var(--ink);
+}
+.cell.is-gone > .cell-facts {
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-start;
+	gap: var(--control-gap);
+}
+@media (--q-small-screen) {
+	.ends-bar {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+	.cell.is-gone {
+		grid-column: auto;
+	}
+	.cell.is-gone > .cell-facts {
+		flex-direction: column;
+		align-items: center;
+		gap: var(--s-1);
+	}
+}
+@media (--q-register-wide) {
+	.ends-bar {
+		grid-area: bar;
+	}
+	.soon-key {
+		grid-area: key;
+	}
+	.cell-press {
+		min-block-size: calc(var(--cell-h) + var(--button-shadow-depth));
+	}
+	.cell-facts,
+	.cell.is-gone > .cell-facts {
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		gap: var(--control-gap);
+		padding-inline: var(--panel-padding);
+		min-height: var(--cell-h);
+	}
+	.cell-n {
+		font-weight: var(--w-medium);
+	}
+}

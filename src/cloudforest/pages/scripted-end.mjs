@@ -23,6 +23,50 @@ export function calculateScoreBands(count, outcome) {
 	}
 }
 
+export function buildScriptedEnd(opening, rule, { end, outcome, cards }) {
+	const table = structuredClone(opening);
+	if (!listEndOutcomes(table.seats.length).includes(outcome))
+		throw new Error("Unreachable end outcome " + outcome);
+	const bands = calculateScoreBands(table.seats.length, outcome);
+	if (
+		table.collect &&
+		end === "decks" &&
+		outcome === "shared-first-2" &&
+		bands.length === FOUR_SEATS
+	) {
+		[bands[1], bands[2]] = [bands[2], bands[1]];
+	}
+	const winners = table.seats
+		.filter((_, index) => bands[index] === 0)
+		.map(({ id }) => id);
+	const isEarlyEnd = end === "early";
+	if (!isEarlyEnd && end !== "decks")
+		throw new Error("Unknown end reason " + end);
+	const highest = table.collect
+		? table.rules.game.fixedListEntries - Number(!isEarlyEnd)
+		: table.ladder
+			? table.height - Number(!isEarlyEnd)
+			: table.seats.length;
+	const scores = bands.map((band) => highest - band);
+	if (table.collect) collectScoreHands(table, scores);
+	for (const [index, { id }] of table.seats.entries()) {
+		if (table.ladder)
+			table.ladder.rungs[id] = scores[index] + table.rules.game.base;
+		if (table.lastCard && isEarlyEnd && winners.includes(id)) {
+			const hand = table.zones["hand:" + id];
+			for (const card of hand) delete table.cardQuestions[card];
+			table.zones.pile.push(...hand.splice(0));
+		}
+		table.answerCounts[id].rightAnswers = scores[index];
+	}
+	if (!isEarlyEnd) {
+		table.zones.pile.push(...table.zones.deck.splice(0));
+		table.rebuilds = table.rules.game.deckRebuildLimit - 1;
+	}
+	completeReviewReport(table, rule, { cards, early: isEarlyEnd, winners });
+	return table;
+}
+
 function collectScoreHands(table, scores) {
 	const supply = Object.values(table.cardPlaces);
 	// a seat that scores n holds the first n services of its list, then cards that fill none of it
@@ -79,48 +123,4 @@ function completeReviewReport(
 		places: buildRankedReportRows(table, rule),
 	};
 	table.runningSince = null;
-}
-
-export function buildScriptedEnd(opening, rule, { end, outcome, cards }) {
-	const table = structuredClone(opening);
-	if (!listEndOutcomes(table.seats.length).includes(outcome))
-		throw new Error("Unreachable end outcome " + outcome);
-	const bands = calculateScoreBands(table.seats.length, outcome);
-	if (
-		table.collect &&
-		end === "decks" &&
-		outcome === "shared-first-2" &&
-		bands.length === FOUR_SEATS
-	) {
-		[bands[1], bands[2]] = [bands[2], bands[1]];
-	}
-	const winners = table.seats
-		.filter((_, index) => bands[index] === 0)
-		.map(({ id }) => id);
-	const isEarlyEnd = end === "early";
-	if (!isEarlyEnd && end !== "decks")
-		throw new Error("Unknown end reason " + end);
-	const highest = table.collect
-		? table.rules.game.fixedListEntries - Number(!isEarlyEnd)
-		: table.ladder
-			? table.height - Number(!isEarlyEnd)
-			: table.seats.length;
-	const scores = bands.map((band) => highest - band);
-	if (table.collect) collectScoreHands(table, scores);
-	for (const [index, { id }] of table.seats.entries()) {
-		if (table.ladder)
-			table.ladder.rungs[id] = scores[index] + table.rules.game.base;
-		if (table.lastCard && isEarlyEnd && winners.includes(id)) {
-			const hand = table.zones["hand:" + id];
-			for (const card of hand) delete table.cardQuestions[card];
-			table.zones.pile.push(...hand.splice(0));
-		}
-		table.answerCounts[id].rightAnswers = scores[index];
-	}
-	if (!isEarlyEnd) {
-		table.zones.pile.push(...table.zones.deck.splice(0));
-		table.rebuilds = table.rules.game.deckRebuildLimit - 1;
-	}
-	completeReviewReport(table, rule, { cards, early: isEarlyEnd, winners });
-	return table;
 }

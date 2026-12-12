@@ -1,9 +1,6 @@
 // The cycle owns moves between zones, owed presses and the order in which turns close.
+import { STATE_QUESTION, VERDICT_RIGHT } from "./game-vocabulary.mjs";
 import { isDeckSupplyDue } from "./deck/card-deck.mjs";
-import {
-	OPEN_QUESTION_PHASE,
-	RIGHT_VERDICT,
-} from "./questions/question-ledger.mjs";
 import {
 	countDecksLeft,
 	ensureDeck,
@@ -38,11 +35,57 @@ export function cycleActions(table, rule, access) {
 				seat,
 				suit,
 			}));
-		case OPEN_QUESTION_PHASE:
+		case STATE_QUESTION:
 		case "shown":
 			return [];
 		default:
 			throw new Error("Unknown resting phase " + table.phase);
+	}
+}
+
+export function startCycle(table, rule, play, prepared) {
+	table.owed = Object.fromEntries(table.seats.map(({ id }) => [id, []]));
+	table.rebuilds = 0;
+	table.cardQuestions = {};
+	table.finishingRound = null;
+	rule.deal(
+		table,
+		{ ...play, dealRankedDeck: () => dealRankedDeck(table, play, prepared) },
+		prepared,
+	);
+	openCycleTurn(table, rule, play);
+}
+
+export function stepCycle(table, action, rule, play) {
+	const { seat, id } = action;
+	switch (action.type) {
+		case "draw":
+			return takeOne(table, rule, play);
+		case "play": {
+			// a Collect card stays in the hand while it is asked: a right answer gives it up, a miss keeps it
+			if (table.collect) {
+				table.askedThisTurn = true;
+				return play.open(id, [seat], { zone: handZone(seat) });
+			}
+			const questionId = table.cardQuestions[id];
+			play.move(id, handZone(seat), "pile");
+			delete table.cardQuestions[id];
+			table.askedThisTurn = true;
+			if (table.lastCard) table.lastCard.pending = { id, dropsLeft: 0 };
+			play.emit("played", { seat, id });
+			return play.open(id, [seat], { zone: "pile", questionId });
+		}
+		case "verdict":
+			return applyVerdict(table, action, rule);
+		case "next":
+			return continueCycle(table, rule, play);
+		case "nameSuit":
+		case "remove":
+			if (rule.chooseAfterVerdict(table, action, play))
+				return closeCycleTurn(table, rule, play);
+			return;
+		default:
+			throw new Error("Unknown table action " + action.type);
 	}
 }
 
@@ -63,21 +106,8 @@ function openCycleTurn(table, rule, play) {
 	if (!table.endReason) play.emit("turnOpened", { seat: table.turnSeat });
 }
 
-export function startCycle(table, rule, play, prepared) {
-	table.owed = Object.fromEntries(table.seats.map(({ id }) => [id, []]));
-	table.rebuilds = 0;
-	table.cardQuestions = {};
-	table.finishingRound = null;
-	rule.deal(
-		table,
-		{ ...play, dealRankedDeck: () => dealRankedDeck(table, play, prepared) },
-		prepared,
-	);
-	openCycleTurn(table, rule, play);
-}
-
 function checkFinishers(table, rule, play) {
-	if (table.results.at(-1)?.outcome !== RIGHT_VERDICT) return;
+	if (table.results.at(-1)?.outcome !== VERDICT_RIGHT) return;
 	const winners = rule.wins(table);
 	if (!winners.length) return;
 	let round = table.finishingRound;
@@ -156,37 +186,4 @@ function continueCycle(table, rule, play) {
 		return supplyDue(table, rule, play);
 	}
 	return closeCycleTurn(table, rule, play, next);
-}
-
-export function stepCycle(table, action, rule, play) {
-	const { seat, id } = action;
-	switch (action.type) {
-		case "draw":
-			return takeOne(table, rule, play);
-		case "play": {
-			// a Collect card stays in the hand while it is asked: a right answer gives it up, a miss keeps it
-			if (table.collect) {
-				table.askedThisTurn = true;
-				return play.open(id, [seat], { zone: handZone(seat) });
-			}
-			const questionId = table.cardQuestions[id];
-			play.move(id, handZone(seat), "pile");
-			delete table.cardQuestions[id];
-			table.askedThisTurn = true;
-			if (table.lastCard) table.lastCard.pending = { id, dropsLeft: 0 };
-			play.emit("played", { seat, id });
-			return play.open(id, [seat], { zone: "pile", questionId });
-		}
-		case "verdict":
-			return applyVerdict(table, action, rule);
-		case "next":
-			return continueCycle(table, rule, play);
-		case "nameSuit":
-		case "remove":
-			if (rule.chooseAfterVerdict(table, action, play))
-				return closeCycleTurn(table, rule, play);
-			return;
-		default:
-			throw new Error("Unknown table action " + action.type);
-	}
 }

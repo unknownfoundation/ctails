@@ -1,9 +1,55 @@
 // A checkpoint may only rest where the engine can accept the next press.
+import { STATE_QUESTION } from "./game-vocabulary.mjs";
 import { isDeckSupplyDue } from "./deck/card-deck.mjs";
-import { OPEN_QUESTION_PHASE } from "./questions/question-ledger.mjs";
 import { GAME } from "./offer.mjs";
 import { JOKER_KIND_ID } from "./deck/deck-vocabulary.mjs";
 import { handZone, orderSeatsFromStarter } from "./hands.mjs";
+
+export function isCycleCheckpointValid(table, rule) {
+	const currentKey = rule.id === GAME.lastCard ? "lastCard" : rule.id;
+	if (
+		!table[currentKey] ||
+		["lastCard", GAME.ladder, GAME.collect, GAME.flash].some(
+			(key) => key !== currentKey && Object.hasOwn(table, key),
+		)
+	)
+		return false;
+	const seats = table.seats.map(({ id }) => id);
+	const hands = seats.map(handZone);
+	const zones = ["deck", "pile", ...hands];
+	const isNonnegativeSafeInteger = (value) =>
+		Number.isSafeInteger(value) && value >= 0;
+	if (
+		Object.keys(table.zones).length !== zones.length ||
+		!zones.every((name) => Array.isArray(table.zones[name])) ||
+		!isNonnegativeSafeInteger(table.takenThisTurn) ||
+		!isNonnegativeSafeInteger(table.rebuilds) ||
+		table.rebuilds >= table.rules.game.deckRebuildLimit ||
+		["stock", "deckNote"].some((key) => Object.hasOwn(table, key)) ||
+		typeof table.askedThisTurn !== "boolean"
+	)
+		return false;
+	const hasActiveQuestion = [STATE_QUESTION, "shown", "judged"].includes(
+		table.phase,
+	);
+	if (
+		Boolean(table.question) !== hasActiveQuestion ||
+		(hasActiveQuestion &&
+			(table.question.seats?.[0] !== table.turnSeat ||
+				table.question.revealed !== (table.phase !== STATE_QUESTION) ||
+				table.question.judged !== (table.phase === "judged"))) ||
+		table.askedThisTurn !==
+			(hasActiveQuestion ||
+				["suit", "remove"].includes(table.phase) ||
+				(table.phase === "owing" &&
+					(Boolean(table.lastCard?.pending) || Boolean(table.collect))))
+	)
+		return false;
+	if (!areCycleDebtsValid(table, seats, isNonnegativeSafeInteger)) return false;
+	if (isDeckSupplyDue(table, rule)) return false;
+	if (!areCycleBindingsValid(table, hands, hasActiveQuestion)) return false;
+	return isFinishingOrderValid(table, seats, table.owed);
+}
 
 function isFinishingOrderValid(table, seats, owed) {
 	if (table.finishingRound !== null) {
@@ -90,50 +136,4 @@ function areCycleDebtsValid(table, seats, isNonnegativeSafeInteger) {
 	if (Boolean(owed[table.turnSeat].length) !== (table.phase === "owing"))
 		return false;
 	return true;
-}
-
-export function isCycleCheckpointValid(table, rule) {
-	const currentKey = rule.id === GAME.lastCard ? "lastCard" : rule.id;
-	if (
-		!table[currentKey] ||
-		["lastCard", GAME.ladder, GAME.collect, GAME.flash].some(
-			(key) => key !== currentKey && Object.hasOwn(table, key),
-		)
-	)
-		return false;
-	const seats = table.seats.map(({ id }) => id);
-	const hands = seats.map(handZone);
-	const zones = ["deck", "pile", ...hands];
-	const isNonnegativeSafeInteger = (value) =>
-		Number.isSafeInteger(value) && value >= 0;
-	if (
-		Object.keys(table.zones).length !== zones.length ||
-		!zones.every((name) => Array.isArray(table.zones[name])) ||
-		!isNonnegativeSafeInteger(table.takenThisTurn) ||
-		!isNonnegativeSafeInteger(table.rebuilds) ||
-		table.rebuilds >= table.rules.game.deckRebuildLimit ||
-		["stock", "deckNote"].some((key) => Object.hasOwn(table, key)) ||
-		typeof table.askedThisTurn !== "boolean"
-	)
-		return false;
-	const hasActiveQuestion = [OPEN_QUESTION_PHASE, "shown", "judged"].includes(
-		table.phase,
-	);
-	if (
-		Boolean(table.question) !== hasActiveQuestion ||
-		(hasActiveQuestion &&
-			(table.question.seats?.[0] !== table.turnSeat ||
-				table.question.revealed !== (table.phase !== OPEN_QUESTION_PHASE) ||
-				table.question.judged !== (table.phase === "judged"))) ||
-		table.askedThisTurn !==
-			(hasActiveQuestion ||
-				["suit", "remove"].includes(table.phase) ||
-				(table.phase === "owing" &&
-					(Boolean(table.lastCard?.pending) || Boolean(table.collect))))
-	)
-		return false;
-	if (!areCycleDebtsValid(table, seats, isNonnegativeSafeInteger)) return false;
-	if (isDeckSupplyDue(table, rule)) return false;
-	if (!areCycleBindingsValid(table, hands, hasActiveQuestion)) return false;
-	return isFinishingOrderValid(table, seats, table.owed);
 }

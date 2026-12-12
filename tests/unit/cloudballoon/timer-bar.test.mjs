@@ -2,7 +2,7 @@
 // The bar uses the engine clock to resume from its current value.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { runBar } from "../../../src/cloudballoon/views/quiz/timer-bar.mjs";
+import { runBar } from "../../../src/cloudballoon/features/quiz/managers/answer-timer.mjs";
 import { start, step } from "../../../src/cloudballoon/engine/sitting.mjs";
 import { settleClock } from "../../../src/cloudballoon/engine/answer-clock.mjs";
 import { question, rules, signalAt } from "./fixtures.mjs";

@@ -98,8 +98,7 @@ ul {
 .skip-link:focus-visible {
 	transform: none;
 }
-/* … and the button a dialog hands the focus back to draws none when the dialog was shut by a pointer
-   (features/focus.js) */
+/* Focus returned after a pointer press draws no keyboard ring. */
 [data-quiet-focus]:focus-visible {
 	outline: none;
 }

@@ -3,6 +3,7 @@ import { DECK } from "./page-settings.mjs";
 import { forest } from "./page-data.mjs";
 import { rankFactsByRank } from "./content.mjs";
 import { JOKER_KIND_ID, NUMBER_KIND } from "../engine/deck/deck-vocabulary.mjs";
+import { calculateFlashPoints } from "../engine/games/game-flash.mjs";
 
 const PRINTED_QUESTION_SUITS = {
 	cone: "what",
@@ -10,18 +11,25 @@ const PRINTED_QUESTION_SUITS = {
 	acorn: "when",
 	mushroom: "which",
 };
+const COURT_BAND = "court";
 const LIST_EXAMPLE_ICONS = 2;
-const exampleAreas = Object.entries(forest.areaNames)
-	.slice(0, DECK.playSuits.length)
-	.map(([id, name]) => ({ id, name }));
-export const COURT_KINDS = Object.keys(DECK.rankKinds).filter((kind) =>
-	DECK.rankKinds[kind].some(
-		(rank) => rankFactsByRank.get(rank)?.band === "court",
-	),
-);
-export const EFFECT_KINDS = Object.keys(DECK.rankKinds).filter(
-	(kind) => kind !== JOKER_KIND_ID && kind !== NUMBER_KIND,
-);
+let exampleAreas, COURT_KINDS, EFFECT_KINDS;
+
+export function initializeRuleExamples() {
+	exampleAreas = Object.entries(forest.areaNames)
+		.slice(0, DECK.playSuits.length)
+		.map(([id, name]) => ({ id, name }));
+	COURT_KINDS = Object.keys(DECK.rankKinds).filter((kind) =>
+		DECK.rankKinds[kind].some(
+			(rank) => rankFactsByRank.get(rank)?.band === COURT_BAND,
+		),
+	);
+	EFFECT_KINDS = Object.keys(DECK.rankKinds).filter(
+		(kind) => kind !== JOKER_KIND_ID && kind !== NUMBER_KIND,
+	);
+}
+
+export { COURT_KINDS, EFFECT_KINDS };
 
 export function getExampleArea(index) {
 	return exampleAreas[index % exampleAreas.length];
@@ -51,7 +59,7 @@ export function getCollectCardExample() {
 	return record;
 }
 
-export function getFlashCardExample(band, suit) {
+export function prepareFlashCardExample(rule, band, suit) {
 	const record = forest.cards.find(
 		(card) =>
 			card.band === band &&
@@ -63,5 +71,5 @@ export function getFlashCardExample(band, suit) {
 				? "Flash rules: no " + band + " card to draw"
 				: "Flash: no " + band + " card in the " + suit + " suit",
 		);
-	return record;
+	return { record, band, worth: calculateFlashPoints(record, rule) };
 }

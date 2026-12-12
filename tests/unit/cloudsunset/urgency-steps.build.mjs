@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SOON_STEPS } from "../../../src/cloudsunset/chronology/urgency.mjs";
+import { SOON_STEPS } from "../../../src/cloudsunset/engine/urgency.mjs";
 import {
 	resolvePeriodSoon as periodSoonOn,
 	resolveSoonStep as soonOn,

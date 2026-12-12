@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 import { makeTree, removeTrees, runCheck } from "./tree.mjs";
 
-const ENTRY = "src/cloudsunset/views/register/entry-card.css";
-const RAIL = "src/cloudsunset/views/register/entry-groups.css";
-const OTHER_PRODUCT = "src/cloudsoup/views/reference/panel.css";
+const ENTRY = "src/cloudsunset/features/register/views/entry-card.css";
+const RAIL = "src/cloudsunset/features/register/views/entry-groups.css";
+const OTHER_PRODUCT = "src/cloudsoup/features/reference/views/panel.css";
 const SOURCE_LINKS = "src/shared/views/sources/source-links.css";
 
 describe("Family source-link spacing", () => {

@@ -1,4 +1,5 @@
 // Render browser keys and their owners from the family registry so the reference follows the stored formats.
+import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,6 +8,7 @@ import { openSourceFiles } from "../repository/source-files.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DOC = "docs/family/keeping.md";
 const REGISTRY = "src/shared/storage-keys.json";
+const require = createRequire(import.meta.url);
 const code = (value) => "`" + value + "`";
 
 function table(heading, rows) {
@@ -30,6 +32,17 @@ function replaceTable(text, name, body) {
 	return before + start + "\n\n" + body + "\n\n" + end + after[1];
 }
 
+function readStorageFormat(format) {
+	if (format === null || typeof format !== "object") return format ?? "—";
+	const { file, export: name } = format;
+	const version = require(openSourceFiles(ROOT).locate(file))[name];
+	if (!Number.isSafeInteger(version) || version < 1)
+		throw new Error(
+			`${REGISTRY}: ${file} does not export a positive format version as ${name}`,
+		);
+	return version;
+}
+
 function keepingDoc() {
 	const registry = JSON.parse(
 		openSourceFiles(ROOT).readFile(join(ROOT, REGISTRY), "utf8"),
@@ -41,7 +54,7 @@ function keepingDoc() {
 			key.product,
 			key.holds,
 			key.written,
-			key.format ?? "—",
+			readStorageFormat(key.format),
 		]),
 	);
 	const owners = table(

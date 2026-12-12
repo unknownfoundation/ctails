@@ -6,7 +6,7 @@ import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import * as answerTimer from "../../../src/cloudballoon/managers/session/answer-timer.mjs";
+import * as answerTimer from "../../../src/cloudballoon/features/quiz/managers/answer-timer.mjs";
 import * as core from "../../../src/cloudballoon/adapters/core.mjs";
 import {
 	browserBundle,
@@ -19,9 +19,9 @@ import { escapeHtml as E } from "../../../src/shared/lib/escape.mjs";
 import {
 	explanationMark,
 	questionView,
-} from "../../../src/cloudballoon/views/quiz/question-view.mjs";
-import { questionSource } from "../../../src/cloudballoon/managers/session/evidence.mjs";
-import { reportView } from "../../../src/cloudballoon/views/quiz/report-view.mjs";
+} from "../../../src/cloudballoon/features/quiz/question-view.mjs";
+import { questionSource } from "../../../src/cloudballoon/engine/evidence.mjs";
+import { reportView } from "../../../src/cloudballoon/features/quiz/report-view.mjs";
 import { say } from "../../../src/cloudballoon/pages/locales.mjs";
 import {
 	QUESTION_POOL as pool,
@@ -61,7 +61,7 @@ replaceModule(
 `,
 );
 replaceModule(
-	"managers/session/answer-timer.mjs",
+	"features/quiz/managers/answer-timer.mjs",
 	`
   export const isClockAway = () => false;
   export const acknowledgeClockReturn = () => {};
@@ -75,19 +75,19 @@ replaceModule(
 `,
 );
 replaceModule(
-	"managers/session/quiz-visit.mjs",
+	"features/quiz/managers/quiz-visit.mjs",
 	`export const historyManager = { add: (...args) => globalThis.historyManager?.add(...args) };`,
 );
 replaceModule(
-	"managers/session/verdict-presentation.mjs",
+	"features/quiz/managers/verdict-presentation.mjs",
 	`export const showVerdict = (...args) => globalThis.onVerdict?.(...args);`,
 );
 replaceModule(
-	"managers/session/report-presentation.mjs",
+	"features/quiz/managers/report-presentation.mjs",
 	`export const showEnd = () => {};`,
 );
 replaceModule(
-	"managers/scene/score-flight.mjs",
+	"features/flight/managers/score-flight.mjs",
 	`
   export const bindScoreFlightEndings = () => {};
   export const land = () => {};
@@ -97,9 +97,9 @@ replaceModule(
 const { text: questionScript } = browserBundle(fixtureRoot, {
 	output: "question-probe.js",
 	contents: `
-  import { bindQuizSession, consume, dispatch } from './src/cloudballoon/managers/session/quiz-session.mjs';
-  import { connectQuestionInput, showQuestion } from './src/cloudballoon/managers/session/question-controls.mjs';
-  import { sittingState } from './src/cloudballoon/managers/session/sitting-state.mjs';
+  import { bindQuizSession, consume, dispatch } from './src/cloudballoon/features/quiz/managers/quiz-session.mjs';
+  import { connectQuestionInput, showQuestion } from './src/cloudballoon/features/quiz/managers/question-controls.mjs';
+  import { sittingState } from './src/cloudballoon/features/quiz/managers/sitting-state.mjs';
   connectQuestionInput(dispatch);
   bindQuizSession(() => {});
   sittingState.liveCard = {classList:{add(){}}};
@@ -484,7 +484,7 @@ it("Home names the empty areas in one sentence from one template, without a comm
 		encodeURIComponent(
 			`export const QUIZZES = [], unlistedFields = ${JSON.stringify(emptyAreas)};`,
 		);
-	const module = resolveSourceUrl(new URL("views/quiz/home.mjs", src));
+	const module = resolveSourceUrl(new URL("features/quiz/views/home.mjs", src));
 	const content = resolveSourceUrl(
 		"src/cloudballoon/pages/read-catalogue.mjs",
 	).href;
@@ -566,8 +566,8 @@ it("the entrance schedules settled after two frames even on a review address", (
 		output: "entrance-probe.js",
 		contents: `
     import { initializeQuizPage } from "./src/cloudballoon/adapters/core.mjs";
-    import { initializeReviewAddress } from "./src/cloudballoon/managers/session/review-address.mjs";
-    import { bindQuizEntrance } from "./src/cloudballoon/managers/scene/entrance.mjs";
+    import { initializeReviewAddress } from "./src/cloudballoon/features/quiz/managers/review-address.mjs";
+    import { bindQuizEntrance } from "./src/cloudballoon/features/flight/managers/entrance.mjs";
     initializeQuizPage({ params: { state: "state", dialog: "dialog" }, reviewQuery: new URLSearchParams("state=question") });
     initializeReviewAddress();
     bindQuizEntrance();

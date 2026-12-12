@@ -43,9 +43,11 @@ test("the register and the moved dial use the same translated months, date order
 		syncBuiltinESMExports();
 	});
 	const { formatDayMonthYear: dmy, renderMonthRange: monthRange } =
-		await import("../../../src/cloudsunset/views/register/date-text.mjs");
+		await import(
+			"../../../src/cloudsunset/features/register/views/date-text.mjs"
+		);
 	const { renderPage: page } = await import(
-		"../../../src/cloudsunset/views/page.mjs"
+		"../../../src/cloudsunset/pages/page.mjs"
 	);
 	const { buildRegisterModel: stand } = await import(
 		"../../../src/cloudsunset/pages/register-model.mjs"
@@ -80,7 +82,7 @@ test("the register and the moved dial use the same translated months, date order
 	const { text } = browserBundle(ROOT, {
 		output: "locale-probe.js",
 		contents: `
-    import { initializeRegister, indexOf, tellDay, format, monthRange } from './src/cloudsunset/chronology/core.mjs';
+    import { initializeRegister, indexOf, tellDay, format, monthRange } from './src/cloudsunset/adapters/register-page.mjs';
     initializeRegister({ params: {}, reviewQuery: new URLSearchParams() });
     const march = indexOf("2027-03-31");
     tellDay(march);

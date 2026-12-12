@@ -2,12 +2,12 @@
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/table/owl-prompt.mjs";
-import { findShortOwlKey as shortOwlKey } from "../../../src/cloudforest/managers/table/table-scene.mjs";
+import "../../../src/cloudforest/features/table/managers/owl-prompt.mjs";
+import { findShortOwlKey as shortOwlKey } from "../../../src/cloudforest/features/table/managers/table-scene.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import * as owl from "../../../src/cloudforest/managers/table/owl.mjs";
+import * as owl from "../../../src/cloudforest/features/table/managers/owl.mjs";
 
 const product = new URL("../../../src/cloudforest/", import.meta.url);
 const read = (path) =>
@@ -101,7 +101,7 @@ describe("The visible owl line", () => {
 		]);
 		const prompt = key.split(".").reduce((value, part) => value[part], words);
 		const paint = runForestModules(
-			["managers/table/owl-prompt.mjs"],
+			["features/table/managers/owl-prompt.mjs"],
 			"\npaintShortOwl",
 			{
 				table: {},

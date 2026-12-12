@@ -194,7 +194,9 @@ describe("foot", () => {
 	});
 
 	it("renders a specimen without a build line in a shell with publish values", () => {
-		const renderer = resolveSourceUrl("src/cloudballoon/views/foot.mjs");
+		const renderer = resolveSourceUrl(
+			"src/cloudballoon/features/foot/foot-view.mjs",
+		);
 		const markup = execFileSync(
 			process.execPath,
 			[

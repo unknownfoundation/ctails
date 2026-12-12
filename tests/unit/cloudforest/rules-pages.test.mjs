@@ -1,11 +1,14 @@
 // Each game has a rules page of its own: its rules first, then the cards it deals, row by row from the lowest to the
 // highest, each row in the four suits; the jokers are four cards. The game's catalogue card leads there.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
 import { pages } from "../../../src/cloudforest/pages/pages.mjs";
 import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
-import { resolveRulesFileName as rulesFile } from "../../../src/cloudforest/views/rules/rules.mjs";
+import { resolveRulesFileName as rulesFile } from "../../../src/cloudforest/features/rules/views/rules.mjs";
+
+initializePageInputs();
 
 const html = pages();
 const classOf = (node) => (node.attributes?.class ?? "").split(" ");

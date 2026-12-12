@@ -1,7 +1,7 @@
 // Last card instructions couple the browser's owl prompt with the table display.
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/table/owl-prompt.mjs";
+import "../../../src/cloudforest/features/table/managers/owl-prompt.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { tableSceneFor } from "./scene-fixture.mjs";
@@ -9,7 +9,7 @@ import {
 	LAST_CARD_JOKER,
 	questionCardEffect,
 } from "../../../src/cloudforest/engine/games/last-card-effect.mjs";
-import { lastCardBoard } from "../../../src/cloudforest/views/table/last-card-board.mjs";
+import { lastCardBoard } from "../../../src/cloudforest/features/table/views/last-card-board.mjs";
 import { hand, lastCardTable } from "./sheet-table.mjs";
 
 const cone = ["number", "cone"];
@@ -21,7 +21,7 @@ function owlOf(t) {
 		questionWindow = {},
 		tableScene = tableSceneFor(t);
 	runForestModules(
-		["managers/table/owl-prompt.mjs"],
+		["features/table/managers/owl-prompt.mjs"],
 		'\npaintTableOwl(position,[],"focus");',
 		{
 			tableScene,
@@ -79,7 +79,7 @@ describe("Last card instructions", () => {
 					const before = structuredClone(t);
 					const { question: effect } = lastCardBoard({
 						t,
-						q: t.question,
+						activeQuestion: t.question,
 						result: t.results.at(-1),
 						name: String,
 						words: (key) => key,

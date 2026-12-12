@@ -1,5 +1,6 @@
 // RULE SCOPE EARN FILE ASSERT TWIN DOUBLE DETERMINISM HONEST RUN
 // Area captions on question cards leave the service to the prompt.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
@@ -7,15 +8,17 @@ import { AREA_CAPTION } from "../../../src/cloudforest/engine/game-vocabulary.mj
 import {
 	card,
 	cardCaption,
-} from "../../../src/cloudforest/views/table/card.mjs";
+} from "../../../src/cloudforest/features/table/views/card.mjs";
 import { buildAreaCardRecords } from "../../../src/cloudforest/pages/game-data.mjs";
 import {
 	forest,
 	buildPrintedCard as printedCard,
 } from "../../../src/cloudforest/pages/page-data.mjs";
-import { boardView } from "../../../src/cloudforest/views/table/board-view.mjs";
-import { lastCardBoard } from "../../../src/cloudforest/views/table/last-card-board.mjs";
+import { boardView } from "../../../src/cloudforest/features/table/views/board-view.mjs";
+import { lastCardBoard } from "../../../src/cloudforest/features/table/views/last-card-board.mjs";
 import { siteWord } from "../../../src/cloudforest/pages/locales.mjs";
+
+initializePageInputs();
 
 const hiddenCard = forest.cards.find((record) => record.stripHidden);
 // a card of another service and another area, so the comparison cannot pass by the two being alike

@@ -1,29 +1,30 @@
 // Exercise the browser storage table through accepted game actions.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { browserBundle } from "../../../scripts/build/browser-bundle.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/table/table-opening.mjs";
-import "../../../src/cloudforest/managers/table/table-session-actions.mjs";
-import "../../../src/cloudforest/managers/table/table-painting.mjs";
-import "../../../src/cloudforest/managers/table/table-leaving.mjs";
-import "../../../src/cloudforest/managers/setup/start-table.mjs";
-import "../../../src/cloudforest/adapters/address.mjs";
-import "../../../src/cloudforest/managers/table/about-sheet.mjs";
-import "../../../src/cloudforest/managers/setup/setup.mjs";
-import "../../../src/cloudforest/managers/scene/award-timing.mjs";
-import "../../../src/cloudforest/managers/table/ending.mjs";
+import "../../../src/cloudforest/features/table/managers/table-opening.mjs";
+import "../../../src/cloudforest/features/table/managers/table-session-actions.mjs";
+import "../../../src/cloudforest/features/table/managers/table-painting.mjs";
+import "../../../src/cloudforest/features/table/managers/table-leaving.mjs";
+import "../../../src/cloudforest/features/setup/managers/start-table.mjs";
+import "../../../src/cloudforest/features/setup/managers/address-opening.mjs";
+import "../../../src/cloudforest/features/about/about-sheet.mjs";
+import "../../../src/cloudforest/features/setup/managers/setup.mjs";
+import "../../../src/cloudforest/features/ending/managers/award-timing.mjs";
+import "../../../src/cloudforest/features/ending/managers/ending.mjs";
 import { ROOT, resolveSourceUrl } from "../../lib/roots.mjs";
-import { buildEndPrompt as endPrompt } from "../../../src/cloudforest/managers/table/table-scene.mjs";
+import { buildEndPrompt as endPrompt } from "../../../src/cloudforest/features/table/managers/table-scene.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { setImmediate as afterClick } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
-import { readEnding } from "../../../src/cloudforest/managers/table/ending-summary.mjs";
+import { readEnding } from "../../../src/cloudforest/features/ending/managers/ending-summary.mjs";
 import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { settings } from "../../../src/cloudforest/adapters/table-settings.mjs";
 import { answers } from "../../../src/cloudforest/adapters/answer-history.mjs";
-import { playSession } from "../../../src/cloudforest/managers/table/play-session.mjs";
+import { playSession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
 import { isSnapshot } from "../../../src/cloudforest/adapters/checkpoint-keys.mjs";
 import { samePosition } from "../../../src/cloudforest/engine/checkpoint-version.mjs";
 import { findFlashQuestionForSlot as flashQuestionForSlot } from "../../../src/cloudforest/engine/games/game-flash.mjs";
@@ -37,6 +38,8 @@ import {
 	storeSnapshot,
 	storedSnapshot,
 } from "./fixtures.mjs";
+
+initializePageInputs();
 
 const current = "cloudforest.current-table-key";
 const settingsKey = "cloudforest.settings.v7";
@@ -172,7 +175,7 @@ async function finish(play, check = () => {}) {
 
 function catalogue() {
 	return readFileSync(
-		resolveSourceUrl("src/cloudforest/views/setup/game-choice.mjs"),
+		resolveSourceUrl("src/cloudforest/features/setup/views/game-choice.mjs"),
 		"utf8",
 	);
 }
@@ -186,12 +189,12 @@ async function openPlainForest(store) {
 	const painted = [];
 	await runForestModules(
 		[
-			"managers/table/table-opening.mjs",
-			"managers/table/table-session-actions.mjs",
-			"managers/table/table-painting.mjs",
-			"managers/table/table-leaving.mjs",
-			"managers/setup/start-table.mjs",
-			"adapters/address.mjs",
+			"features/table/managers/table-opening.mjs",
+			"features/table/managers/table-session-actions.mjs",
+			"features/table/managers/table-painting.mjs",
+			"features/table/managers/table-leaving.mjs",
+			"features/setup/managers/start-table.mjs",
+			"features/setup/managers/address-opening.mjs",
 		],
 		"",
 		{
@@ -348,11 +351,11 @@ function openReview(store, search = "game=flash&state=choose", sound = null) {
 	});
 	const frame = runForestModules(
 		[
-			"managers/table/table-opening.mjs",
-			"managers/table/table-session-actions.mjs",
-			"managers/table/table-painting.mjs",
-			"managers/table/table-leaving.mjs",
-			"managers/table/about-sheet.mjs",
+			"features/table/managers/table-opening.mjs",
+			"features/table/managers/table-session-actions.mjs",
+			"features/table/managers/table-painting.mjs",
+			"features/table/managers/table-leaving.mjs",
+			"features/about/about-sheet.mjs",
 		],
 		`
     const paintEmptyTable = paintPlaying;
@@ -465,10 +468,10 @@ async function paintConflict({ table, events }) {
 	function ignorePresentation() {}
 	const paint = runForestModules(
 		[
-			"managers/table/table-opening.mjs",
-			"managers/table/table-session-actions.mjs",
-			"managers/table/table-painting.mjs",
-			"managers/table/table-leaving.mjs",
+			"features/table/managers/table-opening.mjs",
+			"features/table/managers/table-session-actions.mjs",
+			"features/table/managers/table-painting.mjs",
+			"features/table/managers/table-leaving.mjs",
 		],
 		"\npaintPlaying",
 		{
@@ -850,13 +853,13 @@ describe("Browser stores at a Forest table", () => {
 		const main = { dataset: {} };
 		const showEnding = runForestModules(
 			[
-				"managers/table/table-opening.mjs",
-				"managers/table/table-session-actions.mjs",
-				"managers/table/table-painting.mjs",
-				"managers/table/table-leaving.mjs",
-				"managers/setup/setup.mjs",
-				"managers/scene/award-timing.mjs",
-				"managers/table/ending.mjs",
+				"features/table/managers/table-opening.mjs",
+				"features/table/managers/table-session-actions.mjs",
+				"features/table/managers/table-painting.mjs",
+				"features/table/managers/table-leaving.mjs",
+				"features/setup/managers/setup.mjs",
+				"features/ending/managers/award-timing.mjs",
+				"features/ending/managers/ending.mjs",
 			],
 			`
       playing = finishedTable;

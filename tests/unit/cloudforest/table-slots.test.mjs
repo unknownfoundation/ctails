@@ -1,4 +1,5 @@
 // The rendered table owns one centre and gives each seat its own plate and hand.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import {
 	parseScript,
 	scriptNodes,
@@ -7,11 +8,11 @@ import {
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/scene/seats.mjs";
-import "../../../src/cloudforest/managers/scene/table-scenery.mjs";
-import "../../../src/cloudforest/managers/table/question-window.mjs";
-import "../../../src/cloudforest/managers/table/table-control-routing.mjs";
-import "../../../src/cloudforest/managers/table/table-painting.mjs";
+import "../../../src/cloudforest/features/table/managers/seats.mjs";
+import "../../../src/cloudforest/features/table/managers/table-scenery.mjs";
+import "../../../src/cloudforest/features/table/managers/question-window.mjs";
+import "../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
+import "../../../src/cloudforest/features/table/managers/table-painting.mjs";
 import { tableSceneFor } from "./scene-fixture.mjs";
 import { game } from "./sheet-table.mjs";
 import { startBoardGame } from "./board-game-position.mjs";
@@ -20,11 +21,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { parse, walk } from "../../../scripts/check/html.mjs";
-import { flashBoard } from "../../../src/cloudforest/views/table/flash-board.mjs";
-import { renderLadderBoard } from "../../../src/cloudforest/views/table/ladder-board.mjs";
+import { flashBoard } from "../../../src/cloudforest/features/table/views/flash-board.mjs";
+import { renderLadderBoard } from "../../../src/cloudforest/features/table/views/ladder-board.mjs";
 import { siteWord } from "../../../src/cloudforest/pages/locales.mjs";
-import { buildTablePart as tablePart } from "../../../src/cloudforest/views/table/table.mjs";
+import { buildTablePart as tablePart } from "../../../src/cloudforest/features/table/views/table.mjs";
 import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
+
+initializePageInputs();
 
 const features = new URL("../../../src/cloudforest/", import.meta.url);
 const read = (file) =>
@@ -64,7 +67,7 @@ describe("The slots on the playing table", () => {
 					: game(id, 2, 5).table;
 			const scene = tableSceneFor(table);
 			const contents = runForestModules(
-				["managers/scene/seats.mjs"],
+				["features/table/managers/seats.mjs"],
 				"\nfindCentreContents",
 				{ tableScene: scene },
 			);
@@ -81,10 +84,10 @@ describe("The slots on the playing table", () => {
 
 	it("paints each Ladder rung against its target as a seat climbs and drops, the figures on the plate and none on the bar", () => {
 		const nodes = [
-			"managers/table/table-opening.mjs",
-			"managers/table/table-session-actions.mjs",
-			"managers/table/table-painting.mjs",
-			"managers/table/table-leaving.mjs",
+			"features/table/managers/table-opening.mjs",
+			"features/table/managers/table-session-actions.mjs",
+			"features/table/managers/table-painting.mjs",
+			"features/table/managers/table-leaving.mjs",
 		].flatMap((path) =>
 			[...scriptNodes(parseScript(read(path), path))].map(({ node }) => node),
 		);
@@ -127,10 +130,12 @@ describe("The slots on the playing table", () => {
 						progress: {},
 					};
 					const paint = runForestModules(
-						["managers/table/table-painting.mjs"],
+						["features/table/managers/table-painting.mjs"],
 						"paintRungBar",
 						{},
-						{ skipInitializers: ["managers/table/table-painting.mjs"] },
+						{
+							skipInitializers: ["features/table/managers/table-painting.mjs"],
+						},
 					);
 					for (const rung of [0, 2, 1, target]) {
 						t.ladder.rungs[id] = rung;
@@ -184,7 +189,7 @@ describe("The slots on the playing table", () => {
 				face: '<span class="card"><b class="rk" data-field="x">2</b></span>',
 			}),
 			areaNames: { "business-applications": "Business applications" },
-			pointsForFlash: () => 200,
+			flashWorth: () => 200,
 		}).html;
 		assert.match(html, /data-field="cloudforest\/deck\/cards.json"/);
 		assert.equal((html.match(/data-card=/g) ?? []).length, 2);
@@ -202,8 +207,8 @@ describe("The slots on the playing table", () => {
 		};
 		const paint = runForestModules(
 			[
-				"managers/table/table-control-routing.mjs",
-				"managers/table/question-window.mjs",
+				"features/table/managers/table-control-routing.mjs",
+				"features/table/managers/question-window.mjs",
 			],
 			"\npaintTableCard",
 			{
@@ -238,7 +243,10 @@ describe("The slots on the playing table", () => {
 			},
 		};
 		const toggle = runForestModules(
-			["managers/scene/seats.mjs", "managers/scene/table-scenery.mjs"],
+			[
+				"features/table/managers/seats.mjs",
+				"features/table/managers/table-scenery.mjs",
+			],
 			"\ntoggleWaitingHand",
 			{ SEAT: ".seat", HAND: ".hand", $: () => hand },
 		);

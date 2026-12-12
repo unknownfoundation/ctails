@@ -11,6 +11,8 @@ import {
 	scriptNodes,
 } from "./script/program.mjs";
 import { join } from "node:path";
+import { stylesheetQueryScopes } from "../build/css.mjs";
+import { readSiteBuild, SITE_REGISTRY_PATH } from "../build/places.mjs";
 import { openSourceFiles } from "../repository/source-files.mjs";
 import { APPS, ROOT, read, rel, report, walk } from "./lib.mjs";
 
@@ -21,12 +23,17 @@ const PREFERENCE = new RegExp(
 	["prefers", "reduced", "motion"].join("-") + "|reduced[ -]?motion",
 	"i",
 );
-// The lantern needs a motion opt-out while its fireflies loop.
 const LANTERN_PREFERENCE_SOURCES = new Set([
-	"src/cloudforest/views/table/pile.css",
+	"src/cloudforest/features/table/views/pile.css",
 ]);
 const LANTERN_PREFERENCE =
 	"@media (prefers-reduced-motion: no-preference) { .lantern { --firefly-motion: drift; } }";
+const FOREST_CONDITIONS = "src/cloudforest/styles/conditions.tokens.json";
+const FOREST_MOTION_QUERIES = new Map([
+	["--q-full-motion", "(prefers-reduced-motion: no-preference)"],
+	["--q-reduced-motion", "(prefers-reduced-motion: reduce)"],
+]);
+const NAMED_QUERY = /\((--q-[a-z-]+)\)/g;
 const SOURCE = /\.(?:css|js|mjs|svg|html|json|md)$/;
 const DECLARATION =
 	/(?:^|(?<=[;{]))\s*(--[\w-]+|(?:-webkit-)?(?:animation|transition)(?:-[\w-]+)?)\s*:\s*([^;{}]+)/gm;
@@ -40,8 +47,8 @@ const TIMING_PROPERTY = /-(duration|delay|timing-function)$/;
 // The exceptions describe specific syntax and allow the same syntax once, irrespective of its spelling.
 const PREFERENCE_EXCEPTIONS = new Map([
 	[
-		"src/cloudforest/managers/scene/table-motion.mjs",
-		["return window.matchMedia('(prefers-reduced-motion: reduce)').matches;"],
+		"src/cloudforest/features/table/managers/table-motion.mjs",
+		["return window.matchMedia(readToken('--q-reduced-motion')).matches;"],
 	],
 	[
 		"tests/table/table-motion.test.mjs",
@@ -83,12 +90,31 @@ function syntaxIdentity(node) {
 	);
 }
 
-function clearPreferenceExceptions(path, source, program) {
+function clearPreferenceExceptions(path, source, program, registry) {
 	if (LANTERN_PREFERENCE_SOURCES.has(path)) {
 		return source
 			.replaceAll("\\n", " ")
 			.replace(/\s+/g, " ")
 			.replace(LANTERN_PREFERENCE, "");
+	}
+	if (path === FOREST_CONDITIONS && registry) {
+		const allowed = new Map(FOREST_MOTION_QUERIES);
+		return JSON.stringify({
+			...registry,
+			items: registry.items.map((item) =>
+				!item.tokens
+					? item
+					: {
+							...item,
+							tokens: item.tokens.filter(
+								({ name, $value: value }) =>
+									!allowed.has(name) ||
+									allowed.get(name) !== value ||
+									!allowed.delete(name),
+							),
+						},
+			),
+		});
 	}
 	if (path === "tests/unit/frames/compare-profiles.test.mjs") {
 		return source.replace("@media (prefers-reduced-motion: reduce) {}", "");
@@ -109,6 +135,46 @@ function clearPreferenceExceptions(path, source, program) {
 			source.slice(node.end);
 	}
 	return source;
+}
+
+function readTokenBindings(program) {
+	const readers = new Set(["readToken"]);
+	const namespaces = new Set();
+	for (const statement of program.body) {
+		if (
+			statement.type !== "ImportDeclaration" ||
+			!statement.source.value.endsWith("/token-reads.mjs")
+		)
+			continue;
+		for (const specifier of statement.specifiers) {
+			if (specifier.imported?.name === "readToken")
+				readers.add(specifier.local.name);
+			if (specifier.type === "ImportNamespaceSpecifier")
+				namespaces.add(specifier.local.name);
+		}
+	}
+	return { readers, namespaces };
+}
+
+function readsMotionQuery(source, program, queries) {
+	const { readers, namespaces } = readTokenBindings(program);
+	for (const { node } of scriptNodes(program)) {
+		if (
+			node.type !== "CallExpression" ||
+			!source.slice(node.start, node.end).trim()
+		)
+			continue;
+		const { callee } = node;
+		if (
+			(callee.type === "Identifier" && readers.has(callee.name)) ||
+			(readMemberName(callee) === "readToken" &&
+				namespaces.has(callee.object.name))
+		) {
+			const name = readString(node.arguments[0]);
+			if (PREFERENCE.test(queries.get(name) ?? "")) return true;
+		}
+	}
+	return false;
 }
 
 function readInlineDeclarations(path, product, program) {
@@ -197,6 +263,53 @@ const sources = [
 	"scripts",
 	...APPS.flatMap((app) => ["src/" + app, "data/" + app]),
 ].flatMap((folder) => walk(join(ROOT, folder), (name) => SOURCE.test(name)));
+const sourceFiles = openSourceFiles(ROOT);
+const tokenFiles = new Map(
+	sources
+		.filter(sourceFiles.isTokenFile)
+		.map((file) => [file, JSON.parse(read(file))]),
+);
+const queriesByProduct = new Map();
+for (const [file, registry] of tokenFiles) {
+	const product = /^src\/([^/]+)\//.exec(rel(file))?.[1];
+	if (!product) continue;
+	if (!queriesByProduct.has(product)) queriesByProduct.set(product, new Map());
+	const queries = queriesByProduct.get(product);
+	for (const { tokens = [] } of registry.items) {
+		for (const { name, $value: value } of tokens) {
+			if (name?.startsWith("--q-") && typeof value === "string")
+				queries.set(name, value);
+		}
+	}
+}
+
+const stylesheetQueries = new Map();
+const hasSiteRegistry = sourceFiles.exists(SITE_REGISTRY_PATH);
+for (const product of APPS) {
+	const manifest = hasSiteRegistry ? readSiteBuild(product, ROOT) : undefined;
+	const application =
+		manifest?.styles?.entry ?? `src/${product}/styles/app.css`;
+	// Source-only check fixtures can provide direct import entries without a site registry.
+	const screens = manifest
+		? Object.values(manifest.screenStyles ?? {})
+		: sources
+				.map(rel)
+				.filter(
+					(path) =>
+						path !== application &&
+						path.startsWith(`src/${product}/styles/`) &&
+						path.endsWith(".css") &&
+						/^\s*@import\b/.test(sourceFiles.read(path, "utf8")),
+				);
+	for (const { file, queries } of stylesheetQueryScopes(
+		ROOT,
+		application,
+		screens,
+	)) {
+		if (!stylesheetQueries.has(file)) stylesheetQueries.set(file, []);
+		stylesheetQueries.get(file).push(queries);
+	}
+}
 
 function rememberAlias({ scope, name, value }) {
 	if (!aliasesByScope.has(scope)) aliasesByScope.set(scope, new Map());
@@ -224,17 +337,42 @@ for (const file of sources) {
 	const program = /\.(?:js|mjs)$/.test(file)
 		? parseScript(source, path)
 		: undefined;
-	const preferenceSource = clearPreferenceExceptions(path, source, program);
+	const registry = tokenFiles.get(file);
+	const queries = new Map([
+		...(queriesByProduct.get("shared") ?? []),
+		...(queriesByProduct.get(product) ?? []),
+	]);
+	const expandQueries = (text, scope) =>
+		text.replace(
+			NAMED_QUERY,
+			(reference, name) => scope.get(name) ?? reference,
+		);
+	const reportsPreference = (scope) => {
+		if (!program)
+			return PREFERENCE.test(
+				clearPreferenceExceptions(
+					path,
+					expandQueries(source, scope),
+					program,
+					registry,
+				),
+			);
+		const visible = clearPreferenceExceptions(path, source, program, registry);
+		return (
+			PREFERENCE.test(expandQueries(visible, scope)) ||
+			readsMotionQuery(visible, program, scope)
+		);
+	};
 	if (
 		path !== "scripts/check/motion-tokens.mjs" &&
-		PREFERENCE.test(preferenceSource)
+		(stylesheetQueries.get(path) ?? [queries]).some(reportsPreference)
 	) {
 		findings.push(
 			`FR.06 ${path}: reads or describes a system motion preference`,
 		);
 	}
-	if (openSourceFiles(ROOT).isTokenFile(file)) {
-		for (const { tokens = [] } of JSON.parse(source).items) {
+	if (registry) {
+		for (const { tokens = [] } of registry.items) {
 			for (const { name, $value: value } of tokens) {
 				if (!name) continue;
 				if (path === SCALE && /^--d-/.test(name)) durations.add(name);

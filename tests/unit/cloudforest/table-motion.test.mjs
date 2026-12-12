@@ -1,15 +1,15 @@
 // The browser owns animation time. These controls supply finish, pause and play receipts.
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/scene/entrance.mjs";
-import "../../../src/cloudforest/managers/scene/table-motion.mjs";
-import "../../../src/cloudforest/managers/table/deferred-board-views.mjs";
-import "../../../src/cloudforest/managers/table/question-window.mjs";
-import "../../../src/cloudforest/managers/table/table-control-routing.mjs";
-import "../../../src/cloudforest/managers/table/table-leaving.mjs";
-import "../../../src/cloudforest/managers/table/table-opening.mjs";
-import "../../../src/cloudforest/managers/table/table-painting.mjs";
-import "../../../src/cloudforest/managers/table/table-session-actions.mjs";
+import "../../../src/cloudforest/features/setup/managers/entrance.mjs";
+import "../../../src/cloudforest/features/table/managers/table-motion.mjs";
+import "../../../src/cloudforest/features/table/managers/deferred-board-views.mjs";
+import "../../../src/cloudforest/features/table/managers/question-window.mjs";
+import "../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
+import "../../../src/cloudforest/features/table/managers/table-leaving.mjs";
+import "../../../src/cloudforest/features/table/managers/table-opening.mjs";
+import "../../../src/cloudforest/features/table/managers/table-painting.mjs";
+import "../../../src/cloudforest/features/table/managers/table-session-actions.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -57,11 +57,11 @@ describe("Table motion", () => {
 		const accepted = [];
 		const manager = runForestModules(
 			[
-				"managers/scene/table-motion.mjs",
-				"managers/table/table-opening.mjs",
-				"managers/table/table-session-actions.mjs",
-				"managers/table/table-painting.mjs",
-				"managers/table/table-leaving.mjs",
+				"features/table/managers/table-motion.mjs",
+				"features/table/managers/table-opening.mjs",
+				"features/table/managers/table-session-actions.mjs",
+				"features/table/managers/table-painting.mjs",
+				"features/table/managers/table-leaving.mjs",
 			],
 			`
       readScene=()=>({moves:[],cues:[]});
@@ -112,7 +112,7 @@ describe("Table motion", () => {
 				flights = [];
 			let lighting = false;
 			const move = runForestModules(
-				["managers/scene/table-motion.mjs"],
+				["features/table/managers/table-motion.mjs"],
 				`
         moveToSlots=(cards,kind)=>flights.push([Array.from(cards),kind]);
         moveOpeningDeal`,
@@ -208,15 +208,15 @@ describe("Table motion", () => {
 		window.setTimeout = noop;
 		const view = runForestModules(
 			[
-				"managers/scene/entrance.mjs",
-				"managers/scene/table-motion.mjs",
-				"managers/table/table-opening.mjs",
-				"managers/table/table-session-actions.mjs",
-				"managers/table/table-painting.mjs",
-				"managers/table/table-leaving.mjs",
-				"managers/table/table-control-routing.mjs",
-				"managers/table/question-window.mjs",
-				"managers/table/deferred-board-views.mjs",
+				"features/setup/managers/entrance.mjs",
+				"features/table/managers/table-motion.mjs",
+				"features/table/managers/table-opening.mjs",
+				"features/table/managers/table-session-actions.mjs",
+				"features/table/managers/table-painting.mjs",
+				"features/table/managers/table-leaving.mjs",
+				"features/table/managers/table-control-routing.mjs",
+				"features/table/managers/question-window.mjs",
+				"features/table/managers/deferred-board-views.mjs",
 			],
 			`
       playing=session;
@@ -318,7 +318,7 @@ describe("Table motion", () => {
 	});
 	it("Flash board flights reach the face at 600 ms and hand deals at 900 ms", async () => {
 		const flight = runForestModules(
-			["managers/scene/table-motion.mjs"],
+			["features/table/managers/table-motion.mjs"],
 			"\ncardFlight",
 			{
 				readMilliseconds: (key) =>
@@ -343,7 +343,7 @@ describe("Table motion", () => {
 			pile = motionElement(),
 			sounds = [];
 		const shuffle = runForestModules(
-			["managers/scene/table-motion.mjs"],
+			["features/table/managers/table-motion.mjs"],
 			"\nshufflePile",
 			{
 				table: motionElement(),

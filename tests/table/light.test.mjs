@@ -1,5 +1,6 @@
 // node --test tests/table/light.test.mjs
 // The lantern and the hands share one crisp pool shape.
+import { initializePageInputs } from "../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "../../scripts/look/page.mjs";
@@ -13,6 +14,8 @@ import {
 } from "./table-page.mjs";
 import { pressNext, startGame, waitForReadyTable } from "./live-table.mjs";
 import { TABLE_LAYOUT } from "../../src/cloudforest/pages/page-settings.mjs";
+
+initializePageInputs();
 
 const WINDOWS = [
 	{ width: 1440, height: 900 },

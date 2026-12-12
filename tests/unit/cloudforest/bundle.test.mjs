@@ -4,7 +4,7 @@ import { readSiteBuild } from "../../../scripts/build/places.mjs";
 import { copyFixtureFiles, resolveSourceUrl, ROOT } from "../../lib/roots.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/table/deferred-board-views.mjs";
+import "../../../src/cloudforest/features/table/managers/deferred-board-views.mjs";
 import { openSourceFiles } from "../../../scripts/repository/source-files.mjs";
 import { it } from "node:test";
 import assert from "node:assert/strict";
@@ -117,7 +117,7 @@ it("The page builder keeps the scheduled games and table layout out of the openi
 	}
 	for (const deferred of browserModulePaths(
 		ROOT,
-		"src/cloudforest/managers/scene/table-layout.mjs",
+		"src/cloudforest/features/table/managers/table-layout.mjs",
 	).filter((path) => !path.endsWith("/laid-tilt.mjs"))) {
 		assert.ok(
 			!parts.some(
@@ -208,7 +208,7 @@ it("the board core keeps both single and multiple DOM queries after initializati
 });
 
 it("RR.01 the Forest opening head treats typed fixtures as public visits unless opted in", () => {
-	const module = resolveSourceUrl("src/cloudforest/early-opening.mjs");
+	const module = resolveSourceUrl("src/cloudforest/pages/early-opening.mjs");
 	for (const [review, reserved] of [
 		[false, false],
 		[true, true],
@@ -221,7 +221,7 @@ it("RR.01 the Forest opening head treats typed fixtures as public visits unless 
 			[
 				"--input-type=module",
 				"--eval",
-				`import { EARLY } from ${JSON.stringify(module.href)}; console.log(EARLY);`,
+				`import { renderEarlyOpeningScript } from ${JSON.stringify(module.href)}; console.log(renderEarlyOpeningScript());`,
 			],
 			{ encoding: "utf8", env },
 		);
@@ -265,10 +265,10 @@ it("Two engine modules keep separate private functions with the same name", (t) 
 
 it("AF.07 a cyclic import is refused even for a module with only functions", (t) => {
 	const { root, build } = bundleFixture(t);
-	const part = "src/cloudforest/engine/questions/source-topic.mjs";
+	const part = "src/cloudforest/shared/source-topic.mjs";
 	appendFileSync(
 		openSourceFiles(root).locate(part),
-		'\nimport {startPage} from "../../app.mjs";\n',
+		'\nimport {startPage} from "../app.mjs";\n',
 	);
 	const result = build();
 	assert.equal(result.status, 1, result.stdout + result.stderr);
@@ -300,7 +300,7 @@ it("the page loader supplies Ladder and Flash from the deferred factory", () => 
 		Object.assign(deps, factoryInputs[name]);
 	}
 	const load = runForestModules(
-		["managers/table/deferred-board-views.mjs"],
+		["features/table/managers/deferred-board-views.mjs"],
 		"\nreadScheduledGames",
 		{ window, ...deps },
 	);

@@ -1,5 +1,5 @@
 // Match complete facts from product records against the letters left after pseudo-locale substitution.
-import { resolveLetterTileInitial as initial } from "../../../src/cloudsoup/views/reference/letter-tile-initial.mjs";
+import { resolveLetterTileInitial as initial } from "../../../src/cloudsoup/features/reference/views/letter-tile-initial.mjs";
 import { resolveServiceInitial as letterOf } from "../../../src/cloudsunset/pages/icons.mjs";
 import { buildSourceAddressLabel as sourceAddressLabel } from "../../../src/shared/lib/source-address-label.mjs";
 import { decodedCss } from "../../../scripts/check/interface-words/lexemes.mjs";

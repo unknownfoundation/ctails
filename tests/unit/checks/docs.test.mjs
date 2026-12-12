@@ -2,7 +2,7 @@
 import { describe, it, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, symlinkSync } from "node:fs";
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { copySourceFiles, makeTree, runCheck, removeTrees } from "./tree.mjs";
@@ -76,6 +76,41 @@ describe("docs check", () => {
 			.split("\n")
 			.find((line) => line.startsWith("| Forest saved-game |"));
 		assert.match(owner, /prune unused snapshots of the current format/);
+	});
+
+	it("requires the storage guide to match the writer's referenced format", () => {
+		const formatFile = "src/cloudballoon/consts/answer-history.mjs";
+		const root = releaseTree({
+			[formatFile]: "export const ANSWER_HISTORY_VERSION = 2;\n",
+			"src/shared/storage-keys.json": {
+				keys: [
+					{
+						key: "cloudballoon.answered.<area>",
+						product: "Cloud Balloon",
+						holds: "question IDs",
+						written: "an answer is confirmed",
+						format: { file: formatFile, export: "ANSWER_HISTORY_VERSION" },
+						manager: "Balloon answers",
+					},
+				],
+				managers: [],
+			},
+		});
+		const document = readFileSync(join(root, keepingPath), "utf8");
+		assert.match(document, /answer is confirmed \| 2 \|/);
+		writeFileSync(
+			join(root, keepingPath),
+			document.replace(
+				"answer is confirmed | 2 |",
+				"answer is confirmed | 1 |",
+			),
+		);
+		const stale = runCheck("docs", root);
+		assert.equal(stale.code, 1, stale.stderr);
+		assert.match(
+			stale.lines.join("\n"),
+			/tables differ from what src\/shared\/storage-keys\.json gives/,
+		);
 	});
 
 	it("N024 names the unclosed Owners table and leaves the family guide intact", () => {
@@ -592,7 +627,7 @@ describe("docs check", () => {
 					"See `scripts/build/site.mjs:79`.",
 					"[Escaper](../../scripts/lib/escape.mjs).",
 					"[Example test](../../tests/unit/soup/example.test.mjs).",
-					"Run `npm run test:file -- tests/unit/soup/example.test.mjs`.",
+					"Run `node scripts/build/node-version.mjs && node --test tests/unit/soup/example.test.mjs`.",
 					"Edit the [settings](../../src/soup/config/site.json).",
 					"Edit the [scale](../../src/soup/scale.css).",
 					"1. Open the [template](../../src/soup/page.mjs) and replace the label.",
@@ -604,7 +639,6 @@ describe("docs check", () => {
 				"src/soup/scale.css": "",
 				"src/soup/page.mjs": "",
 				"docs/soup/config.md": "# Settings",
-				"package.json": { scripts: { "test:file": "node --test" } },
 			}),
 			["soup"],
 		);

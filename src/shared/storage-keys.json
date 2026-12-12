@@ -5,7 +5,10 @@
 			"product": "Cloud Balloon",
 			"holds": "the area's question IDs answered right",
 			"written": "a right answer is confirmed",
-			"format": 1,
+			"format": {
+				"file": "src/cloudballoon/consts/answer-history.mjs",
+				"export": "ANSWER_HISTORY_VERSION"
+			},
 			"manager": "Balloon answers"
 		},
 		{

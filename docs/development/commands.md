@@ -10,11 +10,11 @@ The [build guide](build.md) gives the order for assembling and opening the sites
 
 ```text
 npm run build
-npm run build:product -- <cloudballoon|cloudforest|cloudsoup|cloudsunset>
-npm run build:assemble -- [--out=<folder>]
-npm run build:styles -- <site>
-npm run build:scripts -- <site>
-npm run build:resources -- <site>
+node scripts/build/build.mjs <site>
+node scripts/build/site.mjs [--out=<folder>]
+node scripts/build/css.mjs <site>
+node scripts/build/js.mjs <site>
+node scripts/build/dist.mjs <site>
 npm run serve -- [--port=<port>]
 ```
 
@@ -25,33 +25,33 @@ npm run serve -- [--port=<port>]
 The site build prints the version from `package.json` in the footer. On a push to main, CI passes the previous main tip to the release check. It exits with status 1 when that revision has the same version; an absent or unreachable revision also fails. Manual dispatch checks the build without comparing versions.
 
 ```sh
-npm run version:check -- <previous-commit>
+node scripts/release/version-raised.mjs <previous-commit>
 ```
 
 To raise the version, let the commits since the last raise choose it: a breaking change (`feat!:` or a `BREAKING CHANGE:` footer) raises the major number, a `feat:` the minor one, any other commit the patch one. The command writes the new version into `package.json` and prints the commits that decided it; `--dry-run` only prints.
 
 ```sh
-npm run version:next -- [--since=<revision>] [--dry-run]
+node scripts/build/node-version.mjs && node scripts/release/next-version.mjs [--since=<revision>] [--dry-run]
 ```
 
 ## Tests and Checks
 
-After installing the pinned development tools with `npm ci`, install the pre-commit hook once per checkout with `npm run hooks`. Run `npm run format:staged` to format staged files and confirm that another pass would leave them unchanged.
+After installing the pinned development tools with `npm ci`, install the pre-commit hook once per checkout with `npx --no-install lefthook install`. Run `node scripts/check/biome/format-staged.mjs` to format staged files and confirm that another pass would leave them unchanged.
 
 [Testing](tests.md) explains how to select work, prepare built inputs, find reports and interpret the result.
 
 <!-- Test Commands from scripts/generate/docs.mjs -->
 
 ```text
-npm test
-npm run test:suite -- unit|build|all
-npm run test:git
-npm run test:file -- <file>
-npm run test:file -- tests/integration/checks/product-records.test.mjs
+npm test -- unit|change|smoke|full
+node scripts/test/suites.mjs unit|build|all
+node scripts/test/git.mjs
+node scripts/build/node-version.mjs && node --test <file>
+node scripts/build/node-version.mjs && node --test tests/integration/checks/product-records.test.mjs
 npm run check
-npm run test:select -- [<git-range>] [--root=<folder>] [--json]
-npm run build:golden -- <save|strict|report>
-npm run build:golden -- compare --base=<revision> (--candidate=<revision>|--candidate-tree=<absolute folder>) --scratch=<folder>
+node scripts/test/tests-for-change.mjs [<git-range>] [--root=<folder>] [--json]
+node scripts/test/build-golden.mjs <save|strict|report>
+node scripts/test/build-golden.mjs compare --base=<revision> (--candidate=<revision>|--candidate-tree=<absolute folder>) --scratch=<folder>
 npm run check -- action-labels [<site>] [--root=<folder>]
 npm run check -- answered-card-history [<site>] [--root=<folder>]
 npm run check -- area-cycle-ownership [<site>] [--root=<folder>]
@@ -113,15 +113,15 @@ Use the built app and the reference required by each [browser runner](tests.md#b
 <!-- Browser Commands from scripts/generate/docs.mjs -->
 
 ```text
-npm run browser:suite -- look|table|all [--dry-run] [node test flags]
-npm run browser:addresses -- [<product|all>] [--port=9730] [--root=<folder>] [--shard=i/n] [--list-all]
-npm run browser:frames -- <site|all> (--against=<folder|tag> or --design=<folder>) [--port=9250] [--all] [--root=<folder>] [--only=<list>] [--shard=i/n] [--views=<widths>] [--out=<folder>] [--max-bytes=<capture-budget>]
-npm run browser:geometry -- <site> [--only=<list>] [--shard=i/n] [--port=9800] [--root=<folder>] [--views=<widths>]
-npm run browser:geometry-proof -- [--port=9800]
-npm run browser:loader -- [--port=9800] [--loader=<loader.js>]
-npm run browser:motion -- <site|all> (--against=<folder|tag> or --design=<folder>) [--port=9280] [--root=<folder>] [--views=1440,360] [--at=0,300,900,2000] [--only=<list>] [--shard=i/n] [--no-plays] [--no-scenes] [--wait=250] [--after=100] [--out=<folder>] [--max-bytes=<capture budget>]
-npm run browser:presses -- <site|all> (--against=<folder|tag> or --design=<folder>) [--port=9270] [--root=<folder>] [--views=1440,360] [--only=<list>] [--only-states=<address|file>] [--shard=i/n] [--all-states] [--no-sweep] [--no-scenes] [--sound] [--wait=700] [--after=500] [--out=<folder>] [--max-bytes=<capture budget>]
-npm run browser:shards -- <addresses|frames|presses|motion|geometry> <site> --shards=n [--port=9250] [runner flags]
+node scripts/test/browser.mjs look|table|all [--dry-run] [node test flags]
+node tests/addresses/run.mjs [<product|all>] [--port=9730] [--root=<folder>] [--shard=i/n] [--list-all]
+node tests/frames/run.mjs <site|all> (--against=<folder|tag> or --design=<folder>) [--port=9250] [--all] [--root=<folder>] [--only=<list>] [--shard=i/n] [--views=<widths>] [--out=<folder>] [--max-bytes=<capture-budget>]
+node tests/geometry/run.mjs <site> [--only=<list>] [--shard=i/n] [--port=9800] [--root=<folder>] [--views=<widths>]
+node tests/geometry/prove.mjs [--port=9800]
+node tests/loader/run.mjs [--port=9800] [--loader=<loader.js>]
+node tests/motion/run.mjs <site|all> (--against=<folder|tag> or --design=<folder>) [--port=9280] [--root=<folder>] [--views=1440,360] [--at=0,300,900,2000] [--only=<list>] [--shard=i/n] [--no-plays] [--no-scenes] [--wait=250] [--after=100] [--out=<folder>] [--max-bytes=<capture budget>]
+node tests/presses/run.mjs <site|all> (--against=<folder|tag> or --design=<folder>) [--port=9270] [--root=<folder>] [--views=1440,360] [--only=<list>] [--only-states=<address|file>] [--shard=i/n] [--all-states] [--no-sweep] [--no-scenes] [--sound] [--wait=700] [--after=500] [--out=<folder>] [--max-bytes=<capture budget>]
+node tests/lib/shards.mjs <addresses|frames|presses|motion|geometry> <site> --shards=n [--port=9250] [runner flags]
 ```
 
 <!-- End Browser Commands -->
@@ -145,23 +145,23 @@ Use `reports/frames/` for browser captures, markup and comparison reviews, and `
 <!-- Review Commands from scripts/generate/docs.mjs -->
 
 ```text
-npm run browser:capture -- --out <folder> [--widths=360,1440] [--max=2] [--port=<port>] [--at=<selector>] [--inside=<phone box>] name=<path or address>[?query][@most][~scrolling-box] ...
-npm run browser:capture -- --pair <left.png> <right.png> <out.png>
-npm run browser:markup -- --out <folder> [--port=<port>] name=<path or address> ...
-npm run browser:review -- <run out folder>
-npm run inventory:styles -- <dist folder>
-npm run inventory:style-audit -- [--only=<site>] [--totals] [--colours]
-npm run inventory:weight -- <built.html> [--dist=<site dist folder>]
+node scripts/look/capture.mjs --out <folder> [--widths=360,1440] [--max=2] [--port=<port>] [--at=<selector>] [--inside=<phone box>] name=<path or address>[?query][@most][~scrolling-box] ...
+node scripts/look/capture.mjs --pair <left.png> <right.png> <out.png>
+node scripts/look/dump.mjs --out <folder> [--port=<port>] name=<path or address> ...
+node tests/lib/review-page.mjs <run out folder>
+node scripts/inventory/unused-css.mjs <dist folder>
+node scripts/inventory/style-audit/audit.mjs [--only=<site>] [--totals] [--colours]
+node scripts/inventory/weight-by-kind.mjs <built.html> [--dist=<site dist folder>]
 npm run journal:add -- <journal> --site=<site> --screen=<page and state> --what=<text> --kind=<added|removed|changed> [--was=<text>] [--is=<text>] --why=<reason for the change> [--removal=<number of an item of the list of allowed removals>] [--before=<tag|commit|folder>] [--root=<folder>] [--port=9800]
 npm run journal:page -- <journal> <out folder> [--allowed=<list of allowed removals>]
-npm run runs:forest -- [--game=<id> --seats=<count> --setting=<height-list-count-or-hand-size>] [--games=<count>] [--seed=<seed>] [--areas=<id+id>] [--way=<mode>] [--timer=<seconds>] [--accuracy=<profile>] [--fraction=<fraction>] [--timeout=<profile>] [--strategy=<strategy>] [--stress=<profile>]
-npm run runs:forest -- --matrix [--game=<id> --seats=<count>] [--games=<count>] [--seed=<seed>]
-npm run runs:forest -- --cell=<id> --seed=<seed> --game-index=<index> [--games=<count>]
-npm run test:changed-pages -- <site|all> --against=<folder|revision> [--root=<folder>] [--list=<file>]
-npm run test:mutate -- <module> <test file> [--root=<folder>] [--timeout=<ms>]
-npm run test:pages -- <site|all> --against=<folder|revision> [--root=<folder>] [--strict | --text [--rename=<file>] [--drop=<attribute>]]
-npm run test:tree -- <left.html> <right.html>
-npm run test:tree -- [site|all] --against=<revision|folder> --list=<output-file> [--root=<folder>]
+node scripts/test/forest-runs.mjs [--game=<id> --seats=<count> --setting=<height-list-count-or-hand-size>] [--games=<count>] [--seed=<seed>] [--areas=<id+id>] [--way=<mode>] [--timer=<seconds>] [--accuracy=<profile>] [--fraction=<fraction>] [--timeout=<profile>] [--strategy=<strategy>] [--stress=<profile>]
+node scripts/test/forest-runs.mjs --matrix [--game=<id> --seats=<count>] [--games=<count>] [--seed=<seed>]
+node scripts/test/forest-runs.mjs --cell=<id> --seed=<seed> --game-index=<index> [--games=<count>]
+node scripts/test/changed-pages.mjs <site|all> --against=<folder|revision> [--root=<folder>] [--list=<file>]
+node scripts/test/mutate.mjs <module> <test file> [--root=<folder>] [--timeout=<ms>]
+node tests/pages/run.mjs <site|all> --against=<folder|revision> [--root=<folder>] [--strict | --text [--rename=<file>] [--drop=<attribute>]]
+node tests/pages/same-tree.mjs <left.html> <right.html>
+node tests/pages/same-tree.mjs [site|all] --against=<revision|folder> --list=<output-file> [--root=<folder>]
 ```
 
 <!-- End Review Commands -->

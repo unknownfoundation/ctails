@@ -23,11 +23,15 @@ import {
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
 import { gunzipSync } from "node:zlib";
-import { verdictAnswerLinks } from "../../../src/cloudballoon/views/quiz/question-view.mjs";
+import { verdictAnswerLinks } from "../../../src/cloudballoon/features/quiz/question-view.mjs";
 import { crossProductWord } from "../../../scripts/build/words.mjs";
+import {
+	PUBLIC_PRODUCTS,
+	readSiteBuild,
+} from "../../../scripts/build/places.mjs";
 import { resolveSourcePageAddress as sourcePageAddress } from "../../../src/shared/lib/source-addresses.mjs";
 import { renderSourceLinks } from "../../../src/shared/views/sources/source-links.mjs";
-import { resolveSourceTopic as sourceTopic } from "../../../src/cloudforest/engine/questions/source-topic.mjs";
+import { resolveSourceTopic as sourceTopic } from "../../../src/cloudforest/shared/source-topic.mjs";
 import { escapeHtml } from "../../../src/shared/lib/escape.mjs";
 import { readPart } from "../../../scripts/build/parts.mjs";
 import {
@@ -47,6 +51,11 @@ import {
 } from "../../../scripts/check/source-links/judge.mjs";
 
 const sites = ["cloudballoon", "cloudforest"];
+const SITE_REGISTRY_FILES = [
+	"src/sites.mjs",
+	...PUBLIC_PRODUCTS.map((site) => `src/${site}/pages/config.mjs`),
+	"src/cloudforest/pages/resource-addresses.mjs",
+];
 const hosts = "https://docs.aws.amazon.com/";
 const siteEvidence = {
 	cloudballoon: ["question-view.mjs"],
@@ -124,9 +133,7 @@ async function balloonProducerFixture(t) {
 	const site = "cloudballoon";
 	const { pages, assets } = readDist(site);
 	const original = await renderBrowserSources({ site, pages, assets });
-	const manifest = JSON.parse(
-		readFileSync(resolveSourceUrl("src/cloudballoon/pages/config.mjs"), "utf8"),
-	);
+	const manifest = readSiteBuild(site);
 	const root = makeTree();
 	return {
 		renderBrowserSources,
@@ -142,9 +149,7 @@ async function balloonProducerFixture(t) {
 function sourcePlant(t, site, path, original, planted) {
 	t.after(removeTrees);
 	const root = makeTree();
-	const manifest = JSON.parse(
-		readFileSync(resolveSourceUrl("src/" + site + "/pages/config.mjs"), "utf8"),
-	);
+	const manifest = readSiteBuild(site);
 	copyFixtureFiles(root, browserScriptSourcePaths(ROOT, manifest.scripts));
 	const file = join(root, path);
 	const source = readFileSync(file, "utf8");
@@ -362,7 +367,7 @@ describe("browser source producers", () => {
 		const root = sourcePlant(
 			t,
 			site,
-			"src/cloudforest/views/table/board-view.mjs",
+			"src/cloudforest/features/table/views/board-view.mjs",
 			"return answerSourceRow(c,",
 			"if (webSearch) return renderSourceLinks({webSearch,word,escape:escapeHtml}); return answerSourceRow(c,",
 		);
@@ -478,7 +483,7 @@ describe("browser source producers", () => {
 		],
 		[
 			"the right answer loses its card link",
-			"cards: !card || repeated && offered.has(card.address) ? [] : [card]",
+			"cards: !card || (repeated && offered.has(card.address)) ? [] : [card]",
 			"cards: []",
 			/must carry its evidence links/,
 		],
@@ -490,7 +495,7 @@ describe("browser source producers", () => {
 		],
 		[
 			"a wrong choice that repeats the right answer's card links to a card its fact does not stand on",
-			"cards: !card || repeated && offered.has(card.address) ? [] : [card]",
+			"cards: !card || (repeated && offered.has(card.address)) ? [] : [card]",
 			"cards: !card ? [] : repeated && offered.has(card.address) ? [{ ...card, address: '../cloudsoup/storage/fabricated/' }] : [card]",
 			/fabricated\/ leads to a card its fact does not stand on/,
 		],
@@ -506,7 +511,7 @@ describe("browser source producers", () => {
 				const root = sourcePlant(
 					t,
 					site,
-					"src/cloudballoon/managers/session/evidence.mjs",
+					"src/cloudballoon/engine/evidence.mjs",
 					original,
 					planted,
 				);
@@ -518,8 +523,7 @@ describe("browser source producers", () => {
 		);
 	}
 
-	const liveVerdictRow =
-		"return [[index, { cards: card ? [card] : [], awsPage,";
+	const liveVerdictRow = "awsPage,\n\t\t\t\t\tnamedCards,";
 	for (const [name, page] of [
 		[
 			"a missing correct answer citation",
@@ -543,7 +547,7 @@ describe("browser source producers", () => {
 			const root = sourcePlant(
 				t,
 				site,
-				"src/cloudballoon/managers/session/evidence.mjs",
+				"src/cloudballoon/engine/evidence.mjs",
 				liveVerdictRow,
 				planted,
 			);
@@ -554,29 +558,41 @@ describe("browser source producers", () => {
 		});
 	}
 
-	it("detects an emitted Balloon source link that bypasses the family renderer", async (t) => {
-		const { renderBrowserSources } = await import(
-			"../../../scripts/check/source-links/producers.mjs"
-		);
-		const site = "cloudballoon";
-		const { pages, assets } = readDist(site);
-		const root = sourcePlant(
-			t,
-			site,
-			"src/cloudballoon/views/quiz/question-view.mjs",
-			"return render({ ...prepareAnswerLinks(input),",
-			`const { awsPage } = prepareAnswerLinks(input);
-      return (awsPage ? '<a href="' + awsPage.address.split('#')[0] + '">Source</a>' : '') + render({ ...prepareAnswerLinks(input),`,
-		);
-		const [result] = await renderBrowserSources({ site, pages, assets, root });
-		assert.ok(
-			result.anchors.some((anchor) =>
-				findLinkFaults({ site, ...result, kind: "producer", anchor }).some(
-					(fault) => fault.rule === "aws-component",
+	for (const [view, links] of [
+		["question-markup", "staticLinks.get(index)"],
+		["report-markup", "links"],
+	]) {
+		it(`detects an emitted Balloon link that bypasses the family renderer in ${view}`, async (t) => {
+			const { renderBrowserSources } = await import(
+				"../../../scripts/check/source-links/producers.mjs"
+			);
+			const site = "cloudballoon";
+			const { pages, assets } = readDist(site);
+			const input = `render({\n\t\t\t\t\t...${links},`;
+			const root = sourcePlant(
+				t,
+				site,
+				`src/cloudballoon/features/quiz/views/${view}.mjs`,
+				input,
+				`(${links}?.awsPage ? '<a href="' + ${links}.awsPage.address.split('#')[0] + '">Planted source</a>' : '') + ${input}`,
+			);
+			const [result] = await renderBrowserSources({
+				site,
+				pages,
+				assets,
+				root,
+			});
+			assert.ok(
+				result.anchors.some(
+					(anchor) =>
+						textOf(anchor) === "Planted source" &&
+						findLinkFaults({ site, ...result, kind: "producer", anchor }).some(
+							(fault) => fault.rule === "aws-component",
+						),
 				),
-			),
-		);
-	});
+			);
+		});
+	}
 });
 
 for (const site of [
@@ -594,6 +610,7 @@ for (const site of [
 			const root = makeTree({ "scripts/check/source-links/allowed.json": [] });
 			copySourceFolder("src/" + site, join(root, "src", site));
 			copySourceFolder("src/shared", join(root, "src/shared"));
+			copyFixtureFiles(root, SITE_REGISTRY_FILES);
 			copySourceFolder("scripts/build", join(root, "scripts/build"));
 			copySourceFolder("scripts/repository", join(root, "scripts/repository"));
 			copySourceFolder("data/" + site, join(root, "data", site));
@@ -614,15 +631,17 @@ for (const site of [
 			const [painter, original, replacement] =
 				site === "cloudballoon"
 					? [
-							"src/cloudballoon/views/quiz/question-view.mjs",
-							"return render({ ...prepareAnswerLinks(input), webSearch, compact: Boolean(webSearch), word, escape: escapeHtml });",
-							`const html = render({ ...prepareAnswerLinks(input), webSearch, compact: Boolean(webSearch), word, escape: escapeHtml }); return input.question.id === "amazon-s3-general-purpose-bucket-names" ? html.replace('target="_blank"', 'target="_self"') : html;`,
+							"src/cloudballoon/features/quiz/views/question-markup.mjs",
+							'escape: escapeHtml,\n\t\t\t\t}) +\n\t\t\t\t"</div>"',
+							`escape: escapeHtml,
+								}).replace('target="_blank"', 'target="_self"') + "</div>"`,
 						]
 					: site === "cloudforest"
 						? [
-								"src/cloudforest/views/table/board-view.mjs",
-								"return answerSourceRow(c,{word,knowsWord,escape: escapeHtml,render:renderSourceLinks,webSearch,large:true});",
-								`return answerSourceRow(c,{word,knowsWord,escape: escapeHtml,render:renderSourceLinks,webSearch,large:true}).replace('target="_blank"', 'target="_self"');`,
+								"src/cloudforest/features/table/views/board-view.mjs",
+								"large: true,\n\t\t});",
+								`large: true,
+									}).replace('target="_blank"', 'target="_self"');`,
 							]
 						: [
 								"src/shared/views/sources/source-links.mjs",
@@ -660,15 +679,14 @@ function deliveryFixture(t, site) {
 	]) {
 		copySourceFolder(path, join(root, path));
 	}
+	copyFixtureFiles(root, SITE_REGISTRY_FILES);
 	mkdirSync(join(root, "dist"), { recursive: true });
 	for (const folder of [site, "shared"])
 		cpSync(join(ROOT, "dist", folder), join(root, "dist", folder), {
 			recursive: true,
 		});
 	symlinkSync(join(ROOT, "node_modules"), join(root, "node_modules"), "dir");
-	const manifest = JSON.parse(
-		readFileSync(join(root, "src", site, "pages/config.mjs"), "utf8"),
-	);
+	const manifest = readSiteBuild(site);
 	return { root, manifest };
 }
 
@@ -699,9 +717,7 @@ for (const site of ["cloudballoon", "cloudforest"]) {
 			);
 			assert.equal(built.status, 0, built.stdout + built.stderr);
 			if (site === "cloudforest") {
-				const { scripts } = JSON.parse(
-					readFileSync(join(root, "src", site, "pages/config.mjs"), "utf8"),
-				);
+				const { scripts } = readSiteBuild(site, root);
 				const { entry, out } = scripts.deferred;
 				const { text } = browserBundle(root, {
 					contents:

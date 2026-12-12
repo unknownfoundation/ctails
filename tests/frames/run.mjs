@@ -5,7 +5,7 @@
 //   node tests/frames/run.mjs <site|all> (--against=<folder|tag> or --design=<folder>)
 //     [--port=9250] [--all] [--root=<folder>] [--only=<list>] [--shard=i/n] [--views=<widths>] [any same.mjs flag]
 import { spawnSync } from "node:child_process";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { reviewIndex } from "../lib/review-index.mjs";
 import {
@@ -19,7 +19,6 @@ import {
 import { runnerSelector } from "../lib/selection.mjs";
 import { frameStates } from "./states.mjs";
 
-const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_PORT = 9250;
 
 const args = process.argv.slice(2);
@@ -83,7 +82,7 @@ for (const site of sites) {
 		status = spawnSync(
 			process.execPath,
 			[
-				join(HERE, "same.mjs"),
+				fileURLToPath(new URL("./same.mjs", import.meta.url)),
 				String(port),
 				a.path(""),
 				b.path(""),

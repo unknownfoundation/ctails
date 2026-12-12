@@ -1,4 +1,5 @@
 // Drive the built Forest table through the play, focus and saved-game contracts.
+import { initializePageInputs } from "../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../lib/roots.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -27,6 +28,8 @@ import {
 	readSourceTargets,
 	SOURCE_EDGE_SAMPLE,
 } from "./source-targets.mjs";
+
+initializePageInputs();
 
 const GAME_TILE_COUNT = 4;
 
@@ -77,7 +80,8 @@ const COMPACT_CARD_TARGET = 24;
 const CARD_TARGET = 44;
 const VERDICT_SOURCE_TARGET = 44;
 const PHONE_HAND_STEP = 40;
-const KING_PHONE_STEPS = Array(7).fill(PHONE_HAND_STEP);
+const KING_PHONE_CARDS = 7,
+	KING_PHONE_STEPS = Array(KING_PHONE_CARDS).fill(PHONE_HAND_STEP);
 const PHONE_RAIL_WIDTH = 336;
 const COLLECT_HAND = 7;
 const COLLECT_OPENING_HAND = 6;

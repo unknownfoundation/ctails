@@ -6,29 +6,35 @@ import { bindPageNotices } from "../shared/interaction/page-notices.mjs";
 import { bindSiteBar } from "../shared/interaction/hold-site-bar.mjs";
 import { registerPartsLoader } from "../shared/features/loader.mjs";
 import { bindFocusRing } from "../shared/interaction/focus-ring.mjs";
-import { bindQuizVisit } from "./managers/session/quiz-visit.mjs";
-import { bindQuizPressSound } from "./managers/session/press-sound.mjs";
+import { bindQuizVisit } from "./features/quiz/managers/quiz-visit.mjs";
+import { bindQuizPressSound } from "./features/quiz/managers/press-sound.mjs";
 import {
 	connectQuizClock,
 	syncClock,
-} from "./managers/session/answer-timer.mjs";
-import { connectQuestionInput } from "./managers/session/question-controls.mjs";
-import { bindQuizSession, dispatch } from "./managers/session/quiz-session.mjs";
-import { bindQuizDialogs, openDialog } from "./managers/session/dialogs.mjs";
+} from "./features/quiz/managers/answer-timer.mjs";
+import { connectQuestionInput } from "./features/quiz/managers/question-controls.mjs";
+import {
+	bindQuizSession,
+	dispatch,
+} from "./features/quiz/managers/quiz-session.mjs";
+import {
+	bindQuizDialogs,
+	openDialog,
+} from "./features/quiz/managers/dialogs.mjs";
 import { initializeQuestionPartLoader } from "./adapters/question-part-loader.mjs";
 import {
 	bindQuizSetupControls,
 	withdrawSetupRequests,
-} from "./managers/session/quiz-setup.mjs";
-import { bindQuizLeave } from "./managers/session/leave-quiz.mjs";
-import { bindQuizAbout } from "./managers/session/about.mjs";
+} from "./features/quiz/managers/quiz-setup.mjs";
+import { bindQuizLeave } from "./features/quiz/managers/leave-quiz.mjs";
+import { bindQuizAbout } from "./features/quiz/managers/about.mjs";
 import { showReviewStorageNotices } from "./adapters/storage-notices.mjs";
-import { initializeReviewAddress } from "./managers/session/review-address.mjs";
-import { startVisit } from "./managers/session/start-visit.mjs";
-import { bindQuizEntrance } from "./managers/scene/entrance.mjs";
-import { bindLogoReplay } from "./managers/scene/logo-replay.mjs";
-import { bindSkyPress } from "./managers/scene/sky-press.mjs";
-import { begin } from "./managers/session/start-sitting.mjs";
+import { initializeReviewAddress } from "./features/quiz/managers/review-address.mjs";
+import { startVisit } from "./features/quiz/managers/start-visit.mjs";
+import { bindQuizEntrance } from "./features/flight/managers/entrance.mjs";
+import { bindLogoReplay } from "./features/flight/managers/logo-replay.mjs";
+import { bindSkyPress } from "./features/flight/managers/sky-press.mjs";
+import { begin } from "./features/quiz/managers/start-sitting.mjs";
 
 export async function startPage(settings) {
 	if (!initializeQuizPage(settings)) return;

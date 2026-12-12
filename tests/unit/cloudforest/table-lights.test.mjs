@@ -1,13 +1,16 @@
 // The table's light names where a press is wanted. A bright pool lies on every hand whose cards can be pressed and on
 // the deck when it can be pressed; a dim pool lies on the seat in turn when its own cards wait. Each game is played through
 // at two to four seats and every resting state is held to the rule of its phase, and the pools to their places.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { game, hand } from "./sheet-table.mjs";
 import { tableSceneFor } from "./scene-fixture.mjs";
-import { layoutTable } from "../../../src/cloudforest/managers/scene/table-layout.mjs";
-import { calculateTableLights as tableLights } from "../../../src/cloudforest/managers/scene/table-lights.mjs";
+import { layoutTable } from "../../../src/cloudforest/features/table/managers/table-layout.mjs";
+import { calculateTableLights as tableLights } from "../../../src/cloudforest/features/table/managers/table-lights.mjs";
 import { TABLE_LAYOUT as config } from "../../../src/cloudforest/pages/page-settings.mjs";
+
+initializePageInputs();
 
 const BOX = { width: 1440, height: 847 };
 const STEPS = 400;

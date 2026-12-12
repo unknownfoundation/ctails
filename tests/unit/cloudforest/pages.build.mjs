@@ -1,12 +1,13 @@
 // Forest's review addresses and presses, from the page builder and its browser feature entry points.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { readSiteBuild } from "../../../scripts/build/places.mjs";
 import { describe, it } from "node:test";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/adapters/address.mjs";
+import "../../../src/cloudforest/features/setup/managers/address-opening.mjs";
 import "../../../src/cloudforest/adapters/parts.mjs";
-import "../../../src/cloudforest/managers/setup/areas.mjs";
-import "../../../src/cloudforest/managers/setup/start-table.mjs";
+import "../../../src/cloudforest/features/setup/managers/areas.mjs";
+import "../../../src/cloudforest/features/setup/managers/start-table.mjs";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
@@ -30,6 +31,8 @@ import { lineage, parse, textOf, walk } from "../../../scripts/check/html.mjs";
 import { stylesheetSourcePaths } from "../../../scripts/build/css.mjs";
 import { fileURLToPath } from "node:url";
 import { resolveSourceUrl } from "../../lib/roots.mjs";
+
+initializePageInputs();
 
 const root = new URL("../../../", import.meta.url);
 const read = (path) => readFileSync(resolveSourceUrl(path), "utf8");
@@ -91,10 +94,13 @@ function setup(query) {
 	Object.assign(
 		state,
 		runForestModules(
-			["adapters/address.mjs", "managers/setup/areas.mjs"],
+			[
+				"features/setup/managers/address-opening.mjs",
+				"features/setup/managers/areas.mjs",
+			],
 			"\n({preferences,checkpoints});",
 			state,
-			{ skipInitializers: ["adapters/address.mjs"] },
+			{ skipInitializers: ["features/setup/managers/address-opening.mjs"] },
 		),
 	);
 	return { state, storage, handlers };
@@ -527,7 +533,11 @@ describe("Forest pages", () => {
 			};
 			context.replaceLostGame = () => context.styleTable();
 			context.setupAreas = () => [];
-			const opening = runForestModules(["adapters/address.mjs"], "", context);
+			const opening = runForestModules(
+				["features/setup/managers/address-opening.mjs"],
+				"",
+				context,
+			);
 			// Let every immediately available part resolve. The stylesheet has no load event yet.
 			await new Promise((resolve) => setImmediate(resolve));
 			const home =
@@ -730,7 +740,7 @@ describe("Forest pages", () => {
 	it("2.18 Start uses admission even though Last card has no length menu", async () => {
 		const starts = [];
 		const startGame = runForestModules(
-			["managers/setup/start-table.mjs"],
+			["features/setup/managers/start-table.mjs"],
 			"\nstartGame",
 			{
 				chosen: () => "2",

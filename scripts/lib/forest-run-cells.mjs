@@ -135,7 +135,7 @@ export function forestRunInputs() {
 	);
 	const sourceFiles = openSourceFiles();
 	const sources = [
-		...["engine", "adapters", "managers", "views"]
+		...["engine", "adapters", "features", "shared"]
 			.flatMap((folder) => sourceFiles.listRoleFiles(APP + folder))
 			.filter((name) => name.endsWith(".mjs"))
 			.map((name) => sourceFiles.locate(name)),

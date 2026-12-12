@@ -14,30 +14,29 @@ export function listEndOutcomes(seats) {
 	];
 }
 
-export const endReviews = [
-	GAME.lastCard,
-	GAME.ladder,
-	GAME.collect,
-	GAME.flash,
-].flatMap((game) =>
-	ruleBook.games[game].seats.map(Number).flatMap((seats) =>
-		(game === GAME.flash ? ["board-empty"] : ["early", "decks"]).flatMap(
-			(end) =>
-				listEndOutcomes(seats).map((outcome) => ({
-					game,
-					seats,
-					end,
-					outcome,
-					state:
-						"?screen=end&game=" +
-						game +
-						"&seats=" +
-						seats +
-						"&end=" +
-						end +
-						"&outcome=" +
-						outcome,
-				})),
-		),
-	),
-);
+export let endReviews;
+export function initializeEndReviews() {
+	endReviews = [GAME.lastCard, GAME.ladder, GAME.collect, GAME.flash].flatMap(
+		(game) =>
+			ruleBook.games[game].seats.map(Number).flatMap((seats) =>
+				(game === GAME.flash ? ["board-empty"] : ["early", "decks"]).flatMap(
+					(end) =>
+						listEndOutcomes(seats).map((outcome) => ({
+							game,
+							seats,
+							end,
+							outcome,
+							state:
+								"?screen=end&game=" +
+								game +
+								"&seats=" +
+								seats +
+								"&end=" +
+								end +
+								"&outcome=" +
+								outcome,
+						})),
+				),
+			),
+	);
+}

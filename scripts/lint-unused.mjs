@@ -14,6 +14,8 @@ const tool = fileURLToPath(
 const baselineFile = new URL("../tool-baselines.json", import.meta.url);
 const issueKinds = ["files", "exports", "nsExports"];
 const generatedCallers = new Map([
+	["scripts/generate/docs.mjs:repositoryDocs", "scripts/check/docs.mjs"],
+	["scripts/test/mutate.mjs:default", "scripts/test/mutate.mjs"],
 	["src/sites.mjs:SITES", "scripts/build/places.mjs"],
 	["src/sites.mjs:SOURCE_FOLDER", "scripts/build/places.mjs"],
 	["src/sites.mjs:FAMILY_FOLDER", "scripts/build/places.mjs"],
@@ -23,7 +25,7 @@ const generatedCallers = new Map([
 		"scripts/build/page-script.mjs",
 	]),
 	[
-		"src/cloudforest/board-views.mjs:startBoardViews",
+		"src/cloudforest/features/table/board-views.mjs:startBoardViews",
 		"src/cloudforest/pages/render-pages.mjs",
 	],
 	[

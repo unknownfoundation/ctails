@@ -4,7 +4,7 @@ import { after, describe, it } from "node:test";
 import { makeTree, removeTrees, runCheck } from "./tree.mjs";
 
 const BASE_BUTTON = "src/shared/views/controls/button.css";
-const stylesheet = "src/cloudballoon/views/quiz/end-report.css";
+const stylesheet = "src/cloudballoon/features/quiz/views/end-report.css";
 const defaults = `:root {
   --button-default-padding: var(--s-2) var(--s-5);
   --button-compact-padding: var(--s-2) var(--s-4);

@@ -15,7 +15,7 @@ import {
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
-import { page as renderPage } from "../../../src/cloudballoon/views/page.mjs";
+import { page as renderPage } from "../../../src/cloudballoon/pages/page.mjs";
 import { productPageBundle } from "../../../scripts/build/page-script.mjs";
 import { browserScriptSourcePaths } from "../../../scripts/build/browser-bundle.mjs";
 import { openQuizPage } from "./startup-page.mjs";
@@ -32,7 +32,7 @@ it("The page builder takes the engine with the existing Balloon features and adm
 		"engine/answer-clock.mjs",
 		"engine/sitting.mjs",
 		"adapters/load-areas.mjs",
-		"managers/session/evidence.mjs",
+		"engine/evidence.mjs",
 	];
 	const inputs = browserScriptSourcePaths(ROOT, manifest.scripts);
 	for (const name of engine) assert.ok(inputs.includes(app + name), name);

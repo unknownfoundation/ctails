@@ -1,4 +1,5 @@
 // Offers follow the configured setup and selected deck.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
@@ -19,6 +20,8 @@ import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/sche
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
+
+initializePageInputs();
 
 const deck = readForest();
 const { shared, games } = effectiveRules(deck.rules);

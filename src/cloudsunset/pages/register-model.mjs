@@ -1,6 +1,7 @@
 // The register at a day: where each entry stands (ahead, ended, without an end date, renamed), the quarters ahead and
 // what each holds, the years of what has ended, the versions ahead and those that ended, by year, and how much of the
 // dated list is still ahead.
+import { NIGHT_DIGITS, SHARE_DIGITS } from "../consts/scene-precision.mjs";
 import { resolveEntryIcons } from "./icons.mjs";
 import { SITE_CONFIG } from "./page-settings.mjs";
 import {
@@ -15,7 +16,7 @@ import {
 	listAheadPeriods,
 	sortNewestFirst,
 	resolveSortName,
-} from "../chronology/periods.mjs";
+} from "../engine/periods.mjs";
 import {
 	countDaysBetween,
 	readYear,
@@ -23,15 +24,12 @@ import {
 	clampLinePosition,
 	compareOrdered,
 	toUtcDayIndex,
-} from "../chronology/calendar.mjs";
-import { resolveUrgency, daysUntilPeriod } from "../chronology/urgency.mjs";
-import { renderMonthRange } from "../views/register/date-text.mjs";
-import { resolveKeyDay } from "../chronology/entry-status.mjs";
-import {
-	formatShare,
-	formatRoundedNumber,
-} from "../managers/scene/numbers.mjs";
-import { calculateDayScene } from "../managers/scene/day-scene.mjs";
+} from "../engine/calendar.mjs";
+import { resolveUrgency, daysUntilPeriod } from "../engine/urgency.mjs";
+import { renderMonthRange } from "../features/register/views/date-text.mjs";
+import { resolveKeyDay } from "../engine/entry-status.mjs";
+import { formatShare, formatRoundedNumber } from "../shared/numbers.mjs";
+import { calculateDayScene } from "../engine/day-scene.mjs";
 import { warn } from "../../../scripts/build/problems.mjs";
 import {
 	closedYearId,
@@ -39,20 +37,13 @@ import {
 	resolveRegisterOnDay,
 	summarizeAheadVersions,
 	versionYearId,
-} from "../chronology/register-day.mjs";
-import { resolveStatusOnDay } from "../chronology/entry-status.mjs";
-import {
-	FIELD_CLOSED,
-	FIELD_ENDS,
-} from "../chronology/register-vocabulary.mjs";
+} from "../engine/register-day.mjs";
+import { resolveStatusOnDay } from "../engine/entry-status.mjs";
+import { FIELD_CLOSED, FIELD_ENDS } from "../consts/register-vocabulary.mjs";
 
 // the share of dated entries still ahead below which night begins to fall
 const NIGHT_SHARE = SITE_CONFIG.nightShare;
 const PERIOD_TILE_LIMIT = 4;
-// the share, its root and the night are written to the page to these many decimals
-const SHARE_DIGITS = 4,
-	NIGHT_DIGITS = 3;
-const PLACE_DIGITS = 4;
 const ENDS = [...ENTRIES, ...VERSIONS]
 	.map((entry) => entry.record[FIELD_ENDS])
 	.filter(Boolean)
@@ -66,7 +57,7 @@ const {
 function calculateLinePosition(day) {
 	return formatShare(
 		clampLinePosition(countDaysBetween(WINDOW_START, day), WINDOW_SPAN_DAYS),
-		PLACE_DIGITS,
+		SHARE_DIGITS,
 	);
 }
 
@@ -126,18 +117,19 @@ function registerDates(item) {
 // On the day the register was checked, the page's state of each retirement is the register's own status: where they
 // part, the page would say what the register does not.
 function checkStates() {
-	for (const item of [...ENTRIES, ...VERSIONS]) {
+	return [...ENTRIES, ...VERSIONS].flatMap((item) => {
 		const state = resolveStatusOnDay(item.record, CHECKED_DAY);
-		if (state !== item.record.status)
-			warn(
-				`Register entry or version ${item.id}: recorded status ${item.record.status} on ${CHECKED_DAY}, computed status ${state}`,
-			);
-	}
+		return state === item.record.status
+			? []
+			: [
+					`Register entry or version ${item.id}: recorded status ${item.record.status} on ${CHECKED_DAY}, computed status ${state}`,
+				];
+	});
 }
 
 // every list the page draws at the day of the check, and the counts it shows
 function buildRegisterModel(checkedOn) {
-	checkStates();
+	for (const finding of checkStates()) warn(finding);
 	const groups = buildAheadGroups(checkedOn);
 	const periods = groups.map(({ id, first, last }) => ({
 		id,

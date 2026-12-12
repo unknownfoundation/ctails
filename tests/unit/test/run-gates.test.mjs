@@ -44,17 +44,20 @@ function outerGate(
 	const root = makeTree({
 		"package.json": {
 			scripts: {
-				test: "node scripts/run-gates.mjs test",
+				test: "node scripts/test/levels.mjs",
 				build: "node build.mjs",
-				"test:suite": "node suites.mjs",
 			},
 		},
 		"build.mjs": `import { writeFileSync } from 'node:fs';
       writeFileSync('built-mode', process.env.SITE_REVIEW_ADDRESSES === '1' ? 'review' : 'published');
       console.log('site: 4 products, 1 shared files, 5 files total');`,
-		"suites.mjs": `const unit = process.argv[2] === 'unit';
+		"scripts/test/suites.mjs": `const unit = process.argv[2] === 'unit';
       console.log(unit ? ${JSON.stringify(unitOutput.trimEnd())} : ${JSON.stringify(summary().trimEnd())});
       process.exitCode = unit ? ${unitExit} : 0;`,
+		"scripts/test/levels.mjs": readFileSync(
+			new URL("scripts/test/levels.mjs", site),
+			"utf8",
+		),
 		"scripts/test/git.mjs": `console.log(${JSON.stringify(summary().trimEnd())});`,
 		"tests/loader/run.mjs":
 			"console.log('loader: 6 cases (3 from each of 2 origins), 6 passed, 0 failed');",
@@ -148,7 +151,7 @@ function outerGate(
 	delete env.NODE_TEST_CONTEXT;
 	const [label, ...selections] = args;
 	const result =
-		changes === undefined
+		label !== "test" && changes === undefined
 			? spawnSync(process.execPath, ["scripts/run-gates.mjs", ...args], {
 					cwd: root,
 					encoding: "utf8",
@@ -243,8 +246,8 @@ describe("outer site gates", () => {
 		assert.doesNotMatch(result.stdout, /^address products:/m);
 	});
 
-	it("SC.03 npm test -- all selects all four products even for a one-product change", () => {
-		const result = outerGate(summary(), 0, ["test", "all"], {
+	it("SC.03 the full test level selects all four products even for a one-product change", () => {
+		const result = outerGate(summary(), 0, ["test", "full"], {
 			changes: ["src/cloudsunset/pages/config.mjs"],
 		});
 		assert.equal(result.status, 0, result.stderr + result.stdout);
@@ -254,15 +257,18 @@ describe("outer site gates", () => {
 		);
 	});
 
-	it("SC.03 the site test refuses an unknown product selection and extra arguments after all", () => {
+	it("SC.03 the site test refuses an unknown product selection and extra arguments after full", () => {
 		for (const args of [
 			["test", "cloudsunset"],
-			["test", "all", "extra"],
+			["test", "full", "extra"],
 		]) {
 			const result = outerGate(summary(), 0, args);
 			assert.equal(result.status, 2, result.stderr + result.stdout);
 			assert.equal(result.stdout, "");
-			assert.match(result.stderr, /^usage: .* test \[all\]$/m);
+			assert.match(
+				result.stderr,
+				/^usage: npm test -- unit\|change\|smoke\|full$/m,
+			);
 		}
 	});
 

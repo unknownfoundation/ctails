@@ -1,15 +1,7 @@
 // Seats that reached the goal place above the rest, whoever reached it first. Inside each part, a higher score places higher and
 // more right answers break an equal score; seats equal on both share a place, and the next place skips them.
-import { RIGHT_VERDICT } from "./questions/question-ledger.mjs";
+import { VERDICT_RIGHT } from "./game-vocabulary.mjs";
 import { mergeMisses } from "./questions/answer-counts.mjs";
-function rankKeys(left, right) {
-	const priority = (right.priority ?? 0) - (left.priority ?? 0);
-	if (priority) return priority;
-	for (const [i, value] of left.keys.entries())
-		if (value !== right.keys[i]) return right.keys[i] - value;
-	return 0;
-}
-
 export function assignPlaces(rows, firstPlace) {
 	const sorted = [...rows].sort(rankKeys);
 	let place = firstPlace;
@@ -61,7 +53,7 @@ export function buildTableReport(
 ) {
 	const misses = usesPlaces
 		? mergeMisses(table.earlierMisses, table.results)
-		: table.results.filter((row) => row.outcome !== RIGHT_VERDICT);
+		: table.results.filter((row) => row.outcome !== VERDICT_RIGHT);
 	const standings = usesPlaces
 		? buildRankedReportRows(table, game)
 		: assignPlaces(game.standings(table), firstPlace).map((row) => ({
@@ -98,4 +90,12 @@ export function buildRankedReportRows(table, rule) {
 			turnMs: table.seatTimes[seat],
 		})),
 	);
+}
+
+function rankKeys(left, right) {
+	const priority = (right.priority ?? 0) - (left.priority ?? 0);
+	if (priority) return priority;
+	for (const [i, value] of left.keys.entries())
+		if (value !== right.keys[i]) return right.keys[i] - value;
+	return 0;
 }

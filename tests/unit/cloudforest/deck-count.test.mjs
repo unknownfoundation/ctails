@@ -1,7 +1,8 @@
 // Read the same physical deck count through the projection and clock that paint the table.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/table/deck-status.mjs";
+import "../../../src/cloudforest/features/table/managers/deck-status.mjs";
 import { startBoardGame } from "./board-game-position.mjs";
 import { flashGame as flash } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import assert from "node:assert/strict";
@@ -9,6 +10,8 @@ import { it } from "node:test";
 import { game as startGame } from "./sheet-table.mjs";
 import { tableSceneFor } from "./scene-fixture.mjs";
 import { buildReviewTable as frozenTable } from "../../../src/cloudforest/pages/table-reviews.mjs";
+
+initializePageInputs();
 
 function deckReading() {
 	const element = () => ({
@@ -57,7 +60,7 @@ function deckReading() {
 			(count ?? ""),
 	};
 	const paint = runForestModules(
-		["managers/table/deck-status.mjs"],
+		["features/table/managers/deck-status.mjs"],
 		"\npaintDecks",
 		sandbox,
 	);

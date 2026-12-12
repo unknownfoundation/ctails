@@ -26,6 +26,7 @@ import {
 	STORAGE_KEYS_PATH,
 	SELECTION_RULES,
 	STYLESHEET_INPUT,
+	SITE_FEATURE_VIEW,
 	shellWord,
 } from "./selection-map.mjs";
 import { discoverIntegrationTests, requireTestFiles } from "./suites.mjs";
@@ -240,7 +241,8 @@ function pathEffects(path, manifest, site, root, soundSources) {
 			MODULE.test(path) &&
 			(manifest.dist?.files?.includes(copied) ||
 				productFiles(root, site).files.includes(copied))) ||
-		/^src\/[^/]+\/(?:features|managers|adapters)\//.test(path) ||
+		(!SITE_FEATURE_VIEW.test(path) &&
+			/^src\/[^/]+\/(?:features|managers|adapters)\//.test(path)) ||
 		SCRIPT_BUILDERS.has(path) ||
 		soundSources.has(path) ||
 		buildsDeferred;
@@ -567,27 +569,29 @@ function createPlan(root, entries) {
 }
 
 function printCommands(plan) {
-	const run = (alias, ...args) =>
-		console.log(
-			"npm run " +
-				shellWord(alias) +
-				(args.length ? " -- " + args.join(" ") : ""),
-		);
+	const run = (command, ...args) => console.log([command, ...args].join(" "));
 	const reference = '--against="$REFERENCE"';
 	const listFor = (site) => `${REPORT_FOLDERS.addresses}/changed-${site}.txt`;
-	for (const site of plan.generate) run("generate:docs", shellWord(site));
+	for (const site of plan.generate)
+		run("npm run generate:docs --", shellWord(site));
 	if (plan.measure.includes("cloudforest"))
 		console.log(
-			"# Optional played games: npm run runs:forest -- --matrix --games=1",
+			"# Optional played games: node scripts/test/forest-runs.mjs --matrix --games=1",
 		);
-	for (const site of plan.build) run("build:product", shellWord(site));
-	if (plan.assemble) run("build:assemble");
+	for (const site of plan.build)
+		run("node scripts/build/build.mjs", shellWord(site));
+	if (plan.assemble) run("node scripts/build/site.mjs");
 	for (const site of plan.compare)
-		run("test:pages", shellWord(site), reference, "--strict");
+		run("node tests/pages/run.mjs", shellWord(site), reference, "--strict");
 	const nodes = plan.units.filter((file) => !file.startsWith("tests/git/"));
 	const revisions = plan.units.filter((file) => file.startsWith("tests/git/"));
-	if (nodes.length) run("test:file", ...nodes.map(shellWord));
-	if (revisions.length) run("test:git", ...revisions.map(shellWord));
+	if (nodes.length)
+		run(
+			"node scripts/build/node-version.mjs && node --test",
+			...nodes.map(shellWord),
+		);
+	if (revisions.length)
+		run("node scripts/test/git.mjs", ...revisions.map(shellWord));
 	for (const job of plan.checks) console.log(checkCommand(job));
 	const browserSites = [
 		...new Set(
@@ -598,7 +602,7 @@ function printCommands(plan) {
 	].sort();
 	for (const site of browserSites) {
 		run(
-			"test:changed-pages",
+			"node scripts/test/changed-pages.mjs",
 			shellWord(site),
 			reference,
 			shellWord("--list=" + listFor(site)),
@@ -617,7 +621,7 @@ function printCommands(plan) {
 				: [];
 		const suite = ["look", "table"].includes(runner);
 		run(
-			suite ? "browser:suite" : "browser:" + runner,
+			suite ? "node scripts/test/browser.mjs" : `node tests/${runner}/run.mjs`,
 			...(suite ? [runner] : []),
 			...[
 				...scope,

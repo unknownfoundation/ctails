@@ -1,12 +1,13 @@
 // node --test tests/table/seats-around-the-stump.test.mjs
-// The seats stand round the stump where the one layout model puts them (features/table-layout.mjs and config/table-layout.json): the page is read
+// The seats stand round the stump where the one layout model puts them (features/table/managers/table-layout.mjs and config/table-layout.json): the page is read
 // against the module's result for the same game, count of seats, table box, seat in turn and hands. A plate stands beside its hand at the top and
 // the foot, above it at the sides, mirrored with every seat in turn; each hand has one row; the middle, a game's board and
 // the creatures stand in their own places.
+import { initializePageInputs } from "../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "../../scripts/look/page.mjs";
-import { layoutTable } from "../../src/cloudforest/managers/scene/table-layout.mjs";
+import { layoutTable } from "../../src/cloudforest/features/table/managers/table-layout.mjs";
 import {
 	openTable,
 	setHandCount,
@@ -16,6 +17,8 @@ import {
 } from "./table-page.mjs";
 
 import { TABLE_LAYOUT } from "../../src/cloudforest/pages/page-settings.mjs";
+
+initializePageInputs();
 
 const { comments, ...tableConfig } = TABLE_LAYOUT;
 

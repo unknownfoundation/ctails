@@ -1,17 +1,18 @@
 // Exercise the registered table views and their buttons with the shipped cards and persistence manager.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/scene/award-timing.mjs";
-import "../../../src/cloudforest/managers/table/deferred-board-views.mjs";
-import "../../../src/cloudforest/managers/table/ending.mjs";
-import "../../../src/cloudforest/managers/table/owl-prompt.mjs";
-import "../../../src/cloudforest/managers/table/question-window.mjs";
-import "../../../src/cloudforest/managers/table/table-control-routing.mjs";
-import "../../../src/cloudforest/managers/table/table-leaving.mjs";
-import "../../../src/cloudforest/managers/table/table-opening.mjs";
-import "../../../src/cloudforest/managers/table/table-painting.mjs";
-import "../../../src/cloudforest/managers/table/table-session-actions.mjs";
+import "../../../src/cloudforest/features/ending/managers/award-timing.mjs";
+import "../../../src/cloudforest/features/table/managers/deferred-board-views.mjs";
+import "../../../src/cloudforest/features/ending/managers/ending.mjs";
+import "../../../src/cloudforest/features/table/managers/owl-prompt.mjs";
+import "../../../src/cloudforest/features/table/managers/question-window.mjs";
+import "../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
+import "../../../src/cloudforest/features/table/managers/table-leaving.mjs";
+import "../../../src/cloudforest/features/table/managers/table-opening.mjs";
+import "../../../src/cloudforest/features/table/managers/table-painting.mjs";
+import "../../../src/cloudforest/features/table/managers/table-session-actions.mjs";
 import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
 import { existsSync, readFileSync } from "node:fs";
@@ -22,15 +23,13 @@ import { createSeededRandom as seeded } from "../../../src/shared/adapters/rando
 import { answers } from "../../../src/cloudforest/adapters/answer-history.mjs";
 import { countDecksLeft as decksLeft } from "../../../src/cloudforest/engine/deck/card-deck.mjs";
 import { buildRankedReportRows as rankedReportRows } from "../../../src/cloudforest/engine/table-rank.mjs";
-import {
-	createTableEngine as tableEngine,
-	QUESTION_PHASE,
-} from "../../../src/cloudforest/engine/table.mjs";
+import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
+import { STATE_QUESTION as QUESTION_PHASE } from "../../../src/cloudforest/engine/game-vocabulary.mjs";
 import { assignPlaces as places } from "../../../src/cloudforest/engine/table-rank.mjs";
 import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
-import { playSession } from "../../../src/cloudforest/managers/table/play-session.mjs";
+import { playSession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
 import { seatsForTable } from "../../../src/cloudforest/engine/table-seats.mjs";
-import { laidTiltShare } from "../../../src/cloudforest/managers/scene/laid-tilt.mjs";
+import { laidTiltShare } from "../../../src/cloudforest/features/table/managers/laid-tilt.mjs";
 import { CONFIG } from "../../../src/cloudforest/pages/page-settings.mjs";
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import {
@@ -57,27 +56,29 @@ import {
 	clockwiseSeat,
 	handZone,
 } from "../../../src/cloudforest/engine/hands.mjs";
-import { tableClock } from "../../../src/cloudforest/engine/table-time.mjs";
+import { tableClock } from "../../../src/cloudforest/shared/table-clock.mjs";
 import {
 	OWL_SEED_OFFSET,
 	findOwlPromptKey as tableOwlKey,
-} from "../../../src/cloudforest/managers/table/owl.mjs";
-import { handPress } from "../../../src/cloudforest/managers/table/hand-press.mjs";
+} from "../../../src/cloudforest/features/table/managers/owl.mjs";
+import { handPress } from "../../../src/cloudforest/features/table/managers/hand-press.mjs";
 import { settings } from "../../../src/cloudforest/adapters/table-settings.mjs";
-import { buildEndPrompt as endPrompt } from "../../../src/cloudforest/managers/table/table-scene.mjs";
+import { buildEndPrompt as endPrompt } from "../../../src/cloudforest/features/table/managers/table-scene.mjs";
 import { tableSceneFor } from "./scene-fixture.mjs";
 import { storeFixture, storedSnapshot } from "./fixtures.mjs";
-import { readEnding } from "../../../src/cloudforest/managers/table/ending-summary.mjs";
+import { readEnding } from "../../../src/cloudforest/features/ending/managers/ending-summary.mjs";
 import { endReviews } from "../../../src/cloudforest/pages/end-reviews.mjs";
 import { REVIEW_ADDRESSES } from "../../../scripts/build/review-addresses.mjs";
-import { answerSourceRow } from "../../../src/cloudforest/engine/questions/source-topic.mjs";
+import { answerSourceRow } from "../../../src/cloudforest/shared/source-topic.mjs";
 import { renderSourceLinks } from "../../../src/shared/views/sources/source-links.mjs";
 import {
 	cardChoiceLabel,
 	readCardSuit as cardSuit,
 } from "../../../src/cloudforest/engine/deck/deck-vocabulary.mjs";
-import { resolveRulesFileName as rulesFile } from "../../../src/cloudforest/views/rules/rules.mjs";
+import { resolveRulesFileName as rulesFile } from "../../../src/cloudforest/features/rules/views/rules.mjs";
 import { finalEnginePosition } from "../../addresses/forest.mjs";
+
+initializePageInputs();
 
 // the worths the owners set: a card is worth its band's figure, and an ace is worth what a court card is
 const SCHEDULED_ENGINE_INPUTS = {
@@ -130,7 +131,7 @@ runInNewContext(read("board-views.js"), { window, URL });
 const views = window.CTales.forestBoards;
 it("every opening can render its scene from the shipped board script", () => {
 	const readScene = runForestModules(
-		["managers/table/deferred-board-views.mjs"],
+		["features/table/managers/deferred-board-views.mjs"],
 		"\nsceneOf",
 		{
 			window,
@@ -211,7 +212,7 @@ function draw(table, engine, deck, detail = {}) {
 		cards: new Map(deck.map((c) => [c.id, c])),
 		names,
 		areaNames: forest.areaNames,
-		pointsForFlash: flashPoints,
+		flashWorth: (record) => flashPoints(record, table.rules.game),
 		serviceName,
 		word,
 		knowsWord,
@@ -549,13 +550,13 @@ function mountBoard(
 		});
 	return runForestModules(
 		[
-			"managers/table/deferred-board-views.mjs",
-			"managers/table/table-opening.mjs",
-			"managers/table/table-session-actions.mjs",
-			"managers/table/table-painting.mjs",
-			"managers/table/table-leaving.mjs",
-			"managers/table/table-control-routing.mjs",
-			"managers/table/question-window.mjs",
+			"features/table/managers/deferred-board-views.mjs",
+			"features/table/managers/table-opening.mjs",
+			"features/table/managers/table-session-actions.mjs",
+			"features/table/managers/table-painting.mjs",
+			"features/table/managers/table-leaving.mjs",
+			"features/table/managers/table-control-routing.mjs",
+			"features/table/managers/question-window.mjs",
 		],
 		`
     boardViewsLoad=Promise.resolve();
@@ -651,9 +652,9 @@ function renderEnding(
 		button = endNode("a", "");
 	const render = runForestModules(
 		[
-			"managers/table/owl-prompt.mjs",
-			"managers/scene/award-timing.mjs",
-			"managers/table/ending.mjs",
+			"features/table/managers/owl-prompt.mjs",
+			"features/ending/managers/award-timing.mjs",
+			"features/ending/managers/ending.mjs",
 		],
 		"\nendDrawings = drawings; showPlayReport",
 		{
@@ -875,7 +876,7 @@ it("the Last card motion review starts the table with the addressed seed", async
 it("LR-10c the built Ladder script restocks a miss and restores its ordered hand", () => {
 	const window = { CTales: { forestBoards: views } };
 	const readGames = runForestModules(
-		["managers/table/deferred-board-views.mjs"],
+		["features/table/managers/deferred-board-views.mjs"],
 		"\nreadScheduledGames",
 		{
 			window,

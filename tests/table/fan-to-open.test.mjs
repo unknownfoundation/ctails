@@ -1,11 +1,14 @@
 // node --test tests/table/fan-to-open.test.mjs
 // The incoming cards keep their own tilt as their faces grow to acting size.
+import { initializePageInputs } from "../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "../../scripts/look/page.mjs";
 import { openTable, setSeatInTurn } from "./table-page.mjs";
-import { laidTiltShare } from "../../src/cloudforest/managers/scene/laid-tilt.mjs";
+import { laidTiltShare } from "../../src/cloudforest/features/table/managers/laid-tilt.mjs";
 import { TABLE_LAYOUT } from "../../src/cloudforest/pages/page-settings.mjs";
+
+initializePageInputs();
 
 const WIDTH = 1440;
 const TWO_SEAT_LAST_CARD = "?state=choose&seats=2";

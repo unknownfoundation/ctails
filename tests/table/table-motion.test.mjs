@@ -1,4 +1,5 @@
 // Exercise the table as it is presented to a player.
+import { initializePageInputs } from "../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "../../scripts/look/page.mjs";
@@ -17,6 +18,8 @@ import {
 } from "../../src/cloudforest/adapters/checkpoint-keys.mjs";
 import { seatsForTable } from "../../src/cloudforest/engine/table-seats.mjs";
 import { createSeededRandom as seeded } from "../../src/shared/adapters/random.mjs";
+
+initializePageInputs();
 
 function openingFor(rank) {
 	const area = "storage";

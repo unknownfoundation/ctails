@@ -1,0 +1,172 @@
+.critter {
+	position: relative;
+	z-index: 4;
+	inline-size: var(--critter-w);
+	block-size: var(--critter-w);
+	min-inline-size: var(--target);
+	min-block-size: var(--target);
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-2);
+	background: none;
+}
+.critter svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+/* no creature takes an offset copy of itself as its shadow; its shadow is a flat patch on the ground it
+   stands on, a darker tone of that ground. The owl stands on its branch: its patch lies on the branch, and the branch,
+   a thing lying on the night, takes its own flat shadow on it. */
+.c-ground {
+	fill: var(--crit-sh);
+}
+.c-owl .c-ground {
+	fill: var(--root);
+}
+.owl-branch-shade {
+	fill: var(--crit-sh);
+}
+.c-body {
+	transform-box: fill-box;
+	transform-origin: 50% 100%;
+}
+.owl-body {
+	fill: var(--owl);
+}
+.owl-belly {
+	fill: var(--owl-belly);
+}
+.owl-eye {
+	fill: var(--eye);
+}
+.owl-pupil {
+	fill: var(--pupil);
+}
+.owl-beak,
+.owl-branch {
+	fill: var(--wood-d);
+}
+.hedgehog-spines {
+	fill: var(--hog);
+	stroke: var(--hog);
+	stroke-width: 4;
+	stroke-linejoin: round;
+}
+.hedgehog-face {
+	fill: var(--hog-face);
+}
+.hedgehog-ink {
+	fill: var(--pupil);
+}
+.mushroom-stem {
+	fill: var(--stem);
+}
+.mushroom-cap {
+	fill: var(--cap);
+}
+.mushroom-cap-second-tone {
+	fill: var(--cap-2);
+}
+.critter.c-owl {
+	position: relative;
+	inset: auto;
+	flex: none;
+	display: block;
+	cursor: pointer;
+}
+.c-hedgehog {
+	grid-area: creatures;
+	justify-self: start;
+	align-self: center;
+	margin-inline-start: var(--s-2);
+	--hog: var(--root);
+}
+/* the hedgehog curls: its head tucks back under the spines and fades, the standing body cross-fades to its second
+   flat drawing, a round ball of spines (.h-ball, a toothed disc drawn as .h-spines are), which rocks once, stays a ball
+   about a second and uncurls the same way back; its ground's shade narrows under the ball and widens again. Transform
+   and opacity only, over --dur-curl; at rest the ball is not drawn */
+.h-ball {
+	opacity: 0;
+	transform-box: view-box;
+	transform-origin: var(--curl-origin);
+}
+/* the ball's centre in the drawing */
+.hedgehog-stand {
+	transform-box: fill-box;
+	transform-origin: 50% 100%;
+}
+.hedgehog-head {
+	transform-box: fill-box;
+	transform-origin: 0% 100%;
+}
+.c-hedgehog .hog-cloud {
+	position: absolute;
+	inline-size: var(--hog-cloud-width);
+	block-size: var(--hog-cloud-height);
+	inset: 50% auto auto 50%;
+	translate: -50% -50%;
+	fill: var(--cloud);
+	overflow: visible;
+	pointer-events: none;
+	filter: drop-shadow(var(--sh) var(--sh) 0 var(--shade-night));
+}
+.c-hedgehog .hedgehog-drawing {
+	position: relative;
+	filter: drop-shadow(var(--hedgehog-shadow));
+}
+@scope (:root:is([data-screen-class="phone"], [data-screen-class="tablet"])) {
+	.c-hedgehog {
+		margin-inline-start: calc((var(--hog-cloud-width) - var(--critter-w)) / 2);
+	}
+}
+.c-mushroom {
+	display: none;
+}
+/* The scenes share the hedgehog and mushroom around the stump, below the hands and controls. */
+@scope (
+	:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"])
+) {
+	.critter {
+		position: absolute;
+		grid-area: auto;
+		--crit-sh: var(--shade-night);
+		margin: 0;
+		inset: var(--critter-y) auto auto var(--critter-x);
+	}
+	.c-hedgehog {
+		--hog: var(--wood);
+	}
+	:is(.c-hedgehog, .c-mushroom) {
+		z-index: 1;
+	}
+	.table[data-game] .critter,
+	.table[data-game]:not([data-hand-table]) .critter {
+		display: block;
+	}
+	.table[data-game] .critter[data-left-out],
+	.table[data-game]:not([data-hand-table]) .critter[data-left-out] {
+		display: none;
+	}
+}
+@media (--q-precise-hover) {
+	.critter:hover .c-body {
+		translate: 0 calc(var(--hop) * -1);
+		transition: translate var(--dur-lift) var(--e-out);
+	}
+}
+.c-owl.act .c-body {
+	animation: owl-turn var(--dur-critter) var(--e-in-out);
+	transform-origin: 50% 60%;
+}
+.c-hedgehog.act .hedgehog-head {
+	animation: curl-head var(--dur-curl) var(--e-in-out) both;
+}
+.c-hedgehog.act .hedgehog-stand {
+	animation: curl-stand var(--dur-curl) var(--e-in-out) both;
+}
+.c-hedgehog.act .h-ball {
+	animation: curl-ball var(--dur-curl) var(--e-in-out) both;
+}
+.c-mushroom.act .c-body {
+	animation: creature-bob var(--dur-critter) var(--e-settle);
+}

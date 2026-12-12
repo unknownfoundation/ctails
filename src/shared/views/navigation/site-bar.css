@@ -15,7 +15,7 @@
 	--bar-height: calc(var(--s-7) + var(--s-1));
 	--bar-end: calc(var(--bar-height) + var(--surface-hair));
 }
-@media (max-width: 40rem) {
+@media (--q-phone) {
 	:root {
 		--bar-height: var(--s-8);
 	}

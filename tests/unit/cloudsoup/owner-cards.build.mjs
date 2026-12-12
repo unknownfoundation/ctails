@@ -73,7 +73,7 @@ it("OW.03 each retired S3 feature names the feature once and links to Sunset", (
 		),
 	);
 	const css = readFileSync(
-		resolveSourceUrl("src/cloudsoup/views/reference/service-card.css"),
+		resolveSourceUrl("src/cloudsoup/features/reference/views/service-card.css"),
 		"utf8",
 	);
 	assert.match(

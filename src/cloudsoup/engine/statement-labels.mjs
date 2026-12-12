@@ -1,0 +1,35 @@
+// Statement and section headings share the same visible vocabulary.
+import {
+	COST_WORD_BY_LINE_KIND,
+	LINE_DEFINITION,
+	LINE_PICTURE,
+	LINE_PURPOSE,
+	SECTION_BY_LINE_KIND,
+} from "../consts/record-kinds.mjs";
+
+// Identical words already on the section heading or the same line need only one visible label.
+export function selectLineLabels(record, sectionName, labelText) {
+	if (
+		[LINE_DEFINITION, LINE_PICTURE, LINE_PURPOSE].includes(record.kind) ||
+		Object.hasOwn(COST_WORD_BY_LINE_KIND, record.kind)
+	)
+		return [];
+	const section = sectionName && labelText(sectionName);
+	const heading = labelText(record.heading);
+	const label = labelText(record.label);
+	// When the kind supplies the label, an identical record heading adds no information.
+	if (Object.hasOwn(SECTION_BY_LINE_KIND, record.kind) && heading === label)
+		return [];
+	const labels = [];
+	if (heading !== section && heading !== label) labels.push(record.heading);
+	if (label !== section) labels.push(record.label);
+	return labels;
+}
+
+export function classifyPartLine(record) {
+	return record.kind === LINE_DEFINITION
+		? "def"
+		: record.kind === LINE_PURPOSE
+			? "purpose"
+			: "more-ln";
+}

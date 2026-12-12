@@ -1,16 +1,19 @@
 // The table model and feature boundaries exercise the owners’ second round without a browser.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/scene/table-motion.mjs";
-import "../../../src/cloudforest/managers/table/owl-prompt.mjs";
+import "../../../src/cloudforest/features/table/managers/table-motion.mjs";
+import "../../../src/cloudforest/features/table/managers/owl-prompt.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
-import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/views/rules/rules.mjs";
-import { layoutTable } from "../../../src/cloudforest/managers/scene/table-layout.mjs";
+import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/features/rules/views/rules.mjs";
+import { layoutTable } from "../../../src/cloudforest/features/table/managers/table-layout.mjs";
 
 import { TABLE_LAYOUT as layout } from "../../../src/cloudforest/pages/page-settings.mjs";
+
+initializePageInputs();
 const forest = new URL("../../../src/cloudforest/", import.meta.url);
 const read = (path) =>
 	readFileSync(resolveSourceUrl(new URL(path, forest)), "utf8");
@@ -26,7 +29,7 @@ it("OX.12 removes the grove cloud and keeps its trees and the hedgehog’s cloud
 	assert.doesNotMatch(grove, /href="#fc"/);
 	assert.match(grove, /pine-back.*pine-gold.*pine-green/s);
 	assert.match(
-		read("views/table/creatures.mjs"),
+		read("features/table/views/creatures.mjs"),
 		/class="hog-cloud"[^>]*><use href="#fc"/,
 	);
 });
@@ -121,7 +124,7 @@ it("OX.17 gives every acting hand the same proportional spotlight in all hand ga
 
 it("OX.19 automatic and pressed draws use the deal’s card duration", () => {
 	const timing = runForestModules(
-		["managers/scene/table-motion.mjs"],
+		["features/table/managers/table-motion.mjs"],
 		"\nflightTiming",
 		{ readMilliseconds: (token) => token, readToken: (token) => token },
 	);
@@ -131,7 +134,7 @@ it("OX.19 automatic and pressed draws use the deal’s card duration", () => {
 
 it("OX.20 flight timing maps each flight kind to its own shared duration and easing", () => {
 	const readTiming = runForestModules(
-		["managers/scene/table-motion.mjs"],
+		["features/table/managers/table-motion.mjs"],
 		"\nflightTiming",
 		{
 			readMilliseconds: (token) =>
@@ -148,13 +151,13 @@ it("OX.20 flight timing maps each flight kind to its own shared duration and eas
 });
 
 it("OX.21 keeps End game, Rules and Play on, in that order, in the one window below the family bar", () => {
-	const template = read("views/table/pause.mjs");
+	const template = read("features/table/views/pause.mjs");
 	assert.match(
 		template,
 		/class="pause-actions".*tool.end.*tool.rules.*act.resume/s,
 	);
 	assert.match(
-		read("views/table/pause.css"),
+		read("features/table/views/pause.css"),
 		/\.table\[data-pause-window\] > \.tools\s*\{\s*visibility:\s*hidden/,
 	);
 });
@@ -163,13 +166,17 @@ it("OX.23 a showing of the owl speech plays the branch sound once while enabled"
 	const heard = [];
 	const speech = { getAnimations: () => [], animate: () => {} };
 	const makeShow = (soundOn) =>
-		runForestModules(["managers/table/owl-prompt.mjs"], "\nshowTableSpeech", {
-			$: () => speech,
-			table: {},
-			readMilliseconds: () => sampleDuration,
-			soundOn,
-			play: (sound) => heard.push(sound),
-		});
+		runForestModules(
+			["features/table/managers/owl-prompt.mjs"],
+			"\nshowTableSpeech",
+			{
+				$: () => speech,
+				table: {},
+				readMilliseconds: () => sampleDuration,
+				soundOn,
+				play: (sound) => heard.push(sound),
+			},
+		);
 	const withSound = makeShow(true);
 	withSound();
 	withSound();
@@ -178,7 +185,7 @@ it("OX.23 a showing of the owl speech plays the branch sound once while enabled"
 });
 
 it("OX.24 hides the pointing-only Forest animals from the Tab order and accessibility tree", () => {
-	const markup = read("views/table/creatures.mjs");
+	const markup = read("features/table/views/creatures.mjs");
 	const decorative = markup
 		.split("\n")
 		.filter((line) => line.includes('class="critter c-${CREATURE_'));
@@ -193,12 +200,12 @@ it("OX.24 hides the pointing-only Forest animals from the Tab order and accessib
 
 it("OX.11 declares the animated pointer targets on all four sites", () => {
 	const sources = [
-		["cloudsoup", "views/masthead.mjs"],
+		["cloudsoup", "features/masthead/masthead-view.mjs"],
 		["cloudballoon", "assets/drawings/aerostat.svg"],
 		["cloudballoon", "assets/drawings/sun.svg"],
 		["cloudballoon", "assets/drawings/masthead-logo.svg"],
-		["cloudforest", "views/table/creatures.mjs"],
-		["cloudsunset", "views/scene/sky.mjs"],
+		["cloudforest", "features/table/views/creatures.mjs"],
+		["cloudsunset", "features/scene/views/sky.mjs"],
 		["cloudsunset", "assets/drawings/heron.svg"],
 		["cloudsunset", "assets/drawings/heron-asleep.svg"],
 		["cloudsunset", "assets/drawings/masthead-logo.svg"],

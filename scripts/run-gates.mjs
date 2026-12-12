@@ -34,7 +34,6 @@ const reviewBuild = { ...build, name: "review-build" };
 const TEST_SUMMARY =
 	/(?:^|\n)# tests (\d+)\n# suites \d+\n# pass (\d+)\n# fail (\d+)\n# cancelled (\d+)\n# skipped (\d+)\n# todo (\d+)\n# duration_ms [\d.]+$/;
 const SKIPPED_TEST = /^ *ok \d+ - (.*?) # SKIP(?: (.*))?$/gm;
-const npmSuite = (suite) => ["run", "--silent", "test:suite", "--", suite];
 const acceptanceCount = (size) =>
 	new RegExp(`^accept: ${size} products, ${size} accepted, 0 refused$`);
 
@@ -56,27 +55,31 @@ export const siteGates = {
 		},
 		{
 			name: "unused",
-			command: "npm",
-			args: ["run", "--silent", "lint:unused"],
+			args: [fileURLToPath(new URL("./lint-unused.mjs", import.meta.url))],
 			count: /^unused: .+, 0 baseline mismatches, Knip exit [01]$/,
 		},
 		{
 			name: "spelling",
-			command: "npm",
-			args: ["run", "--silent", "lint:spelling"],
+			args: [
+				"node_modules/cspell/bin.mjs",
+				"lint",
+				"--config",
+				"cspell.json",
+				"--no-config-search",
+				"--no-progress",
+				"--no-color",
+			],
 			count: /^CSpell: Files checked: [1-9]\d*, Issues found: 0 in 0 files\.$/,
 		},
 		{
 			name: "imports",
-			command: "npm",
-			args: ["run", "--silent", "lint:imports"],
+			args: [fileURLToPath(new URL("./lint-imports.mjs", import.meta.url))],
 			count:
 				/^imports: [1-9]\d* modules, \d+ dependencies cruised, \d+ known violations held$/,
 		},
 		{
 			name: "duplicates",
-			command: "npm",
-			args: ["run", "--silent", "lint:duplicates"],
+			args: [fileURLToPath(new URL("./lint-duplicates.mjs", import.meta.url))],
 			count:
 				/^duplicates: [1-9]\d* sources, \d+ clones, .+% duplicated, 0 baseline mismatches, tool exit 0$/,
 		},
@@ -96,11 +99,14 @@ export const siteGates = {
 			requires: "build",
 		},
 		reviewBuild,
-		{ name: "unit", command: "npm", args: npmSuite("unit"), testSummary: true },
+		{
+			name: "unit",
+			args: ["scripts/test/suites.mjs", "unit"],
+			testSummary: true,
+		},
 		{
 			name: "build-tests",
-			command: "npm",
-			args: npmSuite("build"),
+			args: ["scripts/test/suites.mjs", "build"],
 			testSummary: true,
 			requires: "review-build",
 		},

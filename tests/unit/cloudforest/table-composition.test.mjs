@@ -1,4 +1,5 @@
 // The same physical table must serve the opening, every turn and the pause between turns.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { it } from "node:test";
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
@@ -7,10 +8,12 @@ import {
 	layoutTable,
 	findLayoutProblems,
 	calculateDeckArrowBox as deckArrowBox,
-} from "../../../src/cloudforest/managers/scene/table-layout.mjs";
-import { calculateLeastHandStep as leastHandStep } from "../../../src/cloudforest/managers/scene/hand-layout.mjs";
+} from "../../../src/cloudforest/features/table/managers/table-layout.mjs";
+import { calculateLeastHandStep as leastHandStep } from "../../../src/cloudforest/features/table/managers/hand-layout.mjs";
 
 import { TABLE_LAYOUT as config } from "../../../src/cloudforest/pages/page-settings.mjs";
+
+initializePageInputs();
 const games = ["last-card", "collect", "ladder"];
 const boxes = [...config.proofBoxes];
 for (let width = 1024; width <= 1440; width += 26)

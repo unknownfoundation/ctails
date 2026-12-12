@@ -29,7 +29,7 @@ import {
 
 const RAW_CSS =
 	/(?<![\w.#-])(-?\d*\.?\d+)(px|rem|em|ms|s|deg|vh|vw|ch)(?![\w-])|#[0-9a-fA-F]{3,8}\b|\brgba?\(/g;
-const ALLOWED_NUMBERS = new Set([0, 1, -1, 2]);
+const ALLOWED_NUMBERS = new Set(["0", "1", "-1", "2"]);
 const MIN_RADIX = 2;
 const MAX_RADIX = 36;
 const WHOLE_WINDOW = /^100(s|d|l)?v[hw]$/;
@@ -74,6 +74,105 @@ function isStandardRadix(node) {
 	);
 }
 
+function markStructuredNumbers(node, exempt) {
+	if (!node) return;
+	switch (node.type) {
+		case "ObjectExpression":
+			for (const property of node.properties) {
+				if (property.type !== "Property" || property.computed) continue;
+				if (property.key.type === "Literal") exempt.add(property.key);
+				markStructuredNumbers(property.value, exempt);
+			}
+			break;
+		case "ArrayExpression":
+			for (const element of node.elements)
+				markStructuredNumbers(element, exempt);
+			break;
+		case "MemberExpression":
+			if (node.computed && node.property.type === "Literal")
+				exempt.add(node.property);
+			break;
+		case "UnaryExpression":
+			if (node.operator === "-" && node.argument.type === "Literal")
+				exempt.add(node.argument);
+			break;
+		case "Literal":
+			exempt.add(node);
+			break;
+		default:
+			break;
+	}
+}
+
+function readNamedNumberDefault(value, name) {
+	if (value.type !== "CallExpression" || value.callee.name !== "Number")
+		return undefined;
+	const input = value.arguments[0];
+	if (input?.operator === "??") return input.right;
+	if (input?.type !== "CallExpression" || input.callee.name !== "flag")
+		return undefined;
+	const { length } = input.arguments;
+	const flag = input.arguments[length - 2];
+	const fallback = input.arguments.at(-1);
+	return name && flag?.value === name.toLowerCase().replaceAll("_", "-")
+		? fallback
+		: undefined;
+}
+
+function markConstantArrayNumbers(content, exempt, declarationLine) {
+	for (const element of content.elements) {
+		// Named records and tuples have structural values. The decimal check did not read hexadecimal notation.
+		if (
+			(declarationLine !== undefined &&
+				element?.loc.start.line === declarationLine) ||
+			["ObjectExpression", "ArrayExpression", "MemberExpression"].includes(
+				element?.type,
+			) ||
+			/^0x/i.test(element?.raw ?? "")
+		)
+			markStructuredNumbers(element, exempt);
+	}
+}
+
+function markNamedConstantNumbers(node, exempt) {
+	const value = node.init;
+	const call = value.type === "CallExpression" ? value.callee : undefined;
+	const freezes =
+		call?.type === "MemberExpression" &&
+		!call.computed &&
+		call.object.name === "Object" &&
+		call.property.name === "freeze";
+	const wrapsCollection =
+		freezes ||
+		(value.type === "NewExpression" &&
+			["Map", "Set"].includes(value.callee.name));
+	const content = wrapsCollection ? value.arguments[0] : value;
+	const constantString =
+		call?.type === "MemberExpression" &&
+		!call.computed &&
+		call.property.name === "repeat" &&
+		typeof call.object.value === "string";
+	if (constantString) markStructuredNumbers(value.arguments[0], exempt);
+	markStructuredNumbers(readNamedNumberDefault(value, node.id.name), exempt);
+	if (content?.type === "ArrayExpression" && node.id.type !== "ArrayPattern") {
+		markConstantArrayNumbers(
+			content,
+			exempt,
+			wrapsCollection ? node.loc.start.line : undefined,
+		);
+	} else {
+		markStructuredNumbers(content, exempt);
+	}
+	for (const { node: member, path } of scriptNodes(value)) {
+		// A name for the result of a call does not name its arguments.
+		if (
+			member.loc.start.line === node.loc.start.line &&
+			!path.includes(".arguments[")
+		)
+			exempt.add(member);
+	}
+}
+
 function js(f) {
 	filesRead++;
 	const program = parseScript(read(f), rel(f));
@@ -83,9 +182,8 @@ function js(f) {
 			node.type === "VariableDeclarator" &&
 			isNamedConstant(node.id) &&
 			node.init
-		) {
-			for (const { node: value } of scriptNodes(node.init)) exempt.add(value);
-		}
+		)
+			markNamedConstantNumbers(node, exempt);
 		const radix = radixArgument(node);
 		if (isStandardRadix(radix)) exempt.add(radix);
 	}
@@ -96,15 +194,15 @@ function js(f) {
 			exempt.has(node)
 		)
 			continue;
-		const value =
-			parent.type === "UnaryExpression" && parent.operator === "-"
-				? -node.value
-				: node.value;
-		if (!ALLOWED_NUMBERS.has(value))
+		const negative =
+			parent.type === "UnaryExpression" && parent.operator === "-";
+		const value = negative ? -node.value : node.value;
+		const spelling = (negative ? "-" : "") + node.raw;
+		if (!ALLOWED_NUMBERS.has(spelling))
 			rawNumbers.push({
 				path: rel(f),
 				subject: path + ":" + value,
-				message: `${rel(f)}:${node.loc.start.line}: number ${value}`,
+				message: `${rel(f)}:${node.loc.start.line}: number ${node.raw.startsWith(".") ? value : spelling}`,
 			});
 	}
 }

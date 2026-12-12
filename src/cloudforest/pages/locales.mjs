@@ -8,10 +8,14 @@ import { E } from "../../shared/lib/escape.mjs";
 
 const SLOT = /\{(\w+)\}/g;
 
-const { OWN, ABOUT, used, find, ownWords } = wordsOf(
-	join(APP, "locales"),
-	SOURCE_ROOT,
-);
+let ABOUT, used, find, ownWords, ruleSheetWords;
+
+export function initializePageLocales() {
+	if (find) return;
+	const { OWN, ...words } = wordsOf(join(APP, "locales"), SOURCE_ROOT);
+	({ ABOUT, used, find, ownWords } = words);
+	ruleSheetWords = OWN.rules.sheet;
+}
 
 // Raw locale text for the engine or for escaping at the HTML boundary.
 function siteWord(key, n, which) {
@@ -27,12 +31,12 @@ function T(key, vars, n, which) {
 	);
 }
 
-function countMark(key, count) {
+function renderCountMark(key, count) {
 	used.add(key);
 	return `data-label="${key}" data-label-fill='{"count":${count}}'`;
 }
-function countWord(key, count) {
-	return `<span ${countMark(key, count)}>${T(key, { count }, count)}</span>`;
+function renderCountWord(key, count) {
+	return `<span ${renderCountMark(key, count)}>${T(key, { count }, count)}</span>`;
 }
 
 // Sources of values inserted into a translated sentence, quoted as one HTML attribute.
@@ -50,6 +54,15 @@ export function buildRuleQuantity(value, unit) {
 		source: { label: key, fill: { count: value } },
 	};
 }
+export function renderFigureMark(value, signed = false) {
+	const { label, fill } = figureSource(value, signed);
+	return `data-label="${label}" ${fillMark(fill)}`;
+}
+
+export function markWordUsed(key) {
+	used.add(key);
+}
+
 function figureSource(value, signed = false) {
 	const sign =
 		value < 0
@@ -64,11 +77,15 @@ function figureSource(value, signed = false) {
 		fill: { sign: { label: sign }, count: Math.abs(value) },
 	};
 }
-export function renderFigureMark(value, signed = false) {
-	const { label, fill } = figureSource(value, signed);
-	return `data-label="${label}" ${fillMark(fill)}`;
-}
 
-export const ruleSheetWords = OWN.rules.sheet;
-
-export { T, countMark, countWord, ABOUT, find, ownWords, siteWord, used };
+export {
+	T,
+	renderCountMark,
+	renderCountWord,
+	ABOUT,
+	find,
+	ownWords,
+	ruleSheetWords,
+	siteWord,
+	used,
+};

@@ -15,15 +15,15 @@ const { text: probe } = browserBundle(ROOT, {
 	contents: `
   import { initializeQuizPage } from './src/cloudballoon/adapters/core.mjs';
   import { bindPageNotices } from './src/shared/interaction/page-notices.mjs';
-  import { bindQuizVisit, initializeQuizVisit } from './src/cloudballoon/managers/session/quiz-visit.mjs';
-  import { connectQuizClock, runClock, syncClock, drawTimer } from './src/cloudballoon/managers/session/answer-timer.mjs';
-  import { connectQuestionInput } from './src/cloudballoon/managers/session/question-controls.mjs';
-  import { bindQuizSession, dispatch } from './src/cloudballoon/managers/session/quiz-session.mjs';
-  import { bindQuizDialogs, openDialog, closeDialog } from './src/cloudballoon/managers/session/dialogs.mjs';
-  import { bindQuizAbout, openAbout } from './src/cloudballoon/managers/session/about.mjs';
-  import { bindQuizLeave } from './src/cloudballoon/managers/session/leave-quiz.mjs';
-  import { sittingState, inputTag } from './src/cloudballoon/managers/session/sitting-state.mjs';
-  import { dialogState } from './src/cloudballoon/managers/session/dialog-state.mjs';
+  import { bindQuizVisit, initializeQuizVisit } from './src/cloudballoon/features/quiz/managers/quiz-visit.mjs';
+  import { connectQuizClock, runClock, syncClock, drawTimer } from './src/cloudballoon/features/quiz/managers/answer-timer.mjs';
+  import { connectQuestionInput } from './src/cloudballoon/features/quiz/managers/question-controls.mjs';
+  import { bindQuizSession, dispatch } from './src/cloudballoon/features/quiz/managers/quiz-session.mjs';
+  import { bindQuizDialogs, openDialog, closeDialog } from './src/cloudballoon/features/quiz/managers/dialogs.mjs';
+  import { bindQuizAbout, openAbout } from './src/cloudballoon/features/quiz/managers/about.mjs';
+  import { bindQuizLeave } from './src/cloudballoon/features/quiz/managers/leave-quiz.mjs';
+  import { sittingState, inputTag } from './src/cloudballoon/features/quiz/managers/sitting-state.mjs';
+  import { dialogState } from './src/cloudballoon/features/quiz/managers/dialog-state.mjs';
   initializeQuizPage({ params: {}, reviewQuery: new URLSearchParams() });
   bindPageNotices();
   bindQuizVisit();

@@ -1,8 +1,9 @@
 // Fixed-board play uses the normal engine, offer and saved-game entry points.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { flashGame as flash } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/views/rules/rules.mjs";
+import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/features/rules/views/rules.mjs";
 import { makeDeck, offerFor, startBoardGame } from "./board-game-position.mjs";
 import {
 	BOARD_SIZE,
@@ -15,6 +16,8 @@ import {
 	makeKeeper,
 	makeTable,
 } from "./flash-table-fixture.mjs";
+
+initializePageInputs();
 
 const BOARD_COUNTS = [
 	[1, 20],

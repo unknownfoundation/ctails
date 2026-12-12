@@ -8,16 +8,46 @@ import { buildCatalogueOffer, findSeatRange } from "../engine/offer.mjs";
 import { selectReviewFaces } from "./review-faces.mjs";
 import { CONFIG, DECK } from "./page-settings.mjs";
 
-export const forest = readForest();
-export const { areaNames } = forest;
-export const ruleBook = buildEffectiveRules(forest.rules);
-for (const card of forest.cards)
-	requireWrongChoices(card, ruleBook.shared.wrongChoiceCount);
-const cardsById = new Map(forest.cards.map((card) => [card.id, card]));
-const artwork = new Map(
-	CARDS.sheet.map((slot) => [slot.suit + slot.rank, slot.art]),
-);
-const ranks = new Map(DECK.ranks.map((rank) => [rank.rank, rank]));
+let forest,
+	areaNames,
+	ruleBook,
+	cardsById,
+	artwork,
+	ranks,
+	rankFields,
+	faceIds,
+	handFaces;
+
+export function initializePageData() {
+	if (handFaces) return;
+	forest = readForest();
+	({ areaNames } = forest);
+	ruleBook = buildEffectiveRules(forest.rules);
+	for (const card of forest.cards)
+		requireWrongChoices(card, ruleBook.shared.wrongChoiceCount);
+	cardsById = new Map(forest.cards.map((card) => [card.id, card]));
+	artwork = new Map(
+		CARDS.sheet.map((slot) => [slot.suit + slot.rank, slot.art]),
+	);
+	ranks = new Map(DECK.ranks.map((rank) => [rank.rank, rank]));
+
+	rankFields = new Map(
+		forest.rules.rank_bands.flatMap(({ band, ranks }) =>
+			ranks.map((rank, i) => [
+				rank,
+				"cloudforest/rules.json#rank_bands[band=" + band + "].ranks[" + i + "]",
+			]),
+		),
+	);
+	faceIds = selectReviewFaces(forest, CONFIG.cardReviews.faces);
+
+	// The visible hands and pile in the two-seat Last card drawing use the existing table positions.
+	handFaces = new Map(
+		CONFIG.cardReviews.hand.map(({ slot, id }) => [slot, id]),
+	);
+}
+
+export { areaNames, faceIds, forest, ruleBook };
 
 export function buildPrintedRank(rank) {
 	const definition = ranks.get(rank);
@@ -52,14 +82,6 @@ export function buildPrintedCard(id, authoredSuit) {
 	};
 }
 
-const rankFields = new Map(
-	forest.rules.rank_bands.flatMap(({ band, ranks }) =>
-		ranks.map((rank, i) => [
-			rank,
-			"cloudforest/rules.json#rank_bands[band=" + band + "].ranks[" + i + "]",
-		]),
-	),
-);
 export function findRankFieldPath(rank) {
 	if (!rankFields.has(rank))
 		throw new Error("Rules book rank bands are missing rank " + rank);
@@ -72,12 +94,6 @@ export const buildSoupCardAddress = ({ area, service }, pointer = null) =>
 		anchor: pointer,
 	});
 
-export const faceIds = selectReviewFaces(forest, CONFIG.cardReviews.faces);
-
-// The visible hands and pile in the two-seat Last card drawing use the existing table positions.
-const handFaces = new Map(
-	CONFIG.cardReviews.hand.map(({ slot, id }) => [slot, id]),
-);
 export function buildHandFace(slot, written) {
 	const id =
 		faceIds[slot.play] ??

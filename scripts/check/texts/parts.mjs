@@ -4,11 +4,11 @@
 import { gunzipSync } from "node:zlib";
 import { escapeHtml } from "../../../src/shared/lib/escape.mjs";
 import { form } from "../../build/words.mjs";
-import { checkQuizArea } from "../../../src/cloudballoon/adapters/question-parts.mjs";
+import { requireQuizArea } from "../../../src/cloudballoon/adapters/question-parts.mjs";
 import { renderSourceLinks } from "../../../src/shared/views/sources/source-links.mjs";
 import { choiceFace } from "../../../src/shared/views/controls/choice-face.mjs";
-import { questionView } from "../../../src/cloudballoon/views/quiz/question-view.mjs";
-import { reportView } from "../../../src/cloudballoon/views/quiz/report-view.mjs";
+import { questionView } from "../../../src/cloudballoon/features/quiz/question-view.mjs";
+import { reportView } from "../../../src/cloudballoon/features/quiz/report-view.mjs";
 import { renderField } from "../../../src/cloudsoup/pages/field-markup.mjs";
 
 const AREA_ID = /^[a-z][a-z0-9-]*$/;
@@ -55,7 +55,7 @@ function searchMarkup({ areas, uncovered }) {
 function questionMarkup(content, name, context) {
 	const area = JSON.parse(gunzipSync(Buffer.from(content, "base64")));
 	const { questions, services } = area;
-	checkQuizArea(area, name);
+	requireQuizArea(area, name);
 	const say = (key, values = {}) =>
 		form(context.word(key), values.n).replace(
 			/\{(\w+)\}/g,

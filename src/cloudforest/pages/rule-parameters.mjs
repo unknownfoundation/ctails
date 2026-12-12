@@ -4,7 +4,7 @@ import { GAME_FLASH, GAME_LADDER } from "../engine/game-vocabulary.mjs";
 import {
 	buildGameRuleSource,
 	buildRuleSource,
-} from "../views/rules/rule-fields.mjs";
+} from "../features/rules/views/rule-fields.mjs";
 import { GAME, GAME_LAST_CARD } from "../engine/offer.mjs";
 import { chooseCollectListRule } from "../engine/games/game-collect.mjs";
 
@@ -13,11 +13,6 @@ const ACTION_WORDS = {
 	answer: "choice.answer",
 	pick: "choice.pick",
 };
-
-function prepareMarkedQuantity(value, kind, countSource) {
-	const { source, ...quantity } = buildRuleQuantity(value, kind);
-	return { ...quantity, source: { ...source, fill: { count: countSource } } };
-}
 
 export function prepareRuleParameters(game, book, renderActionWord, services) {
 	const rules = book.games[game];
@@ -90,6 +85,11 @@ export function getRuleSlots(key, ruleParameters) {
 		sources[slot] = ruleParameters[slot].source;
 	}
 	return { values, sources: Object.keys(sources).length ? sources : undefined };
+}
+
+function prepareMarkedQuantity(value, kind, countSource) {
+	const { source, ...quantity } = buildRuleQuantity(value, kind);
+	return { ...quantity, source: { ...source, fill: { count: countSource } } };
 }
 
 function prepareCollectParameters(rules, selectedRule, createSettingValue) {

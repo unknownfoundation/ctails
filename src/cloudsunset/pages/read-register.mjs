@@ -19,7 +19,7 @@ const SCHEDULES = readCheckedRecord("register/schedules.json");
 const ABOUT_RECORD = readCheckedRecord("about/site.json");
 
 function readCheckedRecord(file) {
-	return checkDataAgainstSchema(
+	return requireDataAgainstSchema(
 		file,
 		readJsonFile(join(DATA_FOLDER, file)),
 		readJsonFile(join(DATA_FOLDER, resolveSchemaFile(file))),
@@ -35,7 +35,7 @@ function resolveSchemaFile(file) {
 	return join("schemas", basename(file, ".json") + ".schema.json");
 }
 
-function checkDataAgainstSchema(file, value, schema) {
+function requireDataAgainstSchema(file, value, schema) {
 	const findings = validate(schema, value, { root: file });
 	if (findings.length) throw new Error(findings.join("\n"));
 	return value;

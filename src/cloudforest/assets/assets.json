@@ -7,35 +7,35 @@
 		},
 		"drawings/forest-band.svg": {
 			"is": "a phone's band of the forest at the way in's top: the night, stars, firs, the unlit lantern",
-			"usedBy": ["setup/game-choice"]
+			"usedBy": ["setup/views/game-choice"]
 		},
 		"drawings/forest-row.svg": {
 			"is": "the dim firs below the catalogue cards",
-			"usedBy": ["setup/game-choice"]
+			"usedBy": ["setup/views/game-choice"]
 		},
 		"drawings/forest-side-left.svg": {
 			"is": "the grove in the way in's left margin",
-			"usedBy": ["setup/game-choice"]
+			"usedBy": ["setup/views/game-choice"]
 		},
 		"drawings/forest-side-right.svg": {
 			"is": "the grove in the way in's right margin",
-			"usedBy": ["setup/game-choice"]
+			"usedBy": ["setup/views/game-choice"]
 		},
 		"drawings/grove-left.svg": {
 			"is": "the logo’s pines at the dark left of the stump",
-			"usedBy": ["table/table"]
+			"usedBy": ["table/views/table"]
 		},
 		"drawings/grove-right.svg": {
 			"is": "the pines and a star in the dark right of the stump",
-			"usedBy": ["table/table"]
+			"usedBy": ["table/views/table"]
 		},
 		"drawings/hedgehog.svg": {
 			"is": "the hedgehog round the stump, standing and as a ball of spines",
-			"usedBy": ["table/creatures"]
+			"usedBy": ["table/views/creatures"]
 		},
 		"drawings/lantern.svg": {
 			"is": "the lantern in the stump's middle, a second Pause",
-			"usedBy": ["table/pile"]
+			"usedBy": ["table/views/pile"]
 		},
 		"drawings/masthead-logo.svg": {
 			"is": "the large masthead's frame for the family's logo, its star in a group of its own that turns; both are set by the code from the shared file",
@@ -47,15 +47,15 @@
 		},
 		"drawings/mushrooms.svg": {
 			"is": "the mushrooms round the stump",
-			"usedBy": ["table/creatures"]
+			"usedBy": ["table/views/creatures"]
 		},
 		"drawings/owl-asleep.svg": {
 			"is": "the owl asleep, on the pause's cover",
-			"usedBy": ["table/pause"]
+			"usedBy": ["table/views/pause"]
 		},
 		"drawings/owl.svg": {
 			"is": "the owl on its branch round the stump",
-			"usedBy": ["table/creatures"]
+			"usedBy": ["table/views/creatures"]
 		},
 		"drawings/place-animal.svg": {
 			"is": "an animal whole on its stump with its shade; its parts set by the script",
@@ -83,15 +83,15 @@
 		},
 		"drawings/small-stump.svg": {
 			"is": "the small stump of \"Your table\" with its rings",
-			"usedBy": ["setup/table-setup"]
+			"usedBy": ["setup/views/table-setup"]
 		},
 		"drawings/sprite.svg": {
 			"is": "the game's sprite with card creatures, suit signs, game marks, the deck arrow, icons, lantern and fir",
-			"usedBy": ["pages", "table/pile"]
+			"usedBy": ["pages", "table/views/pile"]
 		},
 		"drawings/stump.svg": {
 			"is": "the board: the stump flat, its roots, rings, crack and moss",
-			"usedBy": ["table/table"]
+			"usedBy": ["table/views/table"]
 		},
 		"drawings/use.svg": {
 			"is": "a symbol of the sprite used by reference: a suit's sign, a creature, a mark, an icon",

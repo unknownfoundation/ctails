@@ -2,7 +2,7 @@
 const namedQuizEntry = (entry) =>
 	typeof entry?.name === "string" && typeof entry?.field === "string";
 
-export function checkQuizArea(part, id) {
+export function requireQuizArea(part, id) {
 	const groups = part?.groups;
 	if (
 		part?.id !== id ||
@@ -16,4 +16,5 @@ export function checkQuizArea(part, id) {
 	) {
 		throw new Error("Invalid quiz area " + id);
 	}
+	return part;
 }

@@ -1,11 +1,14 @@
 // node --test tests/table/card-captions.test.mjs
 // The caption at the foot of a card names its area, in one form for every card, so no card on the table or in a hand gives its answer
 // away. Collect's marked cards carry a service icon and an accessible name.
+import { initializePageInputs } from "../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "../../scripts/look/page.mjs";
 import { forest } from "../../src/cloudforest/pages/page-data.mjs";
 import { openTable } from "./table-page.mjs";
+
+initializePageInputs();
 
 const WIDTHS = [360, 1440];
 // a table of each game with its cards on show

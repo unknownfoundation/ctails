@@ -43,7 +43,7 @@ it("R090 the burner rises higher on the next press and returns to its score when
 	const { text } = browserBundle(ROOT, {
 		output: "burner-probe.js",
 		contents: `
-    import { prepareBurner } from './src/cloudballoon/managers/scene/burner.mjs';
+    import { prepareBurner } from './src/cloudballoon/features/flight/managers/burner.mjs';
     globalThis.burn = prepareBurner(aero, { css, readDurationMs: ms, sound });
   `,
 	});

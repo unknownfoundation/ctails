@@ -12,11 +12,12 @@ export function randomAt(table, seeded) {
 }
 
 export function shuffleCards(ids, random) {
-	for (let i = ids.length - 1; i > 0; i--) {
+	const shuffled = [...ids];
+	for (let i = shuffled.length - 1; i > 0; i--) {
 		const j = Math.floor(random() * (i + 1));
-		[ids[i], ids[j]] = [ids[j], ids[i]];
+		[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
 	}
-	return ids;
+	return shuffled;
 }
 
 export function drawStartingSeat(seats, random) {

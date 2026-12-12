@@ -1,19 +1,21 @@
 // Exercise Forest’s pause, resume and visibility handlers for live and review tables.
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/table/about-sheet.mjs";
-import "../../../src/cloudforest/managers/table/focus.mjs";
-import "../../../src/cloudforest/managers/table/pause.mjs";
-import "../../../src/cloudforest/managers/table/question-window.mjs";
-import "../../../src/cloudforest/managers/table/table-control-routing.mjs";
-import "../../../src/cloudforest/managers/table/table-leaving.mjs";
-import "../../../src/cloudforest/managers/table/table-opening.mjs";
-import "../../../src/cloudforest/managers/table/table-painting.mjs";
-import "../../../src/cloudforest/managers/table/table-session-actions.mjs";
+import "../../../src/cloudforest/features/about/about-sheet.mjs";
+import "../../../src/cloudforest/features/table/managers/focus.mjs";
+import "../../../src/cloudforest/features/table/managers/pause.mjs";
+import "../../../src/cloudforest/features/table/managers/question-window.mjs";
+import "../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
+import "../../../src/cloudforest/features/table/managers/table-leaving.mjs";
+import "../../../src/cloudforest/features/table/managers/table-opening.mjs";
+import "../../../src/cloudforest/features/table/managers/table-painting.mjs";
+import "../../../src/cloudforest/features/table/managers/table-session-actions.mjs";
 import assert from "node:assert/strict";
-import { focusAfterTableAction } from "../../../src/cloudforest/managers/table/table-focus.mjs";
+import { RULES_DEPARTURE } from "../../../src/cloudforest/board-page.mjs";
+import { focusAfterTableAction } from "../../../src/cloudforest/features/table/managers/table-focus.mjs";
 import { EventEmitter } from "node:events";
 import { describe, it } from "node:test";
+import { setImmediate } from "node:timers/promises";
 
 function element(dataset = {}) {
 	const events = new EventEmitter();
@@ -24,8 +26,9 @@ function element(dataset = {}) {
 	};
 }
 
-function question(playing) {
+function question(playing, { history, notices, warnings } = {}) {
 	const pageDocument = element();
+	const pageWindow = { ...element(), history };
 	const table = element({ game: "ladder", gstate: "question" });
 	const rules = element();
 	const nodes = { dim: element(), rules, clear: element() };
@@ -34,14 +37,14 @@ function question(playing) {
 	const noop = () => {};
 	runForestModules(
 		[
-			"managers/table/pause.mjs",
-			"managers/table/about-sheet.mjs",
-			"managers/table/table-opening.mjs",
-			"managers/table/table-session-actions.mjs",
-			"managers/table/table-painting.mjs",
-			"managers/table/table-leaving.mjs",
-			"managers/table/table-control-routing.mjs",
-			"managers/table/question-window.mjs",
+			"features/table/managers/pause.mjs",
+			"features/about/about-sheet.mjs",
+			"features/table/managers/table-opening.mjs",
+			"features/table/managers/table-session-actions.mjs",
+			"features/table/managers/table-painting.mjs",
+			"features/table/managers/table-leaving.mjs",
+			"features/table/managers/table-control-routing.mjs",
+			"features/table/managers/question-window.mjs",
 		],
 		"",
 		{
@@ -53,7 +56,8 @@ function question(playing) {
 			pageDocument,
 			table,
 			motionBusy: false,
-			window: element(),
+			window: pageWindow,
+			RULES_DEPARTURE,
 			narrow: element(),
 			main: { dataset: { screen: "play" } },
 			GAME_LAST_CARD: "last-card",
@@ -81,12 +85,18 @@ function question(playing) {
 			release: noop,
 			giveBack: noop,
 			rememberTableFocus: noop,
+			console: {
+				warn(...warning) {
+					warnings?.push(warning);
+				},
+			},
 			showGameProblem(error) {
-				throw error;
+				if (!notices) throw error;
+				notices.push(error);
 			},
 		},
 	);
-	return { pageDocument, table, rules };
+	return { pageDocument, pageWindow, table, rules };
 }
 
 function liveTable(covers = []) {
@@ -144,6 +154,70 @@ describe("Forest pause controls", () => {
 		assert.deepEqual(sent, [true, false]);
 	});
 
+	for (const event of ["resume", "pageshow", "visibilitychange"]) {
+		for (const refusesHistory of [false, true]) {
+			it(
+				"on " +
+					event +
+					(refusesHistory
+						? ", warns once without showing a notice when return from Rules is refused"
+						: ", resumes the table on return from Rules"),
+				async () => {
+					const tableId = "table";
+					const refusal = new DOMException("History refused", "SecurityError");
+					const history = {
+						state: { [RULES_DEPARTURE]: tableId, preserved: true },
+						replaceState(state) {
+							if (refusesHistory) throw refusal;
+							this.state = { ...state };
+						},
+					};
+					const sent = [];
+					const notices = [];
+					const warnings = [];
+					const playing = {
+						table: { tableId, covers: ["pause"] },
+						actions: () => [{ type: "wake" }, { type: "resume" }],
+						async send(action) {
+							sent.push(action.type);
+						},
+						async visibility(hidden) {
+							sent.push(hidden);
+						},
+					};
+					const { pageDocument, pageWindow } = question(playing, {
+						history,
+						notices,
+						warnings,
+					});
+					pageDocument.hidden = false;
+					if (event === "pageshow")
+						pageWindow.dispatch(event, { persisted: true });
+					else pageDocument.dispatch(event);
+					await setImmediate();
+					assert.deepEqual(notices, []);
+					assert.deepEqual(
+						warnings,
+						refusesHistory
+							? [["Could not resume the table after Rules", refusal]]
+							: [],
+					);
+					const beforeResume = event === "resume" ? "wake" : false;
+					assert.deepEqual(
+						sent,
+						refusesHistory ? [beforeResume] : [beforeResume, "resume"],
+					);
+					assert.deepEqual(
+						history.state,
+						refusesHistory
+							? { [RULES_DEPARTURE]: tableId, preserved: true }
+							: { preserved: true },
+					);
+				},
+			);
+		}
+	}
+
 	it("hands focus back to the same card when the pause button takes focus and the card remounts", () => {
 		const selector = ".hand > li";
 		const card = (id) => ({
@@ -163,7 +237,7 @@ describe("Forest pause controls", () => {
 		const pause = { closest: () => pause };
 		const pageDocument = { activeElement: first };
 		const run = runForestModules(
-			["managers/table/focus.mjs"],
+			["features/table/managers/focus.mjs"],
 			"\n({recordPointerPause,rememberTableFocus,restoreTableFocus})",
 			{
 				pageDocument,
@@ -231,11 +305,11 @@ describe("Forest pause controls", () => {
 				const scene = { moves: [], cues: [], focus: "first" };
 				const paint = runForestModules(
 					[
-						"managers/table/focus.mjs",
-						"managers/table/table-opening.mjs",
-						"managers/table/table-session-actions.mjs",
-						"managers/table/table-painting.mjs",
-						"managers/table/table-leaving.mjs",
+						"features/table/managers/focus.mjs",
+						"features/table/managers/table-opening.mjs",
+						"features/table/managers/table-session-actions.mjs",
+						"features/table/managers/table-painting.mjs",
+						"features/table/managers/table-leaving.mjs",
 					],
 					`
         readScene=()=>scene;

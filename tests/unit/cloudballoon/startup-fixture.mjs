@@ -10,7 +10,7 @@ import { readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { renderListScript } from "../../../scripts/build/parts.mjs";
-import { page as renderPage } from "../../../src/cloudballoon/views/page.mjs";
+import { page as renderPage } from "../../../src/cloudballoon/pages/page.mjs";
 import { copySourceFiles, makeTree, removeTrees } from "../checks/tree.mjs";
 import { productPageBundle } from "../../../scripts/build/page-script.mjs";
 import { browserScriptSourcePaths } from "../../../scripts/build/browser-bundle.mjs";

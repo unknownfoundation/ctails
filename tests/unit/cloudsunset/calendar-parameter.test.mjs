@@ -1,7 +1,7 @@
 // The Sunset dial accepts calendar addresses with exact month or day spelling.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { parseDayParameter as dayFromParameter } from "../../../src/cloudsunset/chronology/calendar-parameter.mjs";
+import { parseDayParameter as dayFromParameter } from "../../../src/cloudsunset/engine/calendar-parameter.mjs";
 
 const dial = { start: Date.parse("2024-02-27T00:00:00Z"), span: 5 };
 

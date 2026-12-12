@@ -7,42 +7,48 @@ import { drawing, readScriptDrawings } from "./drawings.mjs";
 import {
 	renderTableDocumentHead,
 	renderRulesDocumentHead,
-} from "../views/document-head.mjs";
-import { DECK_BODY, renderBodyOpening } from "../views/body-opening.mjs";
-import { CLOSE } from "../views/document-close.mjs";
+} from "./document-head.mjs";
+import { DECK_BODY, renderBodyOpening } from "./body-opening.mjs";
+import { CLOSE } from "./document-close.mjs";
 import { renderNoticeHost } from "../../shared/views/windows/notice.mjs";
 import {
 	renderTableShell,
 	buildTablePart,
 	buildQuestionPart,
-} from "../views/table/table.mjs";
-import { renderGameChoice } from "../views/setup/game-choice.mjs";
-import { renderTableSetup } from "../views/setup/table-setup.mjs";
-import { renderEndingScreen } from "../views/ending/ending-screen.mjs";
-import about from "../views/about.mjs";
+} from "../features/table/views/table.mjs";
+import { renderGameChoice } from "../features/setup/views/game-choice.mjs";
+import { renderTableSetup } from "../features/setup/views/table-setup.mjs";
+import { renderEndingScreen } from "../features/ending/views/ending-screen.mjs";
+import about from "../features/about/about.mjs";
 import {
 	resolveRulesFileName,
 	renderRulesReading,
-} from "../views/rules/rules.mjs";
-import { renderFoot } from "../views/foot.mjs";
+} from "../features/rules/views/rules.mjs";
+import { renderFoot } from "./foot.mjs";
 import { renderScriptWords, selectTableWords } from "./script-words.mjs";
 import gameData, { buildAreaCardRecords } from "./game-data.mjs";
 import { packAnswerIndex } from "./answer-index.mjs";
-import rulesTop from "../views/rules/rules-heading.mjs";
-import { renderGameCards } from "../views/rules/game-cards.mjs";
+import { RETURN_SCRIPT } from "../features/rules/rules-navigation.mjs";
+import rulesTop from "../features/rules/views/rules-heading.mjs";
+import { renderGameCards } from "../features/rules/views/game-cards.mjs";
 
 import { forest } from "./page-data.mjs";
 
 // The card creatures first appear on the table. Keep their original SVG paths
 // beside that part and leave the symbols used at Choose in the opening page.
-const sprite = drawing("sprite");
 const creatures = /<symbol id="gi-[^"]+"[\s\S]*?<\/symbol>/g;
-// a rules page draws its cards and the rules' pictures exactly as the table and its rules window do, from the table's own sprite:
-// the creatures, the suit and effect signs, the rules' marks, the verdicts, the games' marks and the Back arrow
-const rulesSprite = sprite.replace(
-	/<symbol id="(?!gi-|s-|mk-|effect-|rule-|v-|gm-|i-back")[^"]+"[\s\S]*?<\/symbol>\n?/g,
-	"",
-);
+let sprite, rulesSprite;
+
+export function initializePageDrawings() {
+	sprite = drawing("sprite");
+	// a rules page draws its cards and the rules' pictures exactly as the table and its rules window do, from the table's own sprite:
+	// the creatures, the suit and effect signs, the rules' marks, the verdicts, the games' marks and the Back arrow
+	rulesSprite = sprite.replace(
+		/<symbol id="(?!gi-|s-|mk-|effect-|rule-|v-|gm-|i-back")[^"]+"[\s\S]*?<\/symbol>\n?/g,
+		"",
+	);
+}
+
 const index = (buildStamp) =>
 	[
 		renderTableDocumentHead(),
@@ -66,6 +72,7 @@ const rulesPage = (game, buildStamp) =>
 		renderBodyOpening(DECK_BODY, "site.skipRules"),
 		rulesSprite + "\n",
 		rulesTop(game),
+		`  <script>${RETURN_SCRIPT}</script>\n\n`,
 		'  <section class="rules rules-page" aria-labelledby="rules-text-h"><h2 id="rules-text-h" class="vh" data-label="tool.rules">' +
 			T("tool.rules") +
 			"</h2>" +

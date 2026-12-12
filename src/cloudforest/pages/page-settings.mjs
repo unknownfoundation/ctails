@@ -11,49 +11,57 @@ const read = (...p) =>
 	JSON.parse(
 		openSourceFiles(SOURCE_ROOT).read(join(APP, "config", ...p), "utf8"),
 	);
-const CONFIG = read("site.json");
-if (
-	!Number.isSafeInteger(CONFIG.pauseOwlLookMilliseconds) ||
-	CONFIG.pauseOwlLookMilliseconds <= 0
-) {
-	throw new Error(
-		"config/site.json: pauseOwlLookMilliseconds must be a positive number of milliseconds",
-	);
-}
-const DECK = read("deck.json");
-const SOUNDS = read("sounds.json");
-// where the table's seats, middle, boards and creatures stand: the one file features/table-layout.mjs reads, checked against its schema
-const TABLE_LAYOUT_FILE = join(APP, "config", "table-layout.json");
-const TABLE_LAYOUT = read("table-layout.json");
-const TABLE_LAYOUT_FINDINGS = validate(
-	read("table-layout.schema.json"),
-	TABLE_LAYOUT,
-	{ root: TABLE_LAYOUT_FILE },
-);
-if (TABLE_LAYOUT_FINDINGS.length)
-	throw new Error(TABLE_LAYOUT_FINDINGS.join("\n"));
+let CONFIG, DECK, SOUNDS, TABLE_LAYOUT, SCREEN_CLASSES;
 
-const screenClasses = read("screen-classes.json");
-const classFindings = validate(
-	read("screen-classes.schema.json"),
-	screenClasses,
-	{ root: "config/screen-classes.json" },
-);
-if (classFindings.length) throw new Error(classFindings.join("\n"));
-const SCREEN_CLASSES = Object.fromEntries(
-	screenClasses.map((screen) => [screen.name, screen]),
-);
-const { phone } = SCREEN_CLASSES;
-const { narrowBelow } = phone.dialogs;
-const bounds = screenClasses.map((screen) => screen.below ?? Infinity);
-if (
-	narrowBelow > phone.below ||
-	bounds.some((bound, index) => index > 0 && bound <= bounds[index - 1])
-) {
-	throw new Error(
-		"config/screen-classes.json: dialog and screen bounds must increase",
+export function initializePageSettings() {
+	if (CONFIG) return;
+	const config = read("site.json");
+	if (
+		!Number.isSafeInteger(config.pauseOwlLookMilliseconds) ||
+		config.pauseOwlLookMilliseconds <= 0
+	) {
+		throw new Error(
+			"config/site.json: pauseOwlLookMilliseconds must be a positive number of milliseconds",
+		);
+	}
+	DECK = read("deck.json");
+	SOUNDS = read("sounds.json");
+	// Validate the layout before giving it to the table.
+	const TABLE_LAYOUT_FILE = join(APP, "config", "table-layout.json");
+	const layout = read("table-layout.json");
+	const TABLE_LAYOUT_FINDINGS = validate(
+		read("table-layout.schema.json"),
+		layout,
+		{ root: TABLE_LAYOUT_FILE },
 	);
+	if (TABLE_LAYOUT_FINDINGS.length)
+		throw new Error(TABLE_LAYOUT_FINDINGS.join("\n"));
+
+	const screenClasses = read("screen-classes.json");
+	const classFindings = validate(
+		read("screen-classes.schema.json"),
+		screenClasses,
+		{ root: "config/screen-classes.json" },
+	);
+	if (classFindings.length) throw new Error(classFindings.join("\n"));
+	const classes = Object.fromEntries(
+		screenClasses.map((screen) => [screen.name, screen]),
+	);
+	const { phone } = classes;
+	const { narrowBelow } = phone.dialogs;
+	const bounds = screenClasses.map((screen) => screen.below ?? Infinity);
+	if (
+		narrowBelow > phone.below ||
+		bounds.some((bound, index) => index > 0 && bound <= bounds[index - 1])
+	) {
+		throw new Error(
+			"config/screen-classes.json: dialog and screen bounds must increase",
+		);
+	}
+	layout.screenBounds = classes;
+	CONFIG = config;
+	TABLE_LAYOUT = layout;
+	SCREEN_CLASSES = classes;
 }
-TABLE_LAYOUT.screenBounds = SCREEN_CLASSES;
 
 export { SCREEN_CLASSES, CONFIG, DECK, SOUNDS, TABLE_LAYOUT };

@@ -17,6 +17,75 @@ export function listCollectIcons(questions) {
 	].sort();
 }
 
+// Shuffling changes the names on the lists and spares, while every seat keeps the same eligibility counts.
+export function buildCollectOpeningSupply({ icons, seats, entries, rule }) {
+	if (icons.length < entries) return null;
+	const lists = Array.from({ length: seats }, (_, seat) =>
+		Array.from(
+			{ length: entries },
+			(_, entry) => icons[(seat * entries + entry) % icons.length],
+		),
+	);
+	const spares = icons.filter(
+		(service) => !lists.some((list) => list.includes(service)),
+	);
+	return { lists, spares, needsMoreSpares: areMoreSparesNeeded(rule, lists) };
+}
+
+export function calculateCollectDeckCounts(rule, lists) {
+	const entries = lists.flat();
+	const listed = entries.length * rule.entryCopies + rule.jokerCount;
+	const count = listed + lists.length * rule.spareCardsPerSeat;
+	// Old saves can hold a whole spare hand per seat. Their cards stay in play until the game ends.
+	if (!rule.restrictOpeningHand || new Set(entries).size === entries.length)
+		return [count];
+	const savedCount = listed + calculateSavedSpareCount(rule, lists.length);
+	return areMoreSparesNeeded(rule, lists) ? [savedCount] : [count, savedCount];
+}
+
+export function prepareCollect({
+	questions,
+	seats,
+	rule,
+	deck,
+	random,
+	answered,
+	replaying,
+}) {
+	const selected = independentQuestions(questions, random, answered);
+	const icons = shuffleCards(listCollectIcons(questions), random);
+	const supply = buildCollectOpeningSupply({
+		icons,
+		seats,
+		entries: rule.fixedListEntries,
+		rule,
+	});
+	if (!supply || (supply.needsMoreSpares && !replaying)) return null;
+	const { lists, spares, needsMoreSpares } = supply;
+	const spareCount = needsMoreSpares
+		? calculateSavedSpareCount(rule, seats)
+		: seats * rule.spareCardsPerSeat;
+	// A spare shows a service on no list if the selected areas have one.
+	const recipe = buildPhysicalRecipe({
+		lists,
+		spares: spares.length ? spares : [undefined],
+		spareCount,
+		rule,
+		deck,
+		random,
+	});
+	const ledger = admitQuestions(
+		selected.map(({ id, area, band, service, rests_on }) => ({
+			id,
+			area,
+			band,
+			service,
+			rests_on,
+		})),
+	);
+	return { recipe, lists, ledger };
+}
+
 // The same entry index assigns a difficulty to every printed copy of that service.
 function listEntryTypes(rule) {
 	return Object.entries(rule.targetKitByType).flatMap(([type, count]) =>
@@ -58,34 +127,8 @@ function areMoreSparesNeeded(rule, lists) {
 	);
 }
 
-// Shuffling changes the names on the lists and spares, while every seat keeps the same eligibility counts.
-export function buildCollectOpeningSupply({ icons, seats, entries, rule }) {
-	if (icons.length < entries) return null;
-	const lists = Array.from({ length: seats }, (_, seat) =>
-		Array.from(
-			{ length: entries },
-			(_, entry) => icons[(seat * entries + entry) % icons.length],
-		),
-	);
-	const spares = icons.filter(
-		(service) => !lists.some((list) => list.includes(service)),
-	);
-	return { lists, spares, needsMoreSpares: areMoreSparesNeeded(rule, lists) };
-}
-
 function calculateSavedSpareCount(rule, seats) {
 	return seats * Math.max(rule.spareCardsPerSeat, rule.handSize);
-}
-
-export function calculateCollectDeckCounts(rule, lists) {
-	const entries = lists.flat();
-	const listed = entries.length * rule.entryCopies + rule.jokerCount;
-	const count = listed + lists.length * rule.spareCardsPerSeat;
-	// Old saves can hold a whole spare hand per seat. Their cards stay in play until the game ends.
-	if (!rule.restrictOpeningHand || new Set(entries).size === entries.length)
-		return [count];
-	const savedCount = listed + calculateSavedSpareCount(rule, lists.length);
-	return areMoreSparesNeeded(rule, lists) ? [savedCount] : [count, savedCount];
 }
 
 function printCollectStock({ lists, spares, spareCount, rule, deck, random }) {
@@ -130,47 +173,4 @@ function buildPhysicalRecipe(inputs) {
 		);
 	});
 	return { hands, stock };
-}
-
-export function prepareCollect({
-	questions,
-	seats,
-	rule,
-	deck,
-	random,
-	answered,
-	replaying,
-}) {
-	const selected = independentQuestions(questions, random, answered);
-	const icons = shuffleCards(listCollectIcons(questions), random);
-	const supply = buildCollectOpeningSupply({
-		icons,
-		seats,
-		entries: rule.fixedListEntries,
-		rule,
-	});
-	if (!supply || (supply.needsMoreSpares && !replaying)) return null;
-	const { lists, spares, needsMoreSpares } = supply;
-	const spareCount = needsMoreSpares
-		? calculateSavedSpareCount(rule, seats)
-		: seats * rule.spareCardsPerSeat;
-	// A spare shows a service on no list if the selected areas have one.
-	const recipe = buildPhysicalRecipe({
-		lists,
-		spares: spares.length ? spares : [undefined],
-		spareCount,
-		rule,
-		deck,
-		random,
-	});
-	const ledger = admitQuestions(
-		selected.map(({ id, area, band, service, rests_on }) => ({
-			id,
-			area,
-			band,
-			service,
-			rests_on,
-		})),
-	);
-	return { recipe, lists, ledger };
 }

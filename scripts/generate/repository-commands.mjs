@@ -1,0 +1,46 @@
+// The direct development entries listed by the command guide.
+export const COMMANDS = {
+	"Build Commands": [
+		["scripts/build/build.mjs"],
+		["scripts/build/site.mjs"],
+		["scripts/build/css.mjs"],
+		["scripts/build/js.mjs"],
+		["scripts/build/dist.mjs"],
+		["scripts/serve.mjs", "serve"],
+	],
+	"Test Commands": [
+		["scripts/test/tests-for-change.mjs"],
+		["scripts/test/build-golden.mjs"],
+	],
+	"Browser Commands": [
+		["tests/addresses/run.mjs"],
+		["tests/frames/run.mjs"],
+		["tests/geometry/run.mjs"],
+		["tests/geometry/prove.mjs"],
+		["tests/loader/run.mjs"],
+		["tests/motion/run.mjs"],
+		["tests/presses/run.mjs"],
+		["tests/lib/shards.mjs"],
+	],
+	"Review Commands": [
+		["scripts/look/capture.mjs"],
+		["scripts/look/dump.mjs"],
+		["tests/lib/review-page.mjs"],
+		["scripts/inventory/unused-css.mjs"],
+		["scripts/inventory/style-audit/audit.mjs"],
+		["scripts/inventory/weight-by-kind.mjs"],
+		["scripts/changes/add.mjs", "journal:add"],
+		["scripts/changes/page.mjs", "journal:page"],
+		["scripts/test/forest-runs.mjs"],
+		["scripts/test/changed-pages.mjs"],
+		["scripts/test/mutate.mjs"],
+		["tests/pages/run.mjs"],
+		["tests/pages/same-tree.mjs"],
+	],
+	"Generate Commands": [
+		["scripts/generate/docs.mjs", "generate:docs"],
+		["scripts/generate/fetch-fonts.py", "generate:fonts"],
+		["scripts/generate/schema.mjs", "generate:schema"],
+		["scripts/generate/wordmarks.py", "generate:wordmarks"],
+	],
+};

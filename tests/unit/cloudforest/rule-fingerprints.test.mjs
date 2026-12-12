@@ -1,4 +1,5 @@
 // Saved games respond to play rules independently of owl copy.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
@@ -9,6 +10,8 @@ import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/sche
 import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
 import { card, makeSeats, storeFixture, storeSnapshot } from "./fixtures.mjs";
+
+initializePageInputs();
 
 const AREAS = ["one"];
 const CARDS = Array.from({ length: 15 }, (_, index) =>

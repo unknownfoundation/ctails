@@ -6,7 +6,7 @@ import { it } from "node:test";
 
 it("no kind mark carries an outline: Cost’s diamond is drawn like the other three", () => {
 	const css = readFileSync(
-		resolveSourceUrl("src/cloudsoup/views/reference/panel.css"),
+		resolveSourceUrl("src/cloudsoup/features/reference/views/panel.css"),
 		"utf8",
 	);
 	const markRules = [

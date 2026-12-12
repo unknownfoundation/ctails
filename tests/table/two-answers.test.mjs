@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "../../scripts/look/page.mjs";
-import { boardView } from "../../src/cloudforest/views/table/board-view.mjs";
+import { boardView } from "../../src/cloudforest/features/table/views/board-view.mjs";
 import { openTable } from "./table-page.mjs";
 
 const WIDTHS = [360, 1440];

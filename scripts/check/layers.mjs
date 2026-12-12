@@ -66,9 +66,12 @@ const LIVE_MEMBERS = new Map([
 	["Date", "now"],
 	["Math", "random"],
 ]);
+const FEATURE_PATH =
+	/^src\/[^/]+\/features\/[^/]+\/(?:(views|managers|consts)\/|[^/]+-(view|manager)\.mjs$)/;
 const DOMAIN_PATH = /^src\/[^/]+\/([^/]+)\//;
 const ROLES = {
 	pages: "build",
+	shared: "lib",
 	engine: "lib",
 	reference: "lib",
 	chronology: "lib",
@@ -83,45 +86,60 @@ const ROLES = {
 // Some source folders hold both pure calculations and effectful modules. Name those exceptions by the
 // module's actual path, so a moved module does not lose its original layer contract.
 const ROLE_BY_FILE = new Map([
-	["src/cloudballoon/views/service-icon.mjs", "build"],
-	["src/cloudforest/early-opening.mjs", "build"],
-	["src/cloudsunset/views/register/entry-sources.mjs", "build"],
+	["src/cloudballoon/pages/page.mjs", "components"],
+	["src/cloudsoup/pages/page.mjs", "components"],
+	["src/cloudsunset/pages/page.mjs", "components"],
+	["src/cloudforest/pages/body-opening.mjs", "components"],
+	["src/cloudforest/pages/document-close.mjs", "components"],
+	["src/cloudforest/pages/document-head.mjs", "components"],
+	["src/cloudforest/pages/foot.mjs", "components"],
+	["src/cloudforest/pages/masthead.mjs", "components"],
+	["src/cloudballoon/features/quiz/views/service-icon.mjs", "build"],
+	["src/cloudforest/pages/early-opening.mjs", "build"],
+	["src/cloudforest/features/about/about.mjs", "components"],
+	["src/cloudforest/features/about/face.mjs", "components"],
+	["src/cloudsunset/features/register/views/entry-sources.mjs", "build"],
 	["src/cloudforest/pages/board-review-parts.mjs", "components"],
+	["src/cloudforest/pages/resource-addresses.mjs", "consts"],
 	["src/cloudforest/pages/collect-review.mjs", "components"],
 	["src/cloudforest/pages/flash-review.mjs", "components"],
 	["src/cloudforest/pages/game-data.mjs", "components"],
 	["src/cloudforest/pages/pages.mjs", "components"],
 	["src/cloudforest/pages/review-cases-page.mjs", "components"],
 	["src/cloudforest/pages/script-words.mjs", "components"],
-	["src/cloudforest/managers/table/ending-summary.mjs", "components"],
+	["src/cloudforest/features/ending/managers/ending-summary.mjs", "components"],
+	["src/cloudforest/features/rules/rules-navigation.mjs", "lib"],
 	["src/cloudforest/engine/game-vocabulary.mjs", "consts"],
-	["src/cloudsoup/reference/record-kinds.mjs", "consts"],
-	["src/cloudsoup/reference/views.mjs", "consts"],
-	["src/cloudsunset/chronology/core.mjs", "features"],
-	["src/cloudsunset/views/register/web-search.mjs", "features"],
+	["src/cloudsoup/consts/record-kinds.mjs", "consts"],
+	["src/cloudsoup/consts/views.mjs", "consts"],
+	["src/cloudsunset/adapters/register-page.mjs", "features"],
+	["src/cloudsunset/features/register/managers/web-search.mjs", "features"],
 	["src/cloudballoon/adapters/load-areas.mjs", "lib"],
 	["src/cloudballoon/adapters/question-parts.mjs", "lib"],
-	["src/cloudballoon/managers/session/evidence.mjs", "lib"],
-	["src/cloudballoon/views/marked-words.mjs", "lib"],
+	["src/cloudballoon/engine/evidence.mjs", "lib"],
 	["src/cloudforest/adapters/checkpoint-keys.mjs", "lib"],
-	["src/cloudforest/managers/table/hand-press.mjs", "lib"],
-	["src/cloudforest/managers/table/owl.mjs", "lib"],
-	["src/cloudforest/managers/table/play-session.mjs", "lib"],
-	["src/cloudforest/managers/table/table-scene.mjs", "lib"],
-	["src/cloudforest/views/rules/rule-fields.mjs", "lib"],
-	["src/cloudforest/views/rules/rule-sheet.mjs", "lib"],
-	["src/cloudsunset/managers/register/entry-details.mjs", "lib"],
-	["src/cloudsunset/managers/scene/heron-peck.mjs", "lib"],
-	["src/cloudsunset/managers/scene/numbers.mjs", "lib"],
+	["src/cloudforest/features/table/managers/hand-press.mjs", "lib"],
+	["src/cloudforest/features/table/managers/owl.mjs", "lib"],
+	["src/cloudforest/features/table/managers/play-session.mjs", "lib"],
+	["src/cloudforest/features/table/managers/table-scene.mjs", "lib"],
+	["src/cloudforest/features/rules/views/rule-fields.mjs", "lib"],
+	["src/cloudforest/features/rules/views/rule-sheet.mjs", "lib"],
+	["src/cloudsunset/engine/entry-details.mjs", "lib"],
+	["src/cloudsunset/features/scene/managers/heron-peck.mjs", "lib"],
 	["src/shared/adapters/offered-sizes.mjs", "lib"],
 	["src/shared/adapters/random.mjs", "lib"],
 ]);
 const SCRIPT = /\.(?:[cm]?js)$/;
 
 function sourceRole(file) {
-	const folder = DOMAIN_PATH.exec(file)?.[1];
+	const [, shelf, suffix] = FEATURE_PATH.exec(file) ?? [];
+	const featureRole = shelf ?? (suffix && suffix + "s");
+	const folder = featureRole ?? DOMAIN_PATH.exec(file)?.[1];
 	return (
 		ROLE_BY_FILE.get(file) ??
+		(/^src\/cloudforest\/features\/[^/]+\/views\//.test(file)
+			? "components"
+			: undefined) ??
 		ROLES[folder] ??
 		folder ??
 		(file.startsWith("src/") ? "features" : undefined)

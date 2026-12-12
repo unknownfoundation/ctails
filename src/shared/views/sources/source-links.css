@@ -99,7 +99,7 @@
 }
 
 /* On narrow answers the longest label can wrap while its outward mark stays with it. */
-@media (max-width: 24rem) {
+@media (--q-compact) {
 	.source-links-compact {
 		flex-wrap: nowrap;
 		align-items: stretch;
@@ -152,7 +152,7 @@
 p:not(.source-links):has(> a[href] ~ a[href]) > .source-link {
 	margin-block: calc((var(--target) - var(--s-6)) / 2);
 }
-@media (max-width: 24rem) {
+@media (--q-compact) {
 	/* Keep the two web search chips together on the narrow single-service verdict. */
 	.source-links-large:has(> :nth-child(3):last-child[data-web-search]) {
 		display: grid;

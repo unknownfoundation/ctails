@@ -2,10 +2,10 @@
 import { E } from "../../shared/lib/escape.mjs";
 import { endReviews } from "./end-reviews.mjs";
 import { readReviewCases } from "./content.mjs";
-import { DECK_BODY, renderBodyOpening } from "../views/body-opening.mjs";
-import { CLOSE } from "../views/document-close.mjs";
-import { renderFoot } from "../views/foot.mjs";
-import { renderDocumentHead } from "../views/document-head.mjs";
+import { DECK_BODY, renderBodyOpening } from "./body-opening.mjs";
+import { CLOSE } from "./document-close.mjs";
+import { renderFoot } from "./foot.mjs";
+import { renderDocumentHead } from "./document-head.mjs";
 
 export function reviewCases(buildStamp) {
 	const { title, cases, ends } = readReviewCases();

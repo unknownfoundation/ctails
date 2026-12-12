@@ -1,4 +1,5 @@
 // Cloud Forest contract cases for content.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -9,8 +10,10 @@ import {
 	findTableCard as tableCard,
 	assembleCard as wholeCard,
 } from "../../../src/cloudforest/pages/content.mjs";
-import { renderTableSetup as tableSetup } from "../../../src/cloudforest/views/setup/table-setup.mjs";
+import { renderTableSetup as tableSetup } from "../../../src/cloudforest/features/setup/views/table-setup.mjs";
 import { parse, walk } from "../../../scripts/check/html.mjs";
+
+initializePageInputs();
 describe("Forest content", () => {
 	it("the sample table names its areas, asks the next seat and joins a played card to its rank and service", () => {
 		const chips = [...walk(parse(tableSetup()))].filter(

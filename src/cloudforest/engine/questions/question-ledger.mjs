@@ -1,10 +1,13 @@
 // An opening spends an opportunity. Its verdict belongs to the answering seat.
+import {
+	VERDICT_RIGHT,
+	VERDICT_WRONG,
+	VERDICT_LATE,
+} from "../game-vocabulary.mjs";
 import { BANDS } from "../deck/deck-vocabulary.mjs";
 // Keeping the previous complete pass alongside the current one preserves the last use of every question.
 const RETAINED_QUESTION_PASSES = 2;
-export const RIGHT_VERDICT = "right";
-export const OPEN_QUESTION_PHASE = "question";
-const VERDICTS = Object.freeze([RIGHT_VERDICT, "wrong", "late"]);
+const VERDICTS = Object.freeze([VERDICT_RIGHT, VERDICT_WRONG, VERDICT_LATE]);
 
 export function admitQuestions(questions, attempts = []) {
 	const ids = new Set();
@@ -30,25 +33,6 @@ export function admitQuestions(questions, attempts = []) {
 	};
 }
 
-function groupAttemptsByQuestion(attempts) {
-	const byQuestion = new Map();
-	for (const attempt of attempts) {
-		const prior = byQuestion.get(attempt.questionId) ?? [];
-		prior.push(attempt);
-		byQuestion.set(attempt.questionId, prior);
-	}
-	return byQuestion;
-}
-
-// Each pass spends every question once before any question can return.
-function findNextQuestions(ledger) {
-	const asked = groupAttemptsByQuestion(ledger.attempts);
-	const questions = Object.values(ledger.questions);
-	const count = (question) => asked.get(question.id)?.length ?? 0;
-	const minimum = Math.min(...questions.map(count));
-	return questions.filter((question) => count(question) === minimum);
-}
-
 export function findQuestionCandidates(
 	ledger,
 	place,
@@ -59,27 +43,6 @@ export function findQuestionCandidates(
 		isAccepted ? isAccepted(question, place) : question.area === place.caption;
 	const available = findNextQuestions(ledger).filter(isEligible);
 	return findNearestBandQuestions(available, place, bands);
-}
-
-function findNearestBandQuestions(available, place, bands) {
-	const configured = bands[place.type];
-	const isPrintedNumberRule =
-		place.printedBand &&
-		configured.every((band) => band === "low" || band === "middle");
-	const requested =
-		isPrintedNumberRule && configured.includes(place.printedBand)
-			? place.printedBand
-			: BANDS.findLast((band) => configured.includes(band));
-	const requestedIndex = BANDS.indexOf(requested);
-	const nearestBands = [
-		...BANDS.slice(0, requestedIndex + 1).reverse(),
-		...BANDS.slice(requestedIndex + 1),
-	];
-	for (const band of nearestBands) {
-		const matches = available.filter((question) => question.band === band);
-		if (matches.length) return matches;
-	}
-	return [];
 }
 
 export function bindQuestion(table, id, random) {
@@ -202,4 +165,44 @@ export function verifyQuestionLedger(
 			pass++;
 		}
 	}
+}
+
+function groupAttemptsByQuestion(attempts) {
+	const byQuestion = new Map();
+	for (const attempt of attempts) {
+		const prior = byQuestion.get(attempt.questionId) ?? [];
+		prior.push(attempt);
+		byQuestion.set(attempt.questionId, prior);
+	}
+	return byQuestion;
+}
+
+// Each pass spends every question once before any question can return.
+function findNextQuestions(ledger) {
+	const asked = groupAttemptsByQuestion(ledger.attempts);
+	const questions = Object.values(ledger.questions);
+	const count = (question) => asked.get(question.id)?.length ?? 0;
+	const minimum = Math.min(...questions.map(count));
+	return questions.filter((question) => count(question) === minimum);
+}
+
+function findNearestBandQuestions(available, place, bands) {
+	const configured = bands[place.type];
+	const isPrintedNumberRule =
+		place.printedBand &&
+		configured.every((band) => band === "low" || band === "middle");
+	const requested =
+		isPrintedNumberRule && configured.includes(place.printedBand)
+			? place.printedBand
+			: BANDS.findLast((band) => configured.includes(band));
+	const requestedIndex = BANDS.indexOf(requested);
+	const nearestBands = [
+		...BANDS.slice(0, requestedIndex + 1).reverse(),
+		...BANDS.slice(requestedIndex + 1),
+	];
+	for (const band of nearestBands) {
+		const matches = available.filter((question) => question.band === band);
+		if (matches.length) return matches;
+	}
+	return [];
 }

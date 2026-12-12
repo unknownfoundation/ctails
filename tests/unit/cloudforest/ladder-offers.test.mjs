@@ -1,4 +1,5 @@
 // Every configured height is playable on a single-question Ladder.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
@@ -6,6 +7,8 @@ import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { selectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
 import { startBoardGame } from "./board-game-position.mjs";
 import { card } from "./fixtures.mjs";
+
+initializePageInputs();
 
 it("CS.06 a one-question area keeps every configured Ladder height", () => {
 	const rule = ruleBook.games.ladder;

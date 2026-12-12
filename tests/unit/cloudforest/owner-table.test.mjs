@@ -1,4 +1,5 @@
 // The owners' table, rules and setup cases use the shared scene and its live controls.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { compactStylesheet } from "../../lib/compact-stylesheet.mjs";
 import {
 	parseScript,
@@ -9,18 +10,20 @@ import {
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/managers/setup/areas.mjs";
-import "../../../src/cloudforest/managers/table/card-presses.mjs";
-import "../../../src/cloudforest/managers/table/clock-display.mjs";
-import "../../../src/cloudforest/managers/table/focus.mjs";
-import "../../../src/cloudforest/managers/table/owl-prompt.mjs";
-import pileMarkup from "../../../src/cloudforest/views/table/pile.mjs";
+import "../../../src/cloudforest/features/setup/managers/areas.mjs";
+import "../../../src/cloudforest/features/table/managers/card-presses.mjs";
+import "../../../src/cloudforest/features/table/managers/clock-display.mjs";
+import "../../../src/cloudforest/features/table/managers/focus.mjs";
+import "../../../src/cloudforest/features/table/managers/owl-prompt.mjs";
+import pileMarkup from "../../../src/cloudforest/features/table/views/pile.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import { TABLE_LAYOUT } from "../../../src/cloudforest/pages/page-settings.mjs";
-import { layoutTable } from "../../../src/cloudforest/managers/scene/table-layout.mjs";
+import { layoutTable } from "../../../src/cloudforest/features/table/managers/table-layout.mjs";
 import { parse, walk } from "../../../scripts/check/html.mjs";
+
+initializePageInputs();
 
 const app = new URL("../../../src/cloudforest/", import.meta.url);
 const read = (path) => {
@@ -31,7 +34,7 @@ const games = ["last-card", "collect", "ladder", "flash"];
 
 it("OW.08 rule illustrations have no card or icon shadow", () => {
 	assert.match(
-		read("views/rules/rules.css"),
+		read("features/rules/views/rules.css"),
 		/\.rule-picture :is\([^}]+\{[^}]*box-shadow:\s*none;[^}]*filter:\s*none/,
 	);
 });
@@ -54,7 +57,7 @@ it("OW.10 elapsed game time shows each second in HH:MM:SS", () => {
 		SECONDS_PER_MINUTE: 60,
 	};
 	runForestModules(
-		["managers/table/clock-display.mjs"],
+		["features/table/managers/clock-display.mjs"],
 		"\npaintElapsed=(_element,reading,duration)=>capture(reading,duration);" +
 			"\npaintTableClock({activeMs:751000}); paintTableClock({activeMs:752000});",
 		{
@@ -69,7 +72,7 @@ it("OW.10 elapsed game time shows each second in HH:MM:SS", () => {
 });
 
 it("OW.11 the revealed answer keeps the highlight and the footer gap", () => {
-	const css = read("views/table/question.css");
+	const css = read("features/table/views/question.css");
 	assert.doesNotMatch(
 		css,
 		/\[data-revealed\][^{]*h2\.ask[^}]+background:\s*transparent/,
@@ -81,7 +84,7 @@ it("OW.11 the revealed answer keeps the highlight and the footer gap", () => {
 });
 
 it("OW.12 Ladder uses the owl’s table place, and on a wide screen its speech is placed as Last card’s", () => {
-	const css = read("views/table/table.css");
+	const css = read("features/table/views/table.css");
 	assert.doesNotMatch(css, /data-engine="ladder"\] \.table-owl\s*\{/);
 	assert.doesNotMatch(css, /--ladder-w/);
 });
@@ -90,9 +93,9 @@ it("OW.13 every game can replay the timed speech by pressing the owl", () => {
 	const nodes = (path) =>
 		[...scriptNodes(parseScript(read(path), path))].map(({ node }) => node);
 	const presses = [
-		"managers/table/card-names.mjs",
-		"managers/table/card-presses.mjs",
-		"managers/scene/creature-motion.mjs",
+		"features/table/managers/card-names.mjs",
+		"features/table/managers/card-presses.mjs",
+		"features/table/managers/creature-motion.mjs",
 	].flatMap(nodes);
 	const calls = (branch, name) =>
 		[...scriptNodes(branch)].some(
@@ -108,7 +111,7 @@ it("OW.13 every game can replay the timed speech by pressing the owl", () => {
 				calls(node.consequent, "showTableSpeech"),
 		),
 	);
-	const speech = nodes("managers/table/owl-prompt.mjs");
+	const speech = nodes("features/table/managers/owl-prompt.mjs");
 	assert.ok(
 		speech.some(
 			(node) =>
@@ -163,7 +166,7 @@ it("OW.14 the wide table uses the same hedgehog and mushroom places across every
 });
 
 it("OW.15 Ladder’s caption has the same width before and during the lift", () => {
-	const css = read("views/table/seat.css");
+	const css = read("features/table/views/seat.css");
 	assert.match(
 		css,
 		/data-engine="ladder"\] \.seat \.hand:not\(\[data-hand-scroll\]\) > li:not\(:last-child\) \.caption/,
@@ -194,16 +197,19 @@ it("OW.16 the three hand games use the same laid tilt under overlap", () => {
 
 it("OW.18 the game button opens the first setting directly and keeps a separate Rules link", () => {
 	assert.match(
-		read("managers/setup/setup.mjs"),
+		read("features/setup/managers/setup.mjs"),
 		/setGame\(game\);\s*openSet\(1, opener\)/,
 	);
 	// the rules are a page of their own, reached by a link on the game's card
-	assert.match(read("views/setup/game-choice.mjs"), /class="g-rules"/);
-	assert.doesNotMatch(read("views/rules/rules.mjs"), /class="btn r-next"/);
+	assert.match(read("features/setup/views/game-choice.mjs"), /class="g-rules"/);
+	assert.doesNotMatch(
+		read("features/rules/views/rules.mjs"),
+		/class="btn r-next"/,
+	);
 });
 
 it("OW.19 the gold outline of the deck button and the front of the stack have the same transform", () => {
-	const css = read("views/table/card.css");
+	const css = read("features/table/views/card.css");
 	assert.match(
 		css,
 		/\.stack :is\(\.cb:nth-child\(3\), #draw-card\)\s*\{[^}]*translate/,
@@ -223,7 +229,7 @@ it("the visible owl reads the scene prompt even when handed retired deck fields"
 	const prompt = { parentElement: { classList: { contains: () => true } } };
 	const tableScene = { plates: { one: { keys: [2] } } };
 	const paint = runForestModules(
-		["managers/table/owl-prompt.mjs"],
+		["features/table/managers/owl-prompt.mjs"],
 		"\npaintTableOwl",
 		{
 			tableScene,
@@ -302,10 +308,10 @@ it("the visible owl reads the scene prompt even when handed retired deck fields"
 
 it("setup opens on the configured two seats in every game that allows two, a replay and an address keeping theirs", () => {
 	const openingSeats = runForestModules(
-		["managers/setup/areas.mjs"],
+		["features/setup/managers/areas.mjs"],
 		"openingSeats",
 		{},
-		{ skipInitializers: ["managers/setup/areas.mjs"] },
+		{ skipInitializers: ["features/setup/managers/areas.mjs"] },
 	);
 	const preferred = JSON.parse(read("config/site.json")).seats.chosen;
 	assert.equal(preferred, "2");
@@ -354,7 +360,7 @@ it("Escape with nothing open over the table pauses it and from the pause plays o
 	) => {
 		sent.length = 0;
 		const toggle = runForestModules(
-			["managers/table/card-presses.mjs"],
+			["features/table/managers/card-presses.mjs"],
 			"toggleTablePause",
 			{
 				playing: { table: { covers, endReason, phase } },
@@ -364,7 +370,7 @@ it("Escape with nothing open over the table pauses it and from the pause plays o
 				sendPlay: (type) => sent.push(type),
 				resumePlaying: () => sent.push("resume"),
 			},
-			{ skipInitializers: ["managers/table/card-presses.mjs"] },
+			{ skipInitializers: ["features/table/managers/card-presses.mjs"] },
 		);
 		return [toggle(), [...sent]];
 	};
@@ -403,7 +409,10 @@ it("RM.03 Escape pause and resume return focus to the same card after the hand r
 		},
 	};
 	const pressEscape = runForestModules(
-		["managers/table/focus.mjs", "managers/table/card-presses.mjs"],
+		[
+			"features/table/managers/focus.mjs",
+			"features/table/managers/card-presses.mjs",
+		],
 		`
     visiblePlayTarget=element=>Boolean(element);
     focusPlay=element=>record(element);
@@ -414,7 +423,7 @@ it("RM.03 Escape pause and resume return focus to the same card after the hand r
     }
   `,
 		{ ...sandbox, record: (element) => restored.push(element) },
-		{ skipInitializers: ["managers/table/card-presses.mjs"] },
+		{ skipInitializers: ["features/table/managers/card-presses.mjs"] },
 	);
 	pressEscape();
 	assert.equal(restored[0], remounted);
@@ -448,7 +457,7 @@ it("the corner’s suit sign is filled in its card’s colour with white lines a
 			suit,
 		);
 	}
-	const css = read("views/table/card.css");
+	const css = read("features/table/views/card.css");
 	assert.match(
 		css,
 		/\.suit-shape \{ fill: var\(--c\); stroke: var\(--paper\); \}/,
@@ -476,7 +485,7 @@ it("Flash’s kinds wear the suit of their colour: what a cone, how a leaf, when
 			kind,
 		);
 	}
-	const css = read("views/table/card.css");
+	const css = read("features/table/views/card.css");
 	for (const [kind, suit] of [
 		["what", "cone"],
 		["how", "leaf"],
@@ -497,10 +506,10 @@ it("a joker’s corner is a star alone, on Last card and Collect, while its spok
 	const words = JSON.parse(read("locales/card.json"));
 	assert.equal(words.jokerMark, "★");
 	const { renderLastCardFace: lastCardFace } = await import(
-		resolveSourceUrl(new URL("views/table/last-card-face.mjs", app))
+		resolveSourceUrl(new URL("features/table/views/last-card-face.mjs", app))
 	);
 	const { collectFace } = await import(
-		resolveSourceUrl(new URL("views/table/collect-face.mjs", app))
+		resolveSourceUrl(new URL("features/table/views/collect-face.mjs", app))
 	);
 	const word = (key) =>
 		({ "card.jokerMark": "★", "card.joker": "Joker" })[key] ?? key;
@@ -537,7 +546,7 @@ it("the deck count stays inside the front back and the follow disc belongs to th
 });
 
 it("every owl line is set in one face and weight: the cloud sets it, and no line inside sets its own", () => {
-	const css = read("views/table/table.css");
+	const css = read("features/table/views/table.css");
 	// the table's owl and the pause's owl speak in one bubble, set in one place
 	assert.match(
 		css,
@@ -565,7 +574,7 @@ it("every owl line, the deal’s and any without a short form included, is shown
 		question: { seats: ["b"] },
 	};
 	const page = runForestModules(
-		["managers/table/owl-prompt.mjs"],
+		["features/table/managers/owl-prompt.mjs"],
 		"\nshowTableSpeech=()=>{};({paintDealOwl,paintShortOwl})",
 		{
 			table: {},
@@ -604,13 +613,13 @@ it("every owl line, the deal’s and any without a short form included, is shown
 
 it("every suit sign, the deck\u2019s badge and the owl\u2019s cloud included, is filled in its suit\u2019s colour with white lines", () => {
 	assert.match(
-		read("views/table/card.css"),
+		read("features/table/views/card.css"),
 		/\.suit-shape \{ fill: var\(--c\); stroke: var\(--paper\); \}/,
 	);
 });
 
 it("S1.07 the hand rise follows hover or visible keyboard focus", () => {
-	const css = read("views/table/seat.css");
+	const css = read("features/table/views/seat.css");
 	assert.doesNotMatch(css, /[^{}]*:focus-within[^{}]*\{[^}]*--raise/);
 	assert.match(
 		css,
@@ -619,14 +628,14 @@ it("S1.07 the hand rise follows hover or visible keyboard focus", () => {
 });
 
 it("the shared seat stylesheet leaves the deck controls to their owning stylesheet", () => {
-	assert.doesNotMatch(read("views/table/seat.css"), /#draw-card\b/);
-	const deckControls = read("views/table/collect.css");
+	assert.doesNotMatch(read("features/table/views/seat.css"), /#draw-card\b/);
+	const deckControls = read("features/table/views/collect.css");
 	assert.match(deckControls, /#draw-card:focus-visible/);
 	assert.match(deckControls, /#draw-card:enabled[^{}]*\{[^}]*--edge-play/);
 });
 
 it("S1.08 enabled faces in a hand and the current plate use the playable edge; an action card's rim steps inside it; Flash's board carries none", () => {
-	const css = read("views/table/seat.css");
+	const css = read("features/table/views/seat.css");
 	for (const selector of [
 		".pick:enabled > .card",
 		'.seat[aria-current="true"] .plate',
@@ -647,13 +656,13 @@ it("S1.08 enabled faces in a hand and the current plate use the playable edge; a
 		/\.pick:enabled > \.last-card-face:has\(\.effect-corner\)::before \{ inset: var\(--edge-play\); \}/,
 	);
 	assert.match(
-		read("views/table/flash.css"),
+		read("features/table/views/flash.css"),
 		/\.table\[data-game="flash"\] \.card \{ outline: none; \}/,
 	);
 });
 
 it("S1.14 free-standing signs inherit their suit fill and white line", () => {
-	const css = read("views/table/card.css");
+	const css = read("features/table/views/card.css");
 	for (const [file, suits] of [
 		["sprite", ["cone", "leaf", "acorn", "mushroom"]],
 	]) {
@@ -672,9 +681,10 @@ it("S1.14 free-standing signs inherit their suit fill and white line", () => {
 		css,
 		/\.suit-shape \{ fill: var\(--c\); stroke: var\(--paper\); \}/,
 	);
-	assert.match(read("views/table/pile.mjs"), /data-suit=.*suitShape/);
+	assert.match(read("features/table/views/pile.mjs"), /data-suit=.*suitShape/);
 	assert.match(
-		read("managers/scene/award-timing.mjs") + read("managers/table/ending.mjs"),
+		read("features/ending/managers/award-timing.mjs") +
+			read("features/ending/managers/ending.mjs"),
 		/rank.dataset.suit = suit;[\s\S]*?class="sign"/,
 	);
 });

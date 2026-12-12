@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { cards, game } from "./sheet-table.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import { buildScene as sceneOf } from "../../../src/cloudforest/managers/table/table-scene.mjs";
+import { buildScene as sceneOf } from "../../../src/cloudforest/features/table/managers/table-scene.mjs";
 import { shared } from "./sheet-table.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/engine/games/game-collect.mjs";
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";

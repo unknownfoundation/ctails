@@ -16,7 +16,7 @@ export function resolveSourcePageAddress(address) {
 	return url && isAwsHost(url.hostname) ? address.slice(0, fragment) : address;
 }
 
-export function checkSourceAddress(address) {
+export function requireSourceAddress(address) {
 	if (
 		typeof address !== "string" ||
 		!address ||

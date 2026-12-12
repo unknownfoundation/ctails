@@ -37,8 +37,8 @@ The selector prints builds, generated documents, unit files, checks and browser 
 From a source archive, go directly to [Unit Tests](#unit-tests) and [The Checks](#the-checks). Use the JSON option to pass the plan to another tool.
 
 ```sh
-npm run test:select
-npm run test:select -- HEAD^..HEAD
+node scripts/test/tests-for-change.mjs
+node scripts/test/tests-for-change.mjs HEAD^..HEAD
 ```
 
 The selector follows imports from unit files and looks up resource consumers in the build manifests. It also accounts for local data and registries that tests read without importing them. Prepare a built reference when the plan calls for one. Run the npm commands the selector prints, in the order it prints them; set `REFERENCE` to a prepared build when the plan calls for a comparison. The change plan can recommend the separate [Forest played-game command](../cloudforest/played-games.md).
@@ -89,13 +89,13 @@ Update the page registry before checking a changed state or address. A move that
 
 ## Unit Tests
 
-The unit suite covers product behaviour, checks and tools. The build suite exercises isolated builds, product output and the records behind the output. The unit suite runs from a checkout with Node.js alone, and the build suite builds the applications before reading their output. It restores the distributions when it prepares its own build. `npm test` runs both suites, the Git tests and the browser groups selected by the change. A loader-only selection runs the loader fixture without product acceptance. The focused `npm run browser:suite -- all` command runs Look, Forest table and the built addresses. Both browser entry points require Chrome or Chromium. `npm run test:git` requires Git.
+The unit suite covers product behaviour, checks and tools. The build suite exercises isolated builds, product output and the records behind the output. The unit suite runs from a checkout with Node.js alone, and the build suite builds the applications before reading their output. It restores the distributions when it prepares its own build. `npm test -- change` runs both suites, the Git tests and the browser groups selected by the change. A loader-only selection runs the loader fixture without product acceptance. The focused `node scripts/test/browser.mjs all` command runs Look, Forest table and the built addresses. Both browser entry points require Chrome or Chromium. `node scripts/test/git.mjs` requires Git.
 
 ```sh
-npm run test:suite -- unit
-npm run test:suite -- build
-npm test
-npm run test:file -- tests/unit/shared/random.test.mjs
+npm test -- unit
+node scripts/test/suites.mjs build
+npm test -- change
+node scripts/build/node-version.mjs && node --test tests/unit/shared/random.test.mjs
 ```
 
 The [seeded-draw tests](../../tests/unit/shared/random.test.mjs) give a starting point for a unit test. In this example, a deliberately reduced expectation makes the length assertion fail. The `not ok` entry names the case. The stack identifies the assertion.
@@ -202,7 +202,7 @@ The catalogue groups checks by what they hold. Build an app before a check of it
 | Repository | `layout` | Code files open with a header and keep imports and named constants in declaration order. |
 | Repository | `leftovers` | Script and template literals are checked for copies of content, locale and configuration strings. |
 | Repository | `magic` | Styles use tokens for measured values and scripts use named constants for numbers outside the allowed forms. |
-| Repository | `mentions` | Markdown outside the documentation tree, source comments and literal diagnostics avoid dates, history, work markers and checkout names; only the folder `.tmp` and the tools' fallback `.tmp/scratch` may be named. |
+| Repository | `mentions` | Documents, source comments and literal diagnostics avoid dates, history, work markers and checkout names; only the folder `.tmp` and the tools' fallback `.tmp/scratch` may be named. |
 | Repository | `names` | File, folder, key and style names follow the naming conventions and the glossary. |
 | Other Checks | `action-labels` | Refuse explicit start alignment on button labels. The address suite measures the applied layout. |
 | Other Checks | `answered-card-history` | Refuse feature hooks, controls, labels and assets that erase records of answered cards. |
@@ -249,12 +249,16 @@ The target check matches a set of control selectors and reads their declared CSS
 
 The weight check counts first-load resources and excludes fonts and images marked for lazy loading. Its [budgets](../../scripts/check/weight/budgets.json) and [held sites](../../scripts/check/weight/sites.json) state the limits and coverage. Sunset has a higher first-load limit for the artwork in its expanded groups. The check enforces the default limit on each loader part and fails when a declared part is missing.
 
+## Playwright Smoke
+
+Run `npm test -- smoke` after installing Chromium with `npx playwright install chromium`. The smoke suite builds the sites, serves them over loopback and opens each home page at 1440 pixels and at 360 pixels with touch. A page error or a failed navigation fails the run. Review the axe findings for each site and project in `reports/smoke/`.
+
 ## Browser and File Runners
 
 These runners observe different evidence. Use the built distribution for each affected app. For browser runs, put Chrome or Chromium on the command search path or point `CHROME` at its executable. The browser suite accepts a debugging port through `--port=N`. The Look and table suites also read their port from the environment for direct test-file runs. The Look and table suites share one Chrome port, so the browser runner passes `--test-concurrency=1` to Node itself and runs their files one at a time; a caller's own concurrency flag cannot lift it. `node scripts/test/browser.mjs <look|table|all> --dry-run` prints the Node arguments of each command it would run, as one JSON line each, and starts nothing.
 
 ```sh
-npm run browser:suite -- table --port=9700
+node scripts/test/browser.mjs table --port=9700
 ```
 
 | Runner | Evidence |
@@ -322,7 +326,7 @@ FOREST_TEST_BUILD="$CURRENT" node tests/addresses/run.mjs cloudforest
 Use the same product and different debugging ports for manual shards. The shard wrapper also accepts the address suite and the whole product set.
 
 ```sh
-npm run browser:shards -- addresses all --shards=3
+node tests/lib/shards.mjs addresses all --shards=3
 ```
 
 ### Page and Tree Comparisons
@@ -336,10 +340,10 @@ Build both versions before comparing them. Set the reference to a separate site 
 Moved paths appear as added and missing files. The drop option excludes a named attribute from text comparison.
 
 ```sh
-npm run test:pages -- cloudsoup --against="$REFERENCE"
-npm run test:tree -- "$REFERENCE/dist/cloudsoup/index.html" dist/cloudsoup/index.html
-npm run test:tree -- cloudsoup --against="$REFERENCE" --list=reports/addresses/soup-tree-changes.txt
-npm run browser:frames -- cloudsoup --against="$REFERENCE" --only=reports/addresses/soup-tree-changes.txt
+node tests/pages/run.mjs cloudsoup --against="$REFERENCE"
+node tests/pages/same-tree.mjs "$REFERENCE/dist/cloudsoup/index.html" dist/cloudsoup/index.html
+node tests/pages/same-tree.mjs cloudsoup --against="$REFERENCE" --list=reports/addresses/soup-tree-changes.txt
+node tests/frames/run.mjs cloudsoup --against="$REFERENCE" --only=reports/addresses/soup-tree-changes.txt
 ```
 
 For a move that must preserve bytes, require the expected file count to be positive and every file to be in the byte-identical count. The text-equivalent, differing, added and missing counts must all be zero.
@@ -366,8 +370,8 @@ The default Soup frame sample records why each page appears. It covers forms of 
 To find the pages to compare, build both versions. Set `REFERENCE` to the reference site root, the directory containing its built apps. A changed-page list includes current pages with different bytes or a changed local resource. It follows declared runtime resources as well as stylesheets, fonts, scripts and images. Removed pages are reported separately because the current build has no state to open for them. List writers create their parent folders under `reports/addresses/`. The selector gives each product a stable list there. For concurrent reviews of the same product, use different list filenames and pass each one on with `--only`.
 
 ```sh
-npm run test:changed-pages -- cloudsoup --against="$REFERENCE" --list=reports/addresses/changed-cloudsoup.txt
-npm run browser:frames -- cloudsoup --all --against="$REFERENCE" --only=reports/addresses/changed-cloudsoup.txt
+node scripts/test/changed-pages.mjs cloudsoup --against="$REFERENCE" --list=reports/addresses/changed-cloudsoup.txt
+node tests/frames/run.mjs cloudsoup --all --against="$REFERENCE" --only=reports/addresses/changed-cloudsoup.txt
 ```
 
 Exit `0` means the page comparison finishes, including when its list is empty. Exit `2` means a build or reference cannot be read. An empty selection reports zero work. Read the comparison counts before relying on the result.
@@ -385,7 +389,7 @@ Exit `0` means the selected work matched, `1` means different, `2` means incompl
 Presses sweeps controls on plain addresses by default. Use `--all-states` or `--only-states` to select registered state addresses. Give an exact address with its query or fragment, or a file with one address per line. A case must match both filters when you give page and address lists together.
 
 ```sh
-npm run browser:presses -- cloudforest --views=360 --against="$REFERENCE" --only-states='cloudforest/index.html?screen=end'
+node tests/presses/run.mjs cloudforest --views=360 --against="$REFERENCE" --only-states='cloudforest/index.html?screen=end'
 ```
 
 The filter applies before sharding. The runner reports addresses with no enabled sweep or scene before opening a browser. Use `--no-scenes` for sweep cases alone. A control list that changes between fresh loads is unsteady. The sweep stops there because the press positions can shift. Failed loads and script errors count as broken.
@@ -393,7 +397,7 @@ The filter applies before sharding. The runner reports addresses with no enabled
 Manual shards take the same flags and selection, one index from `1` through the shard count, and distinct ports. Page path and state order assign cases round robin. Each address stays in one shard. A shard can report zero work.
 
 ```sh
-npm run browser:shards -- frames all --against="$REFERENCE" --all --shards=3 --port=9250 --only=reports/addresses/changed-cloudsoup.txt
+node tests/lib/shards.mjs frames all --against="$REFERENCE" --all --shards=3 --port=9250 --only=reports/addresses/changed-cloudsoup.txt
 ```
 
 The wrapper reads each shard's count line, totals the work, reports completed shards and returns the highest exit code.
@@ -412,8 +416,8 @@ The runner counts deliberately invisible fields separately. This covers hidden o
 The proof runner exercises planted overflow, right and bottom clipping, ancestor and descendant clipping, fully cut-off fields and collapsed fields. It also checks a fixture that passes and lookalikes such as scroll boxes, intentionally hidden text and overflow unrelated to the marked field. The proof expects exactly the planted findings at every width. Geometry sees the settled view reached by address. Run geometry again after any press or update that changes the layout.
 
 ```sh
-npm run browser:geometry -- cloudsunset
-npm run browser:geometry-proof
+node tests/geometry/run.mjs cloudsunset
+node tests/geometry/prove.mjs
 ```
 
 The summary gives states, views, fields read, unseen fields and findings. Exit `0` means no findings, `1` means findings, `2` means invalid arguments or no state, and `3` means the browser fails.
@@ -429,7 +433,7 @@ The runner builds a fixture of named parts with the production part writer. It o
 | Checksum mismatch | The page names the mismatch and gives the caller no content. |
 
 ```sh
-npm run browser:loader
+node tests/loader/run.mjs
 ```
 
 The count line gives cases per origin, total cases, passed and failed. Exit `0` means all pass. Exit `1` means a case fails. Exit `3` means a browser or file failure. Pass `--loader` a fixture copy to plant a loader fault. This fixture checks the loader contract. Weight checks and product-specific browser runs cover resource budgets and how each product draws the loading states.
@@ -439,7 +443,7 @@ The count line gives cases per origin, total cases, passed and failed. Exit `0` 
 Build the four public products before auditing their styles against the family scale. The audit prints the measured spacing, type, radii, durations and curves, and the nearest scale step for a value outside it. Its count line reports uses and off-scale values by product.
 
 ```sh
-npm run inventory:style-audit -- --only=cloudsoup --totals
+node scripts/inventory/style-audit/audit.mjs --only=cloudsoup --totals
 ```
 
 Use the colours option for palette and token usage. [Commands](commands.md#tests-and-checks)
@@ -468,7 +472,7 @@ node scripts/look/capture-table-layout.mjs --out=reports/frames/table --base=htt
 Run the look suite with a frame output folder to save the Family key actions screenshots before and after each action at both widths. Leaving the folder unset disables keyboard screenshots.
 
 ```sh
-PAGE_KEY_FRAMES=reports/frames/keyboard npm run browser:suite -- look
+PAGE_KEY_FRAMES=reports/frames/keyboard node scripts/test/browser.mjs look
 ```
 
 ### Review Differences
@@ -487,7 +491,7 @@ Frame, press and motion runs save differences to a folder under `reports/frames/
 4. Mark the group **worse**, **same** or **better** and add a note. Export the JSON verdicts next to the page. The export preserves the groups and pair IDs, including hidden groups.
 
 ```sh
-npm run browser:review -- "$REVIEW"
+node tests/lib/review-page.mjs "$REVIEW"
 ```
 
 Geometry and tree comparison report text evidence. For before and after frames of a visible product change, use the [Change Journal](changes.md).
@@ -499,6 +503,6 @@ Repeat one case to check whether it agrees with itself. Confirm its reference ad
 The browser suite's dry run prints the selected command arguments without starting Chrome. The frames runner starts a worker for each selected comparison. The worker takes the port, paired build roots and a page registry or standard input.
 
 ```text
-npm run browser:suite -- all --dry-run
+node scripts/test/browser.mjs all --dry-run
 node tests/frames/same.mjs <port> <left> <right> <pages.json|->
 ```

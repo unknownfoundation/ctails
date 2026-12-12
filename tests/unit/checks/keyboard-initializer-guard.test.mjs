@@ -1,7 +1,7 @@
 // Equivalent forms: literal and computed refusal; bare-return and block-return guard; named and namespace imports;
 // named/aliased calls, and member or bare global key listeners. A default import of the manager cannot link: it has no default export.
 // Site contracts: Balloon adapters/core.mjs:51,59 and Forest board-page.mjs:44,48 return booleans;
-// Soup reference-page.mjs:134-166 and Sunset chronology/core.mjs:104-127 return void.
+// The Soup and Sunset page adapters return void.
 // Every product must stop before binding keys if its initializer can refuse.
 import assert from "node:assert/strict";
 import { after, it } from "node:test";
@@ -39,8 +39,8 @@ function checkStart({
 for (const [site, core, initialize] of [
 	["cloudballoon", "adapters/core.mjs", "initializeQuizPage"],
 	["cloudforest", "board-page.mjs", "initializeBoardPage"],
-	["cloudsoup", "reference-page.mjs", "initializeReferencePage"],
-	["cloudsunset", "chronology/core.mjs", "initializeRegister"],
+	["cloudsoup", "adapters/reference-page.mjs", "initializeReferencePage"],
+	["cloudsunset", "adapters/register-page.mjs", "initializeRegister"],
 ]) {
 	for (const [behavior, start, code] of [
 		["refuses an unguarded initializer", `${initialize}(); bindKeyboard();`, 1],
@@ -159,8 +159,8 @@ for (const [site, core, initialize] of [
 }
 
 for (const [site, core, initialize] of [
-	["cloudsoup", "reference-page.mjs", "initializeReferencePage"],
-	["cloudsunset", "chronology/core.mjs", "initializeRegister"],
+	["cloudsoup", "adapters/reference-page.mjs", "initializeReferencePage"],
+	["cloudsunset", "adapters/register-page.mjs", "initializeRegister"],
 ]) {
 	for (const [start, expected] of [
 		[`${initialize}(); bindKeyboard();`, 0],
@@ -207,13 +207,13 @@ for (const [site, core, initialize, refusal] of [
 	],
 	[
 		"cloudsoup",
-		"reference-page.mjs",
+		"adapters/reference-page.mjs",
 		"initializeReferencePage",
 		'document.querySelector(".required");',
 	],
 	[
 		"cloudsunset",
-		"chronology/core.mjs",
+		"adapters/register-page.mjs",
 		"initializeRegister",
 		'document.getElementById("required");',
 	],

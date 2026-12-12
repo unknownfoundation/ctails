@@ -1,10 +1,13 @@
 // Checks the Forest catalogue, routes and storage contract.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { resolveSourceUrl, listSourceMembers } from "../../lib/roots.mjs";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
-import { renderGameChoice as gameChoice } from "../../../src/cloudforest/views/setup/game-choice.mjs";
+import { renderGameChoice as gameChoice } from "../../../src/cloudforest/features/setup/views/game-choice.mjs";
+
+initializePageInputs();
 
 const forest = "src/cloudforest/";
 const read = (path) => readFileSync(resolveSourceUrl(path), "utf8");

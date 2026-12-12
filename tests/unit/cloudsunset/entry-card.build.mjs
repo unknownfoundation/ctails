@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
-import { GROUP_AHEAD as STATE_AHEAD } from "../../../src/cloudsunset/chronology/register-vocabulary.mjs";
-import { renderEntryCard as renderCard } from "../../../src/cloudsunset/views/register/entry-card.mjs";
+import { GROUP_AHEAD as STATE_AHEAD } from "../../../src/cloudsunset/consts/register-vocabulary.mjs";
+import { renderEntryCard as renderCard } from "../../../src/cloudsunset/pages/render-entry-card.mjs";
 
 const app = new URL("../../../src/cloudsunset/", import.meta.url);
 const read = (path) =>

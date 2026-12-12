@@ -5,7 +5,7 @@ import {
 	areaById,
 	cardById as byId,
 } from "../../../src/cloudsoup/pages/read-reference.mjs";
-import { renderServiceCard as service } from "../../../src/cloudsoup/views/reference/service-card.mjs";
+import { renderServiceCard as service } from "../../../src/cloudsoup/features/reference/views/service-card.mjs";
 import { parse, walk } from "../../../scripts/check/html.mjs";
 
 const EBS = byId.get("amazon-ebs");

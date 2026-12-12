@@ -1,5 +1,5 @@
 // Elapsed time advances only while the current question is running.
-import { bindQuizSetup } from "./quiz-setup.mjs";
+import { buildQuizSetup } from "./quiz-setup.mjs";
 
 export const MS_PER_SECOND = 1000;
 
@@ -11,10 +11,10 @@ export function durationMs(seconds, rules) {
 
 // The clock entry supplies its duration check when callers choose a length and time.
 export function setup(options) {
-	return bindQuizSetup(durationMs).setup(options);
+	return buildQuizSetup(durationMs).setup(options);
 }
 export function lengthPreference(rules, requested) {
-	return bindQuizSetup(durationMs).lengthPreference(rules, requested);
+	return buildQuizSetup(durationMs).lengthPreference(rules, requested);
 }
 
 export function crossings({ before, after, rules, signalsSent, signalAt }) {

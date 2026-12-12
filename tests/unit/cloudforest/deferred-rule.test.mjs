@@ -20,7 +20,9 @@ it("the deferred board has its own acyclic module entry and public script addres
 	assert.equal(scripts.deferred?.out, "cloudforest/board-views.js");
 	const views = browserModulePaths(root, scripts.deferred.entry);
 	assert.ok(views.includes("src/cloudforest/engine/games/game-last-card.mjs"));
-	assert.ok(views.includes("src/cloudforest/managers/scene/table-layout.mjs"));
+	assert.ok(
+		views.includes("src/cloudforest/features/table/managers/table-layout.mjs"),
+	);
 	assert.ok(!views.includes("src/cloudforest/app.mjs"));
 });
 
@@ -30,7 +32,9 @@ it("the opening board imports its actual modules but leaves scheduled rules and 
 	assert.equal(scripts.entry, "src/cloudforest/app.mjs");
 	const opening = browserModulePaths(root, scripts.entry);
 	assert.ok(
-		opening.includes("src/cloudforest/managers/table/table-opening.mjs"),
+		opening.includes(
+			"src/cloudforest/features/table/managers/table-opening.mjs",
+		),
 	);
 	assert.ok(!opening.includes(scripts.deferred.entry));
 	for (const name of ["last-card", "ladder", "flash"])
@@ -38,17 +42,19 @@ it("the opening board imports its actual modules but leaves scheduled rules and 
 			!opening.includes("src/cloudforest/engine/games/game-" + name + ".mjs"),
 		);
 	assert.ok(
-		!opening.includes("src/cloudforest/managers/scene/table-layout.mjs"),
+		!opening.includes(
+			"src/cloudforest/features/table/managers/table-layout.mjs",
+		),
 	);
 });
 
 it("the Forest module boundaries expose the full names of their owned browser bindings", async () => {
 	const core = await import("../../../src/cloudforest/board-page.mjs");
 	const hooks = await import(
-		"../../../src/cloudforest/managers/table/dom-hooks.mjs"
+		"../../../src/cloudforest/consts/table-markup.mjs"
 	);
 	const tokens = await import(
-		"../../../src/cloudforest/managers/scene/token-reads.mjs"
+		"../../../src/cloudforest/features/table/managers/token-reads.mjs"
 	);
 	assert.ok(
 		"pageDocument" in core &&

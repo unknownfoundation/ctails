@@ -3,7 +3,7 @@ lefthook: node node_modules/lefthook/bin/index.js
 pre-commit:
   jobs:
     - name: format
-      run: npm run format:staged
+      run: node scripts/check/biome/format-staged.mjs
       stage_fixed: true
     - name: check
       run: npm run check

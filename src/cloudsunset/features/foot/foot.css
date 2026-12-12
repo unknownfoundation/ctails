@@ -1,0 +1,95 @@
+/* The foot: this page's scene of the sun set and the heron asleep, and the family's foot under it. */
+.site-foot {
+	background: var(--ground);
+	color: var(--ink-soft);
+}
+/* two bands up to the scene's top; the half sun stands clear inside them */
+.close-scene {
+	position: relative;
+	height: var(--close-h);
+	overflow: hidden;
+	background: linear-gradient(
+		to top,
+		var(--ground) 0 var(--s-6),
+		var(--violet) var(--s-6) calc(var(--s-6) + var(--band-h) / 2),
+		var(--band) calc(var(--s-6) + var(--band-h) / 2)
+	);
+}
+/* the scene: the sun half set, its light on the ground, the heron asleep */
+.foot-sun {
+	position: absolute;
+	left: 50%;
+	bottom: var(--s-6);
+	width: var(--close-sun);
+	height: calc(var(--close-sun) / 2);
+	margin-left: calc(var(--close-sun) / -2);
+	border-radius: var(--r-round) var(--r-round) 0 0;
+	background: var(--coral);
+	transform: scaleY(calc(var(--rise-f) * 0.7 + 0.15));
+	transform-origin: bottom center;
+	-webkit-mask: linear-gradient(
+		to top,
+		transparent 0 var(--st-1),
+		var(--mask) var(--st-1) var(--st-2),
+		transparent var(--st-2) var(--st-3),
+		var(--mask) var(--st-3)
+	);
+	mask: linear-gradient(
+		to top,
+		transparent 0 var(--st-1),
+		var(--mask) var(--st-1) var(--st-2),
+		transparent var(--st-2) var(--st-3),
+		var(--mask) var(--st-3)
+	);
+}
+.foot-ground {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: var(--s-6);
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: var(--s-1);
+}
+.foot-ray {
+	display: block;
+	height: var(--ray-h);
+	border-radius: var(--r-round);
+	background: var(--coral);
+}
+.foot-ray.ray-long {
+	width: calc(var(--close-sun) * 0.6);
+}
+.foot-ray.ray-middle {
+	width: calc(var(--close-sun) * 0.36);
+}
+.foot-ray.ray-short {
+	width: calc(var(--close-sun) * 0.14);
+}
+.close-heron {
+	position: absolute;
+	right: var(--heron-r);
+	bottom: var(--s-6);
+	height: var(--heron-w);
+	width: auto;
+	display: block;
+}
+.close-heron .heron-asleep {
+	opacity: 1;
+}
+/* Keep the leaving mark beside the maker's name, and preserve a full touch target without adding list padding on a phone. */
+.ft-maker .leaving-mark {
+	margin-inline-start: var(--s-1);
+}
+@media (--q-under-desktop) {
+	.ft-maker-li {
+		padding-block: 0;
+	}
+	.ft-maker {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--target);
+	}
+}

@@ -27,7 +27,7 @@ For example, to give Soup its own skip label, add the product key and value to t
 "exampleLabel": "Skip to the reference"
 ```
 
-1. Open the [Soup page template](../../src/cloudsoup/views/page.mjs) and replace the skip link’s word key in both its text and its source mark.
+1. Open the [Soup page template](../../src/cloudsoup/pages/page.mjs) and replace the skip link’s word key in both its text and its source mark.
 
    ```html
    <a class="skip" href="#main" data-label="panel.exampleLabel">${renderWord("panel.exampleLabel")}</a>
@@ -36,14 +36,14 @@ For example, to give Soup its own skip label, add the product key and value to t
 2. Build Soup and open its home page. Use Tab to focus the skip link and read the label.
 
    ```sh
-   npm run build:product -- cloudsoup
+   node scripts/build/build.mjs cloudsoup
    ```
 
 ## Check a Word
 
 The source check reads templates, markup, script writes and CSS `content` without a browser. It flags literal words at those points, even if the same text happens to occur in a record. Refer to the record where a page shows its fact. Mark rendered record fields with `data-field` where the page can name the source.
 
-The browser check opens the pseudo-locale build at every address in the public products' and System's page registries. At 360 and 1440 pixels it reads rendered text nodes, `aria-label`, `title`, `alt`, `placeholder` and computed pseudo-element content. Locale words carry visible marks. The checker matches remaining letters to full record values, known field displays such as an initial or a split name, or the address's search query. A finding names the address, state, width and element. Browser acceptance in `npm test` runs this check. The source check runs in `npm run check`.
+The browser check opens the pseudo-locale build at every address in the public products' and System's page registries. At 360 and 1440 pixels it reads rendered text nodes, `aria-label`, `title`, `alt`, `placeholder` and computed pseudo-element content. Locale words carry visible marks. The checker matches remaining letters to full record values, known field displays such as an initial or a split name, or the address's search query. A finding names the address, state, width and element. Browser acceptance in `npm test -- change` runs this check. The source check runs in `npm run check`.
 
 The locale check finds absent keys and conflicting definitions. The text check compares built words with their marked source. The built-markup pseudo-locale check also reads loader parts and checks separators. [Checks](../development/tests.md#the-checks)
 

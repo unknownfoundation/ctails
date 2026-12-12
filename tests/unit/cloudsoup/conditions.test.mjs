@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { cardById as byId } from "../../../src/cloudsoup/pages/read-reference.mjs";
-import { renderComparisonTable as comparisonTable } from "../../../src/cloudsoup/views/reference/comparison-table.mjs";
-import { renderServiceCard as service } from "../../../src/cloudsoup/views/reference/service-card.mjs";
+import { renderComparisonTable as comparisonTable } from "../../../src/cloudsoup/features/reference/views/comparison-table.mjs";
+import { renderServiceCard as service } from "../../../src/cloudsoup/features/reference/views/service-card.mjs";
 import { areaById } from "../../../src/cloudsoup/pages/read-reference.mjs";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
 

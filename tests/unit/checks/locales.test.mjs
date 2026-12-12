@@ -190,6 +190,51 @@ describe("locales check", () => {
 		);
 	});
 
+	it("finds missing locale keys in both quote styles", () => {
+		const result = runCheck(
+			"locales",
+			tree({
+				"src/soup/x.mjs": `T('side.single'); L("side.double"); L("menu.action");`,
+			}),
+		);
+		assert.equal(result.code, 1, result.stderr);
+		assert.deepEqual(result.lines, [
+			'locales: src/soup/x.mjs: the key "side.double" names no word',
+			'locales: src/soup/x.mjs: the key "side.single" names no word',
+			"locales: 2 words read, 3 keys named in code read, 0 shared markup files read, 2 findings",
+		]);
+	});
+
+	it("checks complete literal arguments and leaves composed keys to the build", () => {
+		const check = (call) =>
+			runCheck(
+				"locales",
+				tree({
+					"src/soup/x.mjs": call,
+					"src/soup/locales/menu.json": {
+						action: "Menu",
+						active: "Active menu",
+					},
+				}),
+			);
+		for (const call of [
+			`T("menu.act" + "ion");`,
+			`L('menu.act' /* compose */ + 'ion');`,
+			`T("menu.act" /* compose */ + (short ? "ion" : "ive"));`,
+			`T("menu.action" /* options follow */, options);`,
+		]) {
+			const lawful = check(call);
+			assert.equal(lawful.code, 0, lawful.lines.join("\n"));
+		}
+		const missing = check(`T("menu.missing" /* options follow */, options);`);
+		assert.equal(missing.code, 1, missing.stderr);
+		assert.ok(
+			missing.lines.includes(
+				'locales: src/soup/x.mjs: the key "menu.missing" names no word',
+			),
+		);
+	});
+
 	it("finds an app word whose key the family holds", () => {
 		const result = runCheck(
 			"locales",

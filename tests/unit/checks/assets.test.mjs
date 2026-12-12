@@ -117,7 +117,7 @@ describe("assets check", () => {
 				files: { "mark.svg": { is: "a mark", usedBy: ["page"] } },
 			},
 			"src/cloudsunset/assets/mark.svg": SVG,
-			"src/cloudsunset/views/page.mjs": "drawing('mark');\n",
+			"src/cloudsunset/pages/page.mjs": "drawing('mark');\n",
 		});
 		const result = runCheck("assets", root);
 		assert.equal(result.code, 0, result.lines.join("\n"));

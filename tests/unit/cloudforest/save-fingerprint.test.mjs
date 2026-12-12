@@ -1,6 +1,7 @@
 // A saved game carries the fingerprint of the data it was dealt from, and Forest refuses a save whose fingerprint
 // differs. The rule: an update that changes nothing Forest's game reads keeps every save playable; a change to a
 // record the game reads starts a new game.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -8,6 +9,8 @@ import { join } from "node:path";
 import { APP } from "../../../src/cloudforest/pages/paths.mjs";
 import { readForest } from "../../../src/cloudforest/pages/content.mjs";
 import { resolveSourcePath } from "../../lib/roots.mjs";
+
+initializePageInputs();
 
 const readRecord = (name) =>
 	JSON.parse(

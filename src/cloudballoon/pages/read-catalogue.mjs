@@ -1,5 +1,5 @@
 // The page and the review examples use the same offered question pool.
-import { playReviewSitting } from "../managers/session/review-sitting.mjs";
+import { playReviewSitting } from "../features/quiz/managers/review-sitting.mjs";
 import { selectReviewCases } from "./review-cases.mjs";
 import { SITE_CONFIG, REVIEW_CONFIG } from "./page-settings.mjs";
 import { QUIZ_RULES } from "./quiz-rules.mjs";
@@ -58,3 +58,6 @@ export const READING_REPORT = playReviewSitting(
 	QUIZ_RULES,
 	REVIEW_CONFIG.misses,
 );
+
+export const READING_MISSED_COUNT =
+	REVIEW_QUESTIONS.length - READING_REPORT.right;

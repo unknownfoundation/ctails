@@ -5,7 +5,8 @@ import { bindScrollbarRoom } from "../shared/interaction/scrollbar-room.mjs";
 import { bindPageNotices } from "../shared/interaction/page-notices.mjs";
 import { bindSiteBar } from "../shared/interaction/hold-site-bar.mjs";
 import { registerPartsLoader } from "../shared/features/loader.mjs";
-import { connectParts, initializeParts } from "./adapters/parts.mjs";
+import { initializeParts } from "./adapters/parts.mjs";
+import { connectParts } from "./features/table/managers/table-parts.mjs";
 import {
 	setupAreas,
 	reviewSetup,
@@ -15,19 +16,19 @@ import {
 	preferences,
 	connectAreas,
 	initializeAreas,
-} from "./managers/setup/areas.mjs";
+} from "./features/setup/managers/areas.mjs";
 import {
 	questionWindow,
-	bindQuestionWindow,
+	setQuestionWindow,
 	connectQuestionWindow,
 	initializeQuestionWindow,
-} from "./managers/table/question-window.mjs";
+} from "./features/table/managers/question-window.mjs";
 import {
 	bindHandRail,
 	measureStackedHand,
 	connectTableScenery,
 	initializeTableScenery,
-} from "./managers/scene/table-scenery.mjs";
+} from "./features/table/managers/table-scenery.mjs";
 import {
 	bindPauseCover,
 	connectPause,
@@ -35,22 +36,22 @@ import {
 	rememberBackCover,
 	guardPlayHistory,
 	resumeAfterRules,
-} from "./managers/table/pause.mjs";
+} from "./features/table/managers/pause.mjs";
 import {
-	bindEndingDrawings,
+	setEndingDrawings,
 	connectEnding,
 	showPlayReport,
-} from "./managers/table/ending.mjs";
+} from "./features/ending/managers/ending.mjs";
 import { initializeScriptWords } from "./adapters/script-words.mjs";
 import {
 	initializeFocus,
 	focusPlay,
 	focusQuiet,
 	recordPointerPause,
-} from "./managers/table/focus.mjs";
+} from "./features/table/managers/focus.mjs";
 import { bindFocusRing } from "../shared/interaction/focus-ring.mjs";
 import { initializeGameTables } from "./game-tables.mjs";
-import { connectSeats } from "./managers/scene/seats.mjs";
+import { connectSeats } from "./features/table/managers/seats.mjs";
 import {
 	tableScene,
 	resetPreviousView,
@@ -61,91 +62,97 @@ import {
 	rememberTableScene,
 	readScene,
 	receiveHandCard,
-} from "./managers/table/table-painting.mjs";
+} from "./features/table/managers/table-painting.mjs";
 import {
 	light,
 	orderSeatLights,
 	initializeSeatLights,
 	releaseTurnLight,
 	freezeTurnLight,
-} from "./managers/scene/seat-lights.mjs";
+} from "./features/table/managers/seat-lights.mjs";
 import {
 	cancelEndCeremonyTimers,
 	endAwardTiming,
 	selectAwardBeat,
 	startEndCeremony,
-} from "./managers/scene/award-timing.mjs";
-import { initializeClockDisplay } from "./managers/table/clock-display.mjs";
+} from "./features/ending/managers/award-timing.mjs";
+import { initializeClockDisplay } from "./features/table/managers/clock-display.mjs";
 import {
 	updatePlayWake,
 	soundScene,
 	focusTableAfterPlay,
 	playTableEvent,
-} from "./managers/table/table-leaving.mjs";
+} from "./features/table/managers/table-leaving.mjs";
 import {
 	initializeCardPresses,
 	lowerLiftedCards,
-} from "./managers/table/card-presses.mjs";
-import { connectCreatureMotion } from "./managers/scene/creature-motion.mjs";
+} from "./features/table/managers/card-presses.mjs";
+import { connectCreatureMotion } from "./features/table/managers/creature-motion.mjs";
 import {
 	showTableSpeech,
 	paintTableOwl,
 	paintDealOwl,
-} from "./managers/table/owl-prompt.mjs";
+} from "./features/table/managers/owl-prompt.mjs";
 import {
 	connectTableOpening,
 	setupPosition,
 	validSetupPortraits,
-} from "./managers/table/table-opening.mjs";
+} from "./features/table/managers/table-opening.mjs";
 import {
 	readScheduledGames,
 	rememberBoardDetail,
 	loadBoardViews,
 	boardDetail,
 	boardNames,
-} from "./managers/table/deferred-board-views.mjs";
+} from "./features/table/managers/deferred-board-views.mjs";
 import {
 	previewShuffle,
 	connectTableMotion,
 	initializeTableMotion,
-} from "./managers/scene/table-motion.mjs";
-import { later } from "./managers/scene/motion-lifecycle.mjs";
+} from "./features/table/managers/table-motion.mjs";
+import { later } from "./features/table/managers/motion-lifecycle.mjs";
 import {
 	showReviewNotice,
 	openAddress,
 	initializeAddress,
-} from "./adapters/address.mjs";
+} from "./features/setup/managers/address-opening.mjs";
 import {
 	armPlayClock,
 	connectTableSessionActions,
 	sendPlay,
-} from "./managers/table/table-session-actions.mjs";
-import { paintActingSeat } from "./managers/table/acting-seat.mjs";
-import { paintDecks } from "./managers/table/deck-status.mjs";
-import { routeTablePress } from "./managers/table/table-control-routing.mjs";
-import { connectSetup, initializeSetup } from "./managers/setup/setup.mjs";
+} from "./features/table/managers/table-session-actions.mjs";
+import { paintActingSeat } from "./features/table/managers/acting-seat.mjs";
+import { paintDecks } from "./features/table/managers/deck-status.mjs";
+import { routeTablePress } from "./features/table/managers/table-control-routing.mjs";
+import {
+	connectSetup,
+	initializeSetup,
+} from "./features/setup/managers/setup.mjs";
 import {
 	startGame,
 	initializeStartTable,
-} from "./managers/setup/start-table.mjs";
+} from "./features/setup/managers/start-table.mjs";
 import {
 	about,
 	outsideSheet,
 	initializeAboutSheet,
-} from "./managers/table/about-sheet.mjs";
-import { initializeSoundCues } from "./managers/table/sound-cues.mjs";
-import { lightUp, initializeEntrance } from "./managers/scene/entrance.mjs";
-import { initializeTabTitle } from "./managers/table/tab-title.mjs";
+} from "./features/about/about-sheet.mjs";
+import { initializeSoundCues } from "./features/table/managers/sound-cues.mjs";
+import {
+	lightUp,
+	initializeEntrance,
+} from "./features/setup/managers/entrance.mjs";
+import { initializeTabTitle } from "./features/table/managers/tab-title.mjs";
 
 export function startPage(settings) {
 	if (!initializeBoardPage(settings)) return;
 	bindKeyboard(settings.familyBindings, settings.productBindings);
 	connectParts({
 		readQuestionWindow: () => questionWindow,
-		bindQuestionWindow,
+		setQuestionWindow,
 		bindHandRail,
 		bindPauseCover,
-		bindEndingDrawings,
+		setEndingDrawings,
 	});
 	connectSeats({ readTableScene: () => tableScene, measureStackedHand });
 	connectTableScenery({ light, orderSeatLights });

@@ -45,7 +45,7 @@ const SELECTOR_COMBINATOR = /^(?:[>+~]|\s+)$/;
 const BUTTON_MARKUP = /\bclass(?:Name)?\s*=\s*["'`]([^"'`]+)["'`]/g;
 const EXCEPTIONS = [
 	{
-		file: "src/cloudforest/views/table/table.css",
+		file: "src/cloudforest/features/table/views/table.css",
 		selector: ".tool",
 		media: '@scope (:root[data-screen-class="phone"])',
 		value: "var(--s-2)",
@@ -53,7 +53,7 @@ const EXCEPTIONS = [
 			"Pause, Rules, End game and Back to games display glyphs only at phone width and keep their square targets.",
 	},
 	{
-		file: "src/cloudforest/views/table/suit-window.css",
+		file: "src/cloudforest/features/table/views/suit-window.css",
 		selector: ".suits button",
 		media: "",
 		value: "0",

@@ -5,7 +5,7 @@ import { SERVICE_ICON_FILE } from "../../../scripts/build/service-icon.mjs";
 import { ENTRY_ICON_FILES } from "./page-settings.mjs";
 import { CROSS_PRODUCT_SOURCE_FOLDER } from "./paths.mjs";
 import { warn } from "../../../scripts/build/problems.mjs";
-import { ICON_PACKAGE } from "../chronology/register-vocabulary.mjs";
+import { ICON_PACKAGE } from "../consts/register-vocabulary.mjs";
 
 const PACKAGE_FOLDER = join(
 	CROSS_PRODUCT_SOURCE_FOLDER,

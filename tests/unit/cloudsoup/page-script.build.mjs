@@ -451,9 +451,9 @@ it("LX.02 ships one family decoder for target resolution, the current tab and Ab
 			.map(() => file);
 	});
 	assert.deepEqual(callers.sort(), [
-		"src/cloudsoup/managers/navigation/panel-tabs.mjs",
-		"src/cloudsoup/managers/navigation/start-from-address.mjs",
-		"src/cloudsoup/reference-page.mjs",
+		"src/cloudsoup/features/reference/managers/panel-tabs.mjs",
+		"src/cloudsoup/features/reference/managers/start-from-address.mjs",
+		"src/cloudsoup/adapters/reference-page.mjs",
 	]);
 	const script = readFileSync(DIST + mainScript.out, "utf8");
 	const decoded = [...scriptNodes(parseScript(script, mainScript.out))].filter(

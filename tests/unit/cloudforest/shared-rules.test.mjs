@@ -1,4 +1,5 @@
 // Cloud Forest cases for the shared rule settings and their coverage check.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import { copySourceFolder, resolveSourceUrl } from "../../lib/roots.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -13,10 +14,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
-import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/views/rules/rules.mjs";
+import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/features/rules/views/rules.mjs";
 import exported from "../../../data/cloudforest/rules/book.json" with {
 	type: "json",
 };
+
+initializePageInputs();
 
 const app = new URL("../../../src/cloudforest/", import.meta.url);
 const check = new URL("../../../scripts/check/rules.mjs", import.meta.url);

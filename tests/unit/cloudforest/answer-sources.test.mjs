@@ -1,10 +1,13 @@
 // Identify every card in a source row for a comparison question.
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { answerSourceRow } from "../../../src/cloudforest/engine/questions/source-topic.mjs";
+import { answerSourceRow } from "../../../src/cloudforest/shared/source-topic.mjs";
 import { renderSourceLinks } from "../../../src/shared/views/sources/source-links.mjs";
 import { E } from "../../../src/shared/lib/escape.mjs";
 import { siteWord } from "../../../src/cloudforest/pages/locales.mjs";
+
+initializePageInputs();
 
 it("names each distinct service in a comparison and links the deciding AWS page", () => {
 	const card = {
