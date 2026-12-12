@@ -36,7 +36,7 @@ npm run version:next -- [--since=<revision>] [--dry-run]
 
 ## Tests and Checks
 
-After installing the pinned development tools with `npm ci`, install the pre-commit hook once per checkout with `npm run hooks`.
+After installing the pinned development tools with `npm ci`, install the pre-commit hook once per checkout with `npm run hooks`. Run `npm run format:staged` to format staged files and confirm that another pass would leave them unchanged.
 
 [Testing](tests.md) explains how to select work, prepare built inputs, find reports and interpret the result.
 

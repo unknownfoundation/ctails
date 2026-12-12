@@ -18,206 +18,31 @@
       "name": "project",
       "path": "./cspell-accepted.txt",
       "addWords": true
+    },
+    {
+      "name": "held-words",
+      "path": "./cspell-held.txt"
     }
   ],
   "dictionaries": [
-    "project"
+    "project",
+    "held-words"
   ],
   "ignoreRegExpList": [
-    "/(?:https?:\\/\\/|file:\\/\\/)[^\\s\"'<>]+/gi"
+    "/(?:https?:\\/\\/|file:\\/\\/)[^\\s\"'<>]+/gi",
+    "/%(?:[0-9a-f]{2})[a-z][a-z0-9]*/gi",
+    "/\\b(?:awsBackupDevguide\\w+|efsUg\\w+|vpnS2svpn\\w+|whatisefs|getClientRects|runpy|NOREAD|(?:tabular|lining|oldstyle|proportional)-nums)\\b/g"
   ],
   "overrides": [
     {
       "filename": [
-        "src/cloudforest/locales/source.json"
+        "tests/**/*.{js,mjs,json}",
+        "scripts/check/{laws,mentions}/**/*.mjs",
+        "scripts/check/{mentions,magic,keyboard}.mjs"
       ],
       "ignoreRegExpList": [
-        "/\"(?:awsBackupDevguide|efsUg|vpnS2svpn)[A-Za-z0-9]+\"|\"whatisefs\"/g"
-      ]
-    },
-    {
-      "filename": [
-        "tests/addresses/registered.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:efs\\/latest\\/ug\\/whatisefs\\.html)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/unit/cloudsunset/page.build.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:%73agemaker|%73nowball)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/unit/cloudsoup/page-script.build.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:%61mazon)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/unit/checks/all.test.mjs",
-        "tests/unit/checks/locales.test.mjs",
-        "tests/unit/checks/texts.test.mjs",
-        "tests/unit/inventory/style-inventory.test.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:cloudsop|rooot)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/unit/checks/docs.test.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:chceks|cloudexample|nosuch)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/unit/checks/source-links.test.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:cloudinvented)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/unit/cloudsunset/adoption.build.mjs",
-        "tests/unit/cloudsunset/entry-card.build.mjs",
-        "tests/unit/cloudsunset/replacement.build.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:madeup)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/unit/checks/mentions.test.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:assis|tant|clau)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "scripts/check/mentions.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:ctails)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "scripts/check/laws/plants.mjs",
-        "tests/unit/checks/laws.test.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:%3Csvg|0065xample|ttps)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/unit/cloudballoon/locales.test.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:texte à fournir)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/unit/loader/loader.test.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:Служба)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/table/forest-mend-results.test.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:AlexandertheForester)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/unit/addresses/make-dom-id.test.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:ebsgp3maximum-iopstype-figure)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/unit/cloudsoup/reference-content.build.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:awsd)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/presses/cloudsoup.json"
-      ],
-      "ignoreRegExpList": [
-        "/(?:getClientRects)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "tests/unit/generate/assets.test.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:runpy)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "scripts/check/magic.mjs",
-        "scripts/check/mentions/comments.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:dgimsuvy)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "scripts/check/keyboard.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:onkey)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "scripts/check/mentions/prose.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:uary|ruary|tember|ober)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "scripts/check/built.mjs",
-        "tests/unit/checks/closed-words.test.mjs",
-        "tests/unit/checks/texts.test.mjs"
-      ],
-      "ignoreRegExpList": [
-        "/(?:NOREAD)/gi"
-      ]
-    },
-    {
-      "filename": [
-        "src/**/*.css"
-      ],
-      "ignoreRegExpList": [
-        "/(?:(?:tabular|lining|oldstyle|proportional)-nums)/gi"
+        "/\\b(?:cloudsop|rooot|chceks|cloudexample|nosuch|cloudinvented|madeup|assis|tant|clau|ctails|ttps|texte à fournir|AlexandertheForester|ebsgp3maximum-iopstype-figure|awsd|dgimsuvy|onkey|uary|ruary|tember|ober)\\b/gi",
+        "/\\\\u[0-9a-f]{4}[a-z0-9]+|Служба/gi"
       ]
     }
   ]

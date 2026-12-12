@@ -60,6 +60,13 @@ const scriptEdges = {
 const products = ["cloudballoon","cloudforest","cloudsoup","cloudsunset"];
 module.exports = {
   forbidden: [
+    {
+      name: 'no-circular',
+      severity: 'error',
+      comment: 'Runtime imports must not make initialization depend on which module loads first.',
+      from: {},
+      to: { circular: true },
+    },
     ...Object.entries(scriptEdges).map(([folder, dependencies]) => ({
       name: 'script-' + folder + '-dependencies',
       severity: 'error',

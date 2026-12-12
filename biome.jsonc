@@ -165,7 +165,6 @@
 				"noForIn": "error",
 				"noGlobalIsFinite": "error",
 				"noGlobalIsNan": "error",
-				"noImportCycles": "error",
 				"noIrregularWhitespace": "error",
 				"noOctalEscape": "error",
 				"noProto": "error",

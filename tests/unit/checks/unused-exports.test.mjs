@@ -6,12 +6,10 @@ import { readFileSync, symlinkSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import config from "../../../knip.js";
 import { makeTree, removeTrees } from "./tree.mjs";
 
 after(removeTrees);
-const config = JSON.parse(
-	readFileSync(new URL("../../../knip.json", import.meta.url), "utf8"),
-);
 const tool = fileURLToPath(
 	new URL("../../../node_modules/knip/bin/knip.js", import.meta.url),
 );
@@ -27,6 +25,8 @@ it("the unused gate refuses an extra export beside the generated entry callable"
 				new URL("../../../scripts/lint-unused.mjs", import.meta.url),
 				"utf8",
 			),
+			// The gate reads the site registry for the entry callables; this fixture has no site.
+			"src/sites.mjs": "export const SITES = {};\n",
 			"tool-baselines.json": {
 				unused: { files: 0, exports: 0, nsExports: 0, heldExports: [] },
 			},

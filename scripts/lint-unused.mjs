@@ -5,6 +5,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { SITES } from "../src/sites.mjs";
 
 const BUFFER_SIZE = 32 * 1024 * 1024;
 const tool = fileURLToPath(
@@ -17,10 +18,10 @@ const generatedCallers = new Map([
 	["src/sites.mjs:SOURCE_FOLDER", "scripts/build/places.mjs"],
 	["src/sites.mjs:FAMILY_FOLDER", "scripts/build/places.mjs"],
 	["src/sites.mjs:DATA_FOLDER", "scripts/build/places.mjs"],
-	["src/cloudballoon/app.mjs:startPage", "scripts/build/page-script.mjs"],
-	["src/cloudforest/app.mjs:startPage", "scripts/build/page-script.mjs"],
-	["src/cloudsoup/app.mjs:startPage", "scripts/build/page-script.mjs"],
-	["src/cloudsunset/app.mjs:startPage", "scripts/build/page-script.mjs"],
+	...Object.values(SITES).map(({ scripts }) => [
+		scripts.entry + ":startPage",
+		"scripts/build/page-script.mjs",
+	]),
 	[
 		"src/cloudforest/board-views.mjs:startBoardViews",
 		"src/cloudforest/pages/render-pages.mjs",

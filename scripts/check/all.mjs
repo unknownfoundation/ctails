@@ -32,8 +32,6 @@ const HELD_CHECKS = new Set([
 	"pseudo-locale.mjs",
 	"texts.mjs",
 ]);
-// Document checks run only when selected by name.
-const PAUSED_CHECKS = new Set(["docs.mjs", "docpaths.mjs"]);
 const LEAF_OPTIONS = new Map([
 	["--assembled", "links"],
 	["--from", "docpaths"],
@@ -142,7 +140,6 @@ function run(args) {
 	console.log("check\texit\tcount");
 	for (const name of checks) {
 		if (selected !== undefined && name !== selected + ".mjs") continue;
-		if (selected === undefined && PAUSED_CHECKS.has(name)) continue;
 		if (!applies(name, scope)) {
 			console.log(`${name}\tout of scope`);
 			continue;

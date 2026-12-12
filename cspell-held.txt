@@ -1,4 +1,4 @@
-askable
+# renamed in the src refactoring
 dealwon
 dflt
 dists
@@ -11,20 +11,13 @@ gplate
 gstate
 longstem
 metas
-multistroke
 nocard
 nofind
-nonacting
 notime
 picktwo
 sentencepair
 tframe
 topbar
-unbuildable
-uncited
-unfiltering
-unheld
-unoutlined
 vmark
 whatd
 woodd

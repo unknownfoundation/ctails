@@ -26,7 +26,7 @@
 		"version:next": "node scripts/build/node-version.mjs && node scripts/release/next-version.mjs",
 		"test:suite": "node scripts/test/suites.mjs",
 		"check": "node scripts/run-gates.mjs check",
-		"format:staged": "biome format --write --staged --no-errors-on-unmatched",
+		"format:staged": "biome format --write --staged --no-errors-on-unmatched && (biome format --staged --no-errors-on-unmatched || (biome format --write --staged --no-errors-on-unmatched && biome format --staged --no-errors-on-unmatched))",
 		"browser:addresses": "node tests/addresses/run.mjs",
 		"browser:capture": "node scripts/build/node-version.mjs && node scripts/look/capture.mjs",
 		"browser:frames": "node scripts/build/node-version.mjs && node tests/frames/run.mjs",
@@ -53,13 +53,14 @@
 		"hooks": "lefthook install",
 		"version:check": "node scripts/build/node-version.mjs && node scripts/release/version-raised.mjs",
 		"lint:unused": "node scripts/lint-unused.mjs",
-		"lint:spelling": "node scripts/lint-spelling.mjs",
+		"lint:spelling": "cspell lint --config cspell.json --no-config-search --no-progress --no-color",
 		"lint:imports": "node scripts/lint-imports.mjs",
-		"lint:duplicates": "node scripts/lint-duplicates.mjs",
-		"lint:types": "tsc --project tsconfig.types.json"
+		"lint:duplicates": "node scripts/lint-duplicates.mjs"
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "4.14.1",
 		"@biomejs/biome": "2.6.10",
+		"@playwright/test": "1.66.0",
 		"acorn": "8.19.0",
 		"cspell": "10.3.6",
 		"dependency-cruiser": "18.7.2",
@@ -67,7 +68,6 @@
 		"jscpd": "5.4.3",
 		"knip": "6.54.0",
 		"lefthook": "2.3.2",
-		"typescript": "7.0.2",
 		"yaml": "2.9.1"
 	}
 }

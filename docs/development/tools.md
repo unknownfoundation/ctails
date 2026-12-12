@@ -14,6 +14,8 @@ These rules govern tool selection and maintenance.
 - `tool-data` — Validate generated records at the owning reader; prove tool exclusions with real inputs and plants. (review)
 - `tool-gates` — Put each adopted check in the hook and CI; preserve full CI coverage and measure hook time before committing each change; ask before splitting a hook exceeding its configured wait limit. (review)
 
+The check command runs unused-file and export checks, spelling, import boundaries and duplication alongside the project checks. Knip reads the site registry and the package, hook and CI commands. Spelling exceptions distinguish accepted terms from code names held for renaming. The build assigns CSS layers at bundling time, so Biome checks the source without its layer rule. See the [build guide](build.md#build-manifest).
+
 ## Check design
 
 These rules govern the project's own checks.

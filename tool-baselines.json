@@ -43,7 +43,7 @@
     ]
   },
   "duplicates": {
-    "clones": 135,
+    "clones": 134,
     "heldClones": [
       [
         [
@@ -71,15 +71,6 @@
           "1308b8915ecdac1d2871e65d2904f1919a920afc81d0703415390ec8220c485c"
         ],
         "pre-existing duplication"
-      ],
-      [
-        [
-          "scripts/lint-spelling.mjs",
-          "403be13091c391772149278772fd4a3597268c056699605f932fe2f0de84db85",
-          "scripts/lint-unused.mjs",
-          "74f5e4cbcdffe826c4f6d197aad49880ea4db830df51f5e46897c093b2136dcd"
-        ],
-        "pre-existing duplication that formatting made visible"
       ],
       [
         [

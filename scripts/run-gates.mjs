@@ -64,8 +64,7 @@ export const siteGates = {
 			name: "spelling",
 			command: "npm",
 			args: ["run", "--silent", "lint:spelling"],
-			count:
-				/^spelling: [1-9]\d* files checked, \d+ pending words, 0 baseline mismatches$/,
+			count: /^CSpell: Files checked: [1-9]\d*, Issues found: 0 in 0 files\.$/,
 		},
 		{
 			name: "imports",

@@ -1,4 +1,5 @@
 // The previous publish may predate the site's package manifest.
+import "../build/node-version.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";

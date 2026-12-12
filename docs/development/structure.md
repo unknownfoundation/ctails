@@ -83,7 +83,7 @@ These rules govern dependencies and responsibility.
 - `import-tool` — Tool parts import within their part or upward to tool shared code and constants, then cross-tool shared code and constants. No sibling tool or part imports; no downward dependency. (review)
 - `import-view` — No view imports its manager. [import check covers site-level views and managers. Review checks feature-local paths.]
 - `import-site` — No cross-site or family-to-site imports. [tool]
-- `import-cycle` — No cyclic dependencies. [browser bundler checks the graph reachable from each browser entry. Review checks other graphs.]
+- `import-cycle` — No cyclic dependencies. [dependency-cruiser in the check gate; browser bundler for bundled entries.]
 - `import-delivered` — No shipped code imports proof fixtures or development tools. [tool]
 - `import-role` — Managers decide from state, connecting presses, keys, addresses, storage and timers to rules and view updates; views draw supplied values without event wiring, product rules, storage, clocks or timers. (review)
 

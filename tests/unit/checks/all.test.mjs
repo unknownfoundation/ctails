@@ -256,30 +256,29 @@ describe("all checks", () => {
 			["--assembled=dist", "--dry", "--from=HEAD", "--to=HEAD"],
 		);
 		assert.equal(result.status, 0, result.stdout + result.stderr);
-		for (const name of ["links", "laws", "ordinary"]) {
+		for (const name of ["links", "laws", "docpaths", "ordinary"]) {
 			assert.match(
 				result.stdout,
 				new RegExp(name + "[.]mjs\\t0\\t" + name + ": 1 page read, 0 findings"),
 			);
 		}
-		assert.doesNotMatch(result.stdout, /docpaths\.mjs/);
-		assert.match(result.stdout, /all: 3 checks run, 0 failed\n$/);
+		assert.match(result.stdout, /all: 4 checks run, 0 failed\n$/);
 	});
 
-	it("pauses the document checks in the wall without pausing rules", () => {
-		const neverRun = 'throw new Error("unexpected check");';
+	it("runs the document checks in the wall beside the rules", () => {
 		const result = run(
 			{
 				"src/cloudforest/.keep": "",
-				"docs.mjs": neverRun,
-				"docpaths.mjs": neverRun,
+				"docs.mjs": "console.log('docs: 1 page read, 0 findings');",
+				"docpaths.mjs": "console.log('docpaths: 1 page read, 0 findings');",
 				"rules.mjs": "console.log('rules: 1 page read, 0 findings');",
 			},
 			"cloudforest",
 		);
 		assert.equal(result.status, 0, result.stderr);
-		assert.doesNotMatch(result.stdout, /docs\.mjs|docpaths\.mjs/);
-		assert.match(result.stdout, /all: 1 checks run, 0 failed\n$/);
+		assert.match(result.stdout, /docs\.mjs\t0\t/);
+		assert.match(result.stdout, /docpaths\.mjs\t0\t/);
+		assert.match(result.stdout, /all: 3 checks run, 0 failed\n$/);
 	});
 });
 

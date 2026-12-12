@@ -31,9 +31,9 @@ jobs:
         if: github.event_name == 'push'
         env:
           PREVIOUS_COMMIT: ${{ github.event.before }}
-        run: npm run version:check -- "$PREVIOUS_COMMIT"
+        run: node scripts/release/version-raised.mjs "$PREVIOUS_COMMIT"
       - run: npm run check
-      - run: npm run build:remove-inventory
+      - run: node scripts/build/remove-inventory.mjs
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
