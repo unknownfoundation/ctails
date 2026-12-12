@@ -7,7 +7,7 @@ const press = () => play(PRESS);
 document.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   if (!t) return;
-  if (t.closest(SWITCH)) { set(!on); press(); return; }
+  if (t.closest(SWITCH)) { setSoundOn(!isSoundOn); press(); return; }
   const c = t.closest(CONTROL);
   if (!c || c.closest('.fam') || c.target === '_blank' || c.disabled || c.getAttribute('aria-disabled') === 'true') return;
   const sel = window.getSelection ? window.getSelection() : null;
