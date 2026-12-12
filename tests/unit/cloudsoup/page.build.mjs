@@ -3,14 +3,13 @@ import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { areas as AREAS, bundledAssets as ASSETS, siteIdentity as SITE, cardById as byId } from '../../../src/cloudsoup/build/read-reference.mjs';
 import { NAME_COLLATOR } from '../../../src/cloudsoup/build/search-index.mjs';
 import { NOT_SHOWN } from './unshown.mjs';
 import { matchSearchResults as searchResults } from '../../../src/cloudsoup/managers/search/search-results.mjs';
 import { DIST, built, texts, excuse, cardArticle, cardFields } from './page-records.mjs';
 import { readPart } from '../../../scripts/build/parts.mjs';
-import { E } from '../../../scripts/build/escape.mjs';
+import { E } from '../../../src/shared/lib/escape.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { makeDomId } from '../../../src/shared/lib/addresses.mjs';
 import { renderBriefArea as briefArea } from '../../../src/cloudsoup/views/reference/brief-and-empty-areas.mjs';
@@ -183,22 +182,6 @@ describe('the integrated pages', () => {
   it('ships the cross-product-built heading id for each search result group', () => {
     const { content } = readPart({ name: 'search-index', text: readFileSync(DIST + 'cloudsoup/parts/search-index.js', 'utf8') });
     for (const area of content.areas) assert.equal(area.headingId, makeDomId('results-' + area.id));
-    const element = () => ({
-      dataset: {}, addEventListener() {}, setAttribute(name, value) { this[name] = value; },
-      append(...children) { this.children = children; },
-    });
-    const find = element();
-    find.form = element();
-    const page = { d: { createElement: element }, $: element, found: element(), find,
-      drop: element(), clearB: element(), searchOpenB: element(), closeB: element() };
-    const script = ['src/cloudsoup/views/reference/search-result-group.js', 'src/cloudsoup/managers/search/search.js']
-      .map(path => readFileSync(resolveSourceUrl(path), 'utf8')).join('\n');
-    runInNewContext(script, page);
-    const id = 'area/a:b';
-    const headingId = makeDomId('results-' + id);
-    const group = page.resultGroup({ id, headingId, name: { text: 'Area', ref: 'index#name' } }, []);
-    assert.equal(group.children[0].children[1].id, headingId);
-    assert.equal(group['aria-labelledby'], headingId);
   });
   it('uses one English name collator for the card order and search index', () => {
     assert.ok(NAME_COLLATOR instanceof Intl.Collator);

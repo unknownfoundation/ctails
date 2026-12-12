@@ -7,14 +7,18 @@ import { parseArgs } from 'node:util';
 import { checkFiles } from '../check/all.mjs';
 import { PUBLIC_PRODUCTS, readApps, requireGitTree } from '../build/places.mjs';
 import { openSourceFiles } from '../repository/source-files.mjs';
+import { browserScriptSourcePaths } from '../build/browser-bundle.mjs';
+import { soundSourceParts } from '../build/sound.mjs';
+import { PARTS_LOADER, partsLoaderSourcePaths } from '../build/parts-loader.mjs';
 import { ROOT } from '../../tests/lib/roots.mjs';
 import { REPORT_FOLDERS } from './report-run.mjs';
-import { BUNDLE_TEST_PRODUCTS, checkCommand, PAGE_KEYBOARD, STORAGE_KEYS_PATH, SELECTION_RULES, STYLESHEET_INPUT, shellWord } from './selection-map.mjs';
+import { BUNDLE_TEST_PRODUCTS, checkCommand, LOADER_BUILDERS, PAGE_KEYBOARD, STORAGE_KEYS_PATH, SELECTION_RULES, STYLESHEET_INPUT, shellWord } from './selection-map.mjs';
 import { discoverIntegrationTests, requireTestFiles } from './suites.mjs';
 import { productFiles } from '../../tests/lib/build-reference.mjs';
 
 const BROWSER = ['frames', 'geometry', 'motion', 'presses'];
 const LOADER_SITES = ['cloudballoon', 'cloudforest', 'cloudsoup'];
+const SCRIPT_BUILDERS = new Set(['scripts/build/js.mjs', 'scripts/build/browser-bundle.mjs', 'scripts/build/sound.mjs', 'scripts/build/dist.mjs', PAGE_KEYBOARD]);
 const MODULE = /\.[cm]?js$/;
 const TEST_FILE = /\.(?:test|build)\.mjs$/;
 const TEST_FOLDERS = ['tests/unit', 'tests/git', 'tests/look'];
@@ -54,7 +58,11 @@ function readManifests(root) {
   const sources = openSourceFiles(root);
   return new Map(readApps(root, undefined, sources).flatMap(site => {
     const file = join(root, 'src', site, 'build.json');
-    return sources.exists(file) ? [[site, JSON.parse(sources.read(file, 'utf8'))]] : [];
+    if (!sources.exists(file)) return [];
+    const manifest = JSON.parse(sources.read(file, 'utf8'));
+    const browserInputs = new Set(manifest.scripts ? browserScriptSourcePaths(root, manifest.scripts) : []);
+    if (manifest.dist?.files?.includes(PARTS_LOADER.at)) for (const part of partsLoaderSourcePaths(root)) browserInputs.add(part);
+    return [[site, { ...manifest, browserInputs }]];
   }));
 }
 
@@ -106,7 +114,7 @@ function copiedPath(path) {
     .replace(/^shared\/animals\/portraits\//, 'shared/animals/');
 }
 
-function selectedSites(path, site, manifests, kind, root) {
+function selectedSites(path, site, manifests, kind, root, soundSources) {
   if (site) return [site];
   if (path.startsWith('tests/table/')) return manifests.has('cloudforest') ? ['cloudforest'] : [];
   const copied = copiedPath(path);
@@ -116,26 +124,26 @@ function selectedSites(path, site, manifests, kind, root) {
     manifest.styles?.files?.includes(path) || ships(site, manifest) || copied === 'shared/fonts/fonts.css').map(([site]) => site);
   if (kind === 'bundled') {
     const consumers = [...manifests].filter(([site, manifest]) =>
-      manifest.scripts?.parts?.includes(path) || ships(site, manifest)).map(([site]) => site);
-    if (path === 'scripts/build/js.mjs' || path === PAGE_KEYBOARD) {
+      manifest.browserInputs.has(path) || ships(site, manifest)).map(([site]) => site);
+    if (SCRIPT_BUILDERS.has(path) || soundSources.has(path)) {
       return [...manifests.keys()].filter(site => manifests.get(site).scripts);
     }
     return consumers;
   }
-  if (/^(?:scripts\/build\/parts\.mjs|src\/shared\/features\/loader\.js)$/.test(path)) {
+  if (/^(?:scripts\/build\/parts\.mjs|src\/shared\/features\/loader\.m?js)$/.test(path)) {
     return LOADER_SITES.filter(site => manifests.has(site));
   }
   return [...manifests.keys()];
 }
 
-function pathEffects(path, manifest, site, root) {
+function pathEffects(path, manifest, site, root, soundSources) {
   const style = STYLESHEET_INPUT.test(path);
   const copied = copiedPath(path);
-  const bundled = manifest.scripts?.parts?.includes(path) ||
+  const buildsDeferred = manifest.scripts?.deferred && path === 'src/' + site + '/build.mjs';
+  const bundled = manifest.browserInputs?.has(path) ||
     (copied && MODULE.test(path) && (manifest.dist?.files?.includes(copied) ||
       productFiles(root, site).files.includes(copied))) || /^src\/[^/]+\/(?:features|managers|adapters)\//.test(path) ||
-    (/\/sound(?:\/|\.js$)/.test(path) && path.startsWith('src/shared/')) ||
-    path === 'scripts/build/js.mjs' || path === PAGE_KEYBOARD;
+    SCRIPT_BUILDERS.has(path) || soundSources.has(path) || buildsDeferred;
   return { style, bundled, markup: !style, buildSource: !style && !bundled && path !== 'scripts/build/site.mjs' };
 }
 
@@ -163,6 +171,8 @@ function createPlan(root, entries) {
   const sources = openSourceFiles(root);
   entries = entries.map(entry => ({ ...entry, path: sources.relativePath(entry.path) }));
   const manifests = readManifests(root);
+  const soundSources = new Set(soundSourceParts(root));
+  const loaderSources = new Set(partsLoaderSourcePaths(root));
   const paths = [...new Set(entries.map(({ path }) => path))].sort();
   const changed = new Set(paths);
   const depends = dependencyReader(root);
@@ -200,14 +210,17 @@ function createPlan(root, entries) {
     for (const rule of SELECTION_RULES) {
       const matched = rule.matchPath ? rule.matchPath(path) : rule.match ? rule.match.exec(path) :
         rename && /^(?:(?:src|data)|scripts\/build)\//.test(path);
-      if (!matched || (rule.when === 'rename' && !rename)) continue;
-      const { runner } = matched.groups ?? {};
+      if ((!matched && !(rule.browser?.includes('loader') && loaderSources.has(path))) || (rule.when === 'rename' && !rename)) continue;
+      const { runner } = matched?.groups ?? {};
       const candidate = /^(?:src|data)\/(?:apps\/)?([^/.]+)/.exec(path)?.[1];
       const owner = manifests.has(candidate) ? candidate : undefined;
       const forestAddresses = rule.browser?.includes('addresses') &&
         /^tests\/(?:addresses\/forest\.mjs|(?:presses|motion)\/cloudforest\.json)$/.test(path);
-      const scopes = forestAddresses ? ['cloudforest'].filter(site => manifests.has(site)) :
-        selectedSites(path, owner, manifests, rule.when, root);
+      const standaloneLoader = rule.browser?.includes('loader') && (loaderSources.has(path) || LOADER_BUILDERS.has(path));
+      const scopes = standaloneLoader ? [...manifests].filter(([, manifest]) =>
+        LOADER_BUILDERS.has(path) ? manifest.dist?.files?.includes(PARTS_LOADER.at) : manifest.browserInputs.has(path)).map(([site]) => site) :
+        forestAddresses ? ['cloudforest'].filter(site => manifests.has(site)) :
+        selectedSites(path, owner, manifests, rule.when, root, soundSources);
       const hasSiteWork = rule.build || rule.units?.some(file => !file.startsWith('tests/') && file !== '@check') || rule.browser;
       const targets = hasSiteWork || owner ? scopes : [undefined];
       if (rule.measure) measure.add(rule.measure);
@@ -218,7 +231,7 @@ function createPlan(root, entries) {
       for (const target of targets) {
         if (rule.browser?.includes('addresses') && !PUBLIC_PRODUCTS.includes(target)) continue;
         const manifest = manifests.get(target) ?? {};
-        if (rule.when && rule.when !== 'rename' && !pathEffects(path, manifest, target, root)[rule.when]) continue;
+        if (rule.when && rule.when !== 'rename' && !pathEffects(path, manifest, target, root, soundSources)[rule.when]) continue;
         if (rule.build && target) build.add(target);
         if (rule.compare && target) compare.add(target);
         for (const file of rule.units ?? []) {

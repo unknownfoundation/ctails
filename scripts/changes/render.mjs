@@ -1,7 +1,7 @@
 // The page of the journal of changes, as one text: every row by kind (added, removed, changed), a filter by site, and for each
 // row its pair of frames; a removed row whose item is not on the list of allowed removals is marked red. The page carries
 // its own styles and script and loads nothing from another host. Nothing runs when loaded.
-import { E } from '../build/escape.mjs';
+import { E } from '../../src/shared/lib/escape.mjs';
 import { KINDS, SIDES, WIDTHS } from './journal.mjs';
 import { judgeRemoval } from './removals.mjs';
 

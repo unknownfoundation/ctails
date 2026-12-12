@@ -1,8 +1,10 @@
 // The browser citation producers can be read with the records and words their builds ship.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import { makeTree, removeTrees } from "../checks/tree.mjs";
+import { join } from "node:path";
+import { ROOT, copyFixtureFiles, resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
 import { verdictAnswerLinks } from '../../../src/cloudballoon/views/quiz/question-view.mjs';
@@ -10,11 +12,13 @@ import { crossProductWord } from '../../../scripts/build/words.mjs';
 import { resolveSourcePageAddress as sourcePageAddress } from '../../../src/shared/lib/source-addresses.mjs';
 import { renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
 import { resolveSourceTopic as sourceTopic } from '../../../src/cloudforest/engine/questions/source-topic.mjs';
-import { escapeHtml } from '../../../scripts/build/escape.mjs';
+import { escapeHtml } from '../../../src/shared/lib/escape.mjs';
 import { readPart } from '../../../scripts/build/parts.mjs';
+import { browserBundle, browserScriptSourcePaths } from '../../../scripts/build/browser-bundle.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { readDist, realContext } from '../../../scripts/check/built.mjs';
 import { anchorsIn, findLinkFaults } from '../../../scripts/check/source-links/judge.mjs';
+import { parse as parseScript } from 'acorn';
 
 const sites = ['cloudballoon', 'cloudforest'];
 const hosts = 'https://docs.aws.amazon.com/';
@@ -24,8 +28,17 @@ const siteEvidence = {
 };
 
 const rendererPath = resolveSourceUrl('src/shared/views/sources/source-links.mjs');
-const rendererSources = ['src/shared/lib/source-addresses.mjs', 'src/shared/lib/source-policy.mjs'].map(resolveSourceUrl).concat(rendererPath);
 const SOURCE_WORDS = ['source.cloudSoup', 'source.awsPage', 'common.newTab', 'masthead.cloud', 'bar.products.cloudsoup', 'source.aws'];
+
+function *scriptNodes(node) {
+  if (!node?.type) return;
+  yield node;
+  for (const value of Object.values(node)) for (const child of Array.isArray(value)?value:[value]) {
+    if (child?.type) yield *scriptNodes(child);
+  }
+}
+
+
 
 function registered(site, name) {
   const path = new URL(`../../../dist/${site}/parts/${name}.js`, import.meta.url);
@@ -58,6 +71,17 @@ function readAnswerSources(site, words) {
   };
 }
 
+async function balloonProducerFixture(t) {
+  t.after(removeTrees);
+  const { renderBrowserSources } = await import('../../../scripts/check/source-links/producers.mjs');
+  const site = 'cloudballoon';
+  const { pages, assets } = readDist(site);
+  const original = renderBrowserSources({ site, pages, assets });
+  const manifest = JSON.parse(readFileSync(resolveSourceUrl('src/cloudballoon/build.json'), 'utf8'));
+  const root = makeTree();
+  return { renderBrowserSources, site, pages, assets, original, manifest, root };
+}
+
 describe('browser source producers', () => {
   for (const site of sites) {
     it('reads the shipped answer links in ' + site, async () => {
@@ -79,6 +103,36 @@ describe('browser source producers', () => {
       }
     });
   }
+  it('reads the same answer links when the bundled entry is renamed', async t => {
+    const { renderBrowserSources, site, pages, assets, original, manifest, root } = await balloonProducerFixture(t);
+    const prior = manifest.scripts.entry;
+    copyFixtureFiles(root, browserScriptSourcePaths(ROOT, manifest.scripts).filter(path => path !== prior));
+    manifest.scripts.entry = prior.replace(/[^/]+$/, 'renamed-entry.mjs');
+    writeFileSync(join(root, manifest.scripts.entry), readFileSync(resolveSourceUrl(prior)));
+    const { text } = browserBundle(root, { output: manifest.scripts.out,
+      contents: `import { startPage } from "./${manifest.scripts.entry}"; startPage({});` });
+    assert.ok(text.includes(manifest.scripts.entry));
+    const renamed = assets.map(asset => asset.file.endsWith('/balloon.js') ? { ...asset, text } : asset);
+    const actual = renderBrowserSources({ site, pages, assets: renamed });
+    assert.deepEqual(actual[0].anchors, original[0].anchors);
+  });
+
+  it('reads the answer links from the selected renderer source root', async t => {
+    const { renderBrowserSources, site, pages, assets, original, manifest, root } = await balloonProducerFixture(t);
+    copyFixtureFiles(root, browserScriptSourcePaths(ROOT, manifest.scripts));
+    const renderer = join(root, 'src/shared/views/sources/source-links.mjs');
+    const source = readFileSync(renderer, 'utf8');
+    const changed = source.replace('Unknown source word slot ', 'Unknown label ');
+    assert.notEqual(changed, source);
+    writeFileSync(renderer, changed);
+    const { text } = browserBundle(root, { output: manifest.scripts.out,
+      contents: `import { startPage } from "./${manifest.scripts.entry}"; startPage({});` });
+    assert.match(text, /Unknown label /);
+    const rebuilt = assets.map(asset => asset.file.endsWith('/balloon.js') ? { ...asset, text } : asset);
+    const actual = renderBrowserSources({ site, pages, assets: rebuilt, root });
+    assert.deepEqual(actual[0].anchors, original[0].anchors);
+  });
+
   it('A7 ships no Search the web anchor in the unanswered Cloud Balloon page markup', () => {
     const site = 'cloudballoon';
     const { pages } = readDist(site);
@@ -115,12 +169,15 @@ describe('browser source producers', () => {
     const site = 'cloudforest';
     const { pages, assets } = readDist(site);
     assert.doesNotThrow(() => renderBrowserSources({ site, pages, assets }));
-    const original = 'return answerSourceRow(c,{word,knowsWord,escape: escapeHtml,render:renderSourceLinks,webSearch,large:true});';
-    const planted = 'return webSearch ? renderSourceLinks({webSearch,word,escape: escapeHtml}) : ' + original.slice('return '.length);
     const altered = assets.map(asset => {
       if (!asset.file.endsWith('/board-views.js')) return asset;
-      assert.equal(asset.text.split(original).length, 2);
-      return { ...asset, text: asset.text.replace(original, planted) };
+      const tree=parseScript(asset.text,{sourceType:'script',ecmaVersion:'latest'});
+      const returns=[...scriptNodes(tree)].filter(node=>node.type==='ReturnStatement'&&node.argument?.callee?.name==='answerSourceRow');
+      assert.equal(returns.length,1);
+      const call=returns[0].argument;
+      const fields=Object.fromEntries(call.arguments[1].properties.map(property=>[property.key.name,asset.text.slice(property.value.start,property.value.end)]));
+      const planted=fields.webSearch+' ? '+fields.render+'({webSearch:'+fields.webSearch+',word:'+fields.word+',escape:'+fields.escape+'}) : '+asset.text.slice(call.start,call.end);
+      return { ...asset, text: asset.text.slice(0,call.start)+planted+asset.text.slice(call.end) };
     });
     assert.throws(() => renderBrowserSources({ site, pages, assets: altered }), /answer producer emitted no outside evidence/);
   });
@@ -146,11 +203,14 @@ describe('browser source producers', () => {
       const keys = answerSourceWords();
       assert.deepEqual(new Set(keys), new Set(SOURCE_WORDS));
       const payload = JSON.stringify(Object.fromEntries(keys.map(key => [key, site === 'cloudforest' ? { one: word(key) } : word(key)])));
-      const browserCode = rendererSources.map(path => readFileSync(path, 'utf8').replace(/^import [^\n]*\n/gm, '').replace(/^export /gm, '')).join('\n') + `
+      const { text } = browserBundle(ROOT, { output: 'source-row-probe.js', contents: `
+        import { renderSourceLinks } from './src/shared/views/sources/source-links.mjs';
         const payload = JSON.parse(scriptWords);
-        renderSourceLinks({ ...record, word: key => payload[key]?.one ?? payload[key], escape });
-      `;
-      const runtime = runInNewContext(browserCode, { record, URL, scriptWords: payload, escape: escapeHtml });
+        globalThis.result = renderSourceLinks({ ...record, word: key => payload[key]?.one ?? payload[key], escape });
+      ` });
+      const browser = { record, URL, scriptWords: payload, escape: escapeHtml };
+      runInNewContext(text, browser);
+      const runtime = browser.result;
       const staticReading = renderSourceLinks({ ...record, word, escape: escapeHtml });
       assert.equal(runtime, staticReading);
       const anchors = anchorsIn(parse(runtime));
@@ -161,11 +221,11 @@ describe('browser source producers', () => {
   }
 
   for (const [name, original, planted, refusal] of [
-    ['a wrong choice that stands on another page loses its link', 'awsPage: repeated && offered.has(awsPage?.address) ? undefined : awsPage',
+    ['a wrong choice that stands on another page loses its link', 'awsPage: repeated && offered.has(awsPage?.address) ? void 0 : awsPage',
       'awsPage: repeated ? undefined : awsPage', /cannot be reached from the verdict/],
     ['the right answer loses its card link', 'cards: !card || repeated && offered.has(card.address) ? [] : [card]', 'cards: []', /must carry its evidence links/],
     ['a wrong choice that repeats the right answer\'s page links to a page the thread never recorded',
-      'awsPage: repeated && offered.has(awsPage?.address) ? undefined : awsPage',
+      'awsPage: repeated && offered.has(awsPage?.address) ? void 0 : awsPage',
       'awsPage: repeated && offered.has(awsPage?.address) ? { ...awsPage, address: \'https://docs.aws.amazon.com/fabricated.html\' } : awsPage',
       /fabricated\.html leads to a page the thread does not record/],
     ['a wrong choice that repeats the right answer\'s card links to a card its fact does not stand on',

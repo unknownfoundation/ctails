@@ -4,7 +4,7 @@
 // data-label-fill naming the source of each (docs/repository/testing.md, the marks).
 import { wordsOf, form } from '../../../scripts/build/words.mjs';
 import { SOURCE_ROOT, LOCALES_FOLDER } from './paths.mjs';
-import { E } from '../../../scripts/build/escape.mjs';
+import { E } from '../../shared/lib/escape.mjs';
 
 const SLOT = /\{(\w+)\}/g;
 // the slot a count fills

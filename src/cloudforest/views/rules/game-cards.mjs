@@ -1,6 +1,6 @@
 // A game's rules page, its cards: the cards that game deals, drawn as its table draws them, row by row from the lowest to the
 // highest, each row in the four suits, with the rule line that says what the row does.
-import { E } from '../../../../scripts/build/escape.mjs';
+import { E } from '../../../shared/lib/escape.mjs';
 import { DECK } from '../../build/config.mjs';
 import { buildPrintedCard, findRankFieldPath, ruleBook } from '../../build/page-data.mjs';
 import { T } from '../../build/locales.mjs';

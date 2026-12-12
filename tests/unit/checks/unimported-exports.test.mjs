@@ -86,6 +86,16 @@ describe('unimported exports', () => {
     assert.ok(!result.lines.some(line => line.includes('other.mjs:1: day has no importer')));
   });
 
+  it('counts only the generated loader entry as a supported standalone export', () => {
+    const loader = 'src/shared/features/loader.mjs';
+    const result = runCheck('unimported-exports', makeTree({
+      [loader]: 'export function registerPartsLoader() {}\nexport const unused = 1;',
+    }));
+    assert.equal(result.code, 1);
+    assert.ok(result.lines.includes('unimported-exports: ' + loader + ':2: unused has no importer'));
+    assert.ok(!result.lines.some(line => line.includes('registerPartsLoader has no importer')));
+  });
+
   it('refuses an empty tree', () => {
     const result = runCheck('unimported-exports', makeTree());
     assert.equal(result.code, 1);

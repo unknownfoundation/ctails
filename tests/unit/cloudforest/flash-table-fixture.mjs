@@ -1,7 +1,7 @@
 // A made stock and a held save lock keep Flash deals and answer timing deterministic.
 import assert from 'node:assert/strict';
 import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
-import { flashGame as flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { createTableEngine as tableEngine } from '../../../src/cloudforest/engine/table.mjs';
 import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 

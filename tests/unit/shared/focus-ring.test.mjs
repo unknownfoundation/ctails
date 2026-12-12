@@ -5,12 +5,12 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const source = readFileSync(resolveSourceUrl('src/shared/interaction/focus-ring.js'), 'utf8');
+const source = readFileSync(resolveSourceUrl('src/shared/interaction/focus-ring.mjs'), 'utf8').replace(/^export /gm, '');
 
 describe('focus ring', () => {
   it('N108 only the pointer restores quiet focus between two keyboard restorations', () => {
     const document = new EventTarget();
-    const restore = runInNewContext(source + '\ngiveBack', { document });
+    const restore = runInNewContext(source + '\nbindFocusRing();\ngiveBack', { document });
     const opener = Object.assign(new EventTarget(), {
       isConnected: true,
       attributes: new Set(),

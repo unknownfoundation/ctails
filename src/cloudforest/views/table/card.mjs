@@ -1,6 +1,6 @@
 // The plain deck face draws its rank, suit, creature and caption; effect faces have their own renderer.
 import { renderAreaCardCaption } from './area-card-caption.mjs';
-import { E } from '../../../../scripts/build/escape.mjs';
+import { E } from '../../../shared/lib/escape.mjs';
 import { T, wordSpan } from '../../build/locales.mjs';
 import { resolveAceReasonWordKey } from '../../engine/deck/ace-reason.mjs';
 import { use } from '../../build/drawings.mjs';

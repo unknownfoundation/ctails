@@ -1,11 +1,11 @@
 // Select tests and checks for isolated source, registry and documentation changes.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { it } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SCRIPT = fileURLToPath(new URL('../../../scripts/test/tests-for-change.mjs', import.meta.url));
 
@@ -61,6 +61,30 @@ it('an engine change selects transitive consumers and the browser bundle for its
   assert.ok(plan.browser.some(row => row.runner === 'presses' && row.site === 'cloudballoon'));
   assert.ok(plan.browser.every(row => row.site === 'cloudballoon'));
 });
+
+for (const source of ['src/shared/interaction/window.mjs', 'src/cloudsunset/register-page.mjs']) {
+  it('the Sunset entry graph selects its pages when ' + source + ' changes', t => {
+    const { git, run, write } = fixture(t);
+    const entry = 'src/cloudsunset/register-page.mjs';
+    const shared = 'src/shared/interaction/window.mjs';
+    const proof = 'tests/unit/cloudsunset/page.build.mjs';
+    write('src/cloudsunset/build.json', JSON.stringify({ scripts: { out: 'cloudsunset/sunset.js', entry } }));
+    write(entry, 'import { ready } from "../shared/interaction/window.mjs"; export function startPage() { return ready; }');
+    write(shared, 'export const ready = true;');
+    write(proof, '// The built page proof.');
+    git('add', '.');
+    const tree = git('write-tree');
+    write(source, source === shared ? 'export const ready = false;' : 'export function startPage() {}');
+    const result = run(tree, '--json');
+    assert.equal(result.status, 0, result.stderr);
+    const plan = JSON.parse(result.stdout);
+    assert.ok(plan.build.includes('cloudsunset'));
+    assert.ok(plan.units.includes(proof));
+    assert.ok(plan.browser.some(row => row.site === 'cloudsunset' && row.runner === 'presses'));
+    assert.ok(plan.browser.some(row => row.site === 'cloudsunset' && row.runner === 'frames'));
+    assert.ok(plan.browser.filter(row => ['frames', 'presses', 'motion'].includes(row.runner)).every(row => row.site === 'cloudsunset'));
+  });
+}
 
 for (const [site, pageTest] of [
   ['cloudsunset', 'page.build.mjs'],
@@ -464,7 +488,7 @@ for (const [path, measures] of [
 }
 
 for (const path of [
-  'src/cloudballoon/quiz-page.js',
+  'src/cloudballoon/quiz-page.mjs',
   'src/cloudballoon/views/page.mjs',
   'src/cloudballoon/styles/page.css',
   'data/cloudballoon/quiz.json',
@@ -513,4 +537,96 @@ it('SC.03 shared acceptance and loader changes select addresses for all public p
     assert.deepEqual(plan.browser.filter(row => row.runner === 'addresses').map(row => row.site), publicProducts);
     assert.deepEqual(plan.build, publicProducts);
   }
+});
+
+it('a new synthesis dependency ships in the sound bundle and selects every sound consumer', async t => {
+  const { root, git, run, write } = fixture(t);
+  symlinkSync(fileURLToPath(new URL('../../../node_modules', import.meta.url)), join(root, 'node_modules'), 'dir');
+  const source = 'src/shared/lib/synthesis-rate.mjs';
+  const synthesis = 'src/shared/sound/sound-synthesis.mjs';
+  for (const path of [
+    'scripts/repository/source-files.mjs', 'scripts/build/places.mjs', 'scripts/build/sound.mjs',
+    'scripts/build/browser-bundle.mjs', 'scripts/build/review-addresses.mjs',
+    'src/shared/sound/sound-preference.mjs', 'src/shared/sound/sound-player.mjs',
+    synthesis, 'src/shared/press-sound.mjs',
+  ]) {
+    write(path, readFileSync(new URL('../../../' + path, import.meta.url), 'utf8'));
+  }
+  const synthesisCode = readFileSync(join(root, synthesis), 'utf8');
+  write(synthesis, 'import { synthesisRate } from "../lib/synthesis-rate.mjs";\n' +
+    synthesisCode.replace('MS_PER_SECOND = 1000', 'MS_PER_SECOND = synthesisRate'));
+  write(source, 'export const synthesisRate = 1000;');
+  git('add', '.');
+  const tree = git('write-tree');
+  const { soundScript, soundSourceParts } = await import(pathToFileURL(join(root, 'scripts/build/sound.mjs')).href);
+  const options = { title: 'Fixture sound', settings: { sounds: {} }, api: 'fixtureSound' };
+  const previous = soundScript(options);
+  assert.doesNotMatch(previous, /\b2468\b/);
+  write(source, 'export const synthesisRate = 2468;');
+  const shipped = soundScript(options);
+  assert.match(shipped, /\b2468\b/);
+  const result = run(tree, '--json');
+  assert.equal(result.status, 0, result.stderr);
+  const plan = JSON.parse(result.stdout);
+  assert.deepEqual(plan.browser.filter(row => row.runner === 'presses' && row.sound).map(row => row.site), ['cloudballoon', 'cloudsoup']);
+  assert.ok(soundSourceParts().includes(source));
+});
+
+it('a transitive standalone search-loader dependency selects Soup and the loader proof', t => {
+  const { git, run, write } = fixture(t);
+  const entry = 'src/shared/features/loader.mjs';
+  const imported = 'src/shared/features/part-state.mjs';
+  write('src/cloudsoup/build.json', JSON.stringify({
+    scripts: { parts: ['src/cloudsoup/lib/engine.mjs'] },
+    dist: { files: ['shared/features/loader.js'] },
+  }));
+  write(entry, 'import { state } from "./part-state.mjs"; export function registerPartsLoader() { return state; }');
+  write(imported, 'export const state = 1;');
+  write('tests/unit/loader/loader.test.mjs', '// Loader proof.');
+  git('add', '.');
+  const tree = git('write-tree');
+  write(imported, 'export const state = 2;');
+  const result = run(tree, '--json');
+  assert.equal(result.status, 0, result.stderr);
+  const plan = JSON.parse(result.stdout);
+  assert.ok(plan.browser.some(row => row.runner === 'loader'));
+  assert.ok(plan.units.includes('tests/unit/loader/loader.test.mjs'));
+  assert.deepEqual(plan.browser.filter(row => row.runner === 'presses').map(row => row.site), ['cloudsoup']);
+});
+
+function planForBuilder({ git, run, write }, builder) {
+  const path = 'scripts/build/' + builder;
+  write(path, '// Before.');
+  git('add', '.');
+  const baseline = git('write-tree');
+  write(path, '// After.');
+  const { status, stderr, stdout } = run(baseline, '--json');
+  assert.equal(status, 0, stderr);
+  const plan = JSON.parse(stdout);
+  assert.deepEqual(plan.files, [path]);
+  return plan;
+}
+
+for (const builder of ['parts-loader.mjs', 'browser-bundle.mjs', 'dist.mjs']) {
+  it('a standalone loader builder change selects the loader fixture: ' + builder, t => {
+    const prepared = fixture(t);
+    const { write } = prepared;
+    const proof = 'tests/unit/loader/loader.test.mjs';
+    write('src/cloudsoup/build.json', JSON.stringify({
+      scripts: { parts: ['src/cloudsoup/lib/engine.mjs'] },
+      dist: { files: ['shared/features/loader.js'] },
+    }));
+    write('src/shared/features/loader.mjs', 'export function registerPartsLoader() {}');
+    write(proof, '// Loader proof.');
+    const plan = planForBuilder(prepared, builder);
+    assert.ok(plan.browser.some(row => row.runner === 'loader'));
+    assert.ok(plan.units.includes(proof));
+    assert.ok(plan.build.includes('cloudsoup'));
+  });
+}
+
+it('a sound builder change selects the sound press proof for scripts', t => {
+  const plan = planForBuilder(fixture(t), 'sound.mjs');
+  assert.deepEqual(plan.browser.filter(row => row.runner === 'presses' && row.sound).map(row => row.site),
+    ['cloudballoon', 'cloudsoup']);
 });

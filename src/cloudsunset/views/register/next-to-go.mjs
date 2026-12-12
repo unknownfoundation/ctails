@@ -3,7 +3,7 @@ import { makeDomId } from '../../../shared/lib/addresses.mjs';
 import { DAY_END, FIELD_ENDS, GROUP_AHEAD } from '../../chronology/register-vocabulary.mjs';
 import { resolveDateWordKey } from '../../chronology/entry-status.mjs';
 import { renderDaysLeft, renderDay } from './date-text.mjs';
-import { E } from '../../../../scripts/build/escape.mjs';
+import { E } from '../../../shared/lib/escape.mjs';
 import { renderLabelledWord } from '../../build/locales.mjs';
 
 // the word before every date of Next to go: what ends, in the word a row of an entry still ahead uses

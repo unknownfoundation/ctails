@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import {tableSceneFor} from './scene-fixture.mjs';
 import {countDecksLeft as decksLeft} from '../../../src/cloudforest/engine/deck/card-deck.mjs';
-import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { admitQuestions } from '../../../src/cloudforest/engine/questions/question-ledger.mjs';
 import { selectedOffer } from '../../../src/cloudforest/engine/offer.mjs';
 import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';

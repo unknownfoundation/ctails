@@ -6,8 +6,8 @@ import { createTableEngine as tableEngine } from '../../../src/cloudforest/engin
 import { findGameRules as rules } from '../../../src/cloudforest/build/rules.mjs';
 import { ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
 import { collectGame as collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
-import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { card, makeSeats } from './fixtures.mjs';
 
 const games = { collect, ladder, 'last-card':lastCardGame };

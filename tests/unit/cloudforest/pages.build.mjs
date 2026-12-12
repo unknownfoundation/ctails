@@ -1,5 +1,6 @@
 // Forest's review addresses and presses, from the page builder and its browser feature entry points.
 import { describe, it } from 'node:test';
+import {runForestModules} from './module-probe.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
@@ -17,7 +18,6 @@ import { resolveSourceUrl } from '../../lib/roots.mjs';
 const root = new URL('../../../', import.meta.url);
 const read = path => readFileSync(resolveSourceUrl(path), 'utf8');
 const base = 'src/cloudforest/';
-const feature = name => read(base + name);
 const manifest = JSON.parse(read(base + 'build.json'));
 const html = pages();
 const chunks = parts();
@@ -30,13 +30,13 @@ function setup(query) {
   const handlers = {};
   const storage = new Map();
   const box = { dataset:{page:'3',game:'last-card'}, addEventListener(type, fn) { handlers[type] ??= []; handlers[type].push(fn); } };
-  const state = { setEl:box, $:() => ({}), $$:() => [], PARAM:params, PARAM_SEATS:'seats', STORE_NOTICE:'notice', onKey:noop,
-    address:new URLSearchParams(query), settings, savedGame, answers, DATA:gameData, isHiddenGameAddress:()=>false,
+  const state = { setupDialogElement:box, $:() => ({}), $$:() => [], PARAM:params, SEATS_PARAMETER:'seats', STORE_NOTICE:'notice', onKey:noop,
+    address:new URLSearchParams(query), settings, savedGame, answers, gameData:gameData, isHiddenGameAddress:()=>false,
     atob, Blob, DecompressionStream, Response, part:async name=>chunks[name],
     window:{navigator:{},localStorage:{getItem:key=>storage.get(key) ?? null, setItem:(key,value)=>storage.set(key,value),
       get length(){return storage.size;},key:index=>[...storage.keys()][index],removeItem:key=>storage.delete(key)}} };
-  const source=feature('adapters/address.js').split('  openAddress().catch')[0]+feature('managers/setup/areas.js');
-  Object.assign(state,runInNewContext(source+"\n({preferences,checkpoints});",state));
+  Object.assign(state,runForestModules(['adapters/address.mjs','managers/setup/areas.mjs'],"\n({preferences,checkpoints});",state,
+    {skipInitializers:['adapters/address.mjs']}));
   return {state,storage,handlers};
 }
 
@@ -204,14 +204,14 @@ describe('Forest pages', () => {
       const address = new URLSearchParams(query), sheets = [], errors = [];
       const element = {dataset:{},addEventListener:noop,before:link=>sheets.push(link.href),querySelector:()=>null};
       const main = {dataset:{screen:'setup'}}, table = {dataset:{}};
-      const context = {address,main,table,routeTable:()=>false,setup:element,setEl:element, PARAM:params, PARAM_SEATS:'seats',
-        GAME_LAST_CARD:'last-card',ANSWERS_ALOUD:'aloud',GAMES:ruleBook.games, DATA:gameData,
+      const context = {address,main,table,routeTable:()=>false,setup:element,setupDialogElement:element, PARAM:params, SEATS_PARAMETER:'seats',
+        GAME_LAST_CARD:'last-card',ANSWERS_ALOUD:'aloud',GAMES:ruleBook.games, gameData:gameData,
         checkpoints:{peek:()=>null},pageNotices:{show:noop},word:key=>key,
         gameCard:()=>element, STORE_NOTICE:'notice', replaceLostGame:noop,showGameStorageNotice:noop,showForestNotice:noop, soundOn:false, standings:noop,wrapNames:noop,chosen:noop,setSeats:noop,openAbout:noop,
-        twinkle:noop,later:noop,ms:()=>0,grow:noop, $:()=>element,$$:()=>[],setupAreas:()=>[],loadAnswerIndex:noop,
-        d:{getElementById:()=>element,createElement:()=>({}),querySelector:()=>null},console:{error:error=>errors.push(error.message)},
+        twinkle:noop,later:noop,readMilliseconds:()=>0,grow:noop, $:()=>element,$$:()=>[],setupAreas:()=>[],loadAnswerIndex:noop,
+        pageDocument:{getElementById:()=>element,createElement:()=>({}),querySelector:()=>null},console:{error:error=>errors.push(error.message)},
         window:{history:{state:null},CTales: { parts:{start:()=>({retry:async name=>({state:'ready',content:chunks[name]})})} }} };
-      runInNewContext(feature('adapters/parts.js'),context);
+      runForestModules(["adapters/parts.mjs"],'',context);
       context.routeTable = async ({gameId: _gameId, playView, screen}) => {
         if (!(playView || screen === 'end')) return false;
         await context.styleTable();
@@ -219,7 +219,7 @@ describe('Forest pages', () => {
       };
       context.replaceLostGame=()=>context.styleTable();
       context.setupAreas=()=>[];
-      const opening=runInNewContext(feature('adapters/address.js'),context);
+      const opening=runForestModules(["adapters/address.mjs"],'',context);
       // Let every immediately available part resolve. The stylesheet has no load event yet.
       await new Promise(resolve=>setImmediate(resolve));
       const home = address.get('notice') !== '1' && (!address.has('step') || address.get('step')==='1') &&
@@ -312,10 +312,10 @@ describe('Forest pages', () => {
   });
   it('2.18 Start uses admission even though Last card has no length menu',async()=>{
     const starts=[];
-    const startGame=runInNewContext(feature('managers/setup/start-table.js')+'\nstartGame',{
-      chosen:()=> '2',PARAM_SEATS:'seats',GAME_LAST_CARD:'last-card',START:'start',
-      d:{getElementById:()=>null},setEl:{dataset:{game:'last-card',page:'2'}},areasLine:noop,soundOn:false,
-      DATA:{offers:ruleBook.games},isOfferReady,currentOffer:{counts:[],reasons:[]},loadTable:noop,loadBoardViews:noop,setupPosition:(_,seats)=>({seats}),startPlaying:(game,draft)=>starts.push([game,draft.seats])
+    const startGame=runForestModules(["managers/setup/start-table.mjs"],'\nstartGame',{
+      chosen:()=> '2',SEATS_PARAMETER:'seats',GAME_LAST_CARD:'last-card',START:'start',
+      pageDocument:{getElementById:()=>null},setupDialogElement:{dataset:{game:'last-card',page:'2'}},areasLine:noop,soundOn:false,
+      gameData:{offers:ruleBook.games},isOfferReady,currentOffer:{counts:[],reasons:[]},loadTable:noop,loadBoardViews:noop,setupPosition:(_,seats)=>({seats}),startPlaying:(game,draft)=>starts.push([game,draft.seats])
     });
     await startGame();
     assert.deepEqual(starts,[['last-card','2']]);

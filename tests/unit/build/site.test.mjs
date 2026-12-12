@@ -1,5 +1,5 @@
 // The host's tree, built from four small product dists and their overlapping family assets.
-import { copySourceFolder } from '../../lib/roots.mjs';
+import { copySourceFolder, copyFixtureFiles } from '../../lib/roots.mjs';
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -23,6 +23,7 @@ const products = ['cloudsoup', 'cloudballoon', 'cloudforest', 'cloudsunset'];
 const ROBOTS = 'User-agent: *\nDisallow: /\n\nUser-agent: FirstBot\nAllow: /\n\nUser-agent: SecondBot\nAllow: /\n';
 const copyBuild = root => {
   cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+  copyFixtureFiles(root, ['src/shared/lib/escape.mjs']);
 };
 const runBuild = (root, command, ...args) => spawnSync(process.execPath, [`scripts/build/${command}.mjs`, ...args],
   { cwd: root, encoding: 'utf8' });
@@ -299,6 +300,7 @@ describe('the assembled site', () => {
   it('reports the same delivered file bytes for a product and a custom export', () => {
     const { root, out } = fixture();
     cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+  copyFixtureFiles(root, ['src/shared/lib/escape.mjs']);
     copySourceFolder('src/shared/locales', join(root, 'src/shared/locales'));
     const forest = 'src/cloudforest';
     const page = 'cloudforest/index.html';

@@ -5,7 +5,7 @@ import { buildWebSearch } from '../../../src/shared/views/sources/web-search.mjs
 import { WEB_SEARCH_MAX_LENGTH } from '../../../src/shared/views/sources/web-search-config.mjs';
 import { renderWebSearch } from '../../../src/shared/views/sources/web-search-link.mjs';
 import { crossProductWord as word } from '../../../scripts/build/words.mjs';
-import { escapeHtml } from '../../../scripts/build/escape.mjs';
+import { escapeHtml } from '../../../src/shared/lib/escape.mjs';
 import { parse, walk } from '../../../scripts/check/html.mjs';
 
 const answer = { type: 'answer', mode: 'pick', moment: 'right', ask: 'Which fits?', answer: ['One'], pick: ['One'] };

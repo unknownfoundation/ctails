@@ -1,8 +1,8 @@
 // Both hand games expose a deck action on a turn whose hand offers no play.
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import {cycleActions} from '../../../src/cloudforest/engine/table-cycle.mjs';
 import { handZone } from '../../../src/cloudforest/engine/hands.mjs';
 

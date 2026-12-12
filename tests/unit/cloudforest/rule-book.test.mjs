@@ -14,10 +14,10 @@ import { buildEffectiveRules as effectiveRules } from '../../../src/cloudforest/
 import { renderRulesSheet as shortSheet } from '../../../src/cloudforest/views/rules/rules.mjs';
 import { renderTableSetup as tableSetup } from '../../../src/cloudforest/views/setup/table-setup.mjs';
 import questionPart from '../../../src/cloudforest/views/table/question.mjs';
-import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
-import { flashGame as flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { collectGame as collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
-import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
 import { cards as collectCards } from './sheet-table.mjs';
 import { makeSeats, card, storeFixture, storeSnapshot } from './fixtures.mjs';

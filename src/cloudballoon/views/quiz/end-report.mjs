@@ -1,7 +1,7 @@
 // Both report forms, using the review fixture for visitors without scripts.
 import { renderSourceLinks } from '../../../shared/views/sources/source-links.mjs';
 import { L, say, counted } from '../../build/locales.mjs';
-import { escapeHtml as E } from '../../../../scripts/build/escape.mjs';
+import { escapeHtml as E } from '../../../shared/lib/escape.mjs';
 import { REVIEW_QUESTIONS, READING_REPORT, SERVICES_BY_CARD_KEY } from '../../build/read-catalogue.mjs';
 import { reportView } from './report-view.mjs';
 import { HOME_ADDRESS } from '../../build/paths.mjs';

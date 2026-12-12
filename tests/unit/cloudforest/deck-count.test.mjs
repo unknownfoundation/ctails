@@ -1,17 +1,13 @@
 // Read the same physical deck count through the projection and clock that paint the table.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {runForestModules} from './module-probe.mjs';
 import {startBoardGame} from './board-game-position.mjs';
-import {flashGame as flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
-import { runInNewContext } from 'node:vm';
 import { game as startGame } from './sheet-table.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 import { buildReviewTable as frozenTable } from '../../../src/cloudforest/build/table-reviews.mjs';
 
-const app=new URL('../../../src/cloudforest/',import.meta.url);
-const read=path=>readFileSync(resolveSourceUrl(new URL(path,app)),'utf8');
 
 function deckReading() {
   const element=()=>({hidden:true,textContent:'',attributes:new Set(),
@@ -19,10 +15,10 @@ function deckReading() {
     setAttribute(name,value){this[name]=value;},removeAttribute(name){delete this[name];},closest(){return deck;}});
   const holder=element(), count=element(), words=element(), badge=element(), deck=element();
   const parts={'.title .decks-left':holder,'.decks-count':count,'.decks-words':words,'.deck .deck-left':badge};
-  const sandbox={DATA:{shared:{timer:{signals:[],lastTicks:[]}}},table:{},DECKS_LEFT:'.title .decks-left',DECK_STACK:'.deck',
-    $:selector=>parts[selector],MS_PER_S:1000,CLOCK_MINUTE:60,
+  const sandbox={gameData:{shared:{timer:{signals:[],lastTicks:[]}}},table:{},DECKS_LEFT:'.title .decks-left',DECK_STACK:'.deck',
+    $:selector=>parts[selector],MILLISECONDS_PER_SECOND:1000,CLOCK_MINUTE:60,
     word:(key,values,count)=>key+':'+(values?.count ?? '')+(values?.total ? '/'+values.total : '')+':'+(count ?? '')};
-  const paint=runInNewContext(read('managers/table/deck-status.js')+'\npaintDecks',sandbox);
+  const paint=runForestModules(["managers/table/deck-status.mjs"],'\npaintDecks',sandbox);
   return {paint:table=>{sandbox.tableScene=tableSceneFor(table);paint(table);},holder,count,words,badge,deck};
 }
 

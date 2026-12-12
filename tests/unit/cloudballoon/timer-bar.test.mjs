@@ -2,8 +2,7 @@
 // The bar uses the engine clock to resume from its current value.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { createContext, runInContext } from 'node:vm';
+import { runBar } from '../../../src/cloudballoon/views/quiz/timer-bar.mjs';
 import { start, step } from '../../../src/cloudballoon/engine/sitting.mjs';
 import { settleClock } from '../../../src/cloudballoon/engine/answer-clock.mjs';
 import { question, rules, signalAt } from './fixtures.mjs';
@@ -12,16 +11,13 @@ const GIVEN_MS = 30000;
 const HALF_SECOND_MS = 500;
 const ONE_SECOND_MS = 1000;
 const LAYOUT_READ = 'layout read';
-const code = readFileSync(new URL('../../../src/cloudballoon/views/quiz/timer-bar.js', import.meta.url), 'utf8');
 
 // the bar's draw, run on a stand-in for the bar that lists, in order, each property written and each layout read
 function drawBar(sitting) {
   const events = [];
   const timer = { get offsetWidth() { events.push([LAYOUT_READ]); return 0; },
     style: { setProperty: (name, value) => events.push([name, Number(value)]) } };
-  const script = createContext({ sitting, say: () => '', document: { hidden: false }, ms: () => 0 });
-  runInContext(code, script);
-  runInContext('runBar', script)(timer);
+  runBar(timer, sitting);
   return events;
 }
 

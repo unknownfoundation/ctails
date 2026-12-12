@@ -6,7 +6,7 @@ import { renderWebSearch } from '../../../shared/views/sources/web-search-link.m
 import { sourcePageAddress } from '../../../shared/views/sources/source-links.mjs';
 import { resolveDateWordKey, resolveKeyDay } from '../../chronology/entry-status.mjs';
 import { formatDayMonthYear, renderDay } from './date-text.mjs';
-import { E } from '../../../../scripts/build/escape.mjs';
+import { E } from '../../../shared/lib/escape.mjs';
 import { renderNamedSource } from './entry-sources.mjs';
 import { renderLabelledWord, readRawWord } from '../../build/locales.mjs';
 

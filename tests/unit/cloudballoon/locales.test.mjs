@@ -1,11 +1,10 @@
 // Translated quiz text, escaped source fields and missing words at the build and browser boundaries.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { clockFigure } from '../../../src/cloudballoon/views/quiz/timer-bar.mjs';
 import { gapped, say } from '../../../src/cloudballoon/build/locales.mjs';
 import { factLines } from '../../../src/cloudballoon/views/quiz/question-view.mjs';
-import { escapeHtml as E } from '../../../scripts/build/escape.mjs';
+import { escapeHtml as E } from '../../../src/shared/lib/escape.mjs';
 import { renderQuestion as question } from '../../../src/cloudballoon/views/quiz/question.mjs';
 import { REVIEW_QUESTIONS as QUESTIONS } from '../../../src/cloudballoon/build/read-catalogue.mjs';
 
@@ -19,13 +18,11 @@ describe('Balloon locale rendering', () => {
   });
 
   it('shows minutes and padded seconds in the order given by the timer word', () => {
-    const timer = [new URL('../../../scripts/build/clock-figure.mjs', import.meta.url), new URL('../../../src/cloudballoon/views/quiz/timer-bar.js', import.meta.url)]
-      .map(source => readFileSync(source, 'utf8').replace(/^export /gm, '')).join('\n');
     const context = { say(key, { minutes, seconds }) {
       assert.equal(key, 'timer.clock');
       return seconds + 's / ' + minutes + 'm';
     } };
-    assert.equal(runInNewContext(timer + '\nclockFigure(125)', context), '05s / 2m');
+    assert.equal(clockFigure(125, context.say), '05s / 2m');
   });
 
   it('keeps the entire bracketed copy from the locale, including its translated prefix', () => {

@@ -1,64 +1,30 @@
 // The Setup radios and Start share the visit's selected question duration.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { createContext, runInContext } from 'node:vm';
-import { lengthPreference } from '../../../src/cloudballoon/engine/answer-clock.mjs';
-import { start } from '../../../src/cloudballoon/engine/sitting.mjs';
-import { say } from '../../../src/cloudballoon/build/locales.mjs';
-import { offeredRules as rules, question, signalAt } from './fixtures.mjs';
+import { areas, envelope, gzip, madePage } from './startup-fixture.mjs';
+import { lengthChoices } from './startup-page.mjs';
 
-it('Set the quiz renders the three time radios and carries their selection into a fresh sitting', () => {
-  const elements = new Map();
-  function element(selector) {
-    if (!elements.has(selector)) elements.set(selector, {
-      dataset: {}, addEventListener(type, callback) { this[type] = callback; }, replaceChildren() {},
-    });
-    return elements.get(selector);
-  }
-  const code = [
-    'src/cloudballoon/engine/quiz-availability.mjs',
-    'src/cloudballoon/engine/quiz-setup.mjs',
-    'src/cloudballoon/views/quiz/setup-options.js',
-    'src/cloudballoon/managers/session/start-sitting.js',
-    'src/cloudballoon/adapters/question-part-loader.js',
-    'src/cloudballoon/managers/session/quiz-setup.js',
-  ].map(path => readFileSync(resolveSourceUrl(path), 'utf8').replace(/^export /gm, '')).join('\n');
-  const questionForDraw = question('one');
-  const scope = element('row');
-  scope.dataset = { area: 'A', name: 'Area A' };
-  element('.lengths').closest = () => element('fieldset');
-  const context = {
-    $: element, row: scope, rows: [], D_SET: '#d-set', TIME_CHOICES: '.times', LENGTH_CHOICES: '.lengths',
-    window: { CTales: { parts: { start: () => ({}) } } }, preference: lengthPreference(rules),
-    catalogue: { areas: { A: Array(80) } },
-    RULES: rules, SECONDS_PER_MINUTE: 60, MS_PER_SECOND: 1000, say, escapeHtml: String,
-    put: (el, key, values) => { el.textContent = say(key, values); },
-    historyManager: { answered: () => [],  },
-    seeded: () => () => 0, crypto: { getRandomValues: bytes => bytes }, activeParts: [{}],
-    drawQuestions: () => ({ questions: [questionForDraw], areasRestarted:[], choiceOrders: {one:['a','b','c']} }),
-    start, signalAt, clockAvailable: () => true, performance: { now: () => 0 },
-    pendingSignals: [], document: {}, dialog: null, SIGNAL_LOG: '.signal-log', sittingNumber: 0,
-  };
-  let opened;
-  context.consume = result => { opened = result.state; };
-  const script = createContext(context);
-  runInContext(code + '\ncapacity = poolSizeFor(row); drawSet(capacity, preference.open(capacity))', script);
-  runInContext('drawSet(19, preference.open(19))', script);
-  assert.equal(element('fieldset').hidden, true);
-  assert.equal(element('.lengths').innerHTML, '');
-  assert.equal(elements.has('.set-pool-length'), false);
+it('Set the quiz renders the three time radios and carries their selection into a fresh sitting', async () => {
+  const short = madePage('?state=setup&area=compute&steps=19&load=loading');
+  await short.ready;
+  assert.equal(short.select('.setup-length').hidden, true);
+  assert.equal(short.select('.len-choices:not(.time-choices)').innerHTML, '');
+  assert.equal(short.select('.set-pool-length'), null);
 
-  runInContext('drawSet(20, preference.open(20))', script);
-  assert.equal(element('fieldset').hidden, false);
-  assert.match(element('.lengths').innerHTML, /value="20" checked/);
-  assert.match(element('.lengths').innerHTML, /value="40" disabled/);
-  const radios = element('.times').innerHTML;
-  assert.deepEqual([...radios.matchAll(/value="(\d+)"( checked)?><span>([^<]+)/g)].map(([,value,checked,label]) =>
-    [value, Boolean(checked), label]), [['60',true,'1 min'],['120',false,'2 min'],['180',false,'3 min']]);
-  element('.times').change({ target: { value: '120' } });
-  element('.lengths').change({ target: { value: '40' } });
-  runInContext('begin()', script);
-  assert.equal(opened.remainingMs, 120000);
+  const exact = madePage('?state=setup&area=storage&load=loading', {
+    catalogue: JSON.stringify({ ...envelope, areaIds: gzip({ ...areas, storage: areas.storage.slice(0, 20) }) }),
+  });
+  await exact.ready;
+  assert.deepEqual(lengthChoices(exact), [[20, false, true], [40, true, false], [60, true, false]]);
+
+  const page = madePage('?state=setup&area=compute&time=60&length=20');
+  await page.ready;
+  const radios = page.set.querySelectorAll('input[name="time"]');
+  assert.deepEqual(radios.map(radio => [Number(radio.value), radio.checked, radio.parentElement.querySelector('span').textContent]),
+    [[60,true,'1 min'],[120,false,'2 min'],[180,false,'3 min']]);
+  await radios[1].click();
+  await page.set.querySelector('input[name="len"][value="40"]').click();
+  await page.start.click();
+  assert.equal(page.select('.timer-fig').textContent, '2:00');
+  assert.equal(Number(page.select('.world').dataset.steps), 40);
 });

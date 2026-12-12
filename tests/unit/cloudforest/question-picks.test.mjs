@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
 import {boardView} from '../../../src/cloudforest/views/table/board-view.mjs';
 
-import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import {startBoardGame,makeDeck} from './board-game-position.mjs';
 
 const CHOICES = ['a','b','c'];

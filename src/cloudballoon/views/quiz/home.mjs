@@ -1,5 +1,5 @@
 // A letter tile keeps an area identifiable when the catalogue supplies no service art.
-import { escapeHtml as E } from '../../../../scripts/build/escape.mjs';
+import { escapeHtml as E } from '../../../shared/lib/escape.mjs';
 import { L, T, say } from '../../build/locales.mjs';
 import { fillMarkup, labelAttributes } from '../marked-words.mjs';
 import { QUIZZES, unlistedFields } from '../../build/read-catalogue.mjs';

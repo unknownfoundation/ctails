@@ -1,28 +1,14 @@
 // A board keeps its physical slots until the last verdict on it is acknowledged.
 import {doPicksMatchVerdict} from '../questions/choice-sampling.mjs';
 import {VERDICT_RIGHT} from '../game-vocabulary.mjs';
-import {GAME} from '../offer.mjs';
-import {clockwiseSeat} from '../hands.mjs';
-import {countFlashBoards,selectFlashBoardQuestions,findFlashBoardSize,prepareFlash} from './flash-supply.mjs';
+import {countFlashBoards} from './flash-supply.mjs';
 
 const FLASH_BOARD_ZONE='laid';
+
 const FLASH_QUESTION='question';
 
 export function calculateFlashPoints(card,rule) {
   return rule.pointsByPrintedBand[card.band];
-}
-
-function calculateFlashScoreAfter(before,outcome,points) {
-  return outcome===VERDICT_RIGHT ? before+points : before;
-}
-
-function calculateFlashScore(table,seat,results=table.results) {
-  return results.filter(row=>row.seat===seat)
-    .reduce((score,row)=>score+row.delta,table.rules.game.initialScore);
-}
-
-function buildFlashSlotId(board,slot) {
-  return 'flash-'+board+'-'+slot;
 }
 
 function findSlotPass(board, size, slot, capacity) {
@@ -39,38 +25,25 @@ export function findFlashQuestionForSlot({board, questions, capacity, slot, used
   }) ?? null;
 }
 
+function calculateFlashScoreAfter(before,outcome,points) {
+  return outcome===VERDICT_RIGHT ? before+points : before;
+}
+
+function calculateFlashScore(table,seat,results=table.results) {
+  return results.filter(row=>row.seat===seat)
+    .reduce((score,row)=>score+row.delta,table.rules.game.initialScore);
+}
+
+function buildFlashSlotId(board,slot) {
+  return 'flash-'+board+'-'+slot;
+}
+
 function listUsedFlashQuestions(table) {
   const {results, pool} = table;
   return new Set(results.slice(results.length - results.length % pool.length).map(row => row.id));
 }
 
-function layBoard(table,play,ordered,index) {
-  const rule=table.rules.game;
-  const seats=table.seats.length;
-  const size=findFlashBoardSize(rule,seats);
-  const total=countFlashBoards(rule,seats);
-  const {questions,ordered:nextOrder}=selectFlashBoardQuestions({
-    ordered,offset:index*size,size,hardPlaces:rule.hardPlacesPerBoard,laterBoards:total-index-1,card:play.card
-  });
-  table.flash={index,total,ordered:nextOrder,questions,slots:{}};
-  table.asked=[];
-  table.zones.laid=questions.map((_,slot)=>buildFlashSlotId(index,slot));
-  play.emit('boardLaid',{ids:table.zones.laid});
-}
-
-function closeFlashTurn(table,play) {
-  table.question=null;
-  if (table.asked.length===table.zones.laid.length) {
-    const {index,total,ordered}=table.flash;
-    if (index+1===total) return play.end('board-empty');
-    layBoard(table,play,ordered,index+1);
-  }
-  table.phase='choose';
-  table.turnSeat=clockwiseSeat(table,table.turnSeat,1);
-  play.emit('turnOpened',{seat:table.turnSeat});
-}
-
-function replayFlashBoards(opened,flash,board,size,total,rule,card) {
+function replayFlashBoards(opened,flash,board,size,total,rule,card,selectFlashBoardQuestions) {
   const layouts=[opened.flash.questions];
   let order=opened.flash.ordered;
   for (let index=1;index<=board;index++) {
@@ -84,7 +57,7 @@ function replayFlashBoards(opened,flash,board,size,total,rule,card) {
   return layouts;
 }
 
-function isFlashCheckpointValid(table,{card,opening,replayChoices}) {
+function isFlashCheckpointValid(table,{card,opening,replayChoices},{findFlashBoardSize,selectFlashBoardQuestions,clockwiseSeat}) {
   const {seats,question,results,rules,completedTurns,zones,asked,starter,turnSeat,flash,stock,pool}=table;
   const rule=rules.game;
   const size=findFlashBoardSize(rule,seats.length);
@@ -109,12 +82,12 @@ function isFlashCheckpointValid(table,{card,opening,replayChoices}) {
   const opened=opening();
   if (!opened || opened.starter!==starter ||
       JSON.stringify(opened.pool)!==JSON.stringify(pool)) return false;
-  const layouts=replayFlashBoards(opened,flash,board,size,total,rule,card);
+  const layouts=replayFlashBoards(opened,flash,board,size,total,rule,card,selectFlashBoardQuestions);
   if (!layouts) return false;
-  return verifyFlashReplay(table,{opened,card,replayChoices,layouts,board,size,rule});
+  return verifyFlashReplay(table,{opened,card,replayChoices,layouts,board,size,rule},clockwiseSeat);
 }
 
-function verifyFlashReplay(table,{opened,card,replayChoices,layouts,board,size,rule}) {
+function verifyFlashReplay(table,{opened,card,replayChoices,layouts,board,size,rule},clockwiseSeat) {
   const {seats,question,results,starter,flash,pool,asked}=table;
   const scores=new Map(seats.map(({id})=>[id,rule.initialScore]));
   const used=new Set();
@@ -145,15 +118,7 @@ function verifyFlashReplay(table,{opened,card,replayChoices,layouts,board,size,r
   return opened.draws===table.draws;
 }
 
-export const flashGame=Object.freeze({
-  id:GAME.flash,prepare:prepareFlash,endReasons:['board-empty'],phases:['choose',FLASH_QUESTION,'shown','judged'],
-  deal(table,play,{ordered}) {
-    table.phase='choose';
-    layBoard(table,play,ordered,0);
-    play.emit('turnOpened',{seat:table.turnSeat});
-  },
-  validate:isFlashCheckpointValid,
-  legalActions:function listFlashActions(table,{card}) {
+function listFlashActions(table,{card}) {
     const seat=table.turnSeat;
     if (table.phase==='choose') {
       // A short batch can share a board with the following pass. Open the
@@ -171,8 +136,9 @@ export const flashGame=Object.freeze({
         .map(id=>({type:'choose',id,seat}));
     }
     return table.phase==='judged' ? [{type:'next',seat}] : [];
-  },
-  step(table,action,play) {
+  }
+
+function stepFlashGame(table,action,play,closeFlashTurn) {
     switch (action.type) {
       case 'choose': {
         const {index, questions}=table.flash;
@@ -193,8 +159,48 @@ export const flashGame=Object.freeze({
       case 'next': return closeFlashTurn(table,play);
       default: throw new Error('Unknown Flash action '+action.type);
     }
-  },
-  standings:function buildFlashStandings(table) {
-    return table.seats.map(({id:seat})=>({seat,keys:[calculateFlashScore(table,seat),table.answerCounts[seat].rightAnswers]}));
   }
-});
+
+export function createFlashGame({GAME,clockwiseSeat,flashBoardQuestions:selectFlashBoardQuestions,flashBoardSize:findFlashBoardSize,prepareFlash}) {
+
+  function layBoard(table,play,ordered,index) {
+    const rule=table.rules.game;
+    const seats=table.seats.length;
+    const size=findFlashBoardSize(rule,seats);
+    const total=countFlashBoards(rule,seats);
+    const {questions,ordered:nextOrder}=selectFlashBoardQuestions({
+      ordered,offset:index*size,size,hardPlaces:rule.hardPlacesPerBoard,laterBoards:total-index-1,card:play.card
+    });
+    table.flash={index,total,ordered:nextOrder,questions,slots:{}};
+    table.asked=[];
+    table.zones.laid=questions.map((_,slot)=>buildFlashSlotId(index,slot));
+    play.emit('boardLaid',{ids:table.zones.laid});
+  }
+
+  function closeFlashTurn(table,play) {
+    table.question=null;
+    if (table.asked.length===table.zones.laid.length) {
+      const {index,total,ordered}=table.flash;
+      if (index+1===total) return play.end('board-empty');
+      layBoard(table,play,ordered,index+1);
+    }
+    table.phase='choose';
+    table.turnSeat=clockwiseSeat(table,table.turnSeat,1);
+    play.emit('turnOpened',{seat:table.turnSeat});
+  }
+
+  return Object.freeze({
+    id:GAME.flash,prepare:prepareFlash,endReasons:['board-empty'],phases:['choose',FLASH_QUESTION,'shown','judged'],
+    deal(table,play,{ordered}) {
+      table.phase='choose';
+      layBoard(table,play,ordered,0);
+      play.emit('turnOpened',{seat:table.turnSeat});
+    },
+    validate:(table,services)=>isFlashCheckpointValid(table,services,{findFlashBoardSize,selectFlashBoardQuestions,clockwiseSeat}),
+    legalActions:listFlashActions,
+    step:(table,action,play)=>stepFlashGame(table,action,play,closeFlashTurn),
+    standings:function buildFlashStandings(table) {
+      return table.seats.map(({id:seat})=>({seat,keys:[calculateFlashScore(table,seat),table.answerCounts[seat].rightAnswers]}));
+    }
+  });
+}

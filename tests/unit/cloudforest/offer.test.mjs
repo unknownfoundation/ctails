@@ -9,9 +9,9 @@ import {card,makeSeats} from './fixtures.mjs';
 import {forest} from '../../../src/cloudforest/build/page-data.mjs';
 import {buildAreaCardRecords} from '../../../src/cloudforest/build/game-data.mjs';
 import {collectGame as collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
-import {flashGame as flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
-import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import {createTableEngine as tableEngine} from '../../../src/cloudforest/engine/table.mjs';
 import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 

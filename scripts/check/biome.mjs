@@ -14,7 +14,7 @@ const ROOT_FILES = [CONFIG, 'package.json'];
 const DIRECTORIES = ['src', 'scripts', 'tests'];
 const FILE_KIND = /\.(?:m?js|css|json)$/;
 const BUFFER_SIZE = 32 * 1024 * 1024;
-const EXCLUDED = new Set(['src/cloudballoon/adapters/core.js', 'src/cloudforest/board-page.js']);
+const EXCLUDED = new Set();
 
 function filesIn(folder) {
   return walk(join(ROOT, folder), (name, path) => FILE_KIND.test(name) &&

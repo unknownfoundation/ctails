@@ -9,7 +9,8 @@ export function durationMs(seconds, rules) {
 }
 
 // The clock entry supplies its duration check when callers choose a length and time.
-export const { setup, lengthPreference } = bindQuizSetup(durationMs);
+export function setup(options) { return bindQuizSetup(durationMs).setup(options); }
+export function lengthPreference(rules, requested) { return bindQuizSetup(durationMs).lengthPreference(rules, requested); }
 
 export function crossings({ before, after, rules, signalsSent, signalAt }) {
   const signals = [...rules.signals].sort((first, second) => second.at - first.at);

@@ -46,54 +46,20 @@
   },
   "scripts": {
     "out": "cloudsoup/app.js",
-    "head": [
-      "Cloud Soup’s script opens area, card and terms views at their public addresses. It operates the",
-      "area views and the cards’ contents, the",
-      "side column and its drawer, search, the tabs that follow the reading,",
-      "Previous and Next links, rows that open, the masthead's",
-      "place and the bowl's letters, the dialog \"About this page\", and the start of the entrance (Register, Name).",
-      "Without this script the page stands whole, every row open, the masthead at the head of the side column, Previous and",
-      "Next hidden, and \"About this page\" at the end.",
-      "Focus a script moves (to a view's name, a jump's target, a dialog's title) never draws the ring: only the keyboard's",
-      "own Tab does (:focus-visible on what a person can reach).",
-      "Text can be selected: a row opens on a click that did not end a selection.",
-      "It holds no duration, curve or length: the few it needs are read from the tokens."
-    ],
-    "parts": [
-      "src/shared/lib/fragment-id.mjs",
-      "src/cloudsoup/reference-page.js",
-      "src/shared/interaction/keyboard.js",
-      "src/shared/interaction/scrollbar-room.js",
-      "src/shared/interaction/present-notices.mjs",
-      "src/shared/interaction/page-notices.js",
-      "src/shared/interaction/hold-site-bar.js",
-      "src/cloudsoup/managers/scene/row-disclosure-motion.js",
-      "src/cloudsoup/managers/navigation/open-rows.js",
-      "src/cloudsoup/managers/navigation/reveal-current-area.js",
-      "src/cloudsoup/managers/navigation/show-view.js",
-      "src/cloudsoup/managers/scene/place-search-and-masthead.js",
-      "src/cloudsoup/managers/navigation/phone-layers.js",
-      "src/cloudsoup/managers/search/search-results.mjs",
-      "src/cloudsoup/views/reference/search-result-group.js",
-      "src/cloudsoup/managers/search/search.js",
-      "src/shared/interaction/reading-sheet.mjs",
-      "src/cloudsoup/managers/navigation/about.js",
-      "src/cloudsoup/managers/navigation/layer-keys.js",
-      "src/cloudsoup/managers/navigation/page-clicks.js",
-      "src/cloudsoup/managers/navigation/select-reading-panel.js",
-      "src/cloudsoup/managers/navigation/panel-tabs.js",
-      "src/cloudsoup/managers/scene/measure-comparison-columns.js",
-      "src/cloudsoup/managers/scene/allocate-comparison-widths.js",
-      "src/cloudsoup/managers/scene/fit-comparison-tables.js",
-      "src/cloudsoup/managers/navigation/history.js",
-      "src/cloudsoup/managers/scene/measure-header-sizes.js",
-      "src/cloudsoup/managers/navigation/start-from-address.js",
-      "src/cloudsoup/managers/scene/bowl-letters.js"
+    "entry": "src/cloudsoup/start-page.mjs"
+  },
+  "dist": {
+    "files": [
+      "shared/features/loader.js"
     ]
   },
-  "dist": { "files": ["shared/features/loader.js"] },
   "parts": {
     "out": "cloudsoup/parts",
-    "files": [{ "name": "search-index", "source": "dist/cloudsoup/parts/search-index.js" }]
+    "files": [
+      {
+        "name": "search-index",
+        "source": "dist/cloudsoup/parts/search-index.js"
+      }
+    ]
   }
 }

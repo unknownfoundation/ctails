@@ -1,13 +1,14 @@
 // The Balloon page builder joins the engine and its family services, as `build.json` lists them, into the page script and opens a typed review dialog only in a review build.
-import { copyFixtureFiles, resolveSourceUrl } from '../../lib/roots.mjs';
+import { copyFixtureFiles, resolveSourceUrl, ROOT } from '../../lib/roots.mjs';
 import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { page as renderPage } from '../../../src/cloudballoon/views/page.mjs';
+import { browserScriptSourcePaths } from '../../../scripts/build/browser-bundle.mjs';
 import { openQuizPage } from './startup-page.mjs';
 import { copySourceFiles } from '../checks/tree.mjs';
 
@@ -18,12 +19,14 @@ it('The page builder takes the engine with the existing Balloon features and adm
   const manifest = JSON.parse(readFileSync(resolveSourceUrl(app + 'build.json')));
   // the pool is joined at build time; the page carries what plays a sitting
   const engine = ['engine/draw-questions.mjs', 'engine/answer-clock.mjs', 'engine/sitting.mjs', 'adapters/load-areas.mjs', 'managers/session/evidence.mjs'];
-  for (const name of engine) assert.ok(manifest.scripts.parts.includes(app + name), name);
-  assert.ok(manifest.scripts.parts.includes(app + 'adapters/answer-history.mjs'), 'answers');
+  const inputs = browserScriptSourcePaths(ROOT, manifest.scripts);
+  for (const name of engine) assert.ok(inputs.includes(app + name), name);
+  assert.ok(inputs.includes(app + 'adapters/answer-history.mjs'), 'answers');
   const builder = 'scripts/build/js.mjs';
   copySourceFiles(root);
-  copyFixtureFiles(root, [builder, 'scripts/build/review-addresses.mjs', 'scripts/build/registered-queries.mjs', 'scripts/build/code-walk.mjs',
-    'src/shared/config/keyboard.json', app + 'config/keyboard.json', app + 'pages.json', app + 'build.json', ...manifest.scripts.parts]);
+  copyFixtureFiles(root, [builder, 'scripts/build/review-addresses.mjs', 'scripts/build/registered-queries.mjs', 'scripts/build/browser-bundle.mjs',
+    'src/shared/config/keyboard.json', app + 'config/keyboard.json', app + 'pages.json', app + 'build.json', ...inputs]);
+  symlinkSync(join(ROOT, 'node_modules'), join(root, 'node_modules'), 'dir');
   writeFileSync(openSourceFiles(root).locate(app + 'build.json'), JSON.stringify(manifest));
   for (const opens of [false, true]) {
     const env = { ...process.env };

@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
 import {game} from './sheet-table.mjs';
-import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
-import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import {collectGame as collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
 
 describe('Verdict and Continue',()=>{

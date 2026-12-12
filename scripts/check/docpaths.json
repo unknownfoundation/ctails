@@ -18,7 +18,7 @@
   "src/<site>/tools/": "docs/repository/testing.md",
   "scripts/inventory/style-audit/": "docs/repository/testing.md#system-style-audit",
   "src/shared/assets/icons/aws/": "docs/family/icons.md",
-  "src/shared/features/loader.js": "docs/family/data.md",
+  "src/shared/features/loader.mjs": "docs/family/data.md",
   "src/shared/storage-keys.json": "docs/family/keeping.md",
   "src/shared/lib/": "docs/family/data.md",
   "package.json": "docs/repository/commands.md",

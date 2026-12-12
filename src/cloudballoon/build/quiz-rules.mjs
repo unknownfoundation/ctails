@@ -3,7 +3,7 @@ import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 import { join } from 'node:path';
 import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from './paths.mjs';
 import { warn } from '../../../scripts/build/problems.mjs';
-import { SECONDS_PER_MINUTE } from '../../../scripts/build/clock-figure.mjs';
+import { SECONDS_PER_MINUTE } from '../../shared/lib/clock-figure.mjs';
 import { freezeRecord } from '../engine/freeze-record.mjs';
 
 const KEYS = ['climb', 'length', 'signals', 'time', 'shouldOfferTwoAnswerQuestions'];

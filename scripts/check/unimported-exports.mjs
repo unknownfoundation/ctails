@@ -15,13 +15,11 @@ const DECLARATIONS = new Set(['const', 'let', 'var', 'function', 'class']);
 
 // Nonliteral loaders have explicit entry contracts rather than a named import in source.
 const EXCEPTIONS = new Map([
+  ['src/shared/features/loader.mjs#registerPartsLoader', 'parts loader builder imports this standalone browser entry'],
+  ['src/shared/sound/sound-preference.mjs#startSound', 'sound builder imports this entry with the product settings and API name'],
+  ['src/shared/press-sound.mjs#bindPress', 'sound builder imports the family press entry after sound startup'],
   ['scripts/generate/docs.mjs#repositoryDocs', 'docs check loads the generator by its fixture root'],
   ['scripts/test/mutate.mjs#default', 'Node loads the custom test reporter by command-line address'],
-  ['src/cloudforest/views/table/collect-face.mjs#collectAim', 'board-views generator exposes this renderer to the table'],
-  ['src/cloudforest/managers/scene/seat-measurements.mjs#measureSeats', 'board-views generator exposes the layout reader'],
-  ['src/cloudforest/managers/scene/table-lights.mjs#calculateDeckSpotlight', 'board-views generator exposes the deck light'],
-  ['src/cloudforest/managers/scene/table-lights.mjs#calculateHandSpotlight', 'board-views generator exposes the hand light'],
-  ['src/cloudforest/engine/games/game-ladder.mjs#findLadderWeight', 'board-views generator exposes the scheduled game weight'],
   // the repository's integration (src/integration_v2), outside the site, loads these by the module's path
   ['src/cloudsoup/reference/record-kinds.mjs#LEVELS_OPEN', 'integration v2 reads the open levels of the export'],
   ['src/cloudsoup/reference/record-kinds.mjs#SECTION_USE', 'integration v2 places a service use in its section'],
@@ -154,7 +152,19 @@ function joinedReaders(modules, exported, readers, findings) {
   for (const app of ALL_APPS) {
     const manifest = join(ROOT, 'src', app, 'build.json');
     if (!pathExists(manifest)) continue;
-    const parts = JSON.parse(read(manifest)).scripts?.parts ?? [];
+    const scripts = JSON.parse(read(manifest)).scripts;
+    if (scripts?.entry) {
+      // Each generated entry imports only its named initializer; every other read is an actual import.
+      for (const [entry, initializer] of [[scripts.entry,'startPage'], ...(scripts.deferred ? [[scripts.deferred.entry,'startBoardViews']] : [])]) {
+        if (!modules.has(entry)) findings.push(manifest + ': missing browser entry ' + entry);
+        else {
+          if (!readers.has(entry)) readers.set(entry, new Set());
+          readers.get(entry).add(initializer);
+        }
+      }
+      continue;
+    }
+    const parts = scripts?.parts ?? [];
     if (!parts.length) continue;
     bundles++;
     for (const file of parts) if (!modules.has(file)) findings.push(manifest + ': missing joined part ' + file);

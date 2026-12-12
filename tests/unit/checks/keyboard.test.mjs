@@ -6,7 +6,7 @@ import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
-const MANAGER = 'src/shared/interaction/keyboard.js';
+const MANAGER = 'src/shared/interaction/keyboard.mjs';
 const BUILD = { scripts: { parts: ['src/soup/features/core.js', MANAGER] } };
 const tree = (changes = {}) => makeTree({
   'src/soup/build.json': BUILD,
@@ -121,5 +121,48 @@ it('permits a first-position dispatcher without a core for any app with an empty
     const lawful = runCheck('keyboard', root);
     assert.equal(lawful.code, 0, lawful.lines.join('\n'));
     assert.equal(lawful.last, 'keyboard: 1 key maps read, 1 script parts read, 0 findings');
+  }
+});
+
+it('a guarded quiz entry binds the family keyboard once and only after initialization', t => {
+  t.after(removeTrees);
+  const core = 'src/cloudballoon/adapters/core.mjs';
+  const entry = 'src/cloudballoon/quiz-page.mjs';
+  const tree = calls => makeTree({
+    'src/cloudballoon/build.json': { scripts: { entry } },
+    'src/shared/config/keyboard.json': { keys: [{ keys: ['Escape'], action: 'closeTopLayer' }] },
+    'src/cloudballoon/config/keyboard.json': { keys: [] },
+    [MANAGER]: 'export function bindKeyboard() {}',
+    [core]: 'export function initializeQuizPage() { if (!main) return false; return true; }',
+    [entry]: 'import { initializeQuizPage } from "./adapters/core.mjs"; import { bindKeyboard } from "../shared/interaction/keyboard.mjs"; export async function startPage() { ' + calls + ' }',
+  });
+  const good = runCheck('keyboard', tree('if (!initializeQuizPage()) return; bindKeyboard();'));
+  assert.equal(good.code, 0, good.lines.join('\n'));
+  assert.equal(good.last, 'keyboard: 1 key maps read, 3 script parts read, 0 findings');
+  const reversed = runCheck('keyboard', tree('bindKeyboard(); if (!initializeQuizPage()) return;'));
+  assert.equal(reversed.code, 1);
+  assert.equal(reversed.last, 'keyboard: 1 key maps read, 3 script parts read, 1 finding');
+  const guardedCall = runCheck('keyboard', tree('if (!initializeQuizPage()) return bindKeyboard(); bindKeyboard();'));
+  assert.equal(guardedCall.code, 1);
+  assert.equal(guardedCall.last, 'keyboard: 1 key maps read, 3 script parts read, 1 finding');
+});
+
+it("accepts a refusing Forest initializer guard but not a void Soup initializer guard", t => {
+  t.after(removeTrees);
+  for (const [site, core, initializer, body, expected] of [
+    ["cloudforest", "board-page.mjs", "initializeBoardPage", "if (!main) return false; return true;", 0],
+    ["cloudsoup", "reference-page.mjs", "initializeReferencePage", "", 1],
+  ]) {
+    const entry = "src/" + site + "/entry.mjs";
+    const root = makeTree({
+      ["src/" + site + "/build.json"]: { scripts: { entry } },
+      ["src/" + site + "/config/keyboard.json"]: { keys: [] },
+      "src/shared/config/keyboard.json": { keys: [{ keys: ["Escape"], action: "closeTopLayer" }] },
+      [MANAGER]: "export function bindKeyboard() {}",
+      ["src/" + site + "/" + core]: "export function " + initializer + "() {" + body + "}",
+      [entry]: `import { ${initializer} } from "./${core}"; import { bindKeyboard } from "../shared/interaction/keyboard.mjs"; export function startPage() { if (!${initializer}()) return; bindKeyboard(); }`,
+    });
+    const result = runCheck("keyboard", root);
+    assert.equal(result.code, expected, result.lines.join("\n"));
   }
 });

@@ -11,7 +11,7 @@ import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
 const CORE = 'src/soup/features/core.js';
 const tree = (changes = {}) => makeTree({
-  'src/shared/sound/sound-preference.js': "// sound\nconst SOUND_PARAM = 'sound';\n",
+  'src/shared/sound/sound-preference.mjs': "// sound\nconst SOUND_PARAM = 'sound';\n",
   'src/soup/pages.json': { pages: { 'soup/index.html': { name: 'Home', is: 'the page', params: { sound: 'audio', find: 'a query' } } }, states: [] },
   'src/soup/build.json': { scripts: { parts: [CORE] } },
   [CORE]: '// core\nconst q = PARAM.find;\n',
@@ -63,7 +63,7 @@ describe('params check', () => {
   });
 
   it('finds a sound part that names no parameter of its own', () => {
-    const result = runCheck('params', tree({ 'src/shared/sound/sound-preference.js': '// sound\n' }));
-    assert.ok(result.lines.includes("params: src/shared/sound/sound-preference.js: holds no SOUND_PARAM, the name of the parameter the family's sound reads"));
+    const result = runCheck('params', tree({ 'src/shared/sound/sound-preference.mjs': '// sound\n' }));
+    assert.ok(result.lines.includes("params: src/shared/sound/sound-preference.mjs: holds no SOUND_PARAM, the name of the parameter the family's sound reads"));
   });
 });

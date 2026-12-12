@@ -1,6 +1,6 @@
 // Writing into HTML: the family's escape and dates (scripts/build/), a text or a day of the data in its own element,
 // marked by the field it is (data-field), and the DOM id of a data id (the family's addresses).
-import { escapeHtmlValue } from '../../../scripts/build/escape.mjs';
+import { escapeHtmlValue } from '../../shared/lib/escape.mjs';
 import { resolveConditionReference } from '../reference/condition-reference.mjs';
 import { renderLabelledWord, renderWord } from './locales.mjs';
 import { dmy } from '../../../scripts/build/dates.mjs';

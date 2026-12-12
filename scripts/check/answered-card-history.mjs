@@ -10,7 +10,7 @@ const sources = openSourceFiles(ROOT);
 const sharedFiles = ['src/shared'].flatMap(folder => walk(join(ROOT, folder), name => TEXT.test(name)));
 const products = APPS.flatMap(app => {
   const folder = join(ROOT, 'src', app);
-  const entries = sources.list(folder).filter(path => path.endsWith('.js')).map(path => join(ROOT, path));
+  const entries = sources.list(folder).filter(path => /\.m?js$/.test(path)).map(path => join(ROOT, path));
   const roles = [...sources.codeRoles, 'locales', 'assets'].flatMap(role =>
     walk(join(folder, role), (name, path) => TEXT.test(name) && !(role === 'styles' && sources.isTokenFile(path))));
   return [...entries, ...roles];

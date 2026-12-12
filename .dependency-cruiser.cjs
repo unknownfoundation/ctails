@@ -93,7 +93,7 @@ module.exports = {
   ],
   options: {
     includeOnly: { path: '^(scripts|tests|src)/.*[.]m?js$' },
-    exclude: { path: '(^|/)(?:node_modules|data|dist|docs|[.]tmp|coverage|[.]cache|[.]claude|[.]codex|[.]agents|[.]gemini|__pycache__)/|^src/(?:cloudballoon/adapters/core|cloudforest/board-page)[.]js$' },
+    exclude: { path: '(^|/)(?:node_modules|data|dist|docs|[.]tmp|coverage|[.]cache|[.]claude|[.]codex|[.]agents|[.]gemini|__pycache__)/|^src/cloudballoon/adapters/core[.]js$' },
     baseline: { staleEntriesSeverity: 'error' },
     skipAnalysisNotInRules: true,
   },

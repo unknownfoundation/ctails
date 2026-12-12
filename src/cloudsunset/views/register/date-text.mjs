@@ -1,6 +1,6 @@
 // The markup of a date, day count or month range.
 import { yearTime } from '../../../../scripts/build/dates.mjs';
-import { E } from '../../../../scripts/build/escape.mjs';
+import { E } from '../../../shared/lib/escape.mjs';
 import { renderLabelledWord, readMonthNames, usedWordKeys, renderWord } from '../../build/locales.mjs';
 import { parseDateParts, resolveMonthRangeShape } from '../../chronology/calendar.mjs';
 

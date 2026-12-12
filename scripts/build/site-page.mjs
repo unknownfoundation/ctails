@@ -1,5 +1,5 @@
 // The host's front door uses the same two words, face and paper as Cloud Soup.
-import { E } from './escape.mjs';
+import { E } from '../../src/shared/lib/escape.mjs';
 import { crossProductWord } from './words.mjs';
 
 const GENERATOR = '<meta name="generator" content="scripts/build/site.mjs">';

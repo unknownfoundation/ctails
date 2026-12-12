@@ -1,13 +1,13 @@
 // The rendered table owns one centre and gives each seat its own plate and hand.
 import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {runForestModules} from './module-probe.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 import {game} from './sheet-table.mjs';
 import {startBoardGame} from './board-game-position.mjs';
-import {flashGame as flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
-import {runInNewContext} from 'node:vm';
 import {parse,walk} from '../../../scripts/check/html.mjs';
 import {flashBoard} from '../../../src/cloudforest/views/table/flash-board.mjs';
 import {renderLadderBoard} from '../../../src/cloudforest/views/table/ladder-board.mjs';
@@ -42,7 +42,7 @@ describe('The slots on the playing table',()=>{
     it(id+' paints the deck and pile places from the scene',()=>{
       const table=id==='flash'?startBoardGame(flash,{seats:1}).table:game(id,2,5).table;
       const scene=tableSceneFor(table);
-      const contents=runInNewContext(read('managers/scene/seats.js')+'\nfindCentreContents',{tableScene:scene});
+      const contents=runForestModules(["managers/scene/seats.mjs"],'\nfindCentreContents',{tableScene:scene});
       assert.deepEqual({...contents(table)},{deck:id!=='flash',pile,timer:id!=='flash'});
       if(id!=='flash'){
         table.zones.deck=[];
@@ -52,14 +52,14 @@ describe('The slots on the playing table',()=>{
   }
 
   it('paints each Ladder rung against its target as a seat climbs and drops, the figures on the plate and none on the bar',()=>{
-    const source=['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(read).join('\n');
+    const source=['managers/table/table-opening.mjs','managers/table/table-session-actions.mjs','managers/table/table-painting.mjs','managers/table/table-leaving.mjs'].map(read).join('\n');
     assert.match(source,/PLATE_RUNG_FIELD='rungOf'/);
     assert.match(source,/scoreLine\(score,playScore\(t,rank\),\{target:String\(t\.height\)\}\)/);
     for (const count of ruleBook.games.ladder.seats) for (const target of [5,10,15]) {
       const t=game('ladder',count,target).table;
       for (const {id} of t.seats) {
         const bar={hidden:true,querySelector(selector){return selector==='progress'?this.progress:null;},progress:{}};
-        const paint=runInNewContext(source.slice(source.indexOf('function paintRungBar'),source.indexOf('function paintHandCard'))+'\npaintRungBar');
+        const paint=runForestModules(['managers/table/table-painting.mjs'],'paintRungBar',{},{skipInitializers:['managers/table/table-painting.mjs']});
         for (const rung of [0,2,1,target]) {
           t.ladder.rungs[id]=rung;
           paint(bar,tableSceneFor(t).plates[id],target);
@@ -102,8 +102,8 @@ describe('The slots on the playing table',()=>{
     const caption={outerHTML:'<span class="caption">Area</span>'};
     const document={addEventListener() {}};
     const name={setAttribute(key,value){this[key]=value;}};
-    const paint=runInNewContext((read('managers/table/table-control-routing.js')+read('managers/table/question-window.js'))+'\npaintTableCard',{d:document,showCardCaptions:true,$:selector=>selector==='.service-name' ? name : caption,CARD_CAPTION:'.caption',
-      SERVICE_NAME:'.service-name',SERVICE_CAPTION:'service',DATA:{captionKinds:{'last-card':'area',collect:'service'}}});
+    const paint=runForestModules(["managers/table/table-control-routing.mjs","managers/table/question-window.mjs"],'\npaintTableCard',{pageDocument:document,showCardCaptions:true,$:selector=>selector==='.service-name' ? name : caption,CARD_CAPTION:'.caption',
+      SERVICE_NAME:'.service-name',SERVICE_CAPTION:'service',gameData:{captionKinds:{'last-card':'area',collect:'service'}}});
     const card={face:'<span class="card"><span class="caption">Area</span></span>',serviceCaption:'<span class="caption">Service</span>',page:{service:'Amazon Service'}};
     const slot={};
     paint(slot,card,'last-card');
@@ -115,7 +115,7 @@ describe('The slots on the playing table',()=>{
 
   it('opens and closes a waiting hand through its plate button',()=>{
     const hand = {clientWidth:320,scrollWidth:520,toggleAttribute(key,value){this[key]=value;}};
-    const toggle=runInNewContext(read('managers/scene/seats.js')+read('managers/scene/table-scenery.js')+'\ntoggleWaitingHand',{SEAT:'.seat',HAND:'.hand',$:()=>hand});
+    const toggle=runForestModules(["managers/scene/seats.mjs","managers/scene/table-scenery.mjs"],'\ntoggleWaitingHand',{SEAT:'.seat',HAND:'.hand',$:()=>hand});
     const attributes=new Set();
     const seat={toggleAttribute(key){
       if (attributes.delete(key)) return false;

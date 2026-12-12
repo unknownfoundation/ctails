@@ -5,7 +5,7 @@ import { used, ABOUT, T } from '../build/locales.mjs';
 import { renderMakerLink } from '../../shared/views/windows/maker-link.mjs';
 import { renderAwsDocumentation, renderAwsLicences, renderBundledCredits } from '../../shared/views/windows/credits.mjs';
 import { aboutCredits } from '../build/content.mjs';
-import { E } from '../../../scripts/build/escape.mjs';
+import { E } from '../../shared/lib/escape.mjs';
 import { use } from '../build/drawings.mjs';
 import { renderReadingSheet } from '../../shared/views/windows/sheet.mjs';
 import { renderNamedSourceLink } from '../../shared/views/sources/source-links.mjs';

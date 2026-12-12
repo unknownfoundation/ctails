@@ -7,9 +7,10 @@
 import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, cpSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, cpSync, symlinkSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
 import { fixtureGit } from '../checks/tree.mjs';
@@ -129,8 +130,9 @@ describe('the budget of a first load, as the build holds it', () => {
   it('RR.01 a page that requests the family press ships an asset that reads mute only in a review build', t => {
     const root = makeRepository({ crossProductFile: '../shared/fonts/face.woff2' });
     t.after(() => rmSync(root, { recursive: true }));
+    symlinkSync(fileURLToPath(new URL('../../../node_modules/', import.meta.url)), join(root, 'node_modules'));
     const sharedRoot = join(root, 'src/shared');
-    for (const path of ['sound/sound-preference.js', 'sound/sound-player.js', 'sound/sound-synthesis.js', 'press-sound.js', 'config/sounds.json']) {
+    for (const path of ['sound/sound-preference.mjs', 'sound/sound-player.mjs', 'sound/sound-synthesis.mjs', 'press-sound.mjs', 'config/sounds.json']) {
       mkdirSync(join(sharedRoot, path.slice(0, path.lastIndexOf('/'))), { recursive: true });
       copyFileSync(resolveSourceUrl('src/shared/' + path), join(sharedRoot, path));
     }
@@ -157,4 +159,20 @@ describe('the budget of a first load, as the build holds it', () => {
       assert.doesNotMatch(run.stdout, /part/);
     } finally { rmSync(root, { recursive: true }); }
   });
+});
+
+it('builds a standalone loader from its module graph at the registered public address', t => {
+  const root = makeRepository({ crossProductFile: 'big.png', withParts: false });
+  t.after(() => rmSync(root, { recursive: true }));
+  symlinkSync(fileURLToPath(new URL('../../../node_modules/', import.meta.url)), join(root, 'node_modules'));
+  const features = join(root, 'src/shared/features');
+  mkdirSync(features, { recursive: true });
+  writeFileSync(join(features, 'loader.mjs'), 'import { state } from "./part-state.mjs"; export function registerPartsLoader() { window.parts = state; }');
+  writeFileSync(join(features, 'part-state.mjs'), 'export const state = "ready";');
+  writeFileSync(join(root, 'src/a/build.json'), JSON.stringify({ dist: { files: ['shared/features/loader.js'] } }));
+  const result = runDist(root);
+  assert.equal(result.status, 0, result.stderr);
+  const window = {};
+  runInNewContext(readFileSync(join(root, 'dist/shared/features/loader.js'), 'utf8'), { window });
+  assert.equal(window.parts, 'ready');
 });

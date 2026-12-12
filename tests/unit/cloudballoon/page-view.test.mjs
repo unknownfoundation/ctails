@@ -1,11 +1,16 @@
 // Exercise the verdict and event handler with their page, clock and sound effects held still.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
-import { describe, it } from 'node:test';
+import { resolveSourceUrl, copyFixtureFiles, ROOT } from '../../lib/roots.mjs';
+import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import * as answerTimer from "../../../src/cloudballoon/managers/session/answer-timer.mjs";
+import * as core from "../../../src/cloudballoon/adapters/core.mjs";
+import { browserBundle, browserScriptSourcePaths } from '../../../scripts/build/browser-bundle.mjs';
+import { makeTree, removeTrees } from '../checks/tree.mjs';
 import { runInNewContext } from 'node:vm';
-import { E as existingBuildEscape } from '../../../scripts/build/escape.mjs';
-import { escapeHtml as E } from '../../../scripts/build/escape.mjs';
+import { E as existingBuildEscape } from '../../../src/shared/lib/escape.mjs';
+import { escapeHtml as E } from '../../../src/shared/lib/escape.mjs';
 import { explanationMark, questionView } from '../../../src/cloudballoon/views/quiz/question-view.mjs';
 import { questionSource } from '../../../src/cloudballoon/managers/session/evidence.mjs';
 import { reportView } from '../../../src/cloudballoon/views/quiz/report-view.mjs';
@@ -16,22 +21,64 @@ import { choiceFace } from '../../../src/shared/views/controls/choice-face.mjs';
 import { renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
 import { controls, start, step } from '../../../src/cloudballoon/engine/sitting.mjs';
 import { createAnswerHistory as answers } from '../../../src/cloudballoon/adapters/answer-history.mjs';
-import { question, rules, signalAt, storeOf, wrappedSelectionSource } from './fixtures.mjs';
+import { areas, envelope, gzip, madePage } from './startup-fixture.mjs';
+import { question, rules, signalAt, storeOf } from './fixtures.mjs';
 
 const src = new URL('../../../src/cloudballoon/', import.meta.url);
 const source = path => readFileSync(resolveSourceUrl(new URL(path,src)), 'utf8');
-const questionScript = ['managers/scene/score-flight.js', 'managers/session/question-controls.js', 'managers/session/verdict-presentation.js', 'managers/session/report-presentation.js', 'managers/session/quiz-session.js'].map(source).join('\n');
+const manifest = JSON.parse(source('build.json'));
+const inputs = browserScriptSourcePaths(ROOT, manifest.scripts);
+const fixtureRoot = makeTree();
+after(removeTrees);
+copyFixtureFiles(fixtureRoot, inputs);
+const replaceModule = (file, body) => writeFileSync(join(fixtureRoot, 'src/cloudballoon', file), body);
+replaceModule('adapters/core.mjs', `
+  export const $ = (...args) => globalThis.$(...args);
+  export const $$ = (...args) => globalThis.$$(...args);
+  export const put = (...args) => globalThis.put(...args);
+  export const say = (...args) => globalThis.say(...args);
+  export const sound = { play: (...args) => globalThis.sound?.play(...args) };
+  export const { ANSWER, CHOICES, CHOICE, CONFIRM_TWO, CONFIRM_WORD, NEXT, NEXT_WORD, STEM, questionCards, end, world } = globalThis;
+`);
+replaceModule('managers/session/answer-timer.mjs', `
+  export const isClockAway = () => false;
+  export const acknowledgeClockReturn = () => {};
+  export const syncClockForVisibility = () => {};
+  export const runClock = () => {};
+  export const stopClock = () => {};
+  export const drawTimer = () => {};
+  export const syncClock = () => {};
+  export const announceSignal = () => {};
+  export const clockAvailable = () => true;
+`);
+replaceModule('managers/session/quiz-visit.mjs', `export const historyManager = { add: (...args) => globalThis.historyManager?.add(...args) };`);
+replaceModule('managers/session/verdict-presentation.mjs', `export const showVerdict = (...args) => globalThis.onVerdict?.(...args);`);
+replaceModule('managers/session/report-presentation.mjs', `export const showEnd = () => {};`);
+replaceModule('managers/scene/score-flight.mjs', `
+  export const bindScoreFlightEndings = () => {};
+  export const land = () => {};
+  export const setScore = () => {};
+`);
+const { text: questionScript } = browserBundle(fixtureRoot, { output: 'question-probe.js', contents: `
+  import { bindQuizSession, consume, dispatch } from './src/cloudballoon/managers/session/quiz-session.mjs';
+  import { connectQuestionInput, showQuestion } from './src/cloudballoon/managers/session/question-controls.mjs';
+  import { sittingState } from './src/cloudballoon/managers/session/sitting-state.mjs';
+  connectQuestionInput(dispatch);
+  bindQuizSession(() => {});
+  sittingState.liveCard = {classList:{add(){}}};
+  sittingState.sitting = {choiceOrders:{fixture:[]}};
+  Object.assign(globalThis, { consume, showQuestion, sittingState });
+` });
 function feature(choices = []) {
-  const element = { outerHTML: '', addEventListener() {}, replaceChildren() {}, getAttribute() { return 'q1-progress question-time'; }, setAttribute() {} };
+  const element = { outerHTML: '', addEventListener() {}, replaceChildren() {}, getAttribute() { return 'q1-progress question-time'; }, setAttribute() {}, remove() {}, classList: { add() {}, remove() {}, toggle() {} }, dataset: {} };
   const context = {
     $: () => element, $$: () => [],
-    world: { dataset: {} }, window: element, document: element, end: element, qs: [{ cloneNode: () => element }],
+    world: { dataset: {}, classList: { remove() {} } }, window: element, document: element, end: element, questionCards: [{ cloneNode: () => element }],
     controls: () => ({ question: { id: 'fixture', choices } }), evidence: () => ({ choices }),
     verdictAnswerLinks: () => () => '', renderSourceLinks() {}, say, explanationMark, questionSource, pendingSignals: [], SIGNAL_LOG: '.signal-log', STEM: '.stem', TIMER: '.timer',
     escapeHtml: E, put() {}, drawTimer() {}, stopClock() {}, onPageMainAction() {}, ANSWER: '', CHOICES: '.choices', CHOICE: '', CONFIRM_TWO: '', CONFIRM_WORD: '', NEXT: '', NEXT_WORD: '',
   };
-  runInNewContext(wrappedSelectionSource + '\n' + questionScript +
-    '\nliveCard = {classList:{add(){}}}; sitting = {choiceOrders:{fixture:[]}}; setScore = () => {};', context);
+  runInNewContext(questionScript, context);
   return { context, element };
 }
 
@@ -55,7 +102,7 @@ describe('question adapter', () => {
       setAttribute(name, value) { this[name] = value; },
     }));
     Object.assign(context, {
-      controls, CHOICE: '.choice', CONFIRM_TWO: '.confirm',
+      controls,
       $: () => confirm,
       $$: () => choices,
     });
@@ -82,7 +129,7 @@ describe('question adapter', () => {
     const areas = { A: ['one', 'two'] };
     const areaHistory = () => answers({ store, areas, fingerprint:'fixture' });
     context.historyManager = areaHistory();
-    runInNewContext('showVerdict = () => {}', context);
+    context.onVerdict = () => {};
     const initial = start({ sittingId: 'review', scope: 'A', questions: [question('one')],
       choiceOrders: { one: ['a', 'b', 'c'] }, at: 0, rules, signalAt }).state;
     const answered = step(initial, { type: 'pick', choice: 'c', id: 'one', sittingId: 'review', round: 1, at: 0 });
@@ -113,7 +160,9 @@ describe('question adapter', () => {
       getSelection: () => ({ anchorNode: text, toString: () => selectedText }),
       questionView, choiceFace, runClock() {}, world: { dataset: {}, classList: { remove() {} } },
     });
-    runInNewContext('sitting = initial; drawPicks = () => {}; showVerdict = event => verdicts.push(event); showQuestion(true)', context);
+    context.sittingState.sitting = initial;
+    context.onVerdict = event => verdicts.push(event);
+    context.showQuestion(true);
     const choice = { matches: selector => selector === context.CHOICE, contains: node => node === text, dataset: { choice: 'a' } };
     const click = () => element.click({ target: { closest: () => choice }, detail: 1 });
 
@@ -125,14 +174,14 @@ describe('question adapter', () => {
     click();
     assert.equal(verdicts.length, 1);
     assert.equal(verdicts[0].outcome, 'wrong');
-    assert.deepEqual(verdicts[0].pickedIds, ['a']);
+    assert.deepEqual(Array.from(verdicts[0].pickedIds), ['a']);
   });
 
   it('N103 only the expiry cue plays the terminal horn', () => {
     const { context } = feature();
     const played = [];
     context.sound = { play: name => played.push(name) };
-    runInNewContext('showVerdict = () => {}', context);
+    context.onVerdict = () => {};
     context.consume({ state: { phase: 'verdict' }, events: [
       { type: 'answered', right: false }, { type: 'verdict' },
     ] });
@@ -148,8 +197,7 @@ it('Balloon builds and bundles the same HTML escaper, which rejects missing valu
   assert.equal(E('&<>"'), '&amp;&lt;&gt;&quot;');
   assert.equal(E(0), '0');
   assert.equal(E(''), '');
-  const parts = JSON.parse(source('build.json')).scripts.parts;
-  assert.ok(parts.includes('scripts/build/escape.mjs'));
+  assert.ok(inputs.includes('src/shared/lib/escape.mjs'));
 });
 
 it('existing site builds retain their string conversion when Balloon rejects missing markup', () => {
@@ -226,22 +274,44 @@ it('Home names the empty areas in one sentence from one template, without a comm
   assert.deepEqual(marked.map(match => match[2]), ['Migration', 'Cost', 'Business applications']);
 });
 
-it('ordinary review uses its configured length and a drawn example uses the area’s first offer', () => {
-  const start = source('managers/session/review-sitting.js');
-  const chooseLength = start.slice(start.indexOf('  function openReview()'), start.indexOf('    const position ='));
-  const context = {
-    params: new URLSearchParams(),
-    PARAM: { steps: 'steps', signal: 'signal' },
-    catalogue: { review: { length: 5 }, reviewCases: { sample: { id: 'card' } } },
-    row: { dataset: { area: 'storage' } },
-    activeParts: [{ questions: Array.from({ length: 10 }) }],
-    capacity: 7,
-    preference: { open: capacity => ({ length: capacity }) },
-    closeDialog() {},
-    REVIEW_STEPS_MAX: 30,
-    frozen: 'question',
-  };
-  const lengthOf = state => runInNewContext(chooseLength + '\nreturn length; }\nopenReview();', { ...context, frozen: state });
-  assert.equal(lengthOf('question'), 5);
-  assert.equal(lengthOf('sample'), 7);
+it('ordinary review uses its configured length and a drawn example uses the area’s first offer', async () => {
+  const catalogue = JSON.stringify({ ...envelope, areaIds: gzip({ ...areas, storage: areas.storage.slice(0, 7) }), review: { length: 5, misses: [] } });
+  const normal = madePage('?state=question&area=storage', { catalogue, storageQuestions: 10 });
+  await normal.ready;
+  assert.equal(Number(normal.select('.world').dataset.steps), 5);
+  const example = madePage('?state=longstem&area=storage&length=20', { catalogue, storageQuestions: 10 });
+  await example.ready;
+  assert.equal(Number(example.select('.world').dataset.steps), 7);
+});
+
+
+it("keeps away state private to the answer timer", () => {
+  assert.equal(Object.hasOwn(answerTimer, "clockState"), false);
+});
+
+it("exposes the setup selector by its full name and keeps the family bar selector private", () => {
+  assert.equal(core.SETUP_DIALOG, "#d-set");
+  assert.equal(Object.hasOwn(core, "D_SET"), false);
+  assert.equal(Object.hasOwn(core, "FAM"), false);
+});
+
+it("the entrance schedules settled after two frames even on a review address", () => {
+  const { text } = browserBundle(ROOT, { output: "entrance-probe.js", contents: `
+    import { initializeQuizPage } from "./src/cloudballoon/adapters/core.mjs";
+    import { initializeReviewAddress } from "./src/cloudballoon/managers/session/review-address.mjs";
+    import { bindQuizEntrance } from "./src/cloudballoon/managers/scene/entrance.mjs";
+    initializeQuizPage({ params: { state: "state", dialog: "dialog" }, reviewQuery: new URLSearchParams("state=question") });
+    initializeReviewAddress();
+    bindQuizEntrance();
+  ` });
+  const classes = new Set(), frames = [];
+  const world = { classList: { add: name => classes.add(name) } };
+  runInNewContext(text, { URLSearchParams, window: {}, document: { querySelector: selector => selector === ".world" ? world : { textContent: "{}" }, querySelectorAll: () => [] }, getComputedStyle: () => ({}), requestAnimationFrame: callback => frames.push(callback) });
+  assert.equal(classes.has("settled"), false);
+  assert.equal(frames.length, 1);
+  frames.shift()();
+  assert.equal(classes.has("settled"), false);
+  assert.equal(frames.length, 1);
+  frames.shift()();
+  assert.equal(classes.has("settled"), true);
 });

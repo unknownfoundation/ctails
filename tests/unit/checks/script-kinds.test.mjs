@@ -52,6 +52,15 @@ test('a deferred layout module requires .mjs even without a declaration', () => 
   }
 });
 
+test('a separately bundled deferred module is assessed even if no main script imports it', () => {
+  const entry='src/cloudforest/board-entry.mjs';
+  const deferred='src/cloudforest/board-views-entry.mjs';
+  const membership=scriptMembership([{product:'cloudforest',path:forestManifest,
+    scripts:{entry,deferred:{entry:deferred}},modules:[entry],deferredModules:[deferred]}],[]);
+  assert.deepEqual(scriptKindFindings(new Map([[entry,'']]),membership.joined,membership),
+    [deferred+': deferred module is missing; restore it or update the build inputs']);
+});
+
 test('an invalid parts array leaves known membership decidable and names unknown judgments', () => {
   const sunset = 'src/cloudsunset/count-index.mjs';
   const deferred = 'src/cloudforest/probe.js';
@@ -76,4 +85,12 @@ test('invalid entries in a manifest array do not erase its valid entries', () =>
     sunsetManifest + ': scripts.parts: invalid script paths',
     joined + ': joined classic part; use .js',
   ]);
+});
+
+test('a standalone loader graph member missing from discovery is diagnosed', () => {
+  const path = 'src/shared/features/loader-dependency.mjs';
+  const membership = scriptMembership([], [], [path]);
+  assert.deepEqual(scriptKindFindings(new Map(), membership.joined, membership),
+    [path + ': bundled module is missing; restore it or update the build inputs']);
+  assert.deepEqual(scriptKindFindings(new Map([[path, 'export const value = 1;']]), membership.joined, membership), []);
 });

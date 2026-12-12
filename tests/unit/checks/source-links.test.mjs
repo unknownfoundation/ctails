@@ -2,13 +2,18 @@
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { escapeHtml } from '../../../scripts/build/escape.mjs';
+import { escapeHtml } from '../../../src/shared/lib/escape.mjs';
 import { crossProductWord } from '../../../scripts/build/words.mjs';
 import { parse } from '../../../scripts/check/html.mjs';
 import { anchorsIn, findLinkFaults } from '../../../scripts/check/source-links/judge.mjs';
 import { renderSourceList as sourceList } from '../../../src/cloudsoup/views/reference/source-list.mjs';
 import { renderWebSearch } from '../../../src/shared/views/sources/web-search-link.mjs';
 import { renderSectionSources } from '../../../src/shared/views/sources/source-links.mjs';
+import { browserBundle } from '../../../scripts/build/browser-bundle.mjs';
+import { withoutCrossProductSource } from '../../../scripts/check/source-links/producers.mjs';
+import { readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { emittedRendererGroups } from "../../../scripts/check/source-links/emitted-renderers.mjs";
+import { ROOT, copySourceFolder } from '../../lib/roots.mjs';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
 const PAGE = 'dist/cloudballoon/index.html';
@@ -21,6 +26,14 @@ const marked = (address, name) => renderSectionSources({ pages: [{ address, name
   word: () => '(opens a new tab)', escape: escapeHtml });
 const approved = marked(aws, 'Storage guide');
 const run = (files, allowed = []) => runCheck('source-links/source-links', makeTree({ [EXCEPTIONS]: allowed, ...files }));
+
+it('the bundled family renderer is exempt only while its actual declaration agrees', () => {
+  const {text} = browserBundle(ROOT,{contents:'import { renderSourceLinks } from "./src/shared/views/sources/source-links.mjs"; window.paint = renderSourceLinks;',output:'proof.js'});
+  assert.match(text,/target="_blank"/);
+  assert.doesNotMatch(withoutCrossProductSource(text),/target="_blank"/);
+  const changed=text.replace('target="_blank"','target="_self"');
+  assert.match(withoutCrossProductSource(changed),/target="_self"/);
+});
 
 describe('source links check', () => {
   after(removeTrees);
@@ -298,4 +311,74 @@ describe('source links check', () => {
     assert.equal(empty.code, 1, empty.stderr);
     assert.ok(empty.lines.some(line => line.includes('read no built pages')));
   });
+});
+
+function extractedRendererBundle(root) {
+  copySourceFolder("src/shared/views/sources", join(root, "src/shared/views/sources"));
+  copySourceFolder("src/shared/lib", join(root, "src/shared/lib"));
+  const path = join(root, "src/shared/views/sources/source-links.mjs");
+  const text = readFileSync(path, "utf8");
+  const original = text.match(/function buildLinkLabel\([\s\S]*?^}/m)[0];
+  const extracted = original.replace("function buildLinkLabel(key, word, escapeHtml)", "function buildLinkLabel(key, word, escapeHtml, readSourceWord, LABEL_FIELDS)");
+  writeFileSync(join(root, "src/shared/views/sources/link-label.mjs"), "export " + extracted + "\n");
+  writeFileSync(path, `import { buildLinkLabel } from "./link-label.mjs";\n` + text.replace(original, "").replace("buildLinkLabel(key, word, escapeHtml)", "buildLinkLabel(key, word, escapeHtml, readSourceWord, LABEL_FIELDS)"));
+  const { text: bundle } = browserBundle(root, { contents: `import { renderSourceLinks } from "./src/shared/views/sources/source-links.mjs"; window.paint = renderSourceLinks;`, output: "proof.js" });
+  return bundle;
+}
+
+it("checks an extracted label declaration reached by the canonical renderer", t => {
+  t.after(removeTrees);
+  const root = makeTree();
+  const bundle = extractedRendererBundle(root);
+  assert.match(bundle, /function buildLinkLabel/);
+  assert.ok(emittedRendererGroups(bundle, root).some(group => group.path.endsWith("/link-label.mjs") && group.text.includes("function buildLinkLabel")));
+  const altered = bundle.replace("Unknown source word slot ", "Unknown label ");
+  assert.notEqual(altered, bundle);
+  assert.throws(() => emittedRendererGroups(altered, root), /link-label\.mjs buildLinkLabel/);
+});
+
+it('checks emitted renderer groups through a symlinked source root', t => {
+  t.after(removeTrees);
+  const root = makeTree({ [EXCEPTIONS]: [], [PAGE]: approved });
+  const alias = join(makeTree(), 'selected');
+  symlinkSync(realpathSync(root), alias, 'dir');
+  const bundle = extractedRendererBundle(alias);
+  assert.ok(emittedRendererGroups(bundle, alias).some(group => group.path.endsWith('/link-label.mjs')));
+  writeFileSync(join(alias, SCRIPT), bundle);
+  const result = runCheck('source-links/source-links', alias);
+  assert.equal(result.code, 0, result.lines.join('\n') || result.stderr);
+  assert.match(result.last, /1 scripts read, 1 anchors read, 0 source-link exceptions used, 0 findings$/);
+});
+
+it('checks a bundled family renderer against the selected source root', t => {
+  t.after(removeTrees);
+  const root = makeTree({ [EXCEPTIONS]: [], [PAGE]: approved });
+  const bundle = extractedRendererBundle(root);
+  writeFileSync(join(root, SCRIPT), bundle);
+  const result = runCheck('source-links/source-links', root);
+  assert.equal(result.code, 0, result.lines.join('\n') || result.stderr);
+  assert.match(result.last, /1 scripts read, 1 anchors read, 0 source-link exceptions used, 0 findings$/);
+  const altered = bundle.replace('Unknown source word slot ', 'Unknown label ');
+  assert.notEqual(altered, bundle);
+  writeFileSync(join(root, SCRIPT), altered);
+  const changed = runCheck('source-links/source-links', root);
+  assert.equal(changed.code, 1, changed.lines.join('\n') || changed.stderr);
+  assert.ok(changed.lines.some(line => line.includes(SCRIPT + ':') && line.includes('unresolved destination')));
+});
+
+it('checks unbundled family renderer declarations against the selected source root', t => {
+  t.after(removeTrees);
+  const root = makeTree({ [EXCEPTIONS]: [], [PAGE]: approved });
+  copySourceFolder('src/shared/views/sources', join(root, 'src/shared/views/sources'));
+  copySourceFolder('src/shared/lib', join(root, 'src/shared/lib'));
+  const path = join(root, 'src/shared/views/sources/source-links.mjs');
+  const source = readFileSync(path, 'utf8');
+  const changed = source.replace('Unknown source word slot ', 'Unknown label ');
+  assert.notEqual(changed, source);
+  writeFileSync(path, changed);
+  const declarations = changed.replace(/^import [^\n]*\n/gm, '').replace(/^export /gm, '').trim();
+  writeFileSync(join(root, SCRIPT), declarations);
+  const result = runCheck('source-links/source-links', root);
+  assert.equal(result.code, 0, result.lines.join('\n') || result.stderr);
+  assert.match(result.last, /1 scripts read, 1 anchors read, 0 source-link exceptions used, 0 findings$/);
 });

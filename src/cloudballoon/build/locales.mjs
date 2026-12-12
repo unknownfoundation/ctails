@@ -4,7 +4,7 @@
 import { join } from 'node:path';
 import { wordsOf, form } from '../../../scripts/build/words.mjs';
 import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from './paths.mjs';
-import { escapeHtml as E } from '../../../scripts/build/escape.mjs';
+import { escapeHtml as E } from '../../shared/lib/escape.mjs';
 import { CATALOGUE_LABELS } from './read-catalogue.mjs';
 
 const SLOT = /\{(\w+)\}/g;

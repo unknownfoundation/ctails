@@ -5,7 +5,7 @@
 import { join } from 'node:path';
 import { wordsOf, form } from '../../../scripts/build/words.mjs';
 import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from './paths.mjs';
-import { escapeHtmlValue } from '../../../scripts/build/escape.mjs';
+import { escapeHtmlValue } from '../../shared/lib/escape.mjs';
 
 const SLOT = /\{(\w+)\}/g;
 const COUNT = 'count';

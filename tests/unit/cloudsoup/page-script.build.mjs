@@ -7,6 +7,7 @@ import { setImmediate } from 'node:timers/promises';
 import { Script } from 'node:vm';
 import { parse, walk, lineage } from '../../../scripts/check/html.mjs';
 import { readPart } from '../../../scripts/build/parts.mjs';
+import { makeDomId } from '../../../src/shared/lib/addresses.mjs';
 import { withNoticeBinding } from '../tests-lib/notice-binding.mjs';
 import { built, DIST } from './page-records.mjs';
 
@@ -46,7 +47,7 @@ const nodeText = node => node.type === 'text' ? node.text : node.childNodes.map(
 
 // `navigationType` is how the browser reached the page: a page opened anew is 'navigate', one the reader comes back to
 // is 'back_forward'
-function markupWindow(html, state, isNarrow, navigationType) {
+function markupWindow(html, state, isNarrow, navigationType, searchIndex) {
   const document = parse(html);
   const pending = [];
   const location = new URL('https://example.test/' + state);
@@ -147,14 +148,14 @@ function markupWindow(html, state, isNarrow, navigationType) {
     requestAnimationFrame: callback => pending.push(callback()), setTimeout() {},
     addEventListener: (type, callback) => events.set(type, [...(events.get(type) ?? []), callback]),
     notices: { show() {}, withdraw() {}, controls: () => [] },
-    CTales: { parts: { start: () => ({ retry: async () => ({ state: 'ready', content: part.content }) }) } },
+    CTales: { parts: { start: () => ({ retry: async () => ({ state: 'ready', content: searchIndex }) }) } },
   };
   window.window = window;
   return { window, document, events, pending };
 }
 
-function startPage(page, state, isNarrow, navigationType = 'navigate') {
-  const environment = markupWindow(built(page), page + state, isNarrow, navigationType);
+function startPage(page, state, isNarrow, navigationType = 'navigate', searchIndex = part.content) {
+  const environment = markupWindow(built(page), page + state, isNarrow, navigationType, searchIndex);
   const { document, window } = environment;
   for (const tag of document.querySelectorAll('script')) {
     const src = tag.getAttribute('src');
@@ -166,6 +167,23 @@ function startPage(page, state, isNarrow, navigationType = 'navigate') {
   }
   return environment;
 }
+
+it('renders the cross-product-built heading id in the search results', async () => {
+  const id = 'area/a:b';
+  const headingId = makeDomId('results-' + id);
+  const area = {
+    id, headingId, name: { text: 'Area', ref: 'index#name' },
+    cards: [{ names: ['fixture'], definition: '', html: '<li><a href="storage/index.html">Fixture</a></li>' }],
+  };
+  const { document } = startPage(AREA_PAGE, '?q=fixture', false, 'navigate', { areas: [area], uncovered: [] });
+  await setImmediate();
+  assert.equal(document.getElementById('drop').dataset.partState, 'ready');
+  const groups = document.getElementById('results').children;
+  assert.equal(groups.length, 1);
+  const [group] = groups;
+  assert.equal(group.children[0].children[1].id, headingId);
+  assert.equal(group.getAttribute('aria-labelledby'), headingId);
+});
 
 it('LX.02 opens About after a malformed fragment and recovers when the hash changes to a valid tab', async () => {
   const { document, window, events, pending } = startPage(CARD_PAGE, '?dialog=about#%', true);

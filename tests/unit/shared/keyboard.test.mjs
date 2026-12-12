@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
 const sharedRoot = new URL('../../../src/shared/', import.meta.url);
-const source = readFileSync(resolveSourceUrl(new URL('interaction/keyboard.js',sharedRoot)), 'utf8');
+const source = readFileSync(resolveSourceUrl(new URL('interaction/keyboard.mjs',sharedRoot)), 'utf8').replace(/^export /gm, '');
 const { keys: pageKeys } = JSON.parse(readFileSync(resolveSourceUrl(new URL('config/keyboard.json',sharedRoot))));
 
 function dispatcher() {
@@ -20,7 +20,7 @@ function dispatcher() {
   ];
   document.activeElement = outside;
   document.querySelectorAll = () => [];
-  const register = runInNewContext(source + '\n({ onKey, onPageLayer, onPageMainAction, findMainAction })', {
+  const register = runInNewContext(source + '\nbindKeyboard(PAGE_KEYBOARD, KEYBOARD);\n({ onKey, onPageLayer, onPageMainAction, findMainAction })', {
     document, PAGE_KEYBOARD: pageKeys, KEYBOARD: bindings,
   });
   for (const action of ['first', 'second', 'collision']) register.onKey(action, () => calls.push(action));

@@ -12,7 +12,7 @@ import { renderAboutBody } from '../../src/shared/views/windows/about.mjs';
 import { renderConfirmationSheet, renderReadingSheet } from '../../src/shared/views/windows/sheet.mjs';
 import { renderSectionSources, renderSourceLinks } from '../../src/shared/views/sources/source-links.mjs';
 import { foot, sceneOf } from '../../scripts/build/foot.mjs';
-import { escapeHtml } from '../../scripts/build/escape.mjs';
+import { escapeHtml } from '../../src/shared/lib/escape.mjs';
 import { PUBLIC_PRODUCTS } from '../../scripts/build/places.mjs';
 import { addressPage } from '../addresses/page.mjs';
 import { reachedState } from '../addresses/registered.mjs';

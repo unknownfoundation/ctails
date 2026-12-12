@@ -23,23 +23,31 @@ function collectParts(paths, subject, members, findings, allowsEmpty = false) {
   return false;
 }
 
-export function scriptMembership(manifests, soundParts) {
+function collectDeferred({path,scripts,modules,deferredModules}, deferred, findings) {
+  const paths = modules ? deferredModules : scripts?.deferredLayoutParts;
+  const field = modules ? 'scripts.deferred.entry' : 'scripts.deferredLayoutParts';
+  return collectParts(paths, `${path}: ${field}`, deferred, findings, !modules);
+}
+
+export function scriptMembership(manifests, soundParts, standaloneModules = []) {
   const joined = new Set(soundParts);
   const deferred = new Set();
+  const bundled = new Set(standaloneModules);
   const findings = [];
   let joinedKnown = true;
   let deferredKnown = true;
-  for (const { product, path, scripts, error } of manifests) {
+  for (const { product, path, scripts, modules, deferredModules, error } of manifests) {
     if (error) findings.push(`${path}: cannot read manifest: ${error}`);
-    if (!collectParts(scripts?.parts, `${path}: scripts.parts`, joined, findings)) joinedKnown = false;
-    if (product === 'cloudforest' &&
-        !collectParts(scripts?.deferredLayoutParts, `${path}: scripts.deferredLayoutParts`, deferred, findings, true)) deferredKnown = false;
+    if (modules) {
+      if (!collectParts(modules, `${path}: scripts.entry`, bundled, findings)) joinedKnown = false;
+    } else if (!collectParts(scripts?.parts, `${path}: scripts.parts`, joined, findings)) joinedKnown = false;
+    if (product === 'cloudforest' && !collectDeferred({path,scripts,modules,deferredModules},deferred,findings)) deferredKnown = false;
   }
-  return { joined, deferred, joinedKnown, deferredKnown, findings };
+  return { joined, deferred, bundled, joinedKnown, deferredKnown, findings };
 }
 
-function scriptKind(path, source, joined, { deferred, joinedKnown, deferredKnown }) {
-  if (deferred.has(path) || hasModuleDeclaration(source)) return 'module';
+function scriptKind(path, source, joined, { deferred, bundled, joinedKnown, deferredKnown }) {
+  if (deferred.has(path) || bundled?.has(path) || hasModuleDeclaration(source)) return 'module';
   if (!deferredKnown) return null;
   if (joined.has(path)) return 'joined classic part';
   return joinedKnown ? 'module' : null;
@@ -54,6 +62,9 @@ export function scriptKindFindings(files, joined, membership = {
   }
   for (const part of membership.deferred) {
     if (!files.has(part)) findings.push(`${part}: deferred module is missing; restore it or update the build inputs`);
+  }
+  for (const part of membership.bundled ?? []) {
+    if (!files.has(part)) findings.push(`${part}: bundled module is missing; restore it or update the build inputs`);
   }
   for (const [path, source] of files) {
     const kind = scriptKind(path, source, joined, membership);

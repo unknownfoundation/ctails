@@ -1,15 +1,12 @@
 // The setup hands the table its seats in clockwise slot order, whatever the players are called or hold.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {runForestModules} from './module-probe.mjs';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
-import {runInNewContext} from 'node:vm';
 import {seatsForTable} from '../../../src/cloudforest/engine/table-seats.mjs';
 
-const features = new URL('../../../src/cloudforest/',import.meta.url);
 const PLAYER_ROWS = '.players li';
-const DRAW_ANIMAL_IMG = '.draw-animal img';
-const NAME_IN = '.name-in';
+const DRAW_ANIMAL_IMAGE = '.draw-animal img';
+const NAME_INPUT = '.name-in';
 const SEAT_IDS_BY_COUNT = {1:['1'],2:['1','3'],3:['1','2','3'],4:['1','2','3','4']};
 // Names and animals as the players left them, in the order of the setup's rows; none is in alphabetical order.
 const ROWS = [
@@ -22,17 +19,16 @@ const ROWS = [
 function setupPositionFor(rows, assignSeats = seatsForTable, {height=10,captions=true}={}) {
   const elements = rows.map(row=>({row}));
   const pick = (selector,from) => {
-    if (selector===DRAW_ANIMAL_IMG) return {dataset:{animal:from.row.animal}};
+    if (selector===DRAW_ANIMAL_IMAGE) return {dataset:{animal:from.row.animal}};
     if (selector==='input[name="captions"]') return {checked:captions};
-    if (selector===NAME_IN) return {value:from.row.name,placeholder:from.row.placeholder};
+    if (selector===NAME_INPUT) return {value:from.row.name,placeholder:from.row.placeholder};
     throw new Error('Unexpected selector '+selector);
   };
   const listener = {addEventListener() {}};
-  const source = readFileSync(resolveSourceUrl(new URL('managers/table/table-opening.js',features)),'utf8')+'\nsetupPosition';
-  return runInNewContext(source,{
-    GAME:{ladder:'ladder'},GAME_LAST_CARD:'last-card',lastCardGame:{},collect:{},d:listener,window:listener,narrow:listener,
-    CAPTION_SWITCH:'input[name="captions"]',PLAYER_ROWS,DRAW_ANIMAL_IMG,NAME_IN,setEl:{},$:pick,$$:()=>elements,
-    cappedSeatName:name=>name.trim(),waySaid:()=>false,ANSWERS_ALOUD:'aloud',DATA:{offers:{'last-card':{ways:['pick'],captionShown:true},ladder:{ways:['pick'],captionShown:true}}},
+  return runForestModules(["managers/table/table-opening.mjs"],'\nsetupPosition',{
+    GAME:{ladder:'ladder'},GAME_LAST_CARD:'last-card',lastCardGame:{},collect:{},pageDocument:listener,window:listener,narrow:listener,
+    CAPTION_SWITCH:'input[name="captions"]',PLAYER_ROWS,DRAW_ANIMAL_IMAGE,NAME_INPUT,setupDialogElement:{},$:pick,$$:()=>elements,
+    cappedSeatName:name=>name.trim(),waySaid:()=>false,ANSWERS_ALOUD:'aloud',gameData:{offers:{'last-card':{ways:['pick'],captionShown:true},ladder:{ways:['pick'],captionShown:true}}},
     lengthChoice:{unit:'rungs',value:height},
     selectedAreas:()=>['one'],setupSeconds:()=>120,seatsForTable:assignSeats
   });

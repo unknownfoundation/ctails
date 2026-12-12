@@ -1,5 +1,5 @@
 // The plate keeps the player’s list beside the rest of their standing.
-import { E } from '../../../../scripts/build/escape.mjs';
+import { E } from '../../../shared/lib/escape.mjs';
 import { T, renderFigureMark } from '../../build/locales.mjs';
 import { use } from '../../build/drawings.mjs';
 import { PORTRAITS } from '../../build/paths.mjs';

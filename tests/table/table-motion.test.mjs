@@ -10,7 +10,7 @@ import {forest,ruleBook} from '../../src/cloudforest/build/page-data.mjs';
 import {createTableEngine as tableEngine} from '../../src/cloudforest/engine/table.mjs';
 import {buildReviewPosition as reviewPosition} from '../../src/cloudforest/build/review-position.mjs';
 import {collectGame as collect} from '../../src/cloudforest/engine/games/game-collect.mjs';
-import {lastCardGame} from '../../src/cloudforest/engine/games/game-last-card.mjs';
+import {lastCardGame} from '../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import {snapshotKey,CURRENT_GAME_KEY} from '../../src/cloudforest/adapters/checkpoint-keys.mjs';
 import {seatsForTable} from '../../src/cloudforest/engine/table-seats.mjs';
 import { createSeededRandom as seeded } from '../../src/shared/adapters/random.mjs';

@@ -7,9 +7,9 @@ import { chooseOwlPrompt as constellateOwl,findOwlPromptKey as tableOwlKey } fro
 import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
 import { CURRENT_GAME_KEY } from '../../../src/cloudforest/adapters/checkpoint-keys.mjs';
 import { readForest } from '../../../src/cloudforest/build/content.mjs';
-import { flashGame as flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { collectGame as collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
-import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { makeDeck, startBoardGame } from './board-game-position.mjs';
 import { storeFixture } from './fixtures.mjs';
 import { cards as collectCards, lastCardCards, game as startSheetGame } from './sheet-table.mjs';

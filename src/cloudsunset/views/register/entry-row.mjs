@@ -5,7 +5,7 @@ import { prepareReplacement, prepareRowDate, prepareRowIdentity } from '../../ma
 import { renderDaysLeft, renderDay } from './date-text.mjs';
 import { resolveSoonStep } from '../../build/register-model.mjs';
 import { drawing } from '../../build/drawings.mjs';
-import { E } from '../../../../scripts/build/escape.mjs';
+import { E } from '../../../shared/lib/escape.mjs';
 import { resolveServiceInitial } from '../../build/icons.mjs';
 import { renderLabelledWord, usedWordKeys, renderWord } from '../../build/locales.mjs';
 import { CROSS_PRODUCT_ADDRESS } from '../../build/paths.mjs';

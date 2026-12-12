@@ -1,17 +1,15 @@
 // Exercise the page builder against a temporary copy of the Forest locale.
 import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
-import { copySourceTree, resolveSourceUrl } from '../../lib/roots.mjs';
+import {runForestModules} from './module-probe.mjs';
+import { copySourceTree } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {before, describe, it} from 'node:test';
-import {runInNewContext} from 'node:vm';
 import {parse,walk} from '../../../scripts/check/html.mjs';
 
-const site = new URL('../../../src/cloudforest/',import.meta.url);
-const feature = name => (name==='presses' ? ['managers/table/card-names.js', 'managers/table/card-presses.js', 'managers/scene/creature-motion.js'] : [name]).map(part=>readFileSync(resolveSourceUrl(new URL(part,site)),'utf8')).join('\n');
 const translations = {
   site:{tabTitle:'{site} / {title}'},
   review:{questionMark:'¿',animals:{raccoon:'masked',fox:'brush'},sign:{gain:'↑'}},
@@ -67,21 +65,21 @@ describe('Forest renders the locale in page templates and during play', () => {
     for(const file of ['rules-last-card.html','rules-ladder.html','rules-collect.html']) assert.doesNotMatch(pages[file],/data-label="kind\./);
   });
   function runtime(extra={}) {
-    const d = {getElementById:()=>({textContent:JSON.stringify(words)}),createElement:element,createTextNode:s=>s,addEventListener:noop};
-    const state = {d,STATE_RIGHT:'right',$$:()=>[],DATA_LABEL:'label',...extra};
-    runInNewContext(feature('adapters/script-words.js'),state);
+    const pageDocument = {getElementById:()=>({textContent:JSON.stringify(words)}),createElement:element,createTextNode:s=>s,addEventListener:noop};
+    const state = {pageDocument,STATE_RIGHT:'right',$$:()=>[],DATA_LABEL:'label',...extra};
+    runForestModules(["adapters/script-words.mjs"],'',state);
     return state;
   }
   it('uses the same tab title format on the rules pages, setup and end screens', () => {
     assert.match(pages['rules-ladder.html'],/<title>Cloud Forest \/ [^<]+<\/title>/);
-    const state = runtime({main:{dataset:{screen:'setup'}},setEl:{dataset:{}},GAME_LAST_CARD:'last-card',MutationObserver:class {observe() {}}});
-    runInNewContext(feature('managers/table/tab-title.js'),state);
-    assert.equal(state.d.title,'Cloud Forest / Choose a game');
+    const state = runtime({main:{dataset:{screen:'setup'}},setupDialogElement:{dataset:{}},GAME_LAST_CARD:'last-card',MutationObserver:class {observe() {}}});
+    runForestModules(["managers/table/tab-title.mjs"],'',state);
+    assert.equal(state.pageDocument.title,'Cloud Forest / Choose a game');
     state.main.dataset.screen='end';
     state.end={dataset:{game:'last-card'}};
     state.WORDS['game.last-card']={one:'Last card'};
     state.titleNow();
-    assert.equal(state.d.title,'Cloud Forest / Last card');
+    assert.equal(state.pageDocument.title,'Cloud Forest / Last card');
   });
   it('keeps the lost-effect explanation and leaves the draw count to the table', async () => {
     const {lastCardBoard} = await import('../../../src/cloudforest/views/table/last-card-board.mjs');
@@ -101,19 +99,19 @@ describe('Forest renders the locale in page templates and during play', () => {
     assert.match(textOf(parts.table.board),/\[seen as masked\]Friday Deployer/);
     const state=runtime({table:{addEventListener:noop},onPageLayer:noop,onPageMainAction:noop,CARD_RANK:'rank',CARD_CAPTION:'caption',
       $:k=>({textContent:k==='rank'?'Q':'Storage'})});
-    runInNewContext(feature('presses'),state);
+    runForestModules(["managers/table/card-names.mjs","managers/table/card-presses.mjs","managers/scene/creature-motion.mjs"],'',state);
     assert.equal(state.cardName({matches:()=>false,dataset:{kind:'how'}}),'Storage (Q / How it works)');
     const portrait=element(), first=element(), plate=element();
     first.textContent='River'; portrait.parentElement=plate;
     Object.assign(state,{$:()=>portrait,$$:()=>[first],SEAT_ANIMAL_NAME:'animal',SEAT_NAME:'name'});
-    runInNewContext(feature('managers/scene/seats.js'),state);
+    runForestModules(["managers/scene/seats.mjs"],'',state);
     state.paintPortraitNames(plate,['raccoon']);
     assert.equal(plate.textContent,' [masked]River');
     assert.throws(()=>state.paintPortraitNames(plate,['unknown']),/review\.animals\.unknown/);
   });
   it('keeps a digit-free place translation and reorders the score pairs', () => {
     const state=runtime();
-    runInNewContext(feature('managers/scene/seats.js'),state);
+    runForestModules(["managers/scene/seats.mjs"],'',state);
     assert.equal(state.placeLabel(1,false),'place gold');
     assert.equal(state.placeLabel(2,false),'place silver');
     const score=element();
@@ -125,7 +123,7 @@ describe('Forest renders the locale in page templates and during play', () => {
   it('formats each named source, Flash verdict and points with their slots in locale order', async () => {
     const {boardView} = await import('../../../src/cloudforest/views/table/board-view.mjs');
     const {flashBoard} = await import('../../../src/cloudforest/views/table/flash-board.mjs');
-    const {E} = await import('../../../scripts/build/escape.mjs');
+    const {E} = await import('../../../src/shared/lib/escape.mjs');
     const card={id:'card',kind:'what',area:'one',band:'low',face:'<span class="card"><b class="rk">2</b></span>',right:['answer'],choiceLabels:{answer:'Yes'},page:{prompt:{ask:'Ask',clue:'Clue'},answer:'Yes',explanation:'From the card.',service:'Amazon S3',soup:['../s3/'],soupNames:['Amazon S3'],
       sources:['https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html']}};
     const table={seats:[{id:'1',animals:['fox']}],turnSeat:'1',game:'flash',asked:[card.id],zones:{laid:[card.id]},flash:{questions:[card.id],slots:{[card.id]:card.id}},rules:{game:{points:{low:10}}},question:{id:card.id,slotId:card.id,judged:true,revealed:true,picks:[],mode:'aloud'},
@@ -142,13 +140,13 @@ describe('Forest renders the locale in page templates and during play', () => {
     it('LR-04 keeps '+name+'’s draw receipt while a playable card has focus',()=>{
       const prompt=element();
       const state=runtime({
-        $:()=>prompt, table:{}, questionWindow:{}, reviewing:false, HAND_LI:'li', GAME:{ladder:'ladder'},
+        $:()=>prompt, table:{}, questionWindow:{}, reviewing:false, HAND_CARD_ITEM:'li', GAME:{ladder:'ladder'},
         boardNames:()=>({one:'Rowan',two:'Willow'}),
         findActor:()=>({dataset:{p:actor}}), tableScene:{owl:{key:'choose',index:0,fields:{seat:actor,focusedCard:'ace'}},plates:{[actor]:{keys:[0]}}},
         readScheduledGames:()=>({ladderWeight:()=>3}),
-        DATA:{shared:{owlVariants:{choose:['{name} Choose a card. {detail}']}}}
+        gameData:{shared:{owlVariants:{choose:['{name} Choose a card. {detail}']}}}
       });
-      runInNewContext(feature('managers/table/owl-prompt.js'),state);
+      runForestModules(["managers/table/owl-prompt.mjs"],'',state);
       const t={game:'ladder',covers:[],ladder:{},takenThisTurn:count,rules:{game:{}},
         cardPlaces:{ace:{}},owl:{state:{key:'choose',index:0,fields:{seat:actor}}}};
       const focused={closest:()=>({closest:()=>({dataset:{card:'ace'}})})};

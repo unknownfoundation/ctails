@@ -1,13 +1,40 @@
 // Exercises the page's dialog and notice events against a sitting with a scripted clock.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import { ROOT } from '../../lib/roots.mjs';
+import { browserBundle } from '../../../scripts/build/browser-bundle.mjs';
+import { withNoticeBinding } from '../tests-lib/notice-binding.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
-import { start, step, controls } from '../../../src/cloudballoon/engine/sitting.mjs';
-import { bindReadingSheet } from '../../../src/shared/interaction/reading-sheet.mjs';
-import { browserAnswers } from '../../../src/cloudballoon/adapters/answer-history.mjs';
-import { question, rules, signalAt, storeOf, wrappedSelectionSource } from './fixtures.mjs';
+import { start, step } from '../../../src/cloudballoon/engine/sitting.mjs';
+import { question, rules, signalAt, storeOf } from './fixtures.mjs';
+
+const { text: probe } = browserBundle(ROOT, { output: 'dialog-clock-probe.js', contents: `
+  import { initializeQuizPage } from './src/cloudballoon/adapters/core.mjs';
+  import { bindPageNotices } from './src/shared/interaction/page-notices.mjs';
+  import { bindQuizVisit, initializeQuizVisit } from './src/cloudballoon/managers/session/quiz-visit.mjs';
+  import { connectQuizClock, runClock, syncClock, drawTimer } from './src/cloudballoon/managers/session/answer-timer.mjs';
+  import { connectQuestionInput } from './src/cloudballoon/managers/session/question-controls.mjs';
+  import { bindQuizSession, dispatch } from './src/cloudballoon/managers/session/quiz-session.mjs';
+  import { bindQuizDialogs, openDialog, closeDialog } from './src/cloudballoon/managers/session/dialogs.mjs';
+  import { bindQuizAbout, openAbout } from './src/cloudballoon/managers/session/about.mjs';
+  import { bindQuizLeave } from './src/cloudballoon/managers/session/leave-quiz.mjs';
+  import { sittingState, inputTag } from './src/cloudballoon/managers/session/sitting-state.mjs';
+  import { dialogState } from './src/cloudballoon/managers/session/dialog-state.mjs';
+  initializeQuizPage({ params: {}, reviewQuery: new URLSearchParams() });
+  bindPageNotices();
+  bindQuizVisit();
+  connectQuizClock(dispatch, openDialog);
+  connectQuestionInput(dispatch);
+  bindQuizSession(() => {});
+  bindQuizDialogs(syncClock, () => {});
+  bindQuizAbout();
+  bindQuizLeave();
+  initializeQuizVisit({ areas: { A: ['one', 'two'] }, rows: ['A'] });
+  sittingState.sitting = session.state;
+  sittingState.liveCard = document.querySelectorAll('.question')[0];
+  runClock();
+  Object.assign(globalThis, { sittingState, dialogState, inputTag, runClock, openDialog, closeDialog, openAbout, drawTimer });
+` });
 
 function page() {
   let at = 0, interval = null, focused = null;
@@ -19,7 +46,7 @@ function page() {
       focus() { focused = selector; }, scrollIntoView() {},
       showModal() { this.open = true; },
       close() { this.open = false; this.closeListener?.(); },
-      querySelector(target) { return element(target); },
+      querySelector(target) { return element(target); }, querySelectorAll() { return []; }, isConnected: true,
       append(line) { announcements.push(line.textContent); },
       cloneNode() { return this; }, replaceChildren() {},
     });
@@ -28,44 +55,35 @@ function page() {
   const session = start({ sittingId: 'quiz', scope: 'A', questions: [question('one'), question('two')],
     choiceOrders: { one: ['a', 'b', 'c'], two: ['a', 'b', 'c'] }, rules, signalAt, at });
   const document = element('document');
-  document.createElement = () => ({});
+  document.createElement = () => ({ dataset: {} });
   document.hidden = false;
   document.documentElement = { classList: { add() {} } };
   const firstQuiz = element('first quiz');
   firstQuiz.dataset.area = 'A';
   const storage = storeOf();
-  const window = { addEventListener() {}, localStorage: storage };
+  const listeners = new Map();
+  const window = { addEventListener(type, listener) { listeners.set(type, listener); }, localStorage: storage };
   const notices = [];
-  const context = createContext({
-    pageNotices: { show: message => notices.push(message.label), withdraw() {} },
-    $, $$: selector => selector === '.qz' ? [firstQuiz] :
-      selector === '#d-set, #d-leave, #d-away' ? selector.split(', ').map(element) : [],
-    qs: [element('card')], end: element('end'),
-    document, window, browserAnswers, step, controls, session, lengthPreference() {},
+  document.querySelector = element;
+  document.querySelectorAll = selector => selector === '.qz' ? [firstQuiz] : selector === '.question' ? [element('card')] :
+    selector === '#d-set, #d-leave, #d-away' ? selector.split(', ').map(element) : [];
+  element('#rules').textContent = JSON.stringify(rules);
+  element('#script-words').textContent = JSON.stringify(Object.fromEntries(['timer.tenSecondsLeft', 'notice.lost', 'notice.unavailable'].map(key => [key, key]).concat([['timer.clock', '{minutes}:{seconds}']])));
+  window.notices = { show: message => notices.push(message.label), withdraw() {} };
+  const context = createContext({ document, window, session, step, URLSearchParams,
     performance: { now: () => at }, setInterval: fn => { interval = fn; return 1; },
-    clearInterval: () => { interval = null; }, ms: () => 1000, MS_PER_SECOND: 1000, moving: () => true,
-    put: (el, key) => { el.textContent = key; }, say: key => key, RULES: rules,
-    bindReadingSheet, giveBack: el => el.focus(), onPageMainAction() {},
-    SIGNAL_LOG: '.signal-log', STEM: '.stem', TIMER: '.timer', A_HREF: 'a[href]',
-    params: new URLSearchParams(), PARAM: { notice: 'notice' }, set: element('#d-set'),
-    openSet() {}, startVisit() {}, D_SET: '#d-set', world: { dataset: { state: 'question' } },
+    clearInterval: () => { interval = null; }, getComputedStyle: () => ({ getPropertyValue: () => '1000ms' }),
   });
-  function $(selector) { return element(selector); }
   const run = code => runInContext(code, context);
-  const features = ['managers/session/quiz-visit.js', 'managers/session/answer-timer.js', 'managers/scene/score-flight.js', 'managers/session/question-controls.js', 'managers/session/verdict-presentation.js', 'managers/session/report-presentation.js', 'managers/session/quiz-session.js', 'managers/session/dialogs.js', 'managers/session/about.js', 'adapters/storage-notices.js', 'managers/session/leave-quiz.js'];
-  const featureSources = features.map(feature => readFileSync(resolveSourceUrl('src/cloudballoon/' + feature), 'utf8'));
-  const clockSource = readFileSync(new URL('../../../scripts/build/clock-figure.mjs', import.meta.url), 'utf8').replace(/^export /gm, '');
-  const timerBarSource = readFileSync(new URL('../../../src/cloudballoon/views/quiz/timer-bar.js', import.meta.url), 'utf8');
-  run([wrappedSelectionSource, clockSource, ...featureSources, timerBarSource].join('\n'));
-  run("initializeQuizVisit({ areas: { A: ['one', 'two'] }, rows: ['A'] }); sitting = session.state; liveCard = qs[0]; runClock()");
+  run(withNoticeBinding(probe));
   return { run, announcements, notices, document, element, focus: () => focused,
-    corruptAnswer() { storage.setItem('cloudballoon.answered.A', '{'); run('refreshHistory()'); },
+    corruptAnswer() { storage.setItem('cloudballoon.answered.A', '{'); listeners.get('storage')(); },
     refuseStorage() {
       storage.getItem = () => { throw new DOMException('Refused', 'SecurityError'); };
-      run('refreshHistory()');
+      listeners.get('storage')();
     },
     advance(ms) { at += ms; }, tick() { interval?.(); },
-    left: () => run('sitting.remainingMs'), ticking: () => interval !== null };
+    left: () => run('sittingState.sitting.remainingMs'), ticking: () => interval !== null };
 }
 
 describe('A question behind a dialog', () => {
@@ -83,16 +101,16 @@ describe('A question behind a dialog', () => {
       const click = modifiers => p.document.click({
         target: productLink, preventDefault() { prevented++; }, ...modifiers,
       });
-      p.run('sitting = step(sitting, { ...inputTag(), type: "pick", choice: "c", at: 0 }).state');
-      p.run('sitting = step(sitting, { ...inputTag(), type: "next", at: 0 }).state; runClock()');
-      const sitting = p.run('sitting');
+      p.run('sittingState.sitting = step(sittingState.sitting, { ...inputTag(), type: "pick", choice: "c", at: 0 }).state');
+      p.run('sittingState.sitting = step(sittingState.sitting, { ...inputTag(), type: "next", at: 0 }).state; runClock()');
+      const sitting = p.run('sittingState.sitting');
       assert.equal(sitting.index, 1);
       assert.equal(sitting.results.one.outcome, 'right');
 
       click(modifiers);
       assert.equal(prevented, 0);
       assert.equal(p.element('#d-leave').open, undefined);
-      assert.equal(p.run('sitting'), sitting);
+      assert.equal(p.run('sittingState.sitting'), sitting);
       assert.equal(p.ticking(), true);
       p.advance(1000);
       p.tick();
@@ -105,7 +123,7 @@ describe('A question behind a dialog', () => {
       p.advance(1000);
       p.tick();
       assert.equal(p.left(), 29000);
-      assert.equal(p.run('sitting.results.one.outcome'), 'right');
+      assert.equal(p.run('sittingState.sitting.results.one.outcome'), 'right');
     });
   }
   for (const id of ['d-leave', 'd-about']) {
@@ -119,7 +137,7 @@ describe('A question behind a dialog', () => {
       p.advance(90000);
       p.document.visibilitychange();
       assert.equal(p.ticking(), false);
-      p.run(id === 'd-about' ? 'about.close()' : 'closeDialog()');
+      if (id === 'd-about') p.element('#d-about').close(); else p.run('closeDialog()');
       assert.equal(p.left(), 10000);
       assert.deepEqual(p.announcements, ['timer.tenSecondsLeft']);
       p.advance(1000);
@@ -183,9 +201,9 @@ describe('A question behind a dialog', () => {
     p.advance(90000);
     p.document.hidden = false;
     p.document.visibilitychange();
-    assert.equal(p.run('dialog.id'), 'd-about');
-    p.run('about.close(); closeDialog()');
-    assert.equal(p.run('dialog.id'), 'd-away');
+    assert.equal(p.run('dialogState.dialog.id'), 'd-about');
+    p.element('#d-about').close(); p.run('closeDialog()');
+    assert.equal(p.run('dialogState.dialog.id'), 'd-away');
     assert.equal(p.ticking(), false);
     p.advance(90000);
     p.element('[data-do="resume"]').click();

@@ -51,4 +51,18 @@ describe('FR.16 answered card history', () => {
     assert.equal(run.code, 0);
     assert.equal(run.last, 'answered-card-history: 2 source files read, 0 findings');
   });
+
+  it('checks converted top-level entry scripts of both converted sites', () => {
+    const paths = ['src/cloudsoup/start-page.mjs', 'src/cloudsunset/register-page.mjs'];
+    const root = makeTree({
+      ...Object.fromEntries(paths.map(path => [path, 'const clearAnswered = true;'])),
+      'src/cloudsoup/legacy.js': 'const retry = true;',
+    });
+    const result = runCheck('answered-card-history', root);
+    assert.equal(result.code, 1, result.stderr);
+    assert.deepEqual(result.lines, [
+      ...paths.map(path => `answered-card-history: ${path}:1: answered-card history control`),
+      'answered-card-history: 3 source files read, 2 findings',
+    ]);
+  });
 });

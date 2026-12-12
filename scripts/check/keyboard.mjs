@@ -1,12 +1,14 @@
 // Check the keyboard maps, reserved family keys, handler ownership and bundle order.
 // The focus ring listens only to identify keyboard input. The dispatcher owns actions.
 //   node scripts/check/keyboard.mjs [<site>] [--root=<folder>]
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
+import { parse } from 'acorn';
 import { pathExists, ROOT, APPS, read, report } from './lib.mjs';
+import { browserScriptSourcePaths } from '../build/browser-bundle.mjs';
 
-const MANAGER = 'src/shared/interaction/keyboard.js';
-const CORE = {cloudballoon:'adapters/core.js', cloudforest:'board-page.js', cloudsoup:'reference-page.js', cloudsunset:'chronology/core.js'};
-const LET_LISTEN = ['src/shared/interaction/focus-ring.js'];
+const MANAGER = 'src/shared/interaction/keyboard.mjs';
+const CORE = {cloudballoon:'adapters/core.js', cloudforest:'board-page.js', cloudsoup:'reference-page.js', cloudsunset:'chronology/core.mjs'};
+const LET_LISTEN = ['src/shared/interaction/focus-ring.mjs'];
 const LISTENS = /addEventListener\(\s*['"](keydown|keyup|keypress)['"]|\.onkey(?:down|up|press)\s*=/g;
 const SAYS = /\bonKey\(\s*['"]([A-Za-z]+)['"]/g;
 const findings = [];
@@ -17,6 +19,51 @@ if (!reserved.size) findings.push(`${SITE_MAP}: no family keys`);
 let mapsRead = 0;
 let partsRead = 0;
 const bare = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+
+function countCalls(node, name) {
+  if (!node || typeof node !== 'object') return 0;
+  return Number(node.type === 'CallExpression' && node.callee.name === name) +
+    Object.values(node).flatMap(value => Array.isArray(value) ? value : [value]).reduce((count, child) => count + countCalls(child, name), 0);
+}
+
+function guardReturns(node) {
+  if (!node || typeof node !== "object" || /Function/.test(node.type ?? "")) return [];
+  if (node.type === "ReturnStatement") return [node.argument?.value];
+  return Object.values(node).flatMap(value => Array.isArray(value) ? value : [value]).flatMap(guardReturns);
+}
+function checkCoreBinding(entry, corePath) {
+  const parseModule = path => parse(read(join(ROOT, path)), { ecmaVersion: 'latest', sourceType: 'module' });
+  if (!pathExists(join(ROOT, corePath))) return 'no core module ' + corePath;
+  const core = parseModule(corePath);
+  const initializers = core.body.flatMap(node =>
+    node.type === 'ExportNamedDeclaration' && node.declaration?.type === 'FunctionDeclaration' &&
+      /^initialize[A-Z]/.test(node.declaration.id.name) ? [node.declaration] : []);
+  if (initializers.length !== 1) return corePath + ' must export one initializer';
+  const [declaration] = initializers;
+  const initializer = declaration.id.name;
+  const returns = guardReturns(declaration.body);
+  const canGuard = returns.includes(true) && returns.includes(false);
+  const module = parseModule(entry);
+  const imported = module.body.filter(node => node.type === 'ImportDeclaration' &&
+    posix.join(posix.dirname(entry), node.source.value) === corePath)
+    .flatMap(node => node.specifiers.filter(specifier => specifier.imported?.name === initializer));
+  const start = module.body.find(node => node.type === 'ExportNamedDeclaration' && node.declaration?.id?.name === 'startPage');
+  const calls = start?.declaration?.body?.body?.map(node => {
+    if (node.type === 'ExpressionStatement' && node.expression.type === 'CallExpression') return node.expression.callee.name;
+    if (canGuard && node.type === 'IfStatement' && node.test.type === 'UnaryExpression' && node.test.operator === '!' &&
+        node.test.argument.type === 'CallExpression' && node.consequent.type === 'ReturnStatement' && !node.consequent.argument && !node.alternate) {
+      return node.test.argument.callee.name;
+    }
+    return undefined;
+  }) ?? [];
+  const local = imported.length === 1 ? imported[0].local.name : '';
+  const position = calls.indexOf(local);
+  if (!local || position < 0 || calls[position + 1] !== 'bindKeyboard' ||
+    countCalls(start?.declaration?.body, local) !== 1 || countCalls(start?.declaration?.body, 'bindKeyboard') !== 1) {
+    return 'bindKeyboard must follow ' + initializer + ' exactly once';
+  }
+  return null;
+}
 
 for (const a of APPS) {
   const build = join(ROOT, 'src', a, 'build.json'), mapPath = join(ROOT, 'src', a, 'config', 'keyboard.json');
@@ -32,14 +79,21 @@ for (const a of APPS) {
     }
   }
   if (!scripts) { findings.push(`src/${a}: the family keys need a script`); continue; }
-  partsRead += scripts.parts.length;
-  const at = scripts.parts.indexOf(MANAGER), core = scripts.parts.indexOf(`src/${a}/${CORE[a] ?? 'features/core.js'}`);
+  const parts = browserScriptSourcePaths(ROOT, scripts);
+  partsRead += parts.length;
+  const classicCorePath = `src/${a}/${CORE[a] ?? 'features/core.js'}`;
+  const corePath = scripts.entry ? classicCorePath.replace(/\.js$/, '.mjs') : classicCorePath;
+  const at = parts.indexOf(MANAGER), core = parts.indexOf(corePath);
   if (at < 0) findings.push(`src/${a}: build.json lists no ${MANAGER}`);
   const hasOwnKeys = map.keys.length > 0 || (map.browser ?? []).length > 0;
-  if (core < 0 && hasOwnKeys) findings.push(`src/${a}: build.json lists no src/${a}/${CORE[a] ?? 'features/core.js'}`);
-  else if (at >= 0 && at !== core + 1) findings.push(`src/${a}: build.json lists ${MANAGER} where the core part is not just before it`);
+  if (core < 0 && (hasOwnKeys || scripts.entry)) findings.push(`src/${a}: build.json lists no ${corePath}`);
+  else if (scripts.entry) {
+    const finding = checkCoreBinding(scripts.entry, corePath);
+    if (finding) findings.push(`${scripts.entry}: ${finding}`);
+  }
+  else if (!scripts.entry && at >= 0 && at !== core + 1) findings.push(`src/${a}: build.json lists ${MANAGER} where the core part is not just before it`);
   const said = new Map();
-  for (const part of scripts.parts) {
+  for (const part of parts) {
     const text = bare(read(join(ROOT, part)));
     for (const [, type] of text.matchAll(LISTENS)) if (part !== MANAGER && !LET_LISTEN.includes(part)) findings.push(`${part}: listens to ${type} itself; a key goes through the site's map and ${MANAGER}`);
     for (const [, action] of text.matchAll(SAYS)) said.set(action, [...(said.get(action) || []), part]);

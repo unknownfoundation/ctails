@@ -5,7 +5,7 @@ import { ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
 import { findGameRules as rules } from '../../../src/cloudforest/build/rules.mjs';
 import { CONFIG } from '../../../src/cloudforest/build/config.mjs';
 import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
-import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { createTableEngine as tableEngine } from '../../../src/cloudforest/engine/table.mjs';
 import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 import { card, makeSeats, storeFixture, storeSnapshot } from './fixtures.mjs';

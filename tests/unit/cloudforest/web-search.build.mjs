@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {describe,it} from 'node:test';
 import {runInNewContext} from 'node:vm';
+import {parse as parseScript} from 'acorn';
 
 const build = process.env.FOREST_TEST_BUILD ? join(process.env.FOREST_TEST_BUILD,'cloudforest') :
   fileURLToPath(new URL('../../../dist/cloudforest',import.meta.url));
@@ -14,6 +15,16 @@ const script = read('board.js');
 const sheets = read('table.css');
 const tokens = read('cloudforest.css');
 const data = JSON.parse(read('index.html').match(/<script type="application\/json" id="game-data">([^<]+)<\/script>/)[1]);
+
+function builtFunctions(names) {
+  const tree=parseScript(script,{sourceType:'script',ecmaVersion:'latest'});
+  const body=tree.body.find(node=>node.type==='ExpressionStatement'&&node.expression.type==='CallExpression').expression.callee.body.body;
+  return names.map(name=>{
+    const declarations=body.filter(node=>node.type==='FunctionDeclaration'&&node.id.name===name);
+    assert.equal(declarations.length,1,name);
+    return script.slice(declarations[0].start,declarations[0].end);
+  }).join('\n');
+}
 
 function declarations(selector) {
   const start = sheets.indexOf(selector+' {');
@@ -26,8 +37,8 @@ describe('The Forest web search in built files',()=>{
     let textContent = '';
     const title = {get textContent() {return textContent;},set textContent(value) {textContent=value;readings.push(value);}};
     const pause = {textContent:''};
-    const paint = runInNewContext(script.slice(script.indexOf('function paintTableClock'),script.indexOf('function paintQuestionClock'))+
-      '\npaintTableClock',{table:{},CLOCK_MINUTE:60,MS_PER_S:1000,$:selector=>selector.startsWith('.title')?title:pause});
+    const paint = runInNewContext(builtFunctions(['paintTableClock','paintElapsed'])+
+      '\npaintTableClock',{table:{},SECONDS_PER_MINUTE:60,MILLISECONDS_PER_SECOND:1000,$:selector=>selector.startsWith('.title')?title:pause});
     for (const activeMs of [1859999,1860000,1919999,3600000,360000000]) paint({activeMs});
     assert.deepEqual(readings,['00:30:59','00:31:00','00:31:59','01:00:00','100:00:00']);
     assert.equal(title.dateTime,'PT100H0M0S');
@@ -68,8 +79,8 @@ describe('The Forest web search in built files',()=>{
     const timers = [];
     const window = {clearTimeout(){},setTimeout(callback,delay){timers.push({callback,delay});}};
     const ms = token => Number(tokens.match(new RegExp(token+':\\s*([\\d.]+)s'))?.[1])*1000;
-    const wake = runInNewContext(script.slice(script.indexOf('function closePauseOwl'),script.indexOf("onKey('wakePauseOwl'"))+
-      "\n() => showPauseOwl('wake')",{DATA:data,window,ms,pauseCover:{},PAUSE_ART:'.pause-art',PAUSE_BUBBLE:'.pause-bubble',
+    const wake = runInNewContext(builtFunctions(['closePauseOwl','quietPauseOwl','schedulePausePeek','showPauseOwl'])+
+      "\n() => showPauseOwl('wake')",{gameData:data,window,readMilliseconds:ms,pauseCover:{},PAUSE_ART:'.pause-art',PAUSE_BUBBLE:'.pause-bubble',
       pauseLines:{},owlSleep:0,owlPeek:0,pauseRandom:()=>0,nextOwlLine:()=>0,owlPeekDelay:()=>20000,soundOn:false,
       $:selector=>selector==='.pause-art'?art:speech});
     wake();

@@ -4,7 +4,7 @@
 import { join } from 'node:path';
 import { wordsOf, form } from '../../../scripts/build/words.mjs';
 import { SOURCE_ROOT, APP } from './paths.mjs';
-import { E } from '../../../scripts/build/escape.mjs';
+import { E } from '../../shared/lib/escape.mjs';
 
 const SLOT = /\{(\w+)\}/g;
 

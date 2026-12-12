@@ -10,8 +10,8 @@ it('an existing app without a build reaches the missing distribution error, not 
   const root = makeTree();
   t.after(removeTrees);
   copySourceFiles(root);
-  for (const path of ['scripts/build/dist.mjs', 'scripts/build/sound.mjs', 'scripts/build/code-walk.mjs',
-    'scripts/build/review-addresses.mjs', 'scripts/build/parts.mjs', 'scripts/lib/first-load.mjs', 'scripts/check/html.mjs']) {
+  for (const path of ['scripts/build/dist.mjs', 'scripts/build/sound.mjs', 'scripts/build/browser-bundle.mjs',
+    'scripts/build/review-addresses.mjs', 'scripts/build/parts.mjs', 'scripts/build/parts-loader.mjs', 'scripts/lib/first-load.mjs', 'scripts/check/html.mjs']) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     copyFileSync(new URL('../../../' + path, import.meta.url), join(root, path));
   }

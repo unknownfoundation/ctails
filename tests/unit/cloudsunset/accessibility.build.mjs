@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import vm from 'node:vm';
-import { bindReadingSheet } from '../../../src/shared/interaction/reading-sheet.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { observeHeronPeck } from '../../../src/cloudsunset/managers/scene/heron-peck.mjs';
-import { resolveSourcePath } from '../../lib/roots.mjs';
+import { ROOT, resolveSourcePath } from '../../lib/roots.mjs';
+import { browserBundle } from '../../../scripts/build/browser-bundle.mjs';
 
 const read = path => readFileSync(resolveSourcePath(path), 'utf8');
 const app = 'src/cloudsunset/';
@@ -17,7 +17,26 @@ const elements = node => [...walk(node)].filter(child => child.type === 'element
 const all = elements(page);
 const has = (node, name) => node.attributes.class?.split(' ').includes(name);
 const withClass = name => all.filter(node => has(node, name));
-const feature = name => read(app + name);
+const feature = name => read(app + name).replace(/^import .*\n/gm, '').replace(/^export /gm, '');
+
+function runRegisterProbe(contents, document, search, globals = {}) {
+  const payload = read(built + 'index.html').match(/id="sunset-words">([^<]+)</)[1];
+  const findId = document.getElementById ?? (() => null);
+  const { text } = browserBundle(ROOT, { output: 'register-probe.js', contents: `
+    import { initializeRegister } from './src/cloudsunset/chronology/core.mjs';
+    ${contents.imports}
+    initializeRegister({ params: { dialog: 'dialog', peck: 'peck' }, reviewQuery: search });
+    ${contents.calls}
+  ` });
+  vm.runInNewContext(text, {
+    ...globals, search: new URLSearchParams(search),
+    document: {
+      documentElement: {}, querySelectorAll: () => [], createElement: () => ({ setAttribute() {} }),
+      body: { prepend() {} }, ...document,
+      getElementById: id => id === 'sunset-words' ? { textContent: payload } : id === 'when' ? { closest: () => ({}) } : findId(id),
+    },
+  });
+}
 
 function dialogAt(search) {
   const events = [];
@@ -26,6 +45,8 @@ function dialogAt(search) {
     const target = new EventTarget();
     target.focus = () => { focus = name; };
     target.scrollIntoView = () => {};
+    target.isConnected = true;
+    target.toggleAttribute = () => {};
     return target;
   }
   const dialog = control('dialog'), opener = control('footer'), title = control('title'), start = control('first product');
@@ -34,14 +55,19 @@ function dialogAt(search) {
   dialog.querySelector = selector => selector === 'h2' ? title : close;
   dialog.close = () => { dialog.open = false; events.push(() => dialog.dispatchEvent(new Event('close'))); };
   dialog.showModal = () => { dialog.open = true; };
-  vm.runInNewContext(feature('managers/register/about-dialog.js') + feature('managers/register/focus.js'), {
-    document: {
-      getElementById: id => id === 'about' ? dialog : title,
-      querySelector: selector => ({ '.about-open': opener, '.fam-item': start })[selector],
-    },
-    bindReadingSheet, PARAM: { dialog: 'dialog' }, params: new URLSearchParams(search),
-    q: control('search'), giveBack: target => target.focus(),
-  });
+  const field = control('search'), find = control('form'), empty = control('empty');
+  find.querySelector = () => control('status');
+  empty.querySelector = () => control('clear');
+  runRegisterProbe({
+    imports: `
+      import { bindAboutDialog } from './src/cloudsunset/managers/register/about-dialog.mjs';
+      import { bindRegisterSearch } from './src/cloudsunset/managers/register/search.mjs';
+      import { bindRegisterFocus } from './src/cloudsunset/managers/register/focus.mjs';`,
+    calls: 'bindAboutDialog(); bindRegisterSearch(); bindRegisterFocus();',
+  }, {
+    getElementById: id => ({ about: dialog, q: field, 'find-empty': empty })[id],
+    querySelector: selector => ({ '.about-open': opener, '.fam-item': start, '.find': find })[selector],
+  }, search);
   return { focus: () => focus, flush: () => events.splice(0).forEach(event => { event(); }),
     open: () => opener.dispatchEvent(new Event('click')), close: () => close.dispatchEvent(new Event('click')) };
 }
@@ -87,7 +113,7 @@ describe('Cloud Sunset accessibility', () => {
       prepend: name => moveTo(dialOrder, 0, [name]),
       append: name => moveTo(dialOrder, dialOrder.length, [name]),
     };
-    vm.runInNewContext(feature('managers/register/hero-order.js'), { dial, input: 'slider', root: {},
+    vm.runInNewContext(feature('managers/register/hero-order.mjs') + '\nbindHeroOrder();\n', { dial, input: 'slider', root: {},
       getComputedStyle: () => ({ getPropertyValue: name => {
         assert.equal(name, '--q-register-wide');
         return '(min-width: 64rem)';
@@ -128,7 +154,7 @@ describe('Cloud Sunset accessibility', () => {
         observe() {}
       }
       const observing = withObserver ? { IntersectionObserver: Observer } : {};
-      vm.runInNewContext(feature('managers/scene/heron-peck.js'), {
+      vm.runInNewContext(feature('managers/scene/heron-visibility.mjs') + '\nbindHeronVisibility();\n', {
         HERO_HERON: '.hero-heron', PARAM: { peck: 'peck' }, params: new URLSearchParams('peck'),
         observeHeronPeck, window: observing, ...observing, document: { querySelector: () => bird },
         play(_target, name) { classes.add(name); starts.push(name); },
@@ -158,7 +184,8 @@ describe('Cloud Sunset accessibility', () => {
 
   it('SM.02 D10 waits on first sight, stays at rest on re-entry, and replays on a press', () => {
       const bird = new EventTarget(), stage = new EventTarget(), classes = new Set(), starts = [];
-      bird.classList = { contains: name => classes.has(name), remove: name => classes.delete(name), add: name => classes.add(name) };
+      bird.classList = { contains: name => classes.has(name), remove: name => classes.delete(name),
+        add: name => { classes.add(name); starts.push(name); } };
       bird.getBoundingClientRect = () => ({ left: 0, right: 20, top: 0, bottom: 20 });
       let observe;
       class Observer {
@@ -166,14 +193,17 @@ describe('Cloud Sunset accessibility', () => {
         observe() {}
       }
       let runAfterDelay;
-      vm.runInNewContext(feature('managers/scene/heron-peck.js') + feature('managers/scene/heron-replay.js') + feature('managers/scene/drawing-replay.js'), {
-        observeHeronPeck, root: { hasAttribute: () => false },
-        HERO_HERON: '.hero-heron', SUN_DISC: '.sun-disc', SEC_DRAWING: '.sec-drawing',
+      runRegisterProbe({
+        imports: `
+          import { bindHeronVisibility } from './src/cloudsunset/managers/scene/heron-visibility.mjs';
+          import { bindHeronReplay } from './src/cloudsunset/managers/scene/heron-replay.mjs';
+          import { bindDrawingReplay } from './src/cloudsunset/managers/scene/drawing-replay.mjs';`,
+        calls: 'bindHeronVisibility(); bindHeronReplay(); bindDrawingReplay();',
+      }, {
+        documentElement: { hasAttribute: () => false },
+        querySelector: selector => ({ '.hero-heron': bird, '.sky-stage': stage, '.sun-disc': new EventTarget(), '.close-heron': new EventTarget() })[selector],
+      }, '', {
         window: { IntersectionObserver: Observer, setTimeout: task => { runAfterDelay = task; } }, IntersectionObserver: Observer,
-        document: { querySelector: selector => ({ '.hero-heron': bird, '.sky-stage': stage, '.sun-disc': new EventTarget(), '.close-heron': new EventTarget() })[selector],
-          querySelectorAll: () => [] },
-        params: new URLSearchParams(), PARAM: { peck: 'peck' },
-        play(target, name) { assert.equal(target, bird); classes.add(name); starts.push(name); },
       });
       observe(true);
       assert.deepEqual(starts, [], 'natural peck did not wait after first sight');

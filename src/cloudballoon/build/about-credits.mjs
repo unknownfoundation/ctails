@@ -1,5 +1,5 @@
 // Credit facts and licence words are prepared for the About sheet.
-import { escapeHtml as E } from '../../../scripts/build/escape.mjs';
+import { escapeHtml as E } from '../../shared/lib/escape.mjs';
 import { used, L, say, ABOUT } from './locales.mjs';
 import { ABOUT_RECORD } from './read-catalogue.mjs';
 import { renderMakerLink } from '../../shared/views/windows/maker-link.mjs';

@@ -11,8 +11,9 @@
 //   node scripts/check/params.mjs [<site>] [--root=<folder>]
 import { join } from 'node:path';
 import { pathExists, ROOT, APPS, read, report } from './lib.mjs';
+import { browserScriptSourcePaths } from '../build/browser-bundle.mjs';
 
-const SOUND = 'src/shared/sound/sound-preference.js';
+const SOUND = 'src/shared/sound/sound-preference.mjs';
 const SOUND_PARAM = /const SOUND_PARAM = '([a-z]+)'/;
 // a parameter read by a name written in place: .get('x') or .has('x') on the address's parameters
 const WRITTEN = /\b(?:params|address|p)\.(?:get|has)\(\s*['"]([A-Za-z]+)['"]/g;
@@ -30,7 +31,8 @@ for (const a of APPS) {
   const pagesPath = join(ROOT, 'src', a, 'pages.json'), build = join(ROOT, 'src', a, 'build.json');
   if (!pathExists(pagesPath)) continue;
   const registered = new Set(Object.values(JSON.parse(read(pagesPath)).pages).flatMap((p) => Object.keys(p.params || {})));
-  const parts = pathExists(build) ? (JSON.parse(read(build)).scripts?.parts || []) : [];
+  const scripts = pathExists(build) ? JSON.parse(read(build)).scripts : null;
+  const parts = scripts ? browserScriptSourcePaths(ROOT, scripts) ?? [] : [];
   parametersRead += registered.size;
   partsRead += parts.length;
   const read_ = new Set();

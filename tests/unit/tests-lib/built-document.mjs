@@ -1,6 +1,6 @@
 // A markup-backed document for the site bundles. Layout, focus painting and default navigation need a browser.
 import { parse, walk } from '../../../scripts/check/html.mjs';
-import { escapeHtml } from '../../../scripts/build/escape.mjs';
+import { escapeHtml } from '../../../src/shared/lib/escape.mjs';
 
 const COMPOUND = /^(?:(:checked)|([\w-]+)|([.#])([\w-]+)|\[([\w-]+)(?:=["']?([^\]"']+)["']?)?\]|:(not|has)\(([^)]+)\))/;
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);

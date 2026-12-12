@@ -12,8 +12,8 @@ import { readCardSuit } from './deck/deck-vocabulary.mjs';
 import { openQuestionAttempt } from './questions/question-ledger.mjs';
 import { initialTime, settleTime, changeCover, CHECKPOINT_MS } from './table-time.mjs';
 
-const ABANDON = 'abandon';
-const answerSecondsOf = milliseconds => milliseconds/MILLISECONDS;
+export const ABANDON = 'abandon';
+export const answerSecondsOf = milliseconds => milliseconds/MILLISECONDS;
 export const QUESTION_PHASE = 'question';
 const RESUMED = 'resumed';
 export const RIGHT = 'right';
@@ -22,7 +22,7 @@ const MILLISECONDS = 1000;
 const SEED_RANGE = 4294967296;
 const OUTCOMES = [RIGHT,WRONG,'late'];
 const QUESTION_MODES = ['pick',SPOKEN_WAY];
-const COVER_ACTIONS = ['pause','hide','sleep','visible','wake','resume'];
+export const COVER_ACTIONS = ['pause','hide','sleep','visible','wake','resume'];
 
 function matchesAction(legalAction,action) {
   const fields=Object.keys(action).filter(k=>!['now','revision','tableId'].includes(k));

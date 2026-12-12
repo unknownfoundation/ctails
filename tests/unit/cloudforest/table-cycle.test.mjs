@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
 import {game,hand,ladderCards} from './sheet-table.mjs';
-import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import {savedGame} from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
 import {storeFixture} from './fixtures.mjs';
 

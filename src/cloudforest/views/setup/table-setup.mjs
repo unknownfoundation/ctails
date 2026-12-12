@@ -1,5 +1,5 @@
 // The setup dialog keeps the table choices and game choices in two steps.
-import { E } from '../../../../scripts/build/escape.mjs';
+import { E } from '../../../shared/lib/escape.mjs';
 import { T, countMark, countWord } from '../../build/locales.mjs';
 import { drawing, use } from '../../build/drawings.mjs';
 import { PORTRAITS } from '../../build/paths.mjs';

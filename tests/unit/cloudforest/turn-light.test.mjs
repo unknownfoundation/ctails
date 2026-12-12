@@ -1,12 +1,9 @@
 // The light of the seat in turn neither fades nor travels: placed at a new seat it goes out at the old one and comes on at
 // the new in the same moment, and placed again at the same seat it follows that seat's latest bounds.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {runForestModules} from './module-probe.mjs';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
-import {runInNewContext} from 'node:vm';
 
-const scene=['src/cloudforest/managers/scene/seats.js','src/cloudforest/managers/scene/table-scenery.js','src/cloudforest/managers/scene/seat-lights.js'].map(path=>readFileSync(resolveSourceUrl(path),'utf8')).join('\n');
 const OLD_TARGET={x:0,y:0,width:20,height:10};
 const NEW_TARGET={x:100,y:100,width:20,height:10};
 const RESIZED_TARGET={...NEW_TARGET,y:112,width:50,height:25};
@@ -16,8 +13,8 @@ function lightFixture() {
   const pool={style:{setProperty:(key,value)=>properties.set(key,value)},
     setAttribute:key=>attributes.add(key),removeAttribute:key=>attributes.delete(key)};
   const timers=[];
-  const apply=runInNewContext(scene+'\napplyLight',{
-    table:{dataset:{}}, $:()=>({setAttribute(){}}), GAME_LAST_CARD:'last-card',inPixels:value=>value+'px',ms:()=>200,
+  const apply=runForestModules(["managers/scene/seats.mjs","managers/scene/table-scenery.mjs","managers/scene/seat-lights.mjs"],'\napplyLight',{
+    table:{dataset:{}}, $:()=>({setAttribute(){}}), GAME_LAST_CARD:'last-card',inPixels:value=>value+'px',readMilliseconds:()=>200,
     window:{setTimeout:callback=>{timers.push(callback); return timers.length;},clearTimeout(){}}
   });
   return {place:target=>apply(pool,target),properties,attributes,timers};

@@ -1,5 +1,5 @@
 // The question card in static reading order, also used as the live card's shell.
-import { escapeHtml as E } from '../../../../scripts/build/escape.mjs';
+import { escapeHtml as E } from '../../../shared/lib/escape.mjs';
 import { L, T, say } from '../../build/locales.mjs';
 import { fillMarkup, labelAttributes } from '../marked-words.mjs';
 import { prepareReadingQuestion } from '../../build/reading-question.mjs';

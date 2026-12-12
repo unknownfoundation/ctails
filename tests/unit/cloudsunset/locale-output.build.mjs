@@ -1,5 +1,5 @@
 // Substitute words at the locale-file boundary and render the register with those words.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import { ROOT } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
@@ -8,13 +8,14 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { parse, walk } from '../../../scripts/check/html.mjs';
 import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
+import { browserBundle } from '../../../scripts/build/browser-bundle.mjs';
 
 test('the register and the moved dial use the same translated months, date order and range', async (t) => {
   const read = fs.readFileSync;
   const sources = openSourceFiles();
   t.mock.method(fs, 'readFileSync', (file, ...args) => {
     const bytes = read(file, ...args);
-    if (typeof file !== 'string') return bytes;
+    if (typeof file !== 'string' || !file.includes('/locales/')) return bytes;
     const logical = sources.relativePath(file);
     if (!logical.includes('/locales/')) return bytes;
     const changes = {
@@ -45,21 +46,24 @@ test('the register and the moved dial use the same translated months, date order
   assert.match(html, /class="sep"[^>]*>DOT</);
   assert.match(html, /class="row-arrow"[^>]*>ARROW</);
   const payload = html.match(/id="sunset-words">([^<]+)</)[1];
-  const core = ['src/cloudsunset/chronology/calendar.mjs', 'src/cloudsunset/chronology/urgency.mjs', 'src/cloudsunset/chronology/core.js']
-    .map(path => read(resolveSourceUrl(path), 'utf8').replace(/^export /gm, '')).join('\n');
+  let announcement;
   const document = {
     getElementById: () => ({ textContent: payload, closest: () => ({}) }),
-    querySelectorAll: () => [], createElement: () => ({ setAttribute() {} }), body: { prepend() {} },
+    querySelectorAll: () => [], createElement: () => ({ setAttribute() {} }), body: { prepend(element) { announcement = element; } },
   };
-  const result = runInNewContext(core + `
+  const { text } = browserBundle(ROOT, { output: 'locale-probe.js', contents: `
+    import { initializeRegister, indexOf, tellDay, format, monthRange } from './src/cloudsunset/chronology/core.mjs';
+    initializeRegister({ params: {}, reviewQuery: new URLSearchParams() });
     const march = indexOf("2027-03-31");
     tellDay(march);
-    [format(march), monthRange(march, march), monthRange(march, indexOf("2027-04-01")),
-      monthRange(march, indexOf("2028-04-01")), said.textContent];
-  `, {
+    globalThis.result = [format(march), monthRange(march, march), monthRange(march, indexOf("2027-04-01")),
+      monthRange(march, indexOf("2028-04-01"))];
+  ` });
+  const context = {
     document, REVIEW_QUERY: new URLSearchParams(), URLSearchParams, matchMedia: () => ({ matches: false }),
-  });
-  assert.deepEqual(Array.from(result), ['2027/Third/31', '2027/Third', '2027/Fourth until Third',
+  };
+  runInNewContext(text, context);
+  assert.deepEqual([...context.result, announcement.textContent], ['2027/Third/31', '2027/Third', '2027/Fourth until Third',
     '2028/Fourth until 2027/Third', '2027/Third/31 selected']);
 });
 

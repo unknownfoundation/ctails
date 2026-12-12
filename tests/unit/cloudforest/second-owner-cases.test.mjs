@@ -1,8 +1,8 @@
 // The table model and feature boundaries exercise the owners’ second round without a browser.
 import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {runForestModules} from './module-probe.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { it } from 'node:test';
 import {renderRulesSheet as shortSheet} from '../../../src/cloudforest/views/rules/rules.mjs';
 import {layoutTable} from '../../../src/cloudforest/managers/scene/table-layout.mjs';
@@ -62,15 +62,14 @@ it('OX.17 gives every acting hand the same proportional spotlight in all hand ga
 });
 
 it('OX.19 automatic and pressed draws use the deal’s card duration', () => {
-  const timing=runInNewContext(read('managers/scene/table-motion.js')+'\nflightTiming',{ms:token=>token,tok:token=>token});
+  const timing=runForestModules(["managers/scene/table-motion.mjs"],'\nflightTiming',{readMilliseconds:token=>token,readToken:token=>token});
   for(const kind of ['deal','take']) assert.equal(timing(kind).duration,'--dur-card-move');
 });
 
 it('OX.20 flight timing maps each flight kind to its own shared duration and easing', () => {
-  const code = read('managers/scene/table-motion.js');
-  const readTiming = runInNewContext(code + '\nflightTiming', {
-    ms: token => token === '--dur-card-move' ? sampleDuration : 0,
-    tok: token => token,
+  const readTiming = runForestModules(["managers/scene/table-motion.mjs"],'\nflightTiming',{
+    readMilliseconds: token => token === '--dur-card-move' ? sampleDuration : 0,
+    readToken: token => token,
   });
   assert.deepEqual({ ...readTiming(drawsFromDeck) }, { duration: sampleDuration, easing: '--e-out' });
   assert.equal(readTiming(playsFromHand).easing, '--e-out');
@@ -86,8 +85,8 @@ it('OX.21 keeps End game, Rules and Play on, in that order, in the one window be
 it('OX.23 a showing of the owl speech plays the branch sound once while enabled', () => {
   const heard = [];
   const speech = { getAnimations: () => [], animate: () => {} };
-  const makeShow = soundOn => runInNewContext(read('managers/table/owl-prompt.js') + '\nshowTableSpeech', {
-    $: () => speech, table: {}, ms: () => sampleDuration, soundOn, play: sound => heard.push(sound),
+  const makeShow = soundOn => runForestModules(["managers/table/owl-prompt.mjs"],'\nshowTableSpeech',{
+    $: () => speech, table: {}, readMilliseconds: () => sampleDuration, soundOn, play: sound => heard.push(sound),
   });
   const withSound = makeShow(true);
   withSound();

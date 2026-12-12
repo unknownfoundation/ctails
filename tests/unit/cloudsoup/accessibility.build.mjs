@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { moduleBody } from '../tests-lib/browser-module.mjs';
 import { parse, walk, lineage, textOf } from '../../../scripts/check/html.mjs';
 import { buildSearchIndex as searchIndex } from '../../../src/cloudsoup/build/search-index.mjs';
 
@@ -31,18 +32,18 @@ describe('Soup accessibility review', () => {
     for (const noCard of [false, true]) {
       const field = { value: noCard ? 'devops' : 's3' }, first = {}, clear = {}, sideLink = {}, footer = {};
       const stops = [field, clear, sideLink, first, footer];
-      const page = { about: { open: false }, drawerOpen: false, searchOpen: false, INERT: '[inert]', d: { activeElement: field },
+      const page = { about: { open: false }, drawerOpen: false, searchOpen: false, INERT: '[inert]', pageDocument: { activeElement: field },
         drop: { contains: el => el === first }, find: field, LINK: 'a[href]',
         onPageLayer: close => { page.closeLayer = close; },
         onKeyboardFocus: moveFocus => { page.moveFocus = moveFocus; } };
       page.$$ = (_, parent) => parent === page.drop ? [first] : stops;
       for (const stop of stops) Object.assign(stop, { tabIndex: 0, closest: () => null, getClientRects: () => [{}],
-        focus() { page.d.activeElement = stop; } });
-      runInNewContext(read('managers/navigation/layer-keys.js'), page);
+        focus() { page.pageDocument.activeElement = stop; } });
+      runInNewContext(moduleBody(read('managers/navigation/layer-keys.mjs')) + '\nbindLayerKeys();', page);
       for (const [shiftKey, target] of [[false, first], [true, field]]) {
         let prevented = false;
         page.moveFocus({ key: 'Tab', shiftKey, preventDefault() { prevented = true; } });
-        assert.ok(prevented); assert.equal(page.d.activeElement, target);
+        assert.ok(prevented); assert.equal(page.pageDocument.activeElement, target);
       }
     }
   });
@@ -78,15 +79,15 @@ describe('Soup accessibility review', () => {
       assert.equal(table.attributes['aria-labelledby'], table.parent.attributes['aria-labelledby']);
       assert.equal(table.parent.attributes.tabindex, undefined);
     }
-    const sizing = read('managers/scene/fit-comparison-tables.js');
+    const sizing = read('managers/scene/fit-comparison-tables.mjs');
     assert.ok(sizing.includes("removeAttribute('tabindex')") && sizing.includes('frame.tabIndex = 0'));
   });
   it('cycles between the first and last actions inside the drawer and skips inert controls', () => {
     const drawer = {};
-    const page = { INERT: '[inert]', servB: { addEventListener() {} }, $: selector => selector === '#drawer' ? drawer : null,
-      d: {}, topbar: { children: [] }, main: null, bar: null, siteBar: null, side: null, search: null, foot: null };
+    const page = { INERT: '[inert]', servicesButton: { addEventListener() {} }, $: selector => selector === '#drawer' ? drawer : null,
+      pageDocument: {}, topbar: { children: [] }, main: null, bar: null, siteBar: null, side: null, search: null, foot: null };
     const control = inert => ({
-      closest: () => inert ? {} : null, getClientRects: () => [{}], focus() { page.d.activeElement = this; },
+      closest: () => inert ? {} : null, getClientRects: () => [{}], focus() { page.pageDocument.activeElement = this; },
     });
     const [opener, search, last] = [control(false), control(true), control(false)];
     page.$$ = (_selector, scope) => {
@@ -94,11 +95,11 @@ describe('Soup accessibility review', () => {
       return [opener, last, search];
     };
     page.pageNotices = { controls: () => [] };
-    runInNewContext(read('managers/navigation/phone-layers.js'), page);
+    runInNewContext(moduleBody(read('managers/navigation/phone-layers.mjs')) + '\nbindPhoneLayers();', page);
     for (const [from, shiftKey, to] of [[last, false, opener], [opener, true, last]]) {
-      page.d.activeElement = from;
+      page.pageDocument.activeElement = from;
       page.trap({ key: 'Tab', shiftKey, preventDefault() {} }, drawer);
-      assert.equal(page.d.activeElement, to);
+      assert.equal(page.pageDocument.activeElement, to);
     }
   });
   it('keeps both page-ending landmarks after main', () => {

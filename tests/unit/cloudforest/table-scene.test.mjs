@@ -5,7 +5,7 @@ import {describe,it} from 'node:test';
 import {existsSync} from 'node:fs';
 import {buildScene as sceneOf} from '../../../src/cloudforest/managers/table/table-scene.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
-import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import {game,lastCardTable,shared} from './sheet-table.mjs';
 import {savedGame} from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
 import {storeFixture} from './fixtures.mjs';

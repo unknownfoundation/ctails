@@ -89,14 +89,7 @@ function controlTarget(action){
   return action.suit ?? action.choice ?? action.type;
 }
 
-function buildSceneStandings(table,rule,signals) {
-  const standings=rule.rank?buildRankedReportRows(table,rule):assignPlaces(rule.standings(table),table.rules.shared.firstPlace);
-  const aims=table.collect?buildCollectStandings(table):[];
-  const plates=Object.fromEntries(standings.map(row=>[row.seat,{...row,...aims.find(a=>a.seat===row.seat),
-    ...table.answerCounts[row.seat],gold:row.seat===signals.gold,
-    ...(table.ladder && {rung:row.keys[0],share:(row.keys[0]-table.rules.game.base)/table.height})}]));
-  return {standings,plates};
-}
+
 
 function buildSceneCaptions(table,areCaptionsShown) {
   const captions={};
@@ -107,44 +100,60 @@ function buildSceneCaptions(table,areCaptionsShown) {
   return captions;
 }
 
-export function buildScene(table,events,{actions,rule,variants,captionsShown:areCaptionsShown=true,focusedCard=null,previous=null,boardLines={}}){
-  const controls=actions.filter(action=>action.type!=='clock').map(action=>({target:controlTarget(action),action}));
-  const turn=table.turnSeat;
-  const debt=table.owed?.[turn]?.[0];
-  const count=table.zones.deck?.length ?? 0;
-  const isDeckArrowShown=count>0 && controls.some(({action})=>action.type==='draw');
-  const top=table.zones.pile?.at(-1);
-  const followSuit=table.lastCard?.followSuit;
-  const followMark=top && followSuit && table.cardPlaces[top].suit!==followSuit ? followSuit : null;
-  const stumps=table.report?.places.map(({seat,place})=>({seat,place,animated:place===table.rules.shared.firstPlace})) ?? [];
-  const moves=sceneMoves(table,events);
-  const cover=['sleep','away','pause'].find(reason=>table.covers.includes(reason));
-  const key=events.some(event=>event.type==='rebuilt')?'rebuilt':table.phase==='owing' && debt?'take.'+debt.reason:
-    table.finishingRound && !table.question?'round.finishing':findOwlPromptKey(table,actions);
-  const signals=findSeatSignals(table,actions);
-  const actor=signals.actor ?? signals.inTurn;
-  const focused=actions.find(action=>action.type==='play' && action.id===focusedCard);
-  const fields={seat:actor,shortKey:findShortOwlKey(table,key),questionId:table.question?.id ?? null,focusedCard:focused?.id ?? null,
-    portrait:table.seats.find(row=>row.id===actor)?.animals[0],taken:table.takenThisTurn ?? 0};
-  const short='table.'+fields.shortKey;
-  if(boardLines[short]) fields.shortVariant=scenePrompt(table,short,boardLines).variant;
-  const {standings,plates}=buildSceneStandings(table,rule,signals);
-  const captions=buildSceneCaptions(table,areCaptionsShown);
-  const decks=table.zones.deck?countDecksLeft(table):null;
-  const lit=controls.filter(({action,target})=>target==='deck' || ['choose','play','remove'].includes(action.type)).map(control=>control.target);
-  const focus=lit.find(target=>target!=='deck') ?? lit[0] ?? null;
-  // The light names where a press is wanted: a bright light on every hand whose cards can be pressed and on the deck when it
-  // can be pressed, a dim one on the seat in turn when its own hand waits; the plate's edge stays the turn's mark.
-  const handOf=id=>table.seats.find(({id:seat})=>table.zones[handZone(seat)]?.includes(id))?.id;
-  const lights={actor:signals.inTurn ?? null,seats:cover?[]:[...new Set(lit.map(handOf).filter(Boolean))],deck:!cover && lit.includes('deck')};
-  if(signals.gold) lit.push('plate:'+signals.gold);
-  return {controls,lit,lights,deckArrow:isDeckArrowShown,stumps,signals,deck:{shown:count>0,count},decksLeft:decks,isLastDeck:decks===1,
-    pile:table.zones.pile?.slice(-PILE_LAYERS) ?? [],pileShown:Boolean(table.lastCard || table.collect || table.ladder),
-    followMark,
-    questionWindow:cover || !table.question?'closed':table.question.revealed?'verdict':QUESTION_PHASE,
-    handsInert:Boolean(cover || table.question || table.phase==='suit'),
-    dealOwl:moves.some(move=>move.kind==='deal' || move.kind==='board-deal')?scenePrompt(table,'dealing',variants,{seat:table.starter}):null,
-    standings,plates,owl:scenePrompt(table,key,variants,fields),owlCover:cover?scenePrompt(table,'cover.'+cover,variants):null,
-    endOwl:table.report?buildEndPrompt(table,variants):null,captions,moves,focus,
-    cues:sceneCues(table,events,previous)};
+
+export function createBoardScene({decksLeft:countDecksLeft,collectStandings:buildCollectStandings,rankedReportRows:buildRankedReportRows,places:assignPlaces,QUESTION_PHASE,tableOwlKey:findOwlPromptKey}) {
+  function buildSceneStandings(table,rule,signals) {
+    const standings=rule.rank?buildRankedReportRows(table,rule):assignPlaces(rule.standings(table),table.rules.shared.firstPlace);
+    const aims=table.collect?buildCollectStandings(table):[];
+    const plates=Object.fromEntries(standings.map(row=>[row.seat,{...row,...aims.find(a=>a.seat===row.seat),
+      ...table.answerCounts[row.seat],gold:row.seat===signals.gold,
+      ...(table.ladder && {rung:row.keys[0],share:(row.keys[0]-table.rules.game.base)/table.height})}]));
+    return {standings,plates};
+  }
+
+  return function buildScene(table,events,{actions,rule,variants,captionsShown:areCaptionsShown=true,focusedCard=null,previous=null,boardLines={}}){
+    const controls=actions.filter(action=>action.type!=='clock').map(action=>({target:controlTarget(action),action}));
+    const turn=table.turnSeat;
+    const debt=table.owed?.[turn]?.[0];
+    const count=table.zones.deck?.length ?? 0;
+    const isDeckArrowShown=count>0 && controls.some(({action})=>action.type==='draw');
+    const top=table.zones.pile?.at(-1);
+    const followSuit=table.lastCard?.followSuit;
+    const followMark=top && followSuit && table.cardPlaces[top].suit!==followSuit ? followSuit : null;
+    const stumps=table.report?.places.map(({seat,place})=>({seat,place,animated:place===table.rules.shared.firstPlace})) ?? [];
+    const moves=sceneMoves(table,events);
+    const cover=['sleep','away','pause'].find(reason=>table.covers.includes(reason));
+    const key=events.some(event=>event.type==='rebuilt')?'rebuilt':table.phase==='owing' && debt?'take.'+debt.reason:
+      table.finishingRound && !table.question?'round.finishing':findOwlPromptKey(table,actions);
+    const signals=findSeatSignals(table,actions);
+    const actor=signals.actor ?? signals.inTurn;
+    const focused=actions.find(action=>action.type==='play' && action.id===focusedCard);
+    const fields={seat:actor,shortKey:findShortOwlKey(table,key),questionId:table.question?.id ?? null,focusedCard:focused?.id ?? null,
+      portrait:table.seats.find(row=>row.id===actor)?.animals[0],taken:table.takenThisTurn ?? 0};
+    const short='table.'+fields.shortKey;
+    if(boardLines[short]) fields.shortVariant=scenePrompt(table,short,boardLines).variant;
+    const {standings,plates}=buildSceneStandings(table,rule,signals);
+    const captions=buildSceneCaptions(table,areCaptionsShown);
+    const decks=table.zones.deck?countDecksLeft(table):null;
+    const lit=controls.filter(({action,target})=>target==='deck' || ['choose','play','remove'].includes(action.type)).map(control=>control.target);
+    const focus=lit.find(target=>target!=='deck') ?? lit[0] ?? null;
+    // The light names where a press is wanted: a bright light on every hand whose cards can be pressed and on the deck when it
+    // can be pressed, a dim one on the seat in turn when its own hand waits; the plate's edge stays the turn's mark.
+    const handOf=id=>table.seats.find(({id:seat})=>table.zones[handZone(seat)]?.includes(id))?.id;
+    const lights={actor:signals.inTurn ?? null,seats:cover?[]:[...new Set(lit.map(handOf).filter(Boolean))],deck:!cover && lit.includes('deck')};
+    if(signals.gold) lit.push('plate:'+signals.gold);
+    return {controls,lit,lights,deckArrow:isDeckArrowShown,stumps,signals,deck:{shown:count>0,count},decksLeft:decks,isLastDeck:decks===1,
+      pile:table.zones.pile?.slice(-PILE_LAYERS) ?? [],pileShown:Boolean(table.lastCard || table.collect || table.ladder),
+      followMark,
+      questionWindow:cover || !table.question?'closed':table.question.revealed?'verdict':QUESTION_PHASE,
+      handsInert:Boolean(cover || table.question || table.phase==='suit'),
+      dealOwl:moves.some(move=>move.kind==='deal' || move.kind==='board-deal')?scenePrompt(table,'dealing',variants,{seat:table.starter}):null,
+      standings,plates,owl:scenePrompt(table,key,variants,fields),owlCover:cover?scenePrompt(table,'cover.'+cover,variants):null,
+      endOwl:table.report?buildEndPrompt(table,variants):null,captions,moves,focus,
+      cues:sceneCues(table,events,previous)};
+  }
+}
+
+export function buildScene(table,events,options) {
+  return createBoardScene({decksLeft:countDecksLeft,collectStandings:buildCollectStandings,rankedReportRows:buildRankedReportRows,places:assignPlaces,QUESTION_PHASE,tableOwlKey:findOwlPromptKey})(table,events,options);
 }

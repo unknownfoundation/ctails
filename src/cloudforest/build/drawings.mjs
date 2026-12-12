@@ -1,7 +1,7 @@
 // The pages' drawings: each an .svg file of assets/drawings/, inlined as it stands, its {{slot}} places filled
 // (scripts/build/drawings.mjs). use() is the drawing of the sprite's symbol used by reference (use.svg): the symbol's
 // id and the place's attributes.
-import { E } from '../../../scripts/build/escape.mjs';
+import { E } from '../../shared/lib/escape.mjs';
 import { join } from 'node:path';
 import { drawingsIn } from '../../../scripts/build/drawings.mjs';
 import { SOURCE_ROOT, APP } from './paths.mjs';

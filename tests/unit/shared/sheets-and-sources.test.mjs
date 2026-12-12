@@ -3,7 +3,7 @@ import { resolveSourceUrl } from '../../lib/roots.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { escapeHtml } from '../../../scripts/build/escape.mjs';
+import { escapeHtml } from '../../../src/shared/lib/escape.mjs';
 import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
 
 const sharedRoot = new URL('../../../src/shared/', import.meta.url);

@@ -7,6 +7,7 @@ import { gzipSync } from 'node:zlib';
 import { scanMarkup as inspectMarkup, validateRows } from '../../../scripts/check/pseudo-locale/scan.mjs';
 import { scanPart } from '../../../scripts/check/pseudo-locale/parts.mjs';
 import { withPseudoBuild } from '../../../scripts/check/pseudo-locale/build.mjs';
+import { copyFixtureFiles } from '../../lib/roots.mjs';
 import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
 function scanMarkup(options) {
@@ -89,6 +90,7 @@ describe('pseudo-locale check', () => {
         writeFileSync('dist/${site}/index.html', '<h1>' + title + '</h1>');`,
     });
     cpSync(new URL('../../../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+    copyFixtureFiles(root, ['src/shared/lib/escape.mjs']);
     writeFileSync(join(root, budgetPath), JSON.stringify(budget));
     writeFileSync(join(root, 'scripts/check/weight/sites.json'), JSON.stringify([site]));
     const real = runCheck('weight', root, [site]);

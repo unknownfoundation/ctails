@@ -20,7 +20,7 @@ const FILES_READING_SERVICE_IS_ANSWER=[
 ];
 const FILES_READING_SERVICE_NAME=[
   'views/table/board-view.mjs',
-  'managers/table/ending.js'
+  'managers/table/ending.mjs'
 ];
 
 const filesUnder=folder=>listSourceEntries(join(APP,folder)).flatMap(entry=>

@@ -1,8 +1,6 @@
 // Cloud Forest cases for touch legality.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {runForestModules} from './module-probe.mjs';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
 import { describe, it } from 'node:test';
 import { handPress } from '../../../src/cloudforest/managers/table/hand-press.mjs';
 
@@ -18,8 +16,6 @@ describe('Hand cards on touch screens',()=>{
 
 function flashPressScene(isNarrow=true,withheld=null) {
   const clicked=[], keys=new Map(), opened=[], lifted=new Set();
-  const features=new URL('../../../src/cloudforest/',import.meta.url);
-  const read=name=>readFileSync(resolveSourceUrl(new URL(name,features)),'utf8');
   const rows=['a','b'].map(id=>{
     const row={dataset:{card:id},classList:{contains:()=>lifted.has(id),add:()=>lifted.add(id),remove:()=>lifted.delete(id)}};
     row.button={dataset:{move:JSON.stringify({type:'choose',id})},
@@ -30,11 +26,11 @@ function flashPressScene(isNarrow=true,withheld=null) {
   });
   const noop=()=>{};
   const actions=rows.map(row=>({type:'choose',id:row.dataset.card}));
-  runInNewContext((read('managers/table/table-control-routing.js')+read('managers/table/question-window.js'))+read('managers/table/card-presses.js')+read('managers/table/deferred-board-views.js'),{
+  runForestModules(["managers/table/table-control-routing.mjs","managers/table/question-window.mjs","managers/table/card-presses.mjs","managers/table/deferred-board-views.mjs"],'',{
     handPress,tableScene:{controls:actions.filter(a=>a.id!==withheld).map(action=>({target:action.id,action}))},playing:{table:{},actions:()=>actions},main:{dataset:{screen:'play'}},table:{dataset:{}},
-    d:{addEventListener:(type,listener)=>{if (type==='click') clicked.push(listener);}},
+    pageDocument:{addEventListener:(type,listener)=>{if (type==='click') clicked.push(listener);}},
     onPageLayer: handler => keys.set('Escape', handler), onPageMainAction: noop, questionWindow: null,narrow:{matches:isNarrow},CRITTER:'.critter',PICK:'.pick',
-    HAND_LI:'.hand > li',FLASH_PLACES:'.flash-board > li',HAND_LI_PICKED:'.hand > li.picked',
+    HAND_CARD_ITEM:'.hand > li',FLASH_PLACES:'.flash-board > li',HAND_LI_PICKED:'.hand > li.picked',
     LIFTED_CARDS:'.hand > li.picked, .flash-board > li.picked',
     LEAVE_DIALOG:'#leave',PAUSE_ART:'.pause-art',PAUSE_CONTROLS:'#pause',RULES_OPEN:'rules-open',PAUSE_RULES:'[data-paused-tool=rules]',PAUSE_END:'[data-paused-tool=end]',DRAW_CARD:'draw-card',HAND_TOGGLE:'.hand-toggle',END_GAME: 'over',CHOICE_ITEM:'.choice-item',
     focusQuiet:noop,tell:noop,play:noop,word:key=>key,CARD:'.card',CARD_RANK:'.rk',CARD_CAPTION:'.caption',

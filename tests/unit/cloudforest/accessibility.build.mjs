@@ -1,16 +1,19 @@
 // Check control focus, announcements, forced colours and fallback markup across Forest’s screens.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import { ROOT, resolveSourceUrl } from '../../lib/roots.mjs';
+import {runForestModules} from './module-probe.mjs';
+import {browserModulePaths} from '../../../scripts/build/browser-bundle.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
-import {runInNewContext} from 'node:vm';
 import {pages} from '../../../src/cloudforest/build/pages.mjs';
 import {selectTableWords as tableWords} from '../../../src/cloudforest/build/script-words.mjs';
 
 const app = new URL('../../../src/cloudforest/',import.meta.url);
 const read = path => readFileSync(resolveSourceUrl(new URL(path,app)),'utf8');
 const built = file => read('../../dist/cloudforest/'+file);
-const feature = name => (name==='play-question' ? ['managers/table/table-control-routing.js', 'managers/table/question-window.js'] : name==='play-table' ? ['managers/table/table-opening.js', 'managers/table/table-session-actions.js', 'managers/table/table-painting.js', 'managers/table/table-leaving.js'] : [name]).map(part=>read(part)).join('\n');
+const feature = name => read(name);
+const entry = JSON.parse(read("build.json")).scripts.entry;
+const managerSources = browserModulePaths(ROOT, entry).filter(path => path.startsWith("src/cloudforest/managers/")).map(path => readFileSync(resolveSourceUrl(path), "utf8")).join("\n");
 const index = pages()['index.html'];
 const words = {...JSON.parse(index.match(/id="words">([^<]+)/)[1]),...tableWords()};
 const word = (key,slots={}) => words[key].one.replace(/\{(\w+)\}/g,(_,k)=>slots[k]);
@@ -35,11 +38,11 @@ describe('Forest accessibility review',()=>{
     const SIGNALS=[60,30,10], MS=1000;
     const heard=[],scope={dataset:{}},table={dataset:{}};
     const region={textContent:'',removeAttribute:quiet,classList:{toggle:quiet}};
-    const runtime={table,word,DATA:{shared:{timer:{signals:SIGNALS,lastTicks:[10,9,8,7,6,5,4,3,2,1]}}},CLOCK_MINUTE:60,
-      GAME:{all:'all'},MS_PER_S:MS,questionWindow:scope,$$:s=>s==='.t-word'?[region]:[],
-      tell:s=>heard.push(s),lantern:null,LOOK:{},signalAt:(seconds,signals)=>signals.find(s=>seconds<=s),answerSecondsOf:ms=>ms/MS,
-      clockFigure:s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),CLOCK_FIGURE:'.t-fig .s0'};
-    const paint=runInNewContext(feature('managers/table/clock-display.js')+'\npaintQuestionClock',runtime);
+    const runtime={table,word,gameData:{shared:{timer:{signals:SIGNALS,lastTicks:[10,9,8,7,6,5,4,3,2,1]}}},SECONDS_PER_MINUTE:60,
+      GAME:{all:'all'},MILLISECONDS_PER_SECOND:MS,questionWindow:scope,$$:s=>s==='.t-word'?[region]:[],
+      tell:s=>heard.push(s),lantern:null,LANTERN_LOOKS:{},signalAt:(seconds,signals)=>signals.find(s=>seconds<=s),answerSecondsOf:ms=>ms/MS,
+      formatClockFigure:s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),CLOCK_FIGURE:'.t-fig .s0'};
+    const paint=runForestModules(["managers/table/clock-display.mjs"],'\npaintQuestionClock',runtime);
     const position=(totalSeconds,leftSeconds)=>({game:'last-card',question:{revealed:false},answerMs:totalSeconds*MS,answerLeftMs:leftSeconds*MS});
     // a one-minute answer has no one-minute warning at its start; the first warning is the next one down
     paint(position(60,60),[]);
@@ -64,7 +67,7 @@ describe('Forest accessibility review',()=>{
     assert.equal(region.textContent,'1 s left');
     assert.deepEqual(heard,['30 s left','1 min left']);
     assert.equal(Object.hasOwn(runtime,'EXTEND_BUTTON'),false);
-    assert.doesNotMatch(feature('managers/table/clock-display.js')+feature('play-table')+feature('play-question'),/data-extend|extendTime|answerExtended|timer\.extend/);
+    assert.doesNotMatch(managerSources,/data-extend|extendTime|answerExtended|timer\.extend/);
     assert.doesNotMatch(built('cloudforest.css')+built('components.css')+built('screens.css')+built('table.css'),
       /(?:[.#]|\[data-)(?:t-extend|extend[-\w]*|add-minute|one-more-minute)\b/i);
   });
@@ -80,9 +83,9 @@ describe('Forest accessibility review',()=>{
   it('4 a phone hand card scrolls along both axes and the end scrolls to the top',()=>{
     const calls=[];
     const card={hasAttribute:()=>true,matches:()=>true,focus:quiet,scrollIntoView:o=>calls.push({...o})};
-    runInNewContext(feature('managers/table/focus.js')+'\nfocusQuiet(card)',{card,narrow:{matches:true},PICK:'.pick'});
+    runForestModules(["managers/table/focus.mjs"],'\nfocusQuiet(card)',{card,narrow:{matches:true},PICK:'.pick'});
     assert.deepEqual(calls,[{block:'nearest',inline:'nearest'}]);
-    assert.match(feature('managers/table/ending.js').split('async function showPlayReport')[1],/window\.scrollTo\(\{top:0,behavior:'instant'\}\)/);
+    assert.match(feature('managers/table/ending.mjs').split('async function showPlayReport')[1],/window\.scrollTo\(\{top:0,behavior:'instant'\}\)/);
   });
   it('6 About starts as document content and every page loads its fallback stylesheet',()=>{
     assert.doesNotMatch(index.match(/<dialog[^>]*id="about"[^>]*>/)[0],/aria-modal/);

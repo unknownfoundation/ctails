@@ -10,6 +10,7 @@
 //   node scripts/check/hooks.mjs [<site>] [--root=<folder>]
 import { join } from 'node:path';
 import { pathExists, ROOT, APPS, read, report } from './lib.mjs';
+import { browserScriptSourcePaths } from '../build/browser-bundle.mjs';
 
 const QUERY = /(\$\$?|querySelector(?:All)?|closest|matches|getElementById)\(\s*(['"])((?:(?!\2).)+)\2/g;
 const CONSTANT = /\b(?:const|var|let)\s+[A-Z][A-Z0-9_]*\s*=\s*(['"])((?:(?!\1).)+)\1/g;
@@ -29,7 +30,7 @@ for (const a of APPS) {
   if (!scripts) continue;
   const where = new Map(), held = new Map();
   const add = (hook, part) => where.set(hook, [...(where.get(hook) || []), part.split('/').pop()]);
-  const texts = scripts.parts.map((part) => [part, read(join(ROOT, part)).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')]);
+  const texts = browserScriptSourcePaths(ROOT, scripts).map((part) => [part, read(join(ROOT, part)).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')]);
   partsRead += texts.length;
   for (const [part, text] of texts) for (const [, , value] of text.matchAll(CONSTANT)) if (isHook('', value)) held.set(value, part);
   for (const [part, text] of texts) for (const [, call, , hook] of text.matchAll(QUERY)) if (isHook(call, hook)) add(hook, part);

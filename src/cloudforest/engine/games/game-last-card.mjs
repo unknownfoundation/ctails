@@ -1,16 +1,9 @@
 // Suit and rank follow the last effective face, even when a missed court covers it.
 import {STATE_QUESTION,VERDICT_RIGHT,VERDICT_WRONG} from '../game-vocabulary.mjs';
 import {LAST_CARD_JOKER,LAST_CARD_QUEEN,LAST_CARD_NUMBER,pendingCardEffect} from './last-card-effect.mjs';
-import {GAME} from '../offer.mjs';
-import {prepareRankedGame} from '../questions/ranked-supply.mjs';
 import {rankSeats} from '../table-rank.mjs';
-import {clockwiseSeat,handZone} from '../hands.mjs';
+
 const LAST_CARD_STATE_KEYS=['followSuit', 'followCard', 'direction', 'pending'];
-
-
-function findFollowingSeat(table,seat,steps=table.rules.shared.starterAdvance) {
-  return clockwiseSeat(table,seat,steps*table.lastCard.direction+table.seats.length);
-}
 
 function canFollowLastCard(table,id) {
   const face=table.cardPlaces[id];
@@ -19,32 +12,10 @@ function canFollowLastCard(table,id) {
     face.rank===table.cardPlaces[followCard]?.rank;
 }
 
-function rightPlayAfterAcknowledgement(table,id,seat) {
-  const {kind}=table.cardPlaces[id];
-  const rules=table.rules.game;
-  const steps=[];
-  const remaining=table.zones[handZone(seat)].length;
-  const effect=pendingCardEffect({kind,remaining,rule:rules,outcome:VERDICT_RIGHT});
-  if(effect?.kind==='jack') steps.push({kind:'nextSeat',seat:findFollowingSeat(table,seat,table.rules.shared.starterAdvance+effect.count)});
-  if(effect?.kind===LAST_CARD_QUEEN) steps.push({kind:'choice',of:'drop',count:effect.count});
-  if(effect?.kind==='king') steps.push({kind:'owe',seat:findFollowingSeat(table,seat),reason:'king',count:effect.count});
-  if(effect?.kind==='ace'){
-    steps.push({kind:'reverse'});
-    if(table.seats.length===rules.aceReplaySeatCount) steps.push({kind:'nextSeat',seat});
-  }
-  if(effect?.kind===LAST_CARD_JOKER) steps.push({kind:'choice',of:'suit',count:1});
-  return steps;
-}
-
 function followAfterVerdict(table,id,isRight) {
   const {kind,suit}=table.cardPlaces[id];
   const follows=kind!==LAST_CARD_JOKER && (isRight || kind===LAST_CARD_NUMBER || table.lastCard.followSuit===null);
   return follows ? {kind:'follow',suit,card:id} : null;
-}
-
-function buildRightPlaySteps(table,id,seat) {
-  const follow=followAfterVerdict(table,id,true);
-  return [...(follow?[follow]:[]),...rightPlayAfterAcknowledgement(table,id,seat)];
 }
 
 function penaltyAfterMiss(table,id,seat) {
@@ -63,63 +34,7 @@ function acceptFollow(table,step){
   table.lastCard.followCard=step.card;
 }
 
-export const lastCardGame=Object.freeze({
-  id:GAME.lastCard,phases:['choose',STATE_QUESTION,'shown','judged','owing','remove','suit'],endReasons:['empty-hand','decks-spent'],
-  prepare:prepareRankedGame,
-  deal(table,play){
-    table.lastCard={followSuit:null,followCard:null,direction:1,pending:null};
-    play.dealRankedDeck();
-  },
-  fits:canFollowLastCard,hit:buildRightPlaySteps,miss:buildMissedPlaySteps,nextSeat:findFollowingSeat,
-  applyVerdict(table,row) {
-    const follow=followAfterVerdict(table,row.placeId,row.outcome===VERDICT_RIGHT);
-    if(follow) acceptFollow(table,follow);
-  },
-  acknowledgeVerdict(table,row) {
-    const steps=row.outcome===VERDICT_RIGHT ? rightPlayAfterAcknowledgement(table,row.placeId,row.seat)
-      : [penaltyAfterMiss(table,row.placeId,row.seat)];
-    let next;
-    for(const step of steps){
-      switch(step.kind){
-        case 'owe': table.owed[step.seat].push({reason:step.reason,count:step.count}); break;
-        case 'nextSeat': next=step.seat; break;
-        case 'reverse': table.lastCard.direction*=-1; break;
-        case 'choice':
-          table.phase=step.of==='drop'?'remove':'suit';
-          if(step.of==='drop') table.lastCard.pending.dropsLeft=step.count;
-          return {awaitsChoice:true};
-      }
-    }
-    return {next};
-  },
-  chooseAfterVerdict(table,action,play) {
-    const {seat,id}=action;
-    if(action.type==='nameSuit'){
-      acceptFollow(table,this.resolve(table,'suit',action.suit)[0]);
-      play.emit('suitNamed',{seat,suit:action.suit});
-      return true;
-    }
-    const drop=this.resolve(table,'drop',id)[0];
-    play.move(drop.card,handZone(seat),'pile',{index:table.zones.pile.length-1});
-    delete table.cardQuestions[id];
-    const count=table.zones[handZone(seat)].length;
-    play.emit('shed',{id,seat,count});
-    return !(--table.lastCard.pending.dropsLeft && count);
-  },
-  resolve(table,choice,value){
-    if(choice==='drop') return [{kind:'drop',card:value}];
-    if(choice==='suit') return [{kind:'follow',suit:value,card:table.lastCard.pending.id}];
-    throw new Error('Unknown Last card choice '+choice);
-  },
-  keepsOnRebuild(table){
-    const {followCard,pending}=table.lastCard;
-    const kept=followCard?[followCard]:[];
-    if(pending && pending.id!==followCard) kept.push(pending.id);
-    return kept;
-  },
-  wins:table=>table.zones[handZone(table.turnSeat)].length?[]:[table.turnSeat],
-  rank:table=>rankSeats(table,seat=>table.answerCounts[seat].rightAnswers),
-  validate(table){
+function isLastCardPositionValid(table,handZone) {
     const lastCardPosition=table.lastCard;
     if(!lastCardPosition || Object.keys(lastCardPosition).length!==LAST_CARD_STATE_KEYS.length || !LAST_CARD_STATE_KEYS.every(key=>Object.hasOwn(lastCardPosition,key)) || ![1,-1].includes(lastCardPosition.direction) || (lastCardPosition.followSuit===null)!==(lastCardPosition.followCard===null)) return false;
     if(lastCardPosition.followCard!==null && (!table.zones.pile.includes(lastCardPosition.followCard) || !table.rules.shared.deck.playSuits.includes(lastCardPosition.followSuit))) return false;
@@ -135,4 +50,99 @@ export const lastCardGame=Object.freeze({
     }
     return table.phase==='remove'?Number.isInteger(pending.dropsLeft)&&pending.dropsLeft>=1&&pending.dropsLeft<=table.rules.game.queenExtraCount:pending.dropsLeft===0;
   }
-});
+
+function applyLastCardAcknowledgement(table,row,rightPlayAfterAcknowledgement) {
+    const steps=row.outcome===VERDICT_RIGHT ? rightPlayAfterAcknowledgement(table,row.placeId,row.seat)
+      : [penaltyAfterMiss(table,row.placeId,row.seat)];
+    let next;
+    for(const step of steps){
+      switch(step.kind){
+        case 'owe': table.owed[step.seat].push({reason:step.reason,count:step.count}); break;
+        case 'nextSeat': next=step.seat; break;
+        case 'reverse': table.lastCard.direction*=-1; break;
+        case 'choice':
+          table.phase=step.of==='drop'?'remove':'suit';
+          if(step.of==='drop') table.lastCard.pending.dropsLeft=step.count;
+          return {awaitsChoice:true};
+      }
+    }
+    return {next};
+  }
+
+function applyLastCardChoice(table,action,play,handZone,resolve) {
+    const {seat,id}=action;
+    if(action.type==='nameSuit'){
+      acceptFollow(table,resolve(table,'suit',action.suit)[0]);
+      play.emit('suitNamed',{seat,suit:action.suit});
+      return true;
+    }
+    const drop=resolve(table,'drop',id)[0];
+    play.move(drop.card,handZone(seat),'pile',{index:table.zones.pile.length-1});
+    delete table.cardQuestions[id];
+    const count=table.zones[handZone(seat)].length;
+    play.emit('shed',{id,seat,count});
+    return !(--table.lastCard.pending.dropsLeft && count);
+  }
+
+function resolveLastCardChoice(table,choice,value) {
+    if(choice==='drop') return [{kind:'drop',card:value}];
+    if(choice==='suit') return [{kind:'follow',suit:value,card:table.lastCard.pending.id}];
+    throw new Error('Unknown Last card choice '+choice);
+  }
+
+function keepLastCardFaces(table) {
+    const {followCard,pending}=table.lastCard;
+    const kept=followCard?[followCard]:[];
+    if(pending && pending.id!==followCard) kept.push(pending.id);
+    return kept;
+  }
+
+export function createLastCardGame({GAME,clockwiseSeat,handZone,prepareRankedGame}) {
+
+  function findFollowingSeat(table,seat,steps=table.rules.shared.starterAdvance) {
+    return clockwiseSeat(table,seat,steps*table.lastCard.direction+table.seats.length);
+  }
+
+  function rightPlayAfterAcknowledgement(table,id,seat) {
+    const {kind}=table.cardPlaces[id];
+    const rules=table.rules.game;
+    const steps=[];
+    const remaining=table.zones[handZone(seat)].length;
+    const effect=pendingCardEffect({kind,remaining,rule:rules,outcome:VERDICT_RIGHT});
+    if(effect?.kind==='jack') steps.push({kind:'nextSeat',seat:findFollowingSeat(table,seat,table.rules.shared.starterAdvance+effect.count)});
+    if(effect?.kind===LAST_CARD_QUEEN) steps.push({kind:'choice',of:'drop',count:effect.count});
+    if(effect?.kind==='king') steps.push({kind:'owe',seat:findFollowingSeat(table,seat),reason:'king',count:effect.count});
+    if(effect?.kind==='ace'){
+      steps.push({kind:'reverse'});
+      if(table.seats.length===rules.aceReplaySeatCount) steps.push({kind:'nextSeat',seat});
+    }
+    if(effect?.kind===LAST_CARD_JOKER) steps.push({kind:'choice',of:'suit',count:1});
+    return steps;
+  }
+
+  function buildRightPlaySteps(table,id,seat) {
+    const follow=followAfterVerdict(table,id,true);
+    return [...(follow?[follow]:[]),...rightPlayAfterAcknowledgement(table,id,seat)];
+  }
+
+  return Object.freeze({
+    id:GAME.lastCard,phases:['choose',STATE_QUESTION,'shown','judged','owing','remove','suit'],endReasons:['empty-hand','decks-spent'],
+    prepare:prepareRankedGame,
+    deal(table,play){
+      table.lastCard={followSuit:null,followCard:null,direction:1,pending:null};
+      play.dealRankedDeck();
+    },
+    fits:canFollowLastCard,hit:buildRightPlaySteps,miss:buildMissedPlaySteps,nextSeat:findFollowingSeat,
+    applyVerdict(table,row) {
+      const follow=followAfterVerdict(table,row.placeId,row.outcome===VERDICT_RIGHT);
+      if(follow) acceptFollow(table,follow);
+    },
+    acknowledgeVerdict:(table,row)=>applyLastCardAcknowledgement(table,row,rightPlayAfterAcknowledgement),
+    chooseAfterVerdict(table,action,play) { return applyLastCardChoice(table,action,play,handZone,(...args)=>this.resolve(...args)); },
+    resolve:resolveLastCardChoice,
+    keepsOnRebuild:keepLastCardFaces,
+    wins:table=>table.zones[handZone(table.turnSeat)].length?[]:[table.turnSeat],
+    rank:table=>rankSeats(table,seat=>table.answerCounts[seat].rightAnswers),
+    validate:table=>isLastCardPositionValid(table,handZone)
+  });
+}

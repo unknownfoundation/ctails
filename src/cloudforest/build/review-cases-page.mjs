@@ -1,5 +1,5 @@
 // Compose the review cases page from its registered cases and ending addresses.
-import { E } from '../../../scripts/build/escape.mjs';
+import { E } from '../../shared/lib/escape.mjs';
 import { endReviews } from './end-reviews.mjs';
 import { readReviewCases } from './content.mjs';
 import { DECK_BODY, renderBodyOpening } from '../views/body-opening.mjs';

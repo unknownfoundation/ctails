@@ -119,7 +119,7 @@
     {
       "manager": "the sound",
       "owner": "the family (`features/sound.js`)",
-      "file": "src/shared/sound/sound-preference.js",
+      "file": "src/shared/sound/sound-preference.mjs",
       "can": "say whether sound is on, switch it, forget"
     }
   ]

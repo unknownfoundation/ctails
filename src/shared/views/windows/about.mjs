@@ -1,5 +1,5 @@
 // The reading order and framing are shared. Each product supplies its marked words and credits.
-import { escapeHtml } from '../../../../scripts/build/escape.mjs';
+import { escapeHtml } from '../../lib/escape.mjs';
 
 export function renderAboutBody({ id = 'about', about, product, label, description, facts = '', privacy = '', credits = '', maker, used: _used }) {
   const paragraph = (part, key, attrs = '') => `<p${attrs}>${label('about.parts.' + part + '.' + key)}</p>`;

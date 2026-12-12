@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { escapeHtml as esc } from '../../scripts/build/escape.mjs';
+import { escapeHtml as esc } from '../../src/shared/lib/escape.mjs';
 import { reviewOutputPath, writeOutput } from '../../scripts/look/page.mjs';
 import { readIndex } from './review-index.mjs';
 import { matchingPairs, reviewVerdicts, startReview } from './review-controls.mjs';

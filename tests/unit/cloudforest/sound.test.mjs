@@ -1,5 +1,6 @@
 // Forest browser actions trigger a scheduled score. The audio nodes record calls without a speaker.
 import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {runForestModules} from './module-probe.mjs';
 import { CONFIG as sharedConfig, DECK } from '../../../src/cloudforest/build/config.mjs';
 import {createTableEngine as tableEngine} from '../../../src/cloudforest/engine/table.mjs';
 import assert from 'node:assert/strict';
@@ -7,14 +8,13 @@ import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { soundScript } from '../../../scripts/build/sound.mjs';
-import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 import { findGameRules as rules } from '../../../src/cloudforest/build/rules.mjs';
 import {dealFlights} from './deal-flights.mjs';
 import { card, makeSeats } from './fixtures.mjs';
 
 const config = JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/config/sounds.json')));
-const feature = name => readFileSync(resolveSourceUrl('src/cloudforest/' + name), 'utf8');
 
 function playToAnEmptyHand() {
   const cards=Array.from({length:8},(_,index)=>card('card-'+index,{band:index<5?'ace':'middle'}));
@@ -75,16 +75,15 @@ function score({ muted, dealt = [] }) {
   } };
   const document = { documentElement: {}, querySelector: () => null, addEventListener() {} };
   const settings = config;
-  const context = { ...flights, window, document, d: document, URLSearchParams,
+  const context = { ...flights, window, document, pageDocument: document, URLSearchParams,
     dealt,
     showPartError:error=>{throw error;},
     localStorage: { getItem: () => muted ? 'off' : null }, location: { search: '' },
     getComputedStyle: () => ({ getPropertyValue: token => settings.lengths?.[token] ?? '10ms' }), Math: Object.create(Math),
-    shown: () => true, ms: () => 100, RULES_DEPARTURE: 'forestRulesTable',
+    shown: () => true, readMilliseconds: () => 100, RULES_DEPARTURE: 'forestRulesTable',
   };
   context.Math.random = () => 0.75;
-  runInNewContext(soundScript({ title: 'Fixture score', from: 'Forest', settings, api: 'forestSound' }) +
-    feature('managers/table/sound-cues.js') + readFileSync(resolveSourceUrl('src/cloudforest/managers/scene/table-motion.js'),'utf8'), context);
+  runForestModules(["managers/table/sound-cues.mjs","managers/scene/table-motion.mjs"],'',context, {before:soundScript({ title: 'Fixture score', from: 'Forest', settings, api: 'forestSound' })});
   return {
     deal() { runInNewContext('audio(); moveToSlots(dealt,"deal").catch(showPartError)', context); return events.splice(0); },
     cue(name, after) { window.CTales.forestSound.play(name, after); return events.splice(0); },

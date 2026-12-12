@@ -11,11 +11,11 @@ import { createTableEngine as tableEngine } from '../../src/cloudforest/engine/t
 import {buildReviewTable as frozenTable} from '../../src/cloudforest/build/table-reviews.mjs';
 import { TABLE_LAYOUT } from '../../src/cloudforest/build/config.mjs';
 import { forest, ruleBook } from '../../src/cloudforest/build/page-data.mjs';
-import { lastCardGame } from '../../src/cloudforest/engine/games/game-last-card.mjs';
+import {lastCardGame} from '../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { isOfferReady, selectedOffer } from '../../src/cloudforest/engine/offer.mjs';
 import { collectGame as collect } from '../../src/cloudforest/engine/games/game-collect.mjs';
-import { ladderGame as ladder } from '../../src/cloudforest/engine/games/game-ladder.mjs';
-import { flashGame as flash } from '../../src/cloudforest/engine/games/game-flash.mjs';
+import {ladderGame as ladder} from '../../src/cloudforest/engine/games/scheduled-rules.mjs';
+import {flashGame as flash} from '../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { createSeededRandom as seeded } from '../../src/shared/adapters/random.mjs';
 import { forestWindowCases } from './windows.mjs';
 import { readForestEllipsis } from './forest-ellipsis.mjs';

@@ -1,7 +1,7 @@
 // The head runs before styles so a restoring table never flashes the catalogue.
 import {readStoredProgress} from '../../shared/adapters/stored-progress.mjs';
 import { restoreTime } from '../engine/table-time.mjs';
-import { CURRENT_GAME_KEY, RETIRED_GAME_KEYS, snapshotKey, snapshotKeys, isSnapshot } from './checkpoint-keys.mjs';
+import { CURRENT_GAME_KEY, RETIRED_GAME_KEYS, snapshotKey, listSnapshotKeys, isSnapshot } from './checkpoint-keys.mjs';
 import { snapshotVersion, samePosition } from '../engine/checkpoint-version.mjs';
 function hasSavedGame(origin,pointer,keys) {
   try { return keys.includes(origin.localStorage.getItem(pointer)); }
@@ -9,10 +9,11 @@ function hasSavedGame(origin,pointer,keys) {
 }
 
 export function savedGameOpeningScript() {
-  return '('+hasSavedGame.toString()+')(window,'+JSON.stringify(CURRENT_GAME_KEY)+','+JSON.stringify([...snapshotKeys])+')';
+  return '('+hasSavedGame.toString()+')(window,'+JSON.stringify(CURRENT_GAME_KEY)+','+JSON.stringify(listSnapshotKeys())+')';
 }
 
 export function savedGame({store,origin,exclusive,notice,lost,fingerprint,validate}) {
+  const snapshotKeys=new Set(listSnapshotKeys());
   const access = () => store ?? origin.localStorage;
   // Compare and replace the selected checkpoint under one origin-wide lock.
   const lock = exclusive ?? (operation => origin.navigator.locks ?

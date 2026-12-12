@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
 import { answerLinks, questionView, verdictAnswerLinks } from '../../../src/cloudballoon/views/quiz/question-view.mjs';
 import { choiceFace } from '../../../src/shared/views/controls/choice-face.mjs';
-import { escapeHtml as E } from '../../../scripts/build/escape.mjs';
+import { escapeHtml as E } from '../../../src/shared/lib/escape.mjs';
 import { say } from '../../../src/cloudballoon/build/locales.mjs';
 
 const RIGHT_PAGE = 'https://docs.aws.amazon.com/example/right.html';

@@ -9,9 +9,9 @@ import {savedGame} from '../../../src/cloudforest/adapters/checkpoint-store.mjs'
 import {answers} from '../../../src/cloudforest/adapters/answer-history.mjs';
 import {makeSeats,storeFixture} from './fixtures.mjs';
 import {settings} from '../../../src/cloudforest/adapters/table-settings.mjs';
-import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import {flashGame as flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
-import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 import {makeDeck} from './board-game-position.mjs';
 import {ANSWER_MS as FLASH_ANSWER_MS, BOARD_SIZE, START_MS, availableAction, makeCards, makeKeeper, makeTable} from './flash-table-fixture.mjs';

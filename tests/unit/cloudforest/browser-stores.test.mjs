@@ -1,5 +1,7 @@
 // Exercise the browser storage table through accepted game actions.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import { browserBundle } from '../../../scripts/build/browser-bundle.mjs';
+import {runForestModules} from './module-probe.mjs';
+import { ROOT, resolveSourceUrl } from '../../lib/roots.mjs';
 import {buildEndPrompt as endPrompt} from '../../../src/cloudforest/managers/table/table-scene.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,8 +15,9 @@ import { answers } from '../../../src/cloudforest/adapters/answer-history.mjs';
 import { playSession } from '../../../src/cloudforest/managers/table/play-session.mjs';
 import { isSnapshot } from '../../../src/cloudforest/adapters/checkpoint-keys.mjs';
 import { samePosition } from '../../../src/cloudforest/engine/checkpoint-version.mjs';
-import { flashGame as flash, findFlashQuestionForSlot as flashQuestionForSlot } from '../../../src/cloudforest/engine/games/game-flash.mjs';
-import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {findFlashQuestionForSlot as flashQuestionForSlot} from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { bindReadingSheet } from '../../../src/shared/interaction/reading-sheet.mjs';
 import { makeDeck, startBoardGame } from './board-game-position.mjs';
 import { makeSeats, storeFixture, storeSnapshot, storedSnapshot } from './fixtures.mjs';
@@ -41,13 +44,7 @@ const exclusive = operation => operation();
 const startInputs = {seed:9,tableId:'first-table',now:0};
 const defaults = {game:'flash',seats:makeSeats(1),areas:['one'],way:'aloud',answerSeconds:60,captionShown:true};
 const newKeeper = (store, validate=engine.validate) => savedGame({store,exclusive,validate});
-const playTableScript = ['src/cloudforest/managers/table/table-opening.js','src/cloudforest/managers/table/table-session-actions.js','src/cloudforest/managers/table/table-painting.js','src/cloudforest/managers/table/table-leaving.js'].map(path=>readFileSync(resolveSourceUrl(path),'utf8')).join('\n');
-const endScript = ['managers/scene/award-timing.js', 'managers/table/ending.js'].map(name=>readFileSync(resolveSourceUrl('src/cloudforest/'+name),'utf8')).join('\n');
-const setupScript = readFileSync(resolveSourceUrl('src/cloudforest/managers/setup/setup.js'),'utf8');
-const startScript = readFileSync(resolveSourceUrl('src/cloudforest/managers/setup/start-table.js'),'utf8');
-const addressScript = readFileSync(resolveSourceUrl('src/cloudforest/adapters/address.js'),'utf8');
-const dialogsScript = readFileSync(resolveSourceUrl('src/cloudforest/managers/table/about-sheet.js'),'utf8');
-const soundScript = ['sound/sound-player.js', 'sound/sound-synthesis.js', 'sound/sound-preference.js'].map(name => readFileSync(resolveSourceUrl('src/shared/' + name), 'utf8')).join('\n');
+const soundScript = browserBundle(ROOT, { contents: 'import { startSound } from "./src/shared/sound/sound-preference.mjs"; startSound(SETTINGS, API, SOUND_QUERY);', output: 'sound.js' }).text;
 
 function visit(store=storeFixture(), tableEngine=engine, tableId=startInputs.tableId) {
   const keeper = newKeeper(store,tableEngine.validate);
@@ -112,27 +109,27 @@ async function openPlainForest(store) {
   const notice = {hidden:true}, noticeText = {}, main = {dataset:{screen:'opening'}};
   function ignorePageEffects() {}
   const painted = [];
-  await runInNewContext(playTableScript + `
-    const paintTable = paintPlaying;
-    paintPlaying = (position, events) => position ? recordPosition(position) : paintTable(position, events);
-  ` + startScript + '\n' + addressScript, {
+  await runForestModules(['managers/table/table-opening.mjs','managers/table/table-session-actions.mjs','managers/table/table-painting.mjs','managers/table/table-leaving.mjs','managers/setup/start-table.mjs','adapters/address.mjs'],'', {
     GAME:{collect:'collect'}, GAME_LAST_CARD:'last-card', endPrompt,motionBusy:false,lastCardGame:null, collectGame:null, START:'start',
-    STORE_NOTICE:'store-notice', PARAM_SEATS:'seats', ANSWERS_ALOUD:'aloud',
+    STORE_NOTICE:'store-notice', SEATS_PARAMETER:'seats', ANSWERS_ALOUD:'aloud',
     PARAM:{screen:'screen',state:'state',game:'game',rules:'rules',dialog:'dialog',turn:'turn',
       critter:'critter',step:'step',answers:'answers',notice:'notice'},
-    address:new URLSearchParams(), URLSearchParams, location:{search:''}, reviewSetup:false, DATA:{games:['flash'],offers:{flash:{}},rulesPages:{flash:'rules-flash.html'}}, populatedAreas:['one'],
+    address:new URLSearchParams(), URLSearchParams, location:{search:''}, reviewSetup:false, gameData:{games:['flash'],offers:{flash:{}},rulesPages:{flash:'rules-flash.html'}}, populatedAreas:['one'],
     RULES_OPEN:'rules-open', PAUSE_RULES:'[data-paused-tool="rules"]',
     readScheduledGames:()=>({flash}), decks:new Map([['one',cards]]), createTableEngine:()=>engine, playSession, seeded:ignorePageEffects,
     lostGame:null, checkpoints:keeper, preferences, history:undefined, loadAnswerIndex:ignorePageEffects, loadDecks:ignorePageEffects,
     loadTable:ignorePageEffects, loadBoardViews:ignorePageEffects, performance:{now:()=>0}, structuredClone,
-    answerSecondsOf:milliseconds=>milliseconds/1000, ms:()=>1000,
+    answerSecondsOf:milliseconds=>milliseconds/1000, readMilliseconds:()=>1000,
     window:{history:{state:null},addEventListener:ignorePageEffects,clearInterval:ignorePageEffects,setInterval:ignorePageEffects},
-    d:{addEventListener:ignorePageEffects,getElementById:id=>id==='store-notice' ? notice : id==='rules-open' ? {href:''} : null},
-    narrow:{addEventListener:ignorePageEffects}, table:{dataset:{}}, main, setup:{}, setEl:{},
+    pageDocument:{addEventListener:ignorePageEffects,getElementById:id=>id==='store-notice' ? notice : id==='rules-open' ? {href:''} : null},
+    narrow:{addEventListener:ignorePageEffects}, table:{dataset:{}}, main, setup:{}, setupDialogElement:{},
     $:selector=>selector==='span' ? noticeText : selector==='[data-paused-tool="rules"]' ? {href:''} : null, $$:()=>[],
     wrapNames:ignorePageEffects, chosen:ignorePageEffects, setSeats:ignorePageEffects, grow:ignorePageEffects, twinkle:ignorePageEffects, later:ignorePageEffects,
     word:key=>key, recordPosition:table=>painted.push(table), showPartError:error=>{throw error;},
-  });
+  },{beforeInitialize:`
+    const paintTable = paintPlaying;
+    paintPlaying = (position, events) => position ? recordPosition(position) : paintTable(position, events);
+  `});
   return {screen:main.dataset.screen,notice:notice.hidden ? null : noticeText.textContent,painted};
 }
 
@@ -156,25 +153,25 @@ function openReview(store, search='game=flash&state=choose', sound=null) {
     showModal() { this.open = true; },
     close() { this.open = false; this.dispatchEvent(new Event('close')); },
   });
-  const frame = runInNewContext(playTableScript + dialogsScript + `
+  const frame = runForestModules(["managers/table/table-opening.mjs","managers/table/table-session-actions.mjs","managers/table/table-painting.mjs","managers/table/table-leaving.mjs","managers/table/about-sheet.mjs"],`
     const paintEmptyTable = paintPlaying;
     paintPlaying = (position,events) => position ? recordPaint(position,events) : paintEmptyTable(position,events);
     ({restore:()=>openPlayReview('flash'), pause:()=>sendPlay('pause'), home:returnToGameChoice, openAbout});
-  `, {
+  `,{
     address, URLSearchParams, structuredClone, showReviewNotice:ignorePageEffects,
     PARAM:{state:'state',screen:'screen',game:'game',card:'card',sound:'sound',notice:'notice',dialog:'dialog',ceremony:'ceremony',critter:'critter'},
     GAME:{collect:'collect'}, GAME_LAST_CARD:'last-card', STATE_LATE:'late', STATE_ROUND:'round', COVER_SLEPT:'slept',
     CREATURE_HEDGEHOG:'hedgehog', CREATURE_MUSHROOM:'mushroom',
     endPrompt,motionBusy:false,lastCardGame:null, collectGame:null, readScheduledGames:()=>({flash}), createTableEngine:()=>engine, playSession,
-    decks:new Map([['one',cards]]), populatedAreas:['one'], DATA:{offers:{flash:{}},shared:{},rulesPages:{flash:'rules-flash.html'}},
+    decks:new Map([['one',cards]]), populatedAreas:['one'], gameData:{offers:{flash:{}},shared:{},rulesPages:{flash:'rules-flash.html'}},
     RULES_OPEN:'rules-open', PAUSE_RULES:'[data-paused-tool="rules"]',
     seeded:ignorePageEffects, part:()=>({fields,positions}), loadTable:ignorePageEffects, loadDecks:ignorePageEffects, loadBoardViews:ignorePageEffects,
     answerSecondsOf:milliseconds=>milliseconds/1000, performance:{now:()=>0},
-    window, d:{addEventListener:ignorePageEffects,getElementById:id=>id==='about' ? about : id==='rules-open' ? rulesLink : null,
+    window, pageDocument:{addEventListener:ignorePageEffects,getElementById:id=>id==='about' ? about : id==='rules-open' ? rulesLink : null,
       documentElement:{classList:{replace:ignorePageEffects}}},
     narrow:{addEventListener:ignorePageEffects}, table:{dataset:{}}, main:{dataset:{}},
     $:selector=>selector==='[data-opens="about"]' ? trigger : selector==='[data-paused-tool="rules"]' ? pauseRulesLink : null, $$:()=>[],
-    setEl:{hidden:true}, questionWindow:null,
+    setupDialogElement:{hidden:true}, questionWindow:null,
     bindReadingSheet, play:sound?.play ?? ignorePageEffects, giveBack:opener=>opener.focus(),
     checkpoints:savedGame({origin:window,exclusive}), preferences:settings({origin:window}), history:answers({origin:window,areas:{one:ids}}),
     location:{assign:destination=>destinations.push(destination)}, showGameProblem:error=>{throw error;},
@@ -195,9 +192,9 @@ function openSound(store, search) {
 async function paintConflict({table,events}) {
   const notice = {hidden:true}, covers = [];
   function ignorePresentation() {}
-  const paint = runInNewContext(playTableScript + '\npaintPlaying',{
+  const paint = runForestModules(["managers/table/table-opening.mjs","managers/table/table-session-actions.mjs","managers/table/table-painting.mjs","managers/table/table-leaving.mjs"],'\npaintPlaying',{
     GAME:{collect:'collect'}, GAME_LAST_CARD:'last-card', endPrompt,motionBusy:false,lastCardGame:null, collectGame:null, TABS_NOTICE:'notice-tabs', COVER_PAUSED:'paused',
-    d:{addEventListener:ignorePresentation,getElementById:id=>id==='notice-tabs' ? notice : null},
+    pageDocument:{addEventListener:ignorePresentation,getElementById:id=>id==='notice-tabs' ? notice : null},
     window:{addEventListener:ignorePresentation,clearInterval:ignorePresentation}, narrow:{addEventListener:ignorePresentation},
     showTabsNotice:()=>{notice.hidden=false;}, closeQuestionWindow:ignorePresentation, coverGame:(on,reason)=>covers.push({on,reason}),
   });
@@ -411,24 +408,24 @@ describe('Browser stores at a Forest table', () => {
         setAttribute:ignorePresentation,toggleAttribute:ignorePresentation,replaceChildren:ignorePresentation},
     ]));
     const main = {dataset:{}};
-    const showEnding = runInNewContext([playTableScript,setupScript,endScript,`
+    const showEnding = runForestModules(["managers/table/table-opening.mjs","managers/table/table-session-actions.mjs","managers/table/table-painting.mjs","managers/table/table-leaving.mjs","managers/setup/setup.mjs","managers/scene/award-timing.mjs","managers/table/ending.mjs"],`
       playing = finishedTable;
       paintEndGroup = () => null;
       paintSetupPrompt = ignorePresentation;
       drawSetupPresentation = () => 0;
-      tablePosition => {tableScene={endOwl:endPrompt(tablePosition,DATA.shared.owlVariants)}; return showPlayReport(tablePosition,false);};
-    `].join('\n'),{
+      tablePosition => {tableScene={endOwl:endPrompt(tablePosition,gameData.shared.owlVariants)}; return showPlayReport(tablePosition,false);};
+    `,{
       GAME:{collect:'collect'}, GAME_LAST_CARD:'last-card', endPrompt,motionBusy:false,lastCardGame:null, collectGame:null, preferences, finishedTable:play,
-      END_AGAIN:'end-again', END_OTHER:'end-other', END_HEADING:'end-h', PARAM_SEATS:'seats',
+      END_AGAIN:'end-again', END_OTHER:'end-other', END_HEADING:'end-h', SEATS_PARAMETER:'seats',
       START:'start',SET_NEXT:'.set-next',RESUME_CONTROL:'.r-play', soundOn:false,
-      DATA:{offers:{flash:{seats:[1,2,3,4],ways:['aloud']}},shared:{owlVariants:{'ended.board-empty':['Finished.']}}}, main, setup:null, about:null, table:{dataset:{}},
+      gameData:{offers:{flash:{seats:[1,2,3,4],ways:['aloud']}},shared:{owlVariants:{'ended.board-empty':['Finished.']}}}, main, setup:null, about:null, table:{dataset:{}},
       end:{dataset:{},classList:{remove:ignorePresentation}}, readEnding,
       seats:seats.map(({id})=>({dataset:{p:id}})), nameOf:seat=>seat.dataset.p,
       tableClock:ignorePresentation, chooseOwlPrompt:ignorePresentation, owlText:ignorePresentation, owlLineParts:()=>[], seeded:ignorePresentation,
       OWL_SEED_OFFSET:0, focusPlay:ignorePresentation, word:key=>key, gameName:id=>id,
-      d:{addEventListener:ignorePresentation,getElementById:id=>elements.get(id) ?? null},
+      pageDocument:{addEventListener:ignorePresentation,getElementById:id=>elements.get(id) ?? null},
       window:{addEventListener:ignorePresentation,scrollTo:ignorePresentation}, narrow:{addEventListener:ignorePresentation},
-      $:selector=>fields.get(selector) ?? null, $$:()=>[], onKey:ignorePresentation, DRAW_ANIMAL_IMG:'img', NAME_IN:'name',
+      $:selector=>fields.get(selector) ?? null, $$:()=>[], onKey:ignorePresentation, DRAW_ANIMAL_IMAGE:'img', NAME_INPUT:'name',
       loadAnswerIndex:ignorePresentation, styleTable:ignorePresentation, loadDecks:ignorePresentation,
       part:ignorePresentation, tableResources:ignorePresentation, clearPartError:ignorePresentation,
       outsideSheet:()=>false,

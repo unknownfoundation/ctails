@@ -6,7 +6,7 @@ import {advanceReviewTable,findReviewAction,pickReviewAnswer,buildReviewPosition
 import {buildLadderReviewPosition} from './ladder-review.mjs';
 import {buildCollectReviewPosition} from './collect-review.mjs';
 import {collectGame} from '../engine/games/game-collect.mjs';
-import {ladderGame} from '../engine/games/game-ladder.mjs';
+import {ladderGame} from '../engine/games/scheduled-rules.mjs';
 import {buildScriptedEnd} from './scripted-end.mjs';
 import { createSeededRandom } from '../../shared/adapters/random.mjs';
 import {forest,ruleBook,faceIds} from './page-data.mjs';
@@ -14,7 +14,7 @@ import {CONFIG} from './config.mjs';
 import {findPlayer,SEATS} from './content.mjs';
 import {seatsForTable} from '../engine/table-seats.mjs';
 import {createTableEngine} from '../engine/table.mjs';
-import {lastCardGame} from '../engine/games/game-last-card.mjs';
+import {lastCardGame} from '../engine/games/scheduled-rules.mjs';
 import { GAME, SPOKEN_WAY } from '../engine/offer.mjs';
 import { STATE_RESULT, VERDICT_RIGHT, VERDICT_WRONG } from '../engine/game-vocabulary.mjs';
 const REVIEW_JOKER='joker';

@@ -15,7 +15,7 @@ export const RETIRED_GAME_KEYS=Object.freeze([
   'cloudforest.game.v16.last-card','cloudforest.game.v16.ladder','cloudforest.game.v15.collect'
 ]);
 export const snapshotKey = game => Object.hasOwn(GAME_KEYS,game) ? GAME_KEYS[game] : null;
-export const snapshotKeys = new Set(Object.values(GAME_KEYS));
+export function listSnapshotKeys() { return Object.values(GAME_KEYS); }
 
 export function isSnapshot(table,key) {
   const expected=snapshotKey(table?.game);

@@ -34,6 +34,39 @@ describe('magic check', () => {
     assert.ok(result.lines.includes('magic: src/soup/x.mjs:2: number 40'));
   });
 
+  it('reads converted shared scripts alongside classic scripts', () => {
+    const paths = ['src/shared/features/loader.mjs', 'src/shared/interaction/page-notices.mjs',
+      'src/shared/interaction/hold-site-bar.mjs'];
+    const shared = Object.fromEntries(paths.map(path => [path, 'const delay = 40;']));
+    const result = runCheck('magic', tree({ ...shared, 'src/shared/legacy.js': 'const LIMIT = 40;' }));
+    assert.equal(result.code, 1, result.stderr);
+    assert.deepEqual(result.lines, [
+      ...paths.sort().map(path => `magic: ${path}:1: number 40`),
+      'magic: 6 stylesheets and scripts read, 3 findings',
+    ]);
+  });
+
+  it('allows standard radix arguments but not the same numbers in other positions', () => {
+    const path = 'src/shared/radix.mjs';
+    const result = runCheck('magic', tree({ [path]: [
+      'const encoded = value.toString(16);',
+      'const decoded = parseInt(text.trim(), 16);',
+      'const binary = Number.parseInt(text, 2);',
+      'const arbitrary = 16;',
+      'const firstArgument = parseInt(16, 10);',
+      'const invalid = value.toString(37);',
+      'const invalidParse = parseInt(text, 37);',
+      'const otherMethod = value.slice(16);',
+      'const secondArgument = value.toString(16, 16);',
+    ].join('\n') }));
+    assert.equal(result.code, 1, result.stderr);
+    assert.deepEqual(result.lines, [
+      ...[[4, 16], [5, 16], [6, 37], [7, 37], [8, 16], [9, 16]].map(([line, number]) =>
+        `magic: ${path}:${line}: number ${number}`),
+      'magic: 3 stylesheets and scripts read, 6 findings',
+    ]);
+  });
+
   it('finds a raw length in a stylesheet', () => {
     const result = runCheck('magic', tree({ 'src/soup/components/bar/bar.css': '.bar {\n  padding: 12px;\n}\n' }));
     assert.ok(result.lines.includes('magic: src/soup/components/bar/bar.css:2: raw "12px"'));

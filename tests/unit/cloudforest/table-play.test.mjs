@@ -4,10 +4,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 import { savedGame } from '../../../src/cloudforest/adapters/checkpoint-store.mjs';
-import { flashGame as flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { collectGame as collect } from '../../../src/cloudforest/engine/games/game-collect.mjs';
-import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
-import { lastCardGame } from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { card, makeSeats, pickSeededAction, storeFixture, storedSnapshot } from './fixtures.mjs';
 import { makeDeck, startBoardGame } from './board-game-position.mjs';
 

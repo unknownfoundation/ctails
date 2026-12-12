@@ -95,7 +95,7 @@ for (const file of sources) {
   const scope = path.startsWith('src/shared/') ? CROSS_PRODUCT_SCOPE : product ?? EXAMPLE_SCOPE;
 
   // OX.19 and OX.20 share one opt-out for the Forest card flights.
-  let preferenceSource = path === 'src/cloudforest/managers/scene/table-motion.js' ?
+  let preferenceSource = path === 'src/cloudforest/managers/scene/table-motion.mjs' ?
     source.replace("return window.matchMedia('(prefers-reduced-motion: reduce)').matches;", '') :
     path==='tests/table/table-motion.test.mjs' ? source.replace("{name:'prefers-reduced-motion',value:'reduce'}",'') : source;
   if (LANTERN_PREFERENCE_SOURCES.has(path)) {

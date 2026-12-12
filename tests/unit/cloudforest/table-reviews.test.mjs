@@ -6,7 +6,7 @@ import { gunzipSync } from 'node:zlib';
 import { existsSync, readFileSync } from 'node:fs';
 import { buildReviewTables } from '../../../src/cloudforest/build/table-reviews.mjs';
 import { buildReviewPosition as reviewPosition } from '../../../src/cloudforest/build/review-position.mjs';
-import { flashGame as flash } from '../../../src/cloudforest/engine/games/game-flash.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { buildFlashReviewPosition as flashReview } from '../../../src/cloudforest/build/flash-review.mjs';
 import { buildBoardReviewParts } from '../../../src/cloudforest/build/board-review-parts.mjs';
 import { forest, ruleBook } from '../../../src/cloudforest/build/page-data.mjs';

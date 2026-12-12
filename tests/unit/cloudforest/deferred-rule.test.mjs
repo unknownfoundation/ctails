@@ -7,6 +7,38 @@ import {prepareRankedGame} from '../../../src/cloudforest/engine/questions/ranke
 import {handZone,clockwiseSeat} from '../../../src/cloudforest/engine/hands.mjs';
 import {GAME} from '../../../src/cloudforest/engine/offer.mjs';
 import {startBoardGame,makeDeck} from './board-game-position.mjs';
+import {fileURLToPath} from 'node:url';
+import {browserModulePaths} from '../../../scripts/build/browser-bundle.mjs';
+
+it('the deferred board has its own acyclic module entry and public script address',()=>{
+  const root=fileURLToPath(new URL('../../../',import.meta.url));
+  const {scripts}=JSON.parse(readFileSync(new URL('../../../src/cloudforest/build.json',import.meta.url),'utf8'));
+  assert.equal(scripts.deferred?.out,'cloudforest/board-views.js');
+  const views=browserModulePaths(root,scripts.deferred.entry);
+  assert.ok(views.includes('src/cloudforest/engine/games/game-last-card.mjs'));
+  assert.ok(views.includes('src/cloudforest/managers/scene/table-layout.mjs'));
+  assert.ok(!views.includes('src/cloudforest/board-entry.mjs'));
+});
+
+it('the opening board imports its actual modules but leaves scheduled rules and layout deferred',()=>{
+  const root=fileURLToPath(new URL('../../../',import.meta.url));
+  const {scripts}=JSON.parse(readFileSync(new URL('../../../src/cloudforest/build.json',import.meta.url),'utf8'));
+  assert.equal(scripts.entry,'src/cloudforest/board-entry.mjs');
+  const opening=browserModulePaths(root,scripts.entry);
+  assert.ok(opening.includes('src/cloudforest/managers/table/table-opening.mjs'));
+  assert.ok(!opening.includes(scripts.deferred.entry));
+  for(const name of ['last-card','ladder','flash']) assert.ok(!opening.includes('src/cloudforest/engine/games/game-'+name+'.mjs'));
+  assert.ok(!opening.includes('src/cloudforest/managers/scene/table-layout.mjs'));
+});
+
+it('the Forest module boundaries expose the full names of their owned browser bindings',async()=>{
+  const core=await import('../../../src/cloudforest/board-page.mjs');
+  const hooks=await import('../../../src/cloudforest/managers/table/dom-hooks.mjs');
+  const tokens=await import('../../../src/cloudforest/managers/scene/token-reads.mjs');
+  assert.ok('pageDocument' in core && 'tablePauseButton' in core && 'SEATS_PARAMETER' in core);
+  assert.ok('HAND_CARD_ITEM' in hooks && 'NAME_INPUT' in hooks && 'DRAW_ANIMAL_IMAGE' in hooks);
+  assert.ok('readToken' in tokens && 'readMilliseconds' in tokens && 'MILLISECONDS_PER_SECOND' in tokens);
+});
 
 describe('Deferred table rules',()=>{
   for(const id of ['last-card','ladder']) it(id+' opens, answers and ranks through the page factory',()=>{

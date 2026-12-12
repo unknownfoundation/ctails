@@ -1,10 +1,10 @@
 // The owners' table, rules and setup cases use the shared scene and its live controls.
 import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {runForestModules} from './module-probe.mjs';
 import pileMarkup from '../../../src/cloudforest/views/table/pile.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
-import { runInNewContext } from 'node:vm';
 import { TABLE_LAYOUT } from '../../../src/cloudforest/build/config.mjs';
 import {layoutTable} from '../../../src/cloudforest/managers/scene/table-layout.mjs';
 import { parse, walk } from '../../../scripts/check/html.mjs';
@@ -27,12 +27,9 @@ it('OW.09 card throw uses a short, soft sound without an upward sweep',()=>{
 
 it('OW.10 elapsed game time shows each second in HH:MM:SS',()=>{
   const readings=[];
-  const context={DATA:{shared:{timer:{signals:[],lastTicks:[]}}},table:{},
-    $:()=>({}),MS_PER_S:1000,CLOCK_MINUTE:60};
-  runInNewContext(read('managers/table/clock-display.js')+
-    '\npaintElapsed=(_element,reading,duration)=>capture(reading,duration);'+
-    '\npaintTableClock({activeMs:751000}); paintTableClock({activeMs:752000});',
-  {...context,capture:(reading,duration)=>{if (/H/.test(duration)) readings.push(reading);}});
+  const context={gameData:{shared:{timer:{signals:[],lastTicks:[]}}},table:{},
+    $:()=>({}),MILLISECONDS_PER_SECOND:1000,SECONDS_PER_MINUTE:60};
+  runForestModules(["managers/table/clock-display.mjs"],'\npaintElapsed=(_element,reading,duration)=>capture(reading,duration);'+'\npaintTableClock({activeMs:751000}); paintTableClock({activeMs:752000});',{...context,capture:(reading,duration)=>{if (/H/.test(duration)) readings.push(reading);}});
   // the heading and the pause show the one reading of the game's time
   assert.deepEqual(readings,['00:12:31','00:12:31','00:12:32','00:12:32']);
 });
@@ -50,9 +47,9 @@ it('OW.12 Ladder uses the owl’s table place, and on a wide screen its speech i
 });
 
 it('OW.13 every game can replay the timed speech by pressing the owl',()=>{
-  const presses=['managers/table/card-names.js','managers/table/card-presses.js','managers/scene/creature-motion.js'].map(read).join('\n');
+  const presses=['managers/table/card-names.mjs','managers/table/card-presses.mjs','managers/scene/creature-motion.mjs'].map(read).join('\n');
   assert.match(presses,/if \(creature\.classList\.contains\('c-owl'\)\) showTableSpeech\(\)/);
-  const speech=read('managers/table/owl-prompt.js');
+  const speech=read('managers/table/owl-prompt.mjs');
   assert.match(speech,/speech\.animate\([^;]+fill:'forwards'/);
   // OX.23 shares the branch click's cue with an automatic showing of the speech.
   assert.match(speech,/if \(soundOn\) play\('critter'\)/);
@@ -86,7 +83,7 @@ it('OW.16 the three hand games use the same laid tilt under overlap',()=>{
 });
 
 it('OW.18 the game button opens the first setting directly and keeps a separate Rules link',()=>{
-  assert.match(read('managers/setup/setup.js'),/setGame\(game\);\s*openSet\(1, opener\)/);
+  assert.match(read('managers/setup/setup.mjs'),/setGame\(game\);\s*openSet\(1, opener\)/);
   // the rules are a page of their own, reached by a link on the game's card
   assert.match(read('views/setup/game-choice.mjs'),/class="g-rules"/);
   assert.doesNotMatch(read('views/rules/rules.mjs'),/class="btn r-next"/);
@@ -101,13 +98,13 @@ it('the visible owl reads the scene prompt even when handed retired deck fields'
   const speech={children:[],replaceChildren(...children){this.children=children;},append(child){this.children.push(child);}};
   const prompt={parentElement:{classList:{contains:()=>true}}};
   const tableScene={plates:{one:{keys:[2]}}};
-  const paint=runInNewContext(read('managers/table/owl-prompt.js')+'\npaintTableOwl',{
+  const paint=runForestModules(["managers/table/owl-prompt.mjs"],'\npaintTableOwl',{
     tableScene,SHORT_OWL_LINE:'.owl-line',table:{},$:selector=>selector==='.owl-line' ? speech : prompt,
     boardNames:()=>({one:'One'}),findActor:()=>null,
     playingGame:{standings:()=>[{seat:'one',keys:[2]}]},
     word:(key,fields)=>key==='owl.detail.lastDeck' ? 'Last deck.' : fields?.detail ?? key,
     GAME_LAST_CARD:'last-card',GAME:{ladder:'ladder'},
-    DATA:{shared:{owlVariants:{draw:['{name}: {detail}'],choose:['{name}: {detail}']}},
+    gameData:{shared:{owlVariants:{draw:['{name}: {detail}'],choose:['{name}: {detail}']}},
       owlBoardLines:{'table.draw':['Draw a card.'],'table.choose':['Choose a card.'],'table.ladder':['Choose a card.']}},
     OWL_SEED_OFFSET:0,seeded:()=>()=>0,holdTurnLight:false,
     playElement:(_tag,_class,textContent='')=>({textContent,append(...parts){this.textContent+=parts.join('');}}),
@@ -125,10 +122,7 @@ it('the visible owl reads the scene prompt even when handed retired deck fields'
 });
 
 it('setup opens on the configured two seats in every game that allows two, a replay and an address keeping theirs',()=>{
-  const source=read('managers/setup/areas.js');
-  const start=source.indexOf('  function openingSeats(');
-  const body=source.slice(start,source.indexOf('\n  }\n',start)+4);
-  const openingSeats=runInNewContext(body+'\nopeningSeats',{});
+  const openingSeats=runForestModules(['managers/setup/areas.mjs'],'openingSeats',{},{skipInitializers:['managers/setup/areas.mjs']});
   const preferred=JSON.parse(read('config/site.json')).seats.chosen;
   assert.equal(preferred,'2');
   for (const allow of [['1','2','3','4'],['2','3','4']]) assert.equal(openingSeats({allow,preferred}),'2');
@@ -147,15 +141,12 @@ it('one moss cloud stands at the stump’s top-left and one, the front one, at t
 });
 
 it('Escape with nothing open over the table pauses it and from the pause plays on; another window keeps Escape',()=>{
-  const source=['managers/table/card-names.js','managers/table/card-presses.js','managers/scene/creature-motion.js'].map(read).join('\n');
-  const start=source.indexOf('  function toggleTablePause(');
-  const body=source.slice(start,source.indexOf('\n  }\n',start)+4);
   const sent=[];
   const run=(covers,{endReason=null,hidden=false,phase='choose'}={})=>{
     sent.length=0;
-    const toggle=runInNewContext(body+'\ntoggleTablePause',{
-      playing:{table:{covers,endReason,phase}},table:{hidden},pauseB:{},rememberTableFocus(){},
-      sendPlay:type=>sent.push(type),resumePlaying:()=>sent.push('resume')});
+    const toggle=runForestModules(['managers/table/card-presses.mjs'],'toggleTablePause',{
+      playing:{table:{covers,endReason,phase}},table:{hidden},tablePauseButton:{},rememberTableFocus(){},
+      sendPlay:type=>sent.push(type),resumePlaying:()=>sent.push('resume')},{skipInitializers:['managers/table/card-presses.mjs']});
     return [toggle(),[...sent]];
   };
   assert.deepEqual(run([]),[true,['pause']]);
@@ -167,22 +158,19 @@ it('Escape with nothing open over the table pauses it and from the pause plays o
 });
 
 it('RM.03 Escape pause and resume return focus to the same card after the hand repaints',()=>{
-  const presses=['managers/table/card-names.js','managers/table/card-presses.js','managers/scene/creature-motion.js'].map(read).join('\n');
-  const start=presses.indexOf('  function toggleTablePause(');
-  const toggle=presses.slice(start,presses.indexOf('\n  }',start)+4);
   const secondId='second-card';
   const card=id=>({closest:()=>({dataset:{card:id}})});
   const active=card(secondId), remounted=card(secondId);
   const document={activeElement:active};
   const position={covers:[],endReason:null};
   const restored=[];
-  const sandbox={d:document,playing:{table:position},table:{hidden:false},pauseB:{},questionWindow:{hidden:true},
-    HAND_LI:'.hand > li',QUESTION_CONTROLS:'button', $$:()=>[card('first-card'),remounted],
+  const sandbox={pageDocument:document,playing:{table:position},table:{hidden:false},tablePauseButton:{},questionWindow:{hidden:true},
+    HAND_CARD_ITEM:'.hand > li',QUESTION_CONTROLS:'button', $$:()=>[card('first-card'),remounted],
     visiblePlayTarget:element=>Boolean(element),
     sendPlay:()=>{position.covers=['pause'];document.activeElement={};},
     resumePlaying:()=>{position.covers=[];},
   };
-  const pressEscape=runInNewContext(read('managers/table/focus.js')+toggle+`
+  const pressEscape=runForestModules(['managers/table/focus.mjs','managers/table/card-presses.mjs'],`
     visiblePlayTarget=element=>Boolean(element);
     focusPlay=element=>record(element);
     () => {
@@ -190,7 +178,7 @@ it('RM.03 Escape pause and resume return focus to the same card after the hand r
       toggleTablePause();
       if (tablePauseFocus) restoreTableFocus();
     }
-  `,{...sandbox,record:element=>restored.push(element)});
+  `,{...sandbox,record:element=>restored.push(element)},{skipInitializers:['managers/table/card-presses.mjs']});
   pressEscape();
   assert.equal(restored[0],remounted);
   assert.deepEqual(position.covers,[]);
@@ -262,10 +250,10 @@ it('every owl line is set in one face and weight: the cloud sets it, and no line
 it('every owl line, the deal’s and any without a short form included, is shown in the one visible line with the seat\u2019s portrait for its name',()=>{
   const visible={replaceChildren(...nodes){this.nodes=nodes;}},prompt={};
   const t={starter:'a',seats:[{id:'a',animals:['fox']},{id:'b',animals:['owl']}],question:{seats:['b']}};
-  const page=runInNewContext(read('managers/table/owl-prompt.js')+'\nshowTableSpeech=()=>{};({paintDealOwl,paintShortOwl})',{
+  const page=runForestModules(["managers/table/owl-prompt.mjs"],'\nshowTableSpeech=()=>{};({paintDealOwl,paintShortOwl})',{
     table:{},SHORT_OWL_LINE:'.owl-line',$:selector=>selector==='.owl-line'?visible:prompt,
     tableScene:{dealOwl:{key:'dealing',index:0}},boardNames:()=>({a:'Fox'}),
-    DATA:{shared:{owlVariants:{dealing:['{name} deals.'],question:['{answerer} answers.']}},owlBoardLines:{}},
+    gameData:{shared:{owlVariants:{dealing:['{name} deals.'],question:['{answerer} answers.']}},owlBoardLines:{}},
     playElement:(tag,cls,textContent)=>({tag,cls,textContent}),
   });
   page.paintDealOwl(t);
@@ -313,7 +301,7 @@ it('S1.14 free-standing signs inherit their suit fill and white line',()=>{
   }
   assert.match(css,/\.suit-shape \{ fill: var\(--c\); stroke: var\(--paper\); \}/);
   assert.match(read('views/table/pile.mjs'),/data-suit=.*suitShape/);
-  assert.match((read('managers/scene/award-timing.js')+read('managers/table/ending.js')),/rank.dataset.suit = suit;[\s\S]*?class="sign"/);
+  assert.match((read('managers/scene/award-timing.mjs')+read('managers/table/ending.mjs')),/rank.dataset.suit = suit;[\s\S]*?class="sign"/);
 });
 
 it('draws the moth and the firefly as the ladybird and the crow are drawn: in lines, with a gem of each of the four suits',()=>{

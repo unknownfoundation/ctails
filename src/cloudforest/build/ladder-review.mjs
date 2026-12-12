@@ -1,6 +1,6 @@
 // Registered Ladder scenes come from legal hands, turns and verdicts.
 import { VERDICT_RIGHT, VERDICT_WRONG } from '../engine/game-vocabulary.mjs';
-import {ladderGame} from '../engine/games/game-ladder.mjs';
+import {ladderGame} from '../engine/games/scheduled-rules.mjs';
 import {COVER_STATES,buildReviewPosition} from './review-position.mjs';
 
 const HAND_SEED=3;

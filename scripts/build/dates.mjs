@@ -1,6 +1,6 @@
 // Format dates as day, short month and year. UTC keeps calendar days independent of the reader’s time zone.
-import { formatClockFigure as clock, SECONDS_PER_MINUTE } from './clock-figure.mjs';
-import { E } from './escape.mjs';
+import { formatClockFigure as clock, SECONDS_PER_MINUTE } from '../../src/shared/lib/clock-figure.mjs';
+import { E } from '../../src/shared/lib/escape.mjs';
 
 const LANG = 'en-US';
 const MONTH = new Intl.DateTimeFormat(LANG, { month: 'short', timeZone: 'UTC' });

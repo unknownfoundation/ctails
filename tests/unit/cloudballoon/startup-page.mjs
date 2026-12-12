@@ -1,6 +1,7 @@
 // Run the quiz bundle with the built DOM, real part decoding and a fixed random seed.
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
+import { parse } from 'acorn';
 import { setImmediate } from 'node:timers/promises';
 import { builtDocument } from '../tests-lib/built-document.mjs';
 import { withNoticeBinding } from '../tests-lib/notice-binding.mjs';
@@ -8,6 +9,18 @@ import { storeOf } from './fixtures.mjs';
 
 // Loading every area can take longer under a concurrent unit-suite workload.
 const AREA_LOAD_TIMEOUT_MS = 30_000;
+
+function runQuizScript(bundle, sandbox) {
+  // Observe the actual startup call's promise without adding a delivered global.
+  const script = withNoticeBinding(bundle);
+  const tree = parse(script, { ecmaVersion: 'latest', sourceType: 'script' });
+  const wrapper = tree.body.at(-1)?.expression?.callee;
+  const call = wrapper?.body?.body?.at(-1);
+  const isModule = wrapper?.type === 'ArrowFunctionExpression' && call?.expression?.callee?.name === 'startPage';
+  const observed = isModule ? script.slice(0, call.start) + 'globalThis.startup = ' + script.slice(call.start) : script;
+  const completion = runInNewContext(observed, sandbox);
+  return isModule ? sandbox.startup : completion;
+}
 
 export function openQuizPage({ search, html, bundle, loadPart, savedAnswers = {}, delay = false, seed = 0 }) {
   const document = builtDocument(html);
@@ -60,7 +73,7 @@ export function openQuizPage({ search, html, bundle, loadPart, savedAnswers = {}
   const early = document.querySelector('script:not([src]):not([type])');
   assert.ok(early, 'the page declares its early script');
   runInNewContext(early.textContent, sandbox);
-  const ready = runInNewContext(withNoticeBinding(bundle), sandbox);
+  const ready = runQuizScript(bundle, sandbox);
   const select = selector => document.querySelector(selector);
   const set = select('#d-set');
   return { document, select, set, start: set.querySelector('[data-do="start"]'), ready, logged, requests, storage, notifyStorage,

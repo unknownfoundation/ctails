@@ -1,13 +1,8 @@
 // The rung changes when the verdict is given and stays within the chosen height.
 import {STATE_QUESTION,VERDICT_RIGHT,VERDICT_WRONG} from '../game-vocabulary.mjs';
-import {GAME} from '../offer.mjs';
-import {prepareRankedGame} from '../questions/ranked-supply.mjs';
 import {rankSeats} from '../table-rank.mjs';
-import {clockwiseSeat} from '../hands.mjs';
-
 const LADDER_SIMPLE_TYPE='simple';
 const LADDER_MIDDLE_TYPE='middle';
-const NEXT_SEAT = 1;
 
 export function findLadderWeight(place,rule) {
   switch (place.type) {
@@ -18,55 +13,61 @@ export function findLadderWeight(place,rule) {
   }
 }
 
-function buildInitialRungs(seats,base) {
-  return Object.fromEntries(seats.map(({id})=>[id,base]));
-}
-
-function calculateRungAfterAnswer(before,weight,outcome,base,top) {
-  return outcome===VERDICT_RIGHT ? Math.min(top,before+weight) : Math.max(base,before-weight);
-}
+export function createLadderGame({GAME,clockwiseSeat,prepareRankedGame}) {
+  const NEXT_SEAT = 1;
 
 
-function buildRungStep(table,id,seat,outcome) {
-  const rule=table.rules.game;
-  const before=table.ladder.rungs[seat];
-  const after=calculateRungAfterAnswer(before,findLadderWeight(table.cardPlaces[id],rule),outcome,rule.base,rule.base+table.height);
-  return [{kind:'rung',seat,delta:after-before}];
-}
 
-export const ladderGame=Object.freeze({
-  id:GAME.ladder,phases:['choose',STATE_QUESTION,'shown','judged'],endReasons:['top','decks-spent'],
-  prepare:prepareRankedGame,
-  deal(table,play){
-    table.ladder={rungs:buildInitialRungs(table.seats,table.rules.game.base),rungsBeforeRetained:buildInitialRungs(table.seats,table.rules.game.base)};
-    play.dealRankedDeck();
-  },
-  fits:()=>true, keepsOnRebuild:()=>[],
-  hit:(table,id,seat)=>buildRungStep(table,id,seat,VERDICT_RIGHT),
-  miss:(table,id,seat)=>buildRungStep(table,id,seat,VERDICT_WRONG),
-  applyVerdict(table,row) {
-    const [step]=buildRungStep(table,row.placeId,row.seat,row.outcome);
-    table.ladder.rungs[row.seat]+=step.delta;
-    row.delta=step.delta;
-  },
-  nextSeat:(table,seat)=>clockwiseSeat(table,seat,NEXT_SEAT),
-  wins:table=>table.ladder.rungs[table.turnSeat]===table.rules.game.base+table.height?[table.turnSeat]:[],
-  rank:table=>rankSeats(table,seat=>table.ladder.rungs[seat]),
-  retainVerdictTotals(table,retired){
-    // Replay of retained verdicts starts at the rungs reached by discarded answers.
-    for(const {seat,delta} of retired) table.ladder.rungsBeforeRetained[seat]+=delta;
-  },
-  validate(table){
-    const ladderPosition=table.ladder, rule=table.rules.game, top=rule.base+table.height;
-    const rungs={...ladderPosition?.rungsBeforeRetained};
-    if(!ladderPosition?.rungs || Object.keys(ladderPosition).length!==2 || [ladderPosition.rungs,rungs].some(values=>Object.keys(values).length!==table.seats.length ||
-      table.seats.some(({id})=>!Number.isInteger(values[id])||values[id]<rule.base||values[id]>top))) return false;
-    if(!table.ledger.discarded && Object.values(rungs).some(value=>value!==rule.base)) return false;
-    for(const {seat,placeId,delta,outcome} of table.results){
-      const after=calculateRungAfterAnswer(rungs[seat],findLadderWeight(table.cardPlaces[placeId],rule),outcome,rule.base,top);
-      if(after-rungs[seat]!==delta) return false;
-      rungs[seat]=after;
-    }
-    return table.seats.every(({id})=>ladderPosition.rungs[id]===rungs[id]);
+  function buildInitialRungs(seats,base) {
+    return Object.fromEntries(seats.map(({id})=>[id,base]));
   }
-});
+
+  function calculateRungAfterAnswer(before,weight,outcome,base,top) {
+    return outcome===VERDICT_RIGHT ? Math.min(top,before+weight) : Math.max(base,before-weight);
+  }
+
+
+  function buildRungStep(table,id,seat,outcome) {
+    const rule=table.rules.game;
+    const before=table.ladder.rungs[seat];
+    const after=calculateRungAfterAnswer(before,findLadderWeight(table.cardPlaces[id],rule),outcome,rule.base,rule.base+table.height);
+    return [{kind:'rung',seat,delta:after-before}];
+  }
+
+  return Object.freeze({
+    id:GAME.ladder,phases:['choose',STATE_QUESTION,'shown','judged'],endReasons:['top','decks-spent'],
+    prepare:prepareRankedGame,
+    deal(table,play){
+      table.ladder={rungs:buildInitialRungs(table.seats,table.rules.game.base),rungsBeforeRetained:buildInitialRungs(table.seats,table.rules.game.base)};
+      play.dealRankedDeck();
+    },
+    fits:()=>true, keepsOnRebuild:()=>[],
+    hit:(table,id,seat)=>buildRungStep(table,id,seat,VERDICT_RIGHT),
+    miss:(table,id,seat)=>buildRungStep(table,id,seat,VERDICT_WRONG),
+    applyVerdict(table,row) {
+      const [step]=buildRungStep(table,row.placeId,row.seat,row.outcome);
+      table.ladder.rungs[row.seat]+=step.delta;
+      row.delta=step.delta;
+    },
+    nextSeat:(table,seat)=>clockwiseSeat(table,seat,NEXT_SEAT),
+    wins:table=>table.ladder.rungs[table.turnSeat]===table.rules.game.base+table.height?[table.turnSeat]:[],
+    rank:table=>rankSeats(table,seat=>table.ladder.rungs[seat]),
+    retainVerdictTotals(table,retired){
+      // Replay of retained verdicts starts at the rungs reached by discarded answers.
+      for(const {seat,delta} of retired) table.ladder.rungsBeforeRetained[seat]+=delta;
+    },
+    validate(table){
+      const ladderPosition=table.ladder, rule=table.rules.game, top=rule.base+table.height;
+      const rungs={...ladderPosition?.rungsBeforeRetained};
+      if(!ladderPosition?.rungs || Object.keys(ladderPosition).length!==2 || [ladderPosition.rungs,rungs].some(values=>Object.keys(values).length!==table.seats.length ||
+        table.seats.some(({id})=>!Number.isInteger(values[id])||values[id]<rule.base||values[id]>top))) return false;
+      if(!table.ledger.discarded && Object.values(rungs).some(value=>value!==rule.base)) return false;
+      for(const {seat,placeId,delta,outcome} of table.results){
+        const after=calculateRungAfterAnswer(rungs[seat],findLadderWeight(table.cardPlaces[placeId],rule),outcome,rule.base,top);
+        if(after-rungs[seat]!==delta) return false;
+        rungs[seat]=after;
+      }
+      return table.seats.every(({id})=>ladderPosition.rungs[id]===rungs[id]);
+    }
+  });
+}

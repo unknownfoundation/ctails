@@ -1,7 +1,7 @@
 // Serialize accepted table actions and apply each store's event at the live entry point.
 import { RIGHT } from '../../engine/table.mjs';
 
-const ANSWER_PRESSES = new Set(['pick','confirm','show','mark']);
+export const ANSWER_PRESSES = new Set(['pick','confirm','show','mark']);
 
 export function playSession({engine,keeper,preferences,history,areaOf,now,opening,paint}) {
   let position=null;

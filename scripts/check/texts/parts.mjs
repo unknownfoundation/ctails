@@ -2,7 +2,7 @@
 // Balloon registers gzip JSON instead: pass its shipped records through the quiz's own question, answer and
 // report templates. Exercise each wrong pick so its difference and missed-answer text can be read.
 import { gunzipSync } from 'node:zlib';
-import { escapeHtml } from '../../build/escape.mjs';
+import { escapeHtml } from '../../../src/shared/lib/escape.mjs';
 import { form } from '../../build/words.mjs';
 import { checkQuizArea } from '../../../src/cloudballoon/adapters/question-parts.mjs';
 import { renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';

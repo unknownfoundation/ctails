@@ -9,7 +9,7 @@
 // stands inside its main, so the bar, in a header of its own, is the page's banner for a screen reader.
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { join, posix } from 'node:path';
-import { E } from './escape.mjs';
+import { E } from '../../src/shared/lib/escape.mjs';
 import { CROSS_PRODUCT_ROOT } from './places.mjs';
 import { warn } from './problems.mjs';
 import { crossProductWord } from './words.mjs';

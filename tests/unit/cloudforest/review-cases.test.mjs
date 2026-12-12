@@ -3,7 +3,7 @@ import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {it} from 'node:test';
-import {escapeHtml} from '../../../scripts/build/escape.mjs';
+import {escapeHtml} from '../../../src/shared/lib/escape.mjs';
 import {parse,textOf,walk} from '../../../scripts/check/html.mjs';
 import {pages} from '../../../src/cloudforest/build/pages.mjs';
 

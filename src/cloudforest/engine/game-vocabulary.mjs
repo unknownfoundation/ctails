@@ -12,9 +12,8 @@ export const STATE_RESULT = 'result';
 
 export const VERDICT_RIGHT = 'right';
 export const VERDICT_WRONG = 'wrong';
-export const VERDICT_LATE = 'late';
+const VERDICT_LATE = 'late';
 
-export const HAND_DRAWN = 'drawn';
 
 const _STATE_ROUND = 'round';
 export const STATE_RIGHT = VERDICT_RIGHT;

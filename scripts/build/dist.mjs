@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFile
 import { dirname, join, relative, resolve, sep, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PRESS, pressScript } from './sound.mjs';
+import { PARTS_LOADER, partsLoaderScript } from './parts-loader.mjs';
 import { resolveParts, writeParts } from './parts.mjs';
 import { readApps } from './places.mjs';
 import { firstLoad } from '../lib/first-load.mjs';
@@ -28,7 +29,7 @@ const DIST = join(ROOT, 'dist');
 const SITE_DIST = join(DIST, site);
 const CROSS_PRODUCT_ROOT = join(ROOT, 'src/shared');
 // a file written here, not copied
-const MADE = { [PRESS.at]: pressScript };
+const MADE = { [PRESS.at]: pressScript, [PARTS_LOADER.at]: () => partsLoaderScript(ROOT) };
 const CODE_LICENCE = 'shared/LICENSE';
 const CONTENT_LICENCE = 'shared/LICENSE-CONTENT';
 const FONT_LICENCE = 'shared/fonts/ofl.txt';
@@ -39,7 +40,6 @@ const FROM = [
   ['shared/logos/', join(CROSS_PRODUCT_ROOT, 'assets', 'logos')],
   ['shared/icons/', join(CROSS_PRODUCT_ROOT, 'assets', 'icons')],
   ['shared/fonts/', join(CROSS_PRODUCT_ROOT, 'assets', 'fonts')],
-  ['shared/features/loader.js', join(ROOT, 'src/shared/features/loader.js')],
   ['shared/', CROSS_PRODUCT_ROOT],
   [`${site}/`, join(ROOT, 'src', site)],
   ...readApps(ROOT, undefined, openSourceFiles()).filter((s) => s !== site).map((s) => [`${s}/`, join(DIST, s)]),

@@ -1,4 +1,4 @@
-// The loader of parts in a browser: a planted page with three parts (the shared loader, src/shared/features/loader.js,
+// The loader of parts in a browser: a planted page with three parts (the shared loader, dist/shared/features/loader.js,
 // as it is, or the file `--loader` names) opened from a file and from a local host this test starts on a free port above the
 // browser's, in the browser of tests/lib/. Each of the three cases is run from each origin, and held to its sentence:
 //   1. a part asked for twice, together and after, is loaded once: one script tag, one request, one list, and its content
@@ -14,7 +14,7 @@
 // Exit 0 and "loader: N cases, N passed, 0 failed" when every case holds; 1 when one fails, each named; 3 when the browser failed.
 import assert from 'node:assert/strict';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
-import { openSourceFiles } from '../../scripts/repository/source-files.mjs';
+import { PARTS_LOADER } from '../../scripts/build/parts-loader.mjs';
 import { createServer } from 'node:http';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -193,7 +193,7 @@ export async function tamperedPart({ page, origin, planted }) {
 
 async function main(args) {
   const port = Number(flag(args, 'port', DEFAULT_PORT));
-  const loaderFile = resolve(flag(args, 'loader', undefined) ?? openSourceFiles(ROOT).locate('src/shared/features/loader.js'));
+  const loaderFile = resolve(flag(args, 'loader', undefined) ?? join(ROOT, 'dist', PARTS_LOADER.at));
   let root, local, page;
   let passed = 0;
   let failed = 0;

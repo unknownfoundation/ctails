@@ -1,5 +1,5 @@
 // The rules borrow the table’s card faces and sprite, at the scale of a reading margin.
-import { E } from '../../../../scripts/build/escape.mjs';
+import { E } from '../../../shared/lib/escape.mjs';
 import { T, fillMark } from '../../build/locales.mjs';
 import { forest, buildPrintedCard, findRankFieldPath } from '../../build/page-data.mjs';
 import { getCollectCardExample, getFlashCardExample, getRuleServiceExamples } from '../../build/rule-examples.mjs';

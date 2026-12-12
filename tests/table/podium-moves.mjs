@@ -4,7 +4,7 @@ import { forest, ruleBook } from '../../src/cloudforest/build/page-data.mjs';
 import { buildReviewTable as frozenTable } from '../../src/cloudforest/build/table-reviews.mjs';
 import { buildCollectReviewPosition } from '../../src/cloudforest/build/collect-review.mjs';
 import { collectGame as collect } from '../../src/cloudforest/engine/games/game-collect.mjs';
-import { lastCardGame } from '../../src/cloudforest/engine/games/game-last-card.mjs';
+import {lastCardGame} from '../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { createTableEngine as tableEngine } from '../../src/cloudforest/engine/table.mjs';
 import { createSeededRandom as seeded } from '../../src/shared/adapters/random.mjs';
 

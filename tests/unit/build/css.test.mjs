@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { it } from 'node:test';
+import { copyFixtureFiles } from '../../lib/roots.mjs';
 import { copySourceFiles, makeTree, removeTrees } from '../checks/tree.mjs';
 
 it('N032 a stylesheet failure stops the product build before resource copying', t => {
@@ -16,10 +17,11 @@ it('N032 a stylesheet failure stops the product build before resource copying', 
   });
   t.after(removeTrees);
   copySourceFiles(root);
+  copyFixtureFiles(root, ['src/shared/lib/escape.mjs']);
   mkdirSync(join(root, 'scripts/check'), { recursive: true });
   cpSync(new URL('../../../scripts/lib/', import.meta.url), join(root, 'scripts/lib'), { recursive: true });
   cpSync(new URL('../../../scripts/check/html.mjs', import.meta.url), join(root, 'scripts/check/html.mjs'));
-  for (const file of ['build.mjs', 'css.mjs', 'node-version.mjs', 'site.mjs', 'product.mjs', 'site-page.mjs', 'parts.mjs', 'robots.mjs', 'escape.mjs', 'words.mjs']) {
+  for (const file of ['build.mjs', 'css.mjs', 'node-version.mjs', 'site.mjs', 'product.mjs', 'site-page.mjs', 'parts.mjs', 'robots.mjs', 'words.mjs']) {
     copyFileSync(new URL(`../../../scripts/build/${file}`, import.meta.url), join(root, 'scripts/build', file));
   }
   const build = () => spawnSync(process.execPath, ['scripts/build/build.mjs', 'cloudsoup'], { cwd: root, encoding: 'utf8' });

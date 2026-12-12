@@ -5,7 +5,7 @@ import { renderReadingSheet } from '../../shared/views/windows/sheet.mjs';
 import { SITE_CONFIG } from '../build/config.mjs';
 import { CHECKED_DAY, CHECKED_DAY_FIELD, ABOUT_RECORD } from '../build/read-register.mjs';
 import { renderDay } from './register/date-text.mjs';
-import { E } from '../../../scripts/build/escape.mjs';
+import { E } from '../../shared/lib/escape.mjs';
 import { renderOutwardLink } from './register/entry-sources.mjs';
 import { usedWordKeys, ABOUT_WORDS, renderLabelledWord, renderWord } from '../build/locales.mjs';
 

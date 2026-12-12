@@ -1,11 +1,8 @@
 // Address startup uses the selected route, updates its controls and always releases the opening screen.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {runForestModules} from './module-probe.mjs';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { runInNewContext } from 'node:vm';
 
-const addressScript = readFileSync(resolveSourceUrl('src/cloudforest/adapters/address.js'), 'utf8');
 const games = ['last-card', 'ladder', 'collect', 'flash'];
 const dimensions = ['game','rules','dialog','state','screen','step','turn','critter','answers','notice','areas'];
 const seatValues = ['1','2','3','4'];
@@ -31,16 +28,16 @@ async function openAddress(query, { hash='', saved=false, unsupported=false, hid
     return {value,checked:false,closest:()=>({hidden:hiddenSeats.includes(value)})};
   }
   const seats = seatValues.map(seat);
-  const setEl = hasSetup ? { dataset:{ game:'last-card' } } : null;
+  const setupDialogElement = hasSetup ? { dataset:{ game:'last-card' } } : null;
   const location = { search:query, pathname:'/cloudforest/index.html', hash };
   const context = {
-    URLSearchParams, address, main, table, end, setEl, location, setup:hasSetup ? {} : null,
+    URLSearchParams, address, main, table, end, setupDialogElement, location, setup:hasSetup ? {} : null,
     PARAM: Object.fromEntries(dimensions.map(key=>[key,key])),
-    PARAM_SEATS:'seats', PARAM_AREAS:'areas', ANSWERS_ALOUD:'aloud', NAME_IN:'input.name',
-    GAME_LAST_CARD:'last-card', COVER_PAUSED:'paused', STORE_NOTICE:'notice', DATA:{games,typing:'Sample Name'},
-    NEEDS:Object.fromEntries(games.map(game=>[game,true])),
+    SEATS_PARAMETER:'seats', AREAS_PARAMETER:'areas', ANSWERS_ALOUD:'aloud', NAME_INPUT:'input.name',
+    GAME_LAST_CARD:'last-card', COVER_PAUSED:'paused', STORE_NOTICE:'notice', gameData:{games,typing:'Sample Name'},
+    gameOffers:Object.fromEntries(games.map(game=>[game,true])),
     window:{location,history:{state:historyState,replaceState:(...args)=>replaced.push(args[2])}},
-    d:{
+    pageDocument:{
       documentElement:{removeAttribute(name) {
         if (opening) calls.push('release '+name);
         opening = false;
@@ -55,7 +52,7 @@ async function openAddress(query, { hash='', saved=false, unsupported=false, hid
     grow:()=>calls.push('grow'),
     twinkle:()=>calls.push('twinkle'),
     // the logo's start is timed by a token; the double runs it at once to keep the order
-    later:fn=>fn(), ms:()=>0,
+    later:fn=>fn(), readMilliseconds:()=>0,
     wrapNames:()=>calls.push('wrap names'),
     routeTable({screen,playView,gameId}) {
       routed.push({screen,playView,gameId});
@@ -69,12 +66,12 @@ async function openAddress(query, { hash='', saved=false, unsupported=false, hid
     loadAnswerIndex:()=>calls.push('load answer index'),
     styleTable:()=>calls.push('load table style'),
     showPartError:error=>errors.push(error.message),
-    $:selector=>selector.startsWith('[data-rules=') ? address.get('rules') : selector===context.NAME_IN ? field : selector.includes('[value="4"]') ? seats[3] : hasSetup && hasWay ? way : null,
+    $:selector=>selector.startsWith('[data-rules=') ? address.get('rules') : selector===context.NAME_INPUT ? field : selector.includes('[value="4"]') ? seats[3] : hasSetup && hasWay ? way : null,
     $$:()=>seats,
     chosen:()=>seats.findLast(row=>row.checked)?.value ?? '2',
     setSeats:value=>calls.push('seats '+value),
     setGame(game) {
-      setEl.dataset.game=game;
+      setupDialogElement.dataset.game=game;
       way.checked=false;
       for (const seat of seats) seat.checked=false;
     },
@@ -84,7 +81,7 @@ async function openAddress(query, { hash='', saved=false, unsupported=false, hid
     showRules:(game,opener)=>calls.push('rules '+game+' '+opener),
     named:name=>calls.push('name '+name.value),
   };
-  await runInNewContext(addressScript, context);
+  await runForestModules(["adapters/address.mjs"],'',context);
   const setupCalls = calls.slice();
   releaseFocus?.();
   return { routed, replaced, address, main, table, end, store, tabs, way, field, calls, setupCalls, errors,

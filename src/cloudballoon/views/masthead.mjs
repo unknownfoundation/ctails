@@ -3,7 +3,7 @@
 // a question and on the end, one line, a link home, the logo's file.
 import { logoParts } from '../../../scripts/build/logo.mjs';
 import { T } from '../build/locales.mjs';
-import { escapeHtml as E } from '../../../scripts/build/escape.mjs';
+import { escapeHtml as E } from '../../shared/lib/escape.mjs';
 import { fillMarkup, labelAttributes } from './marked-words.mjs';
 import { LOGO_ADDRESS, HOME_ADDRESS } from '../build/paths.mjs';
 import { drawing } from '../build/drawings.mjs';

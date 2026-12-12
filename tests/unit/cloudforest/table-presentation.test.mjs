@@ -1,5 +1,7 @@
 // RULE SCOPE EARN FILE ASSERT TWIN DOUBLE DETERMINISM HONEST RUN
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import { resolveSourceUrl,ROOT } from '../../lib/roots.mjs';
+import {browserModulePaths} from '../../../scripts/build/browser-bundle.mjs';
+import {runForestModules} from './module-probe.mjs';
 import {findSeatSignals as seatSignals} from '../../../src/cloudforest/managers/table/table-scene.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 // Presentation contracts at the boundary between the engine position, templates and table styles.
@@ -17,7 +19,7 @@ import {lastCardBoard} from '../../../src/cloudforest/views/table/last-card-boar
 import {siteWord} from '../../../src/cloudforest/build/locales.mjs';
 import {suitWord,} from '../../../src/cloudforest/engine/deck/deck-vocabulary.mjs';
 import {questionCardEffect} from '../../../src/cloudforest/engine/games/last-card-effect.mjs';
-import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import {game,lastCardTable} from './sheet-table.mjs';
 
 import {reachedState} from '../../addresses/registered.mjs';
@@ -38,8 +40,8 @@ describe('The playing table at the page boundary',() => {
     table.press('draw');
     const prompt={textContent:''};
     const questionPrompt={textContent:''};
-    const paint=runInNewContext(read('managers/table/owl-prompt.js')+'\npaintTableOwl',{
-      DATA:{shared:{owlVariants:{'choose.last-card':['{name}, choose a card. {detail}']}}},
+    const paint=runForestModules(["managers/table/owl-prompt.mjs"],'\npaintTableOwl',{
+      gameData:{shared:{owlVariants:{'choose.last-card':['{name}, choose a card. {detail}']}}},
       boardNames:()=>({'seat-0':'Hazel','seat-1':'Alder'}),findActor:()=>({dataset:{p:'seat-1'}}),
       playingCards:new Map(),tableScene:{...tableSceneFor(table.table),owl:{key:'choose.last-card',index:0,fields:{seat:'seat-1'}}},LAST_CARD_JOKER:'joker',questionCardEffect,suitWord,GAME:{flash:'flash',ladder:'ladder',collect:'collect'},
       word:(key,values,count)=>siteWord(key,count).replace(/\{(\w+)\}/g,(_,name)=>values[name]),
@@ -54,7 +56,7 @@ describe('The playing table at the page boundary',() => {
   it('seats every Last card player at the playable bottom slot on their phone turn',() => {
     const ring = ['bottom','left','top','right'];
     const els = ring.map((at,i) => ({dataset:{p:String(i+1),at}}));
-    const position = runInNewContext(read('managers/scene/seats.js')+'\n(t,phone)=>positionHands(t,phone)',{
+    const position = runForestModules(["managers/scene/seats.mjs"],'\n(t,phone)=>positionHands(t,phone)',{
       seats:els,RING:ring,GAME_LAST_CARD:'last-card'
     });
     for (const ids of [['1','3'],['1','2','3'],['1','2','3','4']]) {
@@ -70,7 +72,7 @@ describe('The playing table at the page boundary',() => {
   });
 
   it('all four games install one engine session and one set of lifecycle listeners',() => {
-    const files = JSON.parse(read('build.json')).scripts.parts.filter(p=>p.startsWith('src/cloudforest/') && p.endsWith('.js'));
+    const files = browserModulePaths(ROOT,JSON.parse(read('build.json')).scripts.entry).filter(p=>p.startsWith('src/cloudforest/'));
     const binding = files.map(p=>read(p.replace('src/cloudforest/',''))).join('\n');
     for (const expression of [/=\s*playSession\(/g,/navigator\.wakeLock\.request\(/g,/addEventListener\('freeze'/g]) {
       assert.equal([...binding.matchAll(expression)].length,1,String(expression));
@@ -81,14 +83,12 @@ describe('The playing table at the page boundary',() => {
   it('a rejected wake lock reports the error once and allows a later attempt',async () => {
     const warnings = [], requests = [];
     const refusal = new Error('Wake lock unavailable');
-    const binding = ['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(read).join('\n');
-    const cover = read('managers/table/pause.js') + binding.slice(binding.indexOf('  function updatePlayWake'),binding.indexOf('  function playTableEvent'));
-    const paint = runInNewContext(cover+'\npaintPlayCover',{
+    const paint = runForestModules(['managers/table/pause.mjs','managers/table/table-leaving.mjs'],'\npaintPlayCover',{
       observeKeyboardInput(){},
       PAUSE_END:'[data-paused-tool=end]', $:()=>({}), onKey() {}, playing:{table:{covers:[]},actions:()=>[]}, table:{dataset:{}}, pausedIs:()=>{}, holdTable:()=>{}, rulesEl:{open:false},GAME:{ladder:'ladder'},
-      reviewing:false, reviewSetup:false, lostTable:false, d:{hidden:false},window:{history:{state:null},addEventListener(){}},
+      reviewing:false, reviewSetup:false, lostTable:false, pageDocument:{hidden:false},window:{history:{state:null},addEventListener(){}},
       COVER_PAUSED:'paused', backCover:null, RULES_DEPARTURE:'forestRulesTable',
-      heldWake:null, requestingWake:false, DATA:{shared:{keepScreenAwake:true}},
+      heldWake:null, requestingWake:false, gameData:{shared:{keepScreenAwake:true}},
       navigator:{wakeLock:{request:kind=>{ requests.push(kind); return Promise.reject(refusal); }}},
       showGameProblem:error=>warnings.push(error)
     });
@@ -105,10 +105,9 @@ describe('The playing table at the page boundary',() => {
   it('FR.11 F045 the returning tab explains its pause until the player resumes',async () => {
     const table = {dataset:{},setAttribute() {}};
     const context = {dataset:{},textContent:'',hidden:true};
-    const source = read('managers/table/pause.js');
-    const paint = runInNewContext(source+'\nbindPauseCover(); paintPlayCover',{onKey() {}, observeKeyboardInput(){}, table,playing:{actions:()=>[]},pausedIs:()=>{},coverGame:(_,cover)=>{table.dataset.cover=cover;},
-      PLAY_COVER:'#cover',PAUSE_END:'[data-paused-tool=end]', lostTable:false, window:{setTimeout(){},history:{state:null},addEventListener(){}}, owlPeekDelay:()=>20000, ms:()=>0,
-      COVER_PAUSED:'paused',COVER_SLEPT:'slept',RULES_DEPARTURE:'forestRulesTable',rulesEl:{open:false},GAME:{ladder:'ladder'},holdTable:()=>{},d:{getElementById:()=>({addEventListener(){}})},$:selector=>selector==='.pause-reason' ? context : ({setAttribute(){},addEventListener(){},textContent:"",hidden:true,append(){},classList:{remove(){}}}),focusQuiet() {},updatePlayWake:()=>{},word:key=>key,backCover:null});
+    const paint = runForestModules(["managers/table/pause.mjs"],'\nbindPauseCover(); paintPlayCover',{onKey() {}, observeKeyboardInput(){}, table,playing:{actions:()=>[]},pausedIs:()=>{},coverGame:(_,cover)=>{table.dataset.cover=cover;},
+      PLAY_COVER:'#cover',PAUSE_END:'[data-paused-tool=end]', lostTable:false, window:{setTimeout(){},history:{state:null},addEventListener(){}}, owlPeekDelay:()=>20000, readMilliseconds:()=>0,
+      COVER_PAUSED:'paused',COVER_SLEPT:'slept',RULES_DEPARTURE:'forestRulesTable',rulesEl:{open:false},GAME:{ladder:'ladder'},holdTable:()=>{},pageDocument:{getElementById:()=>({addEventListener(){}})},$:selector=>selector==='.pause-reason' ? context : ({setAttribute(){},addEventListener(){},textContent:"",hidden:true,append(){},classList:{remove(){}}}),focusQuiet() {},updatePlayWake:()=>{},word:key=>key,backCover:null});
     await paint({game:'last-card',covers:['pause']},'visible');
     assert.equal(table.dataset.cover,'back');
     assert.equal(context.hidden,false);
@@ -117,8 +116,8 @@ describe('The playing table at the page boundary',() => {
 
   it('an empty pile clears the last card and its spoken name',()=>{
     const removed=[],pile={removeAttribute:key=>removed.push(key)},top={replaceChildren(){},dataset:{card:'old'}};
-    const paint=runInNewContext((read('managers/table/table-control-routing.js')+read('managers/table/question-window.js'))+'\npaintPile',{
-      tableScene:{pile:[]},table:{},d:new EventTarget(),TOP_CARD:'.top-card',PILE:'.pile',
+    const paint=runForestModules(["managers/table/table-control-routing.mjs","managers/table/question-window.mjs"],'\npaintPile',{
+      tableScene:{pile:[]},table:{},pageDocument:new EventTarget(),TOP_CARD:'.top-card',PILE:'.pile',
       SUITS_BUTTON:'.suits button',$$:()=>[],$:selector=>selector==='.pile'?pile:top,
     });
     paint({});
@@ -131,7 +130,7 @@ describe('The playing table at the page boundary',() => {
     const seats=['1','3'].map(id=>({id,dataset:{p:id},attributes:new Map(),setAttribute(key,value){this.attributes.set(key,value);},
       removeAttribute(key){this.attributes.delete(key);}}));
     const table={dataset:{},toggleAttribute(key,value){this[key]=value;}};
-    const acts=runInNewContext(read('managers/table/acting-seat.js')+'\n(t,actions)=>paintActingSeat(t,playSeat(seatSignals(t,actions).inTurn),seatSignals(t,actions).gold)',{
+    const acts=runForestModules(["managers/table/acting-seat.mjs"],'\n(t,actions)=>paintActingSeat(t,playSeat(seatSignals(t,actions).inTurn),seatSignals(t,actions).gold)',{
       table,seats,seatSignals,GAME:{all:'all',flash:'flash'},playSeat:id=>seats.find(seat=>seat.id===id),
       previousView:{turnSeat:'1'},tell:line=>heard.push(line),nameOf:seat=>'Fox '+seat.id,
       word:(_,slots)=>slots.name+"'s turn."
@@ -152,8 +151,7 @@ describe('The playing table at the page boundary',() => {
     const portrait={cloneNode:()=>'<img src="fox.svg" alt="">',classList:{contains:()=>false}};
     const portraits={replaceChildren(...children){this.children=children;},classList:{toggle(){}}};
     const turn={textContent:''};
-    const question=(read('managers/table/table-control-routing.js')+read('managers/table/question-window.js')).split('  function openQuestionWindow')[0];
-    const paint=runInNewContext(read('managers/table/acting-seat.js')+question+`
+    const paint=runForestModules(['managers/table/acting-seat.mjs','managers/table/table-control-routing.mjs','managers/table/question-window.mjs'],`
       (position,actions)=>{
         const {actor,inTurn,gold}=seatSignals(position,actions);
         paintActingSeat(position,playSeat(inTurn),gold);
@@ -164,7 +162,7 @@ describe('The playing table at the page boundary',() => {
       questionWindow:{},$:selector=>selector==='.question-portraits'?portraits:turn,
       $$:(selector,seat)=>selector==='.portrait'&&seat===seats[0]?[portrait]:[],
       word:(_,slots)=>slots.name+"'s turn.",nameOf:seat=>seat===seats[0]?'Fox':'Hare',
-    });
+    },{skipInitializers:['managers/table/question-window.mjs']});
     paint({game:'last-card',covers:[],turnSeat:'1',question:{seats:['1'],judged:true}},[{type:'next',seat:'3'}]);
     // the signals stay on the seat whose question's window is open; the announcement still names the owner of Next
     assert.deepEqual(seats.map(seat=>seat.attributes.get('aria-current')),['true',undefined]);
@@ -229,7 +227,6 @@ describe('The playing table at the page boundary',() => {
   });
 
   it('Play on returns focus to the choice that held it after the question controls remount', () => {
-    const source = ['managers/table/table-control-routing.js','managers/table/question-window.js'].map(read).join('\n');
     const listeners = new Map(), focused = [];
     const SECOND_CHOICE = 'Second choice';
     const heading = control('heading','Heading');
@@ -244,12 +241,12 @@ describe('The playing table at the page boundary',() => {
         getAttribute:key=>key==='aria-label' ? label : null};
     }
     const state = {
-      d:{addEventListener:(kind,listener)=>listeners.set(kind,listener),getElementById:()=>heading},
+      pageDocument:{addEventListener:(kind,listener)=>listeners.set(kind,listener),getElementById:()=>heading},
       QUESTION_HEADING:'question-heading',QUESTION_PANEL:'.question-panel',
       QUESTION_CONTROLS:'button,a[href]',QUESTION_BODY:'.question-body',
       $:()=>view,$$:()=>mounted,focusQuiet:element=>focused.push(element),focusPlay:element=>focused.push(element)
     };
-    const restore = runInNewContext(source+'\nrestoreQuestionFocus',state);
+    const restore = runForestModules(["managers/table/table-control-routing.mjs","managers/table/question-window.mjs"],'\nrestoreQuestionFocus',state);
     restore('card:question');
     listeners.get('focusin')({target:choiceBefore});
     mounted = [otherAfter,choiceAfter];
@@ -283,18 +280,17 @@ describe('Focus when the table passes the turn',()=>{
     document.getElementById=id=>id==='h1' ? heading : drawButton;
     const table={ownerDocument:document,dataset:{},toggleAttribute:noPaint,querySelector:()=>null,querySelectorAll:()=>picks};
     const scope={
-      d:document,table,main:{dataset:{}},window:Object.assign(new EventTarget(),{CTales: { forestBoards:{focusAfterTableAction} }}),
+      pageDocument:document,table,main:{dataset:{}},window:Object.assign(new EventTarget(),{CTales: { forestBoards:{focusAfterTableAction} }}),
       narrow:new EventTarget(),GAME_LAST_CARD:'last-card',lastCardGame,collect:{},GAME:{flash:'flash',collect:'collect'},
-      PICK:'.pick',SUITS_BUTTON:'.suits button',PAGE_HEADING:'h1',DRAW_CARD:'draw-card',C_FIG:'.c-fig',
+      PICK:'.pick',SUITS_BUTTON:'.suits button',PAGE_HEADING:'h1',DRAW_CARD:'draw-card',CARD_FIGURE:'.c-fig',
       ANSWERS_ALOUD:'aloud',RESUMED:'resumed',reviewSetup:false,questionFocus:null,questionPhase:null,
       questionWindow:{hidden:true},playing:{actions:()=>canDraw ? [{type:'draw'}] : [{type:'play'}]},
       $:()=>({dataset:{}}),mover:()=>({dataset:{p:"two"}}),gameName:id=>id,noPaint,playDealReceipts:noPaint,closeQuestionWindow:noPaint,
-      freezeTableMotion:noPaint,motionBusy:false,soundOn:false,DATA:{shared:{}},sceneOf:(_,_events,{actions})=>({focus:canDraw?'deck':'first',moves:[],plates:{two:{gold:true}},signals:{actor:null},controls:actions.map(action=>({action})),pileShown:true}),paintDeckArrow:noPaint,showTableCentre:noPaint,paintPile:noPaint,paintBoardPanel:noPaint,paintPlayCover:noPaint,
+      freezeTableMotion:noPaint,motionBusy:false,soundOn:false,gameData:{shared:{}},sceneOf:(_,_events,{actions})=>({focus:canDraw?'deck':'first',moves:[],plates:{two:{gold:true}},signals:{actor:null},controls:actions.map(action=>({action})),pileShown:true}),paintDeckArrow:noPaint,showTableCentre:noPaint,paintPile:noPaint,paintBoardPanel:noPaint,paintPlayCover:noPaint,
       paintTableOwl:noPaint,paintActingSeat:noPaint,findActor:noPaint,layOutTable:noPaint,
       paintTableClock:noPaint,paintDecks:noPaint,paintQuestionClock:noPaint,
     };
-    const source=['managers/table/focus.js','managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(file=>readFileSync(resolveSourceUrl(new URL(file,app)),'utf8')).join('\n');
-    const paint=runInNewContext(source+'\npaintPlaySeats=noPaint; playTableEvent=noPaint; paintPlaying',scope);
+    const paint=runForestModules(["managers/table/focus.mjs","managers/table/table-opening.mjs","managers/table/table-session-actions.mjs","managers/table/table-painting.mjs","managers/table/table-leaving.mjs"],'\npaintPlaySeats=noPaint; playTableEvent=noPaint; paintPlaying',scope);
     await paint({game:'last-card',phase:'choose',seats:['one','two'],covers:[],rules:{game:{handSize:6}}},
       [{type:'turnOpened',seat:'two'}],'next');
     return {document,first,second,drawButton};
@@ -324,8 +320,7 @@ describe('Focus when the table passes the turn',()=>{
 it('the first rung of a ladder starting at one leaves the progress bar empty',()=>{
   const meter={},label={};
   const bar={querySelector:key=>key==='progress'?meter:label};
-  const source=['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(read).join('\n');
-  const paint=runInNewContext(source.slice(source.indexOf('  function paintRungBar'),source.indexOf('  function paintHandCard'))+'\npaintRungBar',{});
+  const paint=runForestModules(['managers/table/table-painting.mjs'],'paintRungBar',{},{skipInitializers:['managers/table/table-painting.mjs']});
   const table=structuredClone(game('ladder',2,5).table);
   table.rules.game.base=1;
   for(const seat of table.seats) table.ladder.rungs[seat.id]=1;

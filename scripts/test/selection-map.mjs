@@ -13,6 +13,8 @@ export const STYLESHEET_INPUT = /^(?:.*(?:\.css|\.tokens\.json|\/styles\/tokens\
 export const PAGE_KEYBOARD = 'src/shared/config/keyboard.json';
 export const STORAGE_KEYS_PATH = 'src/shared/storage-keys.json';
 export const BUNDLE_TEST_PRODUCTS = Object.freeze(['cloudballoon', 'cloudforest']);
+export const LOADER_BUILDERS = new Set(['scripts/build/parts-loader.mjs', 'scripts/build/browser-bundle.mjs', 'scripts/build/dist.mjs']);
+const LOADER_SOURCE = MATCH('^(?:src/shared/features/loader\\.m?js$|scripts/build/parts\\.mjs$|src/<site>/(?:(?:lib|adapters)/load-areas\\.mjs$|(?:features/|managers/search/)(?:search|search-results)\\.(?:js|mjs)$))');
 
 export const SELECTION_RULES = Object.freeze([
   {
@@ -76,7 +78,7 @@ export const SELECTION_RULES = Object.freeze([
   },
   {
     change: 'A loader or a part',
-    match: MATCH('^(?:src/shared/features/loader\\.js$|scripts/build/parts\\.mjs$|src/<site>/(?:(?:lib|adapters)/load-areas\\.mjs$|(?:features/|managers/search/)(?:search|search-results)\\.(?:js|mjs)$))'),
+    matchPath: path => LOADER_BUILDERS.has(path) || LOADER_SOURCE.test(path),
     units: ['tests/unit/loader/*.mjs'], checks: ['weight', 'texts', 'closed-words', 'pseudo-locale'],
     browser: ['loader', 'presses'], build: true
   },
@@ -94,7 +96,7 @@ export const SELECTION_RULES = Object.freeze([
   },
   {
     change: 'A script, sound or resource a page loads',
-    match: MATCH('^(?:src/<site>/(?:(?:components|views|styles)/|(?:consts|config)/|(?:features|managers|adapters)/|(?:lib|engine|reference|chronology)/|(?:styles/)?[^/]+\\.?tokens\\.json$)|src/(?:family|shared)/|scripts/build/)'),
+    match: MATCH('^(?:src/<site>/(?:(?:components|views|styles)/|(?:consts|config)/|(?:features|managers|adapters)/|(?:lib|engine|reference|chronology)/|(?:styles/)?[^/]+\\.?tokens\\.json$|[^/]+\\.mjs$)|src/(?:family|shared)/|scripts/build/)'),
     when: 'bundled', checks: [...SOURCE_CHECKS, 'hooks', 'keyboard', 'keys', 'laws', 'params', 'weight'],
     units: ['@page-scripts'], browser: RUNTIME, build: true, sound: true
   },
@@ -111,7 +113,7 @@ export const SELECTION_RULES = Object.freeze([
   },
   {
     change: 'A public product’s source or registry, a shared file, or the address suite',
-    match: MATCH('^(?:data/<site>/|src/<site>/(?:(?:components|views|styles)/|(?:consts|config)/|(?:features|managers|adapters)/|(?:lib|engine|reference|chronology)/|(?:styles/)?[^/]+\\.?tokens\\.json$|pages/|assets/|supplements/|locales/|(?:build\\.m?js|build\\.json|pages\\.json)$)|src/(?:family|shared)/|tests/addresses/(?!visibility/)|tests/lib/browser\\.mjs$|tests/(?:presses|motion)/cloudforest\\.json$|scripts/test/browser\\.mjs$)'),
+    match: MATCH('^(?:data/<site>/|src/<site>/(?:(?:components|views|styles)/|(?:consts|config)/|(?:features|managers|adapters)/|(?:lib|engine|reference|chronology)/|(?:styles/)?[^/]+\\.?tokens\\.json$|pages/|assets/|supplements/|locales/|(?:[^/]+\\.mjs|build\\.js|build\\.json|pages\\.json)$)|src/(?:family|shared)/|tests/addresses/(?!visibility/)|tests/lib/browser\\.mjs$|tests/(?:presses|motion)/cloudforest\\.json$|scripts/test/browser\\.mjs$)'),
     browser: ['addresses'], build: true
   },
   {

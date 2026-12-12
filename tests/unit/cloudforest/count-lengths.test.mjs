@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { ruleBook } from '../../../src/cloudforest/build/page-data.mjs';
 import { settings } from '../../../src/cloudforest/adapters/table-settings.mjs';
-import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 import { renderTableSetup as tableSetup } from '../../../src/cloudforest/views/setup/table-setup.mjs';
 import { card, makeSeats, storeFixture } from './fixtures.mjs';
@@ -63,8 +63,8 @@ describe('Count-only lengths', () => {
     const { states } = JSON.parse(read('pages.json'));
     assert.equal(states.some(({state}) => new URLSearchParams(state).get('length') === 'minutes'), false);
     assert.doesNotMatch(read('config/keyboard.json'), /"lengthTab"/);
-    assert.doesNotMatch(read('adapters/address.js'), /UNIT_MINUTES/);
-    assert.doesNotMatch(read('managers/setup/areas.js'), /lengthTab|LENGTH_TABS/);
+    assert.doesNotMatch(read('adapters/address.mjs'), /UNIT_MINUTES/);
+    assert.doesNotMatch(read('managers/setup/areas.mjs'), /lengthTab|LENGTH_TABS/);
   });
 
 

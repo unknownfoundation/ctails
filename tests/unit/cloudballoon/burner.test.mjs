@@ -1,7 +1,7 @@
 // The burner takes the rise and return from the same motion scale as the stylesheet.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import { ROOT } from '../../lib/roots.mjs';
+import { browserBundle } from '../../../scripts/build/browser-bundle.mjs';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { it } from 'node:test';
 
@@ -23,13 +23,18 @@ it('R090 the burner rises higher on the next press and returns to its score when
   let translate = 'none';
   let sounds = 0;
   let finishBurn;
-  const source = readFileSync(resolveSourceUrl('src/cloudballoon/managers/scene/burner.js'), 'utf8');
-  const burn = runInNewContext(source + '\nprepareBurner(aero);', {
+  const { text } = browserBundle(ROOT, { output: 'burner-probe.js', contents: `
+    import { prepareBurner } from './src/cloudballoon/managers/scene/burner.mjs';
+    globalThis.burn = prepareBurner(aero, { css, readDurationMs: ms, sound });
+  ` });
+  const context = {
     aero, css: { getPropertyValue: name => tokens[name] }, ms: () => 1,
     getComputedStyle: () => ({ translate }),
     sound: { play: cue => { assert.equal(cue, 'puff'); sounds++; } },
     setTimeout: callback => { finishBurn = callback; return 1; }, clearTimeout() {},
-  });
+  };
+  runInNewContext(text, context);
+  const { burn } = context;
   burn(height);
   assert.equal(aero.classList.contains('is-puff'), true);
   assert.equal(lift.classList.contains('is-up'), true);

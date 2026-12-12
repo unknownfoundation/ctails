@@ -1,5 +1,5 @@
 // The checked AWS links and bundled asset notices in each product's About.
-import { escapeHtmlValue } from '../../../../scripts/build/escape.mjs';
+import { escapeHtmlValue } from '../../lib/escape.mjs';
 import { prepareBundledAssets, readLicenceWordKey, readFontWordKey } from '../../lib/bundled-credits.mjs';
 
 const renderCreditParagraph = (text, notice) => `<p${notice ? ` data-notice="${notice}"` : ''}>${text}</p>`;

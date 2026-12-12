@@ -1,5 +1,5 @@
 // Window content is marked HTML from the calling template. IDs connect it to the native dialog.
-import { escapeHtml } from '../../../../scripts/build/escape.mjs';
+import { escapeHtml } from '../../lib/escape.mjs';
 
 function renderSheetAction({ label, action, quiet: isQuiet, autofocus = false, main: isMainAction = false }) {
   return `<button class="btn${isQuiet ? ' btn-quiet' : ''}" type="button" data-do="${escapeHtml(action)}"${autofocus ? ' autofocus' : ''}${isMainAction ? ' data-page-main' : ''}><span>${label}</span></button>`;

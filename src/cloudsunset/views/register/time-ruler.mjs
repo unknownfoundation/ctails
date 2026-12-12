@@ -1,7 +1,7 @@
 // The line's scale: a tick a quarter, the years named, the window's two ends named, each a <time>.
 import { renderMonthYear } from './date-text.mjs';
 import { WINDOW_END, WINDOW_START, listTimeRulerMarks } from '../../build/register-model.mjs';
-import { E } from '../../../../scripts/build/escape.mjs';
+import { E } from '../../../shared/lib/escape.mjs';
 
 const YEAR_MONTH_LENGTH = 7;
 // an end of the window: its month, in a <time> that carries the scale's class

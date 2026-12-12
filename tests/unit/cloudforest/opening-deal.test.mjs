@@ -1,23 +1,19 @@
 // Each game supplies its opening flight with the places that were actually dealt.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {runForestModules} from './module-probe.mjs';
 import {tableSceneFor} from './scene-fixture.mjs';
 import {dealFlights} from './deal-flights.mjs';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {describe,it} from 'node:test';
-import {runInNewContext} from 'node:vm';
-import {flashGame as flash} from '../../../src/cloudforest/engine/games/game-flash.mjs';
-import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {flashGame as flash} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import {collectGame as collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
-import {lastCardGame} from '../../../src/cloudforest/engine/games/game-last-card.mjs';
+import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import {buildReviewPosition as reviewPosition} from '../../../src/cloudforest/build/review-position.mjs';
 import {forest,ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
 import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 import {renderScriptWords as scriptWords, selectTableWords as tableWords} from '../../../src/cloudforest/build/script-words.mjs';
 import {createTableEngine as tableEngine} from '../../../src/cloudforest/engine/table.mjs';
 
-const features=new URL('../../../src/cloudforest/',import.meta.url);
-const read=name=>readFileSync(resolveSourceUrl(new URL(name,features)),'utf8');
 const GAME={flash:'flash',ladder:'ladder',collect:'collect'};
 const GAME_LAST_CARD='last-card';
 const areas=forest.parts.map(part=>part.id);
@@ -45,8 +41,8 @@ describe('The opening deal',()=>{
       const templates={...JSON.parse(markup.slice(markup.indexOf('>')+1,markup.lastIndexOf('</script>'))),...tableWords()};
       const spoken={textContent:''};
       const listener = {addEventListener() {},getElementById:()=>({textContent:JSON.stringify(templates)})};
-      const notify=runInNewContext(read('adapters/script-words.js')+'\n'+['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(read).join('\n')+'\nsay=spoken; playTableEvent',{
-        GAME,GAME_LAST_CARD,lastCardGame,collect,d:listener,window:listener,narrow:listener,
+      const notify=runForestModules(["adapters/script-words.mjs","managers/table/table-opening.mjs","managers/table/table-session-actions.mjs","managers/table/table-painting.mjs","managers/table/table-leaving.mjs"],'\nsay=spoken; playTableEvent',{
+        GAME,GAME_LAST_CARD,lastCardGame,collect,pageDocument:listener,window:listener,narrow:listener,
         STATE_WRONG:'wrong',ANSWERS_ALOUD:'aloud',spoken,DATA_LABEL:'[data-label]',$$:()=>[],
       });
       const verdicts = { pick:{right:'Right',wrong:'Wrong',late:'Time is up: no answer'},
@@ -72,8 +68,8 @@ describe('The opening deal',()=>{
     const cues=[];
     const noop=()=>{};
     const listener={addEventListener:noop};
-    const notify=runInNewContext(['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(read).join('\n')+'\nplayTableEvent',{
-      GAME,GAME_LAST_CARD,lastCardGame,collect,d:listener,window:listener,narrow:listener,
+    const notify=runForestModules(["managers/table/table-opening.mjs","managers/table/table-session-actions.mjs","managers/table/table-painting.mjs","managers/table/table-leaving.mjs"],'\nplayTableEvent',{
+      GAME,GAME_LAST_CARD,lastCardGame,collect,pageDocument:listener,window:listener,narrow:listener,
       SOUND_KNOCK:'knock',soundOn:true,play:cue=>cues.push(cue)
     });
     notify({type:'started'},{game:'ladder',rules:{game:{handSize:0}}});
@@ -86,8 +82,8 @@ it('S1.09 every landing face stays transparent through its own delay and flight,
   const hands=[{id:'whole'},{id:'clipped',box:{left:-10,right:90}}];
   const seam=dealFlights({hands,onFlight:(record,delay)=>flights.push([record.id,delay]),
     onFace:(record,frames,timing)=>masks.push([record.id,Array.from(frames,frame=>frame.opacity),timing])});
-  const deal=runInNewContext(read('managers/scene/table-motion.js')+'\nmoveToSlots',{...seam,window:{matchMedia:()=>({matches:false})},
-    getComputedStyle:()=>({getPropertyValue:()=>100}),soundOn:false,ms:token=>token==='--dur-deal'?200:100});
+  const deal=runForestModules(["managers/scene/table-motion.mjs"],'\nmoveToSlots',{...seam,window:{matchMedia:()=>({matches:false})},
+    getComputedStyle:()=>({getPropertyValue:()=>100}),soundOn:false,readMilliseconds:token=>token==='--dur-deal'?200:100});
   await deal(hands.map(card=>card.id),'deal');
   assert.deepEqual(masks.map(([id])=>id),['whole','clipped']);
   for (const [id,opacity,timing] of masks) {

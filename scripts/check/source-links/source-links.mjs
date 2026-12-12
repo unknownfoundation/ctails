@@ -38,6 +38,7 @@ function collectScriptOwners(site, pages) {
 }
 
 function collectSourceLinkProblems({ sites, assembled }) {
+  const root = realpathSync(ROOT);
   const findings = [];
   const problems = [];
   const measures = { pages: 0, parts: 0, scripts: 0, anchors: 0 };
@@ -76,7 +77,7 @@ function collectSourceLinkProblems({ sites, assembled }) {
       registrations = loaded.registrations;
       if (loaded.count) {
         try {
-          for (const { output, page, anchors } of renderBrowserSources({ site, ...dist })) {
+          for (const { output, page, anchors } of renderBrowserSources({ site, root, ...dist })) {
             inspectAnchors({ site, output, anchors, kind: 'producer', documents: [page] });
           }
         } catch (error) {
@@ -95,7 +96,7 @@ function collectSourceLinkProblems({ sites, assembled }) {
       if (!script.trim()) continue;
       measures.scripts++;
       const documents = owners.get(documentName(site, asset.file)) ?? [home];
-      inspectAnchors({ site, output: asset, anchors: scriptAnchors(withoutCrossProductSource(script)), kind: 'script', documents });
+      inspectAnchors({ site, output: asset, anchors: scriptAnchors(withoutCrossProductSource(script, root)), kind: 'script', documents });
     }
   }
   return { findings, problems, measures };

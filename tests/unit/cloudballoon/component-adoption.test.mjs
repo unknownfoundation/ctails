@@ -7,7 +7,7 @@ import { renderSourceLinks } from '../../../src/shared/views/sources/source-link
 import { resolveSourcePageAddress as sourcePageAddress } from '../../../src/shared/lib/source-addresses.mjs';
 import { QUESTION_POOL as pool, REVIEW_CASES_BY_STATE as reviewCases, SERVICES_BY_CARD_KEY as SERVICES } from '../../../src/cloudballoon/build/read-catalogue.mjs';
 import { page } from '../../../src/cloudballoon/views/page.mjs';
-import { escapeHtml as E } from '../../../scripts/build/escape.mjs';
+import { escapeHtml as E } from '../../../src/shared/lib/escape.mjs';
 import { say } from '../../../src/cloudballoon/build/locales.mjs';
 import { answerLinks, questionView } from '../../../src/cloudballoon/views/quiz/question-view.mjs';
 import { reportView } from '../../../src/cloudballoon/views/quiz/report-view.mjs';

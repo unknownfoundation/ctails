@@ -1,11 +1,9 @@
 // Cloud Forest cases for a creature's press: a press while its animation plays is ignored, and a press after it ends replays only that creature.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import {resolveSourceUrl} from '../../lib/roots.mjs';
+import {runForestModules} from './module-probe.mjs';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { runInNewContext } from 'node:vm';
 
-const presses = readFileSync(resolveSourceUrl('src/cloudforest/managers/scene/creature-motion.js'), 'utf8');
 
 function creatureTable({ motion = true, soundOn = true } = {}) {
   class DrawingAnimation {
@@ -43,8 +41,8 @@ function creatureTable({ motion = true, soundOn = true } = {}) {
   let spoken = 0;
   const table = {};
   const creatures = Object.values(drawings);
-  runInNewContext(presses + '\nbindCreatures();', {
-    table, playing:null, GAME:{ladder:'ladder'}, soundOn, onPageLayer() {}, onPageMainAction() {}, d: new EventTarget(),
+  runForestModules([resolveSourceUrl('src/cloudforest/managers/scene/creature-motion.mjs')],'\nbindCreatures();',{
+    table, playing:null, GAME:{ladder:'ladder'}, soundOn, onPageLayer() {}, onPageMainAction() {}, pageDocument: new EventTarget(),
     CRITTER: '.critter', CSSAnimation: DrawingAnimation,
     $$(selector, root) {
       assert.equal(selector, '.critter');

@@ -4,7 +4,7 @@ import {bindQuestion} from '../../../src/cloudforest/engine/questions/question-l
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
-import { ladderGame as ladder } from '../../../src/cloudforest/engine/games/game-ladder.mjs';
+import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
 import { buildGameRuleSource as gameRuleSource } from '../../../src/cloudforest/views/rules/rule-fields.mjs';
 import { renderGameCards as gameCards } from '../../../src/cloudforest/views/rules/game-cards.mjs';
 import { card } from './fixtures.mjs';

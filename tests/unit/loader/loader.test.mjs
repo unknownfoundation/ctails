@@ -1,4 +1,4 @@
-// The shared loader of parts (src/shared/features/loader.js), run as a page runs it: its source in a function with
+// The shared loader of parts, run as a page runs it: its built script in a function with
 // a page's window and document, the document a double that answers a script tag as a host would. Claims, from the
 // mechanism's rule:
 //   1. a part is a script that registers its content under a name; the loader puts its tag in and answers with its content.
@@ -7,14 +7,14 @@
 //   4. a part missing, not in the list, registering nothing, or whose list is missing is failed, with the reason.
 //   5. a part has three states, idle before it is asked: loading, ready, failed; a failed one is loaded again by retry.
 //   6. the checksum is the SHA-256 of the content's JSON, the one the build's list writes.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
+import { ROOT } from '../../lib/roots.mjs';
+import { partsLoaderScript } from '../../../scripts/build/parts-loader.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { listParts } from '../../../scripts/build/parts.mjs';
 
-const LOADER_SOURCE = readFileSync(resolveSourceUrl('src/shared/features/loader.js'), 'utf8');
+const LOADER_SOURCE = partsLoaderScript(ROOT);
 const BASE = 'parts/';
 const LIST_URL = 'parts/parts.js';
 const SHA256_OF_ARRAY_1_2_3 = 'a615eeaee21de5179de080de8c3052c8da901138406ba71c38c032845f7d54f4';

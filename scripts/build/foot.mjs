@@ -6,7 +6,7 @@
 // tab with the leaving mark and words of the maker's link.
 import { openSourceFiles } from '../repository/source-files.mjs';
 import { join } from 'node:path';
-import { E } from './escape.mjs';
+import { E } from '../../src/shared/lib/escape.mjs';
 import { CROSS_PRODUCT_ROOT } from './places.mjs';
 import { warn } from './problems.mjs';
 
