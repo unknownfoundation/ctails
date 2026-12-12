@@ -38,7 +38,7 @@ npm run version:next -- [--since=<revision>] [--dry-run]
 
 After installing the pinned development tools with `npm ci`, install the pre-commit hook once per checkout with `npm run hooks`.
 
-The site check gate writes to `reports/checks/`, the test gate to `reports/tests/` and built-product acceptance to `reports/acceptance/`. [Testing](tests.md) explains how to select work, prepare built inputs and interpret the result.
+[Testing](tests.md) explains how to select work, prepare built inputs, find reports and interpret the result.
 
 <!-- Test Commands from scripts/generate/docs.mjs -->
 

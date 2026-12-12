@@ -4,7 +4,7 @@ Control labels, headings, notices and other interface words come from a product'
 
 ## Find a Word
 
-A key begins with a namespace, the name of its JSON file. The remaining segments name the entries inside it. A numeric segment selects a list item. An entry whose key starts with an underscore is a note.
+A key begins with a namespace. Use the JSON filename without its extension, with `common` for the family’s `control.json`. The remaining segments name the entries inside it. A numeric segment selects a list item. An entry whose key starts with an underscore is a note.
 
 | Example Key | Where to Edit It | Use |
 |---|---|---|
@@ -30,7 +30,7 @@ For example, to give Soup its own skip label, add the product key and value to t
 1. Open the [Soup page template](../../src/cloudsoup/views/page.mjs) and replace the skip link’s word key in both its text and its source mark.
 
    ```html
-   <a class="skip" href="#main" data-label="panel.exampleLabel">${T('panel.exampleLabel')}</a>
+   <a class="skip" href="#main" data-label="panel.exampleLabel">${renderWord("panel.exampleLabel")}</a>
    ```
 
 2. Build Soup and open its home page. Use Tab to focus the skip link and read the label.

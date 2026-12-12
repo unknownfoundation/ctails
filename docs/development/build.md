@@ -24,12 +24,12 @@ The site registry in `src/sites.mjs` names each site's browser and stylesheet en
 |---|---|---|
 | Pages | Local records, settings, locale words and templates | HTML for the product's registered pages. |
 | Styles | One entry of ordered CSS and token imports per stylesheet | esbuild bundles each entry in the declared cascade layer. |
-| Scripts | The registered browser modules beginning at the site's `src/<site>/app.mjs` | One browser script that works from a file address. |
+| Scripts | The registered browser modules beginning at the site's `src/<site>/app.mjs` | Browser bundles that work from a file address, including Forest's deferred board views. |
 | Distribution | An existing app distribution, product assets, shared files and declared resources. Forest also needs the parts list written during page rendering. | Keeps the files requested by the pages and any [loadable parts](../family/data.md#parts). Removes files outside the retained set. |
 
 Use the [product build](#build-a-product) from a fresh checkout. Run the distribution stage by itself after the earlier stages produce its inputs. For Forest, rerender the pages before repeating the resources stage. Pruning removes the parts list after reading it.
 
-Each site's page settings name its output addresses, cascade layer, loadable parts and extra resources. A stylesheet entry holds the ordered direct imports. Component stylesheets have no imports. Tokens are resolved in entry order before bundling. Forest also registers a separate browser entry for its deferred board views.
+Each site's page settings name its output addresses, cascade layer, loadable parts and extra resources. A stylesheet entry holds the ordered direct imports. Component stylesheets have no imports. Tokens are resolved in entry order before bundling. Forest bundles three screen stylesheets alongside its main stylesheet for components, the table and other screens.
 
 - Cloud Soup settings (`src/cloudsoup/pages/config.mjs`)
 - Cloud Balloon settings (`src/cloudballoon/pages/config.mjs`)

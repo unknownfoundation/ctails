@@ -30,7 +30,7 @@ The web search opens an ordinary search for a question assembled from the text o
 
 Pages load fonts, scripts and artwork from the site. They set no cookies and run no analytics. Quiz and game records stay in the browser. The sites are unofficial and carry that notice on every page. They use AWS marks as service labels, use English and omit prices. Services closed to new customers, ending or shut down stay out of quiz and game choices.
 
-Local records supply service facts, dates and counts. Locale keys supply the interface words. Every action works from the keyboard. A label or shape accompanies state colour. All readers see the same motion. [Interface Words](locales.md), Design System
+Local records supply service facts, dates and counts. Locale keys supply the interface words. Every action works from the keyboard. A label or shape accompanies state colour. See [acceptance](acceptance.md#every-site) for Forest’s card flight and lantern motion. [Interface Words](locales.md), Design System
 
 ## Page Metadata
 
@@ -40,7 +40,7 @@ The family template adds metadata to every page that requests no indexing, follo
 
 ## Shared Files
 
-The family holds assets, styles and browser behaviour used by more than one product, as well as its own drawings. The app manifest selects these files in build order. [Build Manifest](../development/build.md#build-manifest)
+The family holds assets, styles and browser behaviour used by more than one product, as well as its own drawings. The [build](../development/build.md#build-manifest) follows imports from the registered entries.
 
 | Place in `src/shared/` | Holds |
 |---|---|
@@ -52,6 +52,7 @@ The family holds assets, styles and browser behaviour used by more than one prod
 | `config/` | The shared press sound settings and the [AWS icon inventory](../../src/shared/config/aws-icon-files.json). |
 | `src/shared/interaction/`, `src/shared/sound/` and `src/shared/features/` | Keyboard, focus, clock, dialog and sound behaviour and the part loader. |
 | `storage-keys.json` | Browser keys, formats and storage owners. [Browser Storage](keeping.md) |
-| `lib/` | Random draws, offered sizes and page addresses shared by pages and tests. [Browser Data](data.md) |
+| `adapters/` | Random draws and [offered sizes](data.md#offered-sizes). |
+| `lib/` | [Page addresses](data.md#addresses-and-fragments) shared by pages and tests. |
 | `locales/` | Shared namespaces for [interface words](locales.md). |
 | `tokens/` | The space, type, radius and motion scale, palettes and component values. |

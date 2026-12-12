@@ -2,7 +2,7 @@
 
 These rules govern document names, form and ownership.
 
-- `document-name` — Name each document with one noun for its subject, drawn from the project's vocabulary: plural for a kind of thing, singular for one whole. Never use guide, notes, misc, conventions, standard or another word that does not name the subject. (review)
+- `document-name` — Name each document with one noun for its subject from the project’s vocabulary. Use the plural for a kind of thing and the singular for one whole. (review)
 - `document-form` — Use lists for parallel items, numbered lists for procedures and tables for lookup items with attributes. Use prose only where a list or table cannot serve. (review)
 - `document-present` — State current rules and supported behavior; keep dates, plans, progress steps and history in their own records. [documentation check; review]
 - `document-roles` — Name roles instead of paths, except names that are themselves the rule or locators the reader needs to act. Use universal words for universal rules. (review)

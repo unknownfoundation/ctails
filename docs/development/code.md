@@ -28,7 +28,7 @@ These rules govern values and settings.
 
 - `value-number-rule` — Distinguish legitimate structural or mathematical literals from numeric rules; preserve the latter's named ownership. (review)
 - `value-domain` — Give policy values, protocol identifiers, durations and visual values one constant, setting, token or registry; ordinary strings and self-explanatory structural values stay local. A value styles read is a token, which scripts may also read; a value only logic reads is a setting of the domain that reads it. (review)
-- `value-home` — Keep constants at their sole consumer; shared ones belong in the constants folder at the narrowest common sharing level (see [Source and proof tree](structure.md#source-and-proof-tree)). [scanner]
+- `value-home` — Keep constants at their sole consumer; shared ones belong in the constants folder at the narrowest common sharing level (see [Source and proof tree](structure.md#source-and-proof-tree)). (review)
 - `value-settings` — Use frozen constants in domain settings modules (.mjs), site/family config only across domains, external-tool config at root; page config holds output names and CSS layer. JSON is for generated records or externally consumed formats, not code settings. Describe a settings shape once and check it where its owning entry starts work; explain values with code comments. (review)
 - `value-variant` — Express a mode, game or site variant as settings read by shared logic, never as a branch on its name. (review)
 - `value-injection` — Pass settings to an engine as parameters; a manager imports its domain's settings module. (review)

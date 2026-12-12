@@ -22,7 +22,7 @@ A right jack skips the next seat in the current direction. A right queen lets yo
 
 Look for a free question in the card’s own band first. Then try lower bands from nearest to farthest, followed by higher bands in the same order. Unasked questions come before any answered question returns.
 
-After the effect, an empty hand wins. When a seat must draw and the last deck is spent, the game ends; an empty hand in that turn still wins. Fewer cards places higher, then more right answers. Seats still equal share a place. The result shows the reason, completed turns, game time and each seat’s turn time and answer counts.
+After the effect, an empty hand wins. When a seat must draw and the last deck is spent, the game ends; an empty hand in that turn still wins. Seats that emptied their hands place highest, then more right answers. Seats still equal share a place. The result shows the reason, completed turns, game time and each seat’s turn time and answer counts.
 
 Opening Rules holds both clocks. Back returns directly to play. End game on the table asks whether to keep playing, restart or leave; End game in Pause returns to game choice at once.
 

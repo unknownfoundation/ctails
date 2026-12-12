@@ -31,7 +31,7 @@ The deck and setup schemas give the exact nested fields, including the flag that
 | `id`, `name`, `cards` | [Area membership](../../data/cloudforest/schemas/deck/areas.schema.json) | String ID and label, plus an array of card ID strings. An empty array has no playable part. |
 | `id`, `area`, `service`, `topic` | Play record | Strings identifying the card, its area, service and topic. |
 | `suit`, `kind`, `family`, `rank`, `band`, `height`, `creature`, `ace_reason` | Play record | Physical suit, question kind and family, rank and classifications. The ace reason can be null. |
-| `rests_on`, `right`, `wrong`, `hasClue` | Play record | String arrays for evidence and right and wrong IDs. Boolean flags say whether a clue exists and whether the card's service is its answer, which leaves the card out of Collect. |
+| `rests_on`, `right`, `wrong`, `hasClue`, `stripHidden` | Play record | String arrays for evidence and right and wrong IDs. Boolean flags record whether a clue exists and whether to hide the service name before the answer. |
 | `choiceVersion`, `choiceLabels` | Play record | Choice format and the full map from right and wrong IDs to display labels. |
 | `id`, `prompt`, `answer`, `wrong_choices`, `explanation` | [Face](../../data/cloudforest/schemas/deck/pages.schema.json) | Card ID, prompt and answer objects, array of alternatives and explanation string. The prompt’s clue can be null. Each answer and alternative pairs a subject ID with its text. |
 | `quote`, `rests_on`, `service`, `stripIconOnly`, `thread` | Face | A nullable quotation, evidence pointers, a service object, a Boolean icon-only flag and evidence objects. A null service icon supplies no icon filename. |

@@ -44,7 +44,7 @@ npm run test:select -- HEAD^..HEAD
 The selector follows imports from unit files and looks up resource consumers in the build manifests. It also accounts for local data and registries that tests read without importing them. Prepare a built reference when the plan calls for one. Run the npm commands the selector prints, in the order it prints them; set `REFERENCE` to a prepared build when the plan calls for a comparison. The change plan can recommend the separate [Forest played-game command](../cloudforest/played-games.md).
 
 ```text
-npm run "check:<id>"
+npm run check -- <id>
 ```
 
 ```sh
@@ -147,12 +147,15 @@ Acceptance prints every address finding with its address, requested state, viewp
 | Flag | Effect |
 |---|---|
 | `--port=N` | The debugging port of the address suite's browser. |
-| `--skip-browser` | Leaves the address suite out; the line ends `ACCEPTED WITHOUT BROWSER`, never `ACCEPTED`. |
+| `--lanes=2` | With `all` and browser work enabled, runs address checks in two lanes with two consecutive debugging ports. Table reuses its lane's port after the address checks finish. |
+| `--skip-browser` | Skips the built-address, Look and Table steps. A passing run ends in `ACCEPTED WITHOUT BROWSER`. |
 | `--dry-run` | Prints the commands and runs none. |
 
 ## The Checks
 
 The installed pre-commit hook runs `npm run check` on the working tree, not just staged files. CI runs the same command on a clean checkout for pull requests, pushes to main and manual dispatches; a push to main first checks the version against the previous main tip. There is no pre-push hook.
+
+The full gate builds the site, then runs the aggregate checks, the assembled-site link check, and separate stages for unused code, spelling, imports and duplicates.
 
 The aggregate runs the checks that apply to the selected product, reports the checks that are out of scope, and continues after a failure. A nonzero exit or absent count line fails the run. A check can also fail if it reads none of a required input.
 
@@ -251,7 +254,7 @@ The weight check counts first-load resources and excludes fonts and images marke
 These runners observe different evidence. Use the built distribution for each affected app. For browser runs, put Chrome or Chromium on the command search path or point `CHROME` at its executable. The browser suite accepts a debugging port through `--port=N`. The Look and table suites also read their port from the environment for direct test-file runs. The Look and table suites share one Chrome port, so the browser runner passes `--test-concurrency=1` to Node itself and runs their files one at a time; a caller's own concurrency flag cannot lift it. `node scripts/test/browser.mjs <look|table|all> --dry-run` prints the Node arguments of each command it would run, as one JSON line each, and starts nothing.
 
 ```sh
-FOREST_BROWSER_PORT=9700 npm run browser:suite -- table
+npm run browser:suite -- table --port=9700
 ```
 
 | Runner | Evidence |
@@ -373,7 +376,7 @@ Exit `0` means the page comparison finishes, including when its list is empty. E
 
 Compare separately prepared ordinary and review builds. Set `--base` and `--candidate` to ordinary trees, and `--base-review` and `--candidate-review` to review trees. The historical reference can hold its review builds in their original layout. The base review tree supplies the registered addresses, Forest review links and delivered CSS census. The sample includes phone and desktop widths, light and dark themes, dimension-query neighbours, pointer and scrollbar profiles, colour and motion preferences, a local calendar zone and ordinary-build probes. The comparator measures pixels, visible text, element order, focus and page extents at the registered arrival. Container-query viewport neighbours do not prove the actual container crossing. Use the original frames runner for scroll sweeps.
 
-Use the [comparison command](commands.md#two-tree-comparisons) to list and save the sample and census before capture. With `--ids` select explicit frame IDs; with `--check-paths` pair the prepared paths without opening Chrome. For replay comparisons, capture two independent self runs with `--fingerprint` and pass their receipts as `--first` and `--second`. A whole admission of five paired comparisons of 2,464 frames each, the existing Soup frame sample and focused probes is estimated at 80–110 minutes with eight browser slots; the real duration depends on the machine.
+Use the [comparison command](commands.md#two-tree-comparisons) to list and save the sample and census before capture. With `--ids` select explicit frame IDs; with `--check-paths` pair the prepared paths without opening Chrome. For replay comparisons, capture two independent self runs with `--fingerprint` and pass their receipts as `--first` and `--second`.
 
 Exit `0` means the selected work matched, `1` means different, `2` means incomplete (including absent captures), and `3` means invalid input. Inspect the receipt's compared and population counts; a path-only or list run proves no browser captures. Differing frames retain both PNGs and document observations beside the receipt.
 

@@ -23,7 +23,7 @@ The acceptance log keeps the child output and tags each address finding with its
 5. At both widths, each window action fits its label and padding. A single action meets the right edge of the text column. Two meet its left and right edges. Three stay on one row with equal gaps between them. Check that the divider spans the content above the actions. Forest and Balloon setup choices stretch across their fields.
 6. Each line of a button label is centred on the face. A link that wraps in a sentence uses a line height of 1.9 with a full selection and focus treatment on each line. Compare the painted fragments while the link is selected and focused.
 7. Check that each service icon uses its registered artwork at full strength. Where the design calls for a frame, check the rendered corners, backing and containment at both widths. Judge the finish of the frame by eye.
-8. Links to AWS documentation carry no "#" fragment. The product links in the family bar share the current tab. Links leaving the project open a new tab.
+8. Links to AWS documentation carry no "#" fragment. Check the family bar against the [family navigation rules](contract.md#common-page-frame). Links leaving the project open a new tab.
 9. "Search the web" reads exactly so, ink on a white face, with the face, height, states and focus of its neighbouring link buttons; no tooltip, no magnifying glass, no vendor's sign; it opens a new tab; its address comes from the family generator as one short plain question.
 10. The Soup footer keeps Terms beside About this page as long as the pair fits.
 11. In Balloon, Space outside a field or another control presses Next question after a right, wrong or timed-out answer (FR.29).
@@ -38,7 +38,7 @@ The acceptance log keeps the child output and tags each address finding with its
 20. The family bar names CTales and keeps the products and sound switch in view. Check the phone layout through 40 rem of bar width and the horizontal layout above it.
 
 ## Cloud Soup
-- AWS page at the title and the pricing page at Cost use Soup’s square Mark. The numbered source list shows domain, ellipsis and filename. At 360 the domain and ellipsis stay together on the first line. Keep the filename whole where it fits and prefer path boundaries, periods, underscores and changes of case when it is wider than the line. The number column fits two digits and a closing parenthesis with one list gap before the address.
+- Check source placement against the [family contract](contract.md#evidence). The numbered source list shows domain, ellipsis and filename. At 360 the domain and ellipsis stay together on the first line. Keep the filename whole where it fits and prefer path boundaries, periods, underscores and changes of case when it is wider than the line. The number column fits two digits and a closing parenthesis with one list gap before the address.
 - The title plate and tile wear the group’s colour. Soup supplies its own cycle for area and group marks. Rules is green, Parts blue, Choosing crimson and Cost yellow.
 - Search the web uses ink on a white Mark beside each subheading’s plate and flows below when it needs another line.
 - The side menu: the areas, then the open area's services with icons at one level, no arrows, each icon fitting its row.

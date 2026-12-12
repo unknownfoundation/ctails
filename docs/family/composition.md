@@ -11,7 +11,7 @@ A page sends an action with its time to the quiz or table. The quiz advances its
 | Start | The sitting receives its drawn questions, choice order, rules and start time. | The table receives effective rules, a stock of cards and a seeded random source. |
 | Draw | The quiz follows its draw and refill rules for the selected pools. [Quiz Rules](../cloudballoon/rules/quiz.md) | The table prepares stock for the selected game. [Forest Configuration](../cloudforest/config.md) |
 | Time | Each question receives the duration chosen in setup. The quiz settles elapsed time and expiry. | The table settles active play and holds time under a cover, such as Pause or a hidden tab. |
-| Keep | Right answer IDs persist between sittings. [Answer History](keeping.md#answer-history) | Right answer IDs, settings and a validated checkpoint persist. A resumed table opens paused. [Browser Storage](keeping.md) |
+| Keep | [Answer history](keeping.md#answer-history) | [Browser storage](keeping.md) |
 
 The family supplies shared sound, keyboard dispatch and focus.
 
@@ -25,11 +25,11 @@ The Node tests exercise quiz and table rules with supplied time and reproducible
 
 ## Forest Table Setup
 
-On **Choose a game**, an available game opens **Set the table**. Setup updates the offer as the player makes choices. Pressing Start opens play on the same page when the selected cards can support the table. [Forest Setup](../cloudforest/overview.md#set-the-table)
+See [Forest Setup](../cloudforest/overview.md#set-the-table) for how a player gets from game choice to play.
 
 ## Forest Table Clock
 
-A game starts the clock with the action its rules define. The page updates the question heading as play advances and shows a warning as the time left crosses an [answer clock](../cloudforest/config.md#answer-clock) threshold; the time of an answer is chosen once, in the setup, and no control adds to it. Resume requires a visible table with only its pause cover.
+See the [answer clock settings](../cloudforest/config.md#answer-clock) for timing and warnings. The page updates the question heading as play advances. Resume requires a visible table with only its pause cover.
 
 The acting seat’s plate shows the current action. A completed game opens the [standings and answer review](../cloudforest/overview.md#play-and-resume).
 
@@ -37,7 +37,7 @@ The acting seat’s plate shows the current action. A completed game opens the [
 
 This metadata identifies the delivered dataset.
 
-- Each site's exported source.json carries `fingerprint`, the delivered revision; the game embeds it in saved tables and checks it on restore; the other sites carry provenance metadata.
+- Each site’s exported `source.json` carries the export’s `fingerprint`. Forest derives a separate fingerprint from the game records it reads. Forest stores that fingerprint in saved tables and compares it on restore.
 - The game’s [played-game fingerprint](../cloudforest/played-games.md) identifies runner inputs.
 
 ## Page Composition

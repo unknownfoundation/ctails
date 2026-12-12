@@ -10,7 +10,7 @@ Cloud Forest is a set of card games about AWS services for one to four players s
 |---|---|
 | [Last card](rules/last-card.md) | Empty your hand to win. |
 | [Ladder](rules/ladder.md) | Answer the cards in your hand to reach the top. |
-| [Collect](rules/collect.md) | Fill the list of five service entries with cards in your hand. |
+| [Collect](rules/collect.md) | Fill your list of three, four or five services with cards from your hand. |
 | [Flash cards](rules/flash.md) | Pick a board card and answer its question. Finish with the most points. |
 
 ## Set the Table

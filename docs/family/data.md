@@ -35,9 +35,9 @@ The pool is the full set of eligible records. Answer histories affect draw order
 
 For example, a first size of `25` with a step of `20` from a lower bound of `20` gives `25, 40, 60, 80, 100` when the pool and upper bound reach `100`. The first size override changes the first choice. The remaining choices follow the size interval.
 
-| Pool Size | What the Page Offers |
+| Pool Size | What the Shared Sizing Rule Offers |
 |---|---|
-| Below the first size | The whole pool, with the size control absent. |
+| Below the first size | No sizes. |
 | From the first size to below the next step | The first size as a line of text. |
 | From the next step | The first size and each available step up to the pool and the upper bound. |
 

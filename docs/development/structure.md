@@ -72,18 +72,18 @@ These rules govern dependencies and responsibility.
 
 - `import-owner` — Never mutate an exported object's state outside its owning module. (review)
 - `import-inert` — Loading a module establishes declarations only; the owning entry starts work. (review)
-- `import-source` — Reach browser code by imports from its entry, CSS by imports from its single entry, and settings by module imports. The builder knows only the root site registry. No source paths in builders, pages or settings except registry entry paths; name public output addresses once in page settings and the data folder in one constant. (review)
+- `import-source` — Reach browser code by imports from its registered entries and each stylesheet by imports from its entry. The builder gets site entry paths from the root site registry. Page readers name their own record, settings and schema inputs. Name public output addresses once in page settings and the data folder in one constant. (review)
 - `import-syntax` — Use syntax natively supported at the configured browser boundary. (review)
 - `import-browser` — Browser code (site and family, including engine, features, adapters and shared code) never imports Node built-ins, build tools or Node services. [tool]
 - `import-engine` — Engine imports stay in the engine, site constants or pure family modules. Supply time, random draws and data as inputs; browser globals, storage, timers, clock and random reads, adapters and views stay outside. [tool; review for purity]
-- `import-constants` — Constant declarations may import only constants at the same or higher sharing level; use literals and built-in operations, no behavior or environmental reads. [tool; review for declarations]
+- `import-constants` — Constant declarations may import only constants at the same or higher sharing level; use literals and built-in operations, no behavior or environmental reads. [layer scanner blocks imports from files classified as constants. Review checks declarations and sharing levels.]
 - `import-feature` — Features import their own files, the site's engine, adapters, shared code, constants, config and family. (review)
-- `import-adapter` — Adapters import their own files, engine, constants, shared code, config and family. [tool for managers and views; review]
+- `import-adapter` — Adapters import their own files, engine, constants, shared code, config and family. [import check blocks site-level adapters from importing that site’s managers or views. Review checks other imports.]
 - `import-shared` — Site shared code imports itself or family. (review)
 - `import-tool` — Tool parts import within their part or upward to tool shared code and constants, then cross-tool shared code and constants. No sibling tool or part imports; no downward dependency. (review)
-- `import-view` — No view imports its manager. [tool]
+- `import-view` — No view imports its manager. [import check covers site-level views and managers. Review checks feature-local paths.]
 - `import-site` — No cross-site or family-to-site imports. [tool]
-- `import-cycle` — No cyclic dependencies. [tool]
+- `import-cycle` — No cyclic dependencies. [browser bundler checks the graph reachable from each browser entry. Review checks other graphs.]
 - `import-delivered` — No shipped code imports proof fixtures or development tools. [tool]
 - `import-role` — Managers decide from state, connecting presses, keys, addresses, storage and timers to rules and view updates; views draw supplied values without event wiring, product rules, storage, clocks or timers. (review)
 

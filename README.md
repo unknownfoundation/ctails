@@ -17,7 +17,7 @@ npm run build
 
 Other commands: [Commands](docs/development/commands.md), [Testing](docs/development/tests.md), [Build](docs/development/build.md).
 
-Capture a Cloud Forest table and its layout guides with `scripts/look/capture-table-layout.mjs`. Its arguments and an example are in [Review Tools](docs/development/tests.md#review-tools).
+See [Review Tools](docs/development/tests.md#review-tools) to capture a Cloud Forest table with its layout guides.
 
 ## Licences
 
