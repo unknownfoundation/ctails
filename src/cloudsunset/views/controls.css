@@ -18,6 +18,6 @@
   margin: calc(var(--stroke) / -2) 0 0 calc(var(--bar-plus) / -2); border-radius: var(--r-round); background: var(--ink);
 }
 .group-knob::after { transform: rotate(var(--knob-turn)); }
-details[open] > summary .group-knob::after { transform: rotate(0deg); }
 
 .group-knob::after { transition: transform var(--d-2) var(--e-out); }
+details[open] > summary .group-knob::after { transform: rotate(0deg); }

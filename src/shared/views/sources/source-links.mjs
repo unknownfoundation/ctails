@@ -28,7 +28,7 @@ function readSourceWord(word, key) {
   return value;
 }
 
-function buildLinkLabel(key, word, escape) {
+function buildLinkLabel(key, word, escapeHtml) {
   const template = readSourceWord(word, key);
   if (!Object.hasOwn(LABEL_FIELDS, key)) return { label: template, attributes: '' };
   const fields = LABEL_FIELDS[key];
@@ -36,11 +36,11 @@ function buildLinkLabel(key, word, escape) {
     if (!Object.hasOwn(fields, slot)) throw new Error('Unknown source word slot ' + key + ': ' + slot);
     return readSourceWord(word, fields[slot].label);
   });
-  return { label, attributes: ` data-label-fill="${escape(JSON.stringify(fields))}"` };
+  return { label, attributes: ` data-label-fill="${escapeHtml(JSON.stringify(fields))}"` };
 }
 
-function prepareSourceLinkName({ source, key, word, escape }) {
-  const { label: visible, attributes } = key ? buildLinkLabel(key, word, escape) : { label: source.name, attributes: '' };
+function prepareSourceLinkName({ source, key, word, escape: escapeHtml }) {
+  const { label: visible, attributes } = key ? buildLinkLabel(key, word, escapeHtml) : { label: source.name, attributes: '' };
   if (typeof visible !== 'string' || !visible.trim() || (key && !source.name?.trim())) {
     throw new Error('Missing source link name for ' + source.address);
   }
@@ -49,34 +49,34 @@ function prepareSourceLinkName({ source, key, word, escape }) {
   return { visible, attributes, label };
 }
 
-export function renderSourceLink({ source, className, key, word, escape, nameRef, hrefRef, renderText }) {
-  const { visible, attributes, label } = prepareSourceLinkName({ source, key, word, escape });
+export function renderSourceLink({ source, className, key, word, escape: escapeHtml, nameRef, hrefRef, renderText }) {
+  const { visible, attributes, label } = prepareSourceLinkName({ source, key, word, escape: escapeHtml });
   const text = className === 'section-source' ? '' : renderText
-    ? renderText(visible, escape) : key
-    ? `<span data-label="${escape(key)}"${attributes}>${escape(visible)}</span>`
-    : source.ref ? `<span data-field="${escape(source.ref)}">${escape(visible)}</span>` : `<span>${escape(visible)}</span>`;
-  const provenance = source.standsOn ? ` data-stands-on="${escape(source.standsOn)}"` : '';
-  const nameField = nameRef ? ` data-field-aria="${escape(nameRef)}"` : '';
-  const markLabel = className === 'section-source' && key ? ` data-label-aria="${escape(key)}"` : '';
+    ? renderText(visible, escapeHtml) : key
+    ? `<span data-label="${escapeHtml(key)}"${attributes}>${escapeHtml(visible)}</span>`
+    : source.ref ? `<span data-field="${escapeHtml(source.ref)}">${escapeHtml(visible)}</span>` : `<span>${escapeHtml(visible)}</span>`;
+  const provenance = source.standsOn ? ` data-stands-on="${escapeHtml(source.standsOn)}"` : '';
+  const nameField = nameRef ? ` data-field-aria="${escapeHtml(nameRef)}"` : '';
+  const markLabel = className === 'section-source' && key ? ` data-label-aria="${escapeHtml(key)}"` : '';
   const addressLabel = className === 'source-list-link' ? (source.isFullAddress ? ' data-address-path="full"' : ' data-address-path') : '';
-  const addressField = hrefRef ? ` data-href-field="${escape(hrefRef)}"` : '';
-  return `<a class="${className}"${addressLabel}${markLabel}${addressField} href="${escape(resolveSourcePageAddress(checkSourceAddress(source.address)))}" target="_blank" rel="noopener" aria-label="${escape(label)}"${provenance}${nameField}>${text}${SOURCE_MARK}</a>`;
+  const addressField = hrefRef ? ` data-href-field="${escapeHtml(hrefRef)}"` : '';
+  return `<a class="${className}"${addressLabel}${markLabel}${addressField} href="${escapeHtml(resolveSourcePageAddress(checkSourceAddress(source.address)))}" target="_blank" rel="noopener" aria-label="${escapeHtml(label)}"${provenance}${nameField}>${text}${SOURCE_MARK}</a>`;
 }
 
-function renderSourceMark({ source, word, escape }) {
-  return renderSourceLink({ source, key: source.label, word, escape, nameRef: source.nameRef, className: 'section-source' });
+function renderSourceMark({ source, word, escape: escapeHtml }) {
+  return renderSourceLink({ source, key: source.label, word, escape: escapeHtml, nameRef: source.nameRef, className: 'section-source' });
 }
 
-export function renderNamedSourceLink({ source, word, escape }) {
-  return renderSourceLink({ source, key: source.label, word, escape, nameRef: source.nameRef, className: 'source-link' });
+export function renderNamedSourceLink({ source, word, escape: escapeHtml }) {
+  return renderSourceLink({ source, key: source.label, word, escape: escapeHtml, nameRef: source.nameRef, className: 'source-link' });
 }
 
 export function renderSourceLinks({ cards = [], namedCards: shouldNameCards = cards.length > 1, awsPage, announcement, migrationGuide, webSearch,
-  compact: isCompact = false, large: isLarge = false, word, escape }) {
+  compact: isCompact = false, large: isLarge = false, word, escape: escapeHtml }) {
   const sources = listAnswerSources({ cards, namedCards: shouldNameCards, awsPage, announcement, migrationGuide }).filter(([source]) => source);
   const links = [];
   for (const [source, key] of distinctSourcePages(sources, ([source]) => source)) {
-    links.push(renderSourceLink({ source, key, word, escape, nameRef: source.nameRef, className: 'source-link' }));
+    links.push(renderSourceLink({ source, key, word, escape: escapeHtml, nameRef: source.nameRef, className: 'source-link' }));
   }
   const sourcesDrawn = links.length;
   if (webSearch) links.push(webSearch);
@@ -84,7 +84,7 @@ export function renderSourceLinks({ cards = [], namedCards: shouldNameCards = ca
   return links.length ? '<div class="source-links' + variant + '">' + links.join('') + '</div>' : '';
 }
 
-export function renderSectionSources({ pages, word, escape }) {
-  const links = [...distinctSourcePages(pages)].map(source => renderSourceMark({ source, word, escape }));
+export function renderSectionSources({ pages, word, escape: escapeHtml }) {
+  const links = [...distinctSourcePages(pages)].map(source => renderSourceMark({ source, word, escape: escapeHtml }));
   return links.length ? '<span class="section-source-links">' + links.join('') + '</span>' : '';
 }

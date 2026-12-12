@@ -3,6 +3,7 @@ import '../build/node-version.mjs';
 import { reviewBuildEnvironment, reviewQuerySource } from '../build/review-addresses.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hasGitTree, requireBuildManifest, resolveScratchParent } from '../build/places.mjs';
@@ -11,6 +12,11 @@ const SITE_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const UNIT_FOLDER = 'tests/unit';
 const TEST_SUFFIX = '.test.mjs';
 const BUILD_SUFFIX = '.build.mjs';
+// Test files run a few at a time so a whole suite never holds most of the machine's memory,
+// and never more than the machine's cores leave beside the runner itself.
+const MOST_TEST_FILES_AT_ONCE = 4;
+const TEST_FILE_CONCURRENCY = Math.max(1, Math.min(MOST_TEST_FILES_AT_ONCE, availableParallelism() - 1));
+export const TEST_CONCURRENCY_FLAG = '--test-concurrency=' + TEST_FILE_CONCURRENCY;
 
 export function discoverIntegrationTests(root) {
   return discoverTests(root, 'tests/integration', [TEST_SUFFIX, BUILD_SUFFIX]);
@@ -132,7 +138,7 @@ async function main([suite, ...flags]) {
     if (suite !== 'unit' && build === 0) {
       files.push(...discoverIntegrationTests(SITE_ROOT));
     }
-    const tests = files.length ? run(process.execPath, ['--test', '--test-reporter=tap', ...files.sort()], env) : 0;
+    const tests = files.length ? run(process.execPath, ['--test', '--test-reporter=tap', TEST_CONCURRENCY_FLAG, ...files.sort()], env) : 0;
     return build || tests;
   };
   return suite === 'unit' || prepared ? exercise() : withReviewBuilds(exercise);

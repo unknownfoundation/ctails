@@ -4,7 +4,7 @@ import {describe,it} from 'node:test';
 import {lastCardTable} from './sheet-table.mjs';
 
 const cone=['number','cone'], leaf=['number','leaf'];
-function winningPosition(size,index,kind='number'){
+function winningPosition(size,index,_kind='number'){
   const match=lastCardTable({seats:size});
   const seats=match.arrange({hands:Array.from({length:size},(_,i)=>i===index?[cone]:[cone,leaf]),stock:[leaf,cone]});
   match.table.turnSeat=seats[index];

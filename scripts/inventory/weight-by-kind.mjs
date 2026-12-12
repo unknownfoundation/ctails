@@ -40,8 +40,8 @@ function readHtml(file) {
   const kinds = new Map();
   const count = (kind, raw) => kinds.set(kind, (kinds.get(kind) ?? 0) + bytes(raw));
   const tokens = new RegExp(HTML_TOKEN);
-  let at = 0, from = 0, section = '(head)', token;
-  while ((token = tokens.exec(text))) {
+  let at = 0, from = 0, section = '(head)';
+  for (let token = tokens.exec(text); token; token = tokens.exec(text)) {
     const [raw, tag] = token;
     count('text', text.slice(at, token.index));
     count(tag ? '<' + tag.toLowerCase() + '>' : raw.startsWith('<!--') ? 'comment' : 'declaration', raw);

@@ -2,7 +2,7 @@
   function drawReport(result) {
     const view = reportView({ result, questions: sitting.questions, services: servicesInPlay, say, word: say, render: renderSourceLinks, escape: escapeHtml });
     $('.missed', end).innerHTML = view.missed;
-    $$('.e-up', end).forEach(element => put(element, 'end.right', { count: result.right }));
+    $$('.e-up', end).forEach(element => { put(element, 'end.right', { count: result.right }); });
     put($('.e-miss', end), 'end.review', { count: result.missed.length });
   }
   function showEnd(result, isQuiet) {

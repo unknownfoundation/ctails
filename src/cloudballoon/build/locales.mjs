@@ -8,7 +8,7 @@ import { escapeHtml as E } from '../../../scripts/build/escape.mjs';
 import { CATALOGUE_LABELS } from './read-catalogue.mjs';
 
 const SLOT = /\{(\w+)\}/g;
-const GAP_MARK = /\[[^\[\]]+: [^\[\]]+\]/g;
+const GAP_MARK = /\[[^[\]]+: [^[\]]+\]/g;
 
 const { ABOUT, used, find: localeWord, ownWords } = wordsOf(join(SITE_SOURCE_FOLDER, 'locales'), SOURCE_ROOT);
 const PAGE_KEYS = { 'next-question': 'question.next' };

@@ -10,7 +10,7 @@ const SPACE = /\s+/g;
 const BOUNDARY = /[\p{L}\p{M}\p{N}_]/u;
 const NO_FACTS = new Map();
 
-export const normalized = value => value.replace(SPACE, ' ').trim();
+const normalized = value => value.replace(SPACE, ' ').trim();
 
 export function indexFacts(values) {
   const byFirstWord = new Map();

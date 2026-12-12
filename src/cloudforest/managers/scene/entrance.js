@@ -4,16 +4,16 @@
     var groups = $$('.fband, .frow, .forest-side', setup);
     function start(g) {
       g.classList.add('m-grow');
-      window.setTimeout(function () { g.classList.remove('m-grow'); }, ms('--dur-grow'));
+      window.setTimeout(() => { g.classList.remove('m-grow'); }, ms('--dur-grow'));
     }
     if (!('IntersectionObserver' in window)) { groups.forEach(start); return; }
-    var seen = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { seen.unobserve(e.target); start(e.target); } });
+    var seen = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { seen.unobserve(e.target); start(e.target); } });
     });
-    groups.forEach(function (g) { seen.observe(g); });
+    groups.forEach((g) => { seen.observe(g); });
   }
   // a logo outside a link replays its star on a press (one inside a link leaves the page)
-  if (setup) $$('.mh-logo:not(a .mh-logo)').forEach(logo => logo.addEventListener('click', () => twinkle(logo)));
+  if (setup) $$('.mh-logo:not(a .mh-logo)').forEach(logo => { logo.addEventListener('click', () => twinkle(logo)); });
   // with no logo named, the page's opening replays the catalogue's large one
   function twinkle(logo = setup && $('.mh-large .mh-logo', setup)) {
     if (!logo) return;

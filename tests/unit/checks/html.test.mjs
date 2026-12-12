@@ -32,6 +32,17 @@ describe('parse', () => {
     assert.deepEqual(node.attributes, { a: '1 > 0', b: 'two', c: 'three', d: '' });
   });
 
+  it('records the name line and raw value range of each attribute', () => {
+    const html = '<img\n SRC=\n  "/a"\n alt="text">';
+    const [image] = elementsOf(html, 'img');
+    const { src, alt } = image.attributeLocations;
+    assert.equal(src.line, 2);
+    assert.equal(src.valueLine, 3);
+    assert.equal(html.slice(src.start, src.end), '/a');
+    assert.equal(alt.line, 4);
+    assert.equal(html.slice(alt.start, alt.end), 'text');
+  });
+
   it('reads an empty quoted attribute as an empty value and goes on to the next', () => {
     const [node] = elementsOf('<p a="" b=\'\' c="x">y</p>', 'p');
     assert.deepEqual(node.attributes, { a: '', b: '', c: 'x' });

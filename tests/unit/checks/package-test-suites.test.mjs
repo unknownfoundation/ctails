@@ -342,7 +342,7 @@ it('N011 names missing, repeated and wrong-product files in the real acceptance 
   const planned = (runnerSource, files) => {
     const result = acceptancePlan(runnerSource, files);
     assert.equal(result.status, 0, result.stderr + result.stdout);
-    const unit = result.stdout.match(/^cloudsoup unit: node --test --test-reporter=tap (.+)$/m);
+    const unit = result.stdout.match(/^cloudsoup unit: node --test --test-reporter=tap --test-concurrency=\d+ (.+)$/m);
     assert.ok(unit, result.stdout);
     return unit[1].split(' ');
   };

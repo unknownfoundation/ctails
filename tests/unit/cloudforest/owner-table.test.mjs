@@ -143,7 +143,7 @@ it('one moss cloud stands at the stump’s top-left and one, the front one, at t
   const clouds=[...walk(moss)].filter(node=>node.name==='use');
   const x=clouds.map(cloud=>Number(/translate\((\d+) /.exec(cloud.attributes.transform)[1]));
   assert.equal(x.filter(left=>left<600).length,1);
-  assert.deepEqual(clouds.filter((cloud,index)=>x[index]>600).map(cloud=>cloud.attributes.class),['m-front']);
+  assert.deepEqual(clouds.filter((_cloud,index)=>x[index]>600).map(cloud=>cloud.attributes.class),['m-front']);
 });
 
 it('Escape with nothing open over the table pauses it and from the pause plays on; another window keeps Escape',()=>{
@@ -182,7 +182,7 @@ it('RM.03 Escape pause and resume return focus to the same card after the hand r
     sendPlay:()=>{position.covers=['pause'];document.activeElement={};},
     resumePlaying:()=>{position.covers=[];},
   };
-  const escape=runInNewContext(read('managers/table/focus.js')+toggle+`
+  const pressEscape=runInNewContext(read('managers/table/focus.js')+toggle+`
     visiblePlayTarget=element=>Boolean(element);
     focusPlay=element=>record(element);
     () => {
@@ -191,7 +191,7 @@ it('RM.03 Escape pause and resume return focus to the same card after the hand r
       if (tablePauseFocus) restoreTableFocus();
     }
   `,{...sandbox,record:element=>restored.push(element)});
-  escape();
+  pressEscape();
   assert.equal(restored[0],remounted);
   assert.deepEqual(position.covers,[]);
 });
@@ -233,10 +233,10 @@ it('a joker’s corner is a star alone, on Last card and Collect, while its spok
   const {renderLastCardFace:lastCardFace}=await import(resolveSourceUrl(new URL('views/table/last-card-face.mjs',app)));
   const {collectFace}=await import(resolveSourceUrl(new URL('views/table/collect-face.mjs',app)));
   const word=key=>({'card.jokerMark':'★','card.joker':'Joker'})[key] ?? key;
-  const escape=text=>String(text);
+  const escapeHtml=text=>String(text);
   const last=lastCardFace({id:'j1',rank:'joker',kind:'joker',artId:'moth'},
-    {deck:{playSuits:['cone','leaf']},rule:{},word,suitWord:()=>'card.jokerArt.moth',escape});
-  const collect=collectFace({id:'j2',kind:'joker',rank:'joker',artId:'moth'},{word,suitWord:()=>'',escape});
+    {deck:{playSuits:['cone','leaf']},rule:{},word,suitWord:()=>'card.jokerArt.moth',escape:escapeHtml});
+  const collect=collectFace({id:'j2',kind:'joker',rank:'joker',artId:'moth'},{word,suitWord:()=>'',escape:escapeHtml});
   for (const face of [last,collect]) {
     const corner=face.match(/<span class="corner">(.*?)<\/span><span class="field">/)[1];
     assert.match(corner,/^<b class="rk"[^>]*>★<\/b>$/);

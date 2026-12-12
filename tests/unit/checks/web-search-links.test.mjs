@@ -54,7 +54,6 @@ describe('built Search the web links', () => {
       'src/shared/views/sources/web-search-config.mjs':
         'export const WEB_SEARCH_ENABLED=true; export const WEB_SEARCH_URL_PREFIX='+JSON.stringify(WEB_SEARCH_URL_PREFIX),
       'src/cloudsunset/build.json':{},
-      'dist/cloudsunset/index.html':'<p>Register</p>',
       'dist/cloudsunset/index.html':link,
       'src/cloudsunset/managers/dist/example.js':JSON.stringify(href),
     }),['cloudsunset']);

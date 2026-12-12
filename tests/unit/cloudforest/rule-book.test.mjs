@@ -105,7 +105,7 @@ describe('site rule book', () => {
     const {table} = doAction(engine,start,'play',{id:action.id});
     assert.equal(table.question.choices.length,4);
     assert.ok(table.question.choices.includes('answer'));
-    assert.equal(engine.validate({...table,question:{...table.question,choices:table.question.choices.filter((choice,index) => index !== 0)}}),false);
+    assert.equal(engine.validate({...table,question:{...table.question,choices:table.question.choices.filter((_choice,index) => index !== 0)}}),false);
   });
 
   it('A reachable short card fails before a game starts', () => {
@@ -117,7 +117,7 @@ describe('site rule book', () => {
   it('The playable table has individual seats only', () => {
     const book = ruleBook();
     assert.deepEqual(book.games.ladder.seats,[1,2,3,4]);
-    for (const id of ['last-card','flash','ladder','collect']) {
+    for (const _id of ['last-card','flash','ladder','collect']) {
     }
   });
 

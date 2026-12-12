@@ -58,7 +58,7 @@
     const missed = report(sitting).missed.map(miss => sitting.questions.find(question => question.id === miss.id));
     dispatch({ type: 'retry', choiceOrders: shuffleChoices(missed, random) });
   });
-  $$('.again', end).forEach(button => button.addEventListener('click', () => dispatch({ type: 'again' })));
+  $$('.again', end).forEach(button => { button.addEventListener('click', () => dispatch({ type: 'again' })); });
   function returnToQuizHome(event) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

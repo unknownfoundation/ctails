@@ -14,7 +14,6 @@
 import { basename, join, posix } from 'node:path';
 import { lstatSync, readdirSync } from 'node:fs';
 import { pathExists, ROOT, ALL_APPS, APPS, only, rel, read, walk, localPath, report } from './lib.mjs';
-import { PUBLIC_PRODUCTS } from '../build/places.mjs';
 import { REPORT_FOLDERS } from '../test/report-run.mjs';
 import { BUG_REPORT, CALENDAR_DATE, OPEN_TASK, PROJECT_HISTORY } from './mentions/prose.mjs';
 
@@ -37,7 +36,7 @@ const SCRIPT_CALL = /\bnpm (?:run(?:-script)? ([a-z][\w:-]*)|(test)(?![\w:-]))/g
 const KEY_COLUMN = /^\| (?:Key|File or Key|Declaration|Example Key) \|/;
 const FIELD_KEY = /`[a-zA-Z_$][\w$.-]*`/g;
 const CASE_STEPS = /^\| Scene \| Opens At \| Steps \|/;
-const STEP_SELECTOR = /((?:Press|into|Set) )`(?:[.#\[]|[a-z]+(?=[:\[]))[^\x60]*`/g;
+const STEP_SELECTOR = /((?:Press|into|Set) )`(?:[.#[]|[a-z]+(?=[:[]))[^\x60]*`/g;
 const BY_EXAMPLE = new Set(['docs/repository/conventions.md', 'docs/repository/glossary.md']);
 const REQUIRED_GUIDES = ['docs/repository/build.md', 'docs/cloudforest/played-games.md'];
 const reportFolders = new Set(Object.values(REPORT_FOLDERS));
@@ -205,11 +204,11 @@ function heldTo(doc) {
     if (RELEASE_INSTRUCTIONS.test(line.replace(AWS_WORKFLOWS, ''))) {
       findings.push(`${path}:${index + 1}: release and hosting instructions belong outside the site documentation`);
     }
-    const marker = /^ {0,3}(\`{3,}|~{3,})/.exec(line)?.[1];
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
     if (marker && !fence) { fence = marker; continue; }
     if (marker && fence && marker.startsWith(fence)) { fence = undefined; continue; }
     if (fence) continue;
-    const prose = line.replace(/\`[^\`]*\`/g, '');
+    const prose = line.replace(/`[^`]*`/g, '');
     for (const match of prose.matchAll(MARKDOWN_LINK)) {
       const [, inlineAngle, inline, referenceAngle, reference] = match;
       checkLink(path, index + 1, inlineAngle ?? inline ?? referenceAngle ?? reference, runnable, isEditLink(prose, match));

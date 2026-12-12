@@ -91,3 +91,70 @@ export const PLANTS = [
   plant('a static import of another host', '', ['app.js:1: loads import x from "https://cdn.example/m.js from another host'], { assets: { 'app.js': 'import x from "https://cdn.example/m.js";' } }),
   plant('a drawing file that links another host', '', ['<image> href loads https://cdn.example/i.png from another host'], { assets: { 'logo.svg': '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://cdn.example/i.png"/></svg>' } }),
 ];
+
+// Delivery laws do not depend on the held scope of the other judgements.
+const machineFolders = ['Users/reader/file', 'private/work', 'tmp/build', 'var/cache', 'opt/tool'].map(folder => '/' + folder);
+const machinePaths = [...machineFolders, 'C:/project', '~/project', 'file:///folder/page'];
+const homePath = '/' + 'home/reader/project';
+export const DELIVERY_PLANTS = [
+  plant('decoded js values', '', [
+    "app.js:1: machine path " + "/" + "home/reader; keep machine folders out of delivered files",
+    "app.js:2: machine path " + "/" + "home/reader; keep machine folders out of delivered files",
+    "app.js:3: machine path " + "/" + "home/reader; keep machine folders out of delivered files",
+    "app.js:4: root path /photo.svg; use a relative address",
+    "app.js:6: root path /photo.svg; use a relative address",
+    "app.js:7: bare package specifier example; keep packages out of delivered files",
+    "app.js:8: names node_modules; keep packages out of delivered files",
+  ], { assets: { 'app.js': "const folder = '\\u002fhome/reader';\nconst second = '\\x2fhome/reader';\nconst template = `\\u{2f}home/reader`;\nfetch('\\/photo.svg');\nfetch('\\\n/photo.svg');\nimport('\\u0065xample');\nconst packageName = '\\x6eode_modules/example';" } }),
+  plant('lawful decoded js paths', '', [], { assets: { 'app.js': "fetch('\\x2e\\x2fphoto.svg');\nimport('\\x2f\\x2fexample.test/asset.js');\nconst relative = '\\x2e\\x2e\\x2fhome/reader';" } }),
+  plant('decoded markup values', "<p>&#47;home/reader</p>\n<p>&#x2f;home/reader</p>\n<p>&sol;home/reader</p>\n<img src='&sol;photo.svg'>\n<p>node&lowbar;modules/example</p>\n<p>&#10; &sol;home/reader</p>", [
+    "index.html:8: machine path " + "/" + "home/reader; keep machine folders out of delivered files",
+    "index.html:9: machine path " + "/" + "home/reader; keep machine folders out of delivered files",
+    "index.html:10: machine path " + "/" + "home/reader; keep machine folders out of delivered files",
+    "index.html:11: root path /photo.svg; use a relative address",
+    "index.html:12: names node_modules; keep packages out of delivered files",
+    "index.html:13: machine path " + "/" + "home/reader; keep machine folders out of delivered files",
+  ]),
+  plant('lawful decoded markup paths', "<a href='&period;&period;&sol;home/reader'>read</a>\n<a href='&sol;&sol;example.test/home/reader'>read</a>"),
+  plant('decoded css values', '', [
+    "app.css:1: root path /photo.svg; use a relative address",
+    "app.css:2: root path /theme.css; use a relative address",
+    "app.css:3: root path /photo.svg; use a relative address",
+    "app.css:4: machine path " + "/" + "home/reader; keep machine folders out of delivered files",
+    "app.css:5: names node_modules; keep packages out of delivered files",
+  ], { assets: { 'app.css': "@media print { .x { background: u\\72l('/photo.svg'); } }\n@im\\70ort '\\2f theme.css';\n.x { background: url(\\2f photo.svg); }\n.x::after { content: '\\2f home/reader'; }\n.x::after { content: 'node\\5f modules'; }" } }),
+  plant('lawful decoded css paths', '', [], { assets: { 'app.css': "@im\\70ort '\\2e /theme.css';\n.x { background: u\\72l('\\2f \\2f example.test/photo.svg'); }\n.x { background: url(\\2e \\2e \\2f home/reader); }" } }),
+  plant('a package folder in the delivered page', '<script src="../node_modules/example/main.js"></script>', ['index.html:8: names node_modules; keep packages out of delivered files']),
+  plant('bare imports in a delivered script', '', [
+    'app.js:1: bare package specifier example;',
+    'app.js:2: bare package specifier @scope/example;',
+    'app.js:3: bare package specifier example/feature;',
+    'app.js:4: bare package specifier side-effect;',
+  ], { assets: { 'app.js': 'import x from "example";\nimport("@scope/example");\nexport { x } from "example/feature";\nimport "side-effect";' } }),
+  plant('a machine folder in prose', `<p>See ${homePath}</p>`, [`index.html:8: machine path ${homePath}; keep machine folders out of delivered files`]),
+  plant('machine paths in a delivered script', '', machinePaths.map((path, index) => `app.js:${index + 1}: machine path ${path};`), {
+    assets: { 'app.js': machinePaths.map(path => JSON.stringify(path)).join('\n') },
+  }),
+  plant('root addresses in page links and resources', [
+    '<a href="/page">Read</a>', '<img src="/image.svg" alt="">', '<img srcset="a.svg 1x, /double.svg 2x" alt="">',
+    '<form action="/submit"></form>', '<div style="background: url(/image.svg)"></div>',
+  ].join('\n'), [
+    'index.html:8: root path /page;', 'index.html:9: root path /image.svg;', 'index.html:10: root path /double.svg;',
+    'index.html:11: root path /submit;', 'index.html:12: root path /image.svg;',
+  ]),
+  plant('root addresses in styles, scripts and the loader list', '', [
+    'app.css:1: root path /image.svg;', 'app.css:2: root path /theme.css;',
+    'app.js:1: root path /module.js;', 'app.js:2: root path /dynamic.js;', 'app.js:3: root path /record.json;',
+    'parts.js:1: root path /part.js;',
+  ], { assets: {
+    'app.css': '.a { background: url("/image.svg") }\n@import "/theme.css";',
+    'app.js': 'import "/module.js";\nimport("/dynamic.js");\nfetch("/record.json");',
+    'parts.js': 'window.CTales.parts.declare([{"name":"part","file":"/part.js"}]);',
+  } }),
+  plant('relative addresses, links to other hosts and the file scheme alone', '<a href="//example.test/home/path">A link</a><img src="../var/image.svg" alt="">', [], {
+    assets: {
+      'app.js': '// works from file:// as from a host\nimport x from "./module.js";\nimport("../module.js");\nimport("https://example.test/module.js");\nfetch("records.json");',
+      'app.css': '@import url("theme.css"); .a { background: url(../image.svg) }',
+    },
+  }),
+];

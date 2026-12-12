@@ -70,7 +70,7 @@ function wordsOf(ownDir, root) {
 // a word of the family's own locales by its key, for the family's shared markup (the bar), which no site's front reads
 let family;
 // the family's word whole (a string, or { one, many }), or its one form
-const crossProductWordsTree = (key) => at(family ??= read(join(CROSS_PRODUCT_ROOT, 'locales')), key);
+const crossProductWordsTree = (key) => { family ??= read(join(CROSS_PRODUCT_ROOT, 'locales')); return at(family, key); };
 function crossProductWord(key, root) {
   const w = root === undefined ? crossProductWordsTree(key) : at(read('src/shared/locales', root), key);
   return w === undefined ? undefined : form(w);

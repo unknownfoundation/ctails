@@ -1,0 +1,35 @@
+{
+  "minTokens": 50,
+  "minLines": 5,
+  "mode": "mild",
+  "format": [
+    "javascript"
+  ],
+  "pattern": "**/*.{js,mjs}",
+  "ignore": [
+    "**/data/**",
+    "**/dist/**",
+    "**/docs/**",
+    "**/node_modules/**",
+    "**/cloudballoon/adapters/core.js",
+    "**/cloudforest/board-page.js",
+    "**/unit/cloudforest/last-card-table-fixture.mjs",
+    "**/unit/cloudforest/collect-table-fixture.mjs",
+    "**/unit/cloudforest/flash-table-fixture.mjs"
+  ],
+  "reporters": [
+    "console",
+    "json"
+  ],
+  "noGitignore": false,
+  "failOnEmpty": true,
+  "path": [
+    "scripts",
+    "tests",
+    "src"
+  ],
+  "noColors": true,
+  "noTips": true,
+  "threshold": 0.35375982042648707,
+  "absolute": true
+}

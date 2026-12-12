@@ -123,7 +123,8 @@ export function buildReviewTable(gameId,params) {
 
 export function packReviewPosition(table,fields) {
     return Object.fromEntries(Object.entries(table).map(([key,value]) => {
-      const choices = fields[key] ??= [];
+      let choices = fields[key];
+      if (choices == null) { choices = []; fields[key] = choices; }
       const text = JSON.stringify(value);
       let index = choices.findIndex(entry => JSON.stringify(entry) === text);
       if (index<0) index = choices.push(value)-1;
@@ -140,7 +141,8 @@ export function buildReviewTables(rows) {
     if (page !== 'cloudforest/index.html' || !Object.hasOwn(modules,gameId) || parameters.has('step') || parameters.get('screen') === 'setup' ||
         !['state','screen','turn','critter',SEATS_QUERY].some(k => parameters.has(k))) continue;
     const table = buildReviewTable(gameId,parameters);
-    const group = groups[gameId] ??= {fields:{},positions:{}};
+    let group = groups[gameId];
+    if (group == null) { group = {fields:{},positions:{}}; groups[gameId] = group; }
     parameters.sort();
     const key=gameId===GAME.lastCard?address:parameters.toString();
     group.positions[key] = packReviewPosition(table,group.fields);

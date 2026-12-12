@@ -1,0 +1,215 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "assist": {
+    "enabled": false
+  },
+  // The two excluded entry fragments have lawful top-level returns inside their assembled functions; Biome cannot parse them in isolation.
+  "files": {
+    "includes": [
+      "src/**/*.{js,mjs,css,json}",
+      "scripts/**/*.{js,mjs,css,json}",
+      "tests/**/*.{js,mjs,css,json}",
+      "package.json",
+      "biome.jsonc",
+      "!!dist",
+      "!!data",
+      "!!node_modules",
+      "!!.tmp",
+      "!src/cloudballoon/adapters/core.js",
+      "!src/cloudforest/board-page.js"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "linter": {
+    "rules": {
+      "complexity": {
+        "noAdjacentSpacesInRegex": "error",
+        "noArguments": "error",
+        "noBannedTypes": "error",
+        "noCommaOperator": "error",
+        "noEmptyTypeParameters": "error",
+        // Twenty permits ordinary branching while exposing functions with nested decisions.
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 20
+          }
+        },
+        // Sixty body lines permit a cohesive routine without treating file length as function length.
+        "noExcessiveLinesPerFunction": {
+          "level": "error",
+          "options": {
+            "maxLines": 60
+          }
+        },
+        "noExtraBooleanCast": "error",
+        "noFlatMapIdentity": "error",
+        "noImportantStyles": "error",
+        "noRedundantDefaultExport": "error",
+        "noStaticOnlyClass": "error",
+        "noThisInStatic": "error",
+        "noUselessCatch": "error",
+        "noUselessConstructor": "error",
+        "noUselessContinue": "error",
+        "noUselessEmptyExport": "error",
+        "noUselessEscapeInRegex": "error",
+        "noUselessFragments": "error",
+        "noUselessLabel": "error",
+        "noUselessLoneBlockStatements": "error",
+        "noUselessRename": "error",
+        "noUselessStringRaw": "error",
+        "noUselessSwitchCase": "error",
+        "noUselessTernary": "error",
+        "noUselessThisAlias": "error",
+        "noUselessTypeConstraint": "error",
+        "noUselessUndefinedInitialization": "error",
+        "useArrowFunction": "error",
+        "useDateNow": "error",
+        "useFlatMap": "error",
+        "useIndexOf": "error",
+        // Equivalent computed and literal property access is not itself a defect.
+        "useLiteralKeys": "off",
+        "useMathMinMax": "error",
+        "useNumericLiterals": "error",
+        "useOptionalChain": "error",
+        "useRegexLiterals": "error",
+        "useSimpleNumberKeys": "error"
+      },
+      "correctness": {
+        // The lexical readers use [^] to match every code unit, including newlines.
+        "noEmptyCharacterClassInRegex": "off",
+        "noGlobalDirnameFilename": "error",
+        "noUndeclaredDependencies": "error",
+        "noUndeclaredVariables": "error",
+        "noUnresolvedImports": "error",
+        "noUnusedFunctionParameters": "error",
+        "noUnusedImports": "error",
+        "noUnusedLabels": "error",
+        "noUnusedPrivateClassMembers": "error",
+        "noUnusedVariables": "error",
+        "useImportExtensions": "error",
+        "useJsonImportAttributes": "error",
+        "useParseIntRadix": "error"
+      },
+      "performance": {
+        "noAccumulatingSpread": "error",
+        "noDynamicNamespaceImportAccess": "error",
+        "noReExportAll": "error",
+        "useDomNodeTextContent": "error"
+      },
+      "preset": "recommended",
+      "security": {
+        // The rule does not cover ordinary script URL strings; destination checks govern assembled markup.
+        "noScriptUrl": "off"
+      },
+      "style": {
+        "noCommonJs": "error",
+        // The render contract and mutation reporter legitimately use default exports.
+        "noDefaultExport": "off",
+        "noDescendingSpecificity": "error",
+        "noNonNullAssertion": "error",
+        // Normalizing an input binding is not itself a defect.
+        "noParameterAssign": "off",
+        "useArrayLiterals": "error",
+        "useConst": "error",
+        "useDeprecatedReason": "error",
+        "useErrorCause": "error",
+        "useExponentiationOperator": "error",
+        "useExportType": "error",
+        // Naming is governed separately.
+        "useFilenamingConvention": "off",
+        "useImportType": "error",
+        "useImportsFirst": "error",
+        "useLiteralEnumMembers": "error",
+        // Naming is governed separately.
+        "useNamingConvention": "off",
+        "useNodeAssertStrict": "error",
+        "useNodejsImportProtocol": "error",
+        "useShorthandFunctionType": "error",
+        // String concatenation and templates are a style choice, not a defect.
+        "useTemplate": "off",
+        // Calling built-in Error and constructing it are equivalent.
+        "useThrowNewError": "off",
+        "useThrowOnlyError": "error",
+        // Trim aliases are equivalent operations.
+        "useTrimStartEnd": "off"
+      },
+      "suspicious": {
+        "noAlert": "error",
+        "noApproximativeNumericConstant": "error",
+        "noCatchAssign": "error",
+        "noConfusingLabels": "error",
+        "noConfusingVoidType": "error",
+        "noConstEnum": "error",
+        "noConstantBinaryExpressions": "error",
+        "noDeprecatedImports": "error",
+        "noDeprecatedMediaType": "error",
+        "noDocumentCookie": "error",
+        "noDuplicateDependencies": "error",
+        "noDuplicateEnumValues": "error",
+        "noDuplicateFields": "error",
+        "noEmptyBlock": "error",
+        "noExplicitAny": "error",
+        "noExtraNonNullAssertion": "error",
+        // Node test options { only: true } and { skip: true } escape the focus and skip rules.
+        "noFocusedTests": "error",
+        "noForIn": "error",
+        "noGlobalIsFinite": "error",
+        "noGlobalIsNan": "error",
+        "noImportCycles": "error",
+        "noIrregularWhitespace": "error",
+        "noOctalEscape": "error",
+        "noProto": "error",
+        "noPrototypeBuiltins": "error",
+        "noQuickfixBiome": "error",
+        "noRedundantUseStrict": "error",
+        "noSkippedTests": "error",
+        "noSuspiciousSemicolonInJsx": "error",
+        "noTemplateCurlyInString": "error",
+        "noTsIgnore": "error",
+        "noUnusedExpressions": "error",
+        "noUselessEscapeInString": "error",
+        "noUselessRegexBackrefs": "error",
+        "noVar": "error",
+        "useAdjacentOverloadSignatures": "error",
+        "useBiomeIgnoreFolder": "error",
+        "useDefaultSwitchClauseLast": "error",
+        "useErrorMessage": "error",
+        "useGoogleFontDisplay": "error",
+        "useIsArray": "error"
+      }
+    }
+  },
+  // Classic parts share bindings in the assembled function: per-file binding checks cannot resolve them. Implicit missing bindings and import cycles between parts are outside Biome's reach.
+  "overrides": [
+    {
+      "includes": [
+        "src/**/*.js"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUndeclaredVariables": "off",
+            "noUnusedFunctionParameters": "off",
+            "noUnusedImports": "off",
+            "noUnusedVariables": "off"
+          },
+          "style": {
+            "useConst": "off"
+          },
+          "suspicious": {
+            "noVar": "off"
+          }
+        }
+      }
+    }
+  ],
+  "vcs": {
+    "clientKind": "git",
+    "enabled": true,
+    "root": ".",
+    "useIgnoreFile": true
+  }
+}

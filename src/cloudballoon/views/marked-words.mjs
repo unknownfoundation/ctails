@@ -6,7 +6,7 @@ export function fillMarkup(template, slots) {
   });
 }
 
-export function labelAttributes(key, fill, escape) {
-  return ' data-label="' + escape(key) + '"' +
-    (fill ? ' data-label-fill="' + escape(JSON.stringify(fill)) + '"' : '');
+export function labelAttributes(key, fill, escapeHtml) {
+  return ' data-label="' + escapeHtml(key) + '"' +
+    (fill ? ' data-label-fill="' + escapeHtml(JSON.stringify(fill)) + '"' : '');
 }

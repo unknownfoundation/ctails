@@ -1,14 +1,14 @@
 /* The name links to the card; the neighbouring button opens its details without leaving the area. */
 .row-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
 .row-text { min-width: 0; }
-.js .row:not(.is-open) .row-card, html:not(.js) .brief-row .row-line, .brief-row.is-open .row-line { display: none; }
+.area-view .row-card { background: var(--paper); }
+.brief-row.is-open .row-line, html:not(.js) .brief-row .row-line, .js .row:not(.is-open) .row-card { display: none; }
 .area-view .rows { margin-top: var(--s-5); max-width: var(--page-w); }
 .row-head { gap: var(--s-1) var(--s-3); min-block-size: var(--choice-h); padding: var(--s-2) var(--s-3); cursor: pointer; border-radius: var(--r-2); }
 .row-btn { min-inline-size: var(--target); max-inline-size: 100%; }
 [data-product="cloudsoup"] .row-btn:has(.plus) { --press-padding: 0; }
 .area-view .row-name { font-family: var(--face-display); font-weight: var(--w-head); }
 .area-view .rows > .pr { --button-face-display: block; --press-padding: 0; }
-.area-view .row-card { background: var(--paper); }
 /* Wrapped heading lines retain the spacing the display face needs. */
 [data-product="cloudsoup"] .row .row-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--control-gap); line-height: var(--lh-head); }
 [data-product="cloudsoup"] .row .row-line { color: var(--l-ink); line-height: var(--lh-wrap); }

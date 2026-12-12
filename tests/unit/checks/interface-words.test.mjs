@@ -23,8 +23,8 @@ const PLANTS = {
     "node.append('Appended text', document.createTextNode('Created text'));",
   ].join('\n'),
   'src/sample/components/heading.mjs': [
-    'export const heading = title => `<h2>Template text ${title}</h2>`;',
-    'export const option = active => `<li>${active ? "Conditional text" : ""}</li>`;',
+    `export const heading = title => \`<h2>Template text \${title}</h2>\`;`,
+    `export const option = active => \`<li>\${active ? "Conditional text" : ""}</li>\`;`,
     'export const image = `<img alt="Component image" title="Component title">`;',
   ].join('\n'),
   'src/sample/components/heading.html': '<h1>Component markup</h1><input placeholder=Search>',
@@ -64,7 +64,7 @@ test('WC.02 identical letters pass from a record and fail when written as a lite
     'src/sample/components/card.mjs': [
       'import cards from "../../data/cards.json" with {type: "json"};',
       'const [card] = cards;',
-      'export const markup = `<h2 title="${card.name}">${card.line}</h2><span>${cards.length}</span>`;',
+      `export const markup = \`<h2 title="\${card.name}">\${card.line}</h2><span>\${cards.length}</span>\`;`,
       'node.textContent = card.line; node.title = player.name;',
       'node.className = "card-title"; node.setAttribute("aria-labelledby", "card-title");',
       '// node.textContent = "A comment";',

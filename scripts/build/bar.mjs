@@ -34,7 +34,7 @@ const SPACE = ' ';
 // the words a mark names: keys with a space between, each whole or a name's first word or the rest of it
 function wordsOf(mark) {
   return mark.split(SPACE).map((key) => {
-    const [, whole, part] = PART.exec(key) || [, key];
+    const [, whole, part] = PART.exec(key) || [undefined, key];
     const w = crossProductWord(whole);
     if (w === undefined) { warn(`the bar names the word "${whole}", which the family's locales do not hold`); return ''; }
     if (!part) return w;
@@ -64,9 +64,9 @@ function bar(page, { banner = false, used = null } = {}) {
   };
   const out = openSourceFiles().read(TEMPLATE, 'utf8').replace(COMMENT, '')
     .replace(HOLDS_PARTS, holders)
-    .replace(ARIA, (all, mark) => ` aria-label="${E(wordsOf(mark))}"`)
-    .replace(/ data-word-href="([^"]+)"/g, (all, key) => ` href="${E(wordsOf(key))}"`)
-    .replace(WORD, (all, open, tag, mark, close, space, text, after, end) => {
+    .replace(ARIA, (_all, mark) => ` aria-label="${E(wordsOf(mark))}"`)
+    .replace(/ data-word-href="([^"]+)"/g, (_all, key) => ` href="${E(wordsOf(key))}"`)
+    .replace(WORD, (_all, open, _tag, mark, close, space, text, after, end) => {
       // The template can leave a gap after a word split across spans.
       const before = text ? space : '';
       return `${wordsIn({ open, mark, close, before, used })}${text ? after : space}${end}`;

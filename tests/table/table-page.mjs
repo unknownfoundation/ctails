@@ -38,7 +38,7 @@ export async function pressRulesLink(page,selector,game) {
   assert.deepEqual(page.errors(),[],selector);
 }
 
-export const defaultHeight = width => width === PHONE_WIDTH ? PHONE_HEIGHT : DESKTOP_HEIGHT;
+const defaultHeight = width => width === PHONE_WIDTH ? PHONE_HEIGHT : DESKTOP_HEIGHT;
 
 export async function openTable(page,query,width,height = defaultHeight(width)) {
   assert.ok(await page.load(forestIndex.href+query,{width,height,wait:LOAD_WAIT,origin:forestOrigin}),query);

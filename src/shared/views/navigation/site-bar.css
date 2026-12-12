@@ -48,13 +48,13 @@ body:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) {
 
 /* Wordmark masks use em units. The names remain in the markup for screen readers and copying. */
 .fam-name { font-size: var(--fam-name-size, var(--t-1)); white-space: nowrap; }
+.fam-cloud { font-weight: var(--text-w); }
+.fam-word { font-weight: var(--label-w); }
 .fam-name > .fam-cloud, .fam-name > .fam-word { display: inline-block; block-size: calc(var(--wm-h) * 1em); vertical-align: calc(var(--wm-d) * 1em);
   overflow: hidden; text-indent: var(--text-away); background: currentColor;
   -webkit-mask: var(--wm) no-repeat 0 0 / 100% 100%; mask: var(--wm) no-repeat 0 0 / 100% 100%; }
 .fam-name > .fam-cloud { --wm: var(--wm-cloud); inline-size: calc(var(--wm-cloud-w) * 1em); margin-inline-end: calc(var(--wm-sp) * 1em); }
 .fam-name > .fam-word { --wm: var(--wm-word); inline-size: calc(var(--wm-word-w) * 1em); }
-.fam-cloud { font-weight: var(--text-w); }
-.fam-word { font-weight: var(--label-w); }
 
 /* the far end: the maker's name and the sound's button; a button is round and a full target wide */
 .fam li.fam-end { margin-inline-start: auto; gap: var(--s-1); align-items: center; }

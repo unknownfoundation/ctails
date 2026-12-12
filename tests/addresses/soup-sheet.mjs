@@ -26,7 +26,7 @@ const CONTROL_SIZE = { well: 24, menuIcon: 20, menuWell: 26, menuRadius: 6, butt
 const TABLE_PADDING = { block: 12, inline: 16 };
 const KIND_COUNT = 4;
 
-export function measureSoupSheet(tolerance) {
+function measureSoupSheet(tolerance) {
   const find = selector => document.querySelector(selector);
   const all = selector => [...document.querySelectorAll(selector)];
   const style = (node, pseudo) => getComputedStyle(node, pseudo);

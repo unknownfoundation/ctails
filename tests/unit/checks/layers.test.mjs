@@ -13,7 +13,7 @@ const CROSS_PRODUCT_ROOT = 'src/shared/';
 const CLEAN_FILES = {
   [APP + 'consts/keys.mjs']: 'export const KEYS = Object.freeze(["Enter"]);',
   [APP + 'lib/day.mjs']: 'import { time } from "../../shared/lib/time.mjs"; export const day = (now, random) => time(new Date(now)) + random();',
-  [APP + 'components/reading.mjs']: 'import { day } from "../lib/day.mjs"; export const reading = text => `<p>${text}</p>`;',
+  [APP + 'components/reading.mjs']: `import { day } from "../lib/day.mjs"; export const reading = text => \`<p>\${text}</p>\`;`,
   [APP + 'features/open.mjs']: 'import { reading } from "../components/reading.mjs"; document.body.innerHTML = reading(Date.now());',
   [APP + 'build/records.mjs']: 'import { readFileSync } from "node:fs"; export const records = path => JSON.parse(readFileSync(path));',
   [CROSS_PRODUCT_ROOT + 'lib/time.mjs']: 'export const time = date => date.getTime();',
@@ -33,7 +33,7 @@ const CROSSINGS = [
   ['LY.02 library reads random through an optional property', APP + 'lib/plant.mjs', 'export const draw = Math?.["random"];', 'Math.random'],
   ['LY.02 library takes the random source by destructuring', APP + 'lib/plant.mjs', 'export const { random: draw } = Math;', 'Math.random'],
   ['LY.02 library reads entropy through crypto', APP + 'lib/plant.mjs', 'export const id = crypto.randomUUID();', 'crypto'],
-  ['LY.02 library reads a browser global in a template slot', APP + 'lib/plant.mjs', 'export const text = `at ${document.title}`;', 'document'],
+  ['LY.02 library reads a browser global in a template slot', APP + 'lib/plant.mjs', `export const text = \`at \${document.title}\`;`, 'document'],
   ['LY.02 library imports a feature', APP + 'lib/plant.mjs', 'import "../features/open.mjs";', 'features/open.mjs'],
   ['LY.02 library re-exports a component', APP + 'lib/plant.mjs', 'export { reading } from /* source */ "../components/reading.mjs";', 'components/reading.mjs'],
   ['LY.02 library imports a build reader', APP + 'lib/plant.mjs', 'import { records }\n  from "../build/records.mjs";', 'build/records.mjs'],

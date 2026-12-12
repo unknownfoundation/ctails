@@ -17,7 +17,7 @@ const CHECK = 'source-links';
 const EXCEPTIONS = 'scripts/check/source-links';
 const DOCUMENT_ORIGIN = 'https://family.invalid';
 
-function documentName(site, file) {
+function documentName(_site, file) {
   return file.slice('dist/'.length);
 }
 

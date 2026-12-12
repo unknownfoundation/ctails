@@ -28,7 +28,7 @@ describe('The sitting', () => {
     assert.deepEqual(result.events,[{type:'started',scope:'A',n:2,ids:['q0','q1'],durationMs:30000},
       {type:'questionOpened',id:'q0',position:1,roundLength:2,choiceOrder:['a','b','c']}]);
     assert.equal(result.state.index,0); assert.equal(result.state.height,0);
-    const {step}=await subject();
+    const {step: _step}=await subject();
     const twenty=open(start,20,{seconds:120});
     assert.equal(twenty.events[0].durationMs,120000);
     assert.throws(() => open(start,1,{seconds:15}), /time/i);

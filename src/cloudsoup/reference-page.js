@@ -20,11 +20,11 @@
   var RETURNING_TYPES = ['back_forward', 'reload'];
   var navigation = performance.getEntriesByType('navigation')[0];
   var isReturning = !!navigation && RETURNING_TYPES.indexOf(navigation.type) !== -1;
-  var $ = function (s, element) { return (element || d).querySelector(s); };
-  var $$ = function (s, element) { return Array.prototype.slice.call((element || d).querySelectorAll(s)); };
+  var $ = (s, element) => (element || d).querySelector(s);
+  var $$ = (s, element) => Array.prototype.slice.call((element || d).querySelectorAll(s));
 
-  var css = function (name) { return getComputedStyle(root).getPropertyValue(name).trim(); };
-  var px = function (name) {
+  var css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+  var px = (name) => {
     var tokenValue = css(name), numericValue = parseFloat(tokenValue);
     return /rem$/.test(tokenValue) ? numericValue * parseFloat(getComputedStyle(root).fontSize) : numericValue;
   };
@@ -38,7 +38,7 @@
   var narrow = window.matchMedia(getComputedStyle(d.documentElement).getPropertyValue('--q-narrow').trim());
 
   var mastheadElement = $('#mast'), sideMastheadSlot = $('.side-column-top'), phoneMastheadSlot = $('.phone-head-masthead'), slot = $('.search-slot'), app = $('.app');
-  var hasSelection = function () { var s = window.getSelection && window.getSelection(); return !!(s && s.toString()); };
+  var hasSelection = () => { var s = window.getSelection?.(); return !!(s?.toString()); };
 
   // the element of the view an anchor names: a thing inside the view; none for no anchor, the view itself or a thing
   // the view does not hold

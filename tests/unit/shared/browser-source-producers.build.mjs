@@ -114,8 +114,9 @@ describe('browser source producers', () => {
     const { renderBrowserSources } = await import('../../../scripts/check/source-links/producers.mjs');
     const site = 'cloudforest';
     const { pages, assets } = readDist(site);
-    const original = 'return answerSourceRow(c,{word,knowsWord,escape,render:renderSourceLinks,webSearch,large:true});';
-    const planted = 'return webSearch ? renderSourceLinks({webSearch,word,escape}) : ' + original.slice('return '.length);
+    assert.doesNotThrow(() => renderBrowserSources({ site, pages, assets }));
+    const original = 'return answerSourceRow(c,{word,knowsWord,escape: escapeHtml,render:renderSourceLinks,webSearch,large:true});';
+    const planted = 'return webSearch ? renderSourceLinks({webSearch,word,escape: escapeHtml}) : ' + original.slice('return '.length);
     const altered = assets.map(asset => {
       if (!asset.file.endsWith('/board-views.js')) return asset;
       assert.equal(asset.text.split(original).length, 2);

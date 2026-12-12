@@ -5,7 +5,6 @@ import { createTableEngine as tableEngine } from '../../../src/cloudforest/engin
 import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
 
 const OPENING_HAND_SIZE = 6;
-export const HAND_LIMIT = 12;
 const ANSWER_SECONDS = 60;
 export const ANSWER_MS = ANSWER_SECONDS * 1000;
 

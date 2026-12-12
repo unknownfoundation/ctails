@@ -86,7 +86,7 @@ it('S1.09 every landing face stays transparent through its own delay and flight,
   const hands=[{id:'whole'},{id:'clipped',box:{left:-10,right:90}}];
   const seam=dealFlights({hands,onFlight:(record,delay)=>flights.push([record.id,delay]),
     onFace:(record,frames,timing)=>masks.push([record.id,Array.from(frames,frame=>frame.opacity),timing])});
-  const deal=runInNewContext(read('managers/scene/table-motion.mjs')+'\nmoveToSlots',{...seam,window:{matchMedia:()=>({matches:false})},
+  const deal=runInNewContext(read('managers/scene/table-motion.js')+'\nmoveToSlots',{...seam,window:{matchMedia:()=>({matches:false})},
     getComputedStyle:()=>({getPropertyValue:()=>100}),soundOn:false,ms:token=>token==='--dur-deal'?200:100});
   await deal(hands.map(card=>card.id),'deal');
   assert.deepEqual(masks.map(([id])=>id),['whole','clipped']);

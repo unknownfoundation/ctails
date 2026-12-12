@@ -1,5 +1,6 @@
 :is(.frow, .forest-side, .fband) use[href="#fir"] { transform-box: fill-box; transform-origin: 50% 100%; --far: 3; }
 :is(.frow, .forest-side, .fband) :is(.fr-back, .pine-back) { --far: 0; }
+:is(.frow, .forest-side) use { stroke-width: 8; stroke-linejoin: round; }
 :is(.frow, .forest-side, .fband) use:nth-child(3n + 1) { --k: 0; }
 :is(.frow, .forest-side, .fband) use:nth-child(3n + 2) { --k: 1; }
 :is(.frow, .forest-side, .fband) use:nth-child(3n) { --k: 2; }
@@ -38,7 +39,6 @@
 .frow, .forest-side { display: none; position: absolute; z-index: -1; inset-block-end: 0; pointer-events: none; }
 .fr-back { fill: var(--glass-out); stroke: var(--glass-out); }
 .fr-front { fill: var(--cloud); stroke: var(--cloud); }
-:is(.frow, .forest-side) use { stroke-width: 8; stroke-linejoin: round; }
 @scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
   .frow { display: block; inset-inline: 0; inline-size: 100%; block-size: var(--frow-h); }
 }
@@ -55,7 +55,7 @@
 .m-light .dark { display: block; }
 .m-light .hand > li, .m-light .top-card { opacity: 0; }
 .m-light:not(.m-lit) .heap .lantern { --f1: var(--ff-off); --f2: var(--ff-off); --f3: var(--ff-off); --f4: var(--ff-off); --f5: var(--ff-off); --f6: var(--ff-off); --glass: var(--glass-out); }
-.m-light:not(.m-lit) .rays { opacity: 0; }
 :is(.frow, .forest-side, .fband).m-grow use[href="#fir"] { animation: fir-grow var(--grow-one) var(--e-out) calc(var(--grow-step) * (var(--k) + var(--far))) both; }
 .m-lit .dark { animation: dark-lift var(--dur-lit) var(--e-in-out) both; }
 .m-lit .rays { animation: rays-widen var(--dur-lit) var(--e-out) both; }
+.m-light:not(.m-lit) .rays { opacity: 0; }

@@ -83,6 +83,8 @@ An app's build reader opens and validates its records, configuration or locales.
 
 The ordered script parts form a single browser bundle that also works from disk. The first app part supplies values shared by the remaining parts. Shared browser features belong in the family when the apps use them the same way.
 
+In `src/`, `.js` names a classic part joined by the build, without module declarations; `.mjs` names an ES module whether or not the build also joins it. The `script-kinds` check derives the joined parts from the build inputs and checks both extensions.
+
 Code that also runs in tests can join a browser bundle. Keep DOM access in features, pass in environmental values that rules need and keep Node services out of the bundle. Use relative named imports from earlier manifest parts. A part can import from its own folder. An app feature can also import from its library, and an app component can import from its library or its other components. The build removes the supported module declarations and rejects other imports, exports and duplicate top-level names.
 
 ### Native Semantics

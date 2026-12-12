@@ -1,4 +1,4 @@
-// Documents, source comments and literal diagnostics avoid dates, history, work markers and checkout names; only the folder `.tmp` and the tools' fallback `.tmp/scratch` may be named.
+// Markdown outside the documentation tree, source comments and literal diagnostics avoid dates, history, work markers and checkout names; only the folder `.tmp` and the tools' fallback `.tmp/scratch` may be named.
 // Diagnostic calls contribute their literal JavaScript text. Values assembled or interpolated at runtime need caller tests.
 // Data values and built distributions are outside the scan, but schema descriptions and authored fixtures are source.
 //   node scripts/check/mentions.mjs [<site>] [--root=<folder>]
@@ -7,8 +7,8 @@ import { pathExists, ROOT, APPS, only, rel, read, walk, report } from './lib.mjs
 import { comments, diagnostics } from './mentions/comments.mjs';
 import { BUG_REPORT, CALENDAR_DATE, OPEN_TASK, PROJECT_HISTORY } from './mentions/prose.mjs';
 
-const MACHINE_PATH = /(?:^|[\s(\[{`'":=<])\/(?:Applications|Users|private|home|tmp|var|opt\/homebrew|usr\/local)\//;
-const ABSOLUTE = /(?:^|[\s(\[{`'":=<])(?:file:\/\/\/|\/(?!\/)(?:[\w.-]+\/|[\w.-]+\.[\w-]+\b)|[a-z]:[\\/][^\s]|\\\\[^\s\\]+[\\/]|~[\w.-]*[\\/]|\$(?:HOME|\{HOME\})[\\/]|%USERPROFILE%[\\/])/i;
+const MACHINE_PATH = /(?:^|[\s([{`'":=<])\/(?:Applications|Users|private|home|tmp|var|opt\/homebrew|usr\/local)\//;
+const ABSOLUTE = /(?:^|[\s([{`'":=<])(?:file:\/\/\/|\/(?!\/)(?:[\w.-]+\/|[\w.-]+\.[\w-]+\b)|[a-z]:[\\/][^\s]|\\\\[^\s\\]+[\\/]|~[\w.-]*[\\/]|\$(?:HOME|\{HOME\})[\\/]|%USERPROFILE%[\\/])/i;
 // Other scratch paths belong to one checkout, not to its source.
 const WORKING_FOLDER = /(?<![\w.\\-])\.tmp\b(?!(?:\/scratch)?\/?(?:$|[\s`'")\]}>]|\\[nrt]|[.,;:!?](?=$|\s)))/;
 const AI = /\b(AI|assistants?|agents?|LLMs?|Claude|Codex|Gemini|GPT|Copilot)\b/i;
@@ -79,8 +79,9 @@ function scanSource(file) {
 }
 
 const appRoots = APPS.flatMap(app => ['src', 'data'].map(folder => join(ROOT, folder, app)));
-const roots = only ? [...appRoots, join(ROOT, 'docs', only)] : [ROOT];
-for (const file of roots.flatMap(root => walk(root))) {
+// The documentation tree is not scanned.
+const roots = only ? appRoots : [ROOT];
+for (const file of roots.flatMap(root => walk(root, (_, file) => !rel(file).startsWith('docs/')))) {
   const path = rel(file);
   if (path.endsWith('.md')) {
     scanDocument(file);

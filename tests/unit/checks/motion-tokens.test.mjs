@@ -64,7 +64,7 @@ describe('Family motion check', () => {
     const preference = ['prefers', 'reduced', 'motion'].join('-');
     const flight = "return window.matchMedia('(" + preference + ": reduce)').matches;";
     const checkFlights = source => runCheck('motion-tokens', makeTree({
-      'src/cloudforest/managers/scene/table-motion.mjs': source,
+      'src/cloudforest/managers/scene/table-motion.js': source,
       [sheet]: '.card { animation: flight var(--d-2) var(--e-out) }',
       'src/shared/tokens/scale.tokens.json': scale,
     }));

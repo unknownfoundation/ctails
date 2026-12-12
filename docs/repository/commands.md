@@ -22,10 +22,10 @@ npm run serve -- [--port=<port>]
 
 ## Release Version
 
-The site build prints the version from `package.json` in the footer. Pass the previous published revision to the release check. It exits with status 1 when that revision has the same version.
+The site build prints the version from `package.json` in the footer. On a push to main, CI passes the previous main tip to the release check. It exits with status 1 when that revision has the same version; an absent or unreachable revision also fails. Manual dispatch checks the build without comparing versions.
 
 ```sh
-node scripts/release/version-raised.mjs <previous-commit>
+npm run version:check -- <previous-commit>
 ```
 
 To raise the version, let the commits since the last raise choose it: a breaking change (`feat!:` or a `BREAKING CHANGE:` footer) raises the major number, a `feat:` the minor one, any other commit the patch one. The command writes the new version into `package.json` and prints the commits that decided it; `--dry-run` only prints.
@@ -35,6 +35,8 @@ npm run version:next -- [--since=<revision>] [--dry-run]
 ```
 
 ## Tests and Checks
+
+After installing the pinned development tools with `npm ci`, install the pre-commit hook once per checkout with `npm run hooks`.
 
 The site check gate writes to `reports/checks/`, the test gate to `reports/tests/` and built-product acceptance to `reports/acceptance/`. [Testing](testing.md) explains how to select work, prepare built inputs and interpret the result.
 
@@ -56,6 +58,7 @@ npm run check -- area-cycle-ownership [<site>] [--root=<folder>]
 npm run check -- areas [--root=<folder>]
 npm run check -- assets [<site>] [--root=<folder>]
 npm run check -- balloon-catalogue [cloudballoon] [--root=<folder>]
+npm run check -- biome [--root=<folder>]
 npm run check -- closed-words [<site>] [--dry] [--root=<folder>]
 npm run check -- docpaths [--from=<commit> --to=<commit>] [--root=<folder>]
 npm run check -- docs [<site>] [--root=<folder>]
@@ -87,6 +90,7 @@ npm run check -- robots [<site>] [--root=<folder>]
 npm run check -- rules [<site>] [--root=<folder>]
 npm run check -- schemas [<site>] [--root=<folder>]
 npm run check -- screen-breakpoints [<site>] [--root=<folder>]
+npm run check -- script-kinds [--root=<folder>]
 npm run check -- service-icons [<site>] [--root=<folder>]
 npm run check -- source-link-spacing [<site>] [--root=<folder>]
 npm run check -- source-roots [<site>] [--root=<folder>]

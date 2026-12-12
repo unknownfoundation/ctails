@@ -433,7 +433,7 @@ describe('Last card',()=>{
     for (const outcome of ['wrong','late']) {
       const game=fixture();
       const [seat,next]=game.arrange({hands:[[cone],[leaf]],pile:[leaf]});
-      const pile=[...game.table.zones.pile];
+      const _pile=[...game.table.zones.pile];
       const [played]=hand(game.table,seat);
       game.press('play');
       game.judge(outcome);

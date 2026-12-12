@@ -81,7 +81,7 @@
     }
     if (onReady) onReady();
   }
-  rows.forEach(button => button.addEventListener('click', event => {
+  rows.forEach(button => { button.addEventListener('click', event => {
     if (event.detail && String(getSelection()).length && button.contains(getSelection().anchorNode)) return;
     if (catalogue) openSet(button);
     else if (dialog !== set) {
@@ -90,7 +90,7 @@
       showLoadState('failed');
       showQuestionLoadFailure(startVisit, () => startVisit({ retry: true }));
     }
-  }));
+  }); });
   startButton.addEventListener('click', () => begin());
   function showQuestionLoadFailure(owner, retry) {
     pageNotices.show({ owner, words: say('notice.questions'), label: 'notice.questions', retry });

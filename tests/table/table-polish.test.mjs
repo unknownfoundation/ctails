@@ -255,7 +255,9 @@ describe('Forest review table',()=>{
             const node=walker.currentNode;
             for(const word of node.data.matchAll(/\S+/g)){
               const r=document.createRange();r.setStart(node,word.index);r.setEnd(node,word.index+word[0].length);
-              (lines[Math.round(r.getBoundingClientRect().top)]??=[]).push(word[0]);
+              const line = Math.round(r.getBoundingClientRect().top);
+            lines[line] ??= [];
+            lines[line].push(word[0]);
             }
           }
           return Object.values(lines);

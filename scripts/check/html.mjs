@@ -16,13 +16,17 @@ const NAMED_ENTITIES = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', hellip: '…',
   middot: '·', times: '×', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', copy: '©',
   shy: '­', thinsp: ' ', ensp: ' ', emsp: ' ', minus: '−', rarr: '→', larr: '←',
+  AMP: '&', LT: '<', GT: '>', QUOT: '"', sol: '/', bsol: '\\', colon: ':', period: '.', lowbar: '_', UnderBar: '_',
+  Tab: '\t', NewLine: '\n', excl: '!', num: '#', dollar: '$', percnt: '%', lpar: '(', rpar: ')', ast: '*',
+  comma: ',', semi: ';', equals: '=', quest: '?', commat: '@', lsqb: '[', rsqb: ']', lcub: '{', rcub: '}',
+  lbrack: '[', rbrack: ']', lbrace: '{', rbrace: '}', vert: '|', verbar: '|', VerticalLine: '|',
 };
 // an opening tag of one of these closes an open paragraph, as a browser's parser does, up to the nearest boundary
 const BLOCKS = new Set(['address', 'article', 'aside', 'blockquote', 'details', 'dialog', 'div', 'dl', 'fieldset', 'figcaption', 'figure', 'footer', 'form',
   'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hgroup', 'hr', 'main', 'menu', 'nav', 'ol', 'p', 'pre', 'search', 'section', 'table', 'ul']);
 // a paragraph outside one of these is not the one a block inside it closes
 const PARAGRAPH_BOUNDARY = new Set(['button', 'td', 'th', 'caption', 'table', 'template', 'object', 'marquee']);
-const ENTITY = /&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|([a-zA-Z][a-zA-Z0-9]*));/g;
+const ENTITY = /&(?:#(\d+);?|#[xX]([0-9a-fA-F]+);?|([a-zA-Z][a-zA-Z0-9]*);)/g;
 const HEX = 16;
 const MAX_CODE_POINT = 0x10ffff;
 const COMMENT_OPEN = '<!--';
@@ -32,11 +36,14 @@ const ATTRIBUTE_NAME = /^[^\s=/>]+/;
 const UNQUOTED_VALUE = /^[^\s>]+/;
 
 // the text an entity stands for; an entity this reader does not know stays as written, and the check says so
-export function decode(text) {
-  return text.replace(ENTITY, (whole, decimal, hex, named) => {
+export function decode(text, onEscape = () => {}) {
+  return text.replace(ENTITY, (whole, decimal, hex, named, index) => {
     const codePoint = decimal !== undefined ? Number(decimal) : parseInt(hex, HEX);
-    if (decimal !== undefined || hex !== undefined) return codePoint <= MAX_CODE_POINT ? String.fromCodePoint(codePoint) : whole;
-    return NAMED_ENTITIES[named] ?? whole;
+    const decoded = decimal !== undefined || hex !== undefined
+      ? codePoint <= MAX_CODE_POINT ? String.fromCodePoint(codePoint) : whole
+      : Object.hasOwn(NAMED_ENTITIES, named) ? NAMED_ENTITIES[named] : whole;
+    onEscape(index, whole, decoded);
+    return decoded;
   });
 }
 
@@ -49,10 +56,11 @@ function paragraphAbove(from) {
   return null;
 }
 
-const element = (name, attributes, parent, line) => ({ type: 'element', name, attributes, children: [], parent, line });
+const element = (name, attributes, parent, line, attributeLocations = {}) => ({ type: 'element', name, attributes, attributeLocations, children: [], parent, line });
 
 // Reads one page. Returns the root (an element named `#document`), whose descendants are `{ type: 'element', name,
-// attributes (an object, names in lower case), children, parent, line }` and `{ type: 'text', text, parent, line }`.
+// attributes (names in lower case), attributeLocations (name line and raw value range), children, parent, line }`
+// and `{ type: 'text', text, parent, line, start, end }` (raw source range).
 export function parse(html) {
   const root = element('#document', {}, null, 1);
   let open = root;
@@ -63,8 +71,8 @@ export function parse(html) {
     for (let i = at; i < to; i++) if (html[i] === '\n') line++;
     at = to;
   };
-  const addText = (raw, decoded, startLine) => {
-    if (raw !== '') open.children.push({ type: 'text', text: decoded ? decode(raw) : raw, parent: open, line: startLine });
+  const addText = (raw, decoded, startLine, start) => {
+    if (raw !== '') open.children.push({ type: 'text', text: decoded ? decode(raw) : raw, parent: open, line: startLine, start, end: start + raw.length });
   };
   const closeNamed = (name) => {
     for (let node = open; node.parent; node = node.parent) {
@@ -76,33 +84,40 @@ export function parse(html) {
   const readTag = (from) => {
     let i = from;
     const attributes = {};
+    const attributeLocations = {};
     while (i < html.length) {
       while (/\s/.test(html[i] ?? '')) i++;
-      if (html[i] === '>') return { attributes, selfClosing: false, end: i + 1 };
-      if (html[i] === '/' && html[i + 1] === '>') return { attributes, selfClosing: true, end: i + 2 };
+      if (html[i] === '>') return { attributes, attributeLocations, selfClosing: false, end: i + 1 };
+      if (html[i] === '/' && html[i + 1] === '>') return { attributes, attributeLocations, selfClosing: true, end: i + 2 };
       if (html[i] === '/') { i++; continue; }
       const name = ATTRIBUTE_NAME.exec(html.slice(i))?.[0];
       if (!name) { i++; continue; }
+      const nameStart = i;
+      const nameLine = line + html.slice(at, i).split('\n').length - 1;
       i += name.length;
       while (/\s/.test(html[i] ?? '')) i++;
       let value = '';
+      let start = i;
       if (html[i] === '=') {
         i++;
         while (/\s/.test(html[i] ?? '')) i++;
         if (html[i] === '"' || html[i] === "'") {
           const close = html.indexOf(html[i], i + 1);
           const stop = close < 0 ? html.length : close;
-          value = html.slice(i + 1, stop);
+          start = i + 1;
+          value = html.slice(start, stop);
           i = stop + 1;
         } else {
+          start = i;
           value = UNQUOTED_VALUE.exec(html.slice(i))?.[0] ?? '';
           i += value.length;
         }
       }
       const key = name.toLowerCase();
       attributes[key] = decode(value);
+      attributeLocations[key] = { line: nameLine, valueLine: line + html.slice(at, start).split('\n').length - 1, nameStart, start, end: start + value.length };
     }
-    return { attributes, selfClosing: false, end: html.length };
+    return { attributes, attributeLocations, selfClosing: false, end: html.length };
   };
 
   while (at < html.length) {
@@ -112,7 +127,7 @@ export function parse(html) {
       const startLine = line;
       const raw = html.slice(at, textEnd);
       advance(textEnd);
-      addText(raw, true, startLine);
+      addText(raw, true, startLine, textEnd - raw.length);
       continue;
     }
     if (html.startsWith(COMMENT_OPEN, at)) {
@@ -137,19 +152,19 @@ export function parse(html) {
     if (!name) {
       const startLine = line;
       advance(at + 1);
-      addText('<', false, startLine);
+      addText('<', false, startLine, at - 1);
       continue;
     }
     const lower = name.toLowerCase();
     const startLine = line;
-    const { attributes, selfClosing, end } = readTag(at + 1 + name.length);
+    const { attributes, attributeLocations, selfClosing, end } = readTag(at + 1 + name.length);
     advance(end);
-    if (ENDS[lower] && ENDS[lower].includes(open.name)) open = open.parent;
+    if (ENDS[lower]?.includes(open.name)) open = open.parent;
     if (BLOCKS.has(lower)) {
       const paragraph = paragraphAbove(open);
       if (paragraph) open = paragraph.parent;
     }
-    const node = element(lower, attributes, open, startLine);
+    const node = element(lower, attributes, open, startLine, attributeLocations);
     open.children.push(node);
     if (VOID.has(lower) || selfClosing) continue;
     const rawText = CODE.has(lower) || PLAIN_TEXT.has(lower);
@@ -157,9 +172,10 @@ export function parse(html) {
       const close = html.slice(at).search(new RegExp(`</${lower}\\s*>`, 'i'));
       const stop = close < 0 ? html.length : at + close;
       const bodyLine = line;
-      const body = html.slice(at, stop);
+      const start = at;
+      const body = html.slice(start, stop);
       advance(stop);
-      if (body !== '') node.children.push({ type: 'text', text: CODE.has(lower) ? body : decode(body), parent: node, line: bodyLine });
+      if (body !== '') node.children.push({ type: 'text', text: CODE.has(lower) ? body : decode(body), parent: node, line: bodyLine, start, end: stop });
       const closeTag = /^<\/[^>]*>/.exec(html.slice(at))?.[0];
       if (closeTag) advance(at + closeTag.length);
       continue;

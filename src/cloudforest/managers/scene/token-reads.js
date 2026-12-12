@@ -4,6 +4,6 @@
   // a token written as a sum (calc(…)) is resolved by the browser on a probe element, as a duration
   function ms(name) {
     var v = tok(name);
-    if (/^calc/.test(v)) { var p = d.createElement('i'); p.style.transitionDuration = v; d.body.appendChild(p); v = getComputedStyle(p).transitionDuration; p.remove(); }
+    if (/^calc/.test(v)) { const p = d.createElement('i'); p.style.transitionDuration = v; d.body.appendChild(p); v = getComputedStyle(p).transitionDuration; p.remove(); }
     return v.slice(-MS.length) === MS ? parseFloat(v) : parseFloat(v) * MS_PER_S;
   }

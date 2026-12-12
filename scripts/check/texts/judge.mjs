@@ -185,7 +185,7 @@ export function clockText(input, resolve, setting) {
 }
 
 // what a fill gives one placeholder: the text of its source, or why there is none
-function valueOf(name, spec, options) {
+function readValue(name, spec, options) {
   const { context, attribute, element } = options;
   if (typeof spec === 'number') {
     if (!numericSlot(name, attribute)) return { error: `gives the number ${spec} for {${name}}; a bare number requires a numeric slot` };
@@ -218,7 +218,7 @@ function valueOf(name, spec, options) {
     }
     const values = [];
     for (const field of refs) {
-      const value = valueOf(name, { field }, options);
+      const value = readValue(name, { field }, options);
       if (value.error) return value;
       values.push(value.text);
     }
@@ -250,7 +250,7 @@ function filled(template, fill, allowed, options) {
   let count;
   for (const name of slots) if (!Object.hasOwn(fill, name)) return { error: `${attribute} gives no value for the placeholder {${name}}` };
   for (const name of Object.keys(fill)) {
-    const value = valueOf(name, fill[name], options);
+    const value = readValue(name, fill[name], options);
     if (value.error) return { error: `${attribute} ${value.error}` };
     if (numericSlot(name, attribute) && value.number === undefined && !WHOLE.test(value.text)) {
       return { error: `{${name}} must be a nonnegative whole number` };

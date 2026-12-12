@@ -1,9 +1,10 @@
 // Source readers use a physical path, never a forwarding name.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { it } from 'node:test';
-import { ROOT, readApps, resolveScratchParent } from '../../../../scripts/build/places.mjs';
+import { ROOT, readApps, readSourcePopulation, resolveScratchParent } from '../../../../scripts/build/places.mjs';
 import { openSourceFiles } from '../../../../scripts/repository/source-files.mjs';
 import { fixtureGit } from '../../checks/tree.mjs';
 
@@ -58,6 +59,30 @@ it('the Git population lists only the real source files, not an ignored file', t
   fixtureGit(root, 'init', '-q');
   fixtureGit(root, 'add', '--', FIRST, SECOND, '.gitignore');
   assert.deepEqual(openSourceFiles(root).list(FOLDER), [FIRST, SECOND]);
+});
+
+it('the archive and dependency check respect each repository ignore directory', t => {
+  const ignore = readFileSync(join(ROOT, '.gitignore'), 'utf8');
+  const rules = ignore.split(/\r?\n/).filter(line => !line.startsWith('#') && line.endsWith('/'));
+  const folders = ['src', 'scripts', 'tests'];
+  const names = [...new Set(rules.map(rule => rule.replace(/^!?\/?/, '').slice(0, -1)))];
+  const files = Object.fromEntries(names.flatMap(name =>
+    ['', ...folders].map(folder => [join(folder, name, 'member.mjs'), 'export const member = 1;'])));
+  const root = fixture(t, { ...files, '.gitignore': ignore });
+  const population = readSourcePopulation(root);
+  assert.ok(population, 'the archive has a source population without a Git index');
+  const cruiser = createRequire(import.meta.url)(join(ROOT, '.dependency-cruiser.cjs'));
+  const excluded = new RegExp(cruiser.options.exclude.path);
+  for (const path of Object.keys(files)) {
+    const folder = dirname(path);
+    const name = folder.split('/').at(-1);
+    const ignored = rules.includes(folder + '/') || rules.includes('/' + folder + '/') ||
+      (rules.includes(name + '/') && !rules.includes('!' + name + '/'));
+    assert.equal(population.files.has(path), !ignored, path);
+    if (ignored && folders.some(source => path.startsWith(source + '/'))) {
+      assert.match(path, excluded, path);
+    }
+  }
 });
 
 it('app discovery lists physical product folders and standalone built products, not the shared folder', t => {

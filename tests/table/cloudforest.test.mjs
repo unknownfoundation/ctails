@@ -747,7 +747,7 @@ describe('The built Forest table in a browser',()=>{
 
   it('paints a styled table placeholder while an address or restore waits for table.css',async()=>{
     let checkpoint;
-    runInNewContext(readFileSync(new URL('parts/review-flash.js',forestBuildIndex),'utf8'),{window:{CTales: { parts:{register(name,part){
+    runInNewContext(readFileSync(new URL('parts/review-flash.js',forestBuildIndex),'utf8'),{window:{CTales: { parts:{register(_name,part){
       if(typeof part==='string') part=JSON.parse(gunzipSync(Buffer.from(part,'base64')));
       const entry=part.positions['game=flash&state=pick'];
       assert.ok(entry,'the built Flash pick address contains a checkpoint');

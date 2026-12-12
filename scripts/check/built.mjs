@@ -5,6 +5,7 @@
 // site, though the list does not hold it: the count before a site joins the list.
 import { localeNamespace } from '../build/words.mjs';
 import { join, relative } from 'node:path';
+import { readdirSync } from 'node:fs';
 import { pathExists, ROOT, ALL_APPS, only, rel, read, walk, report } from './lib.mjs';
 import { parse } from './html.mjs';
 import { follow } from './refs.mjs';
@@ -16,6 +17,7 @@ const CHECK_FOLDER = join('scripts', 'check');
 const SITES_FILE = 'sites.json';
 const DRY = process.argv.includes('--dry');
 const BUILT_FILE = /\.(html|css|js|svg)$/;
+const BINARY_DELIVERY = /\.(?:avif|gif|ico|jpe?g|png|webp|woff2?|otf|ttf|eot)$/i;
 const CROSS_PRODUCT_FOLDER = 'src/shared';
 const LOCALES_FOLDER = 'locales';
 const SUPPLEMENTS_FOLDER = 'supplements';
@@ -55,6 +57,46 @@ export function readDist(site, { assembled } = {}) {
     kind: kindOf(file), text: read(file),
   }));
   return { pages: files.filter((file) => file.kind === 'html').map((file) => ({ ...file, tree: parse(file.text) })), assets: files.filter((file) => file.kind !== 'html') };
+}
+
+// Delivery laws hold all published text, including deferred and unreferenced files.
+function readDelivery(asked, findings) {
+  const dist = join(ROOT, 'dist');
+  const sites = asked ? ALL_APPS.filter(site => site === asked) : ALL_APPS;
+  const groups = new Map();
+  const covered = new Set();
+  function readFile(path, site) {
+    if (BINARY_DELIVERY.test(path)) return;
+    const kind = kindOf(path);
+    const file = { path: rel(path), kind, text: read(path) };
+    if (!groups.has(site)) groups.set(site, { pages: [], assets: [] });
+    if (kind === 'html') {
+      groups.get(site).pages.push({ ...file, tree: parse(file.text) });
+      covered.add(site);
+    } else groups.get(site).assets.push(file);
+  }
+  function visit(folder, site) {
+    try {
+      for (const entry of readdirSync(folder, { withFileTypes: true })) {
+        const path = join(folder, entry.name);
+        if (entry.isDirectory()) {
+          if (site || !asked || entry.name === 'shared' || entry.name === asked) visit(path, site ?? entry.name);
+        } else if (site || !asked) {
+          try {
+            if (!entry.isFile()) throw new Error('not a regular file');
+            readFile(path, site ?? 'family');
+          } catch (error) {
+            findings.push(`NOREAD ${rel(path)}: could not read delivery file (${error.message})`);
+          }
+        }
+      }
+    } catch (error) {
+      findings.push(`NOREAD ${rel(folder)}: could not read delivery folder (${error.message})`);
+    }
+  }
+  if (pathExists(dist)) visit(dist, null);
+  for (const site of sites) if (!covered.has(site)) findings.push(`${site}: no delivered page (build the site)`);
+  return groups;
 }
 
 // The build writes each registration to dist/<out>/<name>.js. Its source can live elsewhere.
@@ -161,7 +203,7 @@ export function realContext(site) {
 // Runs a check of the built pages: `judge({ site, pages, assets, context })` gives `{ findings, counts }` for one site (or
 // one plant); `units` names each count the judge returns that a held site must have at least one of, with the reason
 // it must; `after(results)` gives the findings that need every held site read (a list row no page used).
-export function runBuilt({ check, plants, judge, units, partMarkup, requireHeld = false, context = realContext, after = () => [] }) {
+export function runBuilt({ check, plants, judge, units, partMarkup, requireHeld = false, context = realContext, after = () => [], allSitesJudge }) {
   const { sites: listed, findings } = readList(check);
   findings.push(...prove(plants, judge));
   const asked = only;
@@ -196,12 +238,22 @@ export function runBuilt({ check, plants, judge, units, partMarkup, requireHeld 
     for (const [unit, count] of Object.entries(result.counts)) counts.set(unit, (counts.get(unit) ?? 0) + count);
   }
   if (held.length > 0) findings.push(...after(results));
+  let deliveredFiles = 0;
+  if (allSitesJudge) {
+    findings.push(...prove(allSitesJudge.plants, allSitesJudge.judge));
+    for (const [site, documents] of readDelivery(asked, findings)) {
+      const result = allSitesJudge.judge({ site, ...documents });
+      findings.push(...result.findings);
+      deliveredFiles += result.counts['delivery files'];
+    }
+  }
   const holdsSite = held.length > 0;
   return report(check, findings, [
-    [plants.length, 'planted pages', 'the check holds no planted page to prove itself on'],
+    [plants.length + (allSitesJudge?.plants.length ?? 0), 'planted pages', 'the check holds no planted page to prove itself on'],
     [held.length, 'sites', undefined, 'held'],
     [pagesRead, 'pages', holdsSite ? 'a held site has no built page (build the site)' : undefined],
     ...(partMarkup ? [[partsRead, 'parts']] : []),
     ...units.map(([unit, reason]) => [counts.get(unit), unit, holdsSite ? reason : undefined]),
+    ...(allSitesJudge ? [[deliveredFiles, 'delivery files']] : []),
   ]);
 }

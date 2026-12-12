@@ -90,6 +90,11 @@ function writePageParts(contents) {
   }
 }
 
+function deferredModulePath(path) {
+  if (!path.endsWith('.mjs')) throw new Error(`scripts.deferredLayoutParts: ${path}; use .mjs`);
+  return path.replace(/\.mjs$/, '');
+}
+
 function checkRenderedWords(built,contents) {
   const labels = new Set();
   function checkPageMarkup(name, html) {
@@ -141,7 +146,7 @@ ${sceneCode}
 return buildScene;
 }`;
   const layoutCode=readBrowserModuleBodies(['screen-class','screen-binding','laid-tilt','seat-measurements'].map(name=>'src/cloudforest/managers/scene/'+name)
-    .concat(manifest.scripts.deferredLayoutParts.map(path=>path.slice(0,-'.mjs'.length))));
+    .concat(manifest.scripts.deferredLayoutParts.map(deferredModulePath)));
   const scheduledCode = readBrowserModuleBodies(['src/cloudforest/engine/table-rank',...['game-last-card','game-ladder','game-flash'].map(name=>'src/cloudforest/engine/games/'+name)]);
   const browserScheduled = `function ({GAME,clockwiseSeat,handZone,prepareRankedGame,
   flashBoardQuestions:selectFlashBoardQuestions,flashBoardSize:findFlashBoardSize,prepareFlash}) {

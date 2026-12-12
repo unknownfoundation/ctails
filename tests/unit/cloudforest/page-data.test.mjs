@@ -20,8 +20,8 @@ describe('Forest page data', () => {
     assert.equal(page.buildHandFace({}, {suit:'absent',rank:'A'}), null);
     assert.throws(() => page.buildPrintedRank('absent'), /Missing Forest rank/);
     for (const {band,ranks} of page.forest.rules.rank_bands) {
-      ranks.forEach((rank,i) => assert.equal(page.findRankFieldPath(rank),
-        'cloudforest/rules.json#rank_bands[band=' + band + '].ranks[' + i + ']'));
+      ranks.forEach((rank,i) => { assert.equal(page.findRankFieldPath(rank),
+        'cloudforest/rules.json#rank_bands[band=' + band + '].ranks[' + i + ']'); });
     }
   });
 

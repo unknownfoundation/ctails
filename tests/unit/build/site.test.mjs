@@ -221,9 +221,11 @@ describe('the assembled site', () => {
     const { root } = fixture();
     const out = join(root, 'dist');
     const workflow = readFileSync(new URL('../../../.github/workflows/pages.yml', import.meta.url), 'utf8');
-    const afterBuild = workflow.split('- run: npm run build')[1];
+    const afterBuild = workflow.split('- run: npm run check')[1];
     const [preparation, upload] = afterBuild.split(/- uses: actions\/upload-pages-artifact@v\d+/);
     const uploadPath = upload.match(/^\s+path: (\S+)$/m)[1];
+    copyBuild(root);
+    copyFileSync(new URL('../../../package.json', import.meta.url), join(root, 'package.json'));
     assembleSite(root, out);
     assert.ok(existsSync(join(out, '.ctales-build.json')));
     for (const [, command] of preparation.matchAll(/^\s*- run: (.+)$/gm)) {
@@ -271,7 +273,7 @@ describe('the assembled site', () => {
   it('copies the four product trees and the union of their shared files once', () => {
     const { root, out } = fixture();
     const bytes = Buffer.from([0, 128, 255]);
-    for (const product of products) writeFileSync(join(root, 'dist/shared/fonts/shared.woff2'), bytes);
+    for (const _product of products) writeFileSync(join(root, 'dist/shared/fonts/shared.woff2'), bytes);
     assembleSite(root, out);
     assert.deepEqual(readdirSync(out).sort(), [...products, 'index.html', 'shared', '.ctales-build.json', 'robots.txt'].sort());
     for (const product of products) {

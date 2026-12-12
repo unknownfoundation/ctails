@@ -30,7 +30,7 @@ function expressionValue(expression, constants) {
 function scriptMarkup(text, constants) {
   return text.replace(ESCAPED_QUOTE, '$1')
     .replace(EXPRESSION, (_, expression) => expressionValue(expression, constants))
-    .replace(CONCATENATED, (_, quote, expression) => expressionValue(expression, constants));
+    .replace(CONCATENATED, (_, _quote, expression) => expressionValue(expression, constants));
 }
 
 function attributeWrites(text, name, constants) {

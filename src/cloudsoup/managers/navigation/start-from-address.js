@@ -5,10 +5,10 @@
   var stickyTabs = $(MARKS, main);
   observeHeaderSizes();
   trackOpeningLayout();
-  narrow.addEventListener('change', function () { updateResponsiveLayout(); runSearch(); });
+  narrow.addEventListener('change', () => { updateResponsiveLayout(); runSearch(); });
   var fragmentTarget = resolveViewFragment(location.hash);
   showView(fragmentTarget);
-  window.addEventListener('load', function () {
+  window.addEventListener('load', () => {
     if (isOpeningPage) revealArea(true);
     measureTabs();
     if (fragmentTarget && isOpeningPage && !isReturning && !drawerOpen && !searchOpen && !about.open) {

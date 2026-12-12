@@ -36,7 +36,7 @@
       return;
     }
     // the plain address, with nothing of the board asked, opens the setup
-    var plain = ![PARAM.state, PARAM.screen, PARAM.game, PARAM_SEATS, PARAM.turn, PARAM.critter].some(function (k) { return address.has(k); });
+    var plain = ![PARAM.state, PARAM.screen, PARAM.game, PARAM_SEATS, PARAM.turn, PARAM.critter].some((k) => address.has(k));
     // &step=2|3 (the dialog's pages) belongs to the way in, whatever else the address names
     if (address.has(PARAM.step)) screen = 'setup';
     var gameAsked = address.get(PARAM.game);
@@ -51,29 +51,30 @@
     if (['1', '2', '3', '4'].indexOf(seatsAsked) >= 0) { table.dataset.seats = seatsAsked; main.dataset.seats = seatsAsked; if (end) end.dataset.seats = seatsAsked; }
     var aloudAsked = address.get(PARAM.answers) === ANSWERS_ALOUD || address.get(PARAM.state) === 'shown';
     if (aloudAsked) table.dataset.answers = ANSWERS_ALOUD;
-    if (aloudAsked && setEl) { var way = $('input[name="answers"][value="' + ANSWERS_ALOUD + '"]', setEl); if (way) way.checked = true; }
+    var way;
+    if (aloudAsked && setEl) { way = $('input[name="answers"][value="' + ANSWERS_ALOUD + '"]', setEl); if (way) way.checked = true; }
     wrapNames();
     showReviewNotice();
     if ((screen === 'setup' || plain) && setup) {
       main.dataset.screen = 'setup';
       if (setupDialog) setGame(NEEDS[gameAsked] ? gameAsked : GAME_LAST_CARD);
-      var requestedSeat = $$('input[name="' + PARAM_SEATS + '"]', setEl).find(i => i.value === seatsAsked && !i.closest('label').hidden);
+      const requestedSeat = $$('input[name="' + PARAM_SEATS + '"]', setEl).find(i => i.value === seatsAsked && !i.closest('label').hidden);
       if (requestedSeat) requestedSeat.checked = true;
       if (aloudAsked && way) way.checked = true;
       if (asked === 'small') $('input[name="' + PARAM_SEATS + '"][value="4"]', setEl).checked = true;
       setSeats(chosen(PARAM_SEATS));
       if (setupDialog) areasAsked((address.get(PARAM_AREAS) || '').split(','));
-      var stepAsked = address.get(PARAM.step);
-      var pageAsked = stepAsked === '3' ? 2 : stepAsked === '2' || asked === 'small' ? 1 : 0;
+      const stepAsked = address.get(PARAM.step);
+      const pageAsked = stepAsked === '3' ? 2 : stepAsked === '2' || asked === 'small' ? 1 : 0;
       if (pageAsked) openSet(pageAsked, gameCard(setEl.dataset.game));
       // &step=2&state=naming: the first player's name being typed, the sample's name in its field
       if (pageAsked === 1 && asked === 'naming') {
-        var nm = $(NAME_IN, setEl);
+        const nm = $(NAME_IN, setEl);
         nm.value = DATA.typing; nm.setAttribute('data-sample', ''); named(nm);
         nm.focus({ preventScroll: true }); nm.setSelectionRange(nm.value.length, nm.value.length);
         // the focus held for the address (.is-focus, as the system's field has it): a window not in front draws no focus
-        var held = nm.closest('.name-field'); held.classList.add('is-focus');
-        nm.addEventListener('blur', function () { held.classList.remove('is-focus'); }, { once: true });
+        const held = nm.closest('.name-field'); held.classList.add('is-focus');
+        nm.addEventListener('blur', () => { held.classList.remove('is-focus'); }, { once: true });
       }
       // the firs grow on arriving at "Choose a game", with no layer open over it
       if (!pageAsked) grow();

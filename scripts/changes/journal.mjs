@@ -105,7 +105,7 @@ export function parseJournal(text) {
   }
   if (!Array.isArray(rows)) throw new JournalError('the journal is a list of rows');
   const seen = new Set();
-  rows.forEach((row, index) => checkRow(row, index + 1, seen));
+  rows.forEach((row, index) => { checkRow(row, index + 1, seen); });
   return rows;
 }
 

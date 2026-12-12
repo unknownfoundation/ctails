@@ -29,7 +29,7 @@ export const OWL_BOARD_LINES = Object.freeze(buildOwlVariants({table:tableLines,
 export const OWL_VARIANTS = Object.freeze(buildOwlVariants(gameLines,CONFIG.owl.minimumVariants));
 const RULE_SECTIONS = JSON.parse(openSourceFiles(SOURCE_ROOT).read(join(SOURCE_ROOT, 'data/cloudforest/content', 'rule-sections.json'), 'utf8'));
 
-const createIdLookup = (list, what) => { const recordsById = new Map(list.map((record) => [record.id, record])); return (id) => recordsById.get(id) || (warn(`no ${what} ${id}`), {}); };
+const createIdLookup = (list, what) => { const recordsById = new Map(list.map((record) => [record.id, record])); return (id) => { const record = recordsById.get(id); if (record) return record; warn(`no ${what} ${id}`); return {}; }; };
 const findService = createIdLookup(SERVICES, SERVICE_NOUN);
 const findPlayer = createIdLookup(PLAYERS, 'player');
 const findQuestion = createIdLookup(QUESTIONS, QUESTION_NOUN);
@@ -82,13 +82,18 @@ function readOrderedRecord(name) {
 }
 
 // a card of a hand by the hook it is played by (its data-card)
-const findPlayedCard = (play) => (SEATS.flatMap((seat) => seat.hand).find((heldCard) => heldCard.play === play) || (warn(`no card played as ${play}`), {})).card;
+const findPlayedCard = (play) => {
+  let held = SEATS.flatMap((seat) => seat.hand).find((heldCard) => heldCard.play === play);
+  if (!held) { warn(`no card played as ${play}`); held = {}; }
+  return held.card;
+};
 // the seat after the one in turn: the one a played card asks
 const findAskedSeat = () => SEATS[1];
 
 // a card whole: its own facts, its rank's creature and band, its service
 function assembleCard(card) {
-  const rankFacts = rankFactsByRank.get(card.rank) || (warn(`no rank ${card.rank}`), {});
+  let rankFacts = rankFactsByRank.get(card.rank);
+  if (!rankFacts) { warn(`no rank ${card.rank}`); rankFacts = {}; }
   return { ...card, ...rankFacts, print:prints.get(card.rank), svc: findService(card.service) };
 }
 
@@ -171,4 +176,4 @@ export function readForest(readExported=readOrderedRecord) {
     places, review, names, nameSuggestions, nameLimit:CONFIG.seatNames.maximumCharacters, asks, rules:freezeRecord({...book, fingerprint})};
 }
 
-export { CARDS, ANIMALS, TYPING, SEATS, SERVICES, RULE_SECTIONS, findSeatedPlayer, findService, findPlayer, findQuestion, findTableCard, assembleCard, findPlayedCard, findAskedSeat };
+export { CARDS, ANIMALS, TYPING, SEATS, SERVICES, RULE_SECTIONS, findSeatedPlayer, findPlayer, findQuestion, findTableCard, assembleCard, findPlayedCard, findAskedSeat };

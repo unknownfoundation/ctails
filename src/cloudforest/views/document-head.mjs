@@ -4,7 +4,7 @@ import { T } from '../build/locales.mjs';
 import { CROSS_PRODUCT_ADDRESS, LOGO } from '../build/paths.mjs';
 import { CONFIG } from '../build/config.mjs';
 import { TABLE_DIMENSIONS_STYLE } from '../build/table-dimensions.mjs';
-import { EARLY,SCREEN_CLASS_SCRIPT } from '../early-opening.js';
+import { EARLY,SCREEN_CLASS_SCRIPT } from '../early-opening.mjs';
 
 function renderDocumentHead({ title, description, isGamePage }) {
   return `<!DOCTYPE html>

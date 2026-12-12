@@ -15,7 +15,7 @@ const read=path=>readFileSync(resolveSourceUrl(new URL(path,app)),'utf8');
 
 function deckReading() {
   const element=()=>({hidden:true,textContent:'',attributes:new Set(),
-    toggleAttribute(name,on){on ? this.attributes.add(name) : this.attributes.delete(name);},
+    toggleAttribute(name,on){if (on) this.attributes.add(name); else this.attributes.delete(name);},
     setAttribute(name,value){this[name]=value;},removeAttribute(name){delete this[name];},closest(){return deck;}});
   const holder=element(), count=element(), words=element(), badge=element(), deck=element();
   const parts={'.title .decks-left':holder,'.decks-count':count,'.decks-words':words,'.deck .deck-left':badge};

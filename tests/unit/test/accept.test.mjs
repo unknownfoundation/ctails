@@ -1,5 +1,4 @@
 // The acceptance command: each refusal rule on stubbed steps, so no test, check or browser runs.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
 import assert from 'node:assert/strict';
 import { execFile, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmdirSync, symlinkSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
@@ -32,7 +31,7 @@ const ADDRESSES = [
 ].join('\n');
 const judgeAddressesStep = result => judgeAddressWork(result, { plan: addressWork });
 const steps = planSteps('cloudsoup', { files: ['one.test.mjs'], groupFiles: ['shared.test.mjs'], addressWork });
-const stub = outputs => command => outputs.shift() ?? { status: 1, stdout: '', stderr: '' };
+const stub = outputs => _command => outputs.shift() ?? { status: 1, stdout: '', stderr: '' };
 const ok = stdout => ({ status: 0, stdout, stderr: '' });
 const accept = async (outputs, options = {}) => {
   const lines = [];
@@ -140,7 +139,7 @@ describe('the line of a product', () => {
   });
   it('never says ACCEPTED when the browser step is skipped, and does not run it', async () => {
     const ran = [], outputs = [ok(UNIT), ok(SHARED), ok(CHECKS)];
-    const { accepted, line } = await accept([], { skipBrowser: true, run: (command, args) => { ran.push(args); return outputs.shift(); } });
+    const { accepted, line } = await accept([], { skipBrowser: true, run: (_command, args) => { ran.push(args); return outputs.shift(); } });
     assert.equal(accepted, true);
     assert.equal(ran.length, 3);
     assert.equal(line, 'cloudsoup: unit 159/159, shared 40/40, checks 26 run 0 failed, addresses skipped, look skipped: ACCEPTED WITHOUT BROWSER');
@@ -226,8 +225,8 @@ describe('the command', () => {
     assert.equal(status, 0);
     const lines = stdout.trim().split('\n').filter(line => !line.startsWith('address observation: '));
     assert.equal(lines.length, 5);
-    assert.match(lines[0], /^cloudsunset unit: node --test --test-reporter=tap tests\/unit\/cloudsunset\//);
-    assert.match(lines[1], /^cloudsunset shared: node --test --test-reporter=tap tests\/unit\/shared\//);
+    assert.match(lines[0], /^cloudsunset unit: node --test --test-reporter=tap --test-concurrency=\d+ tests\/unit\/cloudsunset\//);
+    assert.match(lines[1], /^cloudsunset shared: node --test --test-reporter=tap --test-concurrency=\d+ tests\/unit\/shared\//);
     assert.equal(lines[2], 'cloudsunset checks: node scripts/check/all.mjs cloudsunset --review-build');
     assert.equal(lines[3], 'cloudsunset addresses: node tests/addresses/run.mjs cloudsunset --list-all --port=9501');
     assert.equal(lines[4], 'cloudsunset look: node scripts/test/browser.mjs look --port=9501');

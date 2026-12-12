@@ -12,12 +12,12 @@
 }
 .question-actions { margin-block-start: var(--section-gap); border-block-start: var(--hair) solid var(--l-edge); background: var(--l-bg); }
 .question .question-actions { max-inline-size: none; padding-block-start: var(--s-3); }
+/* The answer scrolls with the page, whose scroll every visitor knows, while its action row stays at the foot of the screen. */
+.is-current .question-actions { position: sticky; inset-block-end: calc(var(--s-3) + var(--notice-room)); z-index: 1; }
 .question .question-actions:has(> .next:not([hidden])) {
   border-block-start: var(--line) solid var(--l-well); padding-block-start: var(--window-row-gap);
 }
 .question .question-actions:not(:has(> .btn:not([hidden]))) { display: none; }
-/* The answer scrolls with the page, whose scroll every visitor knows, while its action row stays at the foot of the screen. */
-.is-current .question-actions { position: sticky; inset-block-end: calc(var(--s-3) + var(--notice-room)); z-index: 1; }
 .question-actions .btn { --button-min-block: var(--target-large); max-inline-size: 100%; }
 .question-actions .btn:not(.btn-quiet) { --button-padding: var(--s-3) var(--s-6); }
 .question-actions .btn > span { justify-content: center; text-align: center; }

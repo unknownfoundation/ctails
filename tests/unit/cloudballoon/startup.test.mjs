@@ -62,7 +62,7 @@ after(removeTrees);
 function madePage(search, { catalogue = JSON.stringify(envelope), delay = false, savedAnswers } = {}) {
   const compressed = Object.fromEntries(Object.entries(parts).map(([id, part]) => [id, gzip(part)]));
   return openQuizPage({ search, bundle, savedAnswers, delay,
-    html: html.replace(catalogueMarkup, (_, open, value, close) => open + catalogue + close),
+    html: html.replace(catalogueMarkup, (_, open, _value, close) => open + catalogue + close),
     loadPart(file, window) {
       if (file === 'parts.js') return renderListScript(Object.entries(compressed).map(([name, content]) =>
         ({ name, file: name + '.js', checksum: window.CTales.parts.checksumOf(content) })));
@@ -423,7 +423,7 @@ it('offers the same radio markup for length and time and reads the pool once per
   assert.deepEqual(rendered.map(label => label.firstElementChild.getAttribute('name')),
     ['len', 'len', 'len', 'time', 'time', 'time']);
   assert.equal(bundle.match(/class="len-choice btn btn-quiet"/g)?.length, 1);
-  const draw = bundle.match(/function drawSet\([^)]*\) \{([\s\S]*?)\n  \}/)?.[1];
+  const draw = bundle.match(/function drawSet\([^)]*\) \{([\s\S]*?)\n {2}\}/)?.[1];
   assert.ok(draw);
   assert.equal((draw.match(/(?:poolSizeFor|offerFor)\(/g) ?? []).length, 0,
     'the draw receives capacity and the offer from Setup');

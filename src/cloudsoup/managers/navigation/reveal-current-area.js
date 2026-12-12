@@ -15,9 +15,9 @@
   // or moves inside it (then the list stays where the reader leaves it)
   var isOpeningPage = true;
   function trackOpeningLayout() {
-    if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { fitTables(); if (isOpeningPage) revealArea(true); });
-    ['wheel', 'touchstart', 'pointerdown'].forEach(function (eventType) { d.addEventListener(eventType, function () { isOpeningPage = false; }, { once: true, passive: true }); });
-    observeKeyboardInput(function () { isOpeningPage = false; });
+    if (d.fonts?.ready) d.fonts.ready.then(() => { fitTables(); if (isOpeningPage) revealArea(true); });
+    ['wheel', 'touchstart', 'pointerdown'].forEach((eventType) => { d.addEventListener(eventType, () => { isOpeningPage = false; }, { once: true, passive: true }); });
+    observeKeyboardInput(() => { isOpeningPage = false; });
     var areasList = $('.side .areas');
-    if (window.ResizeObserver && areasList) new ResizeObserver(function () { if (isOpeningPage) revealArea(true); }).observe(areasList);
+    if (window.ResizeObserver && areasList) new ResizeObserver(() => { if (isOpeningPage) revealArea(true); }).observe(areasList);
   }

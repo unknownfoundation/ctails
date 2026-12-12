@@ -42,7 +42,7 @@ function dialogAt(search) {
     bindReadingSheet, PARAM: { dialog: 'dialog' }, params: new URLSearchParams(search),
     q: control('search'), giveBack: target => target.focus(),
   });
-  return { focus: () => focus, flush: () => events.splice(0).forEach(event => event()),
+  return { focus: () => focus, flush: () => events.splice(0).forEach(event => { event(); }),
     open: () => opener.dispatchEvent(new Event('click')), close: () => close.dispatchEvent(new Event('click')) };
 }
 
@@ -131,7 +131,7 @@ describe('Cloud Sunset accessibility', () => {
       vm.runInNewContext(feature('managers/scene/heron-peck.js'), {
         HERO_HERON: '.hero-heron', PARAM: { peck: 'peck' }, params: new URLSearchParams('peck'),
         observeHeronPeck, window: observing, ...observing, document: { querySelector: () => bird },
-        play(target, name) { classes.add(name); starts.push(name); },
+        play(_target, name) { classes.add(name); starts.push(name); },
       });
       const endPeck = () => bird.dispatchEvent(Object.assign(new Event('animationend'), { animationName: 'peck-tilt' }));
       return { starts, endPeck, comesIntoView: () => observe?.(true), leavesView: () => observe?.(false) };
@@ -166,7 +166,7 @@ describe('Cloud Sunset accessibility', () => {
         observe() {}
       }
       let runAfterDelay;
-      vm.runInNewContext(feature('managers/scene/heron-peck.js') + feature('managers/scene/heron-replay.mjs') + feature('managers/scene/drawing-replay.mjs'), {
+      vm.runInNewContext(feature('managers/scene/heron-peck.js') + feature('managers/scene/heron-replay.js') + feature('managers/scene/drawing-replay.js'), {
         observeHeronPeck, root: { hasAttribute: () => false },
         HERO_HERON: '.hero-heron', SUN_DISC: '.sun-disc', SEC_DRAWING: '.sec-drawing',
         window: { IntersectionObserver: Observer, setTimeout: task => { runAfterDelay = task; } }, IntersectionObserver: Observer,

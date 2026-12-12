@@ -117,7 +117,7 @@ describe('The table scene',()=>{
   });
   it('a search marks a stocked deck to the player without a fit',()=>{
     const match=lastCardTable();
-    const [seat]=match.arrange({hands:[[['number','leaf']],[['number','cone']]],
+    const [_seat]=match.arrange({hands:[[['number','leaf']],[['number','cone']]],
       stock:[['number','leaf'],['number','cone']],follow:'cone'});
     assert.equal(scene(match).deckArrow,true);
   });

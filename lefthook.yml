@@ -1,0 +1,6 @@
+lefthook: node node_modules/lefthook/bin/index.js
+
+pre-commit:
+  jobs:
+    - name: check
+      run: npm run check

@@ -1,13 +1,13 @@
 [data-product="cloudsoup"] .ft { --ft-scene-room: var(--s-1); }
 [data-product="cloudsoup"] .ft-in { row-gap: var(--s-1); padding: var(--s-1); }
 [data-product="cloudsoup"] .ft-in > :is(.ft-maker-li, .ft-link-li) { padding-block: 0; }
-.on-card .main > .ft { margin-block-start: 0; }
 .ft-maker .out { margin-inline-start: var(--s-2); }
 .ft .out { vertical-align: var(--icon-drop-out); }
 /* The foot is a plate of the content's own width and corners, standing in the content's column with the page's white
    round it, so it touches neither the side column nor the window's edge. */
 .main > .ft { box-sizing: border-box; inline-size: calc(100% - var(--gutter) * 2); max-inline-size: calc(var(--page-w) - var(--gutter) * 2);
   margin: auto var(--gutter) var(--s-5); border-radius: var(--r-3); }
+.on-card .main > .ft { margin-block-start: 0; }
 @media (--q-wide) {
   .main > .ft { inline-size: calc(100% - var(--gutter-wide) * 2); max-inline-size: calc(var(--page-w) - var(--gutter-wide) * 2);
       margin-inline: var(--gutter-wide); margin-block-end: var(--s-6); }

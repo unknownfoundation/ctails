@@ -13,10 +13,22 @@ const npm = (...args) => spawnSync('npm', ['run', '--silent', ...args], { cwd: r
 describe('site command groups', () => {
   after(removeTrees);
   it('CB.03 CB.04 declares every test and keeps inspection free of browser, server and writers', () => {
-    assert.deepEqual(siteGates.check.map(gate => gate.name), ['build', 'checks', 'built-links']);
+    assert.deepEqual(siteGates.check.map(gate => gate.name), ['build', 'checks', 'built-links', 'unused', 'spelling', 'imports', 'duplicates']);
     assert.deepEqual(siteGates.test.map(gate => gate.name), ['build', 'published-addresses', 'golden', 'review-build', 'unit', 'build-tests', 'git', 'browser']);
     assert.ok(siteGates.check.every(gate => !gate.args.some(arg => /browser|serve|fetch|generate/.test(arg))));
   });
+
+  for (const [description, line, accepted] of [
+    ['accepts the leaf count with no findings', 'links: 181 built pages read, 6280 links to pages read, 180 source-law pages read, 41 loader parts read, 12 scripts read, 58117 anchors read, 0 source-link exceptions used, 0 findings, 138 source files', true],
+    ['refuses findings', 'links: 181 built pages read, 6280 links to pages read, 180 source-law pages read, 41 loader parts read, 12 scripts read, 58117 anchors read, 0 source-link exceptions used, 10 findings, 138 source files', false],
+    ['refuses a malformed source count', 'links: 181 built pages read, 6280 links to pages read, 180 source-law pages read, 41 loader parts read, 12 scripts read, 58117 anchors read, 0 source-link exceptions used, 0 findings, unknown source files', false],
+    ['refuses a missing count', '', false],
+  ]) {
+    it('built links ' + description, () => {
+      const gate = siteGates.check.find(gate => gate.name === 'built-links');
+      assert.equal(gate.count.test(line), accepted);
+    });
+  }
 
   it('CB.07 RP.03 names the check transcript on the last line, including on refusal', () => {
     assert.deepEqual(Object.keys(scripts).filter(name => name.startsWith('check:')), []);

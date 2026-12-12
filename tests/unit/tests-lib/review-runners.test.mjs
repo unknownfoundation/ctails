@@ -129,7 +129,7 @@ describe('review runners', () => {
 
   it('N049 locates a stable one-pixel difference at the selected address and width', t => {
     const { output, pairs } = measure(t, 'frames', { changes: '!reference()' }, ['--frames=1']);
-    assert.match(output, /DIFFERS  site\/page\.html\?open at 3: frame 1, 1 pixel/);
+    assert.match(output, /DIFFERS {2}site\/page\.html\?open at 3: frame 1, 1 pixel/);
     assert.match(output, /1 compared, 1 differ, 0 unsteady, 0 broken/);
     assert.deepEqual(output.split('\n').filter(line => line.startsWith('take ')), ['take A 1', 'take B 1', 'take A 2', 'take B 2', 'take A 3']);
     assert.deepEqual(pairs.map(({ state, width, pixels }) => [state, width, pixels]), [['site/page.html?open', 3, 1]]);

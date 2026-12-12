@@ -10,10 +10,8 @@ const FIELD = '#search .field';
 const INK = 'rgb(16, 19, 28)';
 const BLACK = 'rgb(0, 0, 0)';
 const INK_PIXEL = [16, 19, 28, 255];
-const MARK_HEIGHT = 32;
 const BUTTON_HEIGHT = 44;
 const MARK_REACH = 21;
-const TERM_BUTTON_SAMPLE = 2;
 const FOCUS_WIDTH = 3;
 const FOCUS_OFFSET = 2;
 const UPPER_RING_SAMPLE = 4;
@@ -22,7 +20,7 @@ const WRAPPED_RING_SAMPLES = 4;
 const MARK_TRANSITION = 120;
 const MARK_LIFT = -2;
 
-export function markReach(selector, reach) {
+function markReach(selector, reach) {
   const mark = document.querySelector(selector);
   mark.scrollIntoView({ block: 'center', behavior: 'instant' });
   const { left, top, width, height } = mark.getBoundingClientRect();

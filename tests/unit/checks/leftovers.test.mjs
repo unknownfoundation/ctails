@@ -38,11 +38,11 @@ describe('leftovers check', () => {
     ['scoped leaf', 'leftovers', ['soup'], ' in soup'],
   ]) {
     for (const [form, script, faults] of [
-      ['refuses a copied phrase in a live template expression', comment + "const shown = `<p>${'Hello world'}</p>`;\n", [copied]],
-      ['ignores a copied phrase in a comment', comment + 'const shown = `<p>${title}</p>`;\n', []],
-      ['exempts a single-line uppercase constant', "const GREETING = `<p>${'Hello world'}</p>`;\n", []],
-      ['exempts a multiline uppercase constant', "const GREETING =\n  `<p>${'Hello world'}</p>`;\n", []],
-      ['refuses a multiline lowercase initializer', "const greeting =\n  `<p>${'Hello world'}</p>`;\n", [copied]],
+      ['refuses a copied phrase in a live template expression', comment + `const shown = \`<p>\${'Hello world'}</p>\`;\n`, [copied]],
+      ['ignores a copied phrase in a comment', comment + `const shown = \`<p>\${title}</p>\`;\n`, []],
+      ['exempts a single-line uppercase constant', `const GREETING = \`<p>\${'Hello world'}</p>\`;\n`, []],
+      ['exempts a multiline uppercase constant', `const GREETING =\n  \`<p>\${'Hello world'}</p>\`;\n`, []],
+      ['refuses a multiline lowercase initializer', `const greeting =\n  \`<p>\${'Hello world'}</p>\`;\n`, [copied]],
       ['refuses a phrase after a semicolon-free constant', "const CONTRACT = 'Hello world'\nshow('Hello world')\n", [copied]],
       ['refuses a phrase after a constant on the same line', "const CONTRACT = 'Hello world'; show('Hello world');\n", [copied]],
       ['refuses a copied phrase written as an ordinary literal', "show('Hello world');", [copied]],

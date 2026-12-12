@@ -1,5 +1,4 @@
 .card .field { gap: normal; box-shadow: none; }
-.card:has(.caption) .field { margin-block-end: var(--card-caption-gap); }
 /* The field and caption keep separate room so the picture cannot overlap the name. */
 .card { position: relative; display: flex; flex-direction: column; min-block-size: 0;
   inline-size: var(--cw, var(--default-card-width)); aspect-ratio: 1 / var(--card-height-share); border-radius: var(--r-2); container-type: inline-size;
@@ -13,15 +12,16 @@
 .card .corner { position: absolute; inset-inline-start: var(--card-index-inset); inset-block-start: var(--card-index-inset); z-index: 1; display: flex; align-items: center; gap: var(--s-1);
   padding: 0 calc(var(--s-1) / 2); border-radius: var(--r-mark); background: var(--paper); color: var(--paper-ink); font: 700 var(--t-3)/var(--lh-tight) var(--display); }
 .card .corner .rk { font: inherit; }
-.card .corner .sign { inline-size: 1cap; block-size: 1cap; fill: var(--c); stroke: var(--c); }
 /* the corner's sign is filled in its card's colour with white lines, so it reads as the card's own mark */
 /* the same coloured sign wherever a suit is named on its own colour (the question's bar, the hand-over line, the rule at
    the pile, the deck's kinds and the end): on a cream tab of its own */
 :is(.band, .rule, .kind h3) > .sign,
 .rule .suit-sign { box-sizing: content-box; padding: calc(var(--s-1) / 2); border-radius: var(--r-mark); background: var(--paper); fill: var(--c); stroke: var(--c); }
+.card .corner .sign { inline-size: 1cap; block-size: 1cap; fill: var(--c); stroke: var(--c); }
 .card .field { position: relative; flex: 1; min-block-size: 0; margin: var(--card-rim); display: flex;
   flex-direction: column; align-items: center; justify-content: center; border-radius: var(--card-field-radius); background: var(--cf);
   font-size: var(--t-1); line-height: var(--lh-tight); text-align: center; }
+.card:has(.caption) .field { margin-block-end: var(--card-caption-gap); }
 .card .art { --art-size: 46cqw; inline-size: var(--art-size); block-size: var(--art-size); min-block-size: 0; fill: currentColor; }
 .card[data-creature="mushroom"] .art { --art-size: 36cqw; }
 .card[data-creature="beast"] .art { --art-size: 56cqw; }
@@ -40,6 +40,7 @@
 .table .card .field { font-size: var(--card-label-size); line-height: var(--lh-wrap); }
 .table .card .caption { font-size: var(--card-label-size); min-block-size: calc(var(--t-2) * var(--lh-tight) + var(--s-1));
   padding: var(--s-1) calc(var(--s-1) / 2); line-height: var(--lh-wrap); }
+.pile-stack .card { inline-size: 100%; }
 /* The Collect icon is on the card's lower left. The full service name stays with the card for speech. */
 :is(.table, .sheet)[data-engine="collect"] .card { --collect-icon-size: var(--card-collect-icon); }
 :is(.table, .sheet)[data-engine="collect"] .card:has([data-caption="service"]) .field {
@@ -50,13 +51,13 @@
   position: absolute; inset: auto auto var(--card-index-inset) var(--collect-icon-inset, var(--card-index-inset));
   margin: 0; padding: 0; min-block-size: 0; background: none;
 }
+.ib { display: inline-grid; flex: none; place-items: center; padding: calc(var(--s-1) / 2); border-radius: var(--r-mark); background: var(--icon-back); }
 /* The cream frame is drawn over the icon, so the icon's edges stay behind it at any size, tilt or rounding. */
 :is(.table, .sheet)[data-engine="collect"] .card .caption .ib { position: relative; inline-size: var(--collect-icon-size); aspect-ratio: 1;
   padding: 0; overflow: hidden; border-radius: var(--collect-icon-radius); background: var(--paper); }
 :is(.table, .sheet)[data-engine="collect"] .card .caption .ib::after { content: ""; position: absolute; inset: 0;
   border: calc(var(--s-1) / 2) solid var(--paper); border-radius: inherit; pointer-events: none; }
 :is(.table, .sheet)[data-engine="collect"] .card .caption .ib :is(img, svg) { inline-size: 100%; block-size: 100%; }
-.ib { display: inline-grid; flex: none; place-items: center; padding: calc(var(--s-1) / 2); border-radius: var(--r-mark); background: var(--icon-back); }
 .ib img { display: block; inline-size: var(--game-icon); block-size: var(--game-icon); }
 /* Keep the seal under the rank so the service caption has the full width of the foot. */
 .card .sp { position: absolute; z-index: 1; inset-inline-start: 6cqw; inset-block-start: calc(4cqw + var(--corner-size, var(--t-3)) * 1.25 + var(--s-1)); }
@@ -71,7 +72,6 @@
 .stack .cb:nth-child(2) { translate: calc(var(--sh) / -2) calc(var(--sh) / -2); }
 /* the deck's buttons lie on its front back, so their outline is the front card's edge */
 .stack :is(.cb:nth-child(3), #draw-card) { translate: calc(var(--sh) * -1) calc(var(--sh) * -1); }
-.pile-stack .card { inline-size: 100%; }
 .rule .suit-sign { inline-size: var(--game-icon); block-size: var(--game-icon); fill: var(--c); stroke: var(--c); stroke-width: 1.5; }
 .face :focus-visible { outline-color: var(--paper-ink); }
 .face a { color: var(--paper-ink); }

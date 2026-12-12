@@ -24,7 +24,7 @@ export function buildEndPrompt(table,variants){
   return scenePrompt(table,'ended.'+table.report.reason,variants);
 }
 
-function sceneMoves(table,events){
+function sceneMoves(_table,events){
   const move=(kind,card,from,to)=>({kind,card,from,to});
   return events.flatMap(event=>{
     const hand=handZone(event.seat);

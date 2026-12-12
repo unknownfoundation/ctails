@@ -1,7 +1,8 @@
   // ---------- words: every word this script writes is in the page, a template of #words as locales/ holds it ----------
   var WORDS = JSON.parse(d.getElementById('words').textContent);
   function readWord(el) {
-    var k = el.dataset.label, f = el.dataset.form || 'one', w = WORDS[k] = WORDS[k] || {};
+    var k = el.dataset.label, f = el.dataset.form || 'one', w = WORDS[k] || {};
+    WORDS[k] = w;
     if (w[f] === undefined) w[f] = el.textContent.trim();
   }
   $$(DATA_LABEL).forEach(readWord);
@@ -10,7 +11,7 @@
     var w = WORDS[key];
     if (w?.one === undefined) throw new Error('Missing Forest locale key ' + key);
     var t = count !== undefined && Number(count) !== 1 ? w.many ?? w.one : w.one;
-    return t.replace(/\{(\w+)\}/g, function (m, k) { return vars && vars[k] !== undefined ? vars[k] : m; });
+    return t.replace(/\{(\w+)\}/g, (m, k) => vars && vars[k] !== undefined ? vars[k] : m);
   }
   // Keep slot values (including DOM nodes and names containing braces) separate from the translation.
   function wordParts(key, slots, count) {

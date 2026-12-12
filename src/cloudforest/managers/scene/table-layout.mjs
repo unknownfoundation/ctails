@@ -213,7 +213,7 @@ const sharedLanes=new WeakMap();
 
 function calculateSharedLaneWidth(config,frame,input,cardWidth) {
   let byScreen=sharedLanes.get(config);
-  if (!byScreen) sharedLanes.set(config,byScreen=new Map());
+  if (!byScreen) { byScreen = new Map(); sharedLanes.set(config,byScreen); }
   const key=[input.box.width,input.box.height,frame.viewClass,frame.screenClass,cardWidth].join();
   if (!byScreen.has(key)) {
     const fullest=Math.max(...Object.values(config.seatPlaces).map(places=>places.length));
@@ -364,7 +364,7 @@ const standardWidths=new WeakMap();
 
 function findStandardCardWidth(config,frame,input,first) {
   let byScreen=standardWidths.get(config);
-  if (!byScreen) standardWidths.set(config,byScreen=new Map());
+  if (!byScreen) { byScreen = new Map(); standardWidths.set(config,byScreen); }
   const key=[input.box.width,input.box.height,frame.viewClass,frame.screenClass].join();
   if (!byScreen.has(key)) {
     const counts=Object.values(config.seatPlaces).map(places=>places.length);
@@ -422,7 +422,7 @@ function findNarrowestLane(table) {
 function selectHandConfig(config,input) {
   if (config.desktopHands.reachShare===1) return config;
   let byScreen=handReaches.get(config);
-  if (!byScreen) handReaches.set(config,byScreen=new Map());
+  if (!byScreen) { byScreen = new Map(); handReaches.set(config,byScreen); }
   const key=[input.box.width,input.box.height,input.screenClass].join();
   if (!byScreen.has(key)) {
     const fullest=Math.max(...Object.values(config.seatPlaces).map(places=>places.length));

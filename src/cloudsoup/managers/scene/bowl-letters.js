@@ -10,17 +10,17 @@
     letterContainer.className = 'soup-bits'; letterContainer.setAttribute('aria-hidden', 'true');
     letterContainer.style.left = bowlLogo.offsetLeft + 'px'; letterContainer.style.top = bowlLogo.offsetTop + 'px';
     letterContainer.style.width = bowlLogo.offsetWidth + 'px'; letterContainer.style.height = bowlLogo.offsetHeight + 'px';
-    areaMasthead.dataset.bowlNames.split(' ').forEach(function (name) {
+    areaMasthead.dataset.bowlNames.split(' ').forEach((name) => {
       var letter = document.createElement('b');
       letter.textContent = name;
       letterContainer.appendChild(letter);
     });
     areaMasthead.appendChild(letterContainer);
-    letterContainer.lastChild.addEventListener('animationend', function () { letterContainer.remove(); });
+    letterContainer.lastChild.addEventListener('animationend', () => { letterContainer.remove(); });
   }
   if (bowlLogo && areaMasthead.dataset.bowlNames) {
     bowlLogo.addEventListener('click', raiseBowlLetters);
-    var logoStart = css('--logo-start');
-    var MS_PER_SECOND = 1000;
+    const logoStart = css('--logo-start');
+    const MS_PER_SECOND = 1000;
     window.setTimeout(raiseBowlLetters, parseFloat(logoStart) * (logoStart.endsWith('ms') ? 1 : MS_PER_SECOND));
   }

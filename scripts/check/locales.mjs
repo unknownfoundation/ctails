@@ -8,7 +8,7 @@
 //
 //   node scripts/check/locales.mjs [<site>] [--root=<folder>]
 import { localeNamespace } from '../build/words.mjs';
-import { join, basename } from 'node:path';
+import { join } from 'node:path';
 import { pathExists, ROOT, ALL_APPS, APPS, only, rel, read, walk, report, walkAppCode } from './lib.mjs';
 
 if (only && !ALL_APPS.includes(only)) {

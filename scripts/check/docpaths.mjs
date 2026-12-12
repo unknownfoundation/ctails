@@ -30,7 +30,7 @@ let pathsMapped = 0;
 const docsChecked = new Set();
 
 // the map's entries, each as a pattern that matches a path and a doc made from what the pattern matched
-const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function readEntries() {
   let map;
   try { map = JSON.parse(read(MAP_FILE)); } catch (err) { findings.push(`${rel(MAP_FILE)}: the map is not JSON (${err.message})`); return []; }
@@ -49,7 +49,7 @@ function readEntries() {
     if (unknown.length) { findings.push(`${rel(MAP_FILE)}: ${path} uses <${unknown[0]}>, which is neither <site> nor <name>`); continue; }
     const missing = [...docUses].filter((p) => !used.has(p));
     if (missing.length) { findings.push(`${rel(MAP_FILE)}: the doc of ${path} uses <${missing[0]}>, which the path does not`); continue; }
-    const source = escape(path).replace(/<site>/g, `(?<site>${ALL_APPS.map(escape).join('|')})`).replace(/<name>/g, '(?<name>[^/.]+)');
+    const source = escapeRegex(path).replace(/<site>/g, `(?<site>${ALL_APPS.map(escapeRegex).join('|')})`).replace(/<name>/g, '(?<name>[^/.]+)');
     entries.push({ path, doc, pattern: new RegExp(path.endsWith('/') ? `^${source}` : `^${source}$`), placeholders: used.size });
   }
   return entries;

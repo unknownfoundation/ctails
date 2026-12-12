@@ -4,5 +4,5 @@
   function animate(el, frames, dur, ease) {
     if (!el.animate) return Promise.resolve();
     const timing={duration:ms(dur),easing:tok(ease)};
-    return (motionBusy?trackMotion(el,frames,timing):el.animate(frames,timing)).finished.catch(function () {});
+    return (motionBusy?trackMotion(el,frames,timing):el.animate(frames,timing)).finished.catch(() => {});
   }

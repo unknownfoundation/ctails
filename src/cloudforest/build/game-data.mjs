@@ -1,11 +1,10 @@
 // The built table reads the checked game offers and deals cards from these deferred area parts.
 import { forest, buildPrintedCard, ruleBook, buildSoupCardAddress } from './page-data.mjs';
-import { card as smallCard, renderServiceIcon } from '../views/table/card.mjs';
+import { card as smallCard, renderServiceIcon, SERVICE_ICON_SIZE } from '../views/table/card.mjs';
 import { CONFIG, TABLE_LAYOUT } from './config.mjs';
 import { ANIMALS, OWL_BOARD_LINES, TYPING } from './content.mjs';
 import { resolveRulesFileName } from '../views/rules/rules.mjs';
 
-export const SERVICE_ICON_SIZE = 24;
 const serviceNames = new Map(forest.cards.map(card => [card.service,forest.pages[card.id].service.name]));
 
 export const buildAreaCardRecords = cards => cards.map(record => {

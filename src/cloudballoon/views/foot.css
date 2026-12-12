@@ -1,9 +1,9 @@
 /* the foot: the family's, its button the page's own quiet button (the well's face, the navy block, the same face
    lifted and pressed) */
+.ft { z-index: 1; }
 html[data-product="cloudballoon"] .ft {
   --ft-btn: var(--well); --ft-btn-ink: var(--card-ink); --ft-btn-edge: var(--card-edge);
 }
-.ft { z-index: 1; }
 .ft-maker-li { padding-block: 0; }
 .ft-maker { display: block; min-block-size: var(--target); align-content: center; }
 @media (min-width: 64rem) {

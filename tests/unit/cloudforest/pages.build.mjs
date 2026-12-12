@@ -29,7 +29,7 @@ const params = Object.fromEntries(Object.keys(index.params).map(key => [key,key]
 function setup(query) {
   const handlers = {};
   const storage = new Map();
-  const box = { dataset:{page:'3',game:'last-card'}, addEventListener(type, fn) { (handlers[type] ??= []).push(fn); } };
+  const box = { dataset:{page:'3',game:'last-card'}, addEventListener(type, fn) { handlers[type] ??= []; handlers[type].push(fn); } };
   const state = { setEl:box, $:() => ({}), $$:() => [], PARAM:params, PARAM_SEATS:'seats', STORE_NOTICE:'notice', onKey:noop,
     address:new URLSearchParams(query), settings, savedGame, answers, DATA:gameData, isHiddenGameAddress:()=>false,
     atob, Blob, DecompressionStream, Response, part:async name=>chunks[name],
@@ -212,7 +212,7 @@ describe('Forest pages', () => {
         d:{getElementById:()=>element,createElement:()=>({}),querySelector:()=>null},console:{error:error=>errors.push(error.message)},
         window:{history:{state:null},CTales: { parts:{start:()=>({retry:async name=>({state:'ready',content:chunks[name]})})} }} };
       runInNewContext(feature('adapters/parts.js'),context);
-      context.routeTable = async ({gameId, playView, screen}) => {
+      context.routeTable = async ({gameId: _gameId, playView, screen}) => {
         if (!(playView || screen === 'end')) return false;
         await context.styleTable();
         return true;

@@ -13,7 +13,7 @@ describe('draws', () => {
       assert.equal(choices.length,3);
       assert.equal(new Set(choices).size,3);
       assert.ok(choices.includes('answer'));
-      choices.forEach(c=>seen.add(c));
+      choices.forEach(c=>{ seen.add(c); });
     }
     assert.equal(seen.size,6);
     for(const [picks,right] of [[['b','a'],true],[['a'],false],[['a','a'],false],[['a','b','c'],false]]) assert.equal(exactPicks(picks,['a','b']),right);

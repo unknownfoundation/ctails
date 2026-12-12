@@ -68,7 +68,7 @@ function splitAtTop(text, separator) {
 }
 
 function indexAtTop(text, separator) {
-  const index = walkCode(text, 0, (character, at, depth) => character === separator && depth === 0);
+  const index = walkCode(text, 0, (character, _at, depth) => character === separator && depth === 0);
   return index < text.length ? index : -1;
 }
 
@@ -76,7 +76,7 @@ function indexAtTop(text, separator) {
 function bindingNames(binding) {
   const text = binding.trim();
   if (!/^[{[]/.test(text)) return FIRST_WORD.test(text) ? [FIRST_WORD.exec(text)[0]] : [];
-  const close = walkCode(text, 0, (character, index, depth) => depth === 0 && (character === '}' || character === ']'));
+  const close = walkCode(text, 0, (character, _index, depth) => depth === 0 && (character === '}' || character === ']'));
   const isObject = text[0] === '{';
   return splitAtTop(text.slice(1, close), ',').flatMap((element) => {
     let target = element.trim().replace(/^\.\.\./, '');
@@ -176,7 +176,7 @@ function checkImport(file, position, clause, specifier) {
 // a part's text as the page's one function holds it: the form's own imports and `export ` keywords dropped
 function joinedText(file, position, text) {
   const joined = text
-    .replace(IMPORT_LINE, (line, clause, quote, specifier) => { checkImport(file, position, clause, specifier); return ''; })
+    .replace(IMPORT_LINE, (_line, clause, _quote, specifier) => { checkImport(file, position, clause, specifier); return ''; })
     .replace(EXPORT_OF_DECLARATION, '');
   for (const other of joined.matchAll(OTHER_STATEMENT)) fault(`${file}: "${other[0].trim()}"; ${IMPORT_FORM}`);
   return joined;

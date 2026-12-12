@@ -64,10 +64,8 @@ const VERDICT_SOURCE_TARGET = 44;
 const PHONE_HAND_STEP = 40;
 const KING_PHONE_STEPS = Array(7).fill(PHONE_HAND_STEP);
 const PHONE_RAIL_WIDTH = 336;
-const COLLECT_OPEN_HAND_SEATS=[3,4];
 const COLLECT_HAND=7;
 const COLLECT_OPENING_HAND=6;
-const COLLECT_RELOAD_SEED=17;
 const LADDER_TURN_ALLOWANCE=3;
 const COLLECT_PHONE_CARD=96;
 const COLLECT_PHONE_LANE=336;
@@ -412,7 +410,7 @@ const shown = selector => document.querySelector(selector)?.hidden === false;
 const enabled = selector => document.querySelector(selector)?.disabled === false;
 const pressed = selector => document.querySelector(selector)?.getAttribute('aria-pressed') === 'true';
 
-function nextHandOrPlaces(hand,key) {
+function _nextHandOrPlaces(hand,key) {
   return document.querySelector('main').dataset.screen==='end' ?
     Boolean(document.querySelector('#end .end-seat-score')) :
     document.querySelector('#question-window').hidden &&
@@ -2230,6 +2228,6 @@ export function forestCases(tab, { root, built, browserTab }) {
   return cases;
 }
 
-function pageAddress(built) {
+function _pageAddress(built) {
   return pathToFileURL(join(built, 'index.html')).href;
 }

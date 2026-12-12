@@ -7,10 +7,9 @@ import { use } from '../../build/drawings.mjs';
 import { buildGameRuleSource } from './rule-fields.mjs';
 import { suitWord } from '../../engine/deck/deck-vocabulary.mjs';
 import { renderLastCardFace } from '../table/last-card-face.mjs';
-import { card, renderServiceIcon } from '../table/card.mjs';
+import { card, renderServiceIcon, SERVICE_ICON_SIZE } from '../table/card.mjs';
 import { calculateFlashPoints } from '../../engine/games/game-flash.mjs';
 import { GAME } from '../../engine/offer.mjs';
-import { SERVICE_ICON_SIZE } from '../../build/game-data.mjs';
 import { collectFace } from '../table/collect-face.mjs';
 
 const LAST_CARD = 'last-card';

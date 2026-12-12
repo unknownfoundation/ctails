@@ -125,9 +125,3 @@ function reportOutcomes(outcomes, report, listAll) {
   return { kinds: kinds.length, findings: entries.length };
 }
 
-export async function visitPhoneAndDesktop(tab, run) {
-  for (const view of VIEWS) {
-    await setAddressViewport(tab, view);
-    await run(view);
-  }
-}

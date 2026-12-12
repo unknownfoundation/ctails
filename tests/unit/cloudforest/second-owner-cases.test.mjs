@@ -62,12 +62,12 @@ it('OX.17 gives every acting hand the same proportional spotlight in all hand ga
 });
 
 it('OX.19 automatic and pressed draws use the deal’s card duration', () => {
-  const timing=runInNewContext(read('managers/scene/table-motion.mjs')+'\nflightTiming',{ms:token=>token,tok:token=>token});
+  const timing=runInNewContext(read('managers/scene/table-motion.js')+'\nflightTiming',{ms:token=>token,tok:token=>token});
   for(const kind of ['deal','take']) assert.equal(timing(kind).duration,'--dur-card-move');
 });
 
 it('OX.20 flight timing maps each flight kind to its own shared duration and easing', () => {
-  const code = read('managers/scene/table-motion.mjs');
+  const code = read('managers/scene/table-motion.js');
   const readTiming = runInNewContext(code + '\nflightTiming', {
     ms: token => token === '--dur-card-move' ? sampleDuration : 0,
     tok: token => token,

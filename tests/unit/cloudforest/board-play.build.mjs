@@ -137,11 +137,11 @@ function press(moves,t) {
 // Mount the actual start, reload and press entries. The host supplies form values, a clock
 // and a paint destination. Geometry, animation, focus and sound are exercised by the browser scenes.
 // the two functions that name a hand control, cut from the page's own scripts
-function wrapHandCardSource() {
+function _wrapHandCardSource() {
   const source=['managers/table/table-opening.js','managers/table/table-session-actions.js','managers/table/table-painting.js','managers/table/table-leaving.js'].map(path=>read(path,site)).join('\n');
   return source.slice(source.indexOf('  function wrapHandCard'),source.indexOf('  function paintPlaySeats'));
 }
-function spokenCardNameSource() {
+function _spokenCardNameSource() {
   const source=['managers/table/card-names.js','managers/table/card-presses.js','managers/scene/creature-motion.js'].map(path=>read(path,site)).join('\n');
   return source.slice(source.indexOf('  function spokenCardName'),source.indexOf("  onPageLayer("));
 }
@@ -736,7 +736,7 @@ describe('Forest table controls on the generated deck',()=>{
         const scores=Object.fromEntries(t.seats.map(({id})=>[id,0]));
         for (const row of t.results.slice(1)) scores[row.seat]+=points[cards.find(card=>card.id===row.id).band];
         assert.deepEqual(actual.map(([seat,,score])=>[seat,score]),Object.entries(scores).sort((a,b)=>b[1]-a[1]));
-        assert.deepEqual(actual.map(([,place,score])=>place),actual.map(([, ,score])=>Object.values(scores).filter(other=>other>score).length+1));
+        assert.deepEqual(actual.map(([,place,_score])=>place),actual.map(([, ,score])=>Object.values(scores).filter(other=>other>score).length+1));
       } else assert.equal(t.report.reason,'list-met');
       assert.ok(t.report.misses.length);
       assert.equal(storedSnapshot(store),null);
@@ -749,7 +749,7 @@ describe('Forest table controls on the generated deck',()=>{
       const engine=tableFor(game,deck);
       const state=({collect:'right',ladder:'up',flash:'shown'})[game.id];
       const refs=group.positions['game='+game.id+'&state='+state];
-      let table=Object.fromEntries(Object.entries(refs).map(([k,i])=>[k,group.fields[k][i]]));
+      const table=Object.fromEntries(Object.entries(refs).map(([k,i])=>[k,group.fields[k][i]]));
       const view=draw(table,engine,deck,{state,drawing:group.drawing});
       const links=[...walk(parse(viewMarkup(view)))].filter(n=>n.name==='a' && n.attributes.target==='_blank');
       const webSearches = links.filter(node => Object.hasOwn(node.attributes, 'data-web-search'));

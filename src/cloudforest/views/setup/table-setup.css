@@ -86,7 +86,6 @@ textarea.name-in { resize: none; overflow: hidden; block-size: calc(var(--lh-tig
   .table-setup-grid:has(.portrait-choices:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
   .table-setup-grid:has(.portrait-choices:not([hidden])) .ring { display: none; }
 }
-.seats-row .set-choice > span { justify-content: center; block-size: 100%; text-align: center; }
 /* the seats around a small stump seen from above, the made object of the setup; its animals are the players' list in
    its order: the first at the foot, then clockwise */
 .ring { aspect-ratio: 1; margin: 0; }
@@ -152,7 +151,7 @@ textarea.name-in { resize: none; overflow: hidden; block-size: calc(var(--lh-tig
 .set.m-fwd .table-setup-page { animation: page-step-forward var(--dur-arrive) var(--e-out) both; }
 .set.m-back .table-setup-page { animation: page-step-back var(--dur-arrive) var(--e-out) both; }
 @media (forced-colors: active) {
-  .set-choice input:not(:checked) + span, .chip[aria-pressed="false"] > span {
+  .chip[aria-pressed="false"] > span, .set-choice input:not(:checked) + span {
     border: var(--surface-hair) solid ButtonText;
   }
   .set-choice input:checked + span, .chip[aria-pressed="true"] > span {
@@ -164,6 +163,7 @@ textarea.name-in { resize: none; overflow: hidden; block-size: calc(var(--lh-tig
 .set-choice { --pr-face: var(--paper-d); --pr-ink: var(--paper-ink); --pr-edge: var(--paper-edge); --press-padding: var(--s-2) var(--s-3); }
 .set-choice input { position: absolute; z-index: 1; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .set-choice > span { flex-wrap: wrap; justify-content: space-between; inline-size: 100%; }
+.seats-row .set-choice > span { justify-content: center; block-size: 100%; text-align: center; }
 .set-choice:has(input:checked) { --pr-face: var(--chosen); --pr-ink: var(--chosen-ink); --pr-edge: var(--chosen); }
 .set-choice:has(input:disabled) { --pr-face: var(--paper); --pr-ink: var(--ink-muted); box-shadow: none; }
 .set-choice input:disabled { cursor: default; }

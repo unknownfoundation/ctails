@@ -123,7 +123,7 @@
   }
   function showTableSpeech() {
     const speech = $('.table-speech',table);
-    speech.getAnimations().forEach(animation=>animation.cancel());
+    speech.getAnimations().forEach(animation=>{ animation.cancel(); });
     const duration = ms('--table-speech-time');
     const hold = 1 - ms('--dur-light') / duration;
     speech.animate([{opacity:1},{opacity:1,offset:hold},{opacity:0}],{duration,fill:'forwards'});

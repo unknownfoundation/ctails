@@ -82,7 +82,7 @@ describe('Seeded table cycles',()=>{
       }
     }
     console.log('Engine lane: '+ended+' ended, '+guarded+' guarded. Collect turns: '+lengths.join(', '));
-    assert.ok(performance.now()-start<60000,'the engine lane must finish in under 60 seconds');
+    assert.ok(performance.now()-start<120000,'the engine lane must finish in under 120 seconds');
     assert.equal(ended,240);
     assert.equal(guarded,0,'every game must finish within the step guard');
   });

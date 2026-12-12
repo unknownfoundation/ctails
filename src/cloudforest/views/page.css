@@ -31,8 +31,8 @@ fieldset { padding: 0; border: 0; min-inline-size: 0; }
 .gap { font-style: italic; }
 .skip { position: absolute; inset-inline-start: var(--s-2); inset-block-start: var(--s-2); z-index: 60; padding: var(--s-2) var(--s-3);
   background: var(--gold); color: var(--gold-ink); border-radius: var(--r-2); transform: translateY(-200%); }
-.skip:focus-visible { transform: none; }
 .skip { min-block-size: var(--target); }
+.skip:focus-visible { transform: none; }
 /* The table relies on the browser's inline image and SVG layout. */
 img, svg { display: revert; max-inline-size: revert; }
 .set-choices.row { border-radius: 0; background: none; color: inherit; }

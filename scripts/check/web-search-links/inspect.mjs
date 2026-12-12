@@ -96,7 +96,7 @@ export function findWebSearchPlacementFaults({ site, tree, enabled, search }) {
     const children = elements(row);
     const links = (site === 'cloudsunset' ? children.filter(child => child.name === 'li').flatMap(elements) : children)
       .filter(node => candidates.has(node));
-    links.forEach(link => placed.add(link));
+    links.forEach(link => { placed.add(link); });
     if (links.length !== 1) {
       findings.push(at(row, 'each ' + place + ' row needs one Search the web link'));
       continue;

@@ -1,5 +1,5 @@
-main > .screen { display: none; }
 .screen { padding: 0 var(--gutter) var(--s-7); }
+main > .screen { display: none; }
 .screen-inner { max-inline-size: var(--sheet-max); margin-inline: auto; }
 .screen-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-block: var(--s-4); }
 .screen-head .title { position: static; margin: 0; min-block-size: 0; }
@@ -50,8 +50,8 @@ main > .screen { display: none; }
    none: data-quiet-focus) */
 .g-open { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
 .g-open:focus, .g-open:focus-visible { outline: none; }
-.game:has(.g-open:focus-visible:not([data-quiet-focus])) { outline: var(--focus-w) solid var(--ink); outline-offset: var(--s-3); }
 .game:has(.g-open:active) { translate: 0 var(--control-press-depth); }
+.game:has(.g-open:focus-visible:not([data-quiet-focus])) { outline: var(--focus-w) solid var(--ink); outline-offset: var(--s-3); }
 /* the game's marks: the forest's palette, each thing's flat shadow in the paper's darker tone */
 .gm-sh { fill: var(--paper-d); }
 .gm-g { fill: var(--green); }

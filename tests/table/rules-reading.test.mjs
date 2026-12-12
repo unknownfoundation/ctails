@@ -182,7 +182,7 @@ describe('Cloud Forest rules pages', () => {
       }
 
       it('RL.10 every game that deals a hand deals six cards', () => {
-        for (const {game, dealsSix} of GAMES.filter(row => row.dealsSix)) {
+        for (const {game, dealsSix: _dealsSix} of GAMES.filter(row => row.dealsSix)) {
           assert.match(readings.get(game).words.join(' '), SIX_CARDS, game);
         }
         assert.doesNotMatch(readings.get('flash').words.join(' '), SIX_CARDS);

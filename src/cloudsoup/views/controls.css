@@ -15,6 +15,7 @@
 }
 [data-product="cloudsoup"] :where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot) :is(.btn, .pr):focus-visible { outline: var(--focus-w) solid var(--button-ring); outline-offset: var(--focus-off);
   box-shadow: 0 0 0 var(--focus-off) var(--paper); }
+.section-source svg { inline-size: var(--mark-glyph); block-size: var(--mark-glyph); stroke-width: var(--line-2); }
 [data-product="cloudsoup"] :where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot) .btn svg { inline-size: var(--icon-s); block-size: var(--icon-s); fill: none; stroke: currentColor; stroke-width: var(--line-2); stroke-linecap: round; }
 [data-product="cloudsoup"] :where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot) :is(.btn, .pr):active > :is(span, .pr-face) { transform: translateY(var(--press-travel)); }
 [data-product="cloudsoup"] :is(.icon-btn, .areas-button, .row-btn)[aria-expanded="true"] > .pr-face { background: var(--yellow); }
@@ -34,7 +35,6 @@
   padding-inline: var(--s-2); color: var(--ink); font: var(--w-strong) var(--t-1)/var(--lh-text) var(--face); }
 .web-search-mark:focus-visible { box-shadow: 0 var(--mark-depth) var(--ink), 0 0 0 var(--focus-off) var(--paper); }
 .section-source { inline-size: var(--icon-m); block-size: var(--icon-m); color: var(--ink); }
-.section-source svg { inline-size: var(--mark-glyph); block-size: var(--mark-glyph); stroke-width: var(--line-2); }
 :is(.section-source, .web-search-mark):active { transform: translateY(var(--press-travel)); box-shadow: 0 calc(var(--mark-depth) - var(--press-travel)) var(--ink); }
 @media (hover: hover) and (pointer: fine) {
   [data-product="cloudsoup"] :where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot) :is(.btn, .pr):hover:not(:disabled) > :is(span, .pr-face), .web-search-mark:hover {

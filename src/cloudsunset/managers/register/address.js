@@ -10,7 +10,7 @@
   function openFromHash() {
     const asked = readFragmentId(location.hash);
     const el = asked && document.getElementById(words.anchors[asked] ?? asked);
-    if (!el || !el.classList.contains("row")) { entryContext.hidden = true; return; }
+    if (!el?.classList.contains("row")) { entryContext.hidden = true; return; }
     if (el.parentElement.hidden) clearFilter();
     revealEntryParents(el);
     setOpen(el, true, false);

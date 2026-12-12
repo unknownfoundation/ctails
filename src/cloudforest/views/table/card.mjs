@@ -10,12 +10,14 @@ import { stripServicePrefix } from '../../build/content.mjs';
 import { suitWord } from '../../engine/deck/deck-vocabulary.mjs';
 import { AREA_CAPTION } from '../../engine/game-vocabulary.mjs';
 
+export const SERVICE_ICON_SIZE = 24;
+
 function suitShape(suit) {
   const key = suitWord(suit);
   return `<svg class="sign" role="img"><title data-label="${E(key)}">${T(key)}</title><use href="#s-${E(suit)}"></use></svg>`;
 }
 
-export function renderCardRank(card) {
+function renderCardRank(card) {
   const key = resolveAceReasonWordKey(card);
   const hint = key ? ` title="${T(key)}" aria-description="${T(key)}"` : '';
   return `<b class="rk" data-field="${findRankFieldPath(card.rank)}"${hint}>${E(card.rank)}</b>`;

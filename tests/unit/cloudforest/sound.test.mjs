@@ -49,7 +49,7 @@ function score({ muted, dealt = [] }) {
     destination = {};
     createDynamicsCompressor() { return { ...node(), threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() }; }
     createGain() { return { ...node(), gain: param() }; }
-    createBuffer(channels, length) { return { getChannelData: () => new Float32Array(length) }; }
+    createBuffer(_channels, length) { return { getChannelData: () => new Float32Array(length) }; }
     createBiquadFilter() {
       const frequency = param();
       const filter = { ...node(), frequency, Q: param() };
@@ -66,7 +66,7 @@ function score({ muted, dealt = [] }) {
   }
   const timers = new Map();
   let timerId = 0;
-  let tick = 0;
+  const tick = 0;
   const flights=dealFlights({hands:dealt.map(id=>({id}))});
   const window = { AudioContext, matchMedia: () => ({ matches:false }), clearTimeout: id => timers.delete(id), setTimeout(callback, delay) {
     const id = ++timerId;
@@ -84,7 +84,7 @@ function score({ muted, dealt = [] }) {
   };
   context.Math.random = () => 0.75;
   runInNewContext(soundScript({ title: 'Fixture score', from: 'Forest', settings, api: 'forestSound' }) +
-    feature('managers/table/sound-cues.js') + readFileSync(resolveSourceUrl('src/cloudforest/managers/scene/table-motion.mjs'),'utf8'), context);
+    feature('managers/table/sound-cues.js') + readFileSync(resolveSourceUrl('src/cloudforest/managers/scene/table-motion.js'),'utf8'), context);
   return {
     deal() { runInNewContext('audio(); moveToSlots(dealt,"deal").catch(showPartError)', context); return events.splice(0); },
     cue(name, after) { window.CTales.forestSound.play(name, after); return events.splice(0); },

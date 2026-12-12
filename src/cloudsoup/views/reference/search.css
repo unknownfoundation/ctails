@@ -39,10 +39,11 @@
   border-radius: var(--r-pill); font-size: var(--t-1); }
 .find .clear { display: grid; place-items: center; inline-size: var(--target); min-block-size: var(--target);
   padding: 0; border: 0; border-radius: var(--r-pill); background: transparent; }
+.search-magnifier svg { width: var(--icon-s); height: var(--icon-s); fill: none; stroke: var(--ink); stroke-width: var(--line-2); stroke-linecap: round; }
+.empty svg { width: 100%; max-width: var(--empty-art); height: auto; }
 .find .clear svg { inline-size: var(--sign); block-size: var(--sign); fill: none; stroke: currentColor;
   stroke-width: var(--line-3); stroke-linecap: round; }
 .search-magnifier { display: grid; place-items: center; flex: none; }
-.search-magnifier svg { width: var(--icon-s); height: var(--icon-s); fill: none; stroke: var(--ink); stroke-width: var(--line-2); stroke-linecap: round; }
 .field input::-webkit-search-cancel-button { display: none; }
 .drop { display: grid; gap: var(--s-2); background: var(--paper); }
 .found { color: var(--ink-soft); font-weight: var(--w-strong); padding: 0 var(--s-3); }
@@ -59,7 +60,6 @@
 .nocard .nc-name { font-weight: var(--w-strong); }
 /* nothing found: the kit's empty shelf and its hurrying snail, inked in the sheet's two plates */
 .empty { display: grid; justify-items: center; gap: var(--s-2); padding: var(--s-4); border-radius: var(--r-row); background: var(--tint); text-align: center; }
-.empty svg { width: 100%; max-width: var(--empty-art); height: auto; }
 .soup-search.open { background: var(--paper); padding: var(--s-3) var(--gutter); padding-block-end: calc(var(--s-3) + var(--notice-room)); gap: var(--s-3); }
 @media (--q-wide) {
   .find { grid-template-columns: minmax(0, 1fr); }

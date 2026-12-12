@@ -1,8 +1,8 @@
 // Where every build reads from: the site workspace root and the shared source folder. A site's
 // lib/paths.mjs names its own folders and the addresses its pages write.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, realpathSync, statSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, matchesGlob, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -76,9 +76,42 @@ export function resolveScratchParent(root, environment = process.env) {
   return directory;
 }
 
+// The archive has no index; only directory rules govern its fallback source walk.
+function isArchiveDirectoryIgnored(path, rules) {
+  let ignored = false;
+  for (const rule of rules) {
+    const pattern = rule.replace(/^!/, '').slice(0, -1);
+    const anchored = pattern.startsWith('/') || pattern.includes('/');
+    if (matchesGlob(anchored ? path : posix.basename(path), pattern.replace(/^\//, ''))) ignored = !rule.startsWith('!');
+  }
+  return ignored;
+}
+
+function readArchivePopulation(root) {
+  const ignoreFile = join(root, '.gitignore');
+  if (!existsSync(ignoreFile)) return null;
+  const rules = readFileSync(ignoreFile, 'utf8').split(/\r?\n/).filter(line => !line.startsWith('#') && line.endsWith('/'));
+  const files = new Set();
+  const directories = new Set(['.']);
+  function visit(folder) {
+    for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
+      const path = posix.join(folder, entry.name);
+      if (!entry.isDirectory()) {
+        files.add(path);
+        continue;
+      }
+      if (entry.name === '.git' || isArchiveDirectoryIgnored(path, rules)) continue;
+      directories.add(path);
+      visit(path);
+    }
+  }
+  visit('.');
+  return { files, directories };
+}
+
 export function readSourcePopulation(root) {
   // An independent source copy without its own Git index supplies its population through its own files.
-  if (!existsSync(join(root, '.git'))) return null;
+  if (!existsSync(join(root, '.git'))) return readArchivePopulation(root);
   requireGitTree(root);
   const result = spawnSync('git', ['-C', root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
     { encoding: 'utf8', maxBuffer: MAX_GIT_LIST_BYTES });
@@ -94,13 +127,14 @@ export function readSourcePopulation(root) {
 }
 
 // App discovery follows the same source population as the file walk.
-export function readApps(root, population = readSourcePopulation(root), sources) {
+export function readApps(root, population = readSourcePopulation(root), _sources) {
   const apps = ['src', 'data'].flatMap(domain => {
     const folder = join(root, domain);
     return (existsSync(folder) ? readdirSync(folder, { withFileTypes: true }) : []).filter(entry => {
     if (!entry.isDirectory() || ['apps', 'shared', 'family'].includes(entry.name)) return false;
     const path = posix.join(domain, entry.name);
     if (!population || population.directories.has(path)) return true;
+    if (!existsSync(join(root, '.git'))) return false;
     const result = spawnSync('git', ['-C', root, 'check-ignore', '-q', '--', path + '/'], { encoding: 'utf8' });
     if (result.status === 0) return false;
     if (result.status === 1) return true;

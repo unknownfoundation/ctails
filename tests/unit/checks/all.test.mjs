@@ -161,10 +161,24 @@ describe('all checks', () => {
       'ordinary.mjs': leaf('ordinary', []),
     }, 'soup', ['--assembled=dist', '--dry', '--from=HEAD', '--to=HEAD']);
     assert.equal(result.status, 0, result.stdout + result.stderr);
-    for (const name of ['links', 'laws', 'docpaths', 'ordinary']) {
+    for (const name of ['links', 'laws', 'ordinary']) {
       assert.match(result.stdout, new RegExp(name + '[.]mjs\\t0\\t' + name + ': 1 page read, 0 findings'));
     }
-    assert.match(result.stdout, /all: 4 checks run, 0 failed\n$/);
+    assert.doesNotMatch(result.stdout, /docpaths\.mjs/);
+    assert.match(result.stdout, /all: 3 checks run, 0 failed\n$/);
+  });
+
+  it('pauses the document checks in the wall without pausing rules', () => {
+    const neverRun = 'throw new Error("unexpected check");';
+    const result = run({
+      'src/cloudforest/.keep': '',
+      'docs.mjs': neverRun,
+      'docpaths.mjs': neverRun,
+      'rules.mjs': "console.log('rules: 1 page read, 0 findings');",
+    }, 'cloudforest');
+    assert.equal(result.status, 0, result.stderr);
+    assert.doesNotMatch(result.stdout, /docs\.mjs|docpaths\.mjs/);
+    assert.match(result.stdout, /all: 1 checks run, 0 failed\n$/);
   });
 
 });

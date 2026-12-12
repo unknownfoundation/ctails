@@ -6,7 +6,7 @@
     measureTabs();
     if (stickyTabs && window.ResizeObserver) new ResizeObserver(measureTabs).observe(stickyTabs);
     if (window.ResizeObserver) {
-      var measureBars = new ResizeObserver(function () {
+      const measureBars = new ResizeObserver(() => {
         root.style.setProperty('--top-h', topbar.offsetHeight + 'px');
         root.style.setProperty('--fam-h', siteBar.offsetHeight + 'px');
       });

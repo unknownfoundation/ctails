@@ -1,5 +1,5 @@
 // JSON.parse checks grammar and decodes strings. Walk the original tokens too because JSON.parse keeps only the last key.
-const TOKENS = /"(?:[^"\\]|\\[\s\S])*"|[{}\[\]:,]|[^{}\[\]:,"\s]+/g;
+const TOKENS = /"(?:[^"\\]|\\[\s\S])*"|[{}[\]:,]|[^{}[\]:,"\s]+/g;
 
 export function readJsonRecord(text, duplicates) {
   const value = JSON.parse(text);

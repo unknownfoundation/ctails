@@ -60,7 +60,7 @@ describe('domains check', () => {
   });
 
   it('reads template addresses, permitting card pages and finding cross-site assets', () => {
-    const root = tree({ 'src/soup/x.mjs': 'const page = `../balloon/${area}/${id}/index.html`;\nconst asset = `../balloon/${area}/x.js`;\n' });
+    const root = tree({ 'src/soup/x.mjs': `const page = \`../balloon/\${area}/\${id}/index.html\`;\nconst asset = \`../balloon/\${area}/x.js\`;\n` });
     assert.deepEqual(runCheck('domains', root).lines.slice(0, -1), ['domains: src/soup/x.mjs:2: reaches balloon']);
   });
 

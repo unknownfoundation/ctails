@@ -112,7 +112,7 @@ function makeBrowser({ html, clock, search, hash = '', arrange = () => ({}) }) {
     const attributes = new Map();
     const listeners = new Map();
     const self = new Proxy(function made() {}, {
-      get(target, key) {
+      get(_target, key) {
         if (store.has(key)) return store.get(key);
         if (key === Symbol.iterator) return function* none() {};
         if (key === Symbol.toPrimitive) return () => '';
@@ -123,7 +123,7 @@ function makeBrowser({ html, clock, search, hash = '', arrange = () => ({}) }) {
         if (key === 'getAttribute') return (name) => attributes.get(name) ?? null;
         return element();
       },
-      set(target, key, value) { store.set(key, value); return true; },
+      set(_target, key, value) { store.set(key, value); return true; },
       apply() { return element(); },
     });
     insides.set(self, { store, attributes, listeners });
@@ -548,7 +548,7 @@ describe('the built page of Cloud Sunset', () => {
     const periodStep = ({ at, first, last }, day) => (day >= last ? 'set' : stepOfDaysLeft(at === 0 ? 1 : Math.max(1, first - day)));
     const ends = [...new Set(words.ends_all.map(indexOfDay))];
     const SAMPLED_ENDS = 12;
-    const sampled = ends.filter((end, at) => at % Math.ceil(ends.length / SAMPLED_ENDS) === 0);
+    const sampled = ends.filter((_end, at) => at % Math.ceil(ends.length / SAMPLED_ENDS) === 0);
     const days = new Set([0, indexOfDay(words.checkedOn)]);
     for (const { first, last } of periods) for (const day of [first - 1, first, last - 1, last, last + 1]) days.add(day);
     for (const end of sampled) for (const day of [end - 1, end, end + 1]) days.add(day);

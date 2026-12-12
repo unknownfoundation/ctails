@@ -7,6 +7,6 @@
 .jumps a[aria-current] .j { text-decoration: none; }
 .jumps a:focus-visible, .jumps a.is-focus { outline: var(--line) solid var(--l-focus); outline-offset: var(--ring-gap); border-radius: var(--r-1); }
 .jumps a[aria-current] { text-decoration: none; }
-.jumps a[aria-current] .n { background: var(--here); color: var(--here-ink); }
 .jumps .n { display: inline-grid; place-items: center; min-inline-size: var(--s-6); block-size: var(--s-6); border-radius: var(--r-round);
   background: var(--l-well); color: var(--l-ink); }
+.jumps a[aria-current] .n { background: var(--here); color: var(--here-ink); }

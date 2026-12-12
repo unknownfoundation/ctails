@@ -17,7 +17,6 @@ const CHOICES_OF_A_QUESTION = 3;
 const HALF_PIXEL = 0.5;
 const ONE_PIXEL = 1;
 const CONTRAST_AA = 4.5;
-const RGB_CHANNELS = 3;
 const BUTTON_HEIGHT = 44;
 // readings of the bar a quarter second apart across three quarters of a second: a bar that steps once a second stands still in two of them
 const BAR_SETTLE = 1100;
@@ -144,7 +143,7 @@ function shapeOfChoices() {
       return { height, radius: parseFloat(getComputedStyle(mark).borderTopLeftRadius) }; }) };
 }
 
-function colourOf(selector, property) {
+function _colourOf(selector, property) {
   const element = document.querySelector(selector);
   return element ? getComputedStyle(element)[property] : null;
 }

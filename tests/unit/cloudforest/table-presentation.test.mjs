@@ -24,7 +24,7 @@ import {reachedState} from '../../addresses/registered.mjs';
 
 const app = new URL('../../../src/cloudforest/',import.meta.url);
 const read = path => readFileSync(resolveSourceUrl(new URL(path,app)),'utf8');
-const styles = path => read('components/'+path+'.css');
+const _styles = path => read('components/'+path+'.css');
 
 describe('The playing table at the page boundary',() => {
   it('F108 names the one draw that found a fitting Last card play',()=>{
@@ -190,7 +190,7 @@ describe('The playing table at the page boundary',() => {
     assert.doesNotMatch(projected.face,/When to take it/);
     const table = {game:'last-card',phase:'question',question:{id,mode:'aloud',picks:[]},results:[]};
     const {question} = boardView({table,actions:[{type:'show'}],cards:new Map([[id,projected]]),names:{},
-      word:(key,slots,count)=>siteWord(key,count),escape:String,render:lastCardBoard});
+      word:(key,_slots,count)=>siteWord(key,count),escape:String,render:lastCardBoard});
     assert.equal(question.header,'');
     assert.equal(question.suit,'when');
     assert.match(question.body,/Name the service\./);
@@ -239,7 +239,7 @@ describe('The playing table at the page boundary',() => {
     const otherAfter = control('other-choice','Other choice');
     const view = {scrollTop:0};
     let mounted = [otherBefore,choiceBefore];
-    function control(name,label) {
+    function control(_name,label) {
       return {dataset:{},matches:()=>false,closest:selector=>selector==='.question-panel' ? {} : null,
         getAttribute:key=>key==='aria-label' ? label : null};
     }
@@ -289,7 +289,7 @@ describe('Focus when the table passes the turn',()=>{
       ANSWERS_ALOUD:'aloud',RESUMED:'resumed',reviewSetup:false,questionFocus:null,questionPhase:null,
       questionWindow:{hidden:true},playing:{actions:()=>canDraw ? [{type:'draw'}] : [{type:'play'}]},
       $:()=>({dataset:{}}),mover:()=>({dataset:{p:"two"}}),gameName:id=>id,noPaint,playDealReceipts:noPaint,closeQuestionWindow:noPaint,
-      freezeTableMotion:noPaint,motionBusy:false,soundOn:false,DATA:{shared:{}},sceneOf:(_,events,{actions})=>({focus:canDraw?'deck':'first',moves:[],plates:{two:{gold:true}},signals:{actor:null},controls:actions.map(action=>({action})),pileShown:true}),paintDeckArrow:noPaint,showTableCentre:noPaint,paintPile:noPaint,paintBoardPanel:noPaint,paintPlayCover:noPaint,
+      freezeTableMotion:noPaint,motionBusy:false,soundOn:false,DATA:{shared:{}},sceneOf:(_,_events,{actions})=>({focus:canDraw?'deck':'first',moves:[],plates:{two:{gold:true}},signals:{actor:null},controls:actions.map(action=>({action})),pileShown:true}),paintDeckArrow:noPaint,showTableCentre:noPaint,paintPile:noPaint,paintBoardPanel:noPaint,paintPlayCover:noPaint,
       paintTableOwl:noPaint,paintActingSeat:noPaint,findActor:noPaint,layOutTable:noPaint,
       paintTableClock:noPaint,paintDecks:noPaint,paintQuestionClock:noPaint,
     };

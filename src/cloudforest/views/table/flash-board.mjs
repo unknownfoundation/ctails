@@ -1,7 +1,7 @@
 // Every laid card keeps its place through the question and its verdict. A place is the card of every other game, with what the card
 // is worth, as the engine reckons it, in its corner where the other games print the card's height; a card already asked lies
 // turned in the place it had, so the board keeps its shape.
-export function flashBoard({t,q,result,actions,escape,words,word,card,areaNames,button,question,pointsForFlash,captions=true}) {
+export function flashBoard({t,q,result,actions,escape: escapeHtml,words,word,card,areaNames,button,question,pointsForFlash,captions=true}) {
   const CORNER_RANK=/<b class="rk"[^>]*>[^<]*<\/b>/;
   const answered=new Set(t.asked);
   if (q && !q.judged) answered.delete(q.slotId);
@@ -14,12 +14,12 @@ export function flashBoard({t,q,result,actions,escape,words,word,card,areaNames,
     const spent=answered.has(id);
     const worth=pointsForFlash(record,t.rules.game);
     const turned='<span class="cb" aria-hidden="true"></span>';
-    const face=spent ? turned : record.face.replace(/ data-id="[^"]*"/,'').replace(CORNER_RANK,'<b class="rk worth">'+escape(worth)+'</b>');
+    const face=spent ? turned : record.face.replace(/ data-id="[^"]*"/,'').replace(CORNER_RANK,'<b class="rk worth">'+escapeHtml(worth)+'</b>');
     const intent=actions.find(action=>action.type==='choose' && action.id===id);
     const points=word('score.points',{count:worth},worth);
     const name=captions ? word('announce.cardCaption',{card:points,caption:area}) : points;
-    return '<li data-card="'+escape(id)+'" data-record-id="'+escape(record.id)+'"'+(spent?' data-answered':'')+'>'+
-      (intent ? button(intent,face,'pick','aria-label="'+escape(name)+'"') : face)+'</li>';
+    return '<li data-card="'+escapeHtml(id)+'" data-record-id="'+escapeHtml(record.id)+'"'+(spent?' data-answered':'')+'>'+
+      (intent ? button(intent,face,'pick','aria-label="'+escapeHtml(name)+'"') : face)+'</li>';
   });
   const html='<ul class="flash-board"'+(captions?'':' data-points-only')+' data-field="cloudforest/deck/cards.json">'+slots.join('')+'</ul>';
   const state=result ? result.outcome==='late'?'late':'marked' : q ? t.phase : 'pick';

@@ -81,7 +81,7 @@ function profilesFor(seats,{accuracy,mixedAccuracyBySeats}) {
 
 function gameChoices({book,settings},game) {
   const rule = book.games[game];
-  if (!rule || !rule.enabled) throw new ForestRunInputError('Unknown or disabled game '+game);
+  if (!rule?.enabled) throw new ForestRunInputError('Unknown or disabled game '+game);
   const baseline = rule.heights?.[Math.floor(rule.heights.length/2)] ?? rule.defaultListEntries ?? rule.handSize ?? 'default';
   const trialKey=game==='last-card' ? 'lastCard' : game;
   const values = rule.heights ?? (rule.listKits ? rule.listKits.map(({services})=>services) :

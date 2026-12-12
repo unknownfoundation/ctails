@@ -1,14 +1,14 @@
   // A stacked table uses its native layout. Only a wide comparison needs fitted columns.
   function applyComparisonWidths(table, widths) {
     var group = d.createElement('colgroup');
-    widths.forEach(function (width) {
+    widths.forEach((width) => {
       var column = d.createElement('col');
       column.style.width = width + 'px';
       group.appendChild(column);
     });
     table.prepend(group);
     table.style.tableLayout = 'fixed';
-    table.style.width = widths.reduce(function (sum, width) { return sum + width; }, 0) + 'px';
+    table.style.width = widths.reduce((sum, width) => sum + width, 0) + 'px';
   }
 
   function updateComparisonOverflow(frame) {
@@ -36,9 +36,7 @@
     }
 
     var rows = $$('tbody tr.ty-row', table);
-    var columns = Array.from(table.tHead.rows[0].cells, function (head, index) {
-      return measureComparisonColumn(head, rows.map(function (row) { return row.cells[index]; }));
-    });
+    var columns = Array.from(table.tHead.rows[0].cells, (head, index) => measureComparisonColumn(head, rows.map((row) => row.cells[index])));
     var widths = allocateComparisonWidths(columns, frame.clientWidth);
     applyComparisonWidths(table, widths);
     updateComparisonOverflow(frame);
@@ -46,4 +44,4 @@
   }
 
   function fitTables() { $$(COMPARISON_FRAME).forEach(fitTable); }
-  window.addEventListener('resize', function () { updateCurrentPanel(); fitTables(); });
+  window.addEventListener('resize', () => { updateCurrentPanel(); fitTables(); });

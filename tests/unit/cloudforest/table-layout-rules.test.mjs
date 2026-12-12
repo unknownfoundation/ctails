@@ -81,7 +81,7 @@ describe('The desktop table',() => {
     for (const {turn,count,layout} of tables) assert.deepEqual(layout.seats.map(seat => seat.plate),first,`${label}, seat ${turn} in turn, ${count} cards`);
   }));
 
-  it('gives a side plate and its cards one outer edge, the stump\'s edge at the plate\'s height less the inset',() => eachTable(({game,label,tables}) => {
+  it('gives a side plate and its cards one outer edge, the stump\'s edge at the plate\'s height less the inset',() => eachTable(({game: _game,label,tables}) => {
     for (const {count,layout} of tables) for (const seat of layout.seats.filter(seat => !AXIS_PLACES.includes(seat.at))) {
       const isLeft = seat.at === 'left';
       const plateEdge = isLeft ? seat.plate.x : seat.plate.x+seat.plate.width;

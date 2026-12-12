@@ -31,9 +31,9 @@ function searchMarkup({ areas, uncovered }) {
   for (const [index, area] of areas.entries()) {
     const at = 'areas[' + index + ']';
     rows.push({ at: at + '.name', html: renderField(area.name) });
-    area.cards.forEach((card, i) => rows.push({ at: at + '.cards[' + i + ']', html: card.html }));
+    area.cards.forEach((card, i) => { rows.push({ at: at + '.cards[' + i + ']', html: card.html }); });
   }
-  uncovered.forEach((entry, i) => rows.push({ at: 'uncovered[' + i + ']', html: entry.html }));
+  uncovered.forEach((entry, i) => { rows.push({ at: 'uncovered[' + i + ']', html: entry.html }); });
   return rows;
 }
 

@@ -21,9 +21,9 @@ const DECK = Object.freeze({
   numberPrintBands: {low: ['2', '3', '4', '5', '6', '7'], middle: ['8', '9', '10']}
 });
 const AREA = 'fixture';
-export const ANSWER_SECONDS = 60;
+const ANSWER_SECONDS = 60;
 const SEED = 0;
-export const QUESTIONS = Object.freeze(['cedar', 'fir', 'oak', 'pine', 'spruce'].map(service => ({
+const QUESTIONS = Object.freeze(['cedar', 'fir', 'oak', 'pine', 'spruce'].map(service => ({
   id: service, area: AREA, service, band: 'low', hasServiceIcon: true,
   rests_on: [service + '/fact'], right: ['correct'], wrong: ['first-wrong', 'second-wrong']
 })));
@@ -45,9 +45,3 @@ export function startCollect({seed = SEED, seatCount = 2, way = 'pick', cards = 
   return {engine, ...result};
 }
 
-export function press(engine, table, type, {now = table.runningSince ?? 0, ...fields} = {}) {
-  const action = engine.legalActions(table).find(candidate =>
-    candidate.type === type && Object.entries(fields).every(([key, value]) => candidate[key] === value));
-  assert.ok(action, 'the table must offer ' + JSON.stringify({type, ...fields}));
-  return engine.step(table, {...action, tableId: table.tableId, revision: table.revision, now}).table;
-}

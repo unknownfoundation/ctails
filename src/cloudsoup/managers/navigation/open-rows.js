@@ -7,7 +7,7 @@
     rowButton.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     animateFollowingRows(movement);
   }
-  var isRow = function (element) { return element && element.classList && element.classList.contains('row'); };
+  var isRow = (element) => element?.classList?.contains('row');
   // a press on a thing of the page brings it to the window's top only when it is not wholly in sight already: a group
   // of the overview that stands on the screen stays where it is, and the page does not slide under the reader
   function revealPageTarget(element, { behavior = 'auto' } = {}) {

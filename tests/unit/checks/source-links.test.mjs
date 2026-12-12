@@ -95,11 +95,11 @@ describe('source links check', () => {
 
   it('reads template and concatenated attributes and the anchor API used by scripts', () => {
     const runtime = [
-      'node.innerHTML = `<a href="${"../cloudsoup/index.html"}">Soup</a>`;',
+      `node.innerHTML = \`<a href="\${"../cloudsoup/index.html"}">Soup</a>\`;`,
       "node.innerHTML = '<a href=\"' + '../cloudsoup/index.html' + '\">Soup</a>';",
       "const anchor = document.createElement('a'); anchor.href = '../cloudsoup/index.html'; node.append(anchor);",
       "const labelled = document.createElement('a'); labelled.setAttribute('href', '../cloudsoup/index.html'); node.append(labelled);",
-      "node.innerHTML = `<a href=\"${url}\" target=\"_blank\">${url}</a>`;",
+      `node.innerHTML = \`<a href="\${url}" target="_blank">\${url}</a>\`;`,
     ].join('\n');
     const result = run({ [PAGE]: approved, [SCRIPT]: runtime });
     assert.equal(result.code, 1, result.stderr);
@@ -173,7 +173,7 @@ describe('source links check', () => {
   });
 
   it('refuses an unresolved destination in a hand-written _blank anchor', () => {
-    const result = run({ [PAGE]: approved, [SCRIPT]: 'node.innerHTML = `<a href="${guide.address}" target="_blank">Guide</a>`;' });
+    const result = run({ [PAGE]: approved, [SCRIPT]: `node.innerHTML = \`<a href="\${guide.address}" target="_blank">Guide</a>\`;` });
     assert.equal(result.code, 1, result.last);
     assert.ok(result.lines.some(line => line.includes(SCRIPT + ':1:') && line.includes('unresolved')));
   });

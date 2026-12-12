@@ -34,7 +34,7 @@ export function buildLadderReviewPosition(params) {
   if (state==='choose') return position.table;
   if (state==='down') {
     completeReviewTurn(VERDICT_RIGHT,'number');
-    for (const seat of position.table.seats.slice(1)) completeReviewTurn(VERDICT_WRONG);
+    for (const _seat of position.table.seats.slice(1)) completeReviewTurn(VERDICT_WRONG);
   }
   const rungChange = state==='down' || state==='up';
   const clampedMiss = state==='down' && position.table.seats.length===FULL_TABLE;

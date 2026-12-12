@@ -224,7 +224,7 @@ function revisionGolden(revision, scratch, { complete = false } = {}) {
       rmSync(building, { recursive: true, force: true });
     }
   } catch (error) {
-    throw new Error(revision + ': ' + error.message);
+    throw new Error(revision + ': ' + error.message, { cause: error });
   }
 }
 
@@ -242,7 +242,7 @@ function compareBuilds(options) {
       const repository = requireGitTree(tree);
       validateScratch(scratch, repository);
     } catch (error) {
-      throw new Error(tree + ': ' + error.message);
+      throw new Error(tree + ': ' + error.message, { cause: error });
     }
   }
   const repository = requireGitTree(ROOT);
@@ -259,7 +259,7 @@ function compareBuilds(options) {
     const built = buildComparisonGolden(treeLabel, building, (folder, env) => buildWorkingTree(tree, folder, env));
     return printComparison(held, built, base, treeLabel);
   } catch (error) {
-    throw new Error(tree + ': ' + error.message);
+    throw new Error(tree + ': ' + error.message, { cause: error });
   } finally {
     rmSync(building, { recursive: true, force: true });
   }

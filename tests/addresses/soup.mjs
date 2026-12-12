@@ -35,7 +35,6 @@ const DATABASE_GROUP_COUNT = 4;
 const KEY_CODES = { Tab: 9, Escape: 27, ArrowRight: 39 };
 const SHIFT_MODIFIER = 8;
 const MIN_ACTION_HEIGHT = 44;
-const WRAPPED_TERM = 'Longest matching prefix for routes with the same destination and route priority';
 const MAX_SECTION_TABS = 40;
 // where a returning page may differ from where it was left: a box edge is measured in fractions of a pixel
 const SCROLL_TOLERANCE = 2;
@@ -73,7 +72,7 @@ export function paintedReading(selector, bringIntoView = false) {
 
 export function sameSearchRow() {
   const row = ['#search .field', '#find-clear', '#search-close .pr-face'].map(selector => document.querySelector(selector));
-  if (row.some(element => !element || !element.checkVisibility())) return false;
+  if (row.some(element => !element?.checkVisibility())) return false;
   const boxes = row.map(element => element.getBoundingClientRect());
   return boxes.every(box => box.height > 0 && Math.abs(box.top - boxes[0].top) <= 1 &&
     Math.abs(box.bottom - boxes[0].bottom) <= 1);

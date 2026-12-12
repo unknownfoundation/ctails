@@ -139,6 +139,8 @@ Acceptance prints every address finding with its address, requested state, viewp
 
 ## The Checks
 
+The installed pre-commit hook runs `npm run check` on the working tree, not just staged files. CI runs the same command on a clean checkout for pull requests, pushes to main and manual dispatches; a push to main first checks the version against the previous main tip. There is no pre-push hook.
+
 The aggregate runs the checks that apply to the selected product, reports the checks that are out of scope, and continues after a failure. A nonzero exit or absent count line fails the run. A check can also fail if it reads none of a required input.
 
 ```sh
@@ -189,12 +191,14 @@ The catalogue groups checks by what they hold. Build an app before a check of it
 | Other Checks | `action-labels` | Refuse explicit start alignment on button labels. The address suite measures the applied layout. |
 | Other Checks | `answered-card-history` | Refuse feature hooks, controls, labels and assets that erase records of answered cards. |
 | Other Checks | `area-cycle-ownership` | The cycle of coloured area marks belongs to Cloud Soup. Refuse retired family names in tokens and styles. |
+| Other Checks | `biome` | Lint with biome.jsonc; the baseline holds counts by rule and file, and the check refuses increases and requires decreases to lower the baseline. Limit: exchanging one violation for another of the same rule in the same file passes the check, and an increase to the baseline itself requires review of its previous bytes. |
 | Other Checks | `interface-words` | Check authored pages, templates, scripts and styles for interface words outside the locale files. |
 | Other Checks | `metadata` | Built meta elements carry no AWS, Amazon or service names. The release rule covers every meta attribute. |
 | Other Checks | `motion-tokens` | Keep CSS and inline shorthands on the family motion scale and limit system preference reads to the named controls. |
 | Other Checks | `owl-lines` | The Forest rules for owl wording are checked in the source locale before the build splits the portraits from the words. |
 | Other Checks | `review-addresses` | Published pages and scripts keep review queries out. Cloud Sunset accepts its public date query. |
 | Other Checks | `screen-breakpoints` | Does Forest choose its viewport layout through the screen classes? |
+| Other Checks | `script-kinds` | A source script's extension distinguishes joined classic parts from modules. |
 | Other Checks | `service-icons` | Every service icon file or AWS sprite symbol reaches a built page, as required by Service Icons. |
 | Other Checks | `source-link-spacing` | Keep source-link padding and gaps in the family component so every product uses the same chip spacing. |
 | Other Checks | `source-roots` | Refuse entries at retired source roots, including empty directories and symlinks. |

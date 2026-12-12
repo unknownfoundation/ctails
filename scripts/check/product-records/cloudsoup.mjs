@@ -92,7 +92,7 @@ function checkTable(table, owner, members, { expect, equal, index }, path) {
 function checkArea(reader, soup, areaId, area) {
   const file = 'areas/' + areaId + '.json';
   const judge = reader.judge(PRODUCT, file);
-  const { expect, equal, index } = judge;
+  const { expect: _expect, equal, index } = judge;
   const ref = PRODUCT + '/' + file + '#';
   equal(area.id, areaId, '$.id', 'area must match its indexed filename');
   index(area.groups, row => row.id, '$.groups');

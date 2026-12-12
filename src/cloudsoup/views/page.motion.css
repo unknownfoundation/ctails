@@ -3,12 +3,12 @@
 .masthead .plate::before { content: ""; border-radius: inherit; background: var(--blue); }
 .masthead .plate > h2[data-ink] { position: relative; z-index: 0; }   /* its print lies over the plate and under its letters */
 .masthead .plate > h2[data-ink]::before { content: attr(data-ink); color: var(--cycle-text); }
-.js:not(.inks-ready) .main .masthead .plate::before { opacity: 1; transform: var(--reg-a-from); }
-.js:not(.inks-ready) .main .masthead .plate > h2[data-ink]::before { opacity: 1; transform: var(--reg-c-from); }
 
 /* The overprinted inks settle without hiding content or making the reader wait. */
 .inked .masthead .plate::before { animation: register-a var(--dur-register) var(--e-settle) both; }
+.js:not(.inks-ready) .main .masthead .plate::before { opacity: 1; transform: var(--reg-a-from); }
 .inked .masthead .plate > h2[data-ink]::before { animation: register-c var(--dur-register) var(--e-settle) both; }
+.js:not(.inks-ready) .main .masthead .plate > h2[data-ink]::before { opacity: 1; transform: var(--reg-c-from); }
 .inked .bowl .register-a, .inked .bowl .register-b { transform-box: fill-box; }
 .inked .bowl .register-a { animation: register-bowl-a var(--dur-register) var(--e-settle) both; }
 .inked .bowl .register-b { animation: register-bowl-b var(--dur-register) var(--e-settle) both; }

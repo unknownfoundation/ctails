@@ -12,7 +12,7 @@
     world.dataset.steps = sitting.questions.length;
     world.style.setProperty('--steps', sitting.questions.length);
     const { right } = report(sitting);
-    $$('.question-right, .flag-n').forEach(element => put(element, 'question.right', { n: right }));
+    $$('.question-right, .flag-n').forEach(element => { put(element, 'question.right', { n: right }); });
   }
   function bindScoreFlightEndings() {
     const rays = $('.rays');

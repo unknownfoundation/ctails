@@ -9,7 +9,7 @@ const WIDE_HEAD = 1024;
 const ENTRY_STATES = new Set(['#amazon-chime', '#snowball-edge', '#fsx-file-gateway', '#data-pipeline']);
 const SCHEDULE_STATE = '#lambda-nodejs22-x';
 
-export const SUNSET_MEND_CASES = {
+const SUNSET_MEND_CASES = {
   'SN.01': ['?walk=2027-06', readSunWalk, ({ shifted, samples, sunTravel, scrolled, day }) => {
     assert.deepEqual(shifted, [], 'SN.01 every other box stays put while the sun travels');
     assert.ok(samples > 2 && sunTravel > TOLERANCE && scrolled, 'SN.01 sampled the sun travelling while the page scrolled');

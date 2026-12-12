@@ -2,10 +2,10 @@
    The scene has its own clearance because each product draws a different lower edge. */
 
 .ft-page { display: flex; flex-direction: column; min-block-size: 100svh; }
-.ft-page > .ft { margin-block-start: auto; }
 
 .ft { container: ft / inline-size; position: relative; overflow: hidden; background: var(--ft-bg); color: var(--ft-ink);
   font: var(--type-secondary); }
+.ft-page > .ft { margin-block-start: auto; }
 .ft-scene { position: relative; display: flex; justify-content: center; align-items: flex-end; box-sizing: content-box;
   block-size: var(--s-7); padding-block-start: var(--ft-scene-room, 0); background: var(--ft-scene-bg); }
 .ft-scene svg { display: block; block-size: 100%; inline-size: auto; }

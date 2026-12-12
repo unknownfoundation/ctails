@@ -11,9 +11,9 @@ export function resolveSourceTopic(href, word, knows = () => true) {
   return word('link.section', {page:word(page), section:word(section)});
 }
 
-export function answerSourceRow(card, {word, knowsWord, escape, render, webSearch, large = false}) {
+export function answerSourceRow(card, {word, knowsWord, escape: escapeHtml, render, webSearch, large = false}) {
   const {soup, soupNames, sources:[address]} = card.page;
   const cards = [...new Set(soupNames)].map(name => ({name,address:soup[soupNames.indexOf(name)]}));
   const name = resolveSourceTopic(address,word,knowsWord) ?? word('common.awsPage');
-  return render({cards,awsPage:{address,name},webSearch,large,word,escape});
+  return render({cards,awsPage:{address,name},webSearch,large,word,escape: escapeHtml});
 }

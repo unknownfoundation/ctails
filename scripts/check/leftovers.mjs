@@ -20,7 +20,7 @@ const TYPE_NAMES = new Set(['object', 'string', 'number', 'boolean', 'function',
 const DECLARATIONS = new Set(['const', 'let', 'var']);
 const INITIALIZER_OFFSET = 3; // The declaration keyword, name and equals sign precede the value.
 const CONSTANT_NAME = /^[A-Z][A-Z0-9_]*$/;
-const INFIX = /^(?:[+*\/%<>=&|^?-]+|\.|\?\.|:|in|instanceof|of)$/;
+const INFIX = /^(?:[+*/%<>=&|^?-]+|\.|\?\.|:|in|instanceof|of)$/;
 const PREFIX = new Set(['!', '~', 'new', 'await', 'typeof', 'void', 'delete']);
 const CLASS_ATTR = 'class=';
 
@@ -85,7 +85,7 @@ let filesRead = 0;
 
 function strings(v, acc) {
   if (typeof v === 'string') { if (v.length >= MIN) acc.add(v); }
-  else if (Array.isArray(v)) v.forEach((x) => strings(x, acc));
+  else if (Array.isArray(v)) v.forEach((x) => { strings(x, acc); });
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (k !== 'note' && !k.startsWith('$')) strings(x, acc);
   return acc;
 }

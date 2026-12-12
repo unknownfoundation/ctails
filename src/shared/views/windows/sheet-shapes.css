@@ -4,7 +4,6 @@
   padding: var(--dialog-sheet-inset, var(--panel-padding));
   inline-size: min(var(--dialog-sheet-width), calc(100% - 2 * var(--panel-padding))); min-inline-size: 0; font: var(--type-body); }
 .dialog-sheet-reading[open]:not(:modal) { position: static; margin: var(--section-gap) auto; }
-.dialog-sheet-reading[open]:not(:modal) > .dialog-sheet-actions { display: none; }
 /* Locking a page that scrolls keeps its scrollbar's room (features/scrollbar-room.js marks it); a page that fits has none. */
 :root[data-page-scrolls] { scrollbar-gutter: stable; }
 /* A native dialog and its backdrop paint outside the document's stacking order.
@@ -26,16 +25,17 @@
   display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: var(--control-gap);
   inline-size: max-content; max-inline-size: 100%; margin-inline: auto;
 }
+.dialog-sheet-actions:has(> :only-child),
+.dialog-sheet-actions:has(> :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))) { inline-size: 100%; }
 /* Window actions meet the edges of the text column. */
 .dialog-sheet:modal .dialog-sheet-actions, .dialog-sheet-actions-setup {
   inline-size: 100%; justify-content: space-between;
 }
-.dialog-sheet-actions:has(> :only-child),
-.dialog-sheet-actions:has(> :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))) { inline-size: 100%; }
+.dialog-sheet-reading[open]:not(:modal) > .dialog-sheet-actions { display: none; }
 .dialog-sheet-actions > :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])) { margin-inline-start: auto; }
 .dialog-sheet-actions > .btn { max-inline-size: 100%; --button-padding: var(--button-default-padding); }
 .dialog-sheet-actions-natural > .btn { --button-padding: var(--button-compact-padding); }
-.dialog-sheet-actions > .btn:not(.btn-quiet), .dialog-sheet-actions-natural > .btn { --button-min-block: var(--target-large); }
+.dialog-sheet-actions-natural > .btn, .dialog-sheet-actions > .btn:not(.btn-quiet) { --button-min-block: var(--target-large); }
 @media (max-width: 47.99rem) {
   .dialog-sheet-actions > .btn { --button-padding: var(--button-compact-padding); }
   .dialog-sheet-actions:has(> :nth-child(3 of :not([hidden])):nth-last-child(1 of :not([hidden]))) { gap: var(--s-2); }
@@ -67,13 +67,13 @@
 .about-sheet-body > section { display: grid; gap: var(--heading-gap); }
 
 .dialog-sheet-body p:has(> a:not(.source-link)) { line-height: var(--lh-inline-link); }
+.about-sheet-body a:any-link { display: inline; padding: 0; border: 0; background: none; box-shadow: none; color: inherit;
+  font: inherit; line-height: var(--lh-inline-link); text-decoration: underline; box-decoration-break: clone; text-underline-offset: var(--surface-hair); }
 .dialog-sheet-body p > a:not(.source-link) { line-height: inherit; box-decoration-break: clone; }
 
 .about-sheet-body > .about-tagline { font: var(--type-subheading); }
 /* Credits and references read as links even when their markup carries source metadata. */
 .about-sheet-body .source-links { display: block; }
-.about-sheet-body a:any-link { display: inline; padding: 0; border: 0; background: none; box-shadow: none; color: inherit;
-  font: inherit; line-height: var(--lh-inline-link); text-decoration: underline; box-decoration-break: clone; text-underline-offset: var(--surface-hair); }
 .about-sheet-body a :is(svg,.out) { display: none; }
 
 .about-sheet-body :is(.source-link,.section-source)::after { content: none; }

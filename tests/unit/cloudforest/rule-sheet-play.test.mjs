@@ -103,7 +103,7 @@ describe('Cloud Forest rule sheets', () => {
         ['a stored exchange', table=>{table.collect.exchange=null;}],
       ]),
       ['missing stock ID', table=>{table.zones.deck.pop();}],
-      ['stock spent before a turn can consume it', table=>{(table.zones.spent ??= []).push(...table.zones.deck.splice(0));}],
+      ['stock spent before a turn can consume it', table=>{table.zones.spent ??= []; table.zones.spent.push(...table.zones.deck.splice(0));}],
       ['missing question', table=>{table.question=null;}],
       ['missing verdict picks', table=>{delete table.results[0].picks;}],
       ['missing visibility', table=>{delete table.visible;}],

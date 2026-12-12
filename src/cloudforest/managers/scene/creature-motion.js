@@ -10,8 +10,8 @@
     return true;
   }
   function bindCreatures() {
-    $$(CRITTER, table).forEach(function (creature) {
-      creature.addEventListener('click', function () {
+    $$(CRITTER, table).forEach((creature) => {
+      creature.addEventListener('click', () => {
         if (!poke(creature)) return;
         if (creature.classList.contains('c-owl')) showTableSpeech();
         else if (soundOn) play('critter');

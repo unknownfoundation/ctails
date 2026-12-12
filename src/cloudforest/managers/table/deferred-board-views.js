@@ -6,10 +6,11 @@
     return boardScene(t,events,options);
   }
   function readScheduledGames() {
-    return scheduledGames ??= window.CTales.forestBoards.scheduled({
+    scheduledGames ??= window.CTales.forestBoards.scheduled({
       GAME,clockwiseSeat,handZone,prepareRankedGame,
       flashBoardQuestions:selectFlashBoardQuestions,flashBoardSize:findFlashBoardSize,prepareFlash
     });
+    return scheduledGames;
   }
   function loadBoardViews() {
     if (!boardViewsLoad) boardViewsLoad = new Promise((resolve,reject) => {

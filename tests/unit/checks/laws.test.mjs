@@ -15,7 +15,7 @@
 import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { parse } from '../../../scripts/check/html.mjs';
-import { judge } from '../../../scripts/check/laws/judge.mjs';
+import { judge, judgeDelivered } from '../../../scripts/check/laws/judge.mjs';
 import { makeTree, runCheck, removeTrees } from './tree.mjs';
 
 const QUESTION = 'cloudballoon/groups/g.json#questions[id=q1]';
@@ -259,6 +259,235 @@ describe('laws judge: the family target', () => {
   });
 });
 
+describe('laws judge: delivery', () => {
+  const inspect = (kind, text) => judgeDelivered({
+    site: 'cloudforest', pages: [], assets: [{ path: 'built.' + kind, kind, text }],
+  }).findings;
+
+  it('finds a package folder in every delivered text kind and bare imports at their lines', () => {
+    for (const kind of ['html', 'svg', 'css', 'js', 'mjs', 'json', 'txt']) {
+      assert.deepEqual(inspect(kind, '\n../node_modules/example/file'), [
+        `cloudforest: built.${kind}:2: names node_modules; keep packages out of delivered files`,
+      ]);
+    }
+    for (const text of ['import thing from "example";', 'import("example");', 'import "@scope/example";', 'export * from "example/feature";', 'import /* reason */ "example";', 'import(/* reason */ "example");']) {
+      assert.match(inspect('js', '\n' + text)[0], /^cloudforest: built\.js:2: bare package specifier .+; keep packages out of delivered files$/);
+    }
+    assert.deepEqual(inspect('js', 'import "./local.js"; import("../local.js"); import("https://example.test/tool.js"); import("//example.test/tool.js");'), []);
+    assert.deepEqual(inspect('js', '// import "example";\nconst explanation = \'import("example")\';'), []);
+  });
+
+  it('finds machine folders in prose, scripts and other delivered text but not URI or relative path lookalikes', () => {
+    const folders = ['Users/name/a', 'home/name/a', 'private/a', 'tmp/a', 'var/a', 'opt/a'].map(folder => '/' + folder);
+    for (const address of [...folders, 'C:/name/a', 'D:\\name\\a', '~/a', 'file:///folder/a']) {
+      assert.deepEqual(inspect('html', `<p>See this folder:\n${address}</p>`), [
+        `cloudforest: built.html:2: machine path ${address}; keep machine folders out of delivered files`,
+      ]);
+    }
+    assert.deepEqual(inspect('json', '{"path":"../tmp/file","link":"https://example.test/home/name"}'), []);
+    assert.deepEqual(inspect('js', '// works from file:// as from a host; file:/// is the scheme and root alone'), []);
+  });
+
+  it('finds root paths in markup, styles, scripts and a generated loader list at their lines', () => {
+    const cases = [
+      ['html', '<a href="/a">Link</a>'], ['html', '<img src="/a">'], ['html', '<img srcset="local.svg 1x, /a 2x">'],
+      ['html', '<form action="/a"></form>'], ['html', '<p style="background: url(/a)">x</p>'],
+      ['html', '<script type="module">import("/a");</script>'],
+      ['html', '<script type="importmap">{"imports":{"example":"/a"}}</script>'],
+      ['svg', '<svg><image href="/a"/></svg>'],
+      ['css', '.a { background: url("/a") }'], ['css', '@import "/a";'], ['css', '@import url("/a");'],
+      ['js', 'import x from "/a"'], ['mjs', 'import("/a")'], ['js', 'fetch("/a")'],
+      ['js', 'fetch(/* resource */ "/a")'], ['js', 'image.src = "/a"'], ['js', 'node.setAttribute("href", "/a")'],
+      ['js', 'window.CTales.parts.declare([{"name":"one","file":"/a"}]);'],
+    ];
+    for (const [kind, text] of cases) {
+      assert.deepEqual(inspect(kind, '\n' + text), [
+        `cloudforest: built.${kind}:2: root path /a; use a relative address`,
+      ], text);
+    }
+    assert.deepEqual(inspect('html', '<p>Use /a as a term, not a link</p><a href="//example.test/a">Read</a><img src="../a">'), []);
+    assert.deepEqual(inspect('css', '@import url("theme.css"); .a { background: url(//example.test/a) }'), []);
+    assert.deepEqual(inspect('js', 'fetch("a.json"); const note = "/a"; window.CTales.parts.declare([{"file":"a.js"}]);'), []);
+    assert.deepEqual(inspect('js', '// fetch("/a")\nconst note = \'fetch("/a")\';'), []);
+  });
+
+  it('finds every independent delivery plant at its own line', () => {
+    const files = {
+      "cloudforest/review.html": "<p>../node_modules/pkg.js</p>\n<p>/Volumes/work/log.txt</p>\n<a href='/catalog/one'>one</a>\n<img src='/picture.svg'>\n<img srcset='a.svg 1x, /picture2.svg 2x'>\n<form action='/submit-x'></form>\n<img\n src='/on-line-eight.svg'>\n",
+      "cloudforest/review.css": "/* node_modules/example /Library/log/a */\n.x{background:url('/tile.jpg')}\n@import '/theme-x.css';\n@import /* theme */ '/alternate-theme.css';\n",
+      "cloudforest/review.js": "// node_modules/example /mnt/work/a\nimport {a} from '/example-x.mjs';\nimport('/dynamic-x.mjs');\nfetch('/record-x.json');\nfetch(('/record-y.json'));\nwindow.CTales.parts.declare([{name:'x',file:'/part-x.js'}]);\nimport 'package-x';\n",
+      "cloudforest/review.mjs": "// node_modules/example /srv/app/file\nimport '@example/tool';\n",
+      "cloudballoon/review.svg": "<svg><desc>node_modules/example /root/work/log</desc>\n<image href='/picture-x.png'/></svg>",
+      "cloudsunset/review.json": "{\"package\":\"node_modules/example\", \"path\":\"/boot/work/log\"}\n",
+      "cloudsoup/review.webmanifest": "{\"description\":\"node_modules/example /etc/project/run\"}\n",
+      "cloudforest/review.txt": "node_modules/example\n/home/work/deferred\n/home\n",
+      "review-extensionless": "node_modules/example\n/opt/review/tool\n",
+      "shared/review-deferred.mjs": "import bare from '@example/deferred';\n",
+      "cloudforest/review.xml": "<entry>node_modules/example /usr/work/run</entry>\n"
+    };
+    const expected = [
+      "cloudballoon: dist/cloudballoon/review.svg:1: machine path /root/work/log; keep machine folders out of delivered files",
+      "cloudballoon: dist/cloudballoon/review.svg:1: names node_modules; keep packages out of delivered files",
+      "cloudballoon: dist/cloudballoon/review.svg:2: root path /picture-x.png; use a relative address",
+      "cloudforest: dist/cloudforest/review.css:1: machine path /Library/log/a; keep machine folders out of delivered files",
+      "cloudforest: dist/cloudforest/review.css:1: names node_modules; keep packages out of delivered files",
+      "cloudforest: dist/cloudforest/review.css:2: root path /tile.jpg; use a relative address",
+      "cloudforest: dist/cloudforest/review.css:3: root path /theme-x.css; use a relative address",
+      "cloudforest: dist/cloudforest/review.html:1: names node_modules; keep packages out of delivered files",
+      "cloudforest: dist/cloudforest/review.html:2: machine path /Volumes/work/log.txt; keep machine folders out of delivered files",
+      "cloudforest: dist/cloudforest/review.html:3: root path /catalog/one; use a relative address",
+      "cloudforest: dist/cloudforest/review.html:4: root path /picture.svg; use a relative address",
+      "cloudforest: dist/cloudforest/review.html:5: root path /picture2.svg; use a relative address",
+      "cloudforest: dist/cloudforest/review.html:6: root path /submit-x; use a relative address",
+      "cloudforest: dist/cloudforest/review.html:8: root path /on-line-eight.svg; use a relative address",
+      "cloudforest: dist/cloudforest/review.js:1: machine path /mnt/work/a; keep machine folders out of delivered files",
+      "cloudforest: dist/cloudforest/review.js:1: names node_modules; keep packages out of delivered files",
+      "cloudforest: dist/cloudforest/review.js:2: root path /example-x.mjs; use a relative address",
+      "cloudforest: dist/cloudforest/review.js:3: root path /dynamic-x.mjs; use a relative address",
+      "cloudforest: dist/cloudforest/review.js:4: root path /record-x.json; use a relative address",
+      "cloudforest: dist/cloudforest/review.js:6: root path /part-x.js; use a relative address",
+      "cloudforest: dist/cloudforest/review.js:7: bare package specifier package-x; keep packages out of delivered files",
+      "cloudforest: dist/cloudforest/review.mjs:1: machine path /srv/app/file; keep machine folders out of delivered files",
+      "cloudforest: dist/cloudforest/review.mjs:1: names node_modules; keep packages out of delivered files",
+      "cloudforest: dist/cloudforest/review.mjs:2: bare package specifier @example/tool; keep packages out of delivered files",
+      "cloudforest: dist/cloudforest/review.txt:1: names node_modules; keep packages out of delivered files",
+      "cloudforest: dist/cloudforest/review.txt:2: machine path " + ("/" + "home/work/deferred") + "; keep machine folders out of delivered files",
+      "cloudforest: dist/cloudforest/review.xml:1: machine path /usr/work/run; keep machine folders out of delivered files",
+      "cloudforest: dist/cloudforest/review.xml:1: names node_modules; keep packages out of delivered files",
+      "cloudsoup: dist/cloudsoup/review.webmanifest:1: machine path /etc/project/run; keep machine folders out of delivered files",
+      "cloudsoup: dist/cloudsoup/review.webmanifest:1: names node_modules; keep packages out of delivered files",
+      "cloudsunset: dist/cloudsunset/review.json:1: machine path /boot/work/log; keep machine folders out of delivered files",
+      "cloudsunset: dist/cloudsunset/review.json:1: names node_modules; keep packages out of delivered files",
+      "family: dist/review-extensionless:1: names node_modules; keep packages out of delivered files",
+      "family: dist/review-extensionless:2: machine path /opt/review/tool; keep machine folders out of delivered files",
+      "shared: dist/shared/review-deferred.mjs:1: bare package specifier @example/deferred; keep packages out of delivered files",
+      "cloudforest: dist/cloudforest/review.css:4: root path /alternate-theme.css; use a relative address",
+      "cloudforest: dist/cloudforest/review.js:5: root path /record-y.json; use a relative address",
+      "cloudforest: dist/cloudforest/review.txt:3: machine path /home; keep machine folders out of delivered files"
+    ];
+    const findings = Object.entries(files).flatMap(([path, text]) => {
+      const site = path.includes('/') ? path.split('/')[0] : 'family';
+      return judgeDelivered({ site, pages: [], assets: [{ path: 'dist/' + path, kind: path.split('.').at(-1), text }] }).findings;
+    });
+    assert.deepEqual(findings.sort(), expected.sort());
+  });
+
+  it('passes every independent lawful delivery twin', () => {
+    const files = {
+      "cloudforest/review.html": "<a href='//example.test/home/x'>read</a>\n<a href='https://example.test/opt/x'>read</a>\n<img src='../var/a.svg'><a href='#fragment'>read</a>\n<img src='data:image/gif;base64,R0lG'>\n",
+      "cloudforest/review.css": ".x{background:url(../tmp/image.svg)}\n/* example: url(/relative-to-host.svg) */\n.x::after{content:'url(/sample)' }\n",
+      "cloudforest/review.js": "// works from file:// as from a host\nconst pattern = /" + "home/;\nconst result = a /" + "tmp/b;\nconst normal = a/b;\nconst slash = /foo/;\nimport('./x.js');\nimport('https://example.test/pkg');\n",
+      "cloudforest/review.json": "{\"word\":\"/not-an-address\",\"relative\":\"../Users/a\",\"url\":\"https://example.test/home/a\"}\n"
+    };
+    for (const [path, text] of Object.entries(files)) assert.deepEqual(inspect(path.split('.').at(-1), text), [], path);
+  });
+
+  it('distinguishes whole machine folder names from script expressions and folder prefixes', () => {
+    for (const folder of ['home', 'tmp', 'Users', 'var']) {
+      for (const tail of ['', '/']) {
+        const path = '/' + folder + tail;
+        for (const [kind, text] of [['txt', path], ['js', JSON.stringify(path)], ['html', '<p>' + path + '</p>']]) {
+          assert.deepEqual(inspect(kind, '\n' + text), [
+            'cloudforest: built.' + kind + ':2: machine path ' + path + '; keep machine folders out of delivered files',
+          ]);
+        }
+      }
+    }
+    assert.deepEqual(inspect('txt', '/homeward /tmp-cache /various /home.css'), []);
+    assert.deepEqual(inspect('html', '<var>x</var><script>const pattern = /' + 'home/; const result = a /' + 'tmp/b;</script>'), []);
+    assert.deepEqual(inspect('html', '<button onclick="const re = /' + 'home/; return a /' + 'tmp/b;">Go</button>'), []);
+    assert.deepEqual(inspect('js', '// /home\nconst p = "/tmp";'), [
+      'cloudforest: built.js:1: machine path /home; keep machine folders out of delivered files',
+      'cloudforest: built.js:2: machine path /tmp; keep machine folders out of delivered files',
+    ]);
+  });
+
+  it('judges CSS addresses in import and url positions in files and markup', () => {
+    assert.deepEqual(inspect('css', '@import /* theme */ "/a";\n.x { background: url(/* asset */ "/b") }'), [
+      'cloudforest: built.css:1: root path /a; use a relative address',
+      'cloudforest: built.css:2: root path /b; use a relative address',
+    ]);
+    assert.deepEqual(inspect('html', `<style>/* url(/a) */ .x { content: "url(/b)" }</style><div style="content: 'url(/c)'"></div>`), []);
+    assert.deepEqual(inspect('html', '<div\n style="background: url(/a)"></div>'), [
+      'cloudforest: built.html:2: root path /a; use a relative address',
+    ]);
+  });
+
+  it('unwraps nested literal call arguments without unwrapping computed expressions', () => {
+    for (const text of ['fetch(("/a"))', 'import((("/a")))', 'new Worker(( "/a" ))', 'importScripts(("/a"))']) {
+      assert.deepEqual(inspect('js', text), ['cloudforest: built.js:1: root path /a; use a relative address']);
+    }
+    assert.deepEqual(inspect('js', 'import(("package-x"))'), [
+      'cloudforest: built.js:1: bare package specifier package-x; keep packages out of delivered files',
+    ]);
+    assert.deepEqual(inspect('js', 'fetch(("./a")); import(("https://example.test/x")); fetch(("/a" + suffix));'), []);
+  });
+
+
+  it('judges decoded js values without losing the spelling line', () => {
+    const encoded = "const folder = '\\u002fhome/reader';\nconst second = '\\x2fhome/reader';\nconst template = `\\u{2f}home/reader`;\nfetch('\\/photo.svg');\nfetch('\\\n/photo.svg');\nimport('\\u0065xample');\nconst packageName = '\\x6eode_modules/example';";
+    const expected = [
+      [1, "machine path " + "/" + "home/reader; keep machine folders out of delivered files"],
+      [2, "machine path " + "/" + "home/reader; keep machine folders out of delivered files"],
+      [3, "machine path " + "/" + "home/reader; keep machine folders out of delivered files"],
+      [4, "root path /photo.svg; use a relative address"],
+      [6, "root path /photo.svg; use a relative address"],
+      [7, "bare package specifier example; keep packages out of delivered files"],
+      [8, "names node_modules; keep packages out of delivered files"],
+    ].map(([line, finding]) => `cloudforest: built.js:${line}: ${finding}`);
+    assert.deepEqual(inspect('js', encoded).sort(), expected.sort());
+    assert.deepEqual(inspect('js', "fetch('\\x2e\\x2fphoto.svg');\nimport('\\x2f\\x2fexample.test/asset.js');\nconst relative = '\\x2e\\x2e\\x2fhome/reader';"), []);
+  });
+
+  it('judges decoded html values without losing the spelling line', () => {
+    const encoded = "<p>&#47;home/reader</p>\n<p>&#x2f;home/reader</p>\n<p>&sol;home/reader</p>\n<img src='&sol;photo.svg'>\n<p>node&lowbar;modules/example</p>\n<p>&#10; &sol;home/reader</p>";
+    const expected = [
+      [1, "machine path " + "/" + "home/reader; keep machine folders out of delivered files"],
+      [2, "machine path " + "/" + "home/reader; keep machine folders out of delivered files"],
+      [3, "machine path " + "/" + "home/reader; keep machine folders out of delivered files"],
+      [4, "root path /photo.svg; use a relative address"],
+      [5, "names node_modules; keep packages out of delivered files"],
+      [6, "machine path " + "/" + "home/reader; keep machine folders out of delivered files"],
+    ].map(([line, finding]) => `cloudforest: built.html:${line}: ${finding}`);
+    assert.deepEqual(inspect('html', encoded).sort(), expected.sort());
+    assert.deepEqual(inspect('html', "<a href='&period;&period;&sol;home/reader'>read</a>\n<a href='&sol;&sol;example.test/home/reader'>read</a>"), []);
+  });
+
+  it('judges decoded css values without losing the spelling line', () => {
+    const encoded = "@media print { .x { background: u\\72l('/photo.svg'); } }\n@im\\70ort '\\2f theme.css';\n.x { background: url(\\2f photo.svg); }\n.x::after { content: '\\2f home/reader'; }\n.x::after { content: 'node\\5f modules'; }";
+    const expected = [
+      [1, "root path /photo.svg; use a relative address"],
+      [2, "root path /theme.css; use a relative address"],
+      [3, "root path /photo.svg; use a relative address"],
+      [4, "machine path " + "/" + "home/reader; keep machine folders out of delivered files"],
+      [5, "names node_modules; keep packages out of delivered files"],
+    ].map(([line, finding]) => `cloudforest: built.css:${line}: ${finding}`);
+    assert.deepEqual(inspect('css', encoded).sort(), expected.sort());
+    assert.deepEqual(inspect('css', "@im\\70ort '\\2e /theme.css';\n.x { background: u\\72l('\\2f \\2f example.test/photo.svg'); }\n.x { background: url(\\2e \\2e \\2f home/reader); }"), []);
+  });
+
+  it('uses the same decoding for structured addresses and nested markup code', () => {
+    assert.deepEqual(inspect('html', '<script type="importmap">{"imports":{"tool":"\\u002fmodule.js"}}</script>'), [
+      'cloudforest: built.html:1: root path /module.js; use a relative address',
+    ]);
+    assert.deepEqual(inspect('html', '<button onclick="fetch(&#39;\\x2fphoto.svg&#39;)">Go</button>'), [
+      'cloudforest: built.html:1: root path /photo.svg; use a relative address',
+    ]);
+    assert.deepEqual(inspect('html', '<div style="background: u\\72l(&quot;\\2f photo.svg&quot;)">Go</div>'), [
+      'cloudforest: built.html:1: root path /photo.svg; use a relative address',
+    ]);
+  });
+
+  it('reports the attribute line for each multiline markup address', () => {
+    assert.deepEqual(inspect('html', '<img\n src="/a"\n srcset="a.svg 1x, /b 2x">\n<a\n href="/c">Read</a>'), [
+      'cloudforest: built.html:2: root path /a; use a relative address',
+      'cloudforest: built.html:3: root path /b; use a relative address',
+      'cloudforest: built.html:5: root path /c; use a relative address',
+    ]);
+  });
+
+});
+
 describe('laws check', () => {
   after(removeTrees);
 
@@ -269,17 +498,17 @@ describe('laws check', () => {
     }), ['cloudsoup', '--dry']);
     const full = check(44);
     assert.equal(full.code, 0);
-    assert.match(full.last, /2 targets read, 0 findings in cloudsoup$/);
+    assert.match(full.last, /2 targets read, 1 delivery files read, 0 findings in cloudsoup$/);
     const short = check(43);
     assert.equal(short.code, 1);
-    assert.match(short.last, /2 targets read, 1 finding in cloudsoup$/);
+    assert.match(short.last, /2 targets read, 1 delivery files read, 1 finding in cloudsoup$/);
     assert.ok(short.lines.some(line => line.includes('button block target is below 44px')));
   });
 
   it('is green with the list of held sites empty, says it held no site and has read its planted pages', () => {
     const result = runCheck('laws', makeTree());
     assert.equal(result.code, 0);
-    assert.match(result.last, /^laws: \d+ planted pages read, 0 sites held, 0 pages read, 0 scanned files read, 0 scanned texts read, 0 shown choices read, 0 targets read, 0 findings$/);
+    assert.match(result.last, /^laws: \d+ planted pages read, 0 sites held, 0 pages read, 0 scanned files read, 0 scanned texts read, 0 shown choices read, 0 targets read, 0 delivery files read, 0 findings$/);
   });
 
   it('counts the files and texts it scanned on a site read by --dry, and finds a price', () => {
@@ -287,7 +516,7 @@ describe('laws check', () => {
     const files = { 'dist/cloudsoup/index.html': page, 'dist/cloudsoup/a.css': '.a { color: red }' };
     const green = runCheck('laws', makeTree(files), ['cloudsoup', '--dry']);
     assert.equal(green.code, 0);
-    assert.match(green.last, /1 sites held, 1 pages read, 2 scanned files read, 1 scanned texts read, 0 shown choices read, 0 targets read, 0 findings in cloudsoup$/);
+    assert.match(green.last, /1 sites held, 1 pages read, 2 scanned files read, 1 scanned texts read, 0 shown choices read, 0 targets read, 2 delivery files read, 0 findings in cloudsoup$/);
     const red = runCheck('laws', makeTree({ ...files, 'dist/cloudsoup/index.html': page.replace('Fine', 'From $5') }), ['cloudsoup', '--dry']);
     assert.equal(red.code, 1);
     assert.ok(red.lines.some((line) => line.includes('the text "From $5" holds a price')));
@@ -303,7 +532,7 @@ describe('laws check', () => {
       ...held, [path]: '<p data-supplement="total">25 units</p>\n' + neighbours,
     }), ['--check=laws']);
     assert.equal(green.code, 0);
-    assert.ok(green.lines.some(line => /1 sites held, 1 pages read, 1 scanned files read, 3 scanned texts read, 0 shown choices read, 0 targets read, 0 findings$/.test(line)));
+    assert.ok(green.lines.some(line => /1 sites held, 1 pages read, 1 scanned files read, 3 scanned texts read, 0 shown choices read, 0 targets read, 1 delivery files read, 0 findings$/.test(line)));
     assert.equal(green.last, 'all: 1 checks run, 0 failed');
   });
 
@@ -315,7 +544,7 @@ describe('laws check', () => {
     assert.deepEqual(red.lines.filter(line => line.includes('holds a price')), [
       `laws: ${path}:1: the text "$25" holds a price`,
     ]);
-    assert.ok(red.lines.some(line => /1 sites held, 1 pages read, 1 scanned files read, 3 scanned texts read, 0 shown choices read, 0 targets read, 1 finding$/.test(line)));
+    assert.ok(red.lines.some(line => /1 sites held, 1 pages read, 1 scanned files read, 3 scanned texts read, 0 shown choices read, 0 targets read, 1 delivery files read, 1 finding$/.test(line)));
     assert.equal(red.last, 'all: 1 checks run, 1 failed');
   });
 
@@ -325,6 +554,49 @@ describe('laws check', () => {
     assert.equal(result.code, 1);
     assert.ok(result.lines.includes('laws: read no pages: a held site has no built page (build the site)'));
     assert.ok(result.lines.includes('laws: read no scanned files: a held site has no built page, stylesheet or script'));
+  });
+
+  it('holds only the delivery law on an unheld site and the family root page', () => {
+    const files = {
+      'scripts/check/laws/sites.json': ['cloudsoup'],
+      'dist/cloudsoup/index.html': '<p>Fine</p>',
+      'dist/cloudforest/review-scope.html': '<p>From $5</p><img src="https://example.test/image.svg">',
+      'dist/review-root.html': '<a href="/root-page">Read</a>',
+    };
+    const result = runCheck('all', makeTree(files), ['--check=laws']);
+    assert.equal(result.code, 1);
+    assert.deepEqual(result.lines.filter(line => /^laws: (?:cloudforest|family):/.test(line)), [
+      'laws: family: dist/review-root.html:1: root path /root-page; use a relative address',
+    ]);
+    assert.equal(result.last, 'all: 1 checks run, 1 failed');
+  });
+
+  it('holds delivery files of unheld sites, unreferenced shared files and the root page through all', () => {
+    const homePath = '/' + 'home/reader/project';
+    const files = {
+      'scripts/check/laws/sites.json': ['cloudsoup'],
+      'dist/cloudsoup/index.html': '<p>Fine</p>',
+      'dist/cloudforest/index.html': '<p>From $5</p>',
+      'dist/cloudforest/deferred.js': 'import "./local.js";',
+      'dist/shared/later.mjs': 'fetch("record.json");',
+      'dist/index.html': '<a href="./cloudforest/">Read</a>',
+    };
+    const green = runCheck('all', makeTree(files), ['--check=laws']);
+    assert.equal(green.code, 0, green.lines.join('\n'));
+    assert.match(green.lines.find(line => line.startsWith('laws: ') && line.includes('delivery files read')), /1 sites held, 1 pages read, .*5 delivery files read, 0 findings$/);
+    const red = runCheck('all', makeTree({
+      ...files,
+      'dist/cloudforest/deferred.js': 'import "example";',
+      'dist/shared/later.mjs': 'fetch("/record.json");',
+      'dist/index.html': `<p>${homePath}</p>`,
+    }), ['--check=laws']);
+    assert.equal(red.code, 1, red.lines.join('\n'));
+    assert.deepEqual(red.lines.filter(line => /^laws: (?:cloudforest|family|shared):/.test(line)), [
+      'laws: cloudforest: dist/cloudforest/deferred.js:1: bare package specifier example; keep packages out of delivered files',
+      `laws: family: dist/index.html:1: machine path ${homePath}; keep machine folders out of delivered files`,
+      'laws: shared: dist/shared/later.mjs:1: root path /record.json; use a relative address',
+    ]);
+    assert.equal(red.last, 'all: 1 checks run, 1 failed');
   });
 });
 

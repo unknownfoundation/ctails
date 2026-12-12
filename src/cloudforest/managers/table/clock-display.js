@@ -1,11 +1,11 @@
   // The engine supplies the remaining time and the warning thresholds.
-  var SIGNALS = DATA.shared.timer.signals.slice().sort(function (a, b) { return a - b; });
+  var SIGNALS = DATA.shared.timer.signals.slice().sort((a, b) => a - b);
   const FINAL_TICKS = DATA.shared.timer.lastTicks;
   var clock = { left: 0, total: 0 };
   // the signal a reading is at, as the page names it: a signal's seconds, or '0' above them all. A signal at or above
   // the whole time would stand at the start of the answer, so only the signals under it count.
   var NO_SIGNAL = '0';
-  function signalOf(s) { var at = signalAt(s, SIGNALS.filter(function (signal) { return signal < clock.total; })); return at === undefined ? NO_SIGNAL : String(at); }
+  function signalOf(s) { var at = signalAt(s, SIGNALS.filter((signal) => signal < clock.total)); return at === undefined ? NO_SIGNAL : String(at); }
   function showClock(sig) {
     table.dataset.signal = sig;
     if (questionWindow) questionWindow.dataset.signal = sig;

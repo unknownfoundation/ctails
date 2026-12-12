@@ -77,7 +77,7 @@ function readTaskIds(file) {
 
 // every object of the values that states a fact about AWS has its check
 function checkAwsFacts(where, value, path) {
-  if (Array.isArray(value)) { value.forEach((v, i) => checkAwsFacts(where, v, `${path}[${i}]`)); return; }
+  if (Array.isArray(value)) { value.forEach((v, i) => { checkAwsFacts(where, v, `${path}[${i}]`); }); return; }
   if (value === null || typeof value !== 'object') return;
   if ('aws' in value) {
     if (typeof value.aws !== 'boolean') findings.push(`${where}: ${path}.aws is ${JSON.stringify(value.aws)}, not true or false`);

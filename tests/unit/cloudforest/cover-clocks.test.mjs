@@ -1,6 +1,6 @@
 // OX.22 measures both clocks over every tool that covers the table, including the time after closing them; the rules are a
 // page of their own and cover nothing.
-import { strict as assert } from 'node:assert';
+import { strict as assert } from "node:assert/strict";
 import { it } from 'node:test';
 import { startTable, act } from './last-card-table-fixture.mjs';
 

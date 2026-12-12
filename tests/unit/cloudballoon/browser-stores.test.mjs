@@ -13,7 +13,7 @@ describe('Quiz answer history', () => {
     const values=new Map();
     const store={getItem:key=>values.get(key) ?? null,setItem:(key,value)=>values.set(key,value)};
     const history=answers({store,fingerprint:'fixture',areas:{storage:ids}});
-    ids.forEach(id=>history.add('storage',id));
+    ids.forEach(id=>{ history.add('storage',id); });
     const draw=drawQuestions({areas:[{id:'storage',questions}],scope:'storage',length:2,
       histories:{storage:history.answered('storage')},random:()=>0});
     assert.deepEqual(new Set(draw.questions.map(question=>question.id)),new Set(ids));

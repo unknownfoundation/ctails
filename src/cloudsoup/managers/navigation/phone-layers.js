@@ -57,7 +57,7 @@
     servB.setAttribute('aria-expanded', 'true');
     side.scrollTop = 0;
     focusCurrentDrawerLink();
-    if (isInstant) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { root.classList.remove('still'); }); });
+    if (isInstant) window.requestAnimationFrame(() => { window.requestAnimationFrame(() => { root.classList.remove('still'); }); });
   }
   function closeDrawer(shouldReturnFocus) {
     if (!drawerOpen) return;
@@ -72,7 +72,7 @@
     servB.setAttribute('aria-expanded', 'false');
     if (shouldReturnFocus) servB.focus();
   }
-  servB.addEventListener('click', function () { if (drawerOpen) closeDrawer(true); else openDrawer(false); });
+  servB.addEventListener('click', () => { if (drawerOpen) closeDrawer(true); else openDrawer(false); });
 
 
   function openSearch() {

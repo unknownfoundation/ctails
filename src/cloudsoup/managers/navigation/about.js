@@ -4,11 +4,11 @@
   const openAbout = bindReadingSheet({
     dialog: about,
     trigger: aboutOpener,
-    onOpen: function () {
+    onOpen: () => {
       closeDrawer(false);
       closeSearch(false);
       root.classList.add('about-opened');
     },
-    onClose: function () { root.classList.remove('about-opened'); },
+    onClose: () => { root.classList.remove('about-opened'); },
   });
   aboutOpener.hidden = false;

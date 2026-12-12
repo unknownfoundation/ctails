@@ -71,7 +71,7 @@ describe('The caption of a card',()=>{
     const windowOf=record=>{
       const [shipped]=buildAreaCardRecords([record]);
       const table={game:'last-card',phase:'question',question:{id:record.id,mode:'aloud',picks:[]},results:[]};
-      return boardView({table,actions:[{type:'show'}],cards:new Map([[record.id,shipped]]),names:{},word:(key,slots,count)=>siteWord(key,count),
+      return boardView({table,actions:[{type:'show'}],cards:new Map([[record.id,shipped]]),names:{},word:(key,_slots,count)=>siteWord(key,count),
         escape:String,render:lastCardBoard}).question.body;
     };
     assert.ok(windowOf(shownCard).includes('<p class="svc">'+printedCard(shownCard.id).page.service.name+'</p>'));

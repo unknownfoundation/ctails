@@ -14,7 +14,7 @@ export function forestRunActivity(initial,cards) {
   const fitSearches=[];
   const turns=Object.fromEntries(initial.seats.map(({id})=>[id,0]));
 
-  function entry(table,actions) {
+  function entry(table,_actions) {
     if (!table.lastCard) return;
     recordHandSize(table.turnSeat,table.zones[handZone(table.turnSeat)].length);
   }

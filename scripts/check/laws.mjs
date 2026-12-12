@@ -22,23 +22,35 @@
 //           `new WebSocket`, `new Worker`, `.src =` or request (in a script file, an inline script and an event attribute),
 //           whose address has a scheme that reaches a host or starts with `//`, as a browser reads it (a backslash for a
 //           slash, tabs and line breaks inside, white space before); a link a reader follows (`<a href>`) loads nothing
+//   delivery  development packages and machine folders never reach a delivered file; links and resource addresses
+//             use relative paths so they work from a file or a subfolder of a host. All delivered text is held,
+//             independently of the sites whose other laws are held. Literal imports, markup, styles and loader lists
+//             are judged on decoded literal values, with findings at their source spelling. The script lexer
+//             distinguishes strings and comments from regexp and division; its supported lexical forms govern that
+//             distinction. A path assembled at run time (including template substitutions and tags) is not read.
+//             CSS reads direct import strings and url() positions, not computed addresses or image-set strings.
+//             The markup reader knows the named references of generated markup and ASCII path punctuation, not the
+//             whole HTML named-reference table or paths assembled across separate nodes. A srcset data address with
+//             a payload containing comma then slash may be mistaken for another root-address candidate.
 //
 // Blind to: a price in a word the page does not show, a price a script writes at run time, a price spelled out
 // ("five pounds"), a choice a script draws, an address a script builds from parts or from a constant, a load by
 // a stylesheet's other forms (`image-set` without `url()`), and a font or image reached by a relative address that the
 // host redirects. The law is about what the build wrote, so it is held here and no browser test holds it.
 //
-// laws/sites.json sets the product scope. An empty list runs the planted cases alone.
+// laws/sites.json sets the scope of the other judgements. An empty list runs only their planted cases;
+// the delivery judgement reads every built text file independently of that list.
 //
 //   node scripts/check/laws.mjs [<site>] [--dry] [--root=<folder>]
 import { runBuilt } from './built.mjs';
-import { judge } from './laws/judge.mjs';
-import { PLANTS } from './laws/plants.mjs';
+import { judge, judgeDelivered } from './laws/judge.mjs';
+import { PLANTS, DELIVERY_PLANTS } from './laws/plants.mjs';
 
 runBuilt({
   check: 'laws',
   plants: PLANTS,
   judge,
   requireHeld: true,
+  allSitesJudge: { judge: judgeDelivered, plants: DELIVERY_PLANTS },
   units: [['scanned files', 'a held site has no built page, stylesheet or script'], ['scanned texts', 'the pages of a held site hold no visible text'], ['shown choices'], ['targets']],
 });

@@ -12,7 +12,7 @@ const USE_COLUMNS = 2;
 const SECTION_COLUMNS = 2;
 const PHONE_COLUMNS = 1;
 // The cards whose section links are measured against the family's: one with many tables, one with deep groups, and a short one.
-const SOURCE_LINK_CARDS = ['storage/amazon-s3/index.html', 'security/aws-cloudhsm/index.html', 'migration/aws-data-transfer-terminal/index.html'];
+const _SOURCE_LINK_CARDS = ['storage/amazon-s3/index.html', 'security/aws-cloudhsm/index.html', 'migration/aws-data-transfer-terminal/index.html'];
 // the cards whose foot is measured, each with a day of the check: a long one, and one with a phone's bar of Previous and
 // Next in its reach
 const FOOT_CARDS = ['storage/aws-backup/index.html', 'storage/aws-storage-gateway/index.html'];
@@ -41,7 +41,7 @@ export function cardAddresses(built) {
 
 // The columns a list's blocks stand in: the distinct left edges of the children that take room; null where the list
 // is not on the page.
-export function columnCount(selector) {
+function columnCount(selector) {
   const list = document.querySelector(selector);
   if (!list) return null;
   const lefts = [...list.children].map(child => child.getBoundingClientRect())
@@ -51,7 +51,7 @@ export function columnCount(selector) {
 
 // Every line of every paragraph of the card, against the measure at the paragraph's own type size. The function runs in
 // the page, so the constants it needs arrive as arguments.
-export function linesBeyondMeasure(tolerance, sampleLength) {
+function linesBeyondMeasure(tolerance, sampleLength) {
   const probe = document.createElement('span');
   probe.style.cssText = 'display:block;width:var(--measure)';
   const beyond = [];
@@ -75,7 +75,7 @@ export function linesBeyondMeasure(tolerance, sampleLength) {
   return { checked, beyond };
 }
 
-export function smallCardText(floor, sampleLength) {
+function smallCardText(floor, sampleLength) {
   const texts = document.createTreeWalker(document.querySelector('.soup-svc'), NodeFilter.SHOW_TEXT);
   const findings = [];
   for (let node = texts.nextNode(); node; node = texts.nextNode()) {
@@ -90,7 +90,7 @@ export function smallCardText(floor, sampleLength) {
 // The rightmost edge any text of the card's uses and panels reaches, beside the column's right edge and the desktop
 // gutter. A table scrolls in its own frame, so its cells say nothing of how the sections lie; the figures already
 // fill the column and so say nothing of the sections either.
-export function readingReach() {
+function readingReach() {
   const column = document.querySelector('.col-main');
   const probe = document.createElement('span');
   probe.style.cssText = 'display:block;width:var(--gutter-wide)';
@@ -111,7 +111,7 @@ export function readingReach() {
 }
 
 // The boxes of the head's blocks; a block the page does not hold is null.
-export function headBoxes() {
+function headBoxes() {
   const box = selector => {
     const element = document.querySelector(selector);
     if (!element) return null;
@@ -126,7 +126,7 @@ export function headBoxes() {
 // the icon (a break stands at a space or after a hyphen, and a word longer than that room is the one excuse, named apart),
 // and whether anything of the plate reaches past the window. The function runs in the page, so its constants arrive as
 // arguments.
-export function nameBreaks(tolerance) {
+function nameBreaks(tolerance) {
   const name = document.querySelector('.svc-head h1');
   const plate = name.closest('.plate');
   const style = getComputedStyle(plate);
@@ -156,7 +156,7 @@ export function nameBreaks(tolerance) {
 }
 
 // The boxes of the name's plate and of the retirement note of the head; a block the page does not hold is null.
-export function plateAndNoteBoxes() {
+function plateAndNoteBoxes() {
   const box = selector => {
     const element = document.querySelector(selector);
     if (!element) return null;
@@ -167,7 +167,7 @@ export function plateAndNoteBoxes() {
 }
 
 // The one setting that holds options: where its words and its options lie against each other.
-export function settingBoxes() {
+function settingBoxes() {
   const setting = document.querySelector('.settings > .setting:only-child:has(.opts)');
   if (!setting) return null;
   const box = element => {
@@ -180,7 +180,7 @@ export function settingBoxes() {
 // How the foot of a card stands: the gap between two sections, the gaps from the last section to the day of the check,
 // and the gap from the last of the card to the foot (the bar of Previous and Next, where the page draws it, is part of
 // the card). The function runs in the page.
-export function footGaps() {
+function footGaps() {
   const box = element => element?.getBoundingClientRect();
   const panels = [...document.querySelectorAll('.col-main > .panel')];
   const section = box(panels[1].querySelector('.kind-head')).top - box(panels[0]).bottom;

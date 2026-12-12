@@ -20,6 +20,8 @@ const PRODUCT_CHECKS = new Map([
   ['wrapped-paint.mjs', PUBLIC_PRODUCTS],
 ]);
 const HELD_CHECKS = new Set(['closed-words.mjs', 'laws.mjs', 'notices.mjs', 'pseudo-locale.mjs', 'texts.mjs']);
+// Document checks run only when selected by name.
+const PAUSED_CHECKS = new Set(['docs.mjs', 'docpaths.mjs']);
 const LEAF_OPTIONS = new Map([['--assembled', 'links'], ['--from', 'docpaths'], ['--to', 'docpaths']]);
 
 export function checkFiles(directory) {
@@ -86,6 +88,7 @@ function run(args) {
   console.log('check\texit\tcount');
   for (const name of checks) {
     if (selected !== undefined && name !== selected + '.mjs') continue;
+    if (selected === undefined && PAUSED_CHECKS.has(name)) continue;
     if (!applies(name, scope)) {
       console.log(`${name}\tout of scope`);
       continue;

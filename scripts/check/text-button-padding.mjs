@@ -26,7 +26,7 @@ const CSS_BOUNDARY = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[{}]/g;
 const SELECTOR_TOKEN = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\\.|:[\w-]+\(|[()[\],>+~]|\s+/g;
 const SELECTOR_LIST = /^,$/;
 const SELECTOR_COMBINATOR = /^(?:[>+~]|\s+)$/;
-const BUTTON_MARKUP = /\bclass(?:Name)?\s*=\s*["'`]([^"'\`]+)["'`]/g;
+const BUTTON_MARKUP = /\bclass(?:Name)?\s*=\s*["'`]([^"'`]+)["'`]/g;
 const EXCEPTIONS = [
   {
     file: 'src/cloudforest/views/table/table.css',
@@ -73,7 +73,7 @@ function resolveLength(value, tokens, active = new Set()) {
   return value.replace(VAR, (raw, name, fallback) => {
     const next = tokens.get(name) ?? fallback;
     return !next || active.has(name) ? raw : resolveLength(next, tokens, new Set([...active, name]));
-  }).replace(VAR, (raw, name, fallback) => fallback ?? raw);
+  }).replace(VAR, (raw, _name, fallback) => fallback ?? raw);
 }
 
 function pixelsOf(value) {

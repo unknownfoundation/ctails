@@ -78,7 +78,7 @@ function renderSince(standing, rows) {
 // months in the tone of the soonest; or, with none ahead, Next to go's own line in their place. Then those already
 // past, newest first, a night plate a year, as Shut down draws them; every year a version ends in stands in the page,
 // out of sight while it holds none, for the moved day to fill.
-function renderVersions(standing, rows, checkedOn) {
+function renderVersions(standing, rows, _checkedOn) {
   const ahead = standing.versionsIn('versions-ahead');
   const { count, range, urgency: tone } = standing.versionSummary;
   const strong = renderLabelledWord('group.ends', { attrs: STRONG });

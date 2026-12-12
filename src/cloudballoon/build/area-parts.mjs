@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { cardKey } from '../managers/session/evidence.mjs';
 import { AREA_NAMES_BY_ID, SERVICE_GROUPS_BY_ID, SERVICES_BY_CARD_KEY } from './read-catalogue.mjs';
-import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from './paths.mjs';
+import { SOURCE_ROOT, } from './paths.mjs';
 
 // The field order is part of the published gzip bytes and their loader checksums.
 function projectQuestionForAreaPart({ id, family, choice_kind, difficulty, band, situation, ask, rests_on, services, choices, thread, field, area, group, groupPosition, kind }) {

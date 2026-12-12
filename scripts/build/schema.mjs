@@ -10,7 +10,7 @@ const FORMS = Object.freeze({
   $schema: judgeDialect,
   additionalProperties: judgeAdditionalProperties,
   enum: judgeEnum,
-  exclusiveMinimum(setting, where, keyword, ignored, findings) {
+  exclusiveMinimum(setting, where, keyword, _ignored, findings) {
     if (!Number.isFinite(setting)) findings.push(`schema ${where}: "${keyword}" needs a finite number`);
   },
   items: judgeItems,
@@ -67,17 +67,17 @@ function judgeSchema(schema, where, ignored, findings) {
   }
 }
 
-function judgeDialect(setting, where, keyword, ignored, findings) {
+function judgeDialect(setting, where, keyword, _ignored, findings) {
   if (setting !== SCHEMA_DIALECT) findings.push(`schema ${where}: "${keyword}" is ${JSON.stringify(setting)}, the validator knows ${SCHEMA_DIALECT}`);
 }
 
-function judgeTypeForm(setting, where, keyword, ignored, findings) {
+function judgeTypeForm(setting, where, keyword, _ignored, findings) {
   const names = Array.isArray(setting) ? setting : [setting];
   const isForm = names.length > 0 && names.every((name) => TYPES.includes(name));
   if (!isForm) findings.push(`schema ${where}: "${keyword}" is ${JSON.stringify(setting)}, a name or a list of names of ${TYPES.join(', ')}`);
 }
 
-function judgeRequired(setting, where, keyword, ignored, findings) {
+function judgeRequired(setting, where, keyword, _ignored, findings) {
   if (!Array.isArray(setting) || !setting.every((name) => typeof name === 'string')) findings.push(`schema ${where}: "${keyword}" is a list of key names`);
 }
 
@@ -92,7 +92,7 @@ function judgeProperties(setting, where, keyword, ignored, findings) {
   }
 }
 
-function judgeAdditionalProperties(setting, where, keyword, ignored, findings) {
+function judgeAdditionalProperties(setting, where, keyword, _ignored, findings) {
   if (typeof setting !== 'boolean') findings.push(`schema ${where}: "${keyword}" is true or false`);
 }
 
@@ -101,11 +101,11 @@ function judgeItems(setting, where, keyword, ignored, findings) {
   else judgeSchema(setting, `${where}/${keyword}`, ignored, findings);
 }
 
-function judgeEnum(setting, where, keyword, ignored, findings) {
+function judgeEnum(setting, where, keyword, _ignored, findings) {
   if (!Array.isArray(setting)) findings.push(`schema ${where}: "${keyword}" is a list of values`);
 }
 
-function judgePattern(setting, where, keyword, ignored, findings) {
+function judgePattern(setting, where, keyword, _ignored, findings) {
   if (typeof setting !== 'string') {
     findings.push(`schema ${where}: "${keyword}" is a text holding a regular expression`);
     return;
@@ -117,7 +117,7 @@ function judgePattern(setting, where, keyword, ignored, findings) {
   }
 }
 
-function judgeBound(setting, where, keyword, ignored, findings) {
+function judgeBound(setting, where, keyword, _ignored, findings) {
   if (!Number.isInteger(setting) || setting < 0) findings.push(`schema ${where}: "${keyword}" is a whole number from 0 up`);
 }
 

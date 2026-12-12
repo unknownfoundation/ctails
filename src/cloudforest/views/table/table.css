@@ -20,9 +20,9 @@
 }
 /* The fixed question shares the table's stacking context with its tools. */
 .table[data-question-open] { z-index: var(--layer-sheet); }
-.table:is([data-question-open], :has(.name-suit[data-window-open])) .tools { z-index: calc(var(--layer-sheet) + 1); }
 .stump { position: absolute; z-index: -2; inset-block-start: var(--stump-top); inset-inline-start: var(--stump-x); inline-size: var(--stump-w);
   block-size: calc(100% - var(--stump-top)); overflow: visible; }
+.pine path { stroke-width: 8; stroke-linejoin: round; }
 .stump .roots path { fill: var(--root); }
 .stump-shadow { fill: var(--night-deep); }
 .st-bark { fill: var(--bark); }
@@ -48,7 +48,6 @@
 /* the groves: the logo's pines in the family cloud (wide screens only) */
 .grove { display: none; }
 .grove-left { translate: var(--grove-shift) 0; }
-.pine path { stroke-width: 8; stroke-linejoin: round; }
 .low-cloud { fill: var(--cloud); }
 .star { fill: var(--gold); }
 /* The title and tools keep their room while the table changes. */
@@ -57,7 +56,6 @@
 .table > .title { margin-inline-start: 0; min-block-size: 0; padding-block-start: var(--s-1); }
 .title .mh { grid-row: span 2; }
 .title h1 { grid-column: 2; font-weight: 800; font-size: var(--t-3); }
-.title .clock { grid-column: 2; display: flex; flex-wrap: wrap; column-gap: var(--s-2); }
 .table-owl { grid-area: prompt; position: relative; z-index: 4; display: flex; align-items: center;
   justify-self: end; gap: var(--s-2); max-inline-size: 100%; }
 @scope (:root:is([data-screen-class="phone"],[data-screen-class="tablet"])) {
@@ -78,8 +76,10 @@
 .game-elapsed { font-variant-numeric: tabular-nums; }
 .title .game-elapsed { font-size: var(--game-clock-size); }
 .clock { font-weight: 700; line-height: var(--lh-tight); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.title .clock { grid-column: 2; display: flex; flex-wrap: wrap; column-gap: var(--s-2); }
 .tools { grid-area: var(--table-tools-slot, head); align-self: center; justify-self: end; z-index: 35; display: flex;
   gap: var(--table-tools-gap, var(--s-1)); margin-inline-end: var(--table-tools-inset, var(--gutter)); }
+.table:is([data-question-open], :has(.name-suit[data-window-open])) .tools { z-index: calc(var(--layer-sheet) + 1); }
 .tool { --button-padding: var(--button-compact-padding); min-inline-size: var(--target); }
 .tool > span { justify-content: center; }
 /* while paused the head's button is "Play on", with the play glyph */
@@ -92,12 +92,12 @@
   /* A taller bubble grows towards the deck, clear of the head. */
   .table .table-speech { inset-block-start: 50%; translate: 0 max(-50%, calc(var(--critter-w) / -2)); }
   .table .title .mh { display: none; }
-  .table .title { grid-template-columns: minmax(0, 1fr); }
-  .table .title :is(h1, .clock) { grid-column: 1; }
-  .table .title h1 { font-size: var(--t-2); }
   .title:where(:not(.table > *)) {
     margin-inline-end: calc(var(--target) * 3 + var(--s-2) * 2 + var(--s-3) + var(--gutter));
   }
+  .table .title { grid-template-columns: minmax(0, 1fr); }
+  .table .title :is(h1, .clock) { grid-column: 1; }
+  .table .title h1 { font-size: var(--t-2); }
   .tools { gap: var(--s-2); }
   .tool { --button-padding: var(--s-2); }
 }
@@ -129,11 +129,14 @@
 /* the deal lays every card dim; the lights and the playable edges come when the deal is done and the turn is ready */
 .table[data-opening-deal] :is(.turn-light, .action-lights) { visibility: hidden; }
 .table[data-opening-deal] :is(.shade-hand, .shade-actions) { display: none; }
+
+.hand li[data-arriving] .card { opacity: 0; }
 .table[data-opening-deal] .pick > .card { outline-color: transparent; }
 .table[data-before-deal] :is(.hand, .flash-board) .card { opacity: 0; }
 
 .owl-line { position: relative; display: block; text-wrap: pretty;
   inline-size: max-content; max-inline-size: 100%; }
+.owl-line:empty { display: none; }
 /* a line that opens on the player's portrait keeps the portrait in a column of its own, so a wrapped line starts beside
    it and never under it */
 .owl-line:has(> .owl-actor:first-child) { display: flex; align-items: center; gap: var(--s-2); }
@@ -146,7 +149,6 @@
   inline-size: var(--s-2); block-size: var(--s-3); background: var(--paper); clip-path: polygon(0 0,100% 50%,0 100%); }
 .table-speech:has(.owl-line:not(:empty)) .owl-prompt { position: absolute; inline-size: var(--surface-hair); block-size: var(--surface-hair);
   padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
-.owl-line:empty { display: none; }
 
 /* decks left or Flash's board count: a line of their own under the clock */
 .title .clock:has(.decks-left:not([hidden]), .c-fig:not([hidden])) { display: grid; justify-items: start; gap: var(--s-1); }
@@ -154,8 +156,6 @@
 .decks-portrait { display: inline-flex; align-items: center; gap: var(--s-2); }
 .decks-portrait .cb { block-size: var(--game-clock-size); inline-size: auto; }
 :is(.decks-left[data-last-deck] .decks-count, .c-fig[data-last-deck]) { color: var(--gold); }
-
-.hand li[data-arriving] .card { opacity: 0; }
 
 :where([data-screen-class="small-desktop"]) .table .title .mh { display: none; }
 :where([data-screen-class="small-desktop"]) .table .tool-word {

@@ -1,5 +1,5 @@
 // Comparisons use an explicit reference. Its registry determines whether to open a state at its design address.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openBuildReference, productPages, referenceBuildRoot, referenceSourceFile, requireBuiltHtml } from './build-reference.mjs';

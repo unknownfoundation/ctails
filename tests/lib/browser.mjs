@@ -362,7 +362,7 @@ export async function browser(port, { settled = false, steady = false, fixedCloc
         const lines = (await js('(window.__score || []).splice(0)')) || [];
         const moments = lines.flatMap((l) => [...l.matchAll(/@(-?[\d.e-]+)/g)].map((m) => Number(m[1])));
         const first = moments.length ? Math.min(...moments) : 0;
-        return lines.map((l) => l.replace(/@(-?[\d.e-]+)/g, (m, t) => `+${Number((Number(t) - first).toFixed(SCORE_DIGITS))}`));
+        return lines.map((l) => l.replace(/@(-?[\d.e-]+)/g, (_m, t) => `+${Number((Number(t) - first).toFixed(SCORE_DIGITS))}`));
       },
       async restartAnimations() {
         started.clear();

@@ -6,9 +6,9 @@
   // The suit choice unfolds from the centre card.
   function fromPile(el, from, duration = '--dur-open') {
     var pile = $(TOP_CARD, table), to = el.getBoundingClientRect();
-    from ??= pile && pile.getClientRects().length ? pile.getBoundingClientRect() : null;
-    if (!from || !from.width) {
-      var tb = table.getBoundingClientRect(), w = px('--cw-pile');
+    from ??= pile?.getClientRects().length ? pile.getBoundingClientRect() : null;
+    if (!from?.width) {
+      const tb = table.getBoundingClientRect(), w = px('--cw-pile');
       from = { left: tb.left + tb.width / 2 - w / 2, top: Math.max(tb.top, 0) + Math.min(tb.height, window.innerHeight) / 2 - w * DATA.layout.cardHeightShare / 2, width: w, height: w * DATA.layout.cardHeightShare };
     }
     const {x,y,s}=delta(from,to);

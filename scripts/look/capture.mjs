@@ -58,7 +58,7 @@ async function capture() {
   let written = 0;
   await withPage(values.port, async page => {
     for (const {name, address} of jobs) {
-      const [, location, max, jobBox] = /^(.*?)(?:@(\d+))?(?:~([.#\[].*))?$/s.exec(address);
+      const [, location, max, jobBox] = /^(.*?)(?:@(\d+))?(?:~([.#[].*))?$/s.exec(address);
       const most = max === undefined ? limit : positive(max, '@most');
       for (const [,width,height] of views) {
         await loadPage(page, location, {width,height});

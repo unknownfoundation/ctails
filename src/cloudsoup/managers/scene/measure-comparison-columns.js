@@ -14,7 +14,7 @@
     var height = Math.ceil(parseFloat(getComputedStyle(probe).lineHeight) * lines);
     var lower = minimum;
     while (lower < widest) {
-      var middle = Math.floor((lower + widest) / 2);
+      const middle = Math.floor((lower + widest) / 2);
       probe.style.inlineSize = middle + 'px';
       if (probe.scrollHeight > height) lower = middle + 1;
       else widest = middle;
@@ -34,7 +34,7 @@
     var headingPadding = measureCellPadding(head);
     var minimum = heading.minimum + headingPadding;
     var preferred = heading.preferred + headingPadding;
-    cells.forEach(function (cell) {
+    cells.forEach((cell) => {
       var text = $('.ty-name, .n, .yn-w, .cell-value > :first-child:not(svg)', cell);
       if (!text) return;
       var flag = $('.flag-mark', cell);

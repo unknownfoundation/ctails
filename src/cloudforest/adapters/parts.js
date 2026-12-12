@@ -28,12 +28,12 @@
   }
 
   function styleTable() {
-    if (!tableStyles) tableStyles = new Promise(function (resolve, reject) {
+    if (!tableStyles) tableStyles = new Promise((resolve, reject) => {
       var sheet = d.createElement('link');
       sheet.rel = 'stylesheet';
       sheet.href = 'table.css';
       sheet.onload = resolve;
-      sheet.onerror = function () {
+      sheet.onerror = () => {
         sheet.remove();
         tableStyles = null;
         reject(new ForestPartError('table.css did not load'));
@@ -72,7 +72,7 @@
     }
     table.setAttribute('aria-labelledby', PAGE_HEADING);
     seats = $$(SEAT, table);
-    seats.forEach(seat=>bindHandRail($(HAND,seat)));
+    seats.forEach(seat=>{ bindHandRail($(HAND,seat)); });
     lantern = $('.heap .lantern', table);
     pauseB = d.getElementById('pause');
     lampB = d.getElementById('lamp');

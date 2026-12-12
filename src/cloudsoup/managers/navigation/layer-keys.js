@@ -21,14 +21,14 @@
     keyEvent.preventDefault(); target.focus(); return true;
   }
 
-  onPageLayer(function () {
+  onPageLayer(() => {
     if (drawerOpen) { closeDrawer(true); return true; }
     if (searchOpen) { closeSearch(true); return true; }
     if (d.activeElement === find && find.value) { clearSearch(); return true; }
     return false;
   });
 
-  onKeyboardFocus(function (event) {
+  onKeyboardFocus((event) => {
     if (about.open) return;
     if (drawerOpen) { trap(event, drawer); return; }
     if (!handleSearchResultTab(event) && searchOpen) trap(event, search);

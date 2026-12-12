@@ -6,7 +6,7 @@
   function stopClock() { clearInterval(clockInterval); clockInterval = null; }
   function runClock() {
     stopClock();
-    if (!sitting || sitting.phase !== 'question' || !clockAvailable() || isReviewClockHeld) return;
+    if (sitting?.phase !== 'question' || !clockAvailable() || isReviewClockHeld) return;
     const tag = inputTag();
     clockInterval = setInterval(() => dispatch({ ...tag, type: 'tick' }), ms('--clock-tick'));
   }

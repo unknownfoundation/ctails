@@ -7,7 +7,7 @@ export const GAME = Object.freeze({lastCard:GAME_LAST_CARD,collect:'collect',lad
 export const COLLECT_NO_LIST='collect-list-undersupplied';
 export const SPOKEN_WAY = ANSWERS_ALOUD;
 
-export const isOfferReady = (rule,offer) => Boolean(offer && !offer.reasons.length);
+export const isOfferReady = (_rule,offer) => Boolean(offer && !offer.reasons.length);
 
 export function findDefaultOfferCount(rule,offer) {
   if (rule.listKits) return offer.counts.includes(rule.defaultListEntries) ? rule.defaultListEntries : offer.counts.at(-1);

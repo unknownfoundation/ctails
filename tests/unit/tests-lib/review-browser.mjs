@@ -4,7 +4,7 @@ import { frame } from './review-fixture.mjs';
 export const sleep = () => {};
 export const viewsOf = () => [['3', 3, 1]];
 
-export function browser(port, { score }) {
+export function browser(_port, { score }) {
   let url;
   const source = () => new URL(url).pathname.includes('/design/');
   return {

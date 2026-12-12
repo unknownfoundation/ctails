@@ -114,7 +114,7 @@ describe('Cloud Soup follow-ups', () => {
       getComputedStyle(dot).backgroundColor !== 'rgba(0, 0, 0, 0)')));
   });
 
-  followUp('FN.02', 'the area tiles keep their earlier backgrounds and plain headings', CONTAINERS, '.ov-grp', async (view, load) => {
+  followUp('FN.02', 'the area tiles keep their earlier backgrounds and plain headings', CONTAINERS, '.ov-grp', async (_view, load) => {
     const tiles = () => [...document.querySelectorAll('.ov-grp')].map(tile => ({
       paint: getComputedStyle(tile).backgroundColor,
       headingLinks: tile.querySelectorAll('h3 :is(a, button, svg), :scope > :is(a, button)').length,
@@ -178,7 +178,7 @@ describe('Cloud Soup follow-ups', () => {
       assert.equal(await read(() => document.querySelector('.soup-tabs').textContent.trim()), 'Object');
     });
 
-  followUp('SF.04', 'the card keeps its source links in the numbered list below the headings', AURORA, '.svc-head .plate', async (view, load) => {
+  followUp('SF.04', 'the card keeps its source links in the numbered list below the headings', AURORA, '.svc-head .plate', async (_view, load) => {
     const sources = await read(pricing => {
       const article = document.querySelector('.soup-svc');
       const list = article.querySelector('.source-list ol');

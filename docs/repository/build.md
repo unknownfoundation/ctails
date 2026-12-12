@@ -71,6 +71,8 @@ node src/cloudsoup/build.mjs
 node src/cloudsunset/build.mjs
 ```
 
+Publication uses the `dist/` built and validated by `npm run check` on a push to main or manual dispatch, excluding the build inventory. Pull requests check the build without publishing it.
+
 ## Review Builds
 
 Build the four public products with review addresses enabled before running the address suites. The build suite command sets this variable when preparing its own test build, then restores the previous distributions.

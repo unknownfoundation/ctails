@@ -50,8 +50,8 @@
 .question-window h2.ask { text-align: start; text-wrap: pretty; color: var(--ink);
   background: var(--green-d); border-radius: var(--r-2); padding: var(--s-2) var(--s-3); }
 .question-window[data-revealed] .svc { color: var(--paper-muted); }
-.question-context:empty, .question-timer:empty { display: none; }
 .question-context { color: var(--paper-muted); font: var(--type-label); }
+.question-context:empty, .question-timer:empty { display: none; }
 .question-window .choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin: 0; padding: 0; }
 .question-window .why { display: grid; gap: var(--list-gap); }
 .question-window .choice-item { min-inline-size: 0; }

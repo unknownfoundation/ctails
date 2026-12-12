@@ -10,7 +10,7 @@ import { readCaptureWidths, takeCensus } from '../../../scripts/look/frames-cens
 
 const censusPath = new URL('../../../scripts/look/frames-census.mjs', import.meta.url).pathname;
 const folders = [];
-after(() => folders.forEach(folder => rmSync(folder, { recursive: true, force: true })));
+after(() => folders.forEach(folder => { rmSync(folder, { recursive: true, force: true }); }));
 
 const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 const crc = bytes => { let c = 0xffffffff; for (const b of bytes) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };

@@ -4,7 +4,7 @@ const PRESS = 'press';
 const CONTROL = 'button, summary, [role="button"], [role="tab"], [role="switch"], input[type="checkbox"], input[type="radio"], select, a[href^="#"], [data-press]';
 const press = () => play(PRESS);
 
-document.addEventListener('click', function (e) {
+document.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   if (!t) return;
   if (t.closest(SWITCH)) { set(!on); press(); return; }

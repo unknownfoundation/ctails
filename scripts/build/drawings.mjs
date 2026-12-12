@@ -15,7 +15,11 @@ function drawingsIn(dir, root) {
     return cache.get(name);
   };
   const drawing = (name, slots = {}) => file(name)
-    .replace(SLOT, (m, k) => (k in slots ? String(slots[k]) : (warn(`the drawing ${name} has no value for {{${k}}}`), m)));
+    .replace(SLOT, (m, k) => {
+      if (k in slots) return String(slots[k]);
+      warn(`the drawing ${name} has no value for {{${k}}}`);
+      return m;
+    });
   return { drawing, file };
 }
 

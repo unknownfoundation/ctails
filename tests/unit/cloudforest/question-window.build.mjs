@@ -96,7 +96,7 @@ describe('The built question window', () => {
     assert.match(markup,/class="question-portraits"[\s\S]*class="vh question-turn" role="status"[\s\S]*class="face question-panel"/);
     const css = read('table.css');
     assert.match(css,/\.seat\[aria-current="true"\] \.plate\s*\{[^}]*outline: var\(--edge-play\) solid var\(--gold\);[^}]*outline-offset: calc\(var\(--edge-play\) \* -1\)/);
-    assert.doesNotMatch(css,/\.seat\[aria-current="true"\] \.portraits[^\{]*\{[^}]*var\(--wrong\)/);
+    assert.doesNotMatch(css,/\.seat\[aria-current="true"\] \.portraits[^{]*\{[^}]*var\(--wrong\)/);
     assert.doesNotMatch(css,/\.seat[^{}]*\.portraits\s*\{[^}]*opacity:/);
     // one dim for every waiting card: a waiting seat's hand, the opening deal, a card of the turn's hand that cannot be played
     assert.match(css,/\.seat:not\(\[aria-current\]\)[^{]*\.hand \.card,[^{]*\{ filter: brightness\(var\(--waiting-brightness\)\); \}/);

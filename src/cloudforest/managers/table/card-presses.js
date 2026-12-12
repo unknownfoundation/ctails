@@ -1,6 +1,6 @@
 // A lifted hand card stays readable until the next press.
   function lowerLiftedCards() {
-    $$(LIFTED_CARDS,table).forEach(card => card.classList.remove('picked'));
+    $$(LIFTED_CARDS,table).forEach(card => { card.classList.remove('picked'); });
   }
   onPageLayer(() => {
     if (questionWindow && !questionWindow.hidden) { sendPlay('pause'); return true; }
@@ -20,7 +20,7 @@
     resumePlaying();
     return true;
   }
-  d.addEventListener('click', function (e) {
+  d.addEventListener('click', (e) => {
     if (!e.target.closest(PICK)) lowerLiftedCards();
   });
   onPageMainAction(() => {

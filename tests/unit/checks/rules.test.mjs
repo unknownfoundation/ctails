@@ -40,7 +40,7 @@ describe('rules check', () => {
   for (const [form, prose] of [
     ['a later diagnostic argument', 'console.error("Invalid table", "Missing rules.seats");'],
     ['a diagnostic stored in a variable', 'const message = "Missing rules.seats"; console.error(message);'],
-    ['an ordinary string', 'const example = "rules.seats or rules[\\\"seats\\\"]";'],
+    ['an ordinary string', 'const example = "rules.seats or rules[\\"seats\\"]";'],
     ['the prose of a template literal', 'const example = `rules.seats`;'],
     ['a regular expression', 'const pattern = /rules.seats/;'],
   ]) {
@@ -58,7 +58,7 @@ describe('rules check', () => {
 
   it('N161 counts a read inside an interpolation', () => {
     const result = runCheck('rules', tree({
-      'src/soup/build/rules.mjs': 'export const line = rules => `Seats: ${rules?.["seats"]}`;',
+      'src/soup/build/rules.mjs': `export const line = rules => \`Seats: \${rules?.["seats"]}\`;`,
     }));
     assert.equal(result.code, 0, result.stderr || result.lines.join('\n'));
     assert.equal(result.last, 'rules: 1 rule keys read, 1 rules files read, 0 findings');

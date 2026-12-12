@@ -1,5 +1,3 @@
-.sky-stage .sun-disc { pointer-events: auto; }
-
 .sky-stage { grid-row: 3; grid-column: 1 / -1; height: var(--stage-h); overflow: hidden; }
 .axis { position: absolute; top: 0; bottom: 0; left: var(--axis-l); right: var(--axis-r); }
 .carrier { position: absolute; inset: 0; transform: translateX(calc(var(--now-t) * 100%)); }
@@ -16,6 +14,7 @@
 }
 .sun { position: absolute; left: 0; top: 100%; width: 100%; height: var(--sun-d); transform: translateY(calc(var(--rest-up) * -1)); }
 .sun-disc { width: 100%; height: 100%; border-radius: var(--r-round); background: var(--coral); }
+.sky-stage .sun-disc { pointer-events: auto; }
 /* the cloud keeps the sun company most of the way, then stays in the sky while the sun goes on and sets */
 .cloud-carrier { transform: translateX(calc(min(var(--now-t), var(--cloud-max)) * 100%)); }
 .cloud-carrier { --cloud-left: calc(var(--sun-d) / -2 + var(--cloud-dx)); }

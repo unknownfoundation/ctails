@@ -32,7 +32,7 @@ const ROLES = { engine: 'lib', reference: 'lib', chronology: 'lib', managers: 'f
 // module's actual path, so a moved module does not lose its original layer contract.
 const ROLE_BY_FILE = new Map([
   ['src/cloudballoon/views/service-icon.mjs', 'build'],
-  ['src/cloudforest/early-opening.js', 'build'],
+  ['src/cloudforest/early-opening.mjs', 'build'],
   ['src/cloudsunset/views/register/entry-sources.mjs', 'build'],
   ['src/cloudforest/build/board-review-parts.mjs', 'components'],
   ['src/cloudforest/build/collect-review.mjs', 'components'],
@@ -118,7 +118,7 @@ function property(tokens, index) {
   return { name: null, end: index };
 }
 
-function effect(name, member, tokens, after, constructor) {
+function effect(name, member, tokens, after, isConstructor) {
   if (STORAGE.has(name) || TIMERS.has(name) || (member && STORAGE_OPERATIONS.has(name))) return name;
   if (!member && (BROWSER.has(name) || RESOURCE_GLOBALS.has(name))) return name;
   if (member) return null;
@@ -126,7 +126,7 @@ function effect(name, member, tokens, after, constructor) {
   if (name === 'history' && HISTORY_OPERATIONS.has(next.name)) return 'history.' + next.name;
   if (next.name && LIVE_MEMBERS.get(name) === next.name) return name + '.' + next.name;
   const argumentsOfCall = tokens[after];
-  if (name === 'Date' && argumentsOfCall?.kind === 'group' && argumentsOfCall.value === '(' && (!constructor || !argumentsOfCall.children.length)) return 'Date()';
+  if (name === 'Date' && argumentsOfCall?.kind === 'group' && argumentsOfCall.value === '(' && (!isConstructor || !argumentsOfCall.children.length)) return 'Date()';
   return null;
 }
 

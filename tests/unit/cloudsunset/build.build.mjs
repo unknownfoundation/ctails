@@ -8,7 +8,6 @@ import { lineage, parse, textOf, walk } from '../../../scripts/check/html.mjs';
 import { openSourceFiles } from '../../../scripts/repository/source-files.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-const APP = 'src/cloudsunset';
 const BUILT = 'dist/cloudsunset/index.html';
 const MONTHS = Object.values(JSON.parse(openSourceFiles(ROOT).read('src/shared/locales/month.json', 'utf8')));
 // a row's date: what happens, the day (day, short month, year), and, for an end still ahead, the days left

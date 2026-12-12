@@ -4,7 +4,7 @@
 // config/sounds.json); dist.mjs writes the shared press where a page loads it (shared/sound/press.js). Nobody edits
 // a built sound by hand. And the check that every sound a site's scripts play is one its settings hold.
 import { openSourceFiles } from '../repository/source-files.mjs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withoutLineComments } from './code-walk.mjs';
 import { reviewQuerySource } from './review-addresses.mjs';
@@ -14,6 +14,7 @@ const CROSS_PRODUCT_ROOT = join(ROOT, 'src/shared');
 const PREFERENCE = join(CROSS_PRODUCT_ROOT, 'sound/sound-preference.js');
 const PLAYER = join(CROSS_PRODUCT_ROOT, 'sound/sound-player.js');
 const SYNTHESIS = join(CROSS_PRODUCT_ROOT, 'sound/sound-synthesis.js');
+const SOUND_PARTS = [PLAYER, SYNTHESIS, PREFERENCE];
 // the shared press: the address a page loads it by in dist/, and what it is made of
 export const PRESS = {
   at: 'shared/sound/press.js',
@@ -30,11 +31,15 @@ const CONSTANT = /\b([A-Z][A-Z0-9_]*)\b/g;
 
 function read(f) { return openSourceFiles().read(f, 'utf8'); }
 
+export function soundSourceParts() {
+  return [...SOUND_PARTS, PRESS.feature].map(path => relative(ROOT, path).split(sep).join('/'));
+}
+
 // The title identifies the sound without tying the delivered file to its source location.
 export function soundScript({ title, settings, api, then = '' }) {
   return [`// ${title}, built sound; nobody edits it by hand.`, '(() => {', "'use strict';",
     `const SETTINGS = ${JSON.stringify(settings)};`, `const API = '${api}';`, `const SOUND_QUERY = ${reviewQuerySource(process.env)};`,
-    `${withoutLineComments(read(PLAYER) + read(SYNTHESIS) + read(PREFERENCE) + then)}})();`, ''].join('\n');
+    `${withoutLineComments(SOUND_PARTS.map(read).join('') + then)}})();`, ''].join('\n');
 }
 
 export function pressScript() {

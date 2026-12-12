@@ -50,14 +50,14 @@
   // a name breaks only at a space; each word of a name stands in a span that does not break (.w)
   function setName(el, text) {
     el.textContent = '';
-    text.split(' ').forEach(function (word, i) {
+    text.split(' ').forEach((word, i) => {
       if (i) el.appendChild(d.createTextNode(' '));
       var w = d.createElement('span'); w.className = 'w'; w.textContent = word; el.appendChild(w);
     });
   }
   function wrapNames() {
-    $$('.who b, .draw b, .nm').forEach(function (el) {
-      Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+    $$('.who b, .draw b, .nm').forEach((el) => {
+      Array.prototype.slice.call(el.childNodes).forEach((n) => {
         if (n.nodeType !== Node.TEXT_NODE || !n.textContent.trim()) return;
         var span = d.createElement('span'); setName(span, n.textContent.trim());
         el.replaceChild(span, n);

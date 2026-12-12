@@ -12,7 +12,7 @@ const STATES=['choose','picked','special-miss','suit','must-take','king-take'];
 function readMarker() {
   const count=document.querySelector('.deck .deck-left');
   const countBox=count.getBoundingClientRect();
-  const pile=document.querySelector('.pile-stack').getBoundingClientRect();
+  const _pile=document.querySelector('.pile-stack').getBoundingClientRect();
   const front=count.parentElement.querySelector('.cb:nth-child(3)').getBoundingClientRect();
   const stockSize=Math.abs(countBox.width-Math.min(24,front.width*.34))<=1;
   const stockInside=countBox.left>=front.left && countBox.top>=front.top && countBox.right<=front.right && countBox.bottom<=front.bottom;

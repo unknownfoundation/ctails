@@ -138,7 +138,7 @@ export const balloonReviewCases = [
       for (const snapshot of [loading,failed]) {
         const boxes = snapshot.phone && snapshot.canRetry ? snapshot.boxes.slice(0, 2) : snapshot.boxes;
         boxes.flat().forEach((dimension,index) =>
-          close(dimension,ready.boxes.flat()[index],area + ' Setup geometry coordinate ' + index));
+          { close(dimension,ready.boxes.flat()[index],area + ' Setup geometry coordinate ' + index); });
       }
     }
   }],

@@ -197,7 +197,7 @@
       "src/cloudforest/managers/setup/setup.js",
       "src/cloudforest/managers/setup/areas.js",
       "src/cloudforest/managers/table/sound-cues.js",
-      "src/cloudforest/managers/scene/table-motion.mjs",
+      "src/cloudforest/managers/scene/table-motion.js",
       "src/cloudforest/managers/table/about-sheet.js",
       "src/cloudforest/managers/scene/entrance.js",
       "src/cloudforest/managers/setup/start-table.js",

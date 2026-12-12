@@ -42,7 +42,7 @@
     const order = JSON.stringify([...groupsInOrder, passed]);
     if (order !== entryOrder) {
       entryOrder = order;
-      entryGroups.forEach((sub, i) => fill(sub, groupsInOrder[i]));
+      entryGroups.forEach((sub, i) => { fill(sub, groupsInOrder[i]); });
       goneByList.append(...passed.map((id) => registerRows.get(id).li));
     }
     if (subs.length) firstLabel(firstWhen, Math.min(index, checkedIndex), groups[0].last, firstOwnWhen);

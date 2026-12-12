@@ -7,7 +7,7 @@ function quotedEnd(text, start, lineComment, blockComment, options) {
   let i = start + 1;
   while (i < text.length && text[i] !== text[start]) {
     if (text[start] === '`' && text.startsWith('${', i)) {
-      i = walkCode(text, i + 2, (character, index, depth) => character === '}' && depth < 0,
+      i = walkCode(text, i + 2, (character, _index, depth) => character === '}' && depth < 0,
         lineComment, blockComment, options) + 1;
     } else {
       i += text[i] === '\\' ? 2 : 1;

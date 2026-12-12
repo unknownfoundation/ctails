@@ -18,7 +18,7 @@ export function markFormat(value, form = '', reorder = true) {
   return form && !marked ? text + `⟦${form}⟧` : text.replaceAll('⟧⟦', '');
 }
 
-export function pseudoLocale(value, file, reorder = true, site) {
+export function pseudoLocale(value, file, reorder = true, _site) {
   function visit(node, path, form = '') {
     if (typeof node === 'string') {
       // The products link to this address.

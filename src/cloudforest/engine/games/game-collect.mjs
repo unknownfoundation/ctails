@@ -130,7 +130,7 @@ export const collectGame=Object.freeze({
   sources:listPlayActions,questionFor:findCollectQuestionCandidates,
   // a right answer gives the card up and owes the deck's top in its place; a miss keeps the card and burns the deck's top,
   // so the decks run out and the game ends even at a table that never answers right
-  hit:(table,id,seat)=>[{kind:'giveUp',card:id,seat},{kind:'owe',seat,reason:REFILL,count:1}],
+  hit:(_table,id,seat)=>[{kind:'giveUp',card:id,seat},{kind:'owe',seat,reason:REFILL,count:1}],
   miss:table=>[{kind:'discard',card:table.zones.deck[0]}],
   acknowledgeVerdict(table,row,play) {
     const steps=this[row.outcome===RIGHT_VERDICT?'hit':'miss'](table,row.placeId,row.seat);

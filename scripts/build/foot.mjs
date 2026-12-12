@@ -64,7 +64,7 @@ function foot({ page, ABOUT, used, scene, newTab, cls = '', attrs = '', mark, ab
     : buildDate || commit;
   const [pattern] = LINK_ITEM.exec(found[0]);
   // a link that leaves the product wears what the maker's link wears: a new tab and the leaving mark with its words
-  const leaving = mark ?? MARK.exec(found[0])[0].replace(SAYS, (m, open) => `${open} ${newTab}`);
+  const leaving = mark ?? MARK.exec(found[0])[0].replace(SAYS, (_m, open) => `${open} ${newTab}`);
   const items = links.map(({ href, word }) => {
     const outside = leavesProduct(href, page);
     return pattern.replace(LINK_ADDRESS, () => `href="${E(href)}"${outside ? NEW_TAB_ATTRIBUTES : ''}`)
@@ -77,15 +77,18 @@ function foot({ page, ABOUT, used, scene, newTab, cls = '', attrs = '', mark, ab
       ? slot.replace(/<li>\s*<\/li>/, () => '<li>' + E(buildLine) + '</li>') : '')
     .replace(OPENING, `<footer class="ft${cls}"${attrs}>`)
     .replace(SCENE, () => scene)
-    .replace(LINE, (m, tag, n) => { used.add(`about.foot.lines.${n}`); return tag + E(ABOUT.foot.lines[Number(n)]); })
-    .replace(MAKER, (m, open) => open + E(ABOUT.foot.makerAddress))
-    .replace(SAYS, (m, open) => `${open} ${newTab}`)
+    .replace(LINE, (_m, tag, n) => { used.add(`about.foot.lines.${n}`); return tag + E(ABOUT.foot.lines[Number(n)]); })
+    .replace(MAKER, (_m, open) => open + E(ABOUT.foot.makerAddress))
+    .replace(SAYS, (_m, open) => `${open} ${newTab}`)
     .replace(MARK, (m) => mark ?? m)
     .replace(LINK_ITEM, () => items)
     .replace(BUTTON, () => about ?? button)
-    .replace(VERSION_ITEM, item => buildVersion === undefined ? '' : (used.add('about.foot.version'),
-      item.replace('></li>', ` data-label-fill="${E(JSON.stringify({ version: { setting: 'package.json#version' } }))}">${
-        E(ABOUT.foot.version.replace('{version}', () => buildVersion))}</li>`)));
+    .replace(VERSION_ITEM, item => {
+      if (buildVersion === undefined) return '';
+      used.add('about.foot.version');
+      return item.replace('></li>', ` data-label-fill="${E(JSON.stringify({ version: { setting: 'package.json#version' } }))}">${
+        E(ABOUT.foot.version.replace('{version}', () => buildVersion))}</li>`);
+    });
 }
 
 export { foot, sceneOf };

@@ -81,7 +81,7 @@ describe('Ladder',()=>{
       const position=start({seats:order.length,sharedChanges:{starterAdvance:2}});
       const actors=[];
       const valid=[];
-      for (const seat of order) {
+      for (const _seat of order) {
         actors.push(position.table.turnSeat);
         position.answer('wrong');
         valid.push(position.engine.validate(position.table));

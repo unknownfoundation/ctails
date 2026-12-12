@@ -13,6 +13,7 @@
     "build:scripts": "node scripts/build/node-version.mjs && node scripts/build/js.mjs",
     "build:styles": "node scripts/build/node-version.mjs && node scripts/build/css.mjs",
     "build:product": "node scripts/build/build.mjs",
+    "build:remove-inventory": "node scripts/build/remove-inventory.mjs",
     "build:golden": "node scripts/build/node-version.mjs && node scripts/test/build-golden.mjs",
     "test": "node scripts/run-gates.mjs test",
     "test:changed-pages": "node scripts/build/node-version.mjs && node scripts/test/changed-pages.mjs",
@@ -47,6 +48,25 @@
     "generate:wordmarks": "node scripts/build/node-version.mjs && python3 -I -B scripts/generate/wordmarks.py",
     "inventory:styles": "node scripts/build/node-version.mjs && node scripts/inventory/unused-css.mjs",
     "inventory:style-audit": "node scripts/build/node-version.mjs && node scripts/inventory/style-audit/audit.mjs",
-    "inventory:weight": "node scripts/build/node-version.mjs && node scripts/inventory/weight-by-kind.mjs"
+    "inventory:weight": "node scripts/build/node-version.mjs && node scripts/inventory/weight-by-kind.mjs",
+    "hooks": "lefthook install",
+    "version:check": "node scripts/build/node-version.mjs && node scripts/release/version-raised.mjs",
+    "lint:unused": "node scripts/lint-unused.mjs",
+    "lint:spelling": "node scripts/lint-spelling.mjs",
+    "lint:imports": "dependency-cruiser --config .dependency-cruiser.cjs --progress none scripts tests src",
+    "lint:duplicates": "node scripts/lint-duplicates.mjs",
+    "lint:types": "tsc --project tsconfig.types.json"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "acorn": "8.19.0",
+    "cspell": "10.3.6",
+    "dependency-cruiser": "18.7.2",
+    "esbuild": "0.28.2",
+    "jscpd": "5.4.3",
+    "knip": "6.54.0",
+    "lefthook": "2.3.2",
+    "typescript": "7.0.2",
+    "yaml": "2.9.1"
   }
 }

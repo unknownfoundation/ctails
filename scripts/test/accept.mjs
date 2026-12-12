@@ -19,7 +19,7 @@ import { PUBLIC_PRODUCTS, resolveScratchParent } from '../build/places.mjs';
 import { findBuildProblem } from './build-freshness.mjs';
 import { makeReportRun } from './report-run.mjs';
 import inventory from './browser-inventory.json' with { type: 'json' };
-import { discoverTests, requireBrowserTests, requireTrackedTests } from './suites.mjs';
+import { TEST_CONCURRENCY_FLAG, discoverTests, requireBrowserTests, requireTrackedTests } from './suites.mjs';
 
 const SITE = fileURLToPath(new URL('../../', import.meta.url));
 const CROSS_PRODUCT_FOLDER = 'shared';
@@ -123,7 +123,7 @@ function findSoupCountDifferences(plan, lines) {
 }
 
 function planCrossProductStep(files = requiredTestFiles(CROSS_PRODUCT_FOLDER)) {
-  return { name: 'shared', judge: judgeCrossProductStep, command: process.execPath, args: ['--test', '--test-reporter=tap', ...files] };
+  return { name: 'shared', judge: judgeCrossProductStep, command: process.execPath, args: ['--test', '--test-reporter=tap', TEST_CONCURRENCY_FLAG, ...files] };
 }
 
 // `cachedCrossProductTests` is the result of the shared tests already run for several products; the step then holds it
@@ -132,7 +132,7 @@ export function planSteps(product, { port, files = requiredTestFiles(product), g
   cachedCrossProductTests, cachedLookTests, addressWork } = {}) {
   const portFlag = port === undefined ? [] : [`--port=${port}`];
   return [
-    { name: 'unit', judge: judgeUnitStep, command: process.execPath, args: ['--test', '--test-reporter=tap', ...files] },
+    { name: 'unit', judge: judgeUnitStep, command: process.execPath, args: ['--test', '--test-reporter=tap', TEST_CONCURRENCY_FLAG, ...files] },
     cachedCrossProductTests ? { name: 'shared', judge: judgeCrossProductStep, cached: cachedCrossProductTests } : planCrossProductStep(groupFiles),
     { name: 'checks', judge: judgeChecksStep, command: process.execPath, args: ['scripts/check/all.mjs', product, '--review-build'] },
     { name: 'addresses', browser: true, judge: result => judgeAddressesStep(result, { plan: addressWork }), command: process.execPath,
@@ -346,7 +346,7 @@ async function main(argv) {
   };
   try {
     log(`acceptance log: ${folder.slice(SITE.length)}/accept.log`);
-    lanes.forEach((lane, index) => log(laneLine(lane, index)));
+    lanes.forEach((lane, index) => { log(laneLine(lane, index)); });
     // The shared tests are the same for every product, so all runs them once.
     let cachedCrossProductTests;
     if (isShared) {

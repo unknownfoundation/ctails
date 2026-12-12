@@ -3,7 +3,7 @@
     var template = d.createElement('template');
     template.innerHTML = html;
     var homePath = drop.dataset.home.replace(/[^/]+$/, '');
-    $$('[href], [src]', template.content).forEach(function (element) {
+    $$('[href], [src]', template.content).forEach((element) => {
       var attributeName = element.hasAttribute('src') ? 'src' : 'href';
       var path = element.getAttribute(attributeName);
       if (!/^(?:[a-z]+:|#)/i.test(path)) element.setAttribute(attributeName, homePath + path);
@@ -21,7 +21,7 @@
     count.className = 'cnt'; count.textContent = hitCount;
     headingRow.append(mark, label, count);
     list.className = 'results';
-    hits.forEach(function (card) { list.appendChild(renderResultFragment(card.html)); });
+    hits.forEach((card) => { list.appendChild(renderResultFragment(card.html)); });
     section.append(headingRow, list);
     return section;
   }

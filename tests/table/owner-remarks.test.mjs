@@ -275,7 +275,7 @@ describe('Forest owners’ remarks',()=>{
     });
     assert.deepEqual(info,{labels:['End game','Rules','Play on'],rows:1,inside:true,focused:'cover-h'});
   });
-  remark('FW.11','places Ladder speech by the owl and replays its eight-second fade','?game=ladder&state=choose',async width=>{
+  remark('FW.11','places Ladder speech by the owl and replays its eight-second fade','?game=ladder&state=choose',async _width=>{
     const timing=()=>read(()=>{
       const speech=document.querySelector('.table-speech');
       const owl=document.querySelector('.c-owl').getBoundingClientRect();
@@ -287,7 +287,7 @@ describe('Forest owners’ remarks',()=>{
     const expected = {above:false,beside:true,timed:true};
     assert.deepEqual(await timing(),expected);
     await read(()=>{
-      document.querySelector('.table-speech').getAnimations().forEach(animation=>animation.finish());
+      document.querySelector('.table-speech').getAnimations().forEach(animation=>{ animation.finish(); });
     });
     assert.equal(await read(()=>getComputedStyle(document.querySelector('.table-speech')).opacity),'0');
     const target=await read(()=>{
@@ -399,7 +399,7 @@ describe('Forest owners’ remarks',()=>{
     for (const [query,selector] of windows) {
       await openTable(page,query,width);
       for (const seat of ['1','2','3','4']) await setHandCount(page,{seat,count:12});
-      await read(()=>document.querySelectorAll('.seat').forEach(seat=>seat.setAttribute('data-hand-open','')));
+      await read(()=>document.querySelectorAll('.seat').forEach(seat=>{ seat.setAttribute('data-hand-open',''); }));
       await page.settle();
       await page.hold(0);
       const frames = process.env.FULL_TABLE_WINDOW_FRAMES;

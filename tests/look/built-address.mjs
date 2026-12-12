@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 
 // the debugging port is the caller's to move, so two runs never meet on one port
 export const PORT = Number(process.env.LOOK_BROWSER_PORT ?? 9481);
-export const SETTLE = 800;
+const SETTLE = 800;
 export const PHONE = { width: 360, height: 740, wait: SETTLE };
 export const DESKTOP = { width: 1440, height: 900, wait: SETTLE };
 export const VIEWS = [PHONE, DESKTOP];

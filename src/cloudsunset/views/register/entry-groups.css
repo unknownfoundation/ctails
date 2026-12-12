@@ -47,7 +47,6 @@
 /* a group's lead words are strong and its date plain on every plate; a section's quiet heading is strong whole */
 .plate-strong, h2.gplate.is-quiet .plate-words { font-weight: var(--label-w); }
 .group-section-shut-down .gplate.is-quiet, .gplate.is-night { background: var(--plate-night); }
-.sub[data-soon] > .gplate { background: var(--soon); color: var(--ink-dark); }
 /* a hidden "Ended by" line pushes nothing: the first year starts where every group's first block starts */
 .sub > .gplate { margin-bottom: var(--heading-gap); }
 /* every sub-group's plate is as wide as its content, the same inset at its left and at its right; the count starts
@@ -55,10 +54,10 @@
    list */
 .sub .gplate { display: flex; justify-content: center; box-sizing: border-box; inline-size: fit-content;
   min-inline-size: var(--group-plate-min); }
+.sub[data-soon] > .gplate { background: var(--soon); color: var(--ink-dark); }
 @media (max-width: 39.99rem) { .sub .gplate { --group-plate-min: var(--group-plate-min-phone); } }
 .sub summary.gplate { display: grid; grid-template-columns: var(--group-knob) minmax(0, 1fr) var(--group-knob); text-align: center; }
 .sub summary.gplate::before { content: ""; }
-.sub summary .year-label { justify-content: center; }
 .sub-n { display: inline-block; min-inline-size: var(--sub-n-w); text-align: start; }
 /* a year of what is gone: one line that opens to its rows; the left inset of every plate, and at the right the plus
    (not its round knob) stands the same inset from the edge */
@@ -70,6 +69,7 @@
 }
 .year > summary::-webkit-details-marker { display: none; }
 .year-label { display: inline-flex; align-items: center; gap: var(--s-3); }
+.sub summary .year-label { justify-content: center; }
 .year[open] > summary { margin-bottom: var(--heading-gap); }
 @media (--q-register-wide) {
   .sec { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); column-gap: var(--s-5); align-items: start; --sec-pad: var(--s-6); }
@@ -85,19 +85,19 @@
 /* the still forms of the played drawings */
 .play-dusk, .play-under { opacity: 0; }
 .play-turn { transform-box: view-box; transform-origin: var(--turn-origin); }
+.sec-drawing.is-play .play-sink { animation: play-sink var(--d-6) var(--e-in-out) both; }
 
 /* A group's drawing plays its state once when it comes into view, then stands still in its form */
 .sec-drawing.is-armed:not(.is-play) .play-sink { transform: translateY(var(--play-rise)); }
 .sec-drawing.is-armed:not(.is-play) :is(.play-glow, .play-drop) { opacity: 0; }
-.sec-drawing.is-armed:not(.is-play) .play-slide { transform: translateX(var(--play-slide)); }
 .sec-drawing.is-armed:not(.is-play) :is(.play-dusk, .play-under) { opacity: 1; }
-.sec-drawing.is-armed:not(.is-play) .play-turn { transform: scaleY(-1); }
-.sec-drawing.is-play .play-sink { animation: play-sink var(--d-6) var(--e-in-out) both; }
 .sec-drawing.is-play .play-glow { animation: play-show var(--d-6) var(--e-in-out) both; }
 .sec-drawing.is-play .play-slide { animation: play-slide var(--d-6) var(--e-in-out) both; }
+.sec-drawing.is-armed:not(.is-play) .play-slide { transform: translateX(var(--play-slide)); }
 .sec-drawing.is-play .play-dusk { animation: play-hide var(--d-6) var(--e-in-out) both; }
 .sec-drawing.is-play .play-under { animation: play-under var(--d-6) var(--e-in-out) both; }
 .sec-drawing.is-play .play-turn { animation: play-turn var(--d-6) var(--e-in-out) both; }
+.sec-drawing.is-armed:not(.is-play) .play-turn { transform: scaleY(-1); }
 .sec-drawing.is-play .play-drop { animation: play-drop var(--d-4) var(--e-settle) both; }
 /* the versions' squares go down in turn: the second waits half the drawing's spare time, the third all of it */
 .sec-drawing.is-play .play-delay-half { animation-delay: calc((var(--d-6) - var(--d-4)) / 2); }

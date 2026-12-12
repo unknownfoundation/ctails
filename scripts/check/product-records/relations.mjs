@@ -79,7 +79,7 @@ export function relations(root, products, findings) {
 
 export function visitRecords(value, visit, path = '$') {
   if (value === null || typeof value !== 'object') return;
-  if (Array.isArray(value)) value.forEach((member, i) => visitRecords(member, visit, path + '[' + i + ']'));
+  if (Array.isArray(value)) value.forEach((member, i) => { visitRecords(member, visit, path + '[' + i + ']'); });
   else {
     visit(value, path);
     for (const [key, member] of Object.entries(value)) visitRecords(member, visit, path + '.' + key);

@@ -82,7 +82,7 @@
     if (rule.ways.length > 1) setEl.dataset.ways = rule.ways.join(' '); else delete setEl.dataset.ways;
     $('.set-mark use', setEl).setAttribute('href', '#gm-' + g);
     var nm = $('.set-game', setEl); nm.textContent = gameName(g); nm.dataset.label = 'game.' + g;
-    $$('input[name="' + PARAM_SEATS + '"]', setEl).forEach(function (i) { i.closest(SET_CHOICE).hidden = allow.indexOf(i.value) < 0; });
+    $$('input[name="' + PARAM_SEATS + '"]', setEl).forEach((i) => { i.closest(SET_CHOICE).hidden = allow.indexOf(i.value) < 0; });
     restoreSettings(g,allow,replay);
     setSeats(chosen(PARAM_SEATS));
     areasLine();
@@ -129,7 +129,7 @@
     setEl.close();
     setEl.hidden = true;
     if (!quiet) play('sheet');
-    var back = setOpener && setOpener.isConnected && setOpener !== d.body ? setOpener : gameCard(setEl.dataset.game);
+    var back = setOpener?.isConnected && setOpener !== d.body ? setOpener : gameCard(setEl.dataset.game);
     giveBack(back);
   }
   function px(name) { var v = tok(name); return v.slice(-REM.length) === REM ? parseFloat(v) * parseFloat(getComputedStyle(root).fontSize) : parseFloat(v); }
@@ -162,14 +162,15 @@
       });
     });
   }
+  var pool, nameOfRow, named, suggestName;
   if (setEl) {
     $$(DRAW_ANIMAL_IMG,setEl).forEach(image=>{ image.dataset.defaultAnimal=image.dataset.animal; });
     setEl.addEventListener('change',event=>{
       pageNotices.withdraw(startGame);
       if (event.target.matches(NAME_IN)) preferences.remember($$(NAME_IN,setEl).map(field=>field.value));
     });
-    $$('input[name="' + PARAM_SEATS + '"], input[name="timer"], input[name="answers"]', setEl).forEach(function (r) {
-      r.addEventListener('change', function () { setSeats(chosen(PARAM_SEATS)); });
+    $$('input[name="' + PARAM_SEATS + '"], input[name="timer"], input[name="answers"]', setEl).forEach((r) => {
+      r.addEventListener('change', () => { setSeats(chosen(PARAM_SEATS)); });
     });
     function previousSetup() {
       if (setEl.dataset.page === '2') return page(pageBy(-1), true);
@@ -180,12 +181,12 @@
       if (portraitOpener) closePortraitChoices(true);
       else previousSetup();
     });
-    setEl.addEventListener('click', function (e) {
+    setEl.addEventListener('click', (e) => {
       if (outsideSheet(e,setEl)) return closeSet();
       if (e.target.closest('.set-back')) previousSetup();
       else if (e.target.closest(SET_NEXT)) page(pageBy(1), true);
     });
-    var pool = (setEl.dataset.names || '').split('|').filter(Boolean);
+    pool = (setEl.dataset.names || '').split('|').filter(Boolean);
     for (const opener of $$('.draw-animal',setEl)) opener.addEventListener('click',()=>showPortraitChoices(opener));
     portraitChoices?.addEventListener('click',event=>{
       const option=event.target.closest(PORTRAIT_OPTION);
@@ -199,14 +200,14 @@
     // a player's name is a field, empty at first: the drawn name stands in it as its placeholder, and a field left
     // empty means the seat takes the name shown; what is typed replaces it; Enter keeps it and moves on; the badge at its
     // end draws another name into the placeholder and clears what was typed
-    var nameOfRow = function (input) { return input.value.trim() || input.placeholder; };
-    var named = function (input) {
+    nameOfRow = (input) => input.value.trim() || input.placeholder;
+    named = (input) => {
       var li = input.closest('li'), n = nameOfRow(input);
       // the animal's button names its player; the badge's button says whose name it draws again
       var a = $('.draw-animal .vh', li); if (a) a.textContent = word('setup.drawAnimal', { name: n });
       var s = $('.draw-name .nm-say', li); if (s) s.textContent = n;
     };
-    var suggestName = function (input) {
+    suggestName = (input) => {
       const taken=$$(NAME_IN,setEl).filter(field=>field!==input).map(nameOfRow);
       const choices=listAvailableSeatNames(pool,input.placeholder,taken);
       input.placeholder=choices[Math.floor(drawSetupPresentation()*choices.length)];
@@ -216,24 +217,22 @@
       input.value='';
       named(input);
     }
-    $$(NAME_IN, setEl).forEach(function (input) {
-      input.addEventListener('input', function () { input.value = input.value.replace(/[\r\n]+/g, ' '); named(input); });
-      input.addEventListener('blur', function () { input.value = cappedSeatName(input.value); named(input); });
+    $$(NAME_IN, setEl).forEach((input) => {
+      input.addEventListener('input', () => { input.value = input.value.replace(/[\r\n]+/g, ' '); named(input); });
+      input.addEventListener('blur', () => { input.value = cappedSeatName(input.value); named(input); });
     });
     // Enter in a player's field: the next player's field, else the next control after this row
-    onKey('nextField', function (e) {
+    onKey('nextField', (e) => {
       var input = e.target;
       if (e.key !== 'Enter' || !input.matches || !input.matches(NAME_IN) || !setEl.contains(input)) return;
       e.preventDefault();
-      var seen = function (el) { return el.getClientRects().length > 0 && !el.disabled; };
+      var seen = (el) => el.getClientRects().length > 0 && !el.disabled;
       var row = input.closest('li'), all = $$(NAME_IN, setEl).filter(seen), nextField = all[all.indexOf(input) + 1];
-      var after = nextField || $$('button, a[href], input', setEl).filter(function (el) {
-        return seen(el) && (row.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && !row.contains(el);
-      })[0];
+      var after = nextField || $$('button, a[href], input', setEl).filter((el) => seen(el) && (row.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && !row.contains(el))[0];
       if (after) after.focus();
     });
-    $$('.draw-name', setEl).forEach(function (b) {
-      b.addEventListener('click', function () {
+    $$('.draw-name', setEl).forEach((b) => {
+      b.addEventListener('click', () => {
         draw($(NAME_IN, b.parentElement));
         play('pick');
       });

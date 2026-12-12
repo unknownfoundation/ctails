@@ -25,7 +25,10 @@
   function freezeTableMotion(frozen){
     if (motionFrozen===frozen) return;
     motionFrozen=frozen;
-    for(const animation of tableAnimations) frozen?animation.pause():animation.play();
+    for(const animation of tableAnimations) {
+      if (frozen) animation.pause();
+      else animation.play();
+    }
   }
   function finishTableMotion(){
     motionSnapped=motionBusy;
@@ -126,9 +129,9 @@
     }
     try { await Promise.all([...cues,...animations.map(animation=>animation.finished.catch(error=>{if(error.name!=='AbortError') throw error;}))]); }
     finally {
-      layers.forEach(layer=>layer.remove());
+      layers.forEach(layer=>{ layer.remove(); });
       stage?.remove();
-      deck.getAnimations().filter(a=>a.effect.getKeyframes().some(frame=>frame.visibility)).forEach(a=>a.cancel());
+      deck.getAnimations().filter(a=>a.effect.getKeyframes().some(frame=>frame.visibility)).forEach(a=>{ a.cancel(); });
       table.removeAttribute('data-rebuilding');
     }
   }
@@ -224,7 +227,7 @@
   // Flight lives over the table so a scrolling hand can clip cards at rest and still show the full deal.
   function moveToSlots(ids,kind,beforeDraw,onArrival) {
     if (!ids.length || skipCardFlight()) {
-      ids.forEach(id=>onArrival?.(id));
+      ids.forEach(id=>{ onArrival?.(id); });
       return Promise.resolve();
     }
     const deck = $(FRONT_STACK,table);

@@ -4,7 +4,7 @@ import { realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PUBLIC_PRODUCTS } from '../build/places.mjs';
-import { ROOT, APPS, only, read, report } from './lib.mjs';
+import { ROOT, only, read, report } from './lib.mjs';
 
 const PALETTES = 'src/shared/tokens/palettes.tokens.json';
 const SHADOW = '--shadow';

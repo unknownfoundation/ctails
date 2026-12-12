@@ -72,7 +72,6 @@
 .deck-arrow[data-bobs] { animation: deck-arrow-bob var(--dur-card-move) var(--e-out) infinite alternate; }
 @keyframes deck-arrow-bob { to { transform: translateY(calc(-1 * var(--deck-arrow-travel))); } }
 .table[data-moving] .deck-arrow { visibility: hidden; }
-.table[data-rebuilding] .deck .stack { visibility: hidden; }
 .table[data-moving] [data-playable] { outline-color: transparent; }
 .shuffle-face > .card { inline-size: 100%; block-size: 100%; }
 .shuffle-face, .shuffle-face > .card { position: absolute; inset: 0; }
@@ -84,3 +83,4 @@
 .deck .shuffle-stage { grid-area: 1 / 1; position: relative; pointer-events: none;
   inline-size: var(--cw-deck); aspect-ratio: 1 / var(--card-height-share); }
 .deck .stack { grid-area: 1 / 1; }
+.table[data-rebuilding] .deck .stack { visibility: hidden; }

@@ -48,4 +48,4 @@
     });
   });
   $$('[data-do="back"], [data-do="keep"], [data-do="stay"]').forEach(button =>
-    button.addEventListener('click', () => closeDialog()));
+    { button.addEventListener('click', () => closeDialog()); });

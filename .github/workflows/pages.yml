@@ -1,18 +1,17 @@
-# Builds the four sites and publishes them to GitHub Pages on every push to main.
+# Check pull requests and publish checked output on main pushes.
 name: Pages
 
-on:
+"on":
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
   cancel-in-progress: true
 
 jobs:
@@ -20,17 +19,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: package.json
-      - run: npm run build
-      - run: node -e "require('node:fs').unlinkSync('dist/.ctales-build.json')"
+          cache: npm
+      - run: npm ci
+      - name: Check version on main push
+        if: github.event_name == 'push'
+        env:
+          PREVIOUS_COMMIT: ${{ github.event.before }}
+        run: npm run version:check -- "$PREVIOUS_COMMIT"
+      - run: npm run check
+      - run: npm run build:remove-inventory
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: dist
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

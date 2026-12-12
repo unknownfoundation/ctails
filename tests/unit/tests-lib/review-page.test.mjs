@@ -44,7 +44,7 @@ describe('review page', () => {
       [[0, 0, 0, 0], [80, 80, 0, 80]],
       [[0, 0, 0, 0], [0, 200, 0, 200]],
     ];
-    changes.forEach(([a, b], i) => writer.keep({ ...context, state: '<scene>&' + i }, frame(a), frame(b)));
+    changes.forEach(([a, b], i) => { writer.keep({ ...context, state: '<scene>&' + i }, frame(a), frame(b)); });
     const run = spawnSync(process.execPath, [reviewPage, dir], { encoding: 'utf8' });
     assert.equal(run.status, 0, run.stderr);
     assert.match(run.stdout, /5 pairs, 4 groups/);

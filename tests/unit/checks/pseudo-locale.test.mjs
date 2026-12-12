@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 import { scanMarkup as inspectMarkup, validateRows } from '../../../scripts/check/pseudo-locale/scan.mjs';
 import { scanPart } from '../../../scripts/check/pseudo-locale/parts.mjs';
 import { withPseudoBuild } from '../../../scripts/check/pseudo-locale/build.mjs';
-import { fixtureGit, makeTree, removeTrees, runCheck } from './tree.mjs';
+import { makeTree, removeTrees, runCheck } from './tree.mjs';
 
 function scanMarkup(options) {
   let result;
@@ -105,7 +105,6 @@ describe('pseudo-locale check', () => {
   });
 
   it('N159 rejects swapped packed choice IDs when their authored labels are identical', () => {
-    const site = 'src/cloudballoon';
     const part = 'parts/storage.js';
     const field = 'cloudballoon/groups/storage.json#questions[0]';
     const choices = [

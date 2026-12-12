@@ -14,11 +14,12 @@
   let starting = null;
   function startGame(selection = readStart()) {
     if (!selection || readStart()?.scope !== selection.scope) return Promise.resolve();
-    return starting ??= (async () => {
+    starting ??= (async () => {
       if (soundOn) audio();
       await Promise.all([loadTable(selection.game), loadBoardViews()]);
       if (readStart()?.scope === selection.scope) await startPlaying(selection.game, selection.draft);
     })().finally(() => { starting = null; });
+    return starting;
   }
   const startB = d.getElementById(START);
   startB?.addEventListener('click', () => {

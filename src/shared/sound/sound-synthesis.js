@@ -40,7 +40,7 @@ function dealStep(now) {
 }
 function scheduleDeal(c, t) {
   const d = SETTINGS.deal, k = dealStep(Date.now());
-  scheduleSoft(c, t, sec(SND_SWISH) * d.length, d.band * Math.pow(d.lower, k), d.q, VOLUME * d.level * Math.max(Math.pow(d.quieter, k), d.quietest));
+  scheduleSoft(c, t, sec(SND_SWISH) * d.length, d.band * d.lower ** k, d.q, VOLUME * d.level * Math.max(d.quieter ** k, d.quietest));
 }
 function knockAt(c, t) {
   const { body, click } = SETTINGS.knock;
@@ -53,7 +53,7 @@ function schedulePartials(c, t, f, peak, len, list) {
 }
 function scheduleBar(c, t, f, level) { schedulePartials(c, t, f, VOLUME * (level || 1), sec(SND_BAR), SETTINGS.bar); }
 function scheduleTick(c, t, f) { schedulePartials(c, t, f, VOLUME, sec(SND_TICK), SETTINGS.tick); }
-function scheduleNotes(c, t, fs, level, step) { fs.forEach((f, i) => scheduleBar(c, t + i * sec(step || SND_NOTE), f, level)); }
+function scheduleNotes(c, t, fs, level, step) { fs.forEach((f, i) => { scheduleBar(c, t + i * sec(step || SND_NOTE), f, level); }); }
 function scheduleRain(c, t) {
   const r = SETTINGS.rain, len = sec(SND_RAIN), step = sec(SND_TICK), n = Math.floor(len / step);
   for (let i = 0; i < n; i++) {

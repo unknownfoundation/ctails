@@ -22,7 +22,12 @@ function setSoundOn(value) {
 updateSoundSwitch();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', updateSoundSwitch);
 // wake: make or resume the context (a tap's work); ready: a context exists; running: it may speak now
-const sound = (window.CTales ??= {})[API] = {
+let familySound = window.CTales;
+if (familySound === null || familySound === undefined) {
+  familySound = {};
+  window.CTales = familySound;
+}
+const sound = {
   play,
   set: setSoundOn,
   isOn: () => isSoundOn,
@@ -30,3 +35,4 @@ const sound = (window.CTales ??= {})[API] = {
   ready: () => !!audioContext,
   running: () => !!audioContext && audioContext.state === 'running',
 };
+familySound[API] = sound;

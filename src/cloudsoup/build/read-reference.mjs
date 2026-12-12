@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { validate } from '../../../scripts/lib/schema.mjs';
 import { requireServiceIconAsset } from '../../../scripts/build/service-icon.mjs';
 import { ROOT } from '../../../scripts/build/places.mjs';
-import { SOURCE_ROOT, SITE_SOURCE_FOLDER } from './paths.mjs';
+import { SOURCE_ROOT, } from './paths.mjs';
 import { CONFIG } from './config.mjs';
 
 const DATA = join(SOURCE_ROOT, 'data/cloudsoup');

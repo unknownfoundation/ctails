@@ -135,7 +135,7 @@ describe('assets check', () => {
     'src/soup/build.json': {},
     'src/soup/supplements/entry-icons.json': { task: 'T-1', holds: 'icons', values: { 'an-entry': 's3.svg' } },
     'data/soup/content/services.json': [{ id: 'amazon-fsx', icon: 'fsx' }, { id: 'gone', name: 'gone' }],
-    'src/soup/components/row/row.mjs': 'const row = (s) => `<img src="${ICONS}${s.icon}.svg">`;\n',
+    'src/soup/components/row/row.mjs': `const row = (s) => \`<img src="\${ICONS}\${s.icon}.svg">\`;\n`,
     'src/tea/build.json': {},
     ...changes,
   });

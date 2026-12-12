@@ -82,7 +82,7 @@ it('RR.01 the Forest page entry routes a typed state only in a review build', t 
 });
 
 it('RR.01 the Forest opening head treats typed fixtures as public visits unless opted in', () => {
-  const module = resolveSourceUrl('src/cloudforest/early-opening.js');
+  const module = resolveSourceUrl('src/cloudforest/early-opening.mjs');
   for (const [review, reserved] of [[false, false], [true, true]]) {
     const env = { ...process.env };
     delete env.SITE_REVIEW_ADDRESSES;

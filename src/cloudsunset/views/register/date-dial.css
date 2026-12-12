@@ -30,11 +30,11 @@
 :root:not([data-moved]) .dial-back { visibility: hidden; }
 /* The hidden face starts at its resting position when a day change reveals it. */
 .btn.dial-back:disabled > span { transform: none; }
-.dial input[type="range"] { order: 3; flex: 1 1 auto; min-width: 0; }
 input[type="range"] {
   height: calc(var(--target) + var(--button-shadow-depth, var(--control-press-depth)));
   margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer;
 }
+.dial input[type="range"] { order: 3; flex: 1 1 auto; min-width: 0; }
 input[type="range"]:focus-visible { outline: none; box-shadow: none; }
 input[type="range"]::-webkit-slider-runnable-track { height: var(--s-2); background: var(--track); border-radius: var(--r-round); }
 input[type="range"]::-moz-range-track { height: var(--s-2); background: var(--track); border-radius: var(--r-round); }

@@ -81,7 +81,7 @@ for (const product of ALL_PRODUCTS) {
   }
 }
 for (const product of products) {
-  const app = join(root, 'src', product);
+  const _app = join(root, 'src', product);
   const build = assembled;
   const folder = join(build, product);
   if (!pathExists(folder)) {

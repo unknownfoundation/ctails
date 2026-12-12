@@ -34,8 +34,6 @@
 .marks a > [data-label] { max-inline-size: 100%; }
 .marks a[aria-current] { outline: var(--line-3) solid var(--ink); outline-offset: calc(-1 * var(--line-3));
   box-shadow: inset 0 0 0 calc(var(--line-3) + var(--focus-off)) var(--paper); }
-.marks a:focus-visible { outline: var(--focus-w) solid var(--button-ring); outline-offset: var(--focus-off);
-  box-shadow: 0 0 0 var(--focus-off) var(--paper); }
 @media (hover: hover) and (pointer: fine) {
   .marks a:hover { text-decoration: underline; }
 }
@@ -49,17 +47,17 @@
 .panel { display: grid; gap: var(--gap-sub-sub) var(--item-column-gap); align-items: start; }
 .kind-head { display: flex; align-items: center; min-width: 0;
   margin-block-end: calc(var(--gap-kind-sub) - var(--gap-sub-sub)); }
-.kind-head h2:only-child { flex: 1; }
-.kind-head:only-child { margin-block-end: 0; }
-.panel[data-kind="cost"] .kind-head h2 { flex: none; }
 .kind-head h2 { display: inline-flex; align-items: center; gap: var(--s-2);
   padding: var(--s-2) var(--s-4) var(--s-2) var(--s-3); border-radius: var(--r-3);
   font: var(--w-heavy) var(--t-4)/var(--heading-leading) var(--face-display); letter-spacing: var(--track-tight); }
+.use-section h2, .source-list h2 { font: var(--w-heavy) var(--t-4)/var(--heading-leading) var(--face-display); }
+.kind-head h2:only-child { flex: 1; }
+.kind-head:only-child { margin-block-end: 0; }
 :is(.marks a, .kind-head h2) { background: var(--sec-plate); color: var(--sec-words); }
 
 .sec { display: grid; gap: var(--gap-sub-item); min-width: 0; }
 .use-section { position: relative; }
-.use-section h2, .source-list h2 { font: var(--w-heavy) var(--t-4)/var(--heading-leading) var(--face-display); }
+.panel[data-kind="cost"] .kind-head h2 { flex: none; }
 .sec-head :is(h3, h5) { width: fit-content; padding: var(--s-1) var(--s-3);
   border-radius: var(--r-2); background: var(--sec-light, var(--tint)); color: var(--ink);
   font: var(--w-heavy) var(--t-3)/var(--heading-leading) var(--face-display); }
@@ -70,6 +68,8 @@
 .ours:has(a.to), .see:has(a) { line-height: var(--lh-inline-link); }
 .col-main a:where(:not(.pr, .btn, .section-source, .source-link, .web-search-mark)) { line-height: var(--lh-inline-link); box-decoration-break: clone; }
 .see a { font-family: var(--face-display); font-weight: var(--w-head); line-height: var(--lh-inline-link); }
+.marks a:focus-visible { outline: var(--focus-w) solid var(--button-ring); outline-offset: var(--focus-off);
+  box-shadow: 0 0 0 var(--focus-off) var(--paper); }
 .dflt { font-weight: var(--w-text); }
 
 .source-list ol { counter-reset: source; display: grid; gap: var(--gap-row-sources); }

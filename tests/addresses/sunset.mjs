@@ -51,7 +51,7 @@ const SOURCE_TARGET_ENTRIES = {
   'snowball-edge': ['AWS page', 'Migration guide', 'Further reading', 'Search the web'],
 };
 
-export async function checkSunsetSourceTargets(page, id) {
+async function checkSunsetSourceTargets(page, id) {
   const labels = SOURCE_TARGET_ENTRIES[id];
   if (!labels) return;
   const targets = await page.read(readSourceTargets, '#' + id + ' .card .source-link', SOURCE_EDGE_SAMPLE);
@@ -494,7 +494,7 @@ function readRegisterAddress(address, { mobile: phone, width }, deadlines, upcom
   return failures;
 }
 
-async function checkSourceActivation({ page, tab, entry, destinations }) {
+async function checkSourceActivation({ page: _page, tab, entry, destinations }) {
   for (const [index, { address }] of destinations.entries()) {
     const control = 'document.getElementById(' + JSON.stringify(entry) + ')' +
       '.querySelectorAll(".card .source-link:not([data-web-search])")[' + index + ']';
@@ -551,7 +551,7 @@ async function checkOpenedEntry({ page, tab, view }) {
   if (canonical === EARLIER_VERSION) await checkVersionYear({ page, tab, records, versions });
 }
 
-export async function checkSunsetRemovals(page) {
+async function checkSunsetRemovals(page) {
   // Use the live date controller to cross one entry's deadline without activating its link.
   const links = await page.read(async () => {
     const dial = document.querySelector('#when');

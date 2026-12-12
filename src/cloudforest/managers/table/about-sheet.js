@@ -16,7 +16,7 @@
     const {left,right,top,bottom} = sheet.getBoundingClientRect();
     return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
   }
-  d.addEventListener('visibilitychange', function () {
+  d.addEventListener('visibilitychange', () => {
     if (playing?.table && !playing.table.endReason) visibilityMove();
   });
 

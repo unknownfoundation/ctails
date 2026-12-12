@@ -90,7 +90,7 @@
       const entry = entries.get(name);
       return entry ? { state: entry.state, reason: entry.reason } : { state: PART_STATE.idle, reason: null };
     };
-    const announce = (name) => listeners.forEach((listener) => listener({ name, ...stateOf(name) }));
+    const announce = (name) => listeners.forEach((listener) => { listener({ name, ...stateOf(name) }); });
     const subscribe = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
 
     // puts a script tag in and answers with why it did not load, or null when it did

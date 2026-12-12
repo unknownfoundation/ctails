@@ -41,7 +41,7 @@ ${renderAreaHeading({ plate: renderAreaName(area, id), cycle: resolveAreaCycle(a
 <ul class="rows briefs">${rows}</ul></section>`;
 }
 
-function renderEmptyArea(area, pagePath) {
+function renderEmptyArea(area, _pagePath) {
   const id = makeDomId(area.id);
   const sentence = renderLabelledWord('area.noCards', { tag: 'p', fill: { area: renderField(area.name, { attrs: ' class="nc-area"' }) }, sources: { area: { field: area.name.ref } } });
   return `<section class="overview area-view empty-area" id="${id}" aria-labelledby="${id}--name">

@@ -1,5 +1,5 @@
   // A press replays the sun, masthead logo or visible group drawing without changing register counts.
-  const logo = document.querySelector(".mh-large .mh-logo"), small = logo && logo.querySelector(".mh-sun");
+  const logo = document.querySelector(".mh-large .mh-logo"), small = logo?.querySelector(".mh-sun");
   const stage = document.querySelector(".sky-stage"), replayDisc = document.querySelector(SUN_DISC);
   stage.addEventListener("click", (e) => {
     if (tryReplayHeron(e)) return;

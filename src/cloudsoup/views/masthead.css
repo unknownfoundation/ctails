@@ -25,10 +25,10 @@
 .soup-bits { position: absolute; pointer-events: none; }
 .soup-bits b { position: absolute; inset-block-start: 40%; inset-inline-start: 44%; opacity: 0; font: var(--w-head) var(--t-2)/1 var(--face-head); color: var(--blue);
   white-space: nowrap; }
+.soup-bits b { animation: soup-bit var(--d-6) var(--e-in-out) both; }
 /* the three start along the bowl's rim (37 to 79 % of the logo's width) */
 .soup-bits b:nth-child(2) { inset-inline-start: 60%; }
 .soup-bits b:nth-child(3) { inset-inline-start: 74%; }
-.soup-bits b { animation: soup-bit var(--d-6) var(--e-in-out) both; }
 .soup-bits b:nth-child(2) { animation-delay: var(--d-3); }
 .soup-bits b:nth-child(3) { animation-delay: calc(var(--d-3) * 2); }
 

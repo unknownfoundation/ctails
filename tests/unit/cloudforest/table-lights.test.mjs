@@ -66,7 +66,7 @@ describe('The table light',()=>{
         for (const at of places.seats) {
           const pool=pools.find(row=>row.key==='hand:'+at);
           if (!layout.seats[at].lane) continue;
-          assert.ok(pool && pool.bright,label+': no bright pool on hand '+at);
+          assert.ok(pool?.bright,label+': no bright pool on hand '+at);
           const row=layout.seats[at].count ? layout.seats[at].row : null;
           if (row) assert.ok(Math.abs(pool.x-(row.x+row.width/2))<1e-6 && Math.abs(pool.y-(row.y+row.height/2))<1e-6,label+': the pool is off its hand');
           brightHands++;

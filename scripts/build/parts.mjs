@@ -40,7 +40,7 @@ export function readPart({ name, text }) {
   return { content: JSON.parse(json) };
 }
 
-export function resolveParts(root, site, parts) {
+export function resolveParts(root, _site, parts) {
   if (!parts?.areaRecords) return parts;
   const { file, list, populated, omit, prefix = '' } = parts.areaRecords;
   const path = file;

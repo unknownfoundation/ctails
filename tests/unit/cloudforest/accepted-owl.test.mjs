@@ -50,14 +50,14 @@ describe('The visible owl line',()=>{
     const words=read('locales/owl.json');
     const line={classList:{add(){},remove(){}},replaceChildren(...parts){this.parts=parts;}};
     const sign={cloneNode:()=>({dataset:{},setAttribute(name,value){this[name]=value;},removeAttribute(){}})};
-    const quote='"',escapedQuote='\\\"';
+    const quote='"',escapedQuote='\\"';
     const signs=new Map([['.suits [data-suit="pine'+escapedQuote+'cone"] .sign',sign]]);
     const prompt=key.split('.').reduce((value,part)=>value[part],words);
     const paint=runInNewContext(readFileSync(resolveSourceUrl(new URL('managers/table/owl-prompt.js',product)),'utf8')+'\npaintShortOwl',{
       table:{},$:selector=>selector==='line'?line:signs.get(selector),SHORT_OWL_LINE:'line',
       CSS:{escape:value=>value.replaceAll(quote,escapedQuote)},suitWord:suit=>suit,word:key=>key,GAME_LAST_CARD:'last-card',GAME:{ladder:'ladder'},
       holdTurnLight:false,OWL_SEED_OFFSET:0,seeded:()=>()=>0,
-      playElement:(tag,style,text='')=>({tag,text,append(...parts){this.parts=parts;}}),DATA:{shared:{owlVariants:{[key]:prompt}},
+      playElement:(tag,_style,text='')=>({tag,text,append(...parts){this.parts=parts;}}),DATA:{shared:{owlVariants:{[key]:prompt}},
         owlBoardLines:Object.fromEntries(Object.entries(words.table).map(([name,value])=>['table.'+name,value]))},
     });
     const seats=[{id:'one',animals:['fox']},{id:'two',animals:['hare']}];

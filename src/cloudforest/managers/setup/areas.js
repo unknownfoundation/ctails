@@ -3,8 +3,8 @@
   var PARAM_AREAS = PARAM.areas;
   var areaBox = setEl && $('.areas', setEl);
   var areaChips = areaBox ? $$('.chip', areaBox) : [];
-  function areaChip(id) { return areaChips.filter(function (c) { return c.dataset.area === id; })[0]; }
-  function inPlay() { return areaChips.filter(function (c) { return c.getAttribute('aria-pressed') === 'true'; }); }
+  function areaChip(id) { return areaChips.filter((c) => c.dataset.area === id)[0]; }
+  function inPlay() { return areaChips.filter((c) => c.getAttribute('aria-pressed') === 'true'); }
   const reviewSetup = ['setup','end'].includes(address.get(PARAM.screen)) ||
     [PARAM.state,PARAM.face,PARAM.step,PARAM.areas,PARAM.height,PARAM.services,PARAM.notice].some(key=>address.has(key));
   const storageSource = {origin:window,...(reviewSetup ? {store:{}} : {})};
@@ -44,7 +44,7 @@
     return new Response(stream).json();
   }
   function loadAnswerIndex() {
-    return answerIndexLoad ??= part('answer-index').then(async packed => {
+    answerIndexLoad ??= part('answer-index').then(async packed => {
       try { return await readPackedJson(packed); }
       catch (cause) { throw new ForestPartError('The answer index could not be decoded', { cause }); }
     }).then(areas => {
@@ -53,6 +53,7 @@
       answerIndexLoad = null;
       throw error;
     });
+    return answerIndexLoad;
   }
   var lengthChoice = null, currentOffer;
   function selectedAreas() {
@@ -61,7 +62,7 @@
   }
   function markAreas(ids) {
     var all = populatedAreas.every(id => ids.includes(id));
-    areaChips.forEach(c => c.setAttribute('aria-pressed', String(all ? c.dataset.area === AREA_ALL : ids.includes(c.dataset.area))));
+    areaChips.forEach(c => { c.setAttribute('aria-pressed', String(all ? c.dataset.area === AREA_ALL : ids.includes(c.dataset.area))); });
   }
   // setup opens on the seat count the config prefers wherever the game allows it, else on the game's first count
   function openingSeats({replay,asked,allow,preferred}) {
@@ -87,7 +88,7 @@
       ? Number(address.get(PARAM.services)) : draft.services);
     if (rule.listKits && !rule.listKits.some(kit=>kit.services===requested)) requested=rule.defaultListEntries;
     lengthChoice = requested ? {unit:rule.unit,value:requested} : null;
-    $$(NAME_IN,setEl).forEach(function (field,i) {
+    $$(NAME_IN,setEl).forEach((field,i) => {
       field.value = draft.names[i] || '';
       if (!reviewSetup && !replay) suggestName(field);
       named(field);
@@ -95,10 +96,10 @@
     const portraits=$$(DRAW_ANIMAL_IMG,setEl);
     const used=new Set(replay?.seats.flatMap(row=>row.animals) ?? []);
     const available=portraitOptions.map(option=>option.dataset.portrait).filter(animal=>!used.has(animal));
-    portraits.forEach((image,index)=>choosePortrait(image,replay?.seats[index]?.animals[0] ??
-      (replay ? available.shift() : image.dataset.defaultAnimal)));
-    $$('input[name="answers"]', setEl).forEach(i => i.checked = i.value === draft.way);
-    $$('input[name="timer"]', setEl).forEach(i => i.checked = Number(i.value) === draft.answerSeconds);
+    portraits.forEach((image,index)=>{ choosePortrait(image,replay?.seats[index]?.animals[0] ??
+      (replay ? available.shift() : image.dataset.defaultAnimal)); });
+    $$('input[name="answers"]', setEl).forEach(i => { i.checked = i.value === draft.way; });
+    $$('input[name="timer"]', setEl).forEach(i => { i.checked = Number(i.value) === draft.answerSeconds; });
     drawDecks(rule, draft.decks);
   }
   function drawDecks(rule, chosenDecks) {
@@ -200,7 +201,7 @@
     pageNotices.withdraw(startGame);
     var all = areaChip(AREA_ALL), c = areaChip(id);
     if (!all || !c) return;
-    if (c === all) areaChips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === all)); });
+    if (c === all) areaChips.forEach((x) => { x.setAttribute('aria-pressed', String(x === all)); });
     else {
       c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'));
       all.setAttribute('aria-pressed', 'false');
@@ -212,15 +213,15 @@
     if (!areaBox) return;
     var named = list.filter(areaChip);
     if (address.has(PARAM_AREAS) && !named.length) markAreas([]);
-    if (named.length) { areaChips.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); named.forEach(function (id) { areaChip(id).setAttribute('aria-pressed', 'true'); }); }
+    if (named.length) { areaChips.forEach((x) => { x.setAttribute('aria-pressed', 'false'); }); named.forEach((id) => { areaChip(id).setAttribute('aria-pressed', 'true'); }); }
     areasLine();
   }
   if (areaBox) {
-    setEl.addEventListener('change', function (event) {
+    setEl.addEventListener('change', (event) => {
       if (event.target.name === 'length') { lengthChoice.value = Number(event.target.value); areasLine(); }
       if (event.target.name === 'timer' || event.target.name === PARAM_SEATS) areasLine();
     });
-    areaChips.forEach(function (c) { c.addEventListener('click', function () { pressArea(c.dataset.area); play('choose'); }); });
+    areaChips.forEach((c) => { c.addEventListener('click', () => { pressArea(c.dataset.area); play('choose'); }); });
     // the seats and the game change what a round and a game need
-    $$('input[name="' + PARAM_SEATS + '"]', setEl).forEach(function (r) { r.addEventListener('change', () => { if (!DATA.offers[setEl.dataset.game].listKits) lengthChoice = null; areasLine(); }); });
+    $$('input[name="' + PARAM_SEATS + '"]', setEl).forEach((r) => { r.addEventListener('change', () => { if (!DATA.offers[setEl.dataset.game].listKits) lengthChoice = null; areasLine(); }); });
   }

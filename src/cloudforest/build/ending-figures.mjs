@@ -8,7 +8,7 @@ const SOURCE = join(CROSS_PRODUCT_ROOT, 'assets', 'animals', 'figures.svg');
 const OPEN = '<defs>';
 const CLOSE = '</defs>';
 const CROSS_PRODUCT_PARTS = new Set(['w-in','w-bite','w-trunk','w-arms','w-arms-up','w-star']);
-const FIGURE_PART = /^    <\w+ id="([^"]+)"/;
+const FIGURE_PART = /^ {4}<\w+ id="([^"]+)"/;
 
 export function readEndingFigures() {
   const svg = openSourceFiles().read(SOURCE, 'utf8').replace(/<!--[\s\S]*?-->/g, '');

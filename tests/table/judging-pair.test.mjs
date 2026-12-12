@@ -52,7 +52,7 @@ describe('The pair of judgments, Missed and Right',()=>{
       const [missed,right] = pair.boxes;
       assert.ok(missed.left<right.left || missed.top<right.top,'Missed stands before Right on the row');
       assert.ok(Math.abs(missed.top-right.top)<=ROUNDING && Math.abs(missed.height-right.height)<=ROUNDING);
-      pair.boxes.forEach(box=>assert.ok(Math.abs(box.width-box.natural)<=ROUNDING));
+      pair.boxes.forEach(box=>{ assert.ok(Math.abs(box.width-box.natural)<=ROUNDING); });
       assert.notEqual(pair.roles[0],pair.roles[1]);
       assert.deepEqual(pair.grounds,pair.roles);
       assert.equal(pair.pressed,0,'neither is chosen or focused when the pair appears; the focus is on '+pair.focusOn);

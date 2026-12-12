@@ -18,9 +18,9 @@
 .choice-words { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: center;
   min-inline-size: 0; gap: var(--s-1) var(--s-3); }
 .choice-note:has(.choice-note-words:empty) { display: none; }
+.choice.is-sentence .choice-text { flex: 1 1 calc(var(--s-8) * 2); line-height: var(--lh-wrap); }
 .choice-words:has(.choice-note-words:not(:empty)) .choice-text { flex-basis: 100%; }
 .choice.is-sentence .choice-face { padding-block: var(--s-3); }
-.choice.is-sentence .choice-text { flex: 1 1 calc(var(--s-8) * 2); line-height: var(--lh-wrap); }
 
 .question-result { margin-block-end: var(--heading-gap); }
 .verdict-say { display: none; margin: 0; font: var(--type-section); }

@@ -123,7 +123,7 @@ async function checkReadyQuestion(page) {
     'RR.02 SM.01 D12 the changed day prepares the question before activation — ' + JSON.stringify({ ...context, prompt });
 }
 
-export async function sunsetReviewFindings({ page, tab, address, view }) {
+async function sunsetReviewFindings({ page, tab, address, view }) {
   const failures = await page.read(reviewGeometry, address, view.mobile, BOARD);
   if (address.endsWith('#infrastructure-composer')) failures.push(await checkReadyQuestion(page));
   if (address.endsWith('/index.html')) {

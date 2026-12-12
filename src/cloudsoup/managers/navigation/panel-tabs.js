@@ -20,20 +20,20 @@
       return window.innerHeight + window.scrollY >= d.documentElement.scrollHeight - px('--s-1') ? panels[panels.length - 1] || null : null;
     }
     currentPanel = selectReadingPanel(measuredPanels, line, targetPanel, targetBounds, top, window.innerHeight, targetPanel && px('--s-1'), lastPanelAtPageEnd);
-    $$('a', marks).forEach(function (panelLink) {
+    $$('a', marks).forEach((panelLink) => {
       if (currentPanel && panelLink.getAttribute('href') === '#' + currentPanel.id) panelLink.setAttribute('aria-current', 'location'); else panelLink.removeAttribute('aria-current');
     });
   }
-  window.addEventListener('scroll', function () { if (!isUpdateScheduled) { isUpdateScheduled = true; window.requestAnimationFrame(updateCurrentPanel); } }, { passive: true });
+  window.addEventListener('scroll', () => { if (!isUpdateScheduled) { isUpdateScheduled = true; window.requestAnimationFrame(updateCurrentPanel); } }, { passive: true });
 
 
   // Only a Tab press should reveal a link covered by the menu. Switching back to a tab restores its focus too.
   var isMovingByTab = false;
-  onKeyboardFocus(function () {
+  onKeyboardFocus(() => {
     isMovingByTab = true;
-    setTimeout(function () { isMovingByTab = false; }, 0);
+    setTimeout(() => { isMovingByTab = false; }, 0);
   });
-  main.addEventListener('focusin', function (event) {
+  main.addEventListener('focusin', (event) => {
     if (!isMovingByTab) return;
     var marks = $(MARKS, view);
     if (!marks) return;

@@ -16,7 +16,8 @@
 
   function loadSearch() {
     if (loadedSearchIndex) return Promise.resolve();
-    return searchRequest ??= readSearch().finally(() => { searchRequest = null; });
+    searchRequest ??= readSearch().finally(() => { searchRequest = null; });
+    return searchRequest;
   }
 
   async function readSearch() {
@@ -73,8 +74,8 @@
     empty.hidden = true; found.textContent = '';
     searchStatus.textContent = '';
     if (!matches) return;
-    matches.groups.forEach(group => results.appendChild(resultGroup(group.area, group.hits)));
-    matches.uncovered.forEach(entry => noCards.appendChild(renderResultFragment(entry.html)));
+    matches.groups.forEach(group => { results.appendChild(resultGroup(group.area, group.hits)); });
+    matches.uncovered.forEach(entry => { noCards.appendChild(renderResultFragment(entry.html)); });
     noCards.hidden = matches.uncovered.length === 0;
     var retirementNames = $$('.nocard > span:first-child', noCards).map(line => line.textContent);
     if (matches.total) {
@@ -97,14 +98,14 @@
     clearSearch();
   }
   find.addEventListener('focus', requestSearch);
-  find.addEventListener('input', function () { requestSearch(); runSearch(); });
-  clearB.addEventListener('click', function () { clearSearch(); find.focus(); });
+  find.addEventListener('input', () => { requestSearch(); runSearch(); });
+  clearB.addEventListener('click', () => { clearSearch(); find.focus(); });
   // The results put cards first, so the default action follows that reading order.
-  find.form.addEventListener('submit', function (e) {
+  find.form.addEventListener('submit', (e) => {
     e.preventDefault();
     var first = $(OVERVIEW_SERVICE_LINK, results) || $('a:has([data-label="source.cloudSunset"])', noCards);
     if (first) first.click();
   });
-  searchOpenB.addEventListener('click', function () { openSearch(); });
-  closeB.addEventListener('click', function () { closeSearch(true); });
+  searchOpenB.addEventListener('click', () => { openSearch(); });
+  closeB.addEventListener('click', () => { closeSearch(true); });
 

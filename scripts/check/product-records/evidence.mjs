@@ -48,7 +48,7 @@ export function checkThread(judge, soup, { thread, rests_on, choices = [] }, pat
     wanted.add(pointer);
     expect(pointers.has(pointer), at, pointer + ' has no entry in this record’s thread');
   }
-  rests_on.forEach((ref, i) => use(ref, path + '.rests_on[' + i + ']'));
+  rests_on.forEach((ref, i) => { use(ref, path + '.rests_on[' + i + ']'); });
   for (const [i, choice] of choices.entries()) {
     for (const field of ['statement', 'difference']) {
       const line = choice[field];

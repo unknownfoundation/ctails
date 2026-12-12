@@ -42,7 +42,7 @@ const REQUIRED_BOARD_OBSERVATIONS = {
   'cloudforest/index.html?state=paused': ['T.15','T.18','T.19','T.21'],
 };
 
-export const FOREST_BOARD = Object.freeze({
+const FOREST_BOARD = Object.freeze({
   phone: PHONE_WIDTH, maxSeats: MAX_SEATS, crowFaceSizes: CROW_FACE_SIZES, crowArtShare: CROW_ART_SHARE, lights: LANTERN_LIGHTS,
   rimShare: RIM_SHARE, indexGap: INDEX_GAP,
   collectCount: COLLECT_COUNT, collectWidth: COLLECT_WIDTH, phoneRail: PHONE_RAIL, phoneStep: PHONE_STEP,
@@ -53,7 +53,7 @@ export const FOREST_BOARD = Object.freeze({
   turnLight: tableLayout.turnLight, turnCardShare: tableLayout.turnCardShare, owlWide: OWL_WIDE, owlPhone: OWL_PHONE, owlClear: OWL_CLEAR,
 });
 
-export function forestBoardMeasures(address, board) {
+function forestBoardMeasures(address, board) {
   const query = new URL(address, location.href).searchParams;
   const state = query.get('state');
   const game = query.get('game') ?? 'last-card';

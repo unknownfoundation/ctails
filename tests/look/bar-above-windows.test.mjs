@@ -225,8 +225,9 @@ for (const [layer, selector] of [['drawer', '#drawer'], ['search', '#search']]) 
     await tab.load(builtAddress('cloudsoup', `?${layer}=open`), view);
     const state = await read(selector => {
       const element = document.querySelector(selector);
-      return { fixed: getComputedStyle(element).position === 'fixed', open: element.matches('[aria-modal=true],.open'),
-        barFocusable: (document.querySelector('.fam-sound').focus(), document.activeElement.matches('.fam-sound')) };
+      const fixed = getComputedStyle(element).position === 'fixed', open = element.matches('[aria-modal=true],.open');
+      document.querySelector('.fam-sound').focus();
+      return { fixed, open, barFocusable: document.activeElement.matches('.fam-sound') };
     }, selector);
     assert.deepEqual(state, { fixed: false, open: false, barFocusable: true });
     const frames = process.env.BAR_WINDOW_FRAMES;

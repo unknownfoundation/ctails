@@ -141,7 +141,7 @@
   // the table's box also changes where its content grows (a phone), so the places follow the box and not the window alone
   var tableObserver = null, measuredWidth, measuredHeight;
   function layOutTable() {
-    const t = playing && playing.table;
+    const t = playing?.table;
     const box = table.getBoundingClientRect();
     if (!t || !t.rules.game.handSize && t.game !== GAME.flash || !box.width) return;
     measuredWidth=box.width;
@@ -176,7 +176,7 @@
       const gameLayout=DATA.layout.games[t.game];
       const width=gameLayout?.board?.phoneCardWidth ?? gameLayout?.phoneCardWidth ?? DATA.layout.hand.phoneWidth;
       table.style.setProperty('--table-hand-width', inPixels(width));
-      seats.filter(seat=>!seat.hidden).forEach(seat=>measureStackedHand($(HAND,seat)));
+      seats.filter(seat=>!seat.hidden).forEach(seat=>{ measureStackedHand($(HAND,seat)); });
       light();
       return;
     }
@@ -188,18 +188,18 @@
       boardPlaces:t.game===GAME.flash?t.zones.laid.length:undefined};
     tableLayout=layoutTable(DATA.layout,options);
     table.style.setProperty('--table-hand-width', inPixels(tableLayout.cardWidth));
-    const placeSeats=()=>active.forEach((id,index)=>applySeatPlace(playSeat(id),tableLayout.seats[index]));
+    const placeSeats=()=>active.forEach((id,index)=>{ applySeatPlace(playSeat(id),tableLayout.seats[index]); });
     placeSeats();
     if (t.game!==GAME.flash && options.screenClass!==DATA.layout.screenBounds.tablet.name) {
       tableLayout=layoutTable(DATA.layout,{...options,...seatMeasurements(active.map(playSeat),hands)});
       placeSeats();
     }
     if ((reviewing || reviewSetup) && tableLayout.problems.length) console.warn('Table layout',tableLayout.problems);
-    hands.forEach((hand,index)=>hand.forEach((li,i)=>{
+    hands.forEach((hand,index)=>{ hand.forEach((li,i)=>{
       const pose=tableLayout.seats[index].row.poses[i];
       li.style.setProperty('--hand-turn',pose.rotate+'deg');
       setLengths(li,{'hand-shift':pose.dx,'hand-drop':pose.dy});
-    }));
+    }); });
     applyCentre(tableLayout);
     applyCreatures(tableLayout);
     light();

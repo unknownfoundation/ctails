@@ -161,7 +161,7 @@ export function shellWord(word) {
 }
 
 export function selectionTable() {
-  const names = values => [...new Set(values)].map(name => '\`' + name + '\`').join(', ');
+  const names = values => [...new Set(values)].map(name => '`' + name + '`').join(', ');
   const describeUnits = values => values.map(name => name === '@built' ? 'product build and page tests' :
     name === '@check' ? 'the check’s own unit files' :
     name === '@page-scripts' ? 'the product’s bundle test where required, or its build and page tests' : names([name])).join(', ');
