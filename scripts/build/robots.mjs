@@ -1,9 +1,8 @@
 // The family crawler template serves standalone pages and the assembled host.
 import { openSourceFiles } from "../repository/source-files.mjs";
 import { parse, walk } from "../check/html.mjs";
-import { ROOT } from "./places.mjs";
+import { ROOT, readSiteRegistry } from "./places.mjs";
 
-const CONFIG = "src/shared/config/robots-agents.json";
 const GENERAL_AGENT = "robots";
 const DENY = "noindex, nofollow, noarchive, nosnippet";
 const ALLOW = "index, follow";
@@ -13,18 +12,19 @@ const CRAWLER_DIRECTIVE =
 	/^(?:all|none|(?:no)?(?:index|follow|archive|snippet)|indexifembedded|noimageindex|notranslate|nositelinkssearchbox|nocache|noai|noimageai|max-(?:snippet|image-preview|video-preview):.+|unavailable_after:.+)$/i;
 
 export function readRobotsAgents(root = ROOT) {
-	const { allowed } = JSON.parse(openSourceFiles(root).read(CONFIG, "utf8"));
+	const { robots } = readSiteRegistry(root).FAMILY_ENTRIES;
+	const { allowed } = JSON.parse(openSourceFiles(root).read(robots, "utf8"));
 	if (
 		!Array.isArray(allowed) ||
 		allowed.some(
 			(agent) => typeof agent !== "string" || !AGENT_NAME.test(agent),
 		)
 	) {
-		throw new Error(CONFIG + " needs a list of crawler names");
+		throw new Error(robots + " needs a list of crawler names");
 	}
 	const names = allowed.map((agent) => agent.toLowerCase());
 	if (names.includes(GENERAL_AGENT) || new Set(names).size !== names.length) {
-		throw new Error(CONFIG + " needs distinct crawler names other than robots");
+		throw new Error(robots + " needs distinct crawler names other than robots");
 	}
 	return Object.freeze(allowed);
 }

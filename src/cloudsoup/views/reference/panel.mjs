@@ -4,13 +4,13 @@ import {
 	escapeHtmlValue,
 	renderField,
 	makeDomId,
-} from "../../build/field-markup.mjs";
+} from "../../pages/field-markup.mjs";
 import {
 	renderLabelledWord,
 	formatWordList,
 	readRawWord,
-} from "../../build/locales.mjs";
-import { CONFIG } from "../../build/config.mjs";
+} from "../../pages/locales.mjs";
+import { CONFIG } from "../../pages/page-settings.mjs";
 import {
 	groupPanelSections,
 	preparePartsSection,

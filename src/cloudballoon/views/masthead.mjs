@@ -2,11 +2,11 @@
 // (scripts/build/logo.mjs), so that its aerostat alone can rise once as the page opens and again at a press; small on
 // a question and on the end, one line, a link home, the logo's file.
 import { logoParts } from "../../../scripts/build/logo.mjs";
-import { T } from "../build/locales.mjs";
+import { T } from "../pages/locales.mjs";
 import { escapeHtml as E } from "../../shared/lib/escape.mjs";
 import { fillMarkup, labelAttributes } from "./marked-words.mjs";
-import { LOGO_ADDRESS, HOME_ADDRESS } from "../build/paths.mjs";
-import { drawing } from "../build/drawings.mjs";
+import { LOGO_ADDRESS, HOME_ADDRESS } from "../pages/paths.mjs";
+import { drawing } from "../pages/drawings.mjs";
 import { warn } from "../../../scripts/build/problems.mjs";
 
 // where the family's logo holds its aerostat: the group the large masthead lifts

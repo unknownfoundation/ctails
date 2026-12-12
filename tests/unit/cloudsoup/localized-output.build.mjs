@@ -14,8 +14,8 @@ import { join, basename } from "node:path";
 import { before, after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
-import { renderWord as T } from "../../../src/cloudsoup/build/locales.mjs";
-import { areas as AREAS } from "../../../src/cloudsoup/build/read-reference.mjs";
+import { renderWord as T } from "../../../src/cloudsoup/pages/locales.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/pages/read-reference.mjs";
 import { copySourceTree } from "../../lib/roots.mjs";
 import { openSourceFiles } from "../../../scripts/repository/source-files.mjs";
 

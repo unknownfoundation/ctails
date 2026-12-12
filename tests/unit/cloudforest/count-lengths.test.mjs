@@ -5,7 +5,7 @@ import { selectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
+import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { settings } from "../../../src/cloudforest/adapters/table-settings.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";

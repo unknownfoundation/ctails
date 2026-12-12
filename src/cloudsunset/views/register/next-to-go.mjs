@@ -8,7 +8,7 @@ import {
 import { resolveDateWordKey } from "../../chronology/entry-status.mjs";
 import { renderDaysLeft, renderDay } from "./date-text.mjs";
 import { E } from "../../../shared/lib/escape.mjs";
-import { renderLabelledWord } from "../../build/locales.mjs";
+import { renderLabelledWord } from "../../pages/locales.mjs";
 
 // the word before every date of Next to go: what ends, in the word a row of an entry still ahead uses
 const ENDS_KEY = resolveDateWordKey(DAY_END, GROUP_AHEAD);

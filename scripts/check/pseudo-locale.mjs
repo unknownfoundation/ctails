@@ -60,7 +60,9 @@ function inspectSite(site, allowed, built) {
 			JSON.stringify(names) !==
 				JSON.stringify(declared.map((item) => item.name).sort())
 		)
-			throw new Error("built loader list differs from build.json or is empty");
+			throw new Error(
+				"built loader list differs from pages/config.mjs or is empty",
+			);
 		for (const item of list) {
 			const file = join(out, item.file);
 			const result = scanPart({

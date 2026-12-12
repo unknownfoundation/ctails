@@ -10,7 +10,7 @@ import {
 	questionView,
 } from "../../../src/cloudballoon/views/quiz/question-view.mjs";
 import { escapeHtml as E } from "../../../src/shared/lib/escape.mjs";
-import { say } from "../../../src/cloudballoon/build/locales.mjs";
+import { say } from "../../../src/cloudballoon/pages/locales.mjs";
 import { question } from "./fixtures.mjs";
 
 const AREAS = new URL("../../../data/cloudballoon/areas/", import.meta.url);

@@ -10,7 +10,12 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { readApps, resolveScratchParent } from "../../build/places.mjs";
+import {
+	readPageSettings,
+	readSiteRegistry,
+	resolveScratchParent,
+	SITE_REGISTRY_PATH,
+} from "../../build/places.mjs";
 import { openSourceFiles } from "../../repository/source-files.mjs";
 import { reviewBuildEnvironment } from "../../build/review-addresses.mjs";
 import { pseudoLocale } from "./locale.mjs";
@@ -28,7 +33,12 @@ export function openPseudoBuild({
 	const close = () => rmSync(scratch, { recursive: true, force: true });
 	try {
 		const sources = openSourceFiles(root);
-		const apps = readApps(root, undefined, sources);
+		const {
+			SITES: sites,
+			SOURCE_FOLDER: sourceFolder,
+			FAMILY_FOLDER: familyFolder,
+			DATA_FOLDER: dataFolder,
+		} = readSiteRegistry(root);
 		function copySourceFolder(folder) {
 			if (!sources.hasDirectory(folder)) {
 				cpSync(sources.resolvePhysicalFile(folder), join(scratch, folder), {
@@ -51,13 +61,14 @@ export function openPseudoBuild({
 			}
 		}
 		for (const folder of [
-			"src/shared",
-			...apps.map((app) => join("src", app)),
-			"data",
+			familyFolder,
+			...Object.keys(sites).map((app) => join(sourceFolder, app)),
+			dataFolder,
 		]) {
 			if (sources.hasDirectory(folder)) copySourceFolder(folder);
 		}
 		for (const input of [
+			SITE_REGISTRY_PATH,
 			"scripts",
 			"package.json",
 			"LICENSE",
@@ -76,8 +87,9 @@ export function openPseudoBuild({
 				budgetFile,
 				JSON.stringify({ default: Number.MAX_SAFE_INTEGER, sites: {} }),
 			);
-		const sharedLocales = join(scratch, "src/shared/locales");
-		const own = join(scratch, "src", site, "locales");
+		const sharedLocales = join(scratch, familyFolder, "locales");
+		const app = join(sourceFolder, site);
+		const own = join(scratch, app, "locales");
 		const locales = [own];
 		let files = 0;
 		for (const dir of [sharedLocales, ...locales]) {
@@ -125,17 +137,15 @@ export function openPseudoBuild({
 				`pseudo build exited ${build.status ?? build.signal} after substituting ${files} locale files: ${reason}`,
 			);
 		}
-		const app = join(scratch, "src", site);
 		const dist = join(scratch, "dist");
 		if (!existsSync(join(dist, site)))
 			throw new Error("the build wrote no dist");
-		sources.recordRead(join("src", site, "build.json"));
+		const config = join(app, "pages/config.mjs");
+		sources.recordRead(config);
 		return {
 			root: scratch,
 			dist,
-			build: JSON.parse(
-				copiedSources.readFile(join(app, "build.json"), "utf8"),
-			),
+			build: readPageSettings(config, scratch),
 			close,
 		};
 	} catch (error) {

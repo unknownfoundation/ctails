@@ -5,7 +5,7 @@ import { collectGame as collect } from "../../../src/cloudforest/engine/games/ga
 import { flashGame as flash } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import { ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
+import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { card } from "./fixtures.mjs";
 import { offerFor, startBoardGame } from "./board-game-position.mjs";
 

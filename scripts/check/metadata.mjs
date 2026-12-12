@@ -85,7 +85,7 @@ for (const site of APPS) {
 	const pages = pagesOf(join(ROOT, "dist", site));
 	if (
 		!pages.length &&
-		(only || pathExists(join(ROOT, "src", site, "build.json")))
+		(only || pathExists(join(ROOT, "src", site, "pages/config.mjs")))
 	)
 		findings.push(`${site}: no built page`);
 	checkPages(pages);

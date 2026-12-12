@@ -1,14 +1,14 @@
 // Fills the product's folder in dist/ and the shared resources its pages load.
 // A page addresses its files by the folders of dist/; this tool knows where each lives in
 // the repository:
-//   shared/animals/…        src/shared/assets/animals/portraits/…   (the animals' portraits)
-//   shared/logos/, icons/, fonts/   src/shared/assets/logos/, icons/, fonts/
+//   shared/animals/…        shared assets/animals/portraits/…   (the animals' portraits)
+//   shared/logos/, icons/, fonts/   shared assets/logos/, icons/, fonts/
 //   shared/sound/press.js   written, not copied: the family's sound with its press (sound.mjs)
-//   shared/…             src/shared/…      (the rest of what the four share)
-//   <site>/…                src/<site>/…          (the site's own; its pages are built, not copied)
+//   shared/…             family source/…      (the rest of what the four share)
+//   <site>/…                the site's source          (the site's own; its pages are built, not copied)
 // It reads each page's href and src (stylesheets, scripts, pictures, the icon), then each stylesheet's url() and
 // @import, and copies each file once. A link to another page (.html) is not a file to copy: another site is reached
-// by its address. It fails on a file it cannot find. A site whose build.json names `parts` (data a page loads when it
+// by its address. It fails on a file it cannot find. A site whose page settings names `parts` (data a page loads when it
 // is asked for) also gets them and their list written, by parts.mjs, which holds their budget.
 //
 //   node scripts/build/dist.mjs <site>
@@ -29,42 +29,30 @@ import { fileURLToPath } from "node:url";
 import { PRESS, pressScript } from "./sound.mjs";
 import { PARTS_LOADER, partsLoaderScript } from "./parts-loader.mjs";
 import { resolveParts, writeParts } from "./parts.mjs";
-import { readApps } from "./places.mjs";
+import { readSiteBuild, readApps } from "./places.mjs";
+import {
+	CODE_LICENCE,
+	CONTENT_LICENCE,
+	FONT_LICENCE,
+	resolveDistSource,
+} from "./dist-source.mjs";
 import { firstLoad } from "../lib/first-load.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const site = process.argv[2];
-if (!site || !openSourceFiles().hasPath(join("src", site))) {
+const settings = readSiteBuild(site);
+if (!settings) {
 	console.error("usage: node scripts/build/dist.mjs <site>");
 	process.exit(2);
 }
 const DIST = join(ROOT, "dist");
 const SITE_DIST = join(DIST, site);
-const CROSS_PRODUCT_ROOT = join(ROOT, "src/shared");
 // a file written here, not copied
 const MADE = {
 	[PRESS.at]: pressScript,
 	[PARTS_LOADER.at]: () => partsLoaderScript(ROOT),
 };
-const CODE_LICENCE = "shared/LICENSE";
-const CONTENT_LICENCE = "shared/LICENSE-CONTENT";
-const FONT_LICENCE = "shared/fonts/ofl.txt";
-const FROM = [
-	[CONTENT_LICENCE, join(ROOT, "LICENSE-CONTENT")],
-	[CODE_LICENCE, join(ROOT, "LICENSE")],
-	[
-		"shared/animals/",
-		join(CROSS_PRODUCT_ROOT, "assets", "animals", "portraits"),
-	],
-	["shared/logos/", join(CROSS_PRODUCT_ROOT, "assets", "logos")],
-	["shared/icons/", join(CROSS_PRODUCT_ROOT, "assets", "icons")],
-	["shared/fonts/", join(CROSS_PRODUCT_ROOT, "assets", "fonts")],
-	["shared/", CROSS_PRODUCT_ROOT],
-	[`${site}/`, join(ROOT, "src", site)],
-	...readApps(ROOT, undefined, openSourceFiles())
-		.filter((s) => s !== site)
-		.map((s) => [`${s}/`, join(DIST, s)]),
-];
+const source = resolveDistSource(ROOT, site, readApps(ROOT));
 const FILE =
 	/\.(css|js|mjs|json|svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf|otf)$/i;
 
@@ -80,13 +68,6 @@ const pages = [];
 const copied = new Set();
 let faults = 0;
 const where = (abs) => relative(DIST, abs).split(sep).join(posix.sep);
-function source(at) {
-	for (const [prefix, dir] of FROM)
-		if (prefix.endsWith("/") ? at.startsWith(prefix) : at === prefix) {
-			return prefix.endsWith("/") ? join(dir, at.slice(prefix.length)) : dir;
-		}
-	return null;
-}
 function take(abs) {
 	const at = where(abs);
 	if (copied.has(at)) return;
@@ -130,14 +111,11 @@ for (const page of pages) {
 		take(resolve(dirname(page), u));
 	}
 }
-// The files a site's script asks for at run time, by an address it builds (Cloud Forest's "another animal" sets
-// '../shared/animals/' + a + '.svg'): no page names them, so the site lists them in the `dist` part of its
-// src/<site>/build.json, { "files": ["shared/animals/owl.svg", …] }, each a path in dist/.
-const build = JSON.parse(
-	openSourceFiles().read(join(ROOT, "src", site, "build.json"), "utf8"),
-);
-const extra = build.dist;
+const extra = settings.dist;
 if (extra) for (const f of extra.files) take(join(DIST, f));
+for (const file of Object.keys(settings.screenStyles ?? {}))
+	take(join(SITE_DIST, file));
+if (settings.scripts?.deferred) take(join(DIST, settings.scripts.deferred.out));
 if (extra?.deferredFiles) {
 	const paths = JSON.parse(
 		readFileSync(join(DIST, site, extra.deferredFiles), "utf8"),
@@ -152,10 +130,10 @@ if (
 	)
 )
 	take(join(DIST, FONT_LICENCE));
-// The site's parts of the data (the `parts` of its build.json, written by parts.mjs), only where it names them: the list
+// The site's parts of the data (the `parts` of its page settings, written by parts.mjs), only where it names them: the list
 // of parts and each part go into dist/, and the budget of a part and of a page's first load is held.
 let partsWritten = null;
-if (build.parts) {
+if (settings.parts) {
 	const dependencies = new Map();
 	const weighed = pages.map((page) => ({
 		page: where(page),
@@ -169,7 +147,7 @@ if (build.parts) {
 		root: ROOT,
 		dist: DIST,
 		site,
-		parts: resolveParts(ROOT, site, build.parts),
+		parts: resolveParts(ROOT, site, settings.parts),
 		pages: weighed,
 	});
 	for (const problem of partsWritten.problems) {

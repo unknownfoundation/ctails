@@ -8,9 +8,9 @@ it("The catalogue preserves question membership and the review page uses its con
 		DEFAULT_QUIZ_ROW: QUIZ,
 		QUIZZES,
 		REVIEW_QUESTIONS: QUESTIONS,
-	} = await import("../../../src/cloudballoon/build/read-catalogue.mjs");
+	} = await import("../../../src/cloudballoon/pages/read-catalogue.mjs");
 	const { SITE_CONFIG: CONFIG, REVIEW_CONFIG: REVIEW } = await import(
-		"../../../src/cloudballoon/build/config.mjs"
+		"../../../src/cloudballoon/pages/page-settings.mjs"
 	);
 	assert.equal(QUIZ.id, CONFIG.quiz);
 	for (const quiz of QUIZZES.filter((quiz) => quiz.id !== "all")) {

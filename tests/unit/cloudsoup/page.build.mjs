@@ -8,8 +8,8 @@ import {
 	bundledAssets as ASSETS,
 	siteIdentity as SITE,
 	cardById as byId,
-} from "../../../src/cloudsoup/build/read-reference.mjs";
-import { NAME_COLLATOR } from "../../../src/cloudsoup/build/search-index.mjs";
+} from "../../../src/cloudsoup/pages/read-reference.mjs";
+import { NAME_COLLATOR } from "../../../src/cloudsoup/pages/search-index.mjs";
 import { NOT_SHOWN } from "./unshown.mjs";
 import { matchSearchResults as searchResults } from "../../../src/cloudsoup/managers/search/search-results.mjs";
 import {

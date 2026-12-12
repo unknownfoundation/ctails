@@ -13,19 +13,17 @@ const tool = fileURLToPath(
 const baselineFile = new URL("../tool-baselines.json", import.meta.url);
 const issueKinds = ["files", "exports", "nsExports"];
 const generatedCallers = new Map([
-	["src/cloudballoon/quiz-page.mjs:startPage", "scripts/build/page-script.mjs"],
+	["src/sites.mjs:SITES", "scripts/build/places.mjs"],
+	["src/sites.mjs:SOURCE_FOLDER", "scripts/build/places.mjs"],
+	["src/sites.mjs:FAMILY_FOLDER", "scripts/build/places.mjs"],
+	["src/sites.mjs:DATA_FOLDER", "scripts/build/places.mjs"],
+	["src/cloudballoon/app.mjs:startPage", "scripts/build/page-script.mjs"],
+	["src/cloudforest/app.mjs:startPage", "scripts/build/page-script.mjs"],
+	["src/cloudsoup/app.mjs:startPage", "scripts/build/page-script.mjs"],
+	["src/cloudsunset/app.mjs:startPage", "scripts/build/page-script.mjs"],
 	[
-		"src/cloudforest/board-entry.mjs:startPage",
-		"scripts/build/page-script.mjs",
-	],
-	["src/cloudsoup/start-page.mjs:startPage", "scripts/build/page-script.mjs"],
-	[
-		"src/cloudsunset/register-page.mjs:startPage",
-		"scripts/build/page-script.mjs",
-	],
-	[
-		"src/cloudforest/board-views-entry.mjs:startBoardViews",
-		"src/cloudforest/build.mjs",
+		"src/cloudforest/board-views.mjs:startBoardViews",
+		"src/cloudforest/pages/render-pages.mjs",
 	],
 	[
 		"src/shared/sound/sound-preference.mjs:startSound",

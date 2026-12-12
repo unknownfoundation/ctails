@@ -1,12 +1,12 @@
 // The heap uses the same configured measurements as the document head so its spacing stays aligned.
 import { suitWord } from "../../engine/deck/deck-vocabulary.mjs";
-import { T } from "../../build/locales.mjs";
-import { drawing, use } from "../../build/drawings.mjs";
-import { DECK } from "../../build/config.mjs";
+import { T } from "../../pages/locales.mjs";
+import { drawing, use } from "../../pages/drawings.mjs";
+import { DECK } from "../../pages/page-settings.mjs";
 import {
 	HEAP_DIMENSIONS_STYLE,
 	DECK_BACK_COUNT,
-} from "../../build/table-dimensions.mjs";
+} from "../../pages/table-dimensions.mjs";
 import { suitShape } from "./card.mjs";
 
 const back = '<span class="cb"></span>';

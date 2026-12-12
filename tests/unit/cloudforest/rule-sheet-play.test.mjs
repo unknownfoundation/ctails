@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { selectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
-import { forest } from "../../../src/cloudforest/build/page-data.mjs";
+import { forest } from "../../../src/cloudforest/pages/page-data.mjs";
 import { card, makeSeats, storeFixture, storeSnapshot } from "./fixtures.mjs";
 import {
 	cards,

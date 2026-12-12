@@ -3,8 +3,8 @@ import { bindQuestion } from "../../../src/cloudforest/engine/questions/question
 import assert from "node:assert/strict";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
 import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
-import { findGameRules as rules } from "../../../src/cloudforest/build/rules.mjs";
-import { ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
+import { findGameRules as rules } from "../../../src/cloudforest/pages/rules.mjs";
+import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/engine/games/game-collect.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";

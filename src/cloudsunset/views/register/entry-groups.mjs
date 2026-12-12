@@ -5,11 +5,11 @@ import {
 	PRODUCT_ID,
 	REGISTER_FILE,
 } from "../../chronology/register-vocabulary.mjs";
-import { SCHEDULES } from "../../build/read-register.mjs";
+import { SCHEDULES } from "../../pages/read-register.mjs";
 import { yearTime } from "./date-text.mjs";
-import { resolvePeriodSoon } from "../../build/register-model.mjs";
+import { resolvePeriodSoon } from "../../pages/register-model.mjs";
 import { renderNamedSource } from "./entry-sources.mjs";
-import { renderLabelledWord } from "../../build/locales.mjs";
+import { renderLabelledWord } from "../../pages/locales.mjs";
 
 const STRONG = ' class="plate-strong"';
 // a sub-group with nothing under it at the day shown stands in the page, out of sight, for the moved day to fill

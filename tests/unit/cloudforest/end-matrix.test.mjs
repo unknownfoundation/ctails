@@ -36,7 +36,7 @@ describe("End matrix", () => {
 				for (const [outcome, places] of scoreboards[count]) {
 					it([rule.id, end, count, outcome].join(" "), async () => {
 						const { buildScriptedEnd: scriptedEnd } = await import(
-							"../../../src/cloudforest/build/scripted-end.mjs"
+							"../../../src/cloudforest/pages/scripted-end.mjs"
 						);
 						const { table } = game(rule.id, count, 5);
 						const ended = scriptedEnd(table, rule, { cards, end, outcome });
@@ -87,7 +87,7 @@ describe("End matrix", () => {
 
 it("refuses an unreachable sharing before scripting scores", async () => {
 	const { buildScriptedEnd: scriptedEnd } = await import(
-		"../../../src/cloudforest/build/scripted-end.mjs"
+		"../../../src/cloudforest/pages/scripted-end.mjs"
 	);
 	const { table } = game("collect", 2, 5);
 	assert.throws(

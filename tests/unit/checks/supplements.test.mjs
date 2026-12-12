@@ -1,5 +1,5 @@
 // Claims for supplements and task registers in a site tree:
-//   1. A site whose build.json lists its supplements, each a file of the form task, holds and values with a task of the
+//   1. A site whose pages/config.mjs lists its supplements, each a file of the form task, holds and values with a task of the
 //      register, ends green on `N sites read, N supplements read, 0 findings`.
 //   2. A site with no `supplements` key and no folder reads 0 supplements and is green; a tree with no site ends red.
 //   3. A listed name with no file, a file no list names, a key that is not task, holds or values, and a task the register
@@ -16,7 +16,7 @@ const GOOD = { task: "T-all-01", holds: "a table", values: { a: 1 } };
 const REGISTER = "data/cloudsoup/task-ids.json";
 const tree = (changes = {}) =>
 	makeTree({
-		"src/cloudsoup/build.json": { supplements: ["table"] },
+		"src/cloudsoup/pages/config.mjs": { supplements: ["table"] },
 		"src/cloudsoup/supplements/table.json": GOOD,
 		"data/cloudsoup/task-ids.json": [{ id: "T-all-01" }],
 		...changes,
@@ -35,8 +35,8 @@ describe("supplements check", () => {
 			runCheck(
 				"supplements",
 				makeTree({
-					[`${soup}/build.json`]: { supplements: ["fact"] },
-					[`${sunset}/build.json`]: { supplements: ["table"] },
+					[`${soup}/pages/config.mjs`]: { supplements: ["fact"] },
+					[`${sunset}/pages/config.mjs`]: { supplements: ["table"] },
 					[`data/cloudsoup/task-ids.json`]: [{ id: soupTask }],
 					[`data/cloudsunset/task-ids.json`]: [{ id: sunsetTask }],
 					[`${soup}/supplements/fact.json`]: {
@@ -77,7 +77,7 @@ describe("supplements check", () => {
 			const result = run(
 				tree({
 					[REGISTER]: input,
-					"src/cloudsoup/build.json": { supplements: ["table", "other"] },
+					"src/cloudsoup/pages/config.mjs": { supplements: ["table", "other"] },
 					"src/cloudsoup/supplements/other.json": GOOD,
 				}),
 			);
@@ -146,10 +146,12 @@ describe("supplements check", () => {
 		["a list with a null entry", [null]],
 	]) {
 		it(`rejects ${name} as the supplement manifest list`, () => {
-			const result = run(tree({ "src/cloudsoup/build.json": { supplements } }));
+			const result = run(
+				tree({ "src/cloudsoup/pages/config.mjs": { supplements } }),
+			);
 			assert.equal(result.code, 1, result.stderr);
 			assert.deepEqual(result.lines, [
-				'supplements: src/cloudsoup/build.json: "supplements" is not a list of names',
+				'supplements: src/cloudsoup/pages/config.mjs: "supplements" is not a list of names',
 				"supplements: 1 sites read, 0 supplements read, 0 waiting facts about AWS read, 0 task registers read, 1 finding",
 			]);
 		});
@@ -263,7 +265,7 @@ describe("supplements check", () => {
 	it("is green for a site that lists no supplement, reading 0 of them", () => {
 		const result = run(
 			makeTree({
-				"src/cloudsoup/build.json": {},
+				"src/cloudsoup/pages/config.mjs": {},
 				"tasks.json": [{ id: "T-all-01" }],
 			}),
 		);
@@ -279,18 +281,20 @@ describe("supplements check", () => {
 		assert.equal(result.code, 1);
 		assert.ok(
 			result.lines.includes(
-				"supplements: read no sites: no app holds a build.json",
+				"supplements: read no sites: no app holds a pages/config.mjs",
 			),
 		);
 	});
 
 	it("finds a listed name with no file, and a file no list names", () => {
 		const missing = run(
-			tree({ "src/cloudsoup/build.json": { supplements: ["table", "ghost"] } }),
+			tree({
+				"src/cloudsoup/pages/config.mjs": { supplements: ["table", "ghost"] },
+			}),
 		);
 		assert.ok(
 			missing.lines.includes(
-				"supplements: src/cloudsoup/supplements/ghost.json: build.json lists it and the file does not exist",
+				"supplements: src/cloudsoup/supplements/ghost.json: pages/config.mjs lists it and the file does not exist",
 			),
 		);
 		const unlisted = run(
@@ -298,7 +302,7 @@ describe("supplements check", () => {
 		);
 		assert.ok(
 			unlisted.lines.includes(
-				"supplements: src/cloudsoup/supplements/other.json: src/cloudsoup/build.json does not list it",
+				"supplements: src/cloudsoup/supplements/other.json: src/cloudsoup/pages/config.mjs does not list it",
 			),
 		);
 	});
@@ -351,7 +355,7 @@ describe("supplements check", () => {
 	it("rejects the retired waiting exception for an unsupported Soup former name", () => {
 		const result = run(
 			makeTree({
-				"src/cloudsoup/build.json": { supplements: ["former-names"] },
+				"src/cloudsoup/pages/config.mjs": { supplements: ["former-names"] },
 				"src/cloudsoup/supplements/former-names.json": {
 					task: "T-soup-07",
 					holds: "A former name",

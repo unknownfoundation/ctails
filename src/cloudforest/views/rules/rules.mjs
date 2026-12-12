@@ -1,15 +1,15 @@
 // The setup step and in-play window use the same reading and the same configured values.
-import { renderClockReading } from "../../build/figures.mjs";
-import { ruleBook } from "../../build/page-data.mjs";
+import { renderClockReading } from "../../pages/figures.mjs";
+import { ruleBook } from "../../pages/page-data.mjs";
 import { renderRulePicture } from "./rule-pictures.mjs";
-import { T, wordSpan, ruleSheetWords } from "../../build/locales.mjs";
+import { T, wordSpan, ruleSheetWords } from "../../pages/locales.mjs";
 import {
 	prepareRuleParameters,
 	getRuleSlots,
-} from "../../build/rule-parameters.mjs";
+} from "../../pages/rule-parameters.mjs";
 import { buildRuleSource } from "./rule-fields.mjs";
 import { findRuleSheetProblems } from "./rule-sheet.mjs";
-import { RULE_SECTIONS } from "../../build/content.mjs";
+import { RULE_SECTIONS } from "../../pages/content.mjs";
 
 const FLASH_TIMER_LINE = "rules.flash.timer";
 const renderActionWord = (label) => "<strong>" + T(label) + "</strong>";

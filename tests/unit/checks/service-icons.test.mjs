@@ -47,7 +47,7 @@ function deferredIcon(site, markup, icon) {
 	const registration = `window.CTales.parts.register("sample", ${JSON.stringify(markup)});`;
 	return {
 		[MANIFEST]: manifest(icon),
-		[app + "/build.json"]: {
+		[app + "/pages/config.mjs"]: {
 			parts: {
 				out: site + "/parts",
 				files: [{ name: "sample", source: app + "/sample.js" }],
@@ -215,7 +215,7 @@ describe("service icon use", () => {
 	});
 
 	it("names a registered product with no built page", () => {
-		const result = run(image, { "src/cloudsoup/build.json": {} });
+		const result = run(image, { "src/cloudsoup/pages/config.mjs": {} });
 		assert.equal(result.code, 1, result.stderr);
 		assert.deepEqual(result.lines, [
 			"service-icons: cloudsoup: no built page",

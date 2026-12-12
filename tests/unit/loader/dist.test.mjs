@@ -3,7 +3,11 @@
 //   1. every page is weighed with everything it loads, the files a stylesheet names included, whichever page was
 //      built first and however many pages share the stylesheet.
 //   2. the fonts are not in the weight.
-//   3. a site whose build.json names no parts is not weighed.
+//   3. a site whose pages/config.mjs names no parts is not weighed.
+import {
+	pageSettingsSource,
+	writeFixtureSiteRegistry,
+} from "../checks/tree.mjs";
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -41,7 +45,7 @@ function makeRepository({ crossProductFile, withParts = true }) {
 		join(root, "scripts/check/weight/budgets.json"),
 		JSON.stringify({ default: FIVE_HUNDRED_KILOBYTES, sites: {} }),
 	);
-	mkdirSync(join(root, "src", "a"), { recursive: true });
+	mkdirSync(join(root, "src", "a", "pages"), { recursive: true });
 	mkdirSync(join(root, "dist", "a"), { recursive: true });
 	mkdirSync(join(root, "src/shared", "assets", "fonts"), { recursive: true });
 	const build = withParts
@@ -52,7 +56,10 @@ function makeRepository({ crossProductFile, withParts = true }) {
 				},
 			}
 		: {};
-	writeFileSync(join(root, "src", "a", "build.json"), JSON.stringify(build));
+	writeFileSync(
+		join(root, "src", "a", "pages/config.mjs"),
+		pageSettingsSource(build),
+	);
 	writeFileSync(join(root, "src", "a", "alpha.js"), PART);
 	writeFileSync(
 		join(root, "src", "a", "shared.css"),
@@ -77,6 +84,7 @@ function makeRepository({ crossProductFile, withParts = true }) {
 	return root;
 }
 function runDist(root, mode) {
+	writeFixtureSiteRegistry(root);
 	const env = { ...process.env };
 	delete env.SITE_REVIEW_ADDRESSES;
 	if (mode) env.SITE_REVIEW_ADDRESSES = mode;
@@ -143,9 +151,9 @@ describe("the budget of a first load, as the build holds it", () => {
 			);
 			const other = join(root, "src/other");
 			const resource = '<svg xmlns="http://www.w3.org/2000/svg"/>';
-			mkdirSync(join(other), { recursive: true });
+			mkdirSync(join(other, "pages"), { recursive: true });
 			mkdirSync(join(root, "dist/other"), { recursive: true });
-			writeFileSync(join(other, "build.json"), "{}");
+			writeFileSync(join(other, "pages/config.mjs"), pageSettingsSource({}));
 			writeFileSync(join(root, "dist/other/mark.svg"), resource);
 			writeFileSync(
 				join(root, ".gitignore"),
@@ -317,8 +325,8 @@ it("builds a standalone loader from its module graph at the registered public ad
 		'export const state = "ready";',
 	);
 	writeFileSync(
-		join(root, "src/a/build.json"),
-		JSON.stringify({ dist: { files: ["shared/features/loader.js"] } }),
+		join(root, "src/a/pages/config.mjs"),
+		pageSettingsSource({ dist: { files: ["shared/features/loader.js"] } }),
 	);
 	const result = runDist(root);
 	assert.equal(result.status, 0, result.stderr);

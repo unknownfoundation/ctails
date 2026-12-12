@@ -19,7 +19,7 @@ describe("weight check", () => {
 			const files = {
 				"scripts/check/weight/sites.json": [site],
 				"scripts/check/weight/budgets.json": budgets,
-				[app + "/build.json"]: {
+				[app + "/pages/config.mjs"]: {
 					parts: {
 						out: site + "/parts",
 						files: [{ name: "storage" }, { name: "compute" }],
@@ -155,7 +155,7 @@ describe("weight check", () => {
 	const BALLOON_FILES = {
 		"scripts/check/weight/sites.json": [BALLOON],
 		"scripts/check/weight/budgets.json": budgets,
-		["src/cloudballoon/build.json"]: {
+		["src/cloudballoon/pages/config.mjs"]: {
 			parts: {
 				out: "cloudballoon/parts",
 				files: [{ name: "storage" }, { name: "compute" }],

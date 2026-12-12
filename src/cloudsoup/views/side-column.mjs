@@ -1,8 +1,8 @@
 // Show the areas and the service links of the area the reader is browsing.
-import { escapeHtmlValue, renderField } from "../build/field-markup.mjs";
-import { renderLabelledWord } from "../build/locales.mjs";
-import { buildRelativeAddress } from "../build/paths.mjs";
-import { prepareReferenceNavigation } from "../build/prepare-reference-page.mjs";
+import { escapeHtmlValue, renderField } from "../pages/field-markup.mjs";
+import { renderLabelledWord } from "../pages/locales.mjs";
+import { buildRelativeAddress } from "../pages/paths.mjs";
+import { prepareReferenceNavigation } from "../pages/prepare-reference-page.mjs";
 import { ICON_SIDE_PX } from "../config/icon-sizes.mjs";
 import { renderServiceIcon } from "./reference/service-icon.mjs";
 

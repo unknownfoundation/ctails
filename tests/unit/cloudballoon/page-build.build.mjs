@@ -1,4 +1,5 @@
 // Build a scratch site with changed converted labels, words and review settings.
+// Use page logic before minification for the DOM probe; delivery checks and browser runs prove the minified bytes.
 import { before, after, it } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -13,6 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
+import { productPageBundle } from "../../../scripts/build/page-script.mjs";
 import { checkBalloonCatalogue } from "../../../scripts/lib/balloon-catalogue.mjs";
 import { gunzipSync } from "node:zlib";
 import {
@@ -38,6 +40,16 @@ const page = join(scratch, "dist/cloudballoon");
 const read = (path) => readFileSync(path, "utf8");
 const json = (path) => JSON.parse(read(path));
 const built = (name) => read(join(root, "dist/cloudballoon", name));
+const { scripts: mainScript } = json(join(root, app, "pages/config.mjs"));
+const bundle = productPageBundle(
+	root,
+	"cloudballoon",
+	mainScript,
+	process.env,
+	{
+		minify: false,
+	},
+).text;
 function build() {
 	return spawnSync(
 		process.execPath,
@@ -73,7 +85,11 @@ function openBuiltQuiz(search, readBuilt = built, seed = 0) {
 			node.name === "script" && node.attributes.src?.endsWith("balloon.js"),
 	);
 	assert.ok(script, "the page loads its quiz bundle");
-	const bundle = readBuilt(script.attributes.src);
+	assert.ok(
+		readBuilt(script.attributes.src).length,
+		"the page loads a built script",
+	);
+
 	return openQuizPage({
 		search,
 		html,
@@ -826,7 +842,7 @@ for (const fixtureCount of [1, 5, 19, 20, 21, 60]) {
 		assert.ok(catalogue.rows.includes("cost"));
 		assert.ok(catalogue.rows.includes("all"));
 		const manifest = json(
-			openSourceFiles(scratch).locate(join(app, "build.json")),
+			openSourceFiles(scratch).locate(join(app, "pages/config.mjs")),
 		);
 		const parts = listParts({
 			parts: resolveParts(scratch, "cloudballoon", manifest.parts),

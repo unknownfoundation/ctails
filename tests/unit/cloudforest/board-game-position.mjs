@@ -1,8 +1,8 @@
 // Drive scheduled board games through their actual table and save entry points.
 import assert from "node:assert/strict";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
-import { ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
-import { findGameRules as rules } from "../../../src/cloudforest/build/rules.mjs";
+import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
+import { findGameRules as rules } from "../../../src/cloudforest/pages/rules.mjs";
 import { selectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
 import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
 import { card, makeSeats, storeFixture, storeSnapshot } from "./fixtures.mjs";

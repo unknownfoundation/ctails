@@ -4,7 +4,7 @@ import {
 	WINDOW_END,
 	WINDOW_START,
 	listTimeRulerMarks,
-} from "../../build/register-model.mjs";
+} from "../../pages/register-model.mjs";
 import { E } from "../../../shared/lib/escape.mjs";
 
 const YEAR_MONTH_LENGTH = 7;

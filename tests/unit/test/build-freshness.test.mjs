@@ -25,7 +25,7 @@ const fixtureTest =
 function acceptanceFixture() {
 	const root = makeTree({
 		[app + "/pages.json"]: { pages: { [page]: {} } },
-		[app + "/build.json"]: {
+		[app + "/pages/config.mjs"]: {
 			styles: { out: "cloudsunset/cloudsunset.css" },
 			parts: {
 				out: "cloudsunset/parts",
@@ -76,7 +76,7 @@ function acceptanceFixture() {
 	copySourceFiles(root, { timestamp: earlier });
 	for (const path of [
 		app + "/pages.json",
-		app + "/build.json",
+		app + "/pages/config.mjs",
 		app + "/retirements.json",
 		"scripts/build/parts.mjs",
 		"scripts/build/node-version.mjs",

@@ -3,11 +3,11 @@ import {
 	escapeHtmlValue,
 	renderField,
 	makeDomId,
-} from "../../build/field-markup.mjs";
-import { renderLabelledWord, renderWord } from "../../build/locales.mjs";
-import { drawing } from "../../build/drawings.mjs";
-import { resolveAreaCycle } from "../../build/plate-cycles.mjs";
-import { buildRelativeAddress, buildCardPagePath } from "../../build/paths.mjs";
+} from "../../pages/field-markup.mjs";
+import { renderLabelledWord, renderWord } from "../../pages/locales.mjs";
+import { drawing } from "../../pages/drawings.mjs";
+import { resolveAreaCycle } from "../../pages/plate-cycles.mjs";
+import { buildRelativeAddress, buildCardPagePath } from "../../pages/paths.mjs";
 import {
 	selectFirstDefinition,
 	prepareBriefServices,

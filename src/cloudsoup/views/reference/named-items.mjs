@@ -1,5 +1,5 @@
 // A named part and a settings choice share their heading, statement lines and public address.
-import { renderField, makeDomId } from "../../build/field-markup.mjs";
+import { renderField, makeDomId } from "../../pages/field-markup.mjs";
 import { renderLegacyId, renderPartLines } from "./statement-lines.mjs";
 
 export function renderNamedItems(

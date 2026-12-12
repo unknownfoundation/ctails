@@ -1,4 +1,5 @@
 // Exercise the page builder against a temporary copy of the Forest locale.
+import { writeFixtureSiteRegistry } from "../checks/tree.mjs";
 import { openSourceFiles } from "../../../scripts/repository/source-files.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
@@ -110,6 +111,7 @@ describe("Forest renders the locale in page templates and during play", () => {
 				"src/cloudforest",
 				"data/cloudforest",
 			]);
+			writeFixtureSiteRegistry(root, { includeAllSites: true });
 			for (const [group, changes] of Object.entries(translations)) {
 				const path = openSourceFiles(root).resolvePhysicalFile(
 					join(
@@ -125,12 +127,12 @@ describe("Forest renders the locale in page templates and during play", () => {
 			}
 			const page = await import(
 				pathToFileURL(
-					openSourceFiles(root).locate(join(app, "build/pages.mjs")),
+					openSourceFiles(root).locate(join(app, "pages/pages.mjs")),
 				)
 			);
 			({ siteWord } = await import(
 				pathToFileURL(
-					openSourceFiles(root).locate(join(app, "build/locales.mjs")),
+					openSourceFiles(root).locate(join(app, "pages/locales.mjs")),
 				)
 			));
 			pages = page.pages();

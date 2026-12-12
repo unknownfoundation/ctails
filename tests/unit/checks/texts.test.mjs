@@ -117,7 +117,7 @@ const treeWithRecords = (pageText, words = { a: { b: "Title" } }, more = {}) =>
 		],
 		"data/cloudsoup/search/uncovered.json": [],
 		"dist/cloudsoup/index.html": pageText,
-		"src/cloudsoup/build.json": {},
+		"src/cloudsoup/pages/config.mjs": {},
 		"src/cloudsoup/locales/a.json": words.a,
 		"scripts/check/texts/allowed.json": [soupRow],
 		...more,
@@ -1464,7 +1464,9 @@ describe("texts check", () => {
 		const root = treeWithRecords('<b data-label="a.b">Title</b>', undefined, {
 			"scripts/check/texts/sites.json": ["cloudsoup"],
 			"scripts/check/texts/allowed.json": [],
-			"src/cloudsoup/build.json": { parts: { out: "cloudsoup/later", files } },
+			"src/cloudsoup/pages/config.mjs": {
+				parts: { out: "cloudsoup/later", files },
+			},
 			"dist/cloudsoup/later/rows.js":
 				'window.CTales.parts.register("rows", {cards:[{html:"<p>Fixture word</p>"}]});',
 			"input/absent.js":
@@ -1501,7 +1503,9 @@ describe("texts check", () => {
 			"scripts/check/texts/allowed.json": [
 				{ ...soupRow, files: ["cloudsoup/later/rows.js"] },
 			],
-			"src/cloudsoup/build.json": { parts: { out: "cloudsoup/later", files } },
+			"src/cloudsoup/pages/config.mjs": {
+				parts: { out: "cloudsoup/later", files },
+			},
 			"dist/cloudsoup/later/rows.js": `window.CTales.parts.register("rows", ${JSON.stringify([separator, separator])});`,
 			"dist/cloudsoup/later/other.js": `window.CTales.parts.register("other", ${JSON.stringify([separator])});`,
 		});
@@ -1542,7 +1546,7 @@ describe("texts check", () => {
 			source: name + ".js",
 		}));
 		const root = makeTree({
-			"src/cloudforest/build.json": {
+			"src/cloudforest/pages/config.mjs": {
 				parts: { out: "cloudforest/parts", files },
 			},
 			"dist/cloudforest/index.html": '<p data-label="a.b">Title</p>',
@@ -1600,7 +1604,7 @@ describe("texts check", () => {
 		const root = makeTree({
 			"scripts/check/texts/sites.json": ["cloudballoon"],
 			"scripts/check/texts/allowed.json": [],
-			"src/cloudballoon/build.json": {
+			"src/cloudballoon/pages/config.mjs": {
 				parts: {
 					out: "cloudballoon/parts",
 					files: [{ name: "sample", source: "sample.js" }],
@@ -1802,7 +1806,7 @@ describe("texts check", () => {
 					why: "keeps the leaving mark beside its link",
 				},
 			],
-			"src/cloudforest/build.json": {},
+			"src/cloudforest/pages/config.mjs": {},
 			"src/cloudforest/locales/score.json": { between: " · " },
 			"dist/cloudforest/index.html":
 				'<body><span data-label="score.between"> · </span><i>·</i><a class="ft-maker">&#8288;</a></body>',

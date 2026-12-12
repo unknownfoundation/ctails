@@ -10,7 +10,7 @@ import {
 } from "../../../src/cloudforest/managers/scene/table-layout.mjs";
 import { calculateLeastHandStep as leastHandStep } from "../../../src/cloudforest/managers/scene/hand-layout.mjs";
 
-import { TABLE_LAYOUT as config } from "../../../src/cloudforest/build/config.mjs";
+import { TABLE_LAYOUT as config } from "../../../src/cloudforest/pages/page-settings.mjs";
 const games = ["last-card", "collect", "ladder"];
 const boxes = [...config.proofBoxes];
 for (let width = 1024; width <= 1440; width += 26)

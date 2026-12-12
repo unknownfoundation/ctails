@@ -24,26 +24,26 @@
       ],
       [
         "exports",
-        "src/cloudsunset/build/config.mjs",
+        "src/cloudsunset/pages/page-settings.mjs",
         "ENTRY_ICONS",
         "No consumer; remove during site refactoring."
       ],
       [
         "exports",
-        "src/cloudsunset/build/config.mjs",
+        "src/cloudsunset/pages/page-settings.mjs",
         "RENAME_ANCHORS",
         "No consumer; remove during site refactoring."
       ],
       [
         "nsExports",
-        "src/cloudforest/build/content.mjs",
+        "src/cloudforest/pages/content.mjs",
         "findQuestion",
         "No consumer; remove during site refactoring."
       ]
     ]
   },
   "duplicates": {
-    "clones": 137,
+    "clones": 135,
     "heldClones": [
       [
         [
@@ -264,9 +264,9 @@
       [
         [
           "tests/git/selection/tests-for-change.test.mjs",
-          "93b3d14f4cd1fee1ed4701d2e9f3fa2f046eab74ad847df2fc07c1671e0c81b2",
+          "da6a2ff589c48a451288cc742af6df6eb9b9e0fb3d672a357b952b1d9a6ddb4f",
           "tests/git/selection/tests-for-change.test.mjs",
-          "fc2fe9f1621e7adff8928e42bc32b964bfefee27a5df9772d73e5a981716224a"
+          "e0d94516c3c9e2837bfc46fb3993f601cb6a13764d3c452c01a9b8c7936914cb"
         ],
         "pre-existing duplication"
       ],
@@ -839,15 +839,6 @@
       ],
       [
         [
-          "tests/unit/build/css.test.mjs",
-          "9d6991e76dc808a44e375587cefb5681cdd76cb86082838d6bde4990ecb54119",
-          "tests/unit/build/css.test.mjs",
-          "f33ffaeae8fd2b3eecc96505054b0755043f5852e02d4d66fc43001b4fcc7a50"
-        ],
-        "pre-existing duplication"
-      ],
-      [
-        [
           "tests/unit/checks/build-golden.test.mjs",
           "13005bca7047ede91feb421a80b2b4c0d7ff1e39f3bc15eaaf227d71a4ec337f",
           "tests/unit/checks/build-golden.test.mjs",
@@ -858,9 +849,9 @@
       [
         [
           "tests/unit/checks/closed-words.test.mjs",
-          "1c5866276205a018accbf600b82bd9f7317d589df21418db23211bb6c2d593d9",
+          "4258a79b2e07b80b71e6a0d8b6b5730c2989c40a5a39b59c19bcc97809799171",
           "tests/unit/checks/closed-words.test.mjs",
-          "b24cf5d4d8963b1ddd365a1edbad2428329760501d3eca8621c1c202ae332f5b"
+          "e9db079fd4da61ba9fae1c4a4a75146afc298071e549540a72a1153dbd1b52f5"
         ],
         "pre-existing duplication"
       ],
@@ -1025,15 +1016,6 @@
           "08605c3239bed7dc85b755cb1804d939202f74a2118418c76fb7d00ebe721a20"
         ],
         "pre-existing duplication"
-      ],
-      [
-        [
-          "tests/unit/cloudforest/deferred-rule.test.mjs",
-          "38a2341c63dc93026fed95e1882cdcd956cc1e41372266bfa27b2e2985346891",
-          "tests/unit/cloudforest/deferred-rule.test.mjs",
-          "874fe7850ebad79a4ce168314442146f21d5fe1c7edaaa9637ad3f9ae3e7464c"
-        ],
-        "pre-existing duplication that formatting made visible"
       ],
       [
         [
@@ -1547,19 +1529,19 @@
     ],
     [
       "leftovers",
-      "src/cloudforest/build/ladder-review.mjs",
+      "src/cloudforest/pages/ladder-review.mjs",
       "wrong",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "leftovers",
-      "src/cloudforest/build/rule-parameters.mjs",
+      "src/cloudforest/pages/rule-parameters.mjs",
       "joker",
       "found by the parser reading; reordered by the source refactoring"
     ],
     [
       "leftovers",
-      "src/cloudforest/build/table-reviews.mjs",
+      "src/cloudforest/pages/table-reviews.mjs",
       "when8",
       "found by the parser reading; reordered by the source refactoring"
     ],

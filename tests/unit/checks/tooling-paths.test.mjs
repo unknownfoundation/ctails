@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url";
 import { it } from "node:test";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const retiredFolder = ["src", "site"].join("/");
 const commandPath =
 	/\bnode(?: --test(?: --test-reporter=tap)?)? ((?:[\w-]+\/)*(?:scripts|tests)\/[\w./-]+\.mjs)\b/g;
 const bareCommandPath =
@@ -43,7 +42,7 @@ it("commands and path references in tooling and guides name the current reposito
 					line,
 				);
 			if (unitTest && !unitSynopsis) continue;
-			if (line.includes(retiredFolder))
+			if (/src\/site(?:\/|[." \x27]|$)/.test(line))
 				problems.push(`${location}: retired workspace path`);
 			for (const [, path] of line.matchAll(commandPath)) {
 				commands.add(path);

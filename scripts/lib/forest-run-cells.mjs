@@ -2,8 +2,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { openSourceFiles } from "../repository/source-files.mjs";
-import { readForest } from "../../src/cloudforest/build/content.mjs";
-import { buildEffectiveRules } from "../../src/cloudforest/build/rules.mjs";
+import { readForest } from "../../src/cloudforest/pages/content.mjs";
+import { buildEffectiveRules } from "../../src/cloudforest/pages/rules.mjs";
 import { collectGame as collect } from "../../src/cloudforest/engine/games/game-collect.mjs";
 import { flashGame as flash } from "../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { ladderGame as ladder } from "../../src/cloudforest/engine/games/scheduled-rules.mjs";

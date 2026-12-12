@@ -9,7 +9,11 @@ import { fileURLToPath } from "node:url";
 import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 import { planAddresses } from "../../../tests/lib/shards.mjs";
-import { makeTree, removeTrees } from "../checks/tree.mjs";
+import {
+	makeTree,
+	removeTrees,
+	writeFixtureSiteRegistry,
+} from "../checks/tree.mjs";
 
 const runners = ["frames", "presses", "motion", "geometry"];
 const wrapper = "tests/lib/shards.mjs";
@@ -143,7 +147,9 @@ function addressTree(product, states, addressWork = {}) {
 		"tests/addresses/visibility/rules.mjs":
 			'export const findVisibilityFindings = () => []; export const formatVisibilityFinding = () => "";',
 	});
-	return makeTree(files);
+	const root = makeTree(files);
+	writeFixtureSiteRegistry(root, { includeAllSites: true, refresh: true });
+	return root;
 }
 
 function runAddresses(root, product, flags, env = process.env) {
@@ -219,7 +225,9 @@ function fixture() {
 		}));
 	}
 	files["changed.txt"] = kept + "\n";
-	return makeTree(files);
+	const root = makeTree(files);
+	writeFixtureSiteRegistry(root, { includeAllSites: true, refresh: true });
+	return root;
 }
 
 function run(root, runner, args, site = "example") {

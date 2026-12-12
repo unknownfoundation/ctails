@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 const APP = fileURLToPath(new URL("../../../src/cloudsoup/", import.meta.url));
 const LIB = join(APP, "lib");
 const TESTS = fileURLToPath(new URL("./", import.meta.url));
-const CODE_FOLDERS = ["build", "components", "consts", "features", "lib"];
+const CODE_FOLDERS = ["pages", "components", "consts", "features", "lib"];
 const EXPORT_LIST = /^export \{([^}]*)\}/m;
 const IMPORT = /import \{([^}]*)\} from '([^']+)'/g;
 // a module taken whole (`import * as adapter`), then read by destructuring or by member
@@ -39,7 +39,7 @@ describe("the exports of lib/", () => {
 	it("are each imported by a file of the site or a unit test", () => {
 		const files = [
 			...CODE_FOLDERS.flatMap((folder) => walk(join(APP, folder))),
-			join(APP, "build.mjs"),
+			join(APP, "pages/render-pages.mjs"),
 			...walk(TESTS),
 		];
 		const imported = new Set();
@@ -74,7 +74,7 @@ describe("the exports of lib/", () => {
 	it("write Cloud Sunset's page once, for every file that uses them", () => {
 		const files = [
 			...CODE_FOLDERS.flatMap((folder) => walk(join(APP, folder))),
-			join(APP, "build.mjs"),
+			join(APP, "pages/render-pages.mjs"),
 		];
 		const count = (pattern) =>
 			files.flatMap((file) =>

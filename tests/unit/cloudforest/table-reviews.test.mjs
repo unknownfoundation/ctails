@@ -4,12 +4,12 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
 import { existsSync, readFileSync } from "node:fs";
-import { buildReviewTables } from "../../../src/cloudforest/build/table-reviews.mjs";
-import { buildReviewPosition as reviewPosition } from "../../../src/cloudforest/build/review-position.mjs";
+import { buildReviewTables } from "../../../src/cloudforest/pages/table-reviews.mjs";
+import { buildReviewPosition as reviewPosition } from "../../../src/cloudforest/pages/review-position.mjs";
 import { flashGame as flash } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import { buildFlashReviewPosition as flashReview } from "../../../src/cloudforest/build/flash-review.mjs";
-import { buildBoardReviewParts } from "../../../src/cloudforest/build/board-review-parts.mjs";
-import { forest, ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
+import { buildFlashReviewPosition as flashReview } from "../../../src/cloudforest/pages/flash-review.mjs";
+import { buildBoardReviewParts } from "../../../src/cloudforest/pages/board-review-parts.mjs";
+import { forest, ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 
 describe("Table reviews on the generated deck", () => {
 	const registry = resolveSourceUrl("src/cloudforest/pages.json");
@@ -55,7 +55,7 @@ describe("Table reviews on the generated deck", () => {
 	});
 
 	it("B.01 the Ladder turn recipe and its driver live with the build", () => {
-		const build = new URL("../../../src/cloudforest/build/", import.meta.url);
+		const build = new URL("../../../src/cloudforest/pages/", import.meta.url);
 		assert.equal(
 			existsSync(resolveSourceUrl(new URL("ladder-review.mjs", build))),
 			true,

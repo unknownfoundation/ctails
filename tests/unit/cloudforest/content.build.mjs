@@ -8,7 +8,7 @@ import {
 	findPlayedCard as played,
 	findTableCard as tableCard,
 	assembleCard as wholeCard,
-} from "../../../src/cloudforest/build/content.mjs";
+} from "../../../src/cloudforest/pages/content.mjs";
 import { renderTableSetup as tableSetup } from "../../../src/cloudforest/views/setup/table-setup.mjs";
 import { parse, walk } from "../../../scripts/check/html.mjs";
 describe("Forest content", () => {

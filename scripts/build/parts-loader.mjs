@@ -1,10 +1,11 @@
 // The shared parts loader also has its own classic output for the page that loads it on demand.
 import { browserBundle, browserModulePaths } from "./browser-bundle.mjs";
+import { FAMILY_ENTRIES } from "./places.mjs";
 import { openSourceFiles } from "../repository/source-files.mjs";
 
 export const PARTS_LOADER = {
 	at: "shared/features/loader.js",
-	entry: "src/shared/features/loader.mjs",
+	entry: FAMILY_ENTRIES.partsLoader,
 };
 
 export function partsLoaderSourcePaths(root) {

@@ -14,7 +14,7 @@ import { makeTree, runCheck, removeTrees } from "./tree.mjs";
 const tree = (changes = {}) =>
 	makeTree({
 		"src/soup/config/rules/throw.json": { seats: 4 },
-		"src/soup/build/rules.mjs":
+		"src/soup/pages/rules.mjs":
 			"// the rules\nexport const seats = (rules) => rules.seats;\n",
 		...changes,
 	});
@@ -28,7 +28,7 @@ describe("rules check", () => {
 			runCheck(
 				"rules",
 				tree({
-					"src/soup/build/rules.mjs": diagnostic,
+					"src/soup/pages/rules.mjs": diagnostic,
 					"src/soup/features/game.js": reader,
 				}),
 			);
@@ -66,7 +66,7 @@ describe("rules check", () => {
 			const result = runCheck(
 				"rules",
 				tree({
-					"src/soup/build/rules.mjs": `${prose}\nexport const seats = rules => rules.players;`,
+					"src/soup/pages/rules.mjs": `${prose}\nexport const seats = rules => rules.players;`,
 				}),
 			);
 			assert.equal(result.code, 1, result.stderr || result.lines.join("\n"));
@@ -81,7 +81,7 @@ describe("rules check", () => {
 		const result = runCheck(
 			"rules",
 			tree({
-				"src/soup/build/rules.mjs": `export const line = rules => \`Seats: \${rules?.["seats"]}\`;`,
+				"src/soup/pages/rules.mjs": `export const line = rules => \`Seats: \${rules?.["seats"]}\`;`,
 			}),
 		);
 		assert.equal(result.code, 0, result.stderr || result.lines.join("\n"));
@@ -104,7 +104,7 @@ describe("rules check", () => {
 		it(`preserves indexed rule reads ${position} a diagnostic literal`, () => {
 			const result = runCheck(
 				"rules",
-				tree({ "src/soup/build/rules.mjs": reader }),
+				tree({ "src/soup/pages/rules.mjs": reader }),
 			);
 			assert.equal(result.code, 0, result.stderr || result.lines.join("\n"));
 			assert.equal(
@@ -131,7 +131,7 @@ describe("rules check", () => {
 					[file]: { heights: [5, 10, 15], base: 0, note: null, mode: "open" },
 					[app + "/config/rules/ladder.schema.json"]: { type: "object" },
 					[app + "/config/rules/notes.txt"]: "About the rules",
-					[app + "/build/rules.mjs"]:
+					[app + "/pages/rules.mjs"]:
 						"export const read = rules => [rules.heights, rules.base, rules.note, rules.mode];",
 					[app + "/locales/rules.json"]: locale,
 				}),
@@ -173,7 +173,7 @@ describe("rules check", () => {
 			"rules",
 			makeTree({
 				"src/cloudforest/config/rules/ladder.json": { mode: "open" },
-				"src/cloudforest/build/rules.mjs":
+				"src/cloudforest/pages/rules.mjs":
 					"export const mode = rules => rules.mode;",
 				"src/cloudforest/locales/rules.json": { sheet: {} },
 			}),
@@ -247,7 +247,7 @@ describe("rules check", () => {
 	it("refuses an unread setting even when the guide describes it", () => {
 		const root = makeTree({
 			"src/soup/config/rules/throw.json": { spare: 6 },
-			"src/soup/build/rules.mjs": 'const KEYS = ["spare"];',
+			"src/soup/pages/rules.mjs": 'const KEYS = ["spare"];',
 			"docs/soup/config.md": "| `spare` | For the logic |",
 		});
 		const result = runCheck("rules", root, ["soup"]);
@@ -262,7 +262,7 @@ describe("rules check", () => {
 	it("requires a property read when the key also appears in a diagnostic", () => {
 		const result = runCheck(
 			"rules",
-			tree({ "src/soup/build/rules.mjs": 'throw new Error("seats");' }),
+			tree({ "src/soup/pages/rules.mjs": 'throw new Error("seats");' }),
 		);
 		assert.equal(result.code, 1);
 		assert.match(result.lines[0], /"seats" has no code consumer/);
@@ -272,7 +272,7 @@ describe("rules check", () => {
 		const result = runCheck(
 			"rules",
 			tree({
-				"src/soup/build/rules.mjs":
+				"src/soup/pages/rules.mjs":
 					'export const seats = rules => rules["seats"];',
 			}),
 		);
@@ -289,7 +289,7 @@ describe("rules check", () => {
 		);
 		assert.ok(
 			result.lines.includes(
-				"rules: src/soup/features/x.js: reads config/rules/, which build/rules.mjs alone reads",
+				"rules: src/soup/features/x.js: reads config/rules/, which pages/rules.mjs alone reads",
 			),
 		);
 	});

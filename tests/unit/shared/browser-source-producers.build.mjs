@@ -125,7 +125,7 @@ async function balloonProducerFixture(t) {
 	const { pages, assets } = readDist(site);
 	const original = await renderBrowserSources({ site, pages, assets });
 	const manifest = JSON.parse(
-		readFileSync(resolveSourceUrl("src/cloudballoon/build.json"), "utf8"),
+		readFileSync(resolveSourceUrl("src/cloudballoon/pages/config.mjs"), "utf8"),
 	);
 	const root = makeTree();
 	return {
@@ -143,7 +143,7 @@ function sourcePlant(t, site, path, original, planted) {
 	t.after(removeTrees);
 	const root = makeTree();
 	const manifest = JSON.parse(
-		readFileSync(resolveSourceUrl("src/" + site + "/build.json"), "utf8"),
+		readFileSync(resolveSourceUrl("src/" + site + "/pages/config.mjs"), "utf8"),
 	);
 	copyFixtureFiles(root, browserScriptSourcePaths(ROOT, manifest.scripts));
 	const file = join(root, path);
@@ -667,7 +667,7 @@ function deliveryFixture(t, site) {
 		});
 	symlinkSync(join(ROOT, "node_modules"), join(root, "node_modules"), "dir");
 	const manifest = JSON.parse(
-		readFileSync(join(root, "src", site, "build.json"), "utf8"),
+		readFileSync(join(root, "src", site, "pages/config.mjs"), "utf8"),
 	);
 	return { root, manifest };
 }
@@ -700,7 +700,7 @@ for (const site of ["cloudballoon", "cloudforest"]) {
 			assert.equal(built.status, 0, built.stdout + built.stderr);
 			if (site === "cloudforest") {
 				const { scripts } = JSON.parse(
-					readFileSync(join(root, "src", site, "build.json"), "utf8"),
+					readFileSync(join(root, "src", site, "pages/config.mjs"), "utf8"),
 				);
 				const { entry, out } = scripts.deferred;
 				const { text } = browserBundle(root, {

@@ -310,7 +310,7 @@ async function registryDocs(site) {
 		let frameCoverage;
 		if (site === "cloudsoup") {
 			const { areas } = await import(
-				openSourceFiles(ROOT).locate("src/cloudsoup/build/read-reference.mjs")
+				openSourceFiles(ROOT).locate("src/cloudsoup/pages/read-reference.mjs")
 			);
 			const { pickSample } = await import("../../tests/frames/sample.mjs");
 			const { sampledStates } = await import("../../tests/frames/states.mjs");

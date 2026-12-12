@@ -8,11 +8,11 @@ import {
 	selectedOffer,
 } from "../../../src/cloudforest/engine/offer.mjs";
 import { countIndependentStock as independentCount } from "../../../src/cloudforest/engine/questions/evidence-supply.mjs";
-import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/build/rules.mjs";
-import { readForest } from "../../../src/cloudforest/build/content.mjs";
+import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
+import { readForest } from "../../../src/cloudforest/pages/content.mjs";
 import { card, makeSeats } from "./fixtures.mjs";
-import { forest } from "../../../src/cloudforest/build/page-data.mjs";
-import { buildAreaCardRecords } from "../../../src/cloudforest/build/game-data.mjs";
+import { forest } from "../../../src/cloudforest/pages/page-data.mjs";
+import { buildAreaCardRecords } from "../../../src/cloudforest/pages/game-data.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/engine/games/game-collect.mjs";
 import { flashGame as flash } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";

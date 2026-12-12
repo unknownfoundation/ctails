@@ -6,9 +6,9 @@ import { sleep } from "../lib/browser.mjs";
 import { startGame } from "./live-table.mjs";
 import { forestIndex, openTable } from "./table-page.mjs";
 
-import { forest, ruleBook } from "../../src/cloudforest/build/page-data.mjs";
+import { forest, ruleBook } from "../../src/cloudforest/pages/page-data.mjs";
 import { createTableEngine as tableEngine } from "../../src/cloudforest/engine/table.mjs";
-import { buildReviewPosition as reviewPosition } from "../../src/cloudforest/build/review-position.mjs";
+import { buildReviewPosition as reviewPosition } from "../../src/cloudforest/pages/review-position.mjs";
 import { collectGame as collect } from "../../src/cloudforest/engine/games/game-collect.mjs";
 import { lastCardGame } from "../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import {

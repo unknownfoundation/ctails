@@ -3,7 +3,7 @@ import {
 	HOME_PAGE,
 	buildAreaPagePath as areaPage,
 	buildCardPagePath as cardPage,
-} from "../../src/cloudsoup/build/paths.mjs";
+} from "../../src/cloudsoup/pages/paths.mjs";
 import {
 	AREA_FULL,
 	AREA_BRIEF,
@@ -11,7 +11,7 @@ import {
 } from "../../src/cloudsoup/reference/area-services.mjs";
 import { FOLDED_LEVEL } from "../../src/cloudsoup/reference/record-kinds.mjs";
 import { makeDomId } from "../../src/shared/lib/addresses.mjs";
-import { resolveServicePanels as servicePanels } from "../../src/cloudsoup/build/prepare-reference-page.mjs";
+import { resolveServicePanels as servicePanels } from "../../src/cloudsoup/pages/prepare-reference-page.mjs";
 
 // Measure strings and lists by length. Keep the first
 // maximum in source order, so a tie cannot displace an equally large case already seen.

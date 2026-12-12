@@ -10,7 +10,7 @@ import { it } from "node:test";
 import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/views/rules/rules.mjs";
 import { layoutTable } from "../../../src/cloudforest/managers/scene/table-layout.mjs";
 
-import { TABLE_LAYOUT as layout } from "../../../src/cloudforest/build/config.mjs";
+import { TABLE_LAYOUT as layout } from "../../../src/cloudforest/pages/page-settings.mjs";
 const forest = new URL("../../../src/cloudforest/", import.meta.url);
 const read = (path) =>
 	readFileSync(resolveSourceUrl(new URL(path, forest)), "utf8");

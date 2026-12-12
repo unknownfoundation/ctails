@@ -145,7 +145,7 @@ for (const site of APPS) {
 	const app = join(ROOT, "src", site);
 	const dist = join(ROOT, "dist");
 	const { pages, assets } = readDist(site);
-	const hasBuild = pathExists(join(app, "build.json"));
+	const hasBuild = pathExists(join(app, "pages/config.mjs"));
 	if (!pages.length && (only || hasBuild))
 		findings.push(`${site}: no built page`);
 	const parts = hasBuild

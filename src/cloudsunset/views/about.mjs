@@ -2,12 +2,12 @@
 import { renderAboutBody } from "../../shared/views/windows/about.mjs";
 import { renderMakerLink } from "../../shared/views/windows/maker-link.mjs";
 import { renderReadingSheet } from "../../shared/views/windows/sheet.mjs";
-import { SITE_CONFIG } from "../build/config.mjs";
+import { SITE_CONFIG } from "../pages/page-settings.mjs";
 import {
 	CHECKED_DAY,
 	CHECKED_DAY_FIELD,
 	ABOUT_RECORD,
-} from "../build/read-register.mjs";
+} from "../pages/read-register.mjs";
 import { renderDay } from "./register/date-text.mjs";
 import { E } from "../../shared/lib/escape.mjs";
 import { renderOutwardLink } from "./register/entry-sources.mjs";
@@ -16,12 +16,12 @@ import {
 	ABOUT_WORDS,
 	renderLabelledWord,
 	renderWord,
-} from "../build/locales.mjs";
+} from "../pages/locales.mjs";
 
 import {
 	renderAwsReference,
 	renderAboutCredits,
-} from "../build/about-credits.mjs";
+} from "../pages/about-credits.mjs";
 
 const PRODUCT = SITE_CONFIG.productId;
 function renderProductDescription() {

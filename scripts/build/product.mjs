@@ -1,18 +1,15 @@
-// Run the rendering, bundling and resource stages for one product.
+// Run the rendering, bundling and resource stages for one product in isolated processes.
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { openSourceFiles } from "../repository/source-files.mjs";
+import { readSiteBuild } from "./places.mjs";
 
 export function buildProduct(root, site) {
-	const sources = openSourceFiles(root);
-	const app = join("src", site);
+	const { scripts: browserScripts } = readSiteBuild(site, root);
 	const scripts = join(root, "scripts/build");
-	const hasScripts =
-		"scripts" in JSON.parse(sources.read(join(app, "build.json"), "utf8"));
 	const steps = [
-		[sources.locate(join(app, "build.mjs"))],
+		[join(scripts, "product.mjs"), site],
 		[join(scripts, "css.mjs"), site],
-		...(hasScripts ? [[join(scripts, "js.mjs"), site]] : []),
+		...(browserScripts ? [[join(scripts, "js.mjs"), site]] : []),
 		[join(scripts, "dist.mjs"), site],
 	];
 	for (const args of steps) {
@@ -22,4 +19,10 @@ export function buildProduct(root, site) {
 				cause: run.error,
 			});
 	}
+}
+
+if (import.meta.main) {
+	const [site, ...args] = process.argv.slice(2);
+	const settings = readSiteBuild(site);
+	process.exitCode = await settings.renderPages(settings, args);
 }

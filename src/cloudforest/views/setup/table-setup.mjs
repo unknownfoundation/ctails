@@ -1,12 +1,12 @@
 // The setup dialog keeps the table choices and game choices in two steps.
 import { E } from "../../../shared/lib/escape.mjs";
-import { T, countMark, countWord } from "../../build/locales.mjs";
-import { drawing, use } from "../../build/drawings.mjs";
-import { PORTRAITS } from "../../build/paths.mjs";
-import { CONFIG } from "../../build/config.mjs";
-import { areaNames, forest, ruleBook } from "../../build/page-data.mjs";
-import { ANIMALS, SEATS, findPlayer } from "../../build/content.mjs";
-import { renderClockReading } from "../../build/figures.mjs";
+import { T, countMark, countWord } from "../../pages/locales.mjs";
+import { drawing, use } from "../../pages/drawings.mjs";
+import { PORTRAITS } from "../../pages/paths.mjs";
+import { CONFIG } from "../../pages/page-settings.mjs";
+import { areaNames, forest, ruleBook } from "../../pages/page-data.mjs";
+import { ANIMALS, SEATS, findPlayer } from "../../pages/content.mjs";
+import { renderClockReading } from "../../pages/figures.mjs";
 import { RING, ANSWERS_ALOUD } from "../../engine/game-vocabulary.mjs";
 
 const areas = forest.parts.map(({ id, cards }) => ({

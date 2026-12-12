@@ -4,10 +4,10 @@ import {
 	escapeHtmlValue,
 	renderField,
 	makeDomId,
-} from "../../build/field-markup.mjs";
-import { renderLabelledWord } from "../../build/locales.mjs";
-import { buildRelativeAddress, buildCardPagePath } from "../../build/paths.mjs";
-import { resolveAreaCycle, groupCycleById } from "../../build/plate-cycles.mjs";
+} from "../../pages/field-markup.mjs";
+import { renderLabelledWord } from "../../pages/locales.mjs";
+import { buildRelativeAddress, buildCardPagePath } from "../../pages/paths.mjs";
+import { resolveAreaCycle, groupCycleById } from "../../pages/plate-cycles.mjs";
 import {
 	selectFirstDefinition,
 	selectGroupDescription,

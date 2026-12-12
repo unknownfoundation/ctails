@@ -1,5 +1,6 @@
 // Where every build reads from: the site workspace root and the shared source folder. A site's
 // lib/paths.mjs names its own folders and the addresses its pages write.
+import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import {
 	existsSync,
@@ -23,19 +24,84 @@ import {
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const CROSS_PRODUCT_ROOT = resolve(ROOT, "src/shared");
+export const SITE_REGISTRY_PATH = "src/sites.mjs";
+const require = createRequire(import.meta.url);
+const { SOURCE_FOLDER, FAMILY_FOLDER, DATA_FOLDER, FAMILY_ENTRIES, SITES } =
+	readSiteRegistry();
+const CROSS_PRODUCT_ROOT = join(ROOT, FAMILY_FOLDER);
 const CROSS_PRODUCT_OUTPUT = "shared";
-
-// Match the order in the family bar.
-const PUBLIC_PRODUCTS = Object.freeze([
-	"cloudsoup",
-	"cloudballoon",
-	"cloudforest",
-	"cloudsunset",
-]);
-
+const PUBLIC_PRODUCTS = Object.freeze(Object.keys(SITES));
 const ALL_PRODUCTS = Object.freeze([...PUBLIC_PRODUCTS].sort());
 const MAX_GIT_LIST_BYTES = 64 * 1024 * 1024;
+
+export function readSiteRegistry(root = ROOT) {
+	const file = join(root, SITE_REGISTRY_PATH);
+	let registry;
+	try {
+		if (!statSync(file).isFile()) throw new Error("expected a file");
+		registry = require(file);
+	} catch (error) {
+		throw new Error(`${file}: cannot load site root: ${error.message}`, {
+			cause: error,
+		});
+	}
+	for (const name of ["SOURCE_FOLDER", "FAMILY_FOLDER", "DATA_FOLDER"]) {
+		if (typeof registry[name] !== "string" || !registry[name])
+			throw new Error(`${file}: missing ${name} folder`);
+	}
+	for (const name of ["FAMILY_ENTRIES", "SITES"]) {
+		const value = registry[name];
+		if (!value || typeof value !== "object" || Array.isArray(value))
+			throw new Error(`${file}: missing ${name} entries`);
+	}
+	return registry;
+}
+
+export function readPageSettings(file, root = ROOT) {
+	const site = basename(dirname(dirname(file)));
+	const settings = readSiteBuild(site, root);
+	if (!settings)
+		throw new Error(`${join(root, SITE_REGISTRY_PATH)}: no site named ${site}`);
+	return settings;
+}
+
+export function readSiteBuild(site, root = ROOT) {
+	const { DATA_FOLDER: dataFolder, SITES: sites } = readSiteRegistry(root);
+	if (!Object.hasOwn(sites, site)) return undefined;
+	const { config, scripts, styles, renderPages, screenStyles } = sites[site];
+	return {
+		...config,
+		...(config.parts && {
+			parts: {
+				...config.parts,
+				...(config.parts.areaRecords && {
+					areaRecords: {
+						...config.parts.areaRecords,
+						file: config.parts.areaRecords.file.startsWith(dataFolder + "/")
+							? config.parts.areaRecords.file
+							: join(dataFolder, config.parts.areaRecords.file),
+					},
+				}),
+				...(config.parts.files && {
+					files: config.parts.files.map(({ name, source }) => ({
+						name,
+						source: source ?? join("dist", config.parts.out, name + ".js"),
+					})),
+				}),
+			},
+		}),
+		renderPages,
+		scripts: scripts && {
+			...config.scripts,
+			...scripts,
+			...(scripts.deferred && {
+				deferred: { ...config.scripts.deferred, ...scripts.deferred },
+			}),
+		},
+		styles: styles && { ...config.styles, ...styles },
+		screenStyles,
+	};
+}
 
 // Resolve existing ancestors too, so a symlink cannot hide an output inside an input.
 export function resolvePhysicalPath(path) {
@@ -213,7 +279,7 @@ export function readApps(
 	population = readSourcePopulation(root),
 	_sources,
 ) {
-	const apps = ["src", "data"].flatMap((domain) => {
+	const apps = [SOURCE_FOLDER, DATA_FOLDER].flatMap((domain) => {
 		const folder = join(root, domain);
 		return (
 			existsSync(folder) ? readdirSync(folder, { withFileTypes: true }) : []
@@ -247,7 +313,7 @@ export function readApps(
 						entry.name !== CROSS_PRODUCT_OUTPUT &&
 						(!population ||
 							apps.includes(entry.name) ||
-							!existsSync(join(root, "src", entry.name))),
+							!existsSync(join(root, SOURCE_FOLDER, entry.name))),
 				)
 				.map((entry) => entry.name)
 		: [];
@@ -257,6 +323,9 @@ export function readApps(
 export {
 	ROOT,
 	CROSS_PRODUCT_ROOT,
+	SOURCE_FOLDER,
+	FAMILY_ENTRIES,
+	DATA_FOLDER,
 	CROSS_PRODUCT_OUTPUT,
 	PUBLIC_PRODUCTS,
 	ALL_PRODUCTS,

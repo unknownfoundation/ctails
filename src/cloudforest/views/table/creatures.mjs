@@ -1,6 +1,6 @@
 // The creatures on the stump carry their own drawing and pointer target.
-import { T } from "../../build/locales.mjs";
-import { drawing } from "../../build/drawings.mjs";
+import { T } from "../../pages/locales.mjs";
+import { drawing } from "../../pages/drawings.mjs";
 import {
 	CREATURE_HEDGEHOG,
 	CREATURE_MUSHROOM,

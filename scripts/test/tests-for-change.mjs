@@ -1,6 +1,7 @@
 // Select test files, checks and browser runners affected by a Git diff.
 // Every direct and transitive importer of a changed module is affected.
 //   node scripts/test/tests-for-change.mjs [<git-range>] [--root=<folder>] [--json]
+import { readPageSettings } from "../build/places.mjs";
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { basename, join, posix, resolve } from "node:path";
@@ -9,6 +10,7 @@ import { checkFiles } from "../check/all.mjs";
 import { PUBLIC_PRODUCTS, readApps, requireGitTree } from "../build/places.mjs";
 import { openSourceFiles } from "../repository/source-files.mjs";
 import { browserScriptSourcePaths } from "../build/browser-bundle.mjs";
+import { stylesheetSourcePaths } from "../build/css.mjs";
 import { soundModulePaths } from "../build/sound.mjs";
 import {
 	PARTS_LOADER,
@@ -36,6 +38,7 @@ const SCRIPT_BUILDERS = new Set([
 	"scripts/build/js.mjs",
 	"scripts/build/page-script.mjs",
 	"scripts/build/browser-bundle.mjs",
+	"scripts/build/bundle-settings.mjs",
 	"scripts/build/sound.mjs",
 	"scripts/build/dist.mjs",
 	PAGE_KEYBOARD,
@@ -122,9 +125,9 @@ function readManifests(root) {
 	const sources = openSourceFiles(root);
 	return new Map(
 		readApps(root, undefined, sources).flatMap((site) => {
-			const file = join(root, "src", site, "build.json");
+			const file = join(root, "src", site, "pages/config.mjs");
 			if (!sources.exists(file)) return [];
-			const manifest = JSON.parse(sources.read(file, "utf8"));
+			const manifest = readPageSettings(file, root);
 			const browserInputs = new Set(
 				manifest.scripts
 					? browserScriptSourcePaths(root, manifest.scripts)
@@ -133,7 +136,12 @@ function readManifests(root) {
 			if (manifest.dist?.files?.includes(PARTS_LOADER.at))
 				for (const part of partsLoaderSourcePaths(root))
 					browserInputs.add(part);
-			return [[site, { ...manifest, browserInputs }]];
+			const styleInputs = new Set(
+				[manifest.styles?.entry, ...Object.values(manifest.screenStyles ?? {})]
+					.filter(Boolean)
+					.flatMap((entry) => stylesheetSourcePaths(root, entry)),
+			);
+			return [[site, { ...manifest, browserInputs, styleInputs }]];
 		}),
 	);
 }
@@ -191,7 +199,7 @@ function selectedSites(path, site, manifests, kind, root, soundSources) {
 		return [...manifests]
 			.filter(
 				([site, manifest]) =>
-					manifest.styles?.files?.includes(path) ||
+					manifest.styleInputs.has(path) ||
 					ships(site, manifest) ||
 					copied === "shared/fonts/fonts.css",
 			)
@@ -224,7 +232,8 @@ function pathEffects(path, manifest, site, root, soundSources) {
 	const style = STYLESHEET_INPUT.test(path);
 	const copied = copiedPath(path);
 	const buildsDeferred =
-		manifest.scripts?.deferred && path === "src/" + site + "/build.mjs";
+		manifest.scripts?.deferred &&
+		path === "src/" + site + "/pages/render-pages.mjs";
 	const bundled =
 		manifest.browserInputs?.has(path) ||
 		(copied &&

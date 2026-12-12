@@ -5,6 +5,7 @@ import {
 	existsSync,
 	readFileSync,
 	realpathSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -15,6 +16,7 @@ import {
 	validateRows,
 } from "../../../scripts/check/pseudo-locale/scan.mjs";
 import { scanPart } from "../../../scripts/check/pseudo-locale/parts.mjs";
+import { writeFixtureSiteRegistry } from "./tree.mjs";
 import { withPseudoBuild } from "../../../scripts/check/pseudo-locale/build.mjs";
 import { copyFixtureFiles } from "../../lib/roots.mjs";
 import { makeTree, removeTrees, runCheck } from "./tree.mjs";
@@ -93,7 +95,7 @@ function pseudoFixture({
 		"LICENSE-CONTENT": "Content licence",
 		"src/shared/locales/notice.json": { title: "Notice" },
 		[app + "/locales/sample.json"]: { title: "Page" },
-		[app + "/build.json"]: declared.length ? build : {},
+		[app + "/pages/config.mjs"]: declared.length ? build : {},
 		...Object.fromEntries(
 			declared.map((name) => [app + "/" + name + ".js", ""]),
 		),
@@ -126,32 +128,39 @@ describe("pseudo-locale check", () => {
 			"LICENSE-CONTENT": "Content licence",
 			"src/shared/locales/site.json": { name: "Cloud" },
 			[`${app}/locales/site.json`]: { title: word },
-			[`${app}/build.json`]: {
+			[`${app}/pages/config.mjs`]: {
 				styles: {
 					out: `${site}/style.css`,
 					layer: "cloud",
-					files: [`${app}/style.css`],
+					entry: `${app}/styles/app.css`,
 				},
 				parts: {
 					out: `${site}/parts`,
 					files: [{ name: "sample", source: `${app}/sample.js` }],
 				},
 			},
+			[`${app}/styles/app.css`]: '@import "../style.css";',
 			[`${app}/style.css`]: "h1 { color: blue; }",
 			[`${app}/sample.js`]: part,
 			[`dist/${site}/index.html`]: page,
 			[`dist/${site}/parts/sample.js`]: part,
-			[`${app}/build.mjs`]: `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+			[`${app}/pages/render-pages.mjs`]: `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
         const title = JSON.parse(readFileSync('${app}/locales/site.json', 'utf8')).title;
         mkdirSync('dist/${site}', { recursive: true });
         writeFileSync('dist/${site}/index.html', '<h1>' + title + '</h1>');`,
 		});
+		writeFixtureSiteRegistry(root);
 		cpSync(
 			new URL("../../../scripts/", import.meta.url),
 			join(root, "scripts"),
 			{ recursive: true },
 		);
 		copyFixtureFiles(root, ["src/shared/lib/escape.mjs"]);
+		symlinkSync(
+			new URL("../../../node_modules", import.meta.url),
+			join(root, "node_modules"),
+			"dir",
+		);
 		writeFileSync(join(root, budgetPath), JSON.stringify(budget));
 		writeFileSync(
 			join(root, "scripts/check/weight/sites.json"),
@@ -364,7 +373,7 @@ describe("pseudo-locale check", () => {
 		assert.equal(mismatched.code, 1, mismatched.stderr);
 		assert.equal(
 			mismatched.lines[0],
-			"pseudo-locale: cloudsoup: built loader list differs from build.json or is empty",
+			"pseudo-locale: cloudsoup: built loader list differs from pages/config.mjs or is empty",
 		);
 		assert.match(mismatched.last, /1 pages read, 0 loader parts read/);
 	});

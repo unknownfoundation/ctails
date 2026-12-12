@@ -1,7 +1,7 @@
 // Supply the ending shell. The accepted table supplies every result written into it.
-import { T } from "../../build/locales.mjs";
+import { T } from "../../pages/locales.mjs";
 import { renderHomeMasthead } from "../masthead.mjs";
-import { readEndingFigures } from "../../build/ending-figures.mjs";
+import { readEndingFigures } from "../../pages/ending-figures.mjs";
 
 const end =
 	() => `<section class="screen end" id="end" aria-labelledby="end-h" hidden>

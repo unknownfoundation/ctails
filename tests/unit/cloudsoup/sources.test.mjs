@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
 	findMainAddress as mainAddress,
 	listSourcePagesInOrder as pagesInOrder,
-} from "../../../src/cloudsoup/build/sources.mjs";
+} from "../../../src/cloudsoup/pages/sources.mjs";
 
 const GUIDE = "https://docs.aws.amazon.com/example/latest/guide/guide.html";
 const LIMITS = "https://docs.aws.amazon.com/example/latest/guide/limits.html";

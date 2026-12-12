@@ -22,7 +22,7 @@ function checkStart({
 	const entry = folder + "entry.mjs";
 	const manager = "src/shared/interaction/keyboard.mjs";
 	const root = makeTree({
-		[folder + "build.json"]: { scripts: { entry } },
+		[folder + "pages/config.mjs"]: { scripts: { entry } },
 		[folder + "config/keyboard.json"]: { keys },
 		"src/shared/config/keyboard.json": {
 			keys: [{ keys: ["Escape"], action: "closeTopLayer" }],

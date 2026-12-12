@@ -1,4 +1,5 @@
-// Run the quiz bundle with the built DOM, real part decoding and a fixed random seed.
+// Run the quiz bundle before minification with the built DOM, real part decoding and a fixed random seed.
+// The logic probe instruments the notice binding and observes the actual startup promise by its original name.
 import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
 import { parse } from "acorn";

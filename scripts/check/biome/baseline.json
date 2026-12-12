@@ -1,10 +1,5 @@
 [
 	[
-		"scripts/build/css.mjs",
-		"lint/complexity/noExcessiveCognitiveComplexity",
-		2
-	],
-	[
 		"scripts/build/page-checks.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
@@ -384,22 +379,22 @@
 		1
 	],
 	[
-		"src/cloudforest/build/collect-review.mjs",
+		"src/cloudforest/pages/collect-review.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudforest/build/ladder-review.mjs",
+		"src/cloudforest/pages/ladder-review.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudforest/build/table-reviews.mjs",
+		"src/cloudforest/pages/table-reviews.mjs",
 		"lint/complexity/noExcessiveCognitiveComplexity",
 		1
 	],
 	[
-		"src/cloudforest/build/table-reviews.mjs",
+		"src/cloudforest/pages/table-reviews.mjs",
 		"lint/complexity/noExcessiveLinesPerFunction",
 		1
 	],
@@ -535,7 +530,7 @@
 		1
 	],
 	[
-		"src/cloudsunset/build/register-payload.mjs",
+		"src/cloudsunset/pages/register-payload.mjs",
 		"lint/suspicious/noControlCharactersInRegex",
 		2
 	],

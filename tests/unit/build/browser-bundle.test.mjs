@@ -1,4 +1,8 @@
 // The explicit browser entry refuses missing dependencies, cycles and import-time work.
+import {
+	pageSettingsSource,
+	writeFixtureSiteRegistry,
+} from "../checks/tree.mjs";
 import assert from "node:assert/strict";
 import {
 	mkdirSync,
@@ -30,8 +34,12 @@ function rootWith(t, files) {
 	t.after(() => rmSync(root, { recursive: true }));
 	Object.entries(files).forEach(([file, source]) => {
 		mkdirSync(join(root, dirname(file)), { recursive: true });
-		writeFileSync(join(root, file), source);
+		writeFileSync(
+			join(root, file),
+			file.endsWith("/pages/config.mjs") ? pageSettingsSource(source) : source,
+		);
 	});
+	writeFixtureSiteRegistry(root);
 	return root;
 }
 
@@ -137,7 +145,7 @@ it("the module entry permits inert binding patterns and deferred defaults", (t) 
 
 it("the sound-name check scans an imported module rather than all names in its folder", (t) => {
 	const root = rootWith(t, {
-		"src/demo/build.json": JSON.stringify({ scripts: { entry } }),
+		"src/demo/pages/config.mjs": JSON.stringify({ scripts: { entry } }),
 		[entry]:
 			'import { cue } from "./feature.mjs"; export function startPage() { cue(); }',
 		[dependency]: "export function cue() { play('unexpected'); }",
@@ -185,7 +193,7 @@ it("script readers refuse a joined manifest without a module entry", (t) => {
 
 it("a failed real rebuild keeps the previous browser bundle byte for byte", (t) => {
 	const root = rootWith(t, {
-		"src/demo/build.json": JSON.stringify({
+		"src/demo/pages/config.mjs": JSON.stringify({
 			scripts: { entry, out: "demo/app.js" },
 		}),
 		"src/demo/pages.json": JSON.stringify({ pages: {}, states: [] }),
@@ -199,6 +207,7 @@ it("a failed real rebuild keeps the previous browser bundle byte for byte", (t) 
 		"scripts/build/js.mjs",
 		"scripts/build/places.mjs",
 		"scripts/build/browser-bundle.mjs",
+		"scripts/build/bundle-settings.mjs",
 		"scripts/build/registered-queries.mjs",
 		"scripts/build/page-script.mjs",
 		"scripts/build/review-addresses.mjs",

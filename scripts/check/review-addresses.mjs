@@ -2,7 +2,8 @@
 //   node scripts/check/review-addresses.mjs [<site>] [--root=<folder>]
 // Matches registered query keys in local links and direct query reads in executable scripts and event handlers.
 // Relative links, in-tree file URLs and HTTP links sharing the declared canonical or base origin are local.
-// Computed properties and addresses assembled at runtime are outside the static link scan.
+// Query checks parse executable JavaScript; direct property reads are supported independently of local binding names.
+// Indirect query aliases and addresses assembled at runtime are outside the static scan.
 // Build: published
 // Products: cloudsoup, cloudballoon, cloudforest, cloudsunset
 import { statSync } from "node:fs";
@@ -34,6 +35,15 @@ function localDestination(destination, { base, build, origin }) {
 		return path !== ".." && !path.startsWith(".." + sep) ? address : null;
 	}
 	return origin && address.origin === origin ? address : null;
+}
+
+function inspectReader(source, where, publicDate, findings) {
+	try {
+		return hasReviewQueryReader(source, { publicDate });
+	} catch (error) {
+		findings.push(where + ": " + error.message);
+		return false;
+	}
 }
 
 function inspectPage(file, { build, reviewParams, publicDate }) {
@@ -70,14 +80,16 @@ function inspectPage(file, { build, reviewParams, publicDate }) {
 			name === "script" &&
 			!Object.hasOwn(attributes, "src") &&
 			(!attributes.type?.trim() || SCRIPT_TYPE.test(attributes.type.trim())) &&
-			children.some((node) => hasReviewQueryReader(node.text, { publicDate }))
+			children.some((node) =>
+				inspectReader(node.text, where, publicDate, findings),
+			)
 		) {
 			findings.push(where + ": reads a review query");
 		}
 		for (const [attribute, value] of Object.entries(attributes)) {
 			if (
 				/^on[a-z]/.test(attribute) &&
-				hasReviewQueryReader(value, { publicDate })
+				inspectReader(value, where, publicDate, findings)
 			) {
 				findings.push(where + ": reads a review query");
 			}
@@ -146,9 +158,12 @@ for (const { build, folder, product } of scopes) {
 			inspectedScripts.add(file);
 			scripts++;
 			if (
-				hasReviewQueryReader(read(file), {
-					publicDate: publicDate && file.startsWith(folder + sep),
-				})
+				inspectReader(
+					read(file),
+					file,
+					publicDate && file.startsWith(folder + sep),
+					findings,
+				)
 			) {
 				findings.push(file + ": reads a review query");
 			}

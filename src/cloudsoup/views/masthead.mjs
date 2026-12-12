@@ -2,13 +2,13 @@
 // the page's yellow plate); the same drawing on a card's page, there a link to the card's area and not the h1. The
 // page's script sets it at the head of the side column (a desktop) or of the page (a phone). A hidden thing: a press on
 // an area's masthead's bowl, and the first short names of the area's services rise out of the soup and sink back.
-import { escapeHtmlValue } from "../build/field-markup.mjs";
-import { renderLabelledWord } from "../build/locales.mjs";
+import { escapeHtmlValue } from "../pages/field-markup.mjs";
+import { renderLabelledWord } from "../pages/locales.mjs";
 import {
 	LOGO_PATH,
 	buildRelativeAddress,
 	buildAreaPagePath,
-} from "../build/paths.mjs";
+} from "../pages/paths.mjs";
 
 const LOGO_SIZE = 72;
 

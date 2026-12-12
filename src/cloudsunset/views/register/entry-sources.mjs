@@ -1,8 +1,8 @@
 // Source chips share the family renderer. Record names in their accessible labels carry their field marks.
 import { renderNamedSourceLink } from "../../../shared/views/sources/source-links.mjs";
-import { drawing } from "../../build/drawings.mjs";
+import { drawing } from "../../pages/drawings.mjs";
 import { E } from "../../../shared/lib/escape.mjs";
-import { renderLabelledWord, readRawWord } from "../../build/locales.mjs";
+import { renderLabelledWord, readRawWord } from "../../pages/locales.mjs";
 
 const sourceWords = { word: readRawWord, escape: E };
 const renderNamedSource = (source) =>

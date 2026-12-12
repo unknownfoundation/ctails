@@ -1,8 +1,8 @@
 // The table shell and the shared controls that surround a live game.
-import { T } from "../../build/locales.mjs";
-import { drawing, use } from "../../build/drawings.mjs";
-import { CONFIG } from "../../build/config.mjs";
-import { SEATS } from "../../build/content.mjs";
+import { T } from "../../pages/locales.mjs";
+import { drawing, use } from "../../pages/drawings.mjs";
+import { CONFIG } from "../../pages/page-settings.mjs";
+import { SEATS } from "../../pages/content.mjs";
 import { renderSmallMasthead } from "../masthead.mjs";
 import { resolveRulesFileName } from "../rules/rules.mjs";
 import seats from "./seat.mjs";

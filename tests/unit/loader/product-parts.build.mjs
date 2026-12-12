@@ -40,7 +40,7 @@ it("P178 delivers exactly the current parts declared by each product", (t) => {
 	};
 	for (const site of PRODUCTS) {
 		const output = buildArchive(root, site);
-		const config = readJson(root, "src/" + site + "/build.json");
+		const config = readJson(root, "src/" + site + "/pages/config.mjs");
 		const names = expected[site];
 		assert.deepEqual(
 			(resolveParts(root, site, config.parts)?.files ?? [])

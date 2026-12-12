@@ -1,13 +1,13 @@
 // A registered position must open in the state its address promises.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildReviewTable as frozenTable } from "../../../src/cloudforest/build/table-reviews.mjs";
+import { buildReviewTable as frozenTable } from "../../../src/cloudforest/pages/table-reviews.mjs";
 
 import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/engine/games/game-collect.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import { forest, ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
+import { forest, ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
 
 describe("Review addresses for the cycle", () => {

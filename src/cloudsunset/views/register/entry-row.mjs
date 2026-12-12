@@ -13,16 +13,16 @@ import {
 	prepareRowIdentity,
 } from "../../managers/register/entry-details.mjs";
 import { renderDaysLeft, renderDay } from "./date-text.mjs";
-import { resolveSoonStep } from "../../build/register-model.mjs";
-import { drawing } from "../../build/drawings.mjs";
+import { resolveSoonStep } from "../../pages/register-model.mjs";
+import { drawing } from "../../pages/drawings.mjs";
 import { E } from "../../../shared/lib/escape.mjs";
-import { resolveServiceInitial } from "../../build/icons.mjs";
+import { resolveServiceInitial } from "../../pages/icons.mjs";
 import {
 	renderLabelledWord,
 	usedWordKeys,
 	renderWord,
-} from "../../build/locales.mjs";
-import { CROSS_PRODUCT_ADDRESS } from "../../build/paths.mjs";
+} from "../../pages/locales.mjs";
+import { CROSS_PRODUCT_ADDRESS } from "../../pages/paths.mjs";
 import { renderEntryCard } from "./entry-card.mjs";
 
 // an AWS icon of the shared files, drawn at the slot's size

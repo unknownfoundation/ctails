@@ -8,8 +8,10 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 import { fixtureGit, makeTree, removeTrees } from "../checks/tree.mjs";
+import { writeFixtureSiteRegistry } from "../../lib/site-registry.mjs";
 
 function commitFixture(root) {
+	writeFixtureSiteRegistry(root);
 	fixtureGit(root, "init", "--quiet");
 	fixtureGit(root, "add", "--", ".");
 	fixtureGit(
@@ -78,8 +80,8 @@ describe("tests for change", () => {
 			const generator = "scripts/generate/docs.mjs";
 			const root = makeTree({
 				".gitignore": ignored ? "src/local/\n" : "",
-				"src/soup/build.json": {},
-				"src/local/build.json": {},
+				"src/soup/pages/config.mjs": {},
+				"src/local/pages/config.mjs": {},
 				[generator]: "// Render the guides.\n",
 			});
 			commitFixture(root);
@@ -92,7 +94,7 @@ describe("tests for change", () => {
 	it("selects stylesheet checks for a Cloud Soup condition-only change", () => {
 		const conditions = "src/cloudsoup/config/conditions.json";
 		const root = makeTree({
-			"src/cloudsoup/build.json": {},
+			"src/cloudsoup/pages/config.mjs": {},
 			"tests/integration/checks/product-records.test.mjs": "",
 			[conditions]: [{ name: "q-narrow", predicate: "(max-width: 63.99em)" }],
 		});
@@ -121,11 +123,11 @@ describe("tests for change", () => {
 	});
 
 	it("selects Forest runtime proof when its separate board-view builder changes", () => {
-		const builder = "src/cloudforest/build.mjs";
-		const entry = "src/cloudforest/board-entry.mjs";
-		const deferred = "src/cloudforest/board-views-entry.mjs";
+		const builder = "src/cloudforest/pages/render-pages.mjs";
+		const entry = "src/cloudforest/app.mjs";
+		const deferred = "src/cloudforest/board-views.mjs";
 		const root = makeTree({
-			"src/cloudforest/build.json": {
+			"src/cloudforest/pages/config.mjs": {
 				scripts: {
 					entry,
 					deferred: { entry: deferred, out: "cloudforest/board-views.js" },
@@ -161,7 +163,7 @@ describe("browser suite import selection", () => {
 						? "tests/table/cycle-presses.test.mjs"
 						: "tests/look/capture.test.mjs";
 				const root = makeTree({
-					"src/cloudforest/build.json": {},
+					"src/cloudforest/pages/config.mjs": {},
 					[source]: "export const page = 1;",
 					"scripts/look/reader.mjs": 'export { page } from "./page.mjs";',
 					[proof]: `import { page } from "../../scripts/look/${transitive ? "reader" : "page"}.mjs"; void page;`,
@@ -192,7 +194,7 @@ describe("browser suite import selection", () => {
 		it(`schedules the ${runner} runner when its imported input changes`, () => {
 			const input = "scripts/look/reader.mjs";
 			const root = makeTree({
-				"src/cloudforest/build.json": {},
+				"src/cloudforest/pages/config.mjs": {},
 				[input]: "export const reader = 1;",
 				["tests/" + runner + "/run.mjs"]:
 					'import { reader } from "../../scripts/look/reader.mjs"; void reader;',
@@ -212,7 +214,7 @@ it("a public product module entry selects its registered addresses", () => {
 			rule.browser?.includes("addresses") &&
 			rule.match?.test("src/cloudballoon/pages.json"),
 	);
-	assert.ok(addressRule.match.test("src/cloudballoon/quiz-page.mjs"));
+	assert.ok(addressRule.match.test("src/cloudballoon/app.mjs"));
 	assert.ok(addressRule.match.test("src/cloudballoon/pages.json"));
 	assert.equal(
 		addressRule.match.test("tests/unit/cloudballoon/startup.test.mjs"),
@@ -224,9 +226,9 @@ it("selects creature press proof when creature motion alone changes", (t) => {
 	t.after(removeTrees);
 	const motion = "src/cloudforest/managers/scene/creature-motion.mjs";
 	const proof = "tests/unit/cloudforest/creature-press.test.mjs";
-	const entry = "src/cloudforest/board-entry.mjs";
+	const entry = "src/cloudforest/app.mjs";
 	const root = makeTree({
-		"src/cloudforest/build.json": { scripts: { entry } },
+		"src/cloudforest/pages/config.mjs": { scripts: { entry } },
 		[entry]: `import { bindCreatures } from "./managers/scene/creature-motion.mjs"; export function startPage() { bindCreatures(); }`,
 		[motion]: "export function bindCreatures() {}",
 		[proof]: readFileSync(

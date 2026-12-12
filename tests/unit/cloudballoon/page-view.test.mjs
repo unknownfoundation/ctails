@@ -1,4 +1,5 @@
 // Exercise the verdict and event handler with their page, clock and sound effects held still.
+import { readSiteBuild } from "../../../scripts/build/places.mjs";
 import { parseScript } from "../../../scripts/check/script/program.mjs";
 import { resolveSourceUrl, copyFixtureFiles, ROOT } from "../../lib/roots.mjs";
 import { after, describe, it } from "node:test";
@@ -21,11 +22,11 @@ import {
 } from "../../../src/cloudballoon/views/quiz/question-view.mjs";
 import { questionSource } from "../../../src/cloudballoon/managers/session/evidence.mjs";
 import { reportView } from "../../../src/cloudballoon/views/quiz/report-view.mjs";
-import { say } from "../../../src/cloudballoon/build/locales.mjs";
+import { say } from "../../../src/cloudballoon/pages/locales.mjs";
 import {
 	QUESTION_POOL as pool,
 	SERVICES_BY_CARD_KEY as SERVICES,
-} from "../../../src/cloudballoon/build/read-catalogue.mjs";
+} from "../../../src/cloudballoon/pages/read-catalogue.mjs";
 import { parse, textOf } from "../../../scripts/check/html.mjs";
 import { choiceFace } from "../../../src/shared/views/controls/choice-face.mjs";
 import { renderSourceLinks } from "../../../src/shared/views/sources/source-links.mjs";
@@ -41,7 +42,7 @@ import { question, rules, signalAt, storeOf } from "./fixtures.mjs";
 const src = new URL("../../../src/cloudballoon/", import.meta.url);
 const source = (path) =>
 	readFileSync(resolveSourceUrl(new URL(path, src)), "utf8");
-const manifest = JSON.parse(source("build.json"));
+const manifest = readSiteBuild("cloudballoon");
 const inputs = browserScriptSourcePaths(ROOT, manifest.scripts);
 const fixtureRoot = makeTree();
 after(removeTrees);
@@ -485,7 +486,7 @@ it("Home names the empty areas in one sentence from one template, without a comm
 		);
 	const module = resolveSourceUrl(new URL("views/quiz/home.mjs", src));
 	const content = resolveSourceUrl(
-		"src/cloudballoon/build/read-catalogue.mjs",
+		"src/cloudballoon/pages/read-catalogue.mjs",
 	).href;
 	let homeSource = readFileSync(module, "utf8");
 	const imports = parseScript(homeSource, "home.mjs").body.filter(

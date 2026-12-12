@@ -1,6 +1,6 @@
 // Exercise the table as it is presented to a player.
 import { buildScene as sceneOf } from "../../../src/cloudforest/managers/table/table-scene.mjs";
-import { ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
+import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/engine/games/game-collect.mjs";
 import { flashGame as flash } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";

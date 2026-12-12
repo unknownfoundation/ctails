@@ -25,7 +25,7 @@ const ENTRY = "src/demo/page.mjs";
 const BUNDLE = "demo/app.js";
 function fixture(t, scripts = { out: BUNDLE, entry: ENTRY }) {
 	const root = makeTree({
-		"src/demo/build.json": { scripts },
+		"src/demo/pages/config.mjs": { scripts },
 		"src/shared/config/keyboard.json": {
 			keys: [{ keys: ["Escape"], action: "close", label: "Close" }],
 		},
@@ -44,6 +44,7 @@ function fixture(t, scripts = { out: BUNDLE, entry: ENTRY }) {
 	copyFixtureFiles(root, [
 		"scripts/build/js.mjs",
 		"scripts/build/browser-bundle.mjs",
+		"scripts/build/bundle-settings.mjs",
 		"scripts/build/review-addresses.mjs",
 		"scripts/build/registered-queries.mjs",
 		"scripts/build/page-script.mjs",

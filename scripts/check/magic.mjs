@@ -112,7 +112,11 @@ function js(f) {
 for (const a of APPS) {
 	const S = join(ROOT, "src", a);
 	for (const f of walkAppCode(S, (n) => n.endsWith(".css"))) css(f);
-	for (const f of walkAppCode(S, (n) => /\.m?js$/.test(n))) js(f);
+	for (const f of walkAppCode(
+		S,
+		(n) => n !== "render-pages.mjs" && /\.m?js$/.test(n),
+	))
+		js(f);
 }
 if (!only) {
 	for (const f of ["views", "styles"].flatMap((role) =>

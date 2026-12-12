@@ -1,4 +1,5 @@
 // Scratch trees supply their own check input registries.
+import { writeFixtureSiteRegistry } from "../../lib/site-registry.mjs";
 import {
 	copyFileSync,
 	existsSync,
@@ -13,6 +14,8 @@ import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+
+export { writeFixtureSiteRegistry } from "../../lib/site-registry.mjs";
 
 const CHECKS = fileURLToPath(
 	new URL("../../../scripts/check/", import.meta.url),
@@ -30,13 +33,20 @@ const BUILT_CHECK_FILES = {
 	areas: { "differs.json": {} },
 };
 
+export function pageSettingsSource(content) {
+	const code = typeof content === "string" ? content : JSON.stringify(content);
+	return "export const PAGE_CONFIG = " + code + ";\n";
+}
+
 const write = (root, path, content) => {
 	mkdirSync(dirname(join(root, path)), { recursive: true });
 	writeFileSync(
 		join(root, path),
-		typeof content === "string"
-			? content
-			: `${JSON.stringify(content, null, JSON_INDENT)}\n`,
+		path.endsWith("/pages/config.mjs")
+			? pageSettingsSource(content)
+			: typeof content === "string"
+				? content
+				: JSON.stringify(content, null, JSON_INDENT) + "\n",
 	);
 };
 
@@ -57,6 +67,7 @@ export function makeTree(files = {}) {
 
 // The source reader and its dependencies must be copied from the same tree.
 export function copySourceFiles(root, { timestamp } = {}) {
+	writeFixtureSiteRegistry(root);
 	for (const path of [
 		"scripts/repository/source-files.mjs",
 		"scripts/build/places.mjs",
@@ -100,6 +111,7 @@ export function runCheck(
 	args = [],
 	{ defaults = true, timeout } = {},
 ) {
+	writeFixtureSiteRegistry(root, { onlyWithPageSettings: check !== "robots" });
 	for (const [name, content] of Object.entries(
 		defaults ? (BUILT_CHECK_FILES[check] ?? {}) : {},
 	)) {

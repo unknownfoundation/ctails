@@ -6,6 +6,7 @@
 // Static ownership does not infer aliases assigned from registration functions, computed members
 // or eval; this is a source check, not a general JavaScript interpreter.
 //   node scripts/check/keyboard.mjs [<site>] [--root=<folder>]
+import { readPageSettings } from "../build/places.mjs";
 import { join } from "node:path";
 import { realpathSync } from "node:fs";
 import { parse } from "acorn";
@@ -127,9 +128,9 @@ function readBindings(part, said, modules) {
 }
 
 for (const a of APPS) {
-	const build = join(ROOT, "src", a, "build.json"),
+	const build = join(ROOT, "src", a, "pages/config.mjs"),
 		mapPath = join(ROOT, "src", a, "config", "keyboard.json");
-	const scripts = pathExists(build) && JSON.parse(read(build)).scripts;
+	const scripts = pathExists(build) && readPageSettings(build, ROOT).scripts;
 	const map = pathExists(mapPath) ? JSON.parse(read(mapPath)) : null;
 	if (!map) {
 		findings.push(
@@ -166,8 +167,9 @@ for (const a of APPS) {
 	};
 	const at = parts.indexOf(MANAGER),
 		core = parts.indexOf(corePath);
-	if (at < 0) findings.push(`src/${a}: build.json lists no ${MANAGER}`);
-	if (core < 0) findings.push(`src/${a}: build.json lists no ${corePath}`);
+	if (at < 0) findings.push(`src/${a}: pages/config.mjs lists no ${MANAGER}`);
+	if (core < 0)
+		findings.push(`src/${a}: pages/config.mjs lists no ${corePath}`);
 	else {
 		const finding = await checkCoreBinding(
 			scripts.entry,

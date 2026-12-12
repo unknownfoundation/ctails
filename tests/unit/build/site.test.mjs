@@ -22,7 +22,13 @@ import { createHash } from "node:crypto";
 import { renderListScript } from "../../../scripts/build/parts.mjs";
 import { addRobotsMeta } from "../../../scripts/build/robots.mjs";
 import { assembleSite } from "../../../scripts/build/site.mjs";
-import { makeTree, removeTrees, runCheck } from "../checks/tree.mjs";
+import {
+	makeTree,
+	pageSettingsSource,
+	removeTrees,
+	runCheck,
+	writeFixtureSiteRegistry,
+} from "../checks/tree.mjs";
 
 const part = "window.CTales.parts.register('data', 'nested part');";
 const parts = [
@@ -47,6 +53,7 @@ const products = ["cloudsoup", "cloudballoon", "cloudforest", "cloudsunset"];
 const ROBOTS =
 	"User-agent: *\nDisallow: /\n\nUser-agent: FirstBot\nAllow: /\n\nUser-agent: SecondBot\nAllow: /\n";
 const copyBuild = (root) => {
+	writeFixtureSiteRegistry(root);
 	cpSync(new URL("../../../scripts/", import.meta.url), join(root, "scripts"), {
 		recursive: true,
 	});
@@ -69,7 +76,7 @@ it("N24.03 and N035 standalone rebuilding keeps consumed bytes and prunes an obs
 		[`${dist}/${site}/index.html`]: '<img src="owl.svg" alt="Owl">',
 		[`${dist}/${retired}`]: "unused part",
 		[`src/${site}/owl.svg`]: owl,
-		[`src/${site}/build.json`]: {},
+		[`src/${site}/pages/config.mjs`]: {},
 		LICENSE: "Code licence",
 		"LICENSE-CONTENT": "Content licence",
 	});
@@ -100,6 +107,15 @@ it("N24.03 and N035 standalone rebuilding keeps consumed bytes and prunes an obs
 	}
 });
 
+function pageSettingsForFixture() {
+	return {
+		parts: {
+			out: "cloudballoon/parts",
+			files: [{ name: "data", source: "source.js" }],
+		},
+	};
+}
+
 function fixture() {
 	const files = {
 		"src/shared/config/robots-agents.json": {
@@ -118,7 +134,7 @@ function fixture() {
 		files[`src/${product}/pages.json`] = {
 			pages: { [`${product}/index.html`]: {} },
 		};
-		files[`src/${product}/build.json`] = {};
+		files[`src/${product}/pages/config.mjs`] = {};
 	}
 	files[`${balloon}/index.html`] =
 		"cloudballoon" + inlineCatalogue({ storage: ["one", "two"] });
@@ -137,20 +153,26 @@ function fixture() {
 	files[`${balloon}/parts/data.js`] = part;
 	files[`${balloon}/parts/parts.json`] = { parts };
 	files[`${balloon}/parts/parts.js`] = renderListScript(parts);
-	files["src/cloudballoon/build.json"] = {
-		parts: {
-			out: "cloudballoon/parts",
-			files: [{ name: "data", source: "source.js" }],
-		},
-	};
+	files["src/cloudballoon/pages/config.mjs"] = pageSettingsForFixture();
 	files["src/cloudforest/pages.json"].pages["cloudforest/deck.html"] = {};
 	files["dist/cloudforest/deck.html"] = "deck";
 	const root = makeTree(files);
+	writeFixtureSiteRegistry(root);
 	return { root, out: join(root, "export") };
 }
 
 describe("the assembled site", () => {
 	after(removeTrees);
+
+	it("refuses assembly when the selected tree has no site root", () => {
+		const root = makeTree();
+		const registry = join(root, "src/sites.mjs");
+
+		assert.throws(
+			() => assembleSite(root, join(root, "export")),
+			(error) => error.message.includes(registry),
+		);
+	});
 
 	it("the root landing page uses the selected root’s current words", () => {
 		const { root, out } = fixture();
@@ -494,16 +516,23 @@ describe("the assembled site", () => {
 		const source = `${forest}/source.css`;
 		const html = '<link rel="stylesheet" href="packed.css">';
 		const body = "body{color:green}";
-		const header =
-			"/* Built stylesheet; not edited by hand. */\n@layer cloud;\n";
-		const section = `\n@layer cloud {\n${body}\n}\n`;
+		const header = "@layer cloud;\n";
+		const section = `@layer cloud {\n${body}\n}\n`;
 		writeFileSync(join(root, "LICENSE"), "Code licence");
 		writeFileSync(join(root, "LICENSE-CONTENT"), "Content licence");
 		writeFileSync(join(root, source), body);
+		const entry = `${forest}/styles/app.css`;
+		mkdirSync(join(root, forest, "styles"), { recursive: true });
+		writeFileSync(join(root, entry), '@import "../source.css";');
+		symlinkSync(
+			new URL("../../../node_modules", import.meta.url),
+			join(root, "node_modules"),
+			"dir",
+		);
 		writeFileSync(
-			join(root, forest, "build.json"),
-			JSON.stringify({
-				styles: { files: [source], layer: "cloud", out: address },
+			join(root, forest, "pages/config.mjs"),
+			pageSettingsSource({
+				styles: { entry, layer: "cloud", out: address },
 			}),
 		);
 		writeFileSync(join(root, "dist", page), html);
@@ -557,7 +586,7 @@ describe("the assembled site", () => {
 		const html = '<img src="owl.svg" alt="Owl">';
 		const owl = '<svg xmlns="http://www.w3.org/2000/svg"/>';
 		const root = makeTree({
-			[`${app}/build.json`]: {},
+			[`${app}/pages/config.mjs`]: {},
 			[`dist/${page}`]: html,
 			[`${app}/owl.svg`]: owl,
 			LICENSE: "Code licence",
@@ -690,7 +719,7 @@ describe("the assembled site", () => {
 		assembleSite(root, dist);
 		copyBuild(root);
 		writeFileSync(
-			join(root, "src/cloudsoup/build.mjs"),
+			join(root, "src/cloudsoup/pages/render-pages.mjs"),
 			'console.log("product rendered");',
 		);
 		for (const stage of ["css", "dist"])
@@ -787,11 +816,11 @@ describe("the assembled site", () => {
 	]) {
 		it(`refuses a missing declared output for ${kind}`, () => {
 			const { root, out } = fixture();
-			const path = join(root, "src/cloudballoon/build.json");
-			const manifest = JSON.parse(readFileSync(path, "utf8"));
+			const path = join(root, "src/cloudballoon/pages/config.mjs");
+			const manifest = pageSettingsForFixture();
 			writeFileSync(
 				path,
-				JSON.stringify({
+				pageSettingsSource({
 					...manifest,
 					[kind]: { out: `cloudballoon/${file}` },
 				}),

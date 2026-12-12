@@ -375,7 +375,7 @@ describe("source links check", () => {
 	it("checks the selected assembly even when the app build is clean", () => {
 		const root = makeTree({
 			[EXCEPTIONS]: [],
-			"src/cloudballoon/build.json": {},
+			"src/cloudballoon/pages/config.mjs": {},
 			[PAGE]: approved,
 			"assembly/cloudballoon/index.html":
 				'<a href="https://example.org/">Guide</a>',
@@ -403,7 +403,7 @@ describe("source links check", () => {
 		for (const offset of [0, 1]) {
 			const root = makeTree({
 				[EXCEPTIONS]: [row],
-				"src/cloudballoon/build.json": {},
+				"src/cloudballoon/pages/config.mjs": {},
 				[PAGE]: page(offset),
 				[assembledPage]: page(offset),
 			});
@@ -438,7 +438,7 @@ describe("source links check", () => {
 	it("reads script-written anchors beside a declared loader registration", () => {
 		const script = "dist/cloudsoup/parts/search-index.js";
 		const result = run({
-			"src/cloudsoup/build.json": {
+			"src/cloudsoup/pages/config.mjs": {
 				parts: { out: "cloudsoup/parts", files: [{ name: "search-index" }] },
 			},
 			"dist/cloudsoup/index.html": approved,
@@ -535,8 +535,8 @@ describe("source links check", () => {
 		const root = makeTree({
 			[EXCEPTIONS]: [row(unknown), row(sibling)],
 			[PAGE]: '<a href="index.html">Home</a>',
-			"src/cloudballoon/build.json": {},
-			"src/cloudsunset/build.json": {},
+			"src/cloudballoon/pages/config.mjs": {},
+			"src/cloudsunset/pages/config.mjs": {},
 			"dist/cloudsunset/index.html": '<a href="index.html">Home</a>',
 		});
 		for (const [check, scope] of [
@@ -566,7 +566,7 @@ describe("source links check", () => {
 	it("runs the source law in the default links check on a product build", () => {
 		const root = makeTree({
 			[EXCEPTIONS]: [],
-			"src/cloudballoon/build.json": {},
+			"src/cloudballoon/pages/config.mjs": {},
 			[PAGE]:
 				'<a href="index.html">Balloon</a><a href="https://example.org/">Guide</a>',
 		});

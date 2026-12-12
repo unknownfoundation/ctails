@@ -6,14 +6,14 @@ import {
 	renderFieldDay,
 	renderCheckedDate,
 	makeDomId,
-} from "../../build/field-markup.mjs";
-import { renderLabelledWord, formatWordList } from "../../build/locales.mjs";
-import { groupCycleById } from "../../build/plate-cycles.mjs";
+} from "../../pages/field-markup.mjs";
+import { renderLabelledWord, formatWordList } from "../../pages/locales.mjs";
+import { groupCycleById } from "../../pages/plate-cycles.mjs";
 import {
 	renderSourceNamedByField,
 	renderSunsetSource,
-} from "../../build/sources.mjs";
-import { drawing } from "../../build/drawings.mjs";
+} from "../../pages/sources.mjs";
+import { drawing } from "../../pages/drawings.mjs";
 import { prepareCardHeading } from "../../reference/card-heading.mjs";
 import { LINE_PICTURE } from "../../reference/record-kinds.mjs";
 import { ICON_HEAD_PX } from "../../config/icon-sizes.mjs";
@@ -34,7 +34,7 @@ import { prepareRetirementNotes } from "../../reference/retirement-notes.mjs";
 import {
 	prepareBowl,
 	prepareServiceArticle,
-} from "../../build/prepare-reference-page.mjs";
+} from "../../pages/prepare-reference-page.mjs";
 
 // the parts of a card's ids: its name, its closing parts' notes, its figures
 const NAME = "name",

@@ -10,7 +10,7 @@ import { buildSeatCountKey as findSeatsKey } from "../../../src/cloudforest/mana
 import { layoutTable } from "../../../src/cloudforest/managers/scene/table-layout.mjs";
 import { calculateLeastHandStep as leastHandStep } from "../../../src/cloudforest/managers/scene/hand-layout.mjs";
 
-import { TABLE_LAYOUT as config } from "../../../src/cloudforest/build/config.mjs";
+import { TABLE_LAYOUT as config } from "../../../src/cloudforest/pages/page-settings.mjs";
 
 const TALL = { width: 1440, height: 847 };
 const LOW = { width: 1440, height: 727 };

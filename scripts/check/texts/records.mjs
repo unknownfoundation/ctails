@@ -4,7 +4,7 @@ import { validate } from "../../lib/schema.mjs";
 import { ROOT, read } from "../lib.mjs";
 import { openSourceFiles } from "../../repository/source-files.mjs";
 import { follow } from "../refs.mjs";
-import { buildEffectiveRules } from "../../../src/cloudforest/build/rules.mjs";
+import { buildEffectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
 import {
 	buildRuleFields as ruleFields,
 	buildRuleSource as ruleSource,

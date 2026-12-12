@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
 	requireOfferedStartTime,
 	requireWholeMinuteChoices,
-} from "../../../src/cloudballoon/build/quiz-rules.mjs";
+} from "../../../src/cloudballoon/pages/quiz-rules.mjs";
 
 const CHOICES = [60, 120, 180];
 

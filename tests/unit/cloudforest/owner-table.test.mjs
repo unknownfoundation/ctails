@@ -18,7 +18,7 @@ import pileMarkup from "../../../src/cloudforest/views/table/pile.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
-import { TABLE_LAYOUT } from "../../../src/cloudforest/build/config.mjs";
+import { TABLE_LAYOUT } from "../../../src/cloudforest/pages/page-settings.mjs";
 import { layoutTable } from "../../../src/cloudforest/managers/scene/table-layout.mjs";
 import { parse, walk } from "../../../scripts/check/html.mjs";
 

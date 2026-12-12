@@ -12,7 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/build/rules.mjs";
+import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
 import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/views/rules/rules.mjs";
 import exported from "../../../data/cloudforest/rules/book.json" with {
 	type: "json",

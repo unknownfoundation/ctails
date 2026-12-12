@@ -2,7 +2,7 @@
 // count and its words on two fixed lines.
 import { SOON_STEPS } from "../../chronology/urgency.mjs";
 import { formatDayMonthYear, renderRewritableDay } from "./date-text.mjs";
-import { renderLabelledWord } from "../../build/locales.mjs";
+import { renderLabelledWord } from "../../pages/locales.mjs";
 
 // the key of the word of each step of how soon an end is
 const SOON_WORDS = Object.freeze({

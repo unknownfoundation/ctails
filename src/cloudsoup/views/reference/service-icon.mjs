@@ -2,10 +2,10 @@
 // its status in Cloud Sunset's words with the half sun.
 import { wholeServiceStatus } from "../../reference/area-services.mjs";
 import { resolveLetterTileInitial } from "./letter-tile-initial.mjs";
-import { escapeHtmlValue } from "../../build/field-markup.mjs";
-import { renderLabelledWord } from "../../build/locales.mjs";
-import { buildRelativeAddress, buildAwsIconPath } from "../../build/paths.mjs";
-import { drawing } from "../../build/drawings.mjs";
+import { escapeHtmlValue } from "../../pages/field-markup.mjs";
+import { renderLabelledWord } from "../../pages/locales.mjs";
+import { buildRelativeAddress, buildAwsIconPath } from "../../pages/paths.mjs";
+import { drawing } from "../../pages/drawings.mjs";
 
 // The letter tile's letter is the first letter of the name after the maker's prefix. Its capital is centred by its own height,
 // not its line's box: in the 32-unit tile, a letter of 20 units in the heading face (capitals 0.7 of the size, 14

@@ -1,8 +1,8 @@
 {
 	"src/<site>/": "docs/<site>/overview.md",
 	"src/<site>/assets/": "docs/<site>/assets.md",
-	"src/<site>/build.json": "docs/development/build.md",
-	"src/<site>/build.mjs": "docs/development/build.md",
+	"src/<site>/pages/config.mjs": "docs/development/build.md",
+	"src/<site>/pages/render-pages.mjs": "docs/development/build.md",
 	"src/<site>/config/": "docs/<site>/config.md",
 	"src/<site>/config/rules/<name>.json": "docs/<site>/rules/<name>.md",
 	"src/<site>/locales/": "docs/family/locales.md",

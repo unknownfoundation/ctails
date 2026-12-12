@@ -1,4 +1,5 @@
 // Exercises the page's dialog and notice events against a sitting with a scripted clock.
+// Its notice double needs the probe's original binding names, so the logic probe requests code before minification.
 import { ROOT } from "../../lib/roots.mjs";
 import { browserBundle } from "../../../scripts/build/browser-bundle.mjs";
 import { withNoticeBinding } from "../tests-lib/notice-binding.mjs";
@@ -10,6 +11,7 @@ import { question, rules, signalAt, storeOf } from "./fixtures.mjs";
 
 const { text: probe } = browserBundle(ROOT, {
 	output: "dialog-clock-probe.js",
+	minify: false,
 	contents: `
   import { initializeQuizPage } from './src/cloudballoon/adapters/core.mjs';
   import { bindPageNotices } from './src/shared/interaction/page-notices.mjs';

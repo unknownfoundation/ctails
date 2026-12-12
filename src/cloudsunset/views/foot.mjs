@@ -2,9 +2,9 @@
 // (the family's two lines, the maker as words, About this page as the quiet raised button), under this page's own
 // scene of the sun set and the heron asleep: the half sun and its light on the ground are shapes of foot.css.
 import { foot as siteFoot } from "../../../scripts/build/foot.mjs";
-import { drawing } from "../build/drawings.mjs";
+import { drawing } from "../pages/drawings.mjs";
 import { renderLeavingMark } from "./register/entry-sources.mjs";
-import { ABOUT_WORDS, usedWordKeys, renderWord } from "../build/locales.mjs";
+import { ABOUT_WORDS, usedWordKeys, renderWord } from "../pages/locales.mjs";
 
 const renderFootScene = () => `<div class="close-scene" aria-hidden="true">
     <div class="foot-sun"></div>

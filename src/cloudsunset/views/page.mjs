@@ -1,5 +1,6 @@
 // The page whole: its head (title, description, the icon, the stylesheets, the words the script reads, the scripts),
 // the skip link (the first stop), the family's bar, the sprite, the hero, the list's five groups, the foot and About this page.
+import { SCRIPT_FILE, STYLESHEET_FILE } from "../pages/paths.mjs";
 import { renderNoticeHost } from "../../shared/views/windows/notice.mjs";
 import {
 	GROUP_VERSIONS,
@@ -8,15 +9,15 @@ import {
 	GROUP_RENAMED,
 	GROUP_UNDATED,
 } from "../chronology/register-vocabulary.mjs";
-import { SITE_CONFIG } from "../build/config.mjs";
-import { calculateLinePosition } from "../build/register-model.mjs";
-import { drawing } from "../build/drawings.mjs";
+import { SITE_CONFIG } from "../pages/page-settings.mjs";
+import { calculateLinePosition } from "../pages/register-model.mjs";
+import { drawing } from "../pages/drawings.mjs";
 import {
 	renderLabelledWord,
 	usedWordKeys,
 	renderWord,
-} from "../build/locales.mjs";
-import { CROSS_PRODUCT_ADDRESS, PRODUCT_ID } from "../build/paths.mjs";
+} from "../pages/locales.mjs";
+import { CROSS_PRODUCT_ADDRESS, PRODUCT_ID } from "../pages/paths.mjs";
 import { bar } from "../../../scripts/build/bar.mjs";
 import { renderHero } from "./scene/hero.mjs";
 import { renderSearch } from "./register/search.mjs";
@@ -34,7 +35,7 @@ import { renderShutDownLine } from "./register/shut-down-line.mjs";
 import { renderFoot } from "./foot.mjs";
 import { renderAbout } from "./about.mjs";
 
-import { serializeRegisterPayload } from "../build/register-payload.mjs";
+import { serializeRegisterPayload } from "../pages/register-payload.mjs";
 
 function renderPage(checkedOn, standing, icons = standing.icons, buildStamp) {
 	const rows = (items) => renderRows(items, { checkedOn, icons });
@@ -51,10 +52,10 @@ function renderPage(checkedOn, standing, icons = standing.icons, buildStamp) {
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="${CROSS_PRODUCT_ADDRESS}logos/cloud-sunset.svg">
 <link rel="stylesheet" href="${CROSS_PRODUCT_ADDRESS}fonts/fonts.css">
-<link rel="stylesheet" href="cloudsunset.css">
+<link rel="stylesheet" href="${STYLESHEET_FILE}">
 <script type="application/json" id="sunset-words">${serializeRegisterPayload(checkedOn, standing)}</script>
 <script src="../shared/sound/press.js" defer></script>
-<script src="sunset.js" defer></script>
+<script src="${SCRIPT_FILE}" defer></script>
 </head>
 <body>
 ${renderLabelledWord("site.skip", { tag: "a", attrs: ' class="skip-link" href="#register"' })}

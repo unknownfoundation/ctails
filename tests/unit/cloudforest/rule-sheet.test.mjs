@@ -1,10 +1,10 @@
 // Every game teaches its goal, turn, scoring or places, and finish in one sheet.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { CONFIG } from "../../../src/cloudforest/build/config.mjs";
-import { forest } from "../../../src/cloudforest/build/page-data.mjs";
+import { CONFIG } from "../../../src/cloudforest/pages/page-settings.mjs";
+import { forest } from "../../../src/cloudforest/pages/page-data.mjs";
 import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/views/rules/rules.mjs";
-import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/build/rules.mjs";
+import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
 import {
 	buildNumericRuleLine as numericRuleLine,
 	findRuleSheetProblems as ruleSheetProblems,

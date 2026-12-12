@@ -1,4 +1,5 @@
 // A reference is a prepared site folder or a Git tree holding the same build layout.
+import { readPageSettings } from "../../scripts/build/places.mjs";
 import { execFileSync } from "node:child_process";
 import {
 	existsSync,
@@ -42,13 +43,18 @@ export function productFiles(root, site, historical = false) {
 	if (dist !== join(root, "dist")) return { dist, files: builtFiles(dist) };
 	const pages = productPages(root, site);
 	const own = builtFiles(join(dist, site)).map((path) => join(site, path));
-	const current = join(root, "src", site, "build.json");
+	const current = join(root, "src", site, "pages/config.mjs");
 	const config = historical
-		? referenceSourceFile(root, site, "build.json")
+		? (referenceSourceFile(root, site, "pages/config.mjs") ??
+			referenceSourceFile(root, site, "build.json"))
 		: existsSync(current)
 			? current
 			: undefined;
-	const manifest = config ? JSON.parse(readFileSync(config, "utf8")) : {};
+	const manifest = config
+		? config.endsWith(".mjs")
+			? readPageSettings(config, root)
+			: JSON.parse(readFileSync(config, "utf8"))
+		: {};
 	const {
 		pageResourceGraph,
 	} = require("../../scripts/test/page-resources.mjs");

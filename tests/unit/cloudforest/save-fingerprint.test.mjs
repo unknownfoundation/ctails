@@ -5,8 +5,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { APP } from "../../../src/cloudforest/build/paths.mjs";
-import { readForest } from "../../../src/cloudforest/build/content.mjs";
+import { APP } from "../../../src/cloudforest/pages/paths.mjs";
+import { readForest } from "../../../src/cloudforest/pages/content.mjs";
 import { resolveSourcePath } from "../../lib/roots.mjs";
 
 const readRecord = (name) =>

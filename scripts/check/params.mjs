@@ -1,6 +1,6 @@
 // Bundled scripts use registered address parameters through their named constants and read each registered parameter.
 // The params check: the parameters of a site's address are its pages.json's (each page's "params", the one registry
-// of them), set into its script as PARAM by scripts/build/js.mjs. In the parts of a site's script (its build.json,
+// of them), set into its script as PARAM by scripts/build/js.mjs. In the parts of a site's script (its pages/config.mjs,
 // the family's among them) a parameter is read, and an address built, by PARAM.<name>, never by a name the part writes
 // itself; every
 // PARAM.<name> a part reads is registered; every parameter registered is read by a part. The family's sound reads
@@ -9,6 +9,7 @@
 // names its parameter.
 //
 //   node scripts/check/params.mjs [<site>] [--root=<folder>]
+import { readPageSettings } from "../build/places.mjs";
 import { join } from "node:path";
 import { pathExists, ROOT, APPS, read, report } from "./lib.mjs";
 import {
@@ -82,14 +83,16 @@ if (!soundParam)
 	);
 for (const a of APPS) {
 	const pagesPath = join(ROOT, "src", a, "pages.json"),
-		build = join(ROOT, "src", a, "build.json");
+		build = join(ROOT, "src", a, "pages/config.mjs");
 	if (!pathExists(pagesPath)) continue;
 	const registered = new Set(
 		Object.values(JSON.parse(read(pagesPath)).pages).flatMap((p) =>
 			Object.keys(p.params || {}),
 		),
 	);
-	const scripts = pathExists(build) ? JSON.parse(read(build)).scripts : null;
+	const scripts = pathExists(build)
+		? readPageSettings(build, ROOT).scripts
+		: null;
 	const parts = scripts ? (browserScriptSourcePaths(ROOT, scripts) ?? []) : [];
 	parametersRead += registered.size;
 	partsRead += parts.length;
@@ -112,5 +115,5 @@ report("params", findings, [
 		"registered parameters",
 		"no pages.json registers a parameter",
 	],
-	[partsRead, "script parts", "no build.json lists a script part"],
+	[partsRead, "script parts", "no pages/config.mjs lists a script part"],
 ]);

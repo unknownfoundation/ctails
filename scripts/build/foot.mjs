@@ -1,4 +1,4 @@
-// The family's foot, its template (src/shared/views/navigation/foot.html) read as it stands: its comments dropped,
+// The family's foot, its template (the family’s views/navigation/foot.html) read as it stands: its comments dropped,
 // its words the shared about.json (each counted as used), the maker's address filled, and the product's own parts set
 // in: its scene, and where the product has them, its classes and attributes on the footer, its leaving mark on the
 // maker's link, its own links between the maker's and "About this page", and its "About this page" control. Nobody

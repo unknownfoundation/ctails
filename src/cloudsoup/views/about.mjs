@@ -4,23 +4,23 @@ import {
 	escapeHtmlValue,
 	renderField,
 	renderFieldDay,
-} from "../build/field-markup.mjs";
+} from "../pages/field-markup.mjs";
 import {
 	usedWordKeys,
 	renderLabelledWord,
 	formatWordPair,
 	ABOUT_WORDS,
-} from "../build/locales.mjs";
+} from "../pages/locales.mjs";
 import {
 	bundledAssets,
 	awsAddresses,
 	siteIdentity,
-} from "../build/read-reference.mjs";
+} from "../pages/read-reference.mjs";
 import {
 	renderNamedOutwardLink,
 	renderOutwardLink,
-} from "../build/outward-links.mjs";
-import { renderNamedSource } from "../build/sources.mjs";
+} from "../pages/outward-links.mjs";
+import { renderNamedSource } from "../pages/sources.mjs";
 import { renderAboutBody } from "../../shared/views/windows/about.mjs";
 import { renderMakerLink as maker } from "../../shared/views/windows/maker-link.mjs";
 import { renderReadingSheet } from "../../shared/views/windows/sheet.mjs";

@@ -1,7 +1,7 @@
 // Ladder's setup offers every configured height for a selected area.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
+import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import {
 	findDefaultOfferCount as defaultOfferCount,
 	isOfferReady,

@@ -1,16 +1,16 @@
 // "About this page": the family's six parts in Forest's dress, with Forest's own line of what it is and its credits.
 // The text stands in the page: without a script it is read in place; with one it is a dialog in the middle of the
 // window.
-import { used, ABOUT, T } from "../build/locales.mjs";
+import { used, ABOUT, T } from "../pages/locales.mjs";
 import { renderMakerLink } from "../../shared/views/windows/maker-link.mjs";
 import {
 	renderAwsDocumentation,
 	renderAwsLicences,
 	renderBundledCredits,
 } from "../../shared/views/windows/credits.mjs";
-import { aboutCredits } from "../build/content.mjs";
+import { aboutCredits } from "../pages/content.mjs";
 import { E } from "../../shared/lib/escape.mjs";
-import { use } from "../build/drawings.mjs";
+import { use } from "../pages/drawings.mjs";
 import { renderReadingSheet } from "../../shared/views/windows/sheet.mjs";
 import { renderNamedSourceLink } from "../../shared/views/sources/source-links.mjs";
 import { NEW_TAB_ATTRIBUTES } from "./face.mjs";

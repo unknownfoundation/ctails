@@ -1,4 +1,5 @@
 // Forest's review addresses and presses, from the page builder and its browser feature entry points.
+import { readSiteBuild } from "../../../scripts/build/places.mjs";
 import { describe, it } from "node:test";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
@@ -9,14 +10,14 @@ import "../../../src/cloudforest/managers/setup/start-table.mjs";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { pages, parts } from "../../../src/cloudforest/build/pages.mjs";
+import { pages, parts } from "../../../src/cloudforest/pages/pages.mjs";
 import {
 	forest,
 	buildPrintedCard as printedCard,
 	buildPrintedRank,
 	ruleBook,
-} from "../../../src/cloudforest/build/page-data.mjs";
-import { CARDS } from "../../../src/cloudforest/build/content.mjs";
+} from "../../../src/cloudforest/pages/page-data.mjs";
+import { CARDS } from "../../../src/cloudforest/pages/content.mjs";
 import {
 	isOfferReady,
 	selectedOffer,
@@ -26,12 +27,14 @@ import { settings } from "../../../src/cloudforest/adapters/table-settings.mjs";
 import { answers } from "../../../src/cloudforest/adapters/answer-history.mjs";
 
 import { lineage, parse, textOf, walk } from "../../../scripts/check/html.mjs";
+import { stylesheetSourcePaths } from "../../../scripts/build/css.mjs";
+import { fileURLToPath } from "node:url";
 import { resolveSourceUrl } from "../../lib/roots.mjs";
 
 const root = new URL("../../../", import.meta.url);
 const read = (path) => readFileSync(resolveSourceUrl(path), "utf8");
 const base = "src/cloudforest/";
-const manifest = JSON.parse(read(base + "build.json"));
+const manifest = readSiteBuild("cloudforest");
 const html = pages();
 const chunks = parts();
 const gameData = JSON.parse(
@@ -384,11 +387,15 @@ describe("Forest pages", () => {
 	it("the first-load sheets paint the whole forest banner, and hide the table shell", () => {
 		const sheets = {
 			...manifest.screenStyles,
-			"cloudforest.css": manifest.styles.files,
+			"cloudforest.css": manifest.styles.entry,
 		};
 		const firstLoad = [
 			...html["index.html"].matchAll(/<link rel="stylesheet" href="([^"]+)"/g),
-		].flatMap(([, href]) => sheets[href] ?? []);
+		].flatMap(([, href]) =>
+			sheets[href]
+				? stylesheetSourcePaths(fileURLToPath(root), sheets[href]).slice(1)
+				: [],
+		);
 		const css = firstLoad
 			.filter((path) => path.endsWith(".css"))
 			.map(read)
@@ -668,7 +675,7 @@ describe("Forest pages", () => {
 			(slot) => slot.suit !== card.suit || slot.rank !== card.rank,
 		);
 		const missing = await import(
-			"../../../src/cloudforest/build/page-data.mjs?missing-illustration"
+			"../../../src/cloudforest/pages/page-data.mjs?missing-illustration"
 		);
 		assert.throws(
 			() => missing.buildPrintedCard(card.id),

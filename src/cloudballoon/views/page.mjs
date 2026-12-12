@@ -1,18 +1,19 @@
 // The page whole: its head (title, description, the icon, the stylesheets, the words and the rules the script reads,
 // the scripts), the skip link (the first stop), the family's bar as the page's banner, the sprite, then the world: the sky, the entrance's clouds, the
 // screens (the home, the questions, the end) and the dialogs; the foot last.
+import { SCRIPT_FILE, STYLESHEET_FILE } from "../pages/paths.mjs";
 import { renderNoticeHost } from "../../shared/views/windows/notice.mjs";
-import { serializeQuizCatalogue } from "../build/catalogue.mjs";
-import { L, T, scriptWords, used } from "../build/locales.mjs";
-import { QUIZ_RULES } from "../build/quiz-rules.mjs";
-import { REVIEW_QUESTIONS } from "../build/read-catalogue.mjs";
+import { serializeQuizCatalogue } from "../pages/catalogue.mjs";
+import { L, T, scriptWords, used } from "../pages/locales.mjs";
+import { QUIZ_RULES } from "../pages/quiz-rules.mjs";
+import { REVIEW_QUESTIONS } from "../pages/read-catalogue.mjs";
 import { QUIZ_VERDICT_GLYPHS } from "../../shared/views/controls/verdict-heading.mjs";
-import { drawing } from "../build/drawings.mjs";
+import { drawing } from "../pages/drawings.mjs";
 import {
 	CROSS_PRODUCT_ADDRESS,
 	LOGO_ADDRESS,
 	PRODUCT_ID,
-} from "../build/paths.mjs";
+} from "../pages/paths.mjs";
 import { webSearchAnswerWords } from "../../../scripts/build/web-search-words.mjs";
 import { listAnswerSourceWordKeys } from "../../shared/views/sources/source-links.mjs";
 import { bar } from "../../../scripts/build/bar.mjs";
@@ -73,12 +74,12 @@ function page(buildStamp) {
 <script>${EARLY}</script>
 <link rel="icon" href="${LOGO_ADDRESS}">
 <link rel="stylesheet" href="${CROSS_PRODUCT_ADDRESS}fonts/fonts.css">
-<link rel="stylesheet" href="cloudballoon.css">
+<link rel="stylesheet" href="${STYLESHEET_FILE}">
 <script type="application/json" id="script-words">${JSON.stringify(scriptWords(SCRIPT_WORDS)).replaceAll("<", "\\u003c")}</script>
 <script type="application/json" id="rules">${JSON.stringify(QUIZ_RULES)}</script>
 <script type="application/json" id="catalogue">${serializeQuizCatalogue()}</script>
 <script src="sound.js" defer></script>
-<script src="balloon.js" defer></script>
+<script src="${SCRIPT_FILE}" defer></script>
 </head>
 <body class="ft-page">
 ${L("site.skip", {}, "a", ' class="skip" href="#round"')}

@@ -1,4 +1,5 @@
 // The shipped factory must resolve all the names used during a real turn.
+import { readSiteBuild } from "../../../scripts/build/places.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
@@ -15,28 +16,18 @@ import { browserModulePaths } from "../../../scripts/build/browser-bundle.mjs";
 
 it("the deferred board has its own acyclic module entry and public script address", () => {
 	const root = fileURLToPath(new URL("../../../", import.meta.url));
-	const { scripts } = JSON.parse(
-		readFileSync(
-			new URL("../../../src/cloudforest/build.json", import.meta.url),
-			"utf8",
-		),
-	);
+	const { scripts } = readSiteBuild("cloudforest");
 	assert.equal(scripts.deferred?.out, "cloudforest/board-views.js");
 	const views = browserModulePaths(root, scripts.deferred.entry);
 	assert.ok(views.includes("src/cloudforest/engine/games/game-last-card.mjs"));
 	assert.ok(views.includes("src/cloudforest/managers/scene/table-layout.mjs"));
-	assert.ok(!views.includes("src/cloudforest/board-entry.mjs"));
+	assert.ok(!views.includes("src/cloudforest/app.mjs"));
 });
 
 it("the opening board imports its actual modules but leaves scheduled rules and layout deferred", () => {
 	const root = fileURLToPath(new URL("../../../", import.meta.url));
-	const { scripts } = JSON.parse(
-		readFileSync(
-			new URL("../../../src/cloudforest/build.json", import.meta.url),
-			"utf8",
-		),
-	);
-	assert.equal(scripts.entry, "src/cloudforest/board-entry.mjs");
+	const { scripts } = readSiteBuild("cloudforest");
+	assert.equal(scripts.entry, "src/cloudforest/app.mjs");
 	const opening = browserModulePaths(root, scripts.entry);
 	assert.ok(
 		opening.includes("src/cloudforest/managers/table/table-opening.mjs"),

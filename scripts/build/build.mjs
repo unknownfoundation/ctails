@@ -1,4 +1,4 @@
-// Builds one site whole: its pages (src/<site>/build.mjs), its one stylesheet (css.mjs), its one script (js.mjs), then
+// Builds one site whole: its registered pages, its one stylesheet (css.mjs), its one script (js.mjs), then
 // every file its pages load into its dist/ (dist.mjs). Stops at the first step that fails.
 //
 //   node scripts/build/build.mjs <site>

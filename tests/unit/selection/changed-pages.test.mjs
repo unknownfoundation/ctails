@@ -1,4 +1,6 @@
 // Compare build dependencies on small distributions with known consumers.
+import { writeFixtureSiteRegistry } from "../../lib/site-registry.mjs";
+import { pageSettingsSource } from "../checks/tree.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -36,8 +38,8 @@ it("lists exactly the consumers of changed and removed resources, changed HTML a
 		write(tree, "src/cloud/pages.json", "{}");
 		write(
 			tree,
-			"src/cloud/build.json",
-			JSON.stringify({
+			"src/cloud/pages/config.mjs",
+			pageSettingsSource({
 				parts: { out: "cloud/parts", files: [{ name: "one" }] },
 			}),
 		);
@@ -70,6 +72,7 @@ it("lists exactly the consumers of changed and removed resources, changed HTML a
 		);
 		write(tree, dist + "parts/one.js", tree);
 		write(tree, dist + "same.html", "<p>Same</p>");
+		writeFixtureSiteRegistry(tree);
 	}
 	write(before, dist + "old.svg", "<svg/>");
 	write(before, dist + "gone.html", "<p>Gone</p>");
@@ -106,8 +109,8 @@ it("also lists pages whose built loader parts reference a changed runtime image"
 			write(tree, "src/" + site + "/pages.json", "{}");
 			write(
 				tree,
-				"src/" + site + "/build.json",
-				JSON.stringify({
+				"src/" + site + "/pages/config.mjs",
+				pageSettingsSource({
 					parts: {
 						out: site + "/parts",
 						files: [{ name: "questions" }],
@@ -150,6 +153,7 @@ it("also lists pages whose built loader parts reference a changed runtime image"
 		);
 		write(tree, soup + "search-icon.svg", tree);
 		write(tree, soup + "terms.html", "<p>Terms</p>");
+		writeFixtureSiteRegistry(tree);
 	}
 	const run = spawnSync(
 		process.execPath,

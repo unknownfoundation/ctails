@@ -68,6 +68,7 @@ const LIVE_MEMBERS = new Map([
 ]);
 const DOMAIN_PATH = /^src\/[^/]+\/([^/]+)\//;
 const ROLES = {
+	pages: "build",
 	engine: "lib",
 	reference: "lib",
 	chronology: "lib",
@@ -85,13 +86,13 @@ const ROLE_BY_FILE = new Map([
 	["src/cloudballoon/views/service-icon.mjs", "build"],
 	["src/cloudforest/early-opening.mjs", "build"],
 	["src/cloudsunset/views/register/entry-sources.mjs", "build"],
-	["src/cloudforest/build/board-review-parts.mjs", "components"],
-	["src/cloudforest/build/collect-review.mjs", "components"],
-	["src/cloudforest/build/flash-review.mjs", "components"],
-	["src/cloudforest/build/game-data.mjs", "components"],
-	["src/cloudforest/build/pages.mjs", "components"],
-	["src/cloudforest/build/review-cases-page.mjs", "components"],
-	["src/cloudforest/build/script-words.mjs", "components"],
+	["src/cloudforest/pages/board-review-parts.mjs", "components"],
+	["src/cloudforest/pages/collect-review.mjs", "components"],
+	["src/cloudforest/pages/flash-review.mjs", "components"],
+	["src/cloudforest/pages/game-data.mjs", "components"],
+	["src/cloudforest/pages/pages.mjs", "components"],
+	["src/cloudforest/pages/review-cases-page.mjs", "components"],
+	["src/cloudforest/pages/script-words.mjs", "components"],
 	["src/cloudforest/managers/table/ending-summary.mjs", "components"],
 	["src/cloudforest/engine/game-vocabulary.mjs", "consts"],
 	["src/cloudsoup/reference/record-kinds.mjs", "consts"],

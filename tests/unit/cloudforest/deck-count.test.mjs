@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { game as startGame } from "./sheet-table.mjs";
 import { tableSceneFor } from "./scene-fixture.mjs";
-import { buildReviewTable as frozenTable } from "../../../src/cloudforest/build/table-reviews.mjs";
+import { buildReviewTable as frozenTable } from "../../../src/cloudforest/pages/table-reviews.mjs";
 
 function deckReading() {
 	const element = () => ({

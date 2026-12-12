@@ -2,12 +2,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { areaById } from "../../../src/cloudsoup/build/read-reference.mjs";
+import { areaById } from "../../../src/cloudsoup/pages/read-reference.mjs";
 import { renderServiceCard as service } from "../../../src/cloudsoup/views/reference/service-card.mjs";
 import {
 	buildAreaPagePath as areaPage,
 	buildCardPagePath as cardPage,
-} from "../../../src/cloudsoup/build/paths.mjs";
+} from "../../../src/cloudsoup/pages/paths.mjs";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
 import { built, DIST } from "./page-records.mjs";
 

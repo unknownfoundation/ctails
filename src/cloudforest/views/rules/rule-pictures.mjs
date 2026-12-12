@@ -1,17 +1,17 @@
 // The rules borrow the table’s card faces and sprite, at the scale of a reading margin.
 import { E } from "../../../shared/lib/escape.mjs";
-import { T, fillMark } from "../../build/locales.mjs";
+import { T, fillMark } from "../../pages/locales.mjs";
 import {
 	forest,
 	buildPrintedCard,
 	findRankFieldPath,
-} from "../../build/page-data.mjs";
+} from "../../pages/page-data.mjs";
 import {
 	getCollectCardExample,
 	getFlashCardExample,
 	getRuleServiceExamples,
-} from "../../build/rule-examples.mjs";
-import { use } from "../../build/drawings.mjs";
+} from "../../pages/rule-examples.mjs";
+import { use } from "../../pages/drawings.mjs";
 import { buildGameRuleSource } from "./rule-fields.mjs";
 import { suitWord } from "../../engine/deck/deck-vocabulary.mjs";
 import { renderLastCardFace } from "../table/last-card-face.mjs";

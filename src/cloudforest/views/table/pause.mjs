@@ -1,8 +1,8 @@
 // A held game shows its elapsed time and gives the owl its own pointer target.
-import { T, wordSpan } from "../../build/locales.mjs";
-import { drawing, use } from "../../build/drawings.mjs";
+import { T, wordSpan } from "../../pages/locales.mjs";
+import { drawing, use } from "../../pages/drawings.mjs";
 
-import { CONFIG } from "../../build/config.mjs";
+import { CONFIG } from "../../pages/page-settings.mjs";
 import { resolveRulesFileName } from "../rules/rules.mjs";
 
 export const renderEndGameIcon = () => use("i-exit");

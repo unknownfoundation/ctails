@@ -9,7 +9,7 @@ import { SOON_STEPS } from "../../../src/cloudsunset/chronology/urgency.mjs";
 import {
 	resolvePeriodSoon as periodSoonOn,
 	resolveSoonStep as soonOn,
-} from "../../../src/cloudsunset/build/register-model.mjs";
+} from "../../../src/cloudsunset/pages/register-model.mjs";
 
 const SETTINGS = resolveSourceUrl("src/cloudsunset/config/site.json");
 // the scale's limits: an end is near up to nearDays days away, mid up to midDays, far beyond

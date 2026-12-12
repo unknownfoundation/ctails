@@ -2,7 +2,7 @@
 // halfway up the sky. The aerostat's height is the score: a right answer lifts it a step, a miss lowers it one, never under
 // the start; at the end it rises out through the top and the flag with the count of right answers stays. A press on the
 // aerostat lights its burner; at rest the flame is not drawn.
-import { drawing } from "../../build/drawings.mjs";
+import { drawing } from "../../pages/drawings.mjs";
 import { renderSun } from "./sun.mjs";
 
 const LAYERS = ["layer-back", "layer-middle", "layer-front"];

@@ -1,14 +1,14 @@
 // Supplement files match their registrations and local task IDs. Each marked AWS fact records who checked it and when.
 // A supplement is a `.json` file directly in `src/<site>/supplements/` (listed in that
-// site's `build.json` under `supplements`, by name) or in `src/shared/supplements/`; its keys are `task`,
+// site's `pages/config.mjs` under `supplements`, by name) or in `src/shared/supplements/`; its keys are `task`,
 // `holds` and `values` and no other. A product's supplement names a task in that product's register.
 // A family supplement may name a task in any public product's register. A
 // fact about AWS is an object of `values`, at any depth, that holds `"aws": true`. It requires `checkedBy`
-// and `checkedOn`. The count includes any waiting facts the check refuses. A site whose `build.json` lists
+// and `checkedOn`. The count includes any waiting facts the check refuses. A site whose `pages/config.mjs` lists
 // supplements and whose folder holds none of them, a listed name with no file and a file no list names are findings.
 // A site with no `supplements` key and no
 // folder is read as having none, and a run over such a tree reads 0 supplements and is green. Its unit is a site (its
-// build.json and its folder), with the supplements counted beside; a run that reads no site ends red.
+// pages/config.mjs and its folder), with the supplements counted beside; a run that reads no site ends red.
 //
 // Blind to: a fact about AWS written without `"aws": true` (the doc says every such fact carries the mark), a task
 // that exists but is the wrong one, and a supplement's own sense.
@@ -16,6 +16,7 @@
 // is about files at rest, so no browser test holds it.
 //
 //   node scripts/check/supplements.mjs [<site>] [--root=<folder>]
+import { readPageSettings } from "../build/places.mjs";
 import { join } from "node:path";
 import {
 	pathExists,
@@ -197,29 +198,31 @@ function checkSupplement(file, registers) {
 	}
 }
 
-// a site's folder against the names its build.json lists
+// a site's folder against the names its pages/config.mjs lists
 for (const a of APPS) {
-	const build = join(ROOT, "src", a, "build.json");
+	const build = join(ROOT, "src", a, "pages/config.mjs");
 	if (!pathExists(build)) continue;
 	sitesRead++;
 	const folder = join(ROOT, "src", a, "supplements");
-	const listed = JSON.parse(read(build)).supplements;
+	const listed = readPageSettings(build, ROOT).supplements;
 	const present = filesOf(folder);
 	if (listed === undefined) {
 		for (const f of present)
 			findings.push(
-				`${rel(join(folder, f))}: src/${a}/build.json lists no supplements`,
+				`${rel(join(folder, f))}: src/${a}/pages/config.mjs lists no supplements`,
 			);
 		continue;
 	}
 	if (!Array.isArray(listed) || !listed.every((n) => typeof n === "string")) {
-		findings.push(`src/${a}/build.json: "supplements" is not a list of names`);
+		findings.push(
+			`src/${a}/pages/config.mjs: "supplements" is not a list of names`,
+		);
 		continue;
 	}
 	for (const n of listed) {
 		if (!present.includes(`${n}.json`)) {
 			findings.push(
-				`src/${a}/supplements/${n}.json: build.json lists it and the file does not exist`,
+				`src/${a}/supplements/${n}.json: pages/config.mjs lists it and the file does not exist`,
 			);
 		}
 	}
@@ -232,7 +235,7 @@ for (const a of APPS) {
 		}
 		if (!listed.includes(f.slice(0, -ENDING.length)))
 			findings.push(
-				`${rel(join(folder, f))}: src/${a}/build.json does not list it`,
+				`${rel(join(folder, f))}: src/${a}/pages/config.mjs does not list it`,
 			);
 	}
 	for (const f of present.filter((p) => p.endsWith(".json")))
@@ -253,7 +256,7 @@ if (!only) {
 }
 
 report("supplements", findings, [
-	[sitesRead, "sites", "no app holds a build.json"],
+	[sitesRead, "sites", "no app holds a pages/config.mjs"],
 	[supplementsRead, "supplements"],
 	[factsWaiting, "waiting facts about AWS"],
 	[taskRegistersRead, "task registers"],

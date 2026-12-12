@@ -136,8 +136,8 @@ it("the archive and dependency check respect each repository ignore directory", 
 
 it("app discovery lists physical product folders and standalone built products, not the shared folder", (t) => {
 	const root = fixture(t, {
-		"src/demo/build.json": "{}",
-		"src/other/build.json": "{}",
+		"src/demo/pages/config.mjs": "{}",
+		"src/other/pages/config.mjs": "{}",
 		"src/shared/locales/first.json": "{}",
 		"src/family/features/loader.js": "",
 		"dist/old/index.html": "",

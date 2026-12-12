@@ -25,7 +25,7 @@ import {
 import { formatDayMonthYear, renderDay } from "./date-text.mjs";
 import { E } from "../../../shared/lib/escape.mjs";
 import { renderNamedSource } from "./entry-sources.mjs";
-import { renderLabelledWord, readRawWord } from "../../build/locales.mjs";
+import { renderLabelledWord, readRawWord } from "../../pages/locales.mjs";
 
 // the links of an entry, in the one order of every entry: its card, the page its fact stands on, what supports it (a
 // lifecycle list, a support policy or schedule), its guide, the announcement it is sourced from, and further reading

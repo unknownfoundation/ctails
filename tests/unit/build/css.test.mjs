@@ -7,30 +7,67 @@ import {
 	mkdirSync,
 	readFileSync,
 	renameSync,
+	symlinkSync,
 	rmSync,
 	writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { it } from "node:test";
-import { copyFixtureFiles } from "../../lib/roots.mjs";
-import { copySourceFiles, makeTree, removeTrees } from "../checks/tree.mjs";
+import { ROOT, copyFixtureFiles } from "../../lib/roots.mjs";
+import {
+	copySourceFiles,
+	makeTree,
+	pageSettingsSource,
+	removeTrees,
+} from "../checks/tree.mjs";
+
+function copyStylesBuilder(root) {
+	copyFixtureFiles(root, ["scripts/build/bundle-settings.mjs"]);
+	copySourceFiles(root);
+	symlinkSync(join(ROOT, "node_modules"), join(root, "node_modules"), "dir");
+	const script = "scripts/build/css.mjs";
+	mkdirSync(join(root, "scripts/build"), { recursive: true });
+	copyFileSync(
+		new URL("../../../" + script, import.meta.url),
+		join(root, script),
+	);
+	return script;
+}
+
+function makeStylesFixture(t, site, files) {
+	const root = makeTree({
+		...files,
+		[`src/${site}/pages/config.mjs`]: {
+			styles: {
+				entry: `src/${site}/styles/app.css`,
+				layer: site,
+				out: site + "/style.css",
+			},
+		},
+	});
+	t.after(removeTrees);
+	const script = copyStylesBuilder(root);
+	return { root, script };
+}
 
 it("N032 a stylesheet failure stops the product build before resource copying", (t) => {
 	const sentinel = "resource-copy.txt";
 	const root = makeTree({
-		"src/cloudsoup/build.json": {
+		"src/cloudsoup/pages/config.mjs": {
 			styles: {
-				files: ["src/shared/missing.css"],
+				entry: "src/cloudsoup/styles/app.css",
 				layer: "cloudsoup",
 				out: "cloudsoup/style.css",
 			},
 		},
-		"src/cloudsoup/build.mjs": 'console.log("page stage ran");',
+		"src/cloudsoup/styles/app.css": '@import "../../shared/missing.css";',
+		"src/cloudsoup/pages/render-pages.mjs": 'console.log("page stage ran");',
 		"scripts/build/dist.mjs": `import { writeFileSync } from 'node:fs'; writeFileSync('${sentinel}', 'resources ran');`,
 		[sentinel]: "previous resources",
 	});
 	t.after(removeTrees);
 	copySourceFiles(root);
+	symlinkSync(join(ROOT, "node_modules"), join(root, "node_modules"), "dir");
 	copyFixtureFiles(root, ["src/shared/lib/escape.mjs"]);
 	mkdirSync(join(root, "scripts/check"), { recursive: true });
 	cpSync(
@@ -45,6 +82,7 @@ it("N032 a stylesheet failure stops the product build before resource copying", 
 	for (const file of [
 		"build.mjs",
 		"css.mjs",
+		"bundle-settings.mjs",
 		"node-version.mjs",
 		"site.mjs",
 		"product.mjs",
@@ -84,21 +122,12 @@ it("N033 keeps the configured stylesheet order and writes the same bytes on repe
 	const site = "cloudsoup";
 	const first = "src/shared/z.css";
 	const second = "src/shared/a.css";
-	const root = makeTree({
+	const { root, script } = makeStylesFixture(t, site, {
 		[first]: ".first { color: red; }",
 		[second]: ".second { color: blue; }",
-		[`src/${site}/build.json`]: {
-			styles: { files: [first, second], layer: site, out: site + "/style.css" },
-		},
+		[`src/${site}/styles/app.css`]:
+			'@import "../../shared/z.css";\n@import "../../shared/a.css";',
 	});
-	t.after(removeTrees);
-	copySourceFiles(root);
-	const script = "scripts/build/css.mjs";
-	mkdirSync(join(root, "scripts/build"), { recursive: true });
-	copyFileSync(
-		new URL("../../../" + script, import.meta.url),
-		join(root, script),
-	);
 	const build = () => {
 		const result = spawnSync(process.execPath, [script, site], {
 			cwd: root,
@@ -109,9 +138,9 @@ it("N033 keeps the configured stylesheet order and writes the same bytes on repe
 		return readFileSync(join(root, `dist/${site}/style.css`));
 	};
 	const css = build();
-	assert.deepEqual(css.toString().match(/color:\s*(?:red|blue)/g), [
-		"color: red",
-		"color: blue",
+	assert.deepEqual(css.toString().match(/color:\s*(?:red|blue|#00f)/g), [
+		"color:red",
+		"color:#00f",
 	]);
 	assert.deepEqual(build(), css);
 });
@@ -120,32 +149,23 @@ it("joins stylesheet rules in order without source paths or file names", (t) => 
 	const site = "cloudsunset";
 	const first = "src/shared/shared-first.css";
 	const second = "src/cloudsunset/local-last.css";
-	const root = makeTree({
+	const { root, script } = makeStylesFixture(t, site, {
 		[first]: "/* Authored reason */\na { color: red; }",
 		[second]: "b { color: blue; }",
-		[`src/${site}/build.json`]: {
-			styles: { files: [first, second], layer: site, out: site + "/style.css" },
-		},
+		[`src/${site}/styles/app.css`]:
+			'@import "../../shared/shared-first.css";\n@import "../local-last.css";',
 	});
-	t.after(removeTrees);
-	copySourceFiles(root);
-	const script = "scripts/build/css.mjs";
-	mkdirSync(join(root, "scripts/build"), { recursive: true });
-	copyFileSync(
-		new URL("../../../" + script, import.meta.url),
-		join(root, script),
-	);
 	const result = spawnSync(process.execPath, [join(root, script), site], {
 		encoding: "utf8",
 	});
 	assert.equal(result.status, 0, result.stderr);
 	assert.match(result.stdout, /2 sources in one layer.*0 faults/);
 	const css = readFileSync(join(root, `dist/${site}/style.css`), "utf8");
-	assert.deepEqual(css.match(/[ab] \{ color: (?:red|blue); \}/g), [
-		"a { color: red; }",
-		"b { color: blue; }",
+	assert.deepEqual(css.match(/[ab]\{color:(?:red|blue|#00f)\}/g), [
+		"a{color:red}",
+		"b{color:#00f}",
 	]);
-	assert.match(css, /\/\* Authored reason \*\//);
+	assert.match(css, new RegExp(`@layer ${site};\\s*@layer ${site}\\s*\\{`));
 	assert.doesNotMatch(
 		css,
 		/(?:shared-first|local-last)\.css|(?:src|packages|scripts)\/|\bbuild\.json\b/,
@@ -159,23 +179,33 @@ it("moving and renaming a listed stylesheet and its motion preserves the deliver
 	const root = makeTree({
 		["packages/" + css]: "p { color: red; }",
 		"packages/family/chip/chip.motion.css": "p { transition: color 1s; }",
-		[app + "/build.json"]: "{}",
+		[app + "/pages/config.mjs"]: "{}",
 	});
 	t.after(removeTrees);
 	copySourceFiles(root);
+	symlinkSync(join(ROOT, "node_modules"), join(root, "node_modules"), "dir");
 	const scripts = join(root, "scripts/build");
 	mkdirSync(scripts, { recursive: true });
 	const builder = join(scripts, "css.mjs");
+	copyFixtureFiles(root, ["scripts/build/bundle-settings.mjs"]);
 	copyFileSync(
 		new URL("../../../scripts/build/css.mjs", import.meta.url),
 		builder,
 	);
 
 	function bundle(path) {
+		const entry = join(app, "styles/app.css");
+		mkdirSync(join(root, app, "styles"), { recursive: true });
 		writeFileSync(
-			join(root, app, "build.json"),
-			JSON.stringify({
-				styles: { files: [path], layer: site, out: site + "/style.css" },
+			join(root, entry),
+			[path, path.replace(/\.css$/, ".motion.css")]
+				.map((file) => `@import "${relative(join(app, "styles"), file)}";`)
+				.join("\n"),
+		);
+		writeFileSync(
+			join(root, app, "pages/config.mjs"),
+			pageSettingsSource({
+				styles: { entry, layer: site, out: site + "/style.css" },
 			}),
 		);
 		const run = spawnSync(process.execPath, [builder, site], {
@@ -187,8 +217,8 @@ it("moving and renaming a listed stylesheet and its motion preserves the deliver
 
 	const reference = bundle("packages/" + css);
 	assert.deepEqual(
-		reference.toString().match(/p \{ (?:color: red|transition: color 1s); \}/g),
-		["p { color: red; }", "p { transition: color 1s; }"],
+		reference.toString().match(/color:red|transition:color 1s/g),
+		["color:red", "transition:color 1s"],
 	);
 	mkdirSync(join(root, "src"), { recursive: true });
 	renameSync(join(root, "packages/family"), join(root, "src/shared"));

@@ -1,10 +1,13 @@
 // The publication check reads review links and executable query readers from the built tree.
+import { readSiteBuild } from "../../../scripts/build/places.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, after, it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { productPageBundle } from "../../../scripts/build/page-script.mjs";
+import { ROOT } from "../../lib/roots.mjs";
 import { makeTree, removeTrees } from "./tree.mjs";
 
 const CHECK = fileURLToPath(
@@ -111,6 +114,22 @@ describe("review-addresses", () => {
 				PUBLIC_DATE,
 		);
 		expectCount(build.run(), 0);
+	});
+
+	it("refuses a review key in the minified public date reader", () => {
+		const build = publication();
+		build.page('<script src="app.js"></script>');
+		const { scripts } = readSiteBuild("cloudsunset");
+		const { text } = productPageBundle(ROOT, "cloudsunset", scripts, {});
+		build.script(text);
+		expectCount(build.run(), 0);
+		const planted = text.replace(
+			/(new URLSearchParams\(location.search\)\.get\([\w$]+\.)at\)/,
+			"$1peck)",
+		);
+		assert.notEqual(planted, text, "the public date read must be present");
+		build.script(planted);
+		expectCount(build.run(), 1, /app\.js.*reads a review query/);
 	});
 
 	it("RR.01 refuses an absent or empty product even when another product has pages", () => {

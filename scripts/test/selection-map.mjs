@@ -33,6 +33,7 @@ export const BUNDLE_TEST_PRODUCTS = Object.freeze([
 export const LOADER_BUILDERS = new Set([
 	"scripts/build/parts-loader.mjs",
 	"scripts/build/browser-bundle.mjs",
+	"scripts/build/bundle-settings.mjs",
 	"scripts/build/dist.mjs",
 ]);
 const LOADER_SOURCE = MATCH(
@@ -161,7 +162,7 @@ export const SELECTION_RULES = Object.freeze([
 	{
 		change: "A script, sound or resource a page loads",
 		match: MATCH(
-			"^(?:src/<site>/(?:(?:components|views|styles)/|(?:consts|config)/|(?:features|managers|adapters)/|(?:lib|engine|reference|chronology)/|(?:styles/)?[^/]+\\.?tokens\\.json$|[^/]+\\.mjs$)|src/(?:family|shared)/|scripts/build/)",
+			"^(?:src/<site>/(?:(?:components|views|styles)/|(?:consts|config)/|(?:features|managers|adapters)/|(?:lib|engine|reference|chronology)/|(?:styles/)?[^/]+\\.?tokens\\.json$|pages/render-pages\\.mjs$|[^/]+\\.mjs$)|src/(?:family|shared)/|scripts/build/)",
 		),
 		when: "bundled",
 		checks: [
@@ -181,7 +182,7 @@ export const SELECTION_RULES = Object.freeze([
 	{
 		change: "A build-time template, adapter or site setting",
 		match: MATCH(
-			"^(?:src/<site>/(?:config/|(?:lib|engine|reference|chronology|build|adapters)/|build\\.json$)|src/(?:family|shared)/(?:components|views|config|lib)/|scripts/build/)",
+			"^(?:src/<site>/(?:config/|(?:lib|engine|reference|chronology|pages|adapters)/)|src/(?:family|shared)/(?:components|views|config|lib)/|scripts/build/)",
 		),
 		when: "buildSource",
 		checks: CONTENT_CHECKS,
@@ -208,7 +209,7 @@ export const SELECTION_RULES = Object.freeze([
 		change:
 			"A public product’s source or registry, a shared file, or the address suite",
 		match: MATCH(
-			"^(?:data/<site>/|src/<site>/(?:(?:components|views|styles)/|(?:consts|config)/|(?:features|managers|adapters)/|(?:lib|engine|reference|chronology)/|(?:styles/)?[^/]+\\.?tokens\\.json$|pages/|assets/|supplements/|locales/|(?:[^/]+\\.mjs|build\\.js|build\\.json|pages\\.json)$)|src/(?:family|shared)/|tests/addresses/(?!visibility/)|tests/lib/browser\\.mjs$|tests/(?:presses|motion)/cloudforest\\.json$|scripts/test/browser\\.mjs$)",
+			"^(?:data/<site>/|src/<site>/(?:(?:components|views|styles)/|(?:consts|config)/|(?:features|managers|adapters)/|(?:lib|engine|reference|chronology)/|(?:styles/)?[^/]+\\.?tokens\\.json$|pages/|assets/|supplements/|locales/|(?:[^/]+\\.mjs|build\\.js|pages\\.json)$)|src/(?:family|shared)/|tests/addresses/(?!visibility/)|tests/lib/browser\\.mjs$|tests/(?:presses|motion)/cloudforest\\.json$|scripts/test/browser\\.mjs$)",
 		),
 		browser: ["addresses"],
 		build: true,

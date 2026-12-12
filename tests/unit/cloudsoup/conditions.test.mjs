@@ -1,10 +1,10 @@
 // A fact's condition stands under its value, in a table's cell or on a figure's tile.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { cardById as byId } from "../../../src/cloudsoup/build/read-reference.mjs";
+import { cardById as byId } from "../../../src/cloudsoup/pages/read-reference.mjs";
 import { renderComparisonTable as comparisonTable } from "../../../src/cloudsoup/views/reference/comparison-table.mjs";
 import { renderServiceCard as service } from "../../../src/cloudsoup/views/reference/service-card.mjs";
-import { areaById } from "../../../src/cloudsoup/build/read-reference.mjs";
+import { areaById } from "../../../src/cloudsoup/pages/read-reference.mjs";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
 
 const AT = "cloudsoup/storage/amazon-ebs/index.html";

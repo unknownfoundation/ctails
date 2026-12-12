@@ -1,6 +1,6 @@
 // The search keeps room for its results announcement and the empty shelf.
-import { drawing } from "../../build/drawings.mjs";
-import { renderLabelledWord } from "../../build/locales.mjs";
+import { drawing } from "../../pages/drawings.mjs";
+import { renderLabelledWord } from "../../pages/locales.mjs";
 
 // the family's empty state, lifted as it is and coloured from the dusk: the empty shelf, and the slowest animal in the
 // family hurrying; it stands under the search, beside the sentence that says nothing matches

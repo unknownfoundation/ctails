@@ -5,6 +5,7 @@
 // are still checked. A standalone main bundle without a mode marker may match either build mode.
 // Dynamically generated anchors outside the known painters are not all observable without a browser.
 //   node scripts/check/source-links/source-links.mjs [site] [--root=<folder>] [--dry]
+import { readPageSettings } from "../../build/places.mjs";
 import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -239,8 +240,11 @@ async function collectSourceLinkProblems({ sites, assembled }) {
 		}
 		let registrations = new Map();
 		let scripts;
-		if (pathExists(join(ROOT, "src", site, "build.json"))) {
-			scripts = JSON.parse(read(join(ROOT, "src", site, "build.json"))).scripts;
+		if (pathExists(join(ROOT, "src", site, "pages/config.mjs"))) {
+			scripts = readPageSettings(
+				join(ROOT, "src", site, "pages/config.mjs"),
+				ROOT,
+			).scripts;
 			const loaded = readParts(
 				site,
 				dist.assets,
@@ -262,7 +266,7 @@ async function collectSourceLinkProblems({ sites, assembled }) {
 					}
 				} catch (error) {
 					findings.push(
-						`src/${site}/build.json: could not inspect the source painter (${error.message})`,
+						`src/${site}/pages/config.mjs: could not inspect the source painter (${error.message})`,
 					);
 				}
 			}

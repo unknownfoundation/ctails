@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { choiceFace } from "../../../src/shared/views/controls/choice-face.mjs";
 import { questionView } from "../../../src/cloudballoon/views/quiz/question-view.mjs";
 import { escapeHtml as E } from "../../../src/shared/lib/escape.mjs";
-import { say } from "../../../src/cloudballoon/build/locales.mjs";
+import { say } from "../../../src/cloudballoon/pages/locales.mjs";
 import { question } from "./fixtures.mjs";
 
 const SCENES = new URL("../../presses/cloudballoon.json", import.meta.url);

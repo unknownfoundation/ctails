@@ -94,7 +94,7 @@ function fixture(build = BUILD, extra = {}) {
 			animal: "Badger",
 		},
 		"src/shared/locales/shared.json": { next: "Next" },
-		[APP + "/build.json"]: {
+		[APP + "/pages/config.mjs"]: {
 			parts: { out: "sample/parts", files: [{ name: "result" }] },
 		},
 		["dist/sample/stale.html"]: "<p>Stale</p>",

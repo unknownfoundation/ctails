@@ -1,9 +1,10 @@
 // A page's <head>: its title, description, the icon, the faces and the one stylesheet; the game's page also runs the
 // one early line (the styles for a page with its script) and loads its sound and its script.
-import { T } from "../build/locales.mjs";
-import { CROSS_PRODUCT_ADDRESS, LOGO } from "../build/paths.mjs";
-import { CONFIG } from "../build/config.mjs";
-import { TABLE_DIMENSIONS_STYLE } from "../build/table-dimensions.mjs";
+import { SCRIPT_FILE, STYLESHEET_FILE } from "../pages/paths.mjs";
+import { T } from "../pages/locales.mjs";
+import { CROSS_PRODUCT_ADDRESS, LOGO } from "../pages/paths.mjs";
+import { CONFIG } from "../pages/page-settings.mjs";
+import { TABLE_DIMENSIONS_STYLE } from "../pages/table-dimensions.mjs";
 import { EARLY, SCREEN_CLASS_SCRIPT } from "../early-opening.mjs";
 
 function renderDocumentHead({ title, description, isGamePage }) {
@@ -18,10 +19,10 @@ function renderDocumentHead({ title, description, isGamePage }) {
 <link rel="icon" href="${LOGO}">
 <script>${SCREEN_CLASS_SCRIPT}</script>
 ${isGamePage ? `<script>${EARLY}</script>\n` : ""}<link rel="stylesheet" href="${CROSS_PRODUCT_ADDRESS}fonts/fonts.css">
-<link rel="stylesheet" href="cloudforest.css">
+<link rel="stylesheet" href="${STYLESHEET_FILE}">
 <link rel="stylesheet" href="components.css">
 ${isGamePage ? "" : '<link rel="stylesheet" href="table.css">\n'}<link rel="stylesheet" href="screens.css">
-${isGamePage ? '<script id="table-style-end" src="sound.js" defer></script>\n<script src="board.js" defer></script>\n' : ""}</head>
+${isGamePage ? `<script id="table-style-end" src="sound.js" defer></script>\n<script src="${SCRIPT_FILE}" defer></script>\n` : ""}</head>
 `;
 }
 

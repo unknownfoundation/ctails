@@ -1,4 +1,4 @@
-// The family's bar, the one way between the four products, its template (src/shared/views/navigation/site-bar.html)
+// The family's bar, the one way between the four products, its template (the family’s views/navigation/site-bar.html)
 // read as it stands: its comments dropped, its words filled from the shared locales by the keys it marks, each
 // relative href and src (written from the shared folder of the built root) rewritten for the page, and the item of the
 // product the page belongs to (the page's first folder) marked current, on its home and on every page under it. Dressed

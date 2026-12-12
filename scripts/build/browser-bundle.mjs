@@ -1,7 +1,9 @@
 // Build one classic script from an explicit acyclic browser module entry.
+import { MINIFY_BUNDLES } from "./bundle-settings.mjs";
 import { createRequire } from "node:module";
 import { Script } from "node:vm";
 import { posix, join } from "node:path";
+import { SOURCE_FOLDER } from "./places.mjs";
 import { openSourceFiles } from "../repository/source-files.mjs";
 
 const require = createRequire(import.meta.url);
@@ -21,7 +23,7 @@ const BROWSER_EFFECT_NAMES = new Set([
 
 export function browserBundle(
 	root,
-	{ contents, output, minifyWhitespace = false, minify = false },
+	{ contents, output, minifyWhitespace = false, minify = MINIFY_BUNDLES },
 ) {
 	const { buildSync } = require("esbuild");
 	const result = buildSync({
@@ -180,8 +182,10 @@ export function browserModulePaths(root, entry) {
 		if (active.has(file))
 			throw new Error("browser module cycle: " + [...active, file].join(" → "));
 		if (done.has(file)) return;
-		if (!file.startsWith("src/"))
-			throw new Error(file + ": browser code lives under src/");
+		if (!file.startsWith(SOURCE_FOLDER + "/"))
+			throw new Error(
+				file + ": browser code lives under " + SOURCE_FOLDER + "/",
+			);
 		if (!file.endsWith(".mjs"))
 			throw new Error("invalid browser module: " + file);
 		active.add(file);

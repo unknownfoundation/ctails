@@ -7,6 +7,7 @@ import {
 	mkdtempSync,
 	readFileSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -102,14 +103,30 @@ function buildOptionalStyles(folder) {
 	copySourceFolder(CROSS_PRODUCT_ROOT, join(folder, "src/shared"));
 	const builder = join(scripts, "css.mjs");
 	copyFileSync(new URL("scripts/build/css.mjs", SITE), builder);
+	copyFileSync(
+		new URL("scripts/build/bundle-settings.mjs", SITE),
+		join(scripts, "bundle-settings.mjs"),
+	);
 	copySourceFiles(folder);
+	symlinkSync(
+		new URL("node_modules", SITE),
+		join(folder, "node_modules"),
+		"dir",
+	);
+	mkdirSync(join(app, "styles"), { recursive: true });
 	writeFileSync(
-		join(app, "build.json"),
+		join(app, "styles/app.css"),
+		OPTIONAL_STYLES.map(
+			(file) => `@import "../../${file.slice("src/".length)}";`,
+		).join("\n"),
+	);
+	writeFileSync(
+		join(app, "pages/config.mjs"),
 		JSON.stringify({
 			styles: {
 				out: "fixture/optional.css",
 				layer: "cloud",
-				files: OPTIONAL_STYLES,
+				entry: "src/fixture/styles/app.css",
 			},
 		}),
 	);

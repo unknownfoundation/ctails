@@ -4,11 +4,11 @@ import { describe, it } from "node:test";
 import {
 	areas as AREAS,
 	bundledAssets as ASSETS,
-} from "../../../src/cloudsoup/build/read-reference.mjs";
-import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/build/paths.mjs";
+} from "../../../src/cloudsoup/pages/read-reference.mjs";
+import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/pages/paths.mjs";
 import { makeDomId } from "../../../src/shared/lib/addresses.mjs";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
-import { buildSearchIndex as searchIndex } from "../../../src/cloudsoup/build/search-index.mjs";
+import { buildSearchIndex as searchIndex } from "../../../src/cloudsoup/pages/search-index.mjs";
 import { built, cardArticle } from "./page-records.mjs";
 
 const storage = AREAS.find((area) => area.id === "storage");

@@ -31,14 +31,14 @@ import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mj
 import { playSession } from "../../../src/cloudforest/managers/table/play-session.mjs";
 import { seatsForTable } from "../../../src/cloudforest/engine/table-seats.mjs";
 import { laidTiltShare } from "../../../src/cloudforest/managers/scene/laid-tilt.mjs";
-import { CONFIG } from "../../../src/cloudforest/build/config.mjs";
+import { CONFIG } from "../../../src/cloudforest/pages/page-settings.mjs";
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import {
 	GAME,
 	selectedOffer,
 	isOfferReady,
 } from "../../../src/cloudforest/engine/offer.mjs";
-import { forest, ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
+import { forest, ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import {
 	collectGame as collect,
 	buildCollectStandings as collectStandings,
@@ -68,7 +68,7 @@ import { buildEndPrompt as endPrompt } from "../../../src/cloudforest/managers/t
 import { tableSceneFor } from "./scene-fixture.mjs";
 import { storeFixture, storedSnapshot } from "./fixtures.mjs";
 import { readEnding } from "../../../src/cloudforest/managers/table/ending-summary.mjs";
-import { endReviews } from "../../../src/cloudforest/build/end-reviews.mjs";
+import { endReviews } from "../../../src/cloudforest/pages/end-reviews.mjs";
 import { REVIEW_ADDRESSES } from "../../../scripts/build/review-addresses.mjs";
 import { answerSourceRow } from "../../../src/cloudforest/engine/questions/source-topic.mjs";
 import { renderSourceLinks } from "../../../src/shared/views/sources/source-links.mjs";

@@ -12,7 +12,12 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, it } from "node:test";
-import { fixtureGit, makeTree, removeTrees } from "../checks/tree.mjs";
+import {
+	fixtureGit,
+	makeTree,
+	removeTrees,
+	writeFixtureSiteRegistry,
+} from "../checks/tree.mjs";
 
 const site = new URL("../../../", import.meta.url);
 after(removeTrees);
@@ -22,7 +27,7 @@ function scratchFixture() {
 		".gitignore": ".tmp/\nignored/\nreports/\n",
 		"package.json": { version: "1.0.0", scripts: { build: "node build.mjs" } },
 		"src/cloudsunset/pages.json": { pages: {} },
-		"src/cloudsunset/build.json": {},
+		"src/cloudsunset/pages/config.mjs": {},
 		"data/cloudsunset/register/index.json": { checkedOn: "2000-01-01" },
 		"dist/cloudsunset/index.html": "<title>Sunset</title>",
 		"src/subject.mjs": "export const answer = 7;",
@@ -40,6 +45,7 @@ function scratchFixture() {
       };
       syncBuiltinESMExports();`,
 	});
+	writeFixtureSiteRegistry(root);
 	cpSync(new URL("scripts/", site), join(root, "scripts"), { recursive: true });
 	cpSync(new URL("tests/lib/", site), join(root, "tests/lib"), {
 		recursive: true,

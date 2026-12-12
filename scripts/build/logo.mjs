@@ -1,5 +1,5 @@
 // A family logo for a masthead whose logo moves: the drawing inside the shared file
-// (src/shared/assets/logos/<name>.svg) as it stands, its comments, title and style dropped, its ids prefixed so
+// (the family’s assets/logos/<name>.svg) as it stands, its comments, title and style dropped, its ids prefixed so
 // they never meet the page's own, its white space between elements dropped. The site's drawing frames it and marks
 // the part that moves. A logo that stands still is the shared file itself, in an <img>.
 import { openSourceFiles } from "../repository/source-files.mjs";

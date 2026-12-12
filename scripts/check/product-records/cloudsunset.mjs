@@ -5,7 +5,7 @@ import { buildAddress } from "../../../src/shared/lib/addresses.mjs";
 import {
 	buildCardPagePath,
 	SUNSET_PAGE,
-} from "../../../src/cloudsoup/build/paths.mjs";
+} from "../../../src/cloudsoup/pages/paths.mjs";
 import { SERVICE_ICON_FILE } from "../../build/service-icon.mjs";
 import { isObject } from "./relations.mjs";
 import { serviceRef } from "./cloudsoup.mjs";

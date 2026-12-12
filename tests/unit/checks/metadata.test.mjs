@@ -130,7 +130,7 @@ describe("built metadata", () => {
 		const result = runCheck(
 			"metadata",
 			fixture('<meta charset="utf-8">', {
-				"src/cloudsunset/build.json": {},
+				"src/cloudsunset/pages/config.mjs": {},
 			}),
 			["cloudsunset"],
 		);
@@ -140,7 +140,7 @@ describe("built metadata", () => {
 
 	it("reports a missing build in the default scope when the product has a build registration", () => {
 		const html = '<meta charset="utf-8">';
-		const registration = { "src/cloudsunset/build.json": {} };
+		const registration = { "src/cloudsunset/pages/config.mjs": {} };
 		const result = runCheck("metadata", fixture(html, registration));
 		assert.equal(result.code, 1, result.stderr);
 		assert.deepEqual(result.lines, [

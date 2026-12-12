@@ -12,7 +12,7 @@ import {
 	SEAT_NUMBERS,
 } from "./table-page.mjs";
 import { pressNext, startGame, waitForReadyTable } from "./live-table.mjs";
-import { TABLE_LAYOUT } from "../../src/cloudforest/build/config.mjs";
+import { TABLE_LAYOUT } from "../../src/cloudforest/pages/page-settings.mjs";
 
 const WINDOWS = [
 	{ width: 1440, height: 900 },

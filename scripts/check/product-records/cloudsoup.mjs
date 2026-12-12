@@ -3,7 +3,7 @@ import { buildAddress } from "../../../src/shared/lib/addresses.mjs";
 import {
 	buildCardPagePath,
 	SUNSET_PAGE,
-} from "../../../src/cloudsoup/build/paths.mjs";
+} from "../../../src/cloudsoup/pages/paths.mjs";
 import { visitRecords } from "./relations.mjs";
 
 const PRODUCT = "cloudsoup";

@@ -2,8 +2,8 @@
 // the small home link.
 // The loading screen needs the mark before the table's controls are available.
 import { logoParts } from "../../../scripts/build/logo.mjs";
-import { T } from "../build/locales.mjs";
-import { drawing } from "../build/drawings.mjs";
+import { T } from "../pages/locales.mjs";
+import { drawing } from "../pages/drawings.mjs";
 import { warn } from "../../../scripts/build/problems.mjs";
 
 const LARGE_LOGO = 72;

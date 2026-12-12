@@ -7,8 +7,8 @@ import { lastCardGame } from "../../src/cloudforest/engine/games/scheduled-rules
 import { lastCardTable, shared } from "../unit/cloudforest/sheet-table.mjs";
 import { pixelsAt } from "../lib/pixels.mjs";
 import { boardView } from "../../src/cloudforest/views/table/board-view.mjs";
-import { siteWord } from "../../src/cloudforest/build/locales.mjs";
-import { TABLE_LAYOUT } from "../../src/cloudforest/build/config.mjs";
+import { siteWord } from "../../src/cloudforest/pages/locales.mjs";
+import { TABLE_LAYOUT } from "../../src/cloudforest/pages/page-settings.mjs";
 import { E } from "../../src/shared/lib/escape.mjs";
 import {
 	changeCover,

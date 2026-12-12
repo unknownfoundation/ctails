@@ -48,7 +48,7 @@ test("the register and the moved dial use the same translated months, date order
 		"../../../src/cloudsunset/views/page.mjs"
 	);
 	const { buildRegisterModel: stand } = await import(
-		"../../../src/cloudsunset/build/register-model.mjs"
+		"../../../src/cloudsunset/pages/register-model.mjs"
 	);
 	const day = "2027-03-31";
 	const html = page(day, stand(day));
@@ -109,7 +109,7 @@ test("the register and the moved dial use the same translated months, date order
 
 test("a missing register word fails by key", async () => {
 	const { readRawWord: raw, renderWord: word } = await import(
-		"../../../src/cloudsunset/build/locales.mjs"
+		"../../../src/cloudsunset/pages/locales.mjs"
 	);
 	for (const read of [raw, word])
 		assert.throws(() => read("missing.register"), /missing\.register/);

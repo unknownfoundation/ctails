@@ -29,8 +29,9 @@ import {
 import {
 	foldersOverlap,
 	CROSS_PRODUCT_OUTPUT,
-	PUBLIC_PRODUCTS,
 	ROOT,
+	readSiteBuild,
+	readSiteRegistry,
 	resolveScratchParent,
 } from "./places.mjs";
 import { buildProduct } from "./product.mjs";
@@ -110,17 +111,15 @@ function checkPartIndexes(dist, parts, budgets) {
 	}
 }
 
-function collect(root) {
+function collect(root, products, sourceFolder) {
 	const dist = join(root, "dist");
-	for (const product of PUBLIC_PRODUCTS) {
-		const app = join(root, "src", product);
+	for (const product of products) {
+		const app = join(root, sourceFolder, product);
 		const home = requireFile(join(dist, product, "index.html"), "product home");
 		const { pages } = JSON.parse(
 			openSourceFiles(root).read(join(app, "pages.json"), "utf8"),
 		);
-		const manifest = JSON.parse(
-			openSourceFiles(root).read(join(app, "build.json"), "utf8"),
-		);
+		const manifest = readSiteBuild(product, root);
 		const { scripts, styles } = manifest;
 		const parts = resolveParts(root, product, manifest.parts);
 		for (const output of [scripts, styles]) {
@@ -144,9 +143,9 @@ function collect(root) {
 		if (product === "cloudballoon") checkBalloonCatalogue(app, home);
 	}
 	const shared = [...files(dist, CROSS_PRODUCT_OUTPUT)].length;
-	const sources = [...PUBLIC_PRODUCTS, CROSS_PRODUCT_OUTPUT].flatMap(
-		(folder) => [...files(dist, folder)],
-	);
+	const sources = [...products, CROSS_PRODUCT_OUTPUT].flatMap((folder) => [
+		...files(dist, folder),
+	]);
 	return { sources, shared };
 }
 
@@ -162,7 +161,7 @@ function inventory(folder) {
 function checkDestination(
 	folder,
 	output,
-	{ allowStale = false, allowPartial = false } = {},
+	{ allowStale = false, partialProducts } = {},
 ) {
 	if (!lstatSync(folder).isDirectory())
 		throw new Error(
@@ -173,11 +172,11 @@ function checkDestination(
 		const manifest = join(folder, OWNERSHIP);
 		if (!lstatSync(manifest, { throwIfNoEntry: false })?.isFile()) {
 			if (
-				allowPartial &&
+				partialProducts &&
 				readdirSync(folder, { withFileTypes: true }).every(
 					(entry) =>
 						entry.isDirectory() &&
-						[...PUBLIC_PRODUCTS, CROSS_PRODUCT_OUTPUT].includes(entry.name),
+						[...partialProducts, CROSS_PRODUCT_OUTPUT].includes(entry.name),
 				)
 			)
 				return;
@@ -217,9 +216,9 @@ function withLock(out, operation) {
 	}
 }
 
-function completeSite(root) {
+function completeSite(root, products, sourceFolder) {
 	const dist = join(root, "dist");
-	const { sources, shared } = collect(root);
+	const { sources, shared } = collect(root, products, sourceFolder);
 	const agents = readRobotsAgents(root);
 	writeFileSync(
 		join(dist, "index.html"),
@@ -227,42 +226,51 @@ function completeSite(root) {
 	);
 	writeFileSync(join(dist, "robots.txt"), renderRobotsFile(agents));
 	writeFileSync(join(dist, OWNERSHIP), JSON.stringify(inventory(dist)) + "\n");
-	return `site: ${PUBLIC_PRODUCTS.length} products, ${shared} shared files, ${sources.length + 3} files total`;
+	return `site: ${products.length} products, ${shared} shared files, ${sources.length + 3} files total`;
 }
 
 export function assembleSite(root, output) {
 	root = resolve(root);
+	const { SITES: sites, SOURCE_FOLDER: sourceFolder } = readSiteRegistry(root);
+	const products = Object.keys(sites);
 	const out = resolve(output);
 	const dist = join(root, "dist");
 	if (
 		out !== dist &&
-		(foldersOverlap(out, dist) || foldersOverlap(out, join(root, "src")))
+		(foldersOverlap(out, dist) || foldersOverlap(out, join(root, sourceFolder)))
 	) {
 		throw new Error(`output overlaps a product build or source: ${output}`);
 	}
 	return withLock(dist, () => {
-		if (existsSync(dist)) checkDestination(dist, dist, { allowPartial: true });
-		if (out === dist) return completeSite(root);
-		return withLock(out, () => assembleOutput(root, out, output));
+		if (existsSync(dist))
+			checkDestination(dist, dist, { partialProducts: products });
+		if (out === dist) return completeSite(root, products, sourceFolder);
+		return withLock(out, () =>
+			assembleOutput(root, out, output, products, sourceFolder),
+		);
 	});
 }
 
 // Preserve the previous complete output if any product or the final validation fails.
 function buildSite(root) {
+	const { SITES: sites, SOURCE_FOLDER: sourceFolder } = readSiteRegistry(root);
+	const products = Object.keys(sites);
 	const dist = join(root, "dist");
 	return withLock(dist, () => {
 		const existing = lstatSync(dist, { throwIfNoEntry: false });
 		if (existing)
-			checkDestination(dist, dist, { allowStale: true, allowPartial: true });
+			checkDestination(dist, dist, {
+				allowStale: true,
+				partialProducts: products,
+			});
 		const scratch = mkdtempSync(join(resolveScratchParent(root), "build-"));
 		const previous = join(scratch, "previous");
 		let completed = false;
 		try {
 			if (existing) renameSync(dist, previous);
 			try {
-				for (const product of [...PUBLIC_PRODUCTS].sort())
-					buildProduct(root, product);
-				const summary = completeSite(root);
+				for (const product of products.toSorted()) buildProduct(root, product);
+				const summary = completeSite(root, products, sourceFolder);
 				completed = true;
 				return summary;
 			} catch (error) {
@@ -279,12 +287,16 @@ function buildSite(root) {
 }
 
 export function rebuildProduct(root, product) {
+	const products = Object.keys(readSiteRegistry(root).SITES);
 	const dist = join(root, "dist");
 	return withLock(dist, () => {
 		const needsFullBuild =
 			existsSync(join(dist, OWNERSHIP)) || existsSync(join(dist, product));
 		if (existsSync(dist))
-			checkDestination(dist, dist, { allowStale: true, allowPartial: true });
+			checkDestination(dist, dist, {
+				allowStale: true,
+				partialProducts: products,
+			});
 		buildProduct(root, product);
 		if (needsFullBuild)
 			writeFileSync(
@@ -294,9 +306,9 @@ export function rebuildProduct(root, product) {
 	});
 }
 
-function assembleOutput(root, out, output) {
+function assembleOutput(root, out, output, products, sourceFolder) {
 	if (lstatSync(out, { throwIfNoEntry: false })) checkDestination(out, output);
-	const { sources, shared } = collect(resolve(root));
+	const { sources, shared } = collect(root, products, sourceFolder);
 	const agents = readRobotsAgents(root);
 	const work = mkdtempSync(join(dirname(out), ".site-"));
 	const next = join(work, "next");
@@ -331,7 +343,7 @@ function assembleOutput(root, out, output) {
 		if (!lstatSync(previous, { throwIfNoEntry: false }))
 			rmSync(work, { recursive: true });
 	}
-	return `site: ${PUBLIC_PRODUCTS.length} products, ${shared} shared files, ${sources.length + 3} files total`;
+	return `site: ${products.length} products, ${shared} shared files, ${sources.length + 3} files total`;
 }
 
 if (

@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 import { registryDocs } from "../../../scripts/generate/docs.mjs";
+import { writeFixtureSiteRegistry } from "../../lib/site-registry.mjs";
 import { fixtureGit, makeTree, removeTrees } from "../checks/tree.mjs";
 
 const products = ["cloudballoon", "cloudforest", "cloudsoup", "cloudsunset"];
@@ -28,6 +29,7 @@ describe("generated product guides", () => {
 			cpSync(new URL("scripts/", root), join(fixture, "scripts"), {
 				recursive: true,
 			});
+			writeFixtureSiteRegistry(fixture);
 			fixtureGit(fixture, "init", "--quiet");
 			const guide = join(fixture, "docs/local/assets.md");
 			assert.equal(existsSync(guide), false);

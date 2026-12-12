@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildRankFactsFromBands as ranksFromBands } from "../../../src/cloudforest/engine/deck/deck-vocabulary.mjs";
-import { readForest } from "../../../src/cloudforest/build/content.mjs";
-import { buildPrintedCard as printedCard } from "../../../src/cloudforest/build/page-data.mjs";
+import { readForest } from "../../../src/cloudforest/pages/content.mjs";
+import { buildPrintedCard as printedCard } from "../../../src/cloudforest/pages/page-data.mjs";
 import { card as paintCard } from "../../../src/cloudforest/views/table/card.mjs";
-import { buildAreaCardRecords } from "../../../src/cloudforest/build/game-data.mjs";
+import { buildAreaCardRecords } from "../../../src/cloudforest/pages/game-data.mjs";
 
 const DECK = readForest();
 const BANDS = [

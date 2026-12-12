@@ -1,4 +1,5 @@
 // RULE SCOPE EARN FILE ASSERT TWIN DOUBLE DETERMINISM HONEST RUN
+import { readSiteBuild } from "../../../scripts/build/places.mjs";
 import {
 	parseScript,
 	scriptNodes,
@@ -27,17 +28,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { runInNewContext } from "node:vm";
-import { buildAreaCardRecords } from "../../../src/cloudforest/build/game-data.mjs";
+import { buildAreaCardRecords } from "../../../src/cloudforest/pages/game-data.mjs";
 import {
 	forest,
 	buildPrintedCard as printedCard,
-} from "../../../src/cloudforest/build/page-data.mjs";
+} from "../../../src/cloudforest/pages/page-data.mjs";
 import * as cardTemplate from "../../../src/cloudforest/views/table/card.mjs";
 
 import { focusAfterTableAction } from "../../../src/cloudforest/managers/table/table-focus.mjs";
 import { boardView } from "../../../src/cloudforest/views/table/board-view.mjs";
 import { lastCardBoard } from "../../../src/cloudforest/views/table/last-card-board.mjs";
-import { siteWord } from "../../../src/cloudforest/build/locales.mjs";
+import { siteWord } from "../../../src/cloudforest/pages/locales.mjs";
 import { suitWord } from "../../../src/cloudforest/engine/deck/deck-vocabulary.mjs";
 import { questionCardEffect } from "../../../src/cloudforest/engine/games/last-card-effect.mjs";
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
@@ -150,7 +151,7 @@ describe("The playing table at the page boundary", () => {
 	it("all four games install one engine session and one set of lifecycle listeners", () => {
 		const files = browserModulePaths(
 			ROOT,
-			JSON.parse(read("build.json")).scripts.entry,
+			readSiteBuild("cloudforest").scripts.entry,
 		).filter((p) => p.startsWith("src/cloudforest/"));
 		const calls = files.flatMap((path) =>
 			[

@@ -7,7 +7,7 @@ import { makeTree, removeTrees, runCheck } from "./tree.mjs";
 after(removeTrees);
 
 it("refuses an imported extensionless module, without refusing JSON imports", () => {
-	const target = "src/cloudsoup/build/search-index";
+	const target = "src/cloudsoup/pages/search-index";
 	for (const extension of ["", ".mjs"]) {
 		const root = makeTree({
 			"scripts/build/index.mjs": `import '../../${target}${extension}'; import settings from '../../package.json' with { type: 'json' };`,
@@ -26,7 +26,7 @@ it("refuses an imported extensionless module, without refusing JSON imports", ()
 });
 
 for (const module of [
-	"src/cloudsoup/build/search-index",
+	"src/cloudsoup/pages/search-index",
 	"src/cloudsoup/reference-page",
 	"scripts/build/index",
 	"scripts/retained",

@@ -1,8 +1,8 @@
 // List every source once, in the order in which the card first uses it.
 import { renderSourceAddress } from "../../../shared/views/sources/source-address-link.mjs";
-import { escapeHtmlValue, makeDomId } from "../../build/field-markup.mjs";
-import { renderLabelledWord, readRawWord } from "../../build/locales.mjs";
-import { prepareSourceList } from "../../build/sources.mjs";
+import { escapeHtmlValue, makeDomId } from "../../pages/field-markup.mjs";
+import { renderLabelledWord, readRawWord } from "../../pages/locales.mjs";
+import { prepareSourceList } from "../../pages/sources.mjs";
 import { renderDetailSection } from "./section.mjs";
 
 function renderSourceList(

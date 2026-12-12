@@ -2,10 +2,10 @@
 // follows the sun) and, beside it, in a place of its own, the button that brings back the day of the check: it names
 // where it leads in words and the day only to a screen reader (the plate's date names the day shown); hidden until the
 // page's script shows it.
-import { WINDOW_SPAN_DAYS, WINDOW_START } from "../../build/register-model.mjs";
+import { WINDOW_SPAN_DAYS, WINDOW_START } from "../../pages/register-model.mjs";
 import { countDaysBetween } from "../../chronology/calendar.mjs";
 import { formatDayMonthYear, renderRewritableDay } from "./date-text.mjs";
-import { renderLabelledWord, renderWord } from "../../build/locales.mjs";
+import { renderLabelledWord, renderWord } from "../../pages/locales.mjs";
 
 function renderDateDial(checkedOn) {
 	const caption = renderLabelledWord("dial.caption", {

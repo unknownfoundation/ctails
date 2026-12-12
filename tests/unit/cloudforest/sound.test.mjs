@@ -7,7 +7,7 @@ import "../../../src/cloudforest/managers/scene/table-motion.mjs";
 import {
 	CONFIG as sharedConfig,
 	DECK,
-} from "../../../src/cloudforest/build/config.mjs";
+} from "../../../src/cloudforest/pages/page-settings.mjs";
 import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -16,7 +16,7 @@ import { runInNewContext } from "node:vm";
 import { soundScript } from "../../../scripts/build/sound.mjs";
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
-import { findGameRules as rules } from "../../../src/cloudforest/build/rules.mjs";
+import { findGameRules as rules } from "../../../src/cloudforest/pages/rules.mjs";
 import { dealFlights } from "./deal-flights.mjs";
 import { card, makeSeats } from "./fixtures.mjs";
 

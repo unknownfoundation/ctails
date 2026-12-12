@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
 import { countSeatAnswers } from "../../../src/cloudforest/engine/questions/answer-counts.mjs";
-import { CONFIG, DECK } from "../../../src/cloudforest/build/config.mjs";
-import { findGameRules as rules } from "../../../src/cloudforest/build/rules.mjs";
+import { CONFIG, DECK } from "../../../src/cloudforest/pages/page-settings.mjs";
+import { findGameRules as rules } from "../../../src/cloudforest/pages/rules.mjs";
 import {
 	admitQuestions,
 	findQuestionCandidates as questionCandidates,

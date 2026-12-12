@@ -2,11 +2,22 @@
 import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+	cpSync,
+	mkdirSync,
+	readFileSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderScreenStyles } from "../../../scripts/build/css.mjs";
-import { makeTree, removeTrees, runCheck } from "../checks/tree.mjs";
+import {
+	makeTree,
+	removeTrees,
+	runCheck,
+	writeFixtureSiteRegistry,
+} from "../checks/tree.mjs";
 
 const tool = fileURLToPath(
 	new URL("../../../scripts/inventory/weight-by-kind.mjs", import.meta.url),
@@ -21,6 +32,12 @@ function makeDeliveryTree(files) {
 	cpSync(new URL("../../../scripts/", import.meta.url), join(root, "scripts"), {
 		recursive: true,
 	});
+	symlinkSync(
+		new URL("../../../node_modules", import.meta.url),
+		join(root, "node_modules"),
+		"dir",
+	);
+	writeFixtureSiteRegistry(root);
 	return root;
 }
 
@@ -130,13 +147,17 @@ describe("weight by kind", () => {
 			'<link rel="stylesheet" href="main.css"><link rel="stylesheet" href="unlisted.css">';
 		const unlisted =
 			"/* ---------- src/soup/components/old.css ---------- */\na{color:red}";
-		const css =
-			"/* Built stylesheet; not edited by hand. */\n@layer soup;\n" +
-			`\n@layer soup {\n${firstSource}\n}\n\n@layer soup {\n${secondSource}\n}\n`;
+		const css = "@layer soup;\n@layer soup {\na{color:red}b{color:#00f}\n}\n";
 		const root = makeDeliveryTree({
-			[`${app}/build.json`]: {
-				styles: { files: [first, second], layer: "soup", out: "soup/main.css" },
+			[`${app}/pages/config.mjs`]: {
+				styles: {
+					entry: `${app}/styles/app.css`,
+					layer: "soup",
+					out: "soup/main.css",
+				},
 			},
+			[`${app}/styles/app.css`]:
+				'@import "../components/first.css";\n@import "../components/second.css";',
 			[first]: firstSource,
 			[second]: secondSource,
 			[`dist/soup/index.html`]: html,
@@ -217,7 +238,7 @@ describe("weight by kind", () => {
 	});
 
 	for (const file of ["components.css", "screens.css", "table.css"]) {
-		it(`reports the delivered ${file} bytes in the first-load total`, () => {
+		it(`reports the delivered ${file} bytes in the first-load total`, async () => {
 			const app = "src/cloudforest";
 			const first = "src/shared/views/controls/button.css";
 			const second = `${app}/components/shared/page/page.css`;
@@ -225,22 +246,24 @@ describe("weight by kind", () => {
 			const secondSource = "main{background:blue}";
 			const manifest = {
 				styles: {
-					files: [],
+					entry: "src/cloudforest/styles/app.css",
 					layer: "cloud",
 					out: "cloudforest/cloudforest.css",
 				},
-				screenStyles: { [file]: [first, second] },
+				screenStyles: { [file]: `${app}/styles/${file}` },
 			};
 			const html = `<link rel="stylesheet" href="${file}">`;
 			const root = makeDeliveryTree({
-				[`${app}/build.json`]: manifest,
+				[`${app}/pages/config.mjs`]: manifest,
+				[`${app}/styles/${file}`]:
+					'@import "../../shared/views/controls/button.css";\n@import "../components/shared/page/page.css";',
 				[first]: firstSource,
 				[second]: secondSource,
 				[`dist/cloudforest/index.html`]: html,
 			});
 			const dist = join(root, "dist/cloudforest");
 			mkdirSync(dist, { recursive: true });
-			const sheets = renderScreenStyles(manifest, root);
+			const sheets = await renderScreenStyles(manifest, root);
 			assert.deepEqual(
 				sheets.map(([name]) => name),
 				[file],
@@ -271,7 +294,7 @@ describe("weight by kind", () => {
 	}
 
 	for (const containingProduct of ["cloudforest", "cloudsunset"]) {
-		it(`reports the delivered Forest stylesheet bytes from ${containingProduct}'s page`, () => {
+		it(`reports the delivered Forest stylesheet bytes from ${containingProduct}'s page`, async () => {
 			const forest = "src/cloudforest";
 			const first = "src/shared/views/controls/button.css";
 			const second = `${forest}/components/shared/page/page.css`;
@@ -279,19 +302,21 @@ describe("weight by kind", () => {
 			const secondSource = "main{background:blue}";
 			const manifest = {
 				styles: {
-					files: [],
+					entry: "src/cloudforest/styles/app.css",
 					layer: "cloud",
 					out: "cloudforest/cloudforest.css",
 				},
-				screenStyles: { "table.css": [first, second] },
+				screenStyles: { "table.css": `${forest}/styles/table.css` },
 			};
 			const html = '<link rel="stylesheet" href="../cloudforest/table.css">';
 			const page = `dist/${containingProduct}/index.html`;
 			const root = makeDeliveryTree({
-				[`${forest}/build.json`]: manifest,
-				"src/cloudsunset/build.json": {
+				[`${forest}/pages/config.mjs`]: manifest,
+				[`${forest}/styles/table.css`]:
+					'@import "../../shared/views/controls/button.css";\n@import "../components/shared/page/page.css";',
+				"src/cloudsunset/pages/config.mjs": {
 					styles: {
-						files: ["src/cloudsunset/sunset.css"],
+						entry: "src/cloudsunset/styles/app.css",
 						layer: "cloud",
 						out: "cloudsunset/sunset.css",
 					},
@@ -303,7 +328,7 @@ describe("weight by kind", () => {
 			});
 			const dist = join(root, "dist/cloudforest");
 			mkdirSync(dist, { recursive: true });
-			const [[file, css]] = renderScreenStyles(manifest, root);
+			const [[file, css]] = await renderScreenStyles(manifest, root);
 			writeFileSync(join(dist, file), css);
 			build(root, "dist", containingProduct);
 			const run = spawnSync(process.execPath, [tool, join(root, page)], {

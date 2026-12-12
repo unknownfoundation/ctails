@@ -73,10 +73,7 @@ describe("FR.16 answered card history", () => {
 	});
 
 	it("checks converted top-level entry scripts of both converted sites", () => {
-		const paths = [
-			"src/cloudsoup/start-page.mjs",
-			"src/cloudsunset/register-page.mjs",
-		];
+		const paths = ["src/cloudsoup/app.mjs", "src/cloudsunset/app.mjs"];
 		const root = makeTree({
 			...Object.fromEntries(
 				paths.map((path) => [path, "const clearAnswered = true;"]),

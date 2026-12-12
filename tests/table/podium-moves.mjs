@@ -1,8 +1,8 @@
 // Plan a winning review deal so the keyboard sweep spends each press on a legal move.
 import assert from "node:assert/strict";
-import { forest, ruleBook } from "../../src/cloudforest/build/page-data.mjs";
-import { buildReviewTable as frozenTable } from "../../src/cloudforest/build/table-reviews.mjs";
-import { buildCollectReviewPosition } from "../../src/cloudforest/build/collect-review.mjs";
+import { forest, ruleBook } from "../../src/cloudforest/pages/page-data.mjs";
+import { buildReviewTable as frozenTable } from "../../src/cloudforest/pages/table-reviews.mjs";
+import { buildCollectReviewPosition } from "../../src/cloudforest/pages/collect-review.mjs";
 import { collectGame as collect } from "../../src/cloudforest/engine/games/game-collect.mjs";
 import { lastCardGame } from "../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { createTableEngine as tableEngine } from "../../src/cloudforest/engine/table.mjs";

@@ -1,6 +1,6 @@
 // The sun: its disc, the small cloud that crosses it on a miss, and its rays, twelve flat wedges folded behind the
 // disc that open once and turn a twelfth on a right answer.
-import { drawing } from "../../build/drawings.mjs";
+import { drawing } from "../../pages/drawings.mjs";
 
 // the drawing's geometry, in the sun's own 200 units: the rays round its centre, each a wedge from its tip out at
 // RAY_TIP to its foot at RAY_FOOT, RAY_HALF_WIDTH to each side of its line, one every RAY_EVERY

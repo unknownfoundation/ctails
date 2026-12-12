@@ -3,6 +3,7 @@
 // line. A check holds a site only once the site is on the check's own list, `scripts/check/<check>/sites.json`; with
 // the list empty the check still runs its planted pages and says it held no site. `--dry` reads the named site, or every
 // site, though the list does not hold it: the count before a site joins the list.
+import { readPageSettings } from "../build/places.mjs";
 import { localeNamespace } from "../build/words.mjs";
 import { join, relative } from "node:path";
 import { readdirSync } from "node:fs";
@@ -155,12 +156,16 @@ function readDelivery(asked, findings) {
 // The build writes each registration to dist/<out>/<name>.js. Its source can live elsewhere.
 export function readParts(site, assets, markup, context, findings) {
 	const app = join(ROOT, "src", site);
-	const config = join(app, "build.json");
+	const config = join(app, "pages/config.mjs");
 	const documents = [];
 	let count = 0;
 	const registrations = new Map();
 	try {
-		const parts = resolveParts(ROOT, site, JSON.parse(read(config)).parts);
+		const parts = resolveParts(
+			ROOT,
+			site,
+			readPageSettings(config, ROOT).parts,
+		);
 		if (parts === undefined) return { documents, count, registrations };
 		if (!parts?.out || !Array.isArray(parts.files) || !parts.files.length)
 			throw new Error("invalid parts declaration");

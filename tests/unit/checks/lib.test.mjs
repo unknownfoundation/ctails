@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
+import { SITE_REGISTRY_PATH } from "../../../scripts/build/places.mjs";
 import { runCheck } from "./tree.mjs";
 
 function repository(t, files, tracked) {
@@ -47,6 +48,7 @@ describe("the source population of repository checks", () => {
 		const root = repository(
 			t,
 			{
+				".git/info/exclude": "excluded/\n" + SITE_REGISTRY_PATH + "\n",
 				...Object.fromEntries(paths.map((path) => [path, marker])),
 				"src/shared/config/robots-agents.json": '{"allowed": []}',
 				"dist/index.html": "<html><head></head><body></body></html>",

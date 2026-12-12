@@ -18,6 +18,7 @@ import {
 	scriptNodes,
 } from "../../../scripts/check/script/program.mjs";
 import { copySourceFiles, makeTree, removeTrees, runCheck } from "./tree.mjs";
+import { writeFixtureSiteRegistry } from "../../lib/site-registry.mjs";
 
 const manifest = JSON.parse(
 	readFileSync(new URL("../../../package.json", import.meta.url), "utf8"),
@@ -188,6 +189,7 @@ function acceptancePlan(acceptSource, soupFiles) {
 	const root = makeTree({
 		...sources,
 		"scripts/test/accept.mjs": acceptSource,
+		"src/cloudsoup/pages/config.mjs": {},
 		...Object.fromEntries(soupFiles.map((path) => [path, testSource(path)])),
 		"tests/unit/shared/reading.test.mjs": testSource("shared reading"),
 		"tests/unit/cloudsunset/nested/register.test.mjs":
@@ -324,6 +326,7 @@ for (const hasPublishedBuild of [true, false]) {
 				before.filter(([, contents]) => contents !== null).length,
 				hasPublishedBuild ? distributions.length : 0,
 			);
+			writeFixtureSiteRegistry(root, { includeAllSites: true });
 			const run = spawnSync("npm", ["run", "test:suite", "--", "build"], {
 				cwd: root,
 				encoding: "utf8",
@@ -378,6 +381,7 @@ it("a failed build restores every prior distribution and publication file", () =
 		"tests/unit/probes/review.build.mjs": testSource(buildTitle),
 	});
 	cpSync(new URL("scripts/", site), join(root, "scripts"), { recursive: true });
+	writeFixtureSiteRegistry(root, { includeAllSites: true });
 	const env = { ...process.env };
 	delete env.NODE_TEST_CONTEXT;
 	delete env.SITE_TEST_BUILD_READY;
@@ -424,6 +428,10 @@ it("RR.01 reuses a prepared review build and refuses prepared publication output
 				prepared: "",
 				"scripts/build/sound.mjs": readFileSync(
 					new URL("scripts/build/sound.mjs", site),
+					"utf8",
+				),
+				"scripts/build/bundle-settings.mjs": readFileSync(
+					new URL("scripts/build/bundle-settings.mjs", site),
 					"utf8",
 				),
 				"scripts/build/browser-bundle.mjs": readFileSync(

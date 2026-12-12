@@ -3,6 +3,7 @@
 //   node scripts/check/weight.mjs [<site>] [--root=<folder>]
 // Includes stylesheets' imports and url() resources. Fonts, lazy images and resources requested later by script are excluded.
 // Weigh each declared loader part separately against the default budget. Site exceptions apply to first loads only.
+import { readPageSettings } from "../build/places.mjs";
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -45,10 +46,10 @@ for (const site of APPS) {
 	const pages = walk(join(dist, site), (name) => name.endsWith(".html"));
 	pagesRead += pages.length;
 	if (held.has(site)) heldPages += pages.length;
-	const manifest = join(ROOT, "src", site, "build.json");
+	const manifest = join(ROOT, "src", site, "pages/config.mjs");
 	const parts =
 		pathExists(manifest) &&
-		resolveParts(ROOT, site, JSON.parse(read(manifest)).parts);
+		resolveParts(ROOT, site, readPageSettings(manifest, ROOT).parts);
 	if (held.has(site) && parts) {
 		for (const { name } of parts.files) {
 			const file = join(dist, parts.out, name + ".js");

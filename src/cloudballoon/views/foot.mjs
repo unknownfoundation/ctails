@@ -2,8 +2,8 @@
 // the foot into the sky's lightest band), its words the family's, filled here so the page reads the same without a
 // script, and its button the page's own quiet button that opens "About this page" once the script is there.
 import { foot as siteFoot, sceneOf } from "../../../scripts/build/foot.mjs";
-import { ABOUT, L, T, used } from "../build/locales.mjs";
-import { drawing } from "../build/drawings.mjs";
+import { ABOUT, L, T, used } from "../pages/locales.mjs";
+import { drawing } from "../pages/drawings.mjs";
 
 const renderFoot = (buildStamp) =>
 	siteFoot({

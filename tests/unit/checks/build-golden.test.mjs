@@ -18,6 +18,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import { describe, it } from "node:test";
+import { writeFixtureSiteRegistry } from "../../lib/site-registry.mjs";
 import {
 	compareGolden,
 	distributionRoots,
@@ -90,6 +91,7 @@ describe("build golden", () => {
 
 	it("CB.10 reports differences and a missing golden without failing test mode", (t) => {
 		const root = build(t);
+		writeFixtureSiteRegistry(root);
 		const source = new URL("../../../scripts/", import.meta.url);
 		mkdirSync(join(root, "scripts/test"), { recursive: true });
 		mkdirSync(join(root, "scripts/build"), { recursive: true });
@@ -133,6 +135,7 @@ describe("build golden", () => {
 		const repository = mkdtempSync(join(tmpdir(), "build-golden-repository-"));
 		t.after(() => rmSync(repository, { recursive: true, force: true }));
 		const site = join(repository, "src/site");
+		writeFixtureSiteRegistry(site);
 		const scripts = new URL("../../../scripts/", import.meta.url);
 		for (const path of ["build/places.mjs", "test/build-golden.mjs"]) {
 			mkdirSync(join(site, "scripts", path.split("/")[0]), { recursive: true });
@@ -196,6 +199,7 @@ function comparisonRepository(t) {
 	const scratch = join(folder, "scratch");
 	const temporary = join(folder, "temporary");
 	for (const path of [repository, scratch, temporary]) mkdirSync(path);
+	writeFixtureSiteRegistry(repository);
 
 	const scripts = new URL("../../../scripts/", import.meta.url);
 	for (const path of ["build/places.mjs", "test/build-golden.mjs"]) {

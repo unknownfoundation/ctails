@@ -1,8 +1,8 @@
 // The public page projections that remain after the gallery moved to engine positions.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import * as page from "../../../src/cloudforest/build/page-data.mjs";
-import * as content from "../../../src/cloudforest/build/content.mjs";
+import * as page from "../../../src/cloudforest/pages/page-data.mjs";
+import * as content from "../../../src/cloudforest/pages/content.mjs";
 
 describe("Forest page data", () => {
 	it("retires the unused service-name and Collect review exports", () => {

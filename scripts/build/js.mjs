@@ -1,6 +1,6 @@
 // Bundle a product module entry into one classic script for file and HTTP visits.
 //   node scripts/build/js.mjs <site>
-import { openSourceFiles } from "../repository/source-files.mjs";
+import { readSiteBuild } from "./places.mjs";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,14 +9,10 @@ import { productPageBundle } from "./page-script.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const site = process.argv[2];
-const buildPath = site && join(ROOT, "src", site, "build.json");
-const list =
-	buildPath &&
-	openSourceFiles().exists(buildPath) &&
-	JSON.parse(openSourceFiles().read(buildPath, "utf8")).scripts;
+const list = readSiteBuild(site)?.scripts;
 if (!list) {
 	console.error(
-		'usage: node scripts/build/js.mjs <site> (src/<site>/build.json, its "scripts")',
+		"usage: node scripts/build/js.mjs <site> (a site with a browser entry)",
 	);
 	process.exit(2);
 }

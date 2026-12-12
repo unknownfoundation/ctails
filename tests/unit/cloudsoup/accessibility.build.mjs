@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { runInNewContext } from "node:vm";
 import { moduleBody } from "../tests-lib/browser-module.mjs";
 import { parse, walk, lineage, textOf } from "../../../scripts/check/html.mjs";
-import { buildSearchIndex as searchIndex } from "../../../src/cloudsoup/build/search-index.mjs";
+import { buildSearchIndex as searchIndex } from "../../../src/cloudsoup/pages/search-index.mjs";
 
 const read = (path) =>
 	readFileSync(resolveSourceUrl("src/cloudsoup/" + path), "utf8");

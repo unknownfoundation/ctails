@@ -9,7 +9,7 @@ import { renderSourceLinks } from "../../../src/shared/views/sources/source-link
 import { choiceFace } from "../../../src/shared/views/controls/choice-face.mjs";
 import { questionView } from "../../../src/cloudballoon/views/quiz/question-view.mjs";
 import { reportView } from "../../../src/cloudballoon/views/quiz/report-view.mjs";
-import { renderField } from "../../../src/cloudsoup/build/field-markup.mjs";
+import { renderField } from "../../../src/cloudsoup/pages/field-markup.mjs";
 
 const AREA_ID = /^[a-z][a-z0-9-]*$/;
 const CARD_ID = /^[a-z0-9][a-z0-9/-]*\/[a-z0-9:/.-]+#[a-z0-9-]+$/;

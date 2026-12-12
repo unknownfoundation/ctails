@@ -1,12 +1,12 @@
 // The question card in static reading order, also used as the live card's shell.
 import { escapeHtml as E } from "../../../shared/lib/escape.mjs";
-import { L, T, say } from "../../build/locales.mjs";
+import { L, T, say } from "../../pages/locales.mjs";
 import { fillMarkup, labelAttributes } from "../marked-words.mjs";
-import { prepareReadingQuestion } from "../../build/reading-question.mjs";
+import { prepareReadingQuestion } from "../../pages/reading-question.mjs";
 import {
 	REVIEW_QUESTIONS,
 	SERVICES_BY_CARD_KEY,
-} from "../../build/read-catalogue.mjs";
+} from "../../pages/read-catalogue.mjs";
 import { renderSourceLinks } from "../../../shared/views/sources/source-links.mjs";
 import { questionView } from "./question-view.mjs";
 import { choiceFace } from "../../../shared/views/controls/choice-face.mjs";

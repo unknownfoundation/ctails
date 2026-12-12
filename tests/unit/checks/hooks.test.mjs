@@ -1,6 +1,6 @@
 // Unit tests of the hooks check (scripts/check/hooks.mjs), on made trees. Claims, from its header:
 //   1. A script whose hooks are each written once ends green on `N script parts read, N hooks read, 0 findings`.
-//   2. A tree whose build.json lists no script part ends red with the reason.
+//   2. A tree whose pages/config.mjs lists no script part ends red with the reason.
 //   3. A hook that two places query is a finding naming the hook and the parts.
 //   4. A hook named only in a comment is no hook.
 import { describe, it, after } from "node:test";
@@ -12,7 +12,7 @@ const feature = (source) =>
 	'import "./core.mjs"; export function startPage() {' + source + "}";
 const tree = (changes = {}) =>
 	makeTree({
-		"src/soup/build.json": BUILD,
+		"src/soup/pages/config.mjs": BUILD,
 		"src/soup/features/core.mjs":
 			"export function core() { const find = $('#find'); }",
 		"src/soup/features/find.mjs": feature("const panel = $('.panel');"),
@@ -68,12 +68,15 @@ describe("hooks check", () => {
 		);
 	});
 
-	it("ends red, naming the reason, where no build.json lists a script part", () => {
-		const result = runCheck("hooks", makeTree({ "src/soup/build.json": {} }));
+	it("ends red, naming the reason, where no pages/config.mjs lists a script part", () => {
+		const result = runCheck(
+			"hooks",
+			makeTree({ "src/soup/pages/config.mjs": {} }),
+		);
 		assert.equal(result.code, 1);
 		assert.ok(
 			result.lines.includes(
-				"hooks: read no script parts: no build.json lists a script part",
+				"hooks: read no script parts: no pages/config.mjs lists a script part",
 			),
 		);
 	});

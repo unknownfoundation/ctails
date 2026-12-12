@@ -2,8 +2,8 @@
 // one row, centred, stacked on a phone): the two lines, the maker (a new tab), and "About this page" (a button where
 // the script is; on the deck's sheet a link to the page that holds the dialog). Its words are the family's one text.
 import { foot as siteFoot, sceneOf } from "../../../scripts/build/foot.mjs";
-import { T, ABOUT, used, wordSpan } from "../build/locales.mjs";
-import { drawing } from "../build/drawings.mjs";
+import { T, ABOUT, used, wordSpan } from "../pages/locales.mjs";
+import { drawing } from "../pages/drawings.mjs";
 
 const ABOUT_PAGE = "index.html#about";
 

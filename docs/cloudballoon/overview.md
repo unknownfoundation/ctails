@@ -22,6 +22,6 @@ Edit Balloon’s labels in its locale namespaces. The [interface words reference
 |---|---|
 | [App locales](../../src/cloudballoon/locales/) | Edit setup, question, verdict and report text. |
 | [Page registry](../../src/cloudballoon/pages.json) | Set the review parameters and examples. |
-| [Build manifest](../../src/cloudballoon/build.json) | Set the resources included in the product build. |
+| `src/cloudballoon/pages/config.mjs` | Set the resources included in the product build. |
 
 Build-time readers give the components the catalogue and review examples. The browser loads area parts for play. The [Development Structure](../development/structure.md) explain the product’s build and source layout. See [Build](../development/build.md) for the product’s build and output.

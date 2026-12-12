@@ -9,10 +9,10 @@ import {
 	QUESTION_POOL as pool,
 	REVIEW_CASES_BY_STATE as reviewCases,
 	SERVICES_BY_CARD_KEY as SERVICES,
-} from "../../../src/cloudballoon/build/read-catalogue.mjs";
+} from "../../../src/cloudballoon/pages/read-catalogue.mjs";
 import { page } from "../../../src/cloudballoon/views/page.mjs";
 import { escapeHtml as E } from "../../../src/shared/lib/escape.mjs";
-import { say } from "../../../src/cloudballoon/build/locales.mjs";
+import { say } from "../../../src/cloudballoon/pages/locales.mjs";
 import {
 	answerLinks,
 	questionView,

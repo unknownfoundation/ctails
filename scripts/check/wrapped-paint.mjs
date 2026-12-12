@@ -1,5 +1,8 @@
 // Refuse line-height declarations too small for wrapped inline paint in built stylesheets.
+// Parse and reprint delivered CSS before inspecting direct selectors, declarations, token references and focus outlines.
+// Layout, complex selectors and the full runtime cascade remain browser-test concerns.
 //   node scripts/check/wrapped-paint.mjs [<site>] [--root=<folder>]
+import { transformSync } from "esbuild";
 import { PUBLIC_PRODUCTS } from "../build/places.mjs";
 import { readDist } from "./built.mjs";
 import { walk } from "./html.mjs";
@@ -28,6 +31,21 @@ const findings = [];
 const products = APPS.filter((site) => PUBLIC_PRODUCTS.includes(site));
 let pagesRead = 0;
 let stylesheetsRead = 0;
+function parseStylesheet(file, findings) {
+	try {
+		const result = transformSync(file.text, {
+			loader: "css",
+			target: "esnext",
+		});
+		for (const warning of result.warnings)
+			findings.push(file.path + ": " + warning.text);
+		return result.code;
+	} catch (error) {
+		findings.push(file.path + ": cannot parse stylesheet: " + error.message);
+		return "";
+	}
+}
+
 if (!products.length) {
 	findings.push(
 		only
@@ -53,7 +71,7 @@ for (const site of products) {
 	for (const name of blockClasses) inlineClasses.delete(name);
 	findings.push(
 		...findWrappedPaintFaults(
-			css.map((file) => file.text).join("\n"),
+			css.map((file) => parseStylesheet(file, findings)).join("\n"),
 			inlineClasses,
 		).map((fault) => site + " " + fault),
 	);

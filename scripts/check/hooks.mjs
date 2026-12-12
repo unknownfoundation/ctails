@@ -1,5 +1,5 @@
 // Literal selectors queried by bundled scripts have a single definition.
-// The hooks check: in a site's script (the parts its build.json lists, the family's among them), a hook the script
+// The hooks check: in a site's script (the parts its pages/config.mjs lists, the family's among them), a hook the script
 // queries (a class, an id or an attribute selector, written whole, passed to $, $$, querySelector, querySelectorAll,
 // closest, matches or getElementById) is written in one place: once, where it fills a named element or stands as a
 // constant; a hook two places query is a constant of the script's core part. Not counted: an element's name alone
@@ -8,6 +8,7 @@
 // a script part; a run that reads none ends red (the hooks found are counted beside).
 //
 //   node scripts/check/hooks.mjs [<site>] [--root=<folder>]
+import { readPageSettings } from "../build/places.mjs";
 import { join } from "node:path";
 import { pathExists, ROOT, APPS, read, report } from "./lib.mjs";
 import { browserScriptSourcePaths } from "../build/browser-bundle.mjs";
@@ -28,8 +29,8 @@ const isHook = (call, s) =>
 	call === BY_ID ? ID.test(s) : NAMES_A_HOOK.test(s) && !UNFINISHED.test(s);
 
 for (const a of APPS) {
-	const build = join(ROOT, "src", a, "build.json");
-	const scripts = pathExists(build) && JSON.parse(read(build)).scripts;
+	const build = join(ROOT, "src", a, "pages/config.mjs");
+	const scripts = pathExists(build) && readPageSettings(build, ROOT).scripts;
 	if (!scripts) continue;
 	const where = new Map(),
 		held = new Map();
@@ -58,6 +59,6 @@ for (const a of APPS) {
 			);
 }
 report("hooks", findings, [
-	[partsRead, "script parts", "no build.json lists a script part"],
+	[partsRead, "script parts", "no pages/config.mjs lists a script part"],
 	[hooksRead, "hooks"],
 ]);

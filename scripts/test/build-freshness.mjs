@@ -1,4 +1,5 @@
 // Compare each product's shipped files with the sources that can change its build.
+import { readPageSettings } from "../build/places.mjs";
 import { readdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, relative, resolve } from "node:path";
@@ -91,7 +92,7 @@ export function findBuildProblem(root, product) {
 	)
 		return "missing build";
 	const { pages } = JSON.parse(sources.read(join(app, "pages.json"), "utf8"));
-	const manifest = JSON.parse(sources.read(join(app, "build.json"), "utf8"));
+	const manifest = readPageSettings(join(app, "pages/config.mjs"), root);
 	const builtPages = new Set([
 		join(product, "index.html"),
 		...Object.keys(pages),

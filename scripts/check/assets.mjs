@@ -3,7 +3,7 @@
 // code. A file of the folder the registry does not list; a row with no file, with no "is", with no licence (its own or
 // the registry's); a row whose "usedBy" names no component or module of the app (for the shared registry, no site); a file no
 // source names (by its name or, for a drawing, by drawing('<name>') or drawing(<a constant that holds the name>); for
-// the shared files, the sites' code, build.json, content, config and supplements count, and an icon is also named by its
+// the shared files, the sites' code, pages/config.mjs, content, config and supplements count, and an icon is also named by its
 // bare name in an "icon" field of a site whose code makes the icon's file of that field); an assets folder with no
 // registry. A row whose
 // key ends in `/` stands for a folder whose files a manifest lists (`listedBy`, a path from the root, its `files`
@@ -161,7 +161,7 @@ function readSourceFacts(files) {
 }
 
 // a registry against its folder and the sources that name its files; `isShared`: the shared registry, whose files the
-// sites name (in their code, their build.json, their content and config) and whose users are the sites
+// sites name (in their code, their pages/config.mjs, their content and config) and whose users are the sites
 function check(dir, src, isShared = false) {
 	if (!pathExists(dir)) return;
 	const file = join(dir, REGISTRY);
@@ -182,22 +182,17 @@ function check(dir, src, isShared = false) {
 	const code = isShared
 		? walk(src, (name) => SOURCE.test(name))
 		: walkAppCode(src, (name) => SOURCE.test(name));
-	const withBuild = (app, files) => {
-		const build = join(app, "build.mjs");
-		return readSourceFacts(pathExists(build) ? [...files, build] : files);
-	};
 	const sites = isShared
-		? ALL_APPS.filter((a) => pathExists(join(ROOT, "src", a, "build.json")))
+		? ALL_APPS.filter((a) =>
+				pathExists(join(ROOT, "src", a, "pages/config.mjs")),
+			)
 		: [];
 	const siteCode = new Map(
 		sites.map((site) => {
 			const app = join(ROOT, "src", site);
 			return [
 				site,
-				withBuild(
-					app,
-					walkAppCode(app, (name) => SOURCE.test(name)),
-				),
+				readSourceFacts(walkAppCode(app, (name) => SOURCE.test(name))),
 			];
 		}),
 	);
@@ -208,12 +203,12 @@ function check(dir, src, isShared = false) {
 				(n) => n.endsWith(".json"),
 			).map(read),
 		).join("\n");
-	const own = isShared ? readSourceFacts(code) : withBuild(src, code);
+	const own = readSourceFacts(code);
 	const sources = [
 		own.text,
 		...sites.flatMap((a) => [
 			siteCode.get(a).text,
-			read(join(ROOT, "src", a, "build.json")),
+			read(join(ROOT, "src", a, "pages/config.mjs")),
 			siteData(a),
 		]),
 	].join("\n");

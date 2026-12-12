@@ -2,8 +2,8 @@
 // item marked current, in a header: the page's masthead stands inside its main, so the bar is its banner. Dressed by
 // data-product alone.
 import { bar as siteBar } from "../../../scripts/build/bar.mjs";
-import { T, used } from "../build/locales.mjs";
-import { PAGE } from "../build/paths.mjs";
+import { T, used } from "../pages/locales.mjs";
+import { PAGE } from "../pages/paths.mjs";
 
 export const DECK_BODY = "page-deck";
 

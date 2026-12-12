@@ -8,14 +8,14 @@ import {
 	card,
 	cardCaption,
 } from "../../../src/cloudforest/views/table/card.mjs";
-import { buildAreaCardRecords } from "../../../src/cloudforest/build/game-data.mjs";
+import { buildAreaCardRecords } from "../../../src/cloudforest/pages/game-data.mjs";
 import {
 	forest,
 	buildPrintedCard as printedCard,
-} from "../../../src/cloudforest/build/page-data.mjs";
+} from "../../../src/cloudforest/pages/page-data.mjs";
 import { boardView } from "../../../src/cloudforest/views/table/board-view.mjs";
 import { lastCardBoard } from "../../../src/cloudforest/views/table/last-card-board.mjs";
-import { siteWord } from "../../../src/cloudforest/build/locales.mjs";
+import { siteWord } from "../../../src/cloudforest/pages/locales.mjs";
 
 const hiddenCard = forest.cards.find((record) => record.stripHidden);
 // a card of another service and another area, so the comparison cannot pass by the two being alike

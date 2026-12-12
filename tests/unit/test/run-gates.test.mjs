@@ -11,7 +11,11 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
-import { makeTree, removeTrees } from "../checks/tree.mjs";
+import {
+	makeTree,
+	removeTrees,
+	writeFixtureSiteRegistry,
+} from "../checks/tree.mjs";
 
 const site = new URL("../../../", import.meta.url);
 const skippedSpecimen =
@@ -98,9 +102,10 @@ function outerGate(
 		),
 		"tests/lib/browser.mjs": `export function browserExecutable() { ${chromeMissing ? 'throw new Error("Chrome unavailable");' : ""} }`,
 		...Object.fromEntries(
-			products.map((product) => ["src/" + product + "/build.json", {}]),
+			products.map((product) => ["src/" + product + "/pages/config.mjs", {}]),
 		),
 	});
+	writeFixtureSiteRegistry(root);
 	const selector = new URL("scripts/test/tests-for-change.mjs", site);
 	if (changes === undefined) {
 		writeFileSync(
@@ -171,9 +176,12 @@ describe("outer site gates", () => {
 
 	it("SC.03 ordinary npm test runs browser acceptance only for the changed products", () => {
 		for (const [changes, expected] of [
-			[["src/cloudsunset/build.json"], "cloudsunset"],
+			[["src/cloudsunset/pages/config.mjs"], "cloudsunset"],
 			[
-				["src/cloudballoon/build.json", "src/cloudsunset/build.json"],
+				[
+					"src/cloudballoon/pages/config.mjs",
+					"src/cloudsunset/pages/config.mjs",
+				],
 				"cloudballoon cloudsunset",
 			],
 		]) {
@@ -237,7 +245,7 @@ describe("outer site gates", () => {
 
 	it("SC.03 npm test -- all selects all four products even for a one-product change", () => {
 		const result = outerGate(summary(), 0, ["test", "all"], {
-			changes: ["src/cloudsunset/build.json"],
+			changes: ["src/cloudsunset/pages/config.mjs"],
 		});
 		assert.equal(result.status, 0, result.stderr + result.stdout);
 		assert.match(

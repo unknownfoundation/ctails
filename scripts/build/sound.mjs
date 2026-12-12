@@ -1,4 +1,4 @@
-// A sound as one file a page loads: the family's sound (src/shared/sound/sound-preference.mjs) set inside a function of its
+// A sound as one file a page loads: the family's sound set inside a function of its
 // own, strict, after its settings (SETTINGS) and the name a page reaches it by (API), and for the family's press the
 // press's own feature after it. Cloud Balloon's and Cloud Forest's builds write theirs (<site>/sound.js, from their
 // config/sounds.json); dist.mjs writes the shared press where a page loads it (shared/sound/press.js). Nobody edits
@@ -6,6 +6,11 @@
 // The cue check follows literal and conditional strings, lexical constants, named and namespace imports and
 // constant-object members. It checks direct player calls; function aliases, computed members, eval and dynamic
 // cue values are not inferred, because this is a source check rather than a general JavaScript interpreter.
+import {
+	CROSS_PRODUCT_ROOT,
+	FAMILY_ENTRIES,
+	SOURCE_FOLDER,
+} from "./places.mjs";
 import { openSourceFiles } from "../repository/source-files.mjs";
 import { createRequire } from "node:module";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
@@ -22,12 +27,11 @@ import {
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const require = createRequire(import.meta.url);
-const CROSS_PRODUCT_ROOT = join(ROOT, "src/shared");
-const PREFERENCE = "src/shared/sound/sound-preference.mjs";
+const PREFERENCE = FAMILY_ENTRIES.soundPreference;
 // the shared press: the address a page loads it by in dist/, and what it is made of
 export const PRESS = {
 	at: "shared/sound/press.js",
-	feature: "src/shared/press-sound.mjs",
+	feature: FAMILY_ENTRIES.pressSound,
 	settings: join(CROSS_PRODUCT_ROOT, "config", "sounds.json"),
 	api: "sound",
 };
@@ -99,7 +103,7 @@ function bundledPages(root, scripts) {
 				return browserBundle(root, {
 					contents,
 					output: "sound-check.js",
-				}).inputs.filter((file) => file.startsWith("src/"));
+				}).inputs.filter((file) => file.startsWith(SOURCE_FOLDER + "/"));
 			}),
 		),
 	];

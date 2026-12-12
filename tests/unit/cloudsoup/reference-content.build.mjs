@@ -3,11 +3,11 @@ import { resolveSourceUrl } from "../../lib/roots.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { areas as AREAS } from "../../../src/cloudsoup/build/read-reference.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/pages/read-reference.mjs";
 import {
 	buildAreaPagePath as areaPage,
 	buildCardPagePath as cardPage,
-} from "../../../src/cloudsoup/build/paths.mjs";
+} from "../../../src/cloudsoup/pages/paths.mjs";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
 import { built, cardArticle, DIST } from "./page-records.mjs";
 

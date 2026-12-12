@@ -1,8 +1,8 @@
 // The masthead, large at the page's head and its h1: the logo, drawn into the page from the shared file
 // (scripts/build/logo.mjs) so that its sun can move, and the name, "Cloud" light and the site's word heavy.
 import { logoBody } from "../../../scripts/build/logo.mjs";
-import { drawing } from "../build/drawings.mjs";
-import { renderWord } from "../build/locales.mjs";
+import { drawing } from "../pages/drawings.mjs";
+import { renderWord } from "../pages/locales.mjs";
 import { warn } from "../../../scripts/build/problems.mjs";
 
 // the logo's geometry, in its own 64 units: the top of the sun's cut as the shared file draws it, and how much higher

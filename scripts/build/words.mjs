@@ -1,12 +1,12 @@
 // The words of a site's interface, read for its build. A key `<namespace>.<thing>[.<part>]` names a word in the
-// site's locales/<namespace>.json, or else in the shared src/shared/locales/<namespace>.json: a site adds its
+// site's locales/<namespace>.json, or else in the shared family locales/<namespace>.json: a site adds its
 // own words to a family's namespace and never redefines one the family holds. A word is a string, or { "one": …,
 // "many": … } for a word that counts; a part of a key may name an item of a list (about.foot.lines.0); a key that
 // starts with "_" is a note, not a word. A site's lib/locales.mjs calls wordsOf() with its folder and gives its pages
 // the front it needs (how it escapes, fills and marks a word).
 import { openSourceFiles } from "../repository/source-files.mjs";
 import { basename, join } from "node:path";
-import { CROSS_PRODUCT_ROOT } from "./places.mjs";
+import { CROSS_PRODUCT_ROOT, readSiteRegistry } from "./places.mjs";
 
 const JSON_ENDING = ".json";
 const INDEX = /^\d+$/;
@@ -93,7 +93,10 @@ function crossProductWord(key, root) {
 	const w =
 		root === undefined
 			? crossProductWordsTree(key)
-			: at(read("src/shared/locales", root), key);
+			: at(
+					read(join(readSiteRegistry(root).FAMILY_FOLDER, "locales"), root),
+					key,
+				);
 	return w === undefined ? undefined : form(w);
 }
 

@@ -1,4 +1,5 @@
 // Check control focus, announcements, forced colours and fallback markup across Forest’s screens.
+import { readSiteBuild } from "../../../scripts/build/places.mjs";
 import { ROOT, resolveSourceUrl } from "../../lib/roots.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
@@ -8,15 +9,15 @@ import { browserModulePaths } from "../../../scripts/build/browser-bundle.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { pages } from "../../../src/cloudforest/build/pages.mjs";
-import { selectTableWords as tableWords } from "../../../src/cloudforest/build/script-words.mjs";
+import { pages } from "../../../src/cloudforest/pages/pages.mjs";
+import { selectTableWords as tableWords } from "../../../src/cloudforest/pages/script-words.mjs";
 
 const app = new URL("../../../src/cloudforest/", import.meta.url);
 const read = (path) =>
 	readFileSync(resolveSourceUrl(new URL(path, app)), "utf8");
 const built = (file) => read("../../dist/cloudforest/" + file);
 const feature = (name) => read(name);
-const entry = JSON.parse(read("build.json")).scripts.entry;
+const entry = readSiteBuild("cloudforest").scripts.entry;
 const managerSources = browserModulePaths(ROOT, entry)
 	.filter((path) => path.startsWith("src/cloudforest/managers/"))
 	.map((path) => readFileSync(resolveSourceUrl(path), "utf8"))

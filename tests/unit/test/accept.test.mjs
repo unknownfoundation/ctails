@@ -18,7 +18,12 @@ import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { forestCases } from "../../addresses/forest.mjs";
-import { copySourceFiles, makeTree, removeTrees } from "../checks/tree.mjs";
+import {
+	copySourceFiles,
+	makeTree,
+	removeTrees,
+	writeFixtureSiteRegistry,
+} from "../checks/tree.mjs";
 import inventory from "../../../scripts/test/browser-inventory.json" with {
 	type: "json",
 };
@@ -696,7 +701,7 @@ function acceptanceFixture(extraFiles = {}) {
 			pages: { "cloudsoup/index.html": {}, "cloudsoup/card.html": {} },
 			states: [{ page: "cloudsoup/index.html", state: "" }],
 		},
-		"src/cloudsoup/build.json": {},
+		"src/cloudsoup/pages/config.mjs": {},
 		[SOURCE]: "// Card template",
 		[CROSS_PRODUCT_SOURCE]: "// Shared card template",
 		[HOME]: "<title>Home</title>",
@@ -724,12 +729,13 @@ function acceptanceFixture(extraFiles = {}) {
 		recursive: true,
 		preserveTimestamps: true,
 	});
+	writeFixtureSiteRegistry(root, { includeAllSites: true });
 	copySourceFiles(root, { timestamp: EARLIER });
 	for (const name of readdirSync(join(root, "scripts/build")))
 		utimesSync(join(root, "scripts/build", name), EARLIER, EARLIER);
 	for (const path of [
 		"src/cloudsoup/pages.json",
-		"src/cloudsoup/build.json",
+		"src/cloudsoup/pages/config.mjs",
 		SOURCE,
 		CROSS_PRODUCT_SOURCE,
 	]) {
@@ -786,13 +792,13 @@ function addressFixture(
 			pages: { [page]: {} },
 			states: [{ page, state: "" }],
 		};
-		files[`src/${product}/build.json`] = {};
+		files[`src/${product}/pages/config.mjs`] = {};
 		files[`dist/${page}`] = "<title>Home</title>";
 		files[`tests/unit/${product}/fixture.test.mjs`] = FIXTURE_TEST;
 	}
 	const root = acceptanceFixture({ ...files, ...extraFiles });
 	for (const product of products.filter((product) => product !== PRODUCT)) {
-		for (const name of ["pages.json", "build.json"])
+		for (const name of ["pages.json", "pages/config.mjs"])
 			utimesSync(join(root, "src", product, name), EARLIER, EARLIER);
 		utimesSync(join(root, "dist", product, "index.html"), LATER, LATER);
 	}

@@ -1,4 +1,5 @@
 // Select tests and checks for isolated source, registry and documentation changes.
+import { writeFixtureSiteRegistry } from "../../lib/site-registry.mjs";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
@@ -24,23 +25,34 @@ function fixture(t, siteFolder = "", { engineBundled = true } = {}) {
 	function writeAt(path, value) {
 		const file = join(root, path);
 		mkdirSync(dirname(file), { recursive: true });
-		writeFileSync(file, value);
+		writeFileSync(
+			file,
+			path.endsWith("/pages/config.mjs")
+				? "export const PAGE_CONFIG = " + value + ";\n"
+				: value,
+		);
 	}
 	const write = (path, value) => writeAt(join(siteFolder, path), value);
-	const git = (...args) =>
-		execFileSync("git", ["-C", root, ...args], { encoding: "utf8" }).trim();
+	const git = (...args) => {
+		if (args[0] === "add" && args[1] === ".")
+			writeFixtureSiteRegistry(join(root, siteFolder), { refresh: true });
+		return execFileSync("git", ["-C", root, ...args], {
+			encoding: "utf8",
+		}).trim();
+	};
 	git("init", "-q");
 	for (const site of ["cloudballoon", "cloudsoup"]) {
-		const styles = {
-			files: site === "cloudballoon" ? ["src/shared/page.css"] : [],
-		};
-		const entry =
-			"src/" +
-			site +
-			"/" +
-			(site === "cloudballoon" ? "quiz-page.mjs" : "start-page.mjs");
+		const styles =
+			site === "cloudballoon"
+				? { entry: "src/cloudballoon/styles/app.css" }
+				: undefined;
+		if (styles) write(styles.entry, '@import "../../shared/page.css";');
+		const entry = "src/" + site + "/app.mjs";
 		const scripts = { entry };
-		write("src/" + site + "/build.json", JSON.stringify({ styles, scripts }));
+		write(
+			"src/" + site + "/pages/config.mjs",
+			JSON.stringify({ styles, scripts }),
+		);
 		write("src/" + site + "/lib/engine.mjs", "export const draw = () => 1;");
 		write(
 			entry,
@@ -145,7 +157,7 @@ for (const [test, subject] of [
 		const { git, run, write } = fixture(t);
 		const file = "src/cloudforest/" + subject;
 		const proof = "tests/unit/cloudforest/" + test + ".test.mjs";
-		write("src/cloudforest/build.json", "{}");
+		write("src/cloudforest/pages/config.mjs", "{}");
 		write(file, "export const ready = true;");
 		write(
 			proof,
@@ -162,17 +174,17 @@ for (const [test, subject] of [
 
 for (const source of [
 	"src/shared/interaction/window.mjs",
-	"src/cloudsunset/register-page.mjs",
+	"src/cloudsunset/app.mjs",
 ]) {
 	it(
 		"the Sunset entry graph selects its pages when " + source + " changes",
 		(t) => {
 			const { git, run, write } = fixture(t);
-			const entry = "src/cloudsunset/register-page.mjs";
+			const entry = "src/cloudsunset/app.mjs";
 			const shared = "src/shared/interaction/window.mjs";
 			const proof = "tests/unit/cloudsunset/page.build.mjs";
 			write(
-				"src/cloudsunset/build.json",
+				"src/cloudsunset/pages/config.mjs",
 				JSON.stringify({ scripts: { out: "cloudsunset/sunset.js", entry } }),
 			);
 			write(
@@ -222,7 +234,7 @@ for (const [site, pageTest] of [
 		const script = "src/" + site + "/features/page.mjs";
 		const test = "tests/unit/" + site + "/" + pageTest;
 		write(
-			"src/" + site + "/build.json",
+			"src/" + site + "/pages/config.mjs",
 			JSON.stringify({ scripts: { entry: script } }),
 		);
 		write(script, "export function startPage() { return 1; }");
@@ -618,7 +630,7 @@ it("selects local test import chains without following imports outside the site"
 it("builds the public products before assembly and checks the assembled links", (t) => {
 	const { git, run, write } = fixture(t);
 	for (const site of ["cloudforest", "cloudsunset"])
-		write("src/" + site + "/build.json", "{}");
+		write("src/" + site + "/pages/config.mjs", "{}");
 	git("add", ".");
 	const tree = git("write-tree");
 	write("scripts/build/site.mjs", "// Assemble the app builds.");
@@ -689,7 +701,7 @@ it("C08 credits a cross-product rename to both names and keeps adds and deletes 
 
 it("a Forest interface change selects its table suite once as a browser run", (t) => {
 	const { git, run, write } = fixture(t);
-	write("src/cloudforest/build.json", "{}");
+	write("src/cloudforest/pages/config.mjs", "{}");
 	write("tests/table/nested/setup.test.mjs", "// The built table in Chrome");
 	git("add", ".");
 	const tree = git("write-tree");
@@ -718,7 +730,7 @@ it("a Forest interface change selects its table suite once as a browser run", (t
 
 for (const [path, measures] of [
 	["src/cloudforest/adapters/checkpoint-store.mjs", []],
-	["src/cloudforest/build/rules.mjs", ["cloudforest"]],
+	["src/cloudforest/pages/rules.mjs", ["cloudforest"]],
 	["data/cloudforest/deck/cards.json", ["cloudforest"]],
 	["data/cloudforest/deck/areas.json", ["cloudforest"]],
 	["data/cloudforest/deck/pages.json", []],
@@ -729,7 +741,7 @@ for (const [path, measures] of [
 ]) {
 	it(`CB.13 recommends played games for a runner input (${path})`, (t) => {
 		const { git, run, write } = fixture(t);
-		write("src/cloudforest/build.json", "{}");
+		write("src/cloudforest/pages/config.mjs", "{}");
 		if (path.endsWith(".mjs") && measures.length) {
 			write("scripts/test/forest-runs.mjs", 'import "../../' + path + '";');
 		}
@@ -750,7 +762,7 @@ for (const [path, measures] of [
 }
 
 for (const path of [
-	"src/cloudballoon/quiz-page.mjs",
+	"src/cloudballoon/app.mjs",
 	"src/cloudballoon/views/page.mjs",
 	"src/cloudballoon/styles/page.css",
 	"data/cloudballoon/quiz.json",
@@ -778,7 +790,7 @@ for (const path of [
 it("a shared stylesheet selects the address gate of every public product", (t) => {
 	const { git, run, write } = fixture(t);
 	for (const site of ["cloudforest", "cloudsunset"])
-		write("src/" + site + "/build.json", "{}");
+		write("src/" + site + "/pages/config.mjs", "{}");
 	git("add", ".");
 	const tree = git("write-tree");
 	write("src/shared/page.css", "p { color: blue; }");
@@ -798,7 +810,7 @@ it("a shared stylesheet selects the address gate of every public product", (t) =
 it("SC.03 shared acceptance and loader changes select addresses for all public products", (t) => {
 	const { git, run, write } = fixture(t);
 	for (const site of ["cloudforest", "cloudsunset"])
-		write("src/" + site + "/build.json", "{}");
+		write("src/" + site + "/pages/config.mjs", "{}");
 	for (const path of ["scripts/test/accept.mjs", "tests/loader/run.mjs"]) {
 		git("add", ".");
 		const tree = git("write-tree");
@@ -836,6 +848,7 @@ it("a new synthesis dependency ships in the sound bundle and selects every sound
 		"scripts/build/places.mjs",
 		"scripts/build/sound.mjs",
 		"scripts/build/browser-bundle.mjs",
+		"scripts/build/bundle-settings.mjs",
 		"scripts/build/review-addresses.mjs",
 		"scripts/build/module-syntax.mjs",
 		"scripts/build/module-bindings.mjs",
@@ -891,9 +904,9 @@ it("a transitive standalone search-loader dependency selects Soup and the loader
 	const entry = "src/shared/features/loader.mjs";
 	const imported = "src/shared/features/part-state.mjs";
 	write(
-		"src/cloudsoup/build.json",
+		"src/cloudsoup/pages/config.mjs",
 		JSON.stringify({
-			scripts: { entry: "src/cloudsoup/start-page.mjs" },
+			scripts: { entry: "src/cloudsoup/app.mjs" },
 			dist: { files: ["shared/features/loader.js"] },
 		}),
 	);
@@ -932,7 +945,12 @@ function planForBuilder({ git, run, write }, builder) {
 	return plan;
 }
 
-for (const builder of ["parts-loader.mjs", "browser-bundle.mjs", "dist.mjs"]) {
+for (const builder of [
+	"parts-loader.mjs",
+	"browser-bundle.mjs",
+	"bundle-settings.mjs",
+	"dist.mjs",
+]) {
 	it(
 		"a standalone loader builder change selects the loader fixture: " + builder,
 		(t) => {
@@ -940,9 +958,9 @@ for (const builder of ["parts-loader.mjs", "browser-bundle.mjs", "dist.mjs"]) {
 			const { write } = prepared;
 			const proof = "tests/unit/loader/loader.test.mjs";
 			write(
-				"src/cloudsoup/build.json",
+				"src/cloudsoup/pages/config.mjs",
 				JSON.stringify({
-					scripts: { entry: "src/cloudsoup/start-page.mjs" },
+					scripts: { entry: "src/cloudsoup/app.mjs" },
 					dist: { files: ["shared/features/loader.js"] },
 				}),
 			);

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import { ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
+import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { selectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
 import { startBoardGame } from "./board-game-position.mjs";
 import { card } from "./fixtures.mjs";

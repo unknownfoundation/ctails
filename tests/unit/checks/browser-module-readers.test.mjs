@@ -15,7 +15,7 @@ function moduleTree(
 	start = "if (!initializeRegister()) return; bindKeyboard(); bindFind();",
 ) {
 	return makeTree({
-		[SITE + "build.json"]: {
+		[SITE + "pages/config.mjs"]: {
 			scripts: { out: "cloudsunset/sunset.js", entry: ENTRY },
 		},
 		[SITE + "config/keyboard.json"]: {
@@ -177,7 +177,9 @@ for (const [behavior, calls, expected] of [
 		const entry = site + "reference-entry.mjs";
 		const core = site + "reference-page.mjs";
 		const tree = makeTree({
-			[site + "build.json"]: { scripts: { out: "cloudsoup/app.js", entry } },
+			[site + "pages/config.mjs"]: {
+				scripts: { out: "cloudsoup/app.js", entry },
+			},
 			[site + "config/keyboard.json"]: { keys: [] },
 			"src/shared/config/keyboard.json": {
 				keys: [{ keys: ["Escape"], action: "closeTopLayer" }],

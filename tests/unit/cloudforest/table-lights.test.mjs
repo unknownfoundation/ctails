@@ -7,7 +7,7 @@ import { game, hand } from "./sheet-table.mjs";
 import { tableSceneFor } from "./scene-fixture.mjs";
 import { layoutTable } from "../../../src/cloudforest/managers/scene/table-layout.mjs";
 import { calculateTableLights as tableLights } from "../../../src/cloudforest/managers/scene/table-lights.mjs";
-import { TABLE_LAYOUT as config } from "../../../src/cloudforest/build/config.mjs";
+import { TABLE_LAYOUT as config } from "../../../src/cloudforest/pages/page-settings.mjs";
 
 const BOX = { width: 1440, height: 847 };
 const STEPS = 400;

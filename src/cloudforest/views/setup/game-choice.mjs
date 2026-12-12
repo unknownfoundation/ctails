@@ -1,13 +1,13 @@
 // "Choose a game": the page's own firs (the band of the forest on a phone, the row along the foot and the groves in
 // the margins wider), the large masthead and a card for each game.
-import { T, wordSpan } from "../../build/locales.mjs";
-import { drawing, use } from "../../build/drawings.mjs";
-import { CONFIG } from "../../build/config.mjs";
+import { T, wordSpan } from "../../pages/locales.mjs";
+import { drawing, use } from "../../pages/drawings.mjs";
+import { CONFIG } from "../../pages/page-settings.mjs";
 import {
 	forest,
 	ruleBook,
 	prepareGameCatalogueRow,
-} from "../../build/page-data.mjs";
+} from "../../pages/page-data.mjs";
 import { buildGameRuleSource } from "../rules/rule-fields.mjs";
 import { renderLargeMasthead } from "../masthead.mjs";
 import { resolveRulesFileName } from "../rules/rules.mjs";

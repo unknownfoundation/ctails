@@ -8,7 +8,7 @@ import { runInNewContext } from "node:vm";
 import { pixelsAt } from "../lib/pixels.mjs";
 import { openPage } from "../../scripts/look/page.mjs";
 import { openTable, setHandCount } from "./table-page.mjs";
-import { TABLE_LAYOUT } from "../../src/cloudforest/build/config.mjs";
+import { TABLE_LAYOUT } from "../../src/cloudforest/pages/page-settings.mjs";
 
 const games = ["last-card", "ladder", "collect", "flash"];
 const ready = ["choose", "choose", "ready", "pick"];

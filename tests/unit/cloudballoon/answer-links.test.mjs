@@ -9,7 +9,7 @@ import {
 } from "../../../src/cloudballoon/views/quiz/question-view.mjs";
 import { choiceFace } from "../../../src/shared/views/controls/choice-face.mjs";
 import { escapeHtml as E } from "../../../src/shared/lib/escape.mjs";
-import { say } from "../../../src/cloudballoon/build/locales.mjs";
+import { say } from "../../../src/cloudballoon/pages/locales.mjs";
 
 const RIGHT_PAGE = "https://docs.aws.amazon.com/example/right.html";
 const OTHER_PAGE = "https://docs.aws.amazon.com/example/other.html";

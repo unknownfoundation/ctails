@@ -1,11 +1,22 @@
-// Run the joined browser script against each built page’s markup without launching a browser.
-import { resolveSourceUrl } from "../../lib/roots.mjs";
+// Run page logic before minification against each built page’s markup; delivery checks and browser runs prove the minified bytes.
+import { readSiteBuild } from "../../../scripts/build/places.mjs";
+import { ROOT, resolveSourceUrl } from "../../lib/roots.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import { setImmediate } from "node:timers/promises";
 import { Script } from "node:vm";
 import { parse, walk, lineage } from "../../../scripts/check/html.mjs";
+import { browserModulePaths } from "../../../scripts/build/browser-bundle.mjs";
+import {
+	importedBinding,
+	moduleBindings,
+} from "../../../scripts/build/module-bindings.mjs";
+import {
+	parseScript,
+	scriptNodes,
+} from "../../../scripts/check/script/program.mjs";
+import { productPageBundle } from "../../../scripts/build/page-script.mjs";
 import { readPart } from "../../../scripts/build/parts.mjs";
 import { makeDomId } from "../../../src/shared/lib/addresses.mjs";
 import { withNoticeBinding } from "../tests-lib/notice-binding.mjs";
@@ -18,6 +29,14 @@ const registry = JSON.parse(
 	readFileSync(resolveSourceUrl("src/cloudsoup/pages.json")),
 );
 const scripts = new Map();
+const mainScript = readSiteBuild("cloudsoup").scripts;
+const mainBundle = productPageBundle(
+	ROOT,
+	"cloudsoup",
+	mainScript,
+	process.env,
+	{ minify: false },
+).text;
 const part = readPart({
 	name: "search-index",
 	text: readFileSync(DIST + "cloudsoup/parts/search-index.js", "utf8"),
@@ -299,6 +318,11 @@ function markupWindow(html, state, isNarrow, navigationType, searchIndex) {
 	return { window, document, events, pending };
 }
 
+function pageScriptText(file) {
+	const builtScript = readFileSync(DIST + file, "utf8");
+	return file === mainScript.out ? withNoticeBinding(mainBundle) : builtScript;
+}
+
 function startPage(
 	page,
 	state,
@@ -319,7 +343,7 @@ function startPage(
 		const file = src ? new URL(src, window.location).pathname.slice(1) : null;
 		const script = file
 			? (scripts.get(file) ??
-				new Script(withNoticeBinding(readFileSync(DIST + file, "utf8")), {
+				new Script(pageScriptText(file), {
 					filename: file,
 				}))
 			: new Script(tag.textContent, { filename: page });
@@ -412,9 +436,32 @@ it("LX.02 marks an encoded tab on startup and focuses its heading when selected"
 });
 
 it("LX.02 ships one family decoder for target resolution, the current tab and About", () => {
-	const script = readFileSync(DIST + "cloudsoup/app.js", "utf8");
-	assert.equal([...script.matchAll(/\breadFragmentId\(/g)].length, 4);
-	assert.equal([...script.matchAll(/\bdecodeURIComponent\(/g)].length, 1);
+	const decoder = "src/shared/lib/fragment-id.mjs";
+	const callers = browserModulePaths(ROOT, mainScript.entry).flatMap((file) => {
+		const ast = parseScript(readFileSync(resolveSourceUrl(file), "utf8"), file);
+		const bindings = moduleBindings(ast, file);
+		return [...scriptNodes(ast)]
+			.filter(({ node }) => {
+				if (node.type !== "CallExpression") return false;
+				const imported = importedBinding(node.callee, bindings);
+				return (
+					imported?.source === decoder && imported.name === "readFragmentId"
+				);
+			})
+			.map(() => file);
+	});
+	assert.deepEqual(callers.sort(), [
+		"src/cloudsoup/managers/navigation/panel-tabs.mjs",
+		"src/cloudsoup/managers/navigation/start-from-address.mjs",
+		"src/cloudsoup/reference-page.mjs",
+	]);
+	const script = readFileSync(DIST + mainScript.out, "utf8");
+	const decoded = [...scriptNodes(parseScript(script, mainScript.out))].filter(
+		({ node }) =>
+			node.type === "CallExpression" &&
+			node.callee.name === "decodeURIComponent",
+	);
+	assert.equal(decoded.length, 1);
 });
 
 it("starts the built Soup bundle on the markup for every registered address", async (t) => {

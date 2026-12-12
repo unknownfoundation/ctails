@@ -1,5 +1,6 @@
 // RULE SCOPE EARN FILE ASSERT TWIN DOUBLE DETERMINISM HONEST RUN
 // The Forest page builder follows the engine and family imports into the existing classic script.
+import { readSiteBuild } from "../../../scripts/build/places.mjs";
 import { copyFixtureFiles, resolveSourceUrl, ROOT } from "../../lib/roots.mjs";
 import { runForestModules } from "./module-probe.mjs";
 // The VM probes exercise these modules with browser doubles.
@@ -23,7 +24,7 @@ import { flashGame as flash } from "../../../src/cloudforest/engine/games/schedu
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/engine/games/game-collect.mjs";
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import { copySourceFiles } from "../checks/tree.mjs";
+import { copySourceFiles, pageSettingsSource } from "../checks/tree.mjs";
 import { browserModulePaths } from "../../../scripts/build/browser-bundle.mjs";
 
 const factoryInputs = Object.fromEntries(
@@ -51,24 +52,27 @@ function bundleFixture(t) {
 	const root = mkdtempSync(join(tmpdir(), "forest-bundle-"));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const app = "src/cloudforest/";
-	const manifest = JSON.parse(
-		readFileSync(resolveSourceUrl(app + "build.json")),
-	);
+	const manifest = readSiteBuild("cloudforest");
 	const builder = "scripts/build/js.mjs";
 	const parts = browserModulePaths(ROOT, manifest.scripts.entry);
-	copySourceFiles(root);
 	copyFixtureFiles(root, [
 		builder,
 		"scripts/build/browser-bundle.mjs",
+		"scripts/build/bundle-settings.mjs",
 		"scripts/build/review-addresses.mjs",
 		"scripts/build/registered-queries.mjs",
 		"scripts/build/page-script.mjs",
-		app + "build.json",
+		app + "pages/config.mjs",
 		app + "pages.json",
 		app + "config/keyboard.json",
 		"src/shared/config/keyboard.json",
 		...parts,
 	]);
+	writeFileSync(
+		join(root, app, "pages/config.mjs"),
+		pageSettingsSource(manifest),
+	);
+	copySourceFiles(root);
 	symlinkSync(join(ROOT, "node_modules"), join(root, "node_modules"), "dir");
 	function build({ review = false } = {}) {
 		const env = { ...process.env };
@@ -264,13 +268,13 @@ it("AF.07 a cyclic import is refused even for a module with only functions", (t)
 	const part = "src/cloudforest/engine/questions/source-topic.mjs";
 	appendFileSync(
 		openSourceFiles(root).locate(part),
-		'\nimport {startPage} from "../../board-entry.mjs";\n',
+		'\nimport {startPage} from "../../app.mjs";\n',
 	);
 	const result = build();
 	assert.equal(result.status, 1, result.stdout + result.stderr);
 	assert.match(
 		result.stderr,
-		/browser module cycle:.*source-topic\.mjs.*board-entry\.mjs/,
+		/browser module cycle:.*source-topic\.mjs.*app\.mjs/,
 	);
 });
 

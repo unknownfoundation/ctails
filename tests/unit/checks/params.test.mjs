@@ -24,7 +24,7 @@ const tree = (changes = {}) =>
 			},
 			states: [],
 		},
-		"src/soup/build.json": { scripts: { entry: CORE } },
+		"src/soup/pages/config.mjs": { scripts: { entry: CORE } },
 		[CORE]: "// core\nconst q = PARAM.find;\n",
 		...changes,
 	});
@@ -38,7 +38,7 @@ describe("params check", () => {
 			runCheck(
 				"params",
 				tree({
-					"src/soup/build.json": { scripts: { entry: second } },
+					"src/soup/pages/config.mjs": { scripts: { entry: second } },
 					[second]: `import "./core.mjs"; export function startPage() { const query = params.get(PARAM.${parameter}); }`,
 				}),
 			);
@@ -75,7 +75,7 @@ describe("params check", () => {
 		);
 		assert.ok(
 			result.lines.includes(
-				"params: read no script parts: no build.json lists a script part",
+				"params: read no script parts: no pages/config.mjs lists a script part",
 			),
 		);
 	});

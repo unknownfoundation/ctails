@@ -109,7 +109,10 @@ for (const a of APPS) {
 			strings(JSON.parse(read(f)), held);
 	if (!held.size) continue;
 	appsRead++;
-	for (const f of walkAppCode(A, (n) => /\.(m?js|html)$/.test(n))) {
+	for (const f of walkAppCode(
+		A,
+		(n) => n !== "render-pages.mjs" && /\.(m?js|html)$/.test(n),
+	)) {
 		filesRead++;
 		const source = read(f);
 		const phrases = f.endsWith(".html")

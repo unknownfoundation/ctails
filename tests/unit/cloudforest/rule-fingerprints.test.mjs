@@ -1,9 +1,9 @@
 // Saved games respond to play rules independently of owl copy.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
-import { findGameRules as rules } from "../../../src/cloudforest/build/rules.mjs";
-import { CONFIG } from "../../../src/cloudforest/build/config.mjs";
+import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
+import { findGameRules as rules } from "../../../src/cloudforest/pages/rules.mjs";
+import { CONFIG } from "../../../src/cloudforest/pages/page-settings.mjs";
 import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";

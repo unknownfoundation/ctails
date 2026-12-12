@@ -8,7 +8,7 @@ import {
 	setSeatInTurn,
 	tableWithSeats,
 } from "./table-page.mjs";
-import { TABLE_LAYOUT } from "../../src/cloudforest/build/config.mjs";
+import { TABLE_LAYOUT } from "../../src/cloudforest/pages/page-settings.mjs";
 import { calculateDeckArrowBox as deckArrowBox } from "../../src/cloudforest/managers/scene/table-layout.mjs";
 import { startGame, pressNext } from "./live-table.mjs";
 

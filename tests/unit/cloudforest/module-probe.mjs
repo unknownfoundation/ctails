@@ -24,7 +24,7 @@ const logical = (name) =>
 			? name
 			: SITE + name;
 const probeName = "installProbeBindings";
-const entryPath = SITE + "board-entry.mjs";
+const entryPath = SITE + "app.mjs";
 
 function moduleDeclarations(tree) {
 	return tree.body.flatMap((node) => {

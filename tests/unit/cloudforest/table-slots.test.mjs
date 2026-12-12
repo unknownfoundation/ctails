@@ -22,9 +22,9 @@ import { describe, it } from "node:test";
 import { parse, walk } from "../../../scripts/check/html.mjs";
 import { flashBoard } from "../../../src/cloudforest/views/table/flash-board.mjs";
 import { renderLadderBoard } from "../../../src/cloudforest/views/table/ladder-board.mjs";
-import { siteWord } from "../../../src/cloudforest/build/locales.mjs";
+import { siteWord } from "../../../src/cloudforest/pages/locales.mjs";
 import { buildTablePart as tablePart } from "../../../src/cloudforest/views/table/table.mjs";
-import { ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
+import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 
 const features = new URL("../../../src/cloudforest/", import.meta.url);
 const read = (file) =>

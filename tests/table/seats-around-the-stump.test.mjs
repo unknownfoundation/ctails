@@ -15,7 +15,7 @@ import {
 	SEAT_NUMBERS,
 } from "./table-page.mjs";
 
-import { TABLE_LAYOUT } from "../../src/cloudforest/build/config.mjs";
+import { TABLE_LAYOUT } from "../../src/cloudforest/pages/page-settings.mjs";
 
 const { comments, ...tableConfig } = TABLE_LAYOUT;
 

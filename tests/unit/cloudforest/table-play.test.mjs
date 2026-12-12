@@ -17,7 +17,7 @@ import {
 } from "./fixtures.mjs";
 import { makeDeck, startBoardGame } from "./board-game-position.mjs";
 
-import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/build/rules.mjs";
+import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/pages/rules.mjs";
 import RULES from "../../../data/cloudforest/rules/book.json" with {
 	type: "json",
 };

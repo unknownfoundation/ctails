@@ -1,16 +1,16 @@
 // The plate keeps the player’s list beside the rest of their standing.
 import { E } from "../../../shared/lib/escape.mjs";
-import { T, renderFigureMark } from "../../build/locales.mjs";
-import { use } from "../../build/drawings.mjs";
-import { PORTRAITS } from "../../build/paths.mjs";
+import { T, renderFigureMark } from "../../pages/locales.mjs";
+import { use } from "../../pages/drawings.mjs";
+import { PORTRAITS } from "../../pages/paths.mjs";
 import {
 	SEATS,
 	findPlayer,
 	resolvePlayerWordKey,
 	findTableCard,
 	assembleCard,
-} from "../../build/content.mjs";
-import { buildHandFace } from "../../build/page-data.mjs";
+} from "../../pages/content.mjs";
+import { buildHandFace } from "../../pages/page-data.mjs";
 import { card } from "./card.mjs";
 import { markedPlace } from "./score.mjs";
 

@@ -1,7 +1,7 @@
 // The page's first screen, the hero: the sky in flat bands, the masthead and the head's lines (unofficial, the day the
 // list was checked), the lede, Next to go, the scene, the line's scale and the date dial, and the tiles.
 import { renderDay } from "../register/date-text.mjs";
-import { renderLabelledWord } from "../../build/locales.mjs";
+import { renderLabelledWord } from "../../pages/locales.mjs";
 import { renderMasthead } from "../masthead.mjs";
 import { renderSkyScene } from "./sky.mjs";
 import { renderTimeRuler } from "../register/time-ruler.mjs";

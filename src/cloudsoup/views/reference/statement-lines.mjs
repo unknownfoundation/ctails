@@ -4,9 +4,9 @@ import {
 	renderField,
 	renderReason,
 	makeDomId,
-} from "../../build/field-markup.mjs";
-import { renderLabelledWord, renderWord } from "../../build/locales.mjs";
-import { buildRelativeAddress, buildCardPagePath } from "../../build/paths.mjs";
+} from "../../pages/field-markup.mjs";
+import { renderLabelledWord, renderWord } from "../../pages/locales.mjs";
+import { buildRelativeAddress, buildCardPagePath } from "../../pages/paths.mjs";
 import {
 	classifyPartLine,
 	selectLineLabels,

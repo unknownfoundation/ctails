@@ -2,11 +2,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { clockFigure } from "../../../src/cloudballoon/views/quiz/timer-bar.mjs";
-import { gapped, say } from "../../../src/cloudballoon/build/locales.mjs";
+import { gapped, say } from "../../../src/cloudballoon/pages/locales.mjs";
 import { factLines } from "../../../src/cloudballoon/views/quiz/question-view.mjs";
 import { escapeHtml as E } from "../../../src/shared/lib/escape.mjs";
 import { renderQuestion as question } from "../../../src/cloudballoon/views/quiz/question.mjs";
-import { REVIEW_QUESTIONS as QUESTIONS } from "../../../src/cloudballoon/build/read-catalogue.mjs";
+import { REVIEW_QUESTIONS as QUESTIONS } from "../../../src/cloudballoon/pages/read-catalogue.mjs";
 
 describe("Balloon locale rendering", () => {
 	it("uses the locale order when facts have individual labels", () => {

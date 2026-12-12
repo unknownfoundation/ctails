@@ -249,7 +249,7 @@ describe("assets check", () => {
 			"src/shared/assets/icons/s3.svg": SVG,
 			"src/shared/assets/icons/fsx.svg": SVG,
 			"src/shared/assets/icons/gone.svg": SVG,
-			"src/soup/build.json": {},
+			"src/soup/pages/config.mjs": {},
 			"src/soup/supplements/entry-icons.json": {
 				task: "T-1",
 				holds: "icons",
@@ -260,7 +260,7 @@ describe("assets check", () => {
 				{ id: "gone", name: "gone" },
 			],
 			"src/soup/components/row/row.mjs": `const row = (s) => \`<img src="\${ICONS}\${s.icon}.svg">\`;\n`,
-			"src/tea/build.json": {},
+			"src/tea/pages/config.mjs": {},
 			...changes,
 		});
 	const unnamed = (result) =>
@@ -293,7 +293,7 @@ describe("assets check", () => {
 		["tracked", true, true, []],
 	])
 		it(`counts a shared asset manifest consumer only in the source population (${name} app)`, () => {
-			const manifest = "src/local/build.json";
+			const manifest = "src/local/pages/config.mjs";
 			const root = makeTree({
 				".gitignore": ignore ? "src/local/\n" : "",
 				[registry]: { licence: "x", files: { "mark.svg": { is: "a mark" } } },

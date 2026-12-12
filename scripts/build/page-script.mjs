@@ -1,4 +1,5 @@
 // The product script's bytes depend on its entry, registered queries and keyboard maps.
+import { FAMILY_ENTRIES, SOURCE_FOLDER } from "./places.mjs";
 import { join } from "node:path";
 import { openSourceFiles } from "../repository/source-files.mjs";
 import { browserBundle } from "./browser-bundle.mjs";
@@ -11,19 +12,27 @@ function projectPageSettings(sources, site) {
 			keys,
 			action,
 		}));
-	const pagesPath = join("src", site, "pages.json");
+	const pagesPath = join(SOURCE_FOLDER, site, "pages.json");
 	const pageParams = [
 		...readRegisteredQueries(pagesPath, sources.read).pageParams,
 	].sort();
 	return {
-		familyBindings: bindings("src/shared/config/keyboard.json"),
-		productBindings: bindings(join("src", site, "config", "keyboard.json")),
+		familyBindings: bindings(FAMILY_ENTRIES.keyboard),
+		productBindings: bindings(
+			join(SOURCE_FOLDER, site, "config", "keyboard.json"),
+		),
 		params: Object.fromEntries(pageParams.map((name) => [name, name])),
 	};
 }
 
-export function productPageBundle(root, site, { entry, out }, environment) {
+export function productPageBundle(
+	root,
+	site,
+	{ entry, out },
+	environment,
+	{ minify } = {},
+) {
 	const settings = projectPageSettings(openSourceFiles(root), site);
 	const contents = `import { startPage } from "./${entry}";\nstartPage({ ...${JSON.stringify(settings)}, reviewQuery: ${reviewQuerySource(environment)} });`;
-	return browserBundle(root, { contents, output: out });
+	return browserBundle(root, { contents, output: out, minify });
 }

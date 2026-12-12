@@ -6,7 +6,7 @@ import {
 	readMonthNames,
 	usedWordKeys,
 	renderWord,
-} from "../../build/locales.mjs";
+} from "../../pages/locales.mjs";
 import {
 	parseDateParts,
 	resolveMonthRangeShape,

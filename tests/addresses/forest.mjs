@@ -8,9 +8,9 @@ import { sleep } from "../lib/browser.mjs";
 import { bindQuestion } from "../../src/cloudforest/engine/questions/question-ledger.mjs";
 import { snapshotKey } from "../../src/cloudforest/adapters/checkpoint-keys.mjs";
 import { createTableEngine as tableEngine } from "../../src/cloudforest/engine/table.mjs";
-import { buildReviewTable as frozenTable } from "../../src/cloudforest/build/table-reviews.mjs";
-import { TABLE_LAYOUT } from "../../src/cloudforest/build/config.mjs";
-import { forest, ruleBook } from "../../src/cloudforest/build/page-data.mjs";
+import { buildReviewTable as frozenTable } from "../../src/cloudforest/pages/table-reviews.mjs";
+import { TABLE_LAYOUT } from "../../src/cloudforest/pages/page-settings.mjs";
+import { forest, ruleBook } from "../../src/cloudforest/pages/page-data.mjs";
 import { lastCardGame } from "../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import {
 	isOfferReady,

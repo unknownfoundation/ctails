@@ -167,7 +167,7 @@ function codePathExists(doc, path) {
 
 	if (path === "dist")
 		return app
-			? files.has(`${app}/build.json`)
+			? files.has(`${app}/pages/config.mjs`)
 			: files.has("scripts/build/site.mjs");
 	if (path.includes("/")) return false;
 	return [...(names.get(path) ?? [])].some((candidate) =>

@@ -7,13 +7,15 @@ import { it } from "node:test";
 import { copySourceFiles, makeTree, removeTrees } from "../checks/tree.mjs";
 
 it("an existing app without a build reaches the missing distribution error, not usage", (t) => {
-	const root = makeTree();
+	const root = makeTree({ "src/demo/pages/config.mjs": {} });
 	t.after(removeTrees);
 	copySourceFiles(root);
 	for (const path of [
 		"scripts/build/dist.mjs",
+		"scripts/build/dist-source.mjs",
 		"scripts/build/sound.mjs",
 		"scripts/build/browser-bundle.mjs",
+		"scripts/build/bundle-settings.mjs",
 		"scripts/build/review-addresses.mjs",
 		"scripts/build/module-syntax.mjs",
 		"scripts/build/module-bindings.mjs",
@@ -28,7 +30,6 @@ it("an existing app without a build reaches the missing distribution error, not 
 			join(root, path),
 		);
 	}
-	mkdirSync(join(root, "src/demo"));
 	const builder = join(root, "scripts/build/dist.mjs");
 	const unknown = spawnSync(process.execPath, [builder, "unknown"], {
 		encoding: "utf8",

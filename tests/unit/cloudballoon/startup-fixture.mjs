@@ -1,21 +1,24 @@
 // Exercise the production quiz through the rendered setup, loader and answer controls.
-import { copyFixtureFiles, resolveSourceUrl, ROOT } from "../../lib/roots.mjs";
+// The DOM double binds notices and observes startup by original names, so its page-logic probe requests the bundle before minification.
+import { pageSettingsSource } from "../checks/tree.mjs";
+import { readSiteBuild } from "../../../scripts/build/places.mjs";
+import { copyFixtureFiles, ROOT } from "../../lib/roots.mjs";
 import { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync, symlinkSync } from "node:fs";
+import { readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { renderListScript } from "../../../scripts/build/parts.mjs";
 import { page as renderPage } from "../../../src/cloudballoon/views/page.mjs";
 import { copySourceFiles, makeTree, removeTrees } from "../checks/tree.mjs";
+import { productPageBundle } from "../../../scripts/build/page-script.mjs";
 import { browserScriptSourcePaths } from "../../../scripts/build/browser-bundle.mjs";
 import { pool } from "./fixtures.mjs";
 import { openQuizPage } from "./startup-page.mjs";
 
 const APP = "src/cloudballoon";
 const BUNDLER = "scripts/build/js.mjs";
-const read = (path) => readFileSync(resolveSourceUrl(path), "utf8");
 export const gzip = (value) =>
 	gzipSync(JSON.stringify(value)).toString("base64");
 const html = renderPage();
@@ -96,22 +99,27 @@ export const answerKey = "cloudballoon.answered.storage";
 export let bundle;
 
 before(() => {
-	const manifest = JSON.parse(read(APP + "/build.json"));
+	const manifest = readSiteBuild("cloudballoon");
 	const paths = [
 		BUNDLER,
 		"scripts/build/review-addresses.mjs",
 		"scripts/build/registered-queries.mjs",
 		"scripts/build/page-script.mjs",
 		"scripts/build/browser-bundle.mjs",
-		APP + "/build.json",
+		"scripts/build/bundle-settings.mjs",
+		APP + "/pages/config.mjs",
 		APP + "/pages.json",
 		APP + "/config/keyboard.json",
 		"src/shared/config/keyboard.json",
 		...browserScriptSourcePaths(ROOT, manifest.scripts),
 	];
 	const root = makeTree();
-	copySourceFiles(root);
 	copyFixtureFiles(root, paths);
+	writeFileSync(
+		join(root, APP, "pages/config.mjs"),
+		pageSettingsSource(manifest),
+	);
+	copySourceFiles(root);
 	symlinkSync(join(ROOT, "node_modules"), join(root, "node_modules"), "dir");
 	const build = spawnSync(
 		process.execPath,
@@ -122,7 +130,14 @@ before(() => {
 		},
 	);
 	assert.equal(build.status, 0, build.stderr || build.stdout);
-	bundle = readFileSync(join(root, "dist", manifest.scripts.out), "utf8");
+	assert.ok(readFileSync(join(root, "dist", manifest.scripts.out)).length);
+	bundle = productPageBundle(
+		root,
+		"cloudballoon",
+		manifest.scripts,
+		{ ...process.env, SITE_REVIEW_ADDRESSES: "1" },
+		{ minify: false },
+	).text;
 });
 after(removeTrees);
 

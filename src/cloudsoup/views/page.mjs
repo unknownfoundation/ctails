@@ -3,13 +3,13 @@
 // view of the page, Previous and Next, the foot) and the dialogs. A view is an area's page (its overview,
 // its brief cards, or its empty shelf), or a card's page.
 import { renderNoticeHost } from "../../shared/views/windows/notice.mjs";
-import { escapeHtmlValue, renderField } from "../build/field-markup.mjs";
+import { escapeHtmlValue, renderField } from "../pages/field-markup.mjs";
 import {
 	renderLabelledWord,
 	renderWord,
 	usedWordKeys,
-} from "../build/locales.mjs";
-import { groupById, siteIdentity } from "../build/read-reference.mjs";
+} from "../pages/locales.mjs";
+import { groupById, siteIdentity } from "../pages/read-reference.mjs";
 import {
 	FONTS_STYLESHEET_PATH,
 	LOGO_PATH,
@@ -18,8 +18,8 @@ import {
 	STYLESHEET_PATH,
 	buildRelativeAddress,
 	buildCardPagePath,
-} from "../build/paths.mjs";
-import { drawing } from "../build/drawings.mjs";
+} from "../pages/paths.mjs";
+import { drawing } from "../pages/drawings.mjs";
 import { VIEW_CARD } from "../reference/views.mjs";
 import { bar } from "../../../scripts/build/bar.mjs";
 import { renderSearchBlock } from "./reference/search.mjs";

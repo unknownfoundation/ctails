@@ -13,7 +13,7 @@ import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-ru
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { flashGame as flash } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { startBoardGame } from "./board-game-position.mjs";
-import { CONFIG } from "../../../src/cloudforest/build/config.mjs";
+import { CONFIG } from "../../../src/cloudforest/pages/page-settings.mjs";
 const clock = () => ({
 	...initialTime(1000),
 	answerLeftMs: 180000,

@@ -1,7 +1,7 @@
 // Unit tests of the keyboard check (scripts/check/keyboard.mjs), on made trees. Claims, from its header:
 //   2. A tree with no key map and no script part ends red with the reason for each unit.
 //   3. A part that listens to a key itself is a finding naming the manager.
-//   4. A site whose map holds a key and whose build.json lists no manager is a finding.
+//   4. A site whose map holds a key and whose pages/config.mjs lists no manager is a finding.
 import { describe, it, after } from "node:test";
 import assert from "node:assert/strict";
 import { makeTree, runCheck, removeTrees } from "./tree.mjs";
@@ -21,7 +21,7 @@ const dispatcher =
 	"export function bindKeyboard() {} export function onKey() {}";
 const tree = (changes = {}) =>
 	makeTree({
-		"src/cloudballoon/build.json": BUILD,
+		"src/cloudballoon/pages/config.mjs": BUILD,
 		"src/shared/config/keyboard.json": {
 			keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
 		},
@@ -136,7 +136,7 @@ describe("keyboard check", () => {
 		assert.equal(runCheck("keyboard", made("cloudballoon/index.html")).code, 0);
 	});
 
-	it("finds a map that holds a key where build.json lists no manager", () => {
+	it("finds a map that holds a key where pages/config.mjs lists no manager", () => {
 		const result = runCheck(
 			"keyboard",
 			tree({
@@ -147,7 +147,7 @@ describe("keyboard check", () => {
 		);
 		assert.ok(
 			result.lines.includes(
-				`keyboard: src/cloudballoon: build.json lists no ${MANAGER}`,
+				`keyboard: src/cloudballoon: pages/config.mjs lists no ${MANAGER}`,
 			),
 		);
 	});
@@ -189,7 +189,7 @@ it("refuses an entry that imports the dispatcher but not the core", () => {
 		assert.equal(result.code, 1, result.lines.join("\n"));
 		assert.ok(
 			result.lines.includes(
-				"keyboard: src/cloudballoon: build.json lists no src/cloudballoon/adapters/core.mjs",
+				"keyboard: src/cloudballoon: pages/config.mjs lists no src/cloudballoon/adapters/core.mjs",
 			),
 		);
 	}
@@ -207,10 +207,10 @@ it("permits an empty product map when its core and dispatcher are imported", () 
 it("a guarded quiz entry binds the family keyboard once and only after initialization", (t) => {
 	t.after(removeTrees);
 	const core = "src/cloudballoon/adapters/core.mjs";
-	const entry = "src/cloudballoon/quiz-page.mjs";
+	const entry = "src/cloudballoon/app.mjs";
 	const tree = (calls) =>
 		makeTree({
-			"src/cloudballoon/build.json": { scripts: { entry } },
+			"src/cloudballoon/pages/config.mjs": { scripts: { entry } },
 			"src/shared/config/keyboard.json": {
 				keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
 			},
@@ -266,7 +266,7 @@ it("accepts a refusing Forest initializer guard but not a void Soup initializer 
 	]) {
 		const entry = "src/" + site + "/entry.mjs";
 		const root = makeTree({
-			["src/" + site + "/build.json"]: { scripts: { entry } },
+			["src/" + site + "/pages/config.mjs"]: { scripts: { entry } },
 			["src/" + site + "/config/keyboard.json"]: { keys: [] },
 			"src/shared/config/keyboard.json": {
 				keys: [{ keys: ["Escape"], action: "closeTopLayer" }],

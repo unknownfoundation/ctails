@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
-import { areas as AREAS } from "../../../src/cloudsoup/build/read-reference.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/pages/read-reference.mjs";
 
 const DATA = fileURLToPath(
 	new URL("../../../data/cloudsoup/", import.meta.url),

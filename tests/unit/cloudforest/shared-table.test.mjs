@@ -2,14 +2,14 @@
 import { tableSceneFor } from "./scene-fixture.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { tableClock } from "../../../src/cloudforest/build/figures.mjs";
+import { tableClock } from "../../../src/cloudforest/pages/figures.mjs";
 import {
 	chooseOwlPrompt as constellateOwl,
 	findOwlPromptKey as tableOwlKey,
 } from "../../../src/cloudforest/managers/table/owl.mjs";
 import { savedGame } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { CURRENT_GAME_KEY } from "../../../src/cloudforest/adapters/checkpoint-keys.mjs";
-import { readForest } from "../../../src/cloudforest/build/content.mjs";
+import { readForest } from "../../../src/cloudforest/pages/content.mjs";
 import { flashGame as flash } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/engine/games/game-collect.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";

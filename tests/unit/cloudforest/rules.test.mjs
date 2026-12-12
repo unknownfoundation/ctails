@@ -9,9 +9,9 @@ import {
 	buildEffectiveRules as effectiveRules,
 	findGameRules as rules,
 	listSeatCounts as seatCounts,
-} from "../../../src/cloudforest/build/rules.mjs";
-import { readForest } from "../../../src/cloudforest/build/content.mjs";
-import { T, used } from "../../../src/cloudforest/build/locales.mjs";
+} from "../../../src/cloudforest/pages/rules.mjs";
+import { readForest } from "../../../src/cloudforest/pages/content.mjs";
+import { T, used } from "../../../src/cloudforest/pages/locales.mjs";
 import { calculateFlashPoints as flashPoints } from "../../../src/cloudforest/engine/games/game-flash.mjs";
 import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/views/rules/rules.mjs";
 import { renderGameCards as gameCards } from "../../../src/cloudforest/views/rules/game-cards.mjs";

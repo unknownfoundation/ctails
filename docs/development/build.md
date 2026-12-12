@@ -1,6 +1,6 @@
 # Build
 
-Run commands from the repository root. The [package manifest](../../package.json) states the Node.js version. The build reads local data, settings, words and artwork. It produces the same files when the inputs match.
+Run commands from the repository root. The [package settings](../../package.json) states the Node.js version. The build reads local data, settings, words and artwork. It produces the same files when the inputs match.
 
 Build runners require a package manifest in the source tree being built; they do not run a build from an enclosing folder. Commands that read Git history require their selected tree to be a Git working tree or a tracked part of one. An ignored or untracked source copy can build and run its own tests, but cannot borrow the enclosing repository's history.
 
@@ -18,23 +18,25 @@ Choose a product and use its configuration guide to find its settings. Open the 
 
 ## Build Manifest
 
-Each app's manifest lists its stylesheet, script and resources. The product build stops at the first failed stage.
+The site registry in `src/sites.mjs` names each site's browser and stylesheet entries and connects its page renderer and settings. The product build stops at the first failed stage.
 
 | Stage | Input | Result |
 |---|---|---|
 | Pages | Local records, settings, locale words and templates | HTML for the product's registered pages. |
-| Styles | Ordered style sources and tokens | One stylesheet in the declared cascade layer. |
-| Scripts | Ordered script parts, if the manifest declares them | One browser script that works from a file address. |
+| Styles | One entry of ordered CSS and token imports per stylesheet | esbuild bundles each entry in the declared cascade layer. |
+| Scripts | The registered browser modules beginning at the site's `src/<site>/app.mjs` | One browser script that works from a file address. |
 | Distribution | An existing app distribution, product assets, shared files and declared resources. Forest also needs the parts list written during page rendering. | Keeps the files requested by the pages and any [loadable parts](../family/data.md#parts). Removes files outside the retained set. |
 
 Use the [product build](#build-a-product) from a fresh checkout. Run the distribution stage by itself after the earlier stages produce its inputs. For Forest, rerender the pages before repeating the resources stage. Pruning removes the parts list after reading it.
 
-Open an app's manifest when changing what the build includes. The style list declares the output and the order within its layer. The script list declares the output, head and ordered parts. The distribution list adds resources that the browser requests.
+Each site's page settings name its output addresses, cascade layer, loadable parts and extra resources. A stylesheet entry holds the ordered direct imports. Component stylesheets have no imports. Tokens are resolved in entry order before bundling. Forest also registers a separate browser entry for its deferred board views.
 
-- [Cloud Soup manifest](../../src/cloudsoup/build.json)
-- [Cloud Balloon manifest](../../src/cloudballoon/build.json)
-- [Cloud Forest manifest](../../src/cloudforest/build.json)
-- [Cloud Sunset manifest](../../src/cloudsunset/build.json)
+- Cloud Soup settings (`src/cloudsoup/pages/config.mjs`)
+- Cloud Balloon settings (`src/cloudballoon/pages/config.mjs`)
+- Cloud Forest settings (`src/cloudforest/pages/config.mjs`)
+- Cloud Sunset settings (`src/cloudsunset/pages/config.mjs`)
+
+The bundle settings enable minification for both published and review builds. Compact data registrations, the parts index and the separately copied fonts stylesheet retain their delivery formats.
 
 ## Assemble and Serve
 
@@ -65,10 +67,10 @@ npm run build:assemble -- --out=../ctales-dist
 The product build invokes one renderer before applying styles, scripts and resources. The renderers write the product's HTML and its build-owned parts.
 
 ```text
-node src/cloudballoon/build.mjs
-node src/cloudforest/build.mjs
-node src/cloudsoup/build.mjs
-node src/cloudsunset/build.mjs
+node src/cloudballoon/pages/render-pages.mjs
+node src/cloudforest/pages/render-pages.mjs
+node src/cloudsoup/pages/render-pages.mjs
+node src/cloudsunset/pages/render-pages.mjs
 ```
 
 Publication uses the `dist/` built and validated by `npm run check` on a push to main or manual dispatch, excluding the build inventory. Pull requests check the build without publishing it.
@@ -107,4 +109,4 @@ To compare a working tree with a committed revision, give its absolute folder in
 node scripts/test/build-golden.mjs compare --base=HEAD --candidate-tree=<absolute-folder> --scratch=<absolute-folder>
 ```
 
-The script, stylesheet and sound builders write no source paths or source file names into their delivered headers or section boundaries. Moving a listed source with its build list updated leaves the bundle bytes equal, provided the move preserves the builder's other rules and the source content. The comparison reports any change to a delivered address, authored content or other byte.
+The script, stylesheet and sound builders write no source paths or source file names into their delivered headers or section boundaries. Moving a stylesheet with its entry imports updated leaves the bundle bytes equal, provided the move preserves the builder's other rules and the source content. The comparison reports any change to a delivered address, authored content or other byte.

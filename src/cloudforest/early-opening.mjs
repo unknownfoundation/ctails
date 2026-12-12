@@ -2,7 +2,7 @@
 import { reviewQuerySource } from "../../scripts/build/review-addresses.mjs";
 import { savedGameOpeningScript } from "./adapters/checkpoint-store.mjs";
 
-import { SCREEN_CLASSES } from "./build/config.mjs";
+import { SCREEN_CLASSES } from "./pages/page-settings.mjs";
 import { installScreenClass } from "./managers/scene/screen-binding.mjs";
 import {
 	findPhoneDialogClass,

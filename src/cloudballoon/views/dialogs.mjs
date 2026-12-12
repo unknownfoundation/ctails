@@ -1,8 +1,8 @@
 // Setup, leave, pause and About sheet frames.
 import { escapeHtml as E } from "../../shared/lib/escape.mjs";
-import { L } from "../build/locales.mjs";
-import { DEFAULT_QUIZ_ROW } from "../build/read-catalogue.mjs";
-import { prepareAboutBody } from "../build/about-credits.mjs";
+import { L } from "../pages/locales.mjs";
+import { DEFAULT_QUIZ_ROW } from "../pages/read-catalogue.mjs";
+import { prepareAboutBody } from "../pages/about-credits.mjs";
 import {
 	renderConfirmationSheet,
 	renderReadingSheet,

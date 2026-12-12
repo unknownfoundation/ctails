@@ -27,7 +27,7 @@ import {
 	findRuleSheetProblems as ruleSheetProblems,
 } from "../../src/cloudforest/views/rules/rule-sheet.mjs";
 
-const RULE_READER = "build/rules.mjs";
+const RULE_READER = "pages/rules.mjs";
 const RULE_SECTIONS_FILE = "rule-sections.json";
 const RULE_SECTIONS_HOME = `content/${RULE_SECTIONS_FILE}`;
 const IDENTIFIER = /^[\p{ID_Start}$_][\p{ID_Continue}$]*$/u;
@@ -172,7 +172,7 @@ for (const a of APPS) {
 				.filter((n) => n.endsWith(".json") && !n.endsWith(".schema.json"))
 				.sort();
 	if (!files.length) continue;
-	const reader = join(A, quiz ? "build/quiz-rules.mjs" : RULE_READER);
+	const reader = join(A, quiz ? "pages/quiz-rules.mjs" : RULE_READER);
 	if (!pathExists(reader))
 		findings.push(`src/${a}: has config/rules/ and no ${RULE_READER}`);
 	const properties = new Set();

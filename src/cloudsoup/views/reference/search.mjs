@@ -1,14 +1,14 @@
 // The search: its field with the magnifier and the word inside, the count of what it found, the empty state (an empty
 // shelf and a snail with three speed stripes), and the names AWS lists that have no card.
-import { escapeHtmlValue, renderField } from "../../build/field-markup.mjs";
-import { renderLabelledWord, renderWord } from "../../build/locales.mjs";
-import { renderNamedSource, renderSunsetSource } from "../../build/sources.mjs";
+import { escapeHtmlValue, renderField } from "../../pages/field-markup.mjs";
+import { renderLabelledWord, renderWord } from "../../pages/locales.mjs";
+import { renderNamedSource, renderSunsetSource } from "../../pages/sources.mjs";
 import {
 	HOME_PAGE,
 	SUNSET_PAGE,
 	buildRelativeAddress,
-} from "../../build/paths.mjs";
-import { drawing } from "../../build/drawings.mjs";
+} from "../../pages/paths.mjs";
+import { drawing } from "../../pages/drawings.mjs";
 
 import { prepareUncoveredService } from "../../reference/uncovered-service.mjs";
 import { renderStatusMark } from "./service-icon.mjs";

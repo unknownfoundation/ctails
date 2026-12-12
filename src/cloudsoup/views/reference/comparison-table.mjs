@@ -4,10 +4,10 @@ import {
 	escapeHtmlValue,
 	renderField,
 	makeDomId,
-} from "../../build/field-markup.mjs";
-import { renderLabelledWord, renderWord } from "../../build/locales.mjs";
+} from "../../pages/field-markup.mjs";
+import { renderLabelledWord, renderWord } from "../../pages/locales.mjs";
 import { warn } from "../../../../scripts/build/problems.mjs";
-import { drawing } from "../../build/drawings.mjs";
+import { drawing } from "../../pages/drawings.mjs";
 import { renderLegacyId, renderPartLines } from "./statement-lines.mjs";
 import { prepareComparisonTable } from "../../reference/comparison-table.mjs";
 

@@ -16,7 +16,7 @@ it("domains finds a cross-site source reference in a new physical view", () => {
 	const root = makeTree({
 		[`${legacy}/features/register.js`]: 'const route = "index.html";',
 		[`dist/${SITE}/index.html`]: "<main></main>",
-		"src/cloudsoup/build.mjs": 'export const site = "cloudsoup";',
+		"src/cloudsoup/pages/render-pages.mjs": 'export const site = "cloudsoup";',
 		[path]: 'const source = "src/cloudsoup/reference/card.mjs";',
 	});
 	const result = runCheck("domains", root, [SITE]);

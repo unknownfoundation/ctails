@@ -1,7 +1,7 @@
 // The shared question shell and the timed reading configured by Forest.
-import { T, countMark } from "../../build/locales.mjs";
-import { ruleBook } from "../../build/page-data.mjs";
-import { renderClockReading, MINUTE } from "../../build/figures.mjs";
+import { T, countMark } from "../../pages/locales.mjs";
+import { ruleBook } from "../../pages/page-data.mjs";
+import { renderClockReading, MINUTE } from "../../pages/figures.mjs";
 
 function timeBar(timer) {
 	const words = timer.signals

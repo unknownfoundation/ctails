@@ -79,7 +79,7 @@ describe("built Search the web links", () => {
 					"src/shared/views/sources/web-search-config.mjs":
 						"export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = " +
 						JSON.stringify(WEB_SEARCH_URL_PREFIX),
-					[balloon + "/build.json"]: {
+					[balloon + "/pages/config.mjs"]: {
 						parts: {
 							out: "cloudballoon/later",
 							files: [{ name: "question", source: "question.js" }],
@@ -120,7 +120,7 @@ describe("built Search the web links", () => {
 				"src/shared/views/sources/web-search-config.mjs":
 					"export const WEB_SEARCH_ENABLED=true; export const WEB_SEARCH_URL_PREFIX=" +
 					JSON.stringify(WEB_SEARCH_URL_PREFIX),
-				"src/cloudsunset/build.json": {},
+				"src/cloudsunset/pages/config.mjs": {},
 				"dist/cloudsunset/index.html": link,
 				"src/cloudsunset/managers/dist/example.js": JSON.stringify(href),
 			}),
@@ -259,7 +259,7 @@ describe("built Search the web links", () => {
 					"src/shared/views/sources/web-search-config.mjs":
 						"export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = " +
 						JSON.stringify(WEB_SEARCH_URL_PREFIX),
-					"src/cloudforest/build.json": {
+					"src/cloudforest/pages/config.mjs": {
 						parts: {
 							out: "cloudforest/games",
 							files: [{ name: "question", source: "question.js" }],
@@ -302,7 +302,7 @@ describe("built Search the web links", () => {
 				"src/shared/views/sources/web-search-config.mjs":
 					"export const WEB_SEARCH_ENABLED = true; export const WEB_SEARCH_URL_PREFIX = " +
 					JSON.stringify(WEB_SEARCH_URL_PREFIX),
-				"src/cloudforest/build.json": {},
+				"src/cloudforest/pages/config.mjs": {},
 				[forestPage]: forestQuestion(
 					forestVerdict + `<div class="why">${link}</div>`,
 				),

@@ -93,7 +93,7 @@ for (const root of roots) {
 }
 
 const products = APPS.filter((site) =>
-	pathExists(join(ROOT, "src", site, "build.json")),
+	pathExists(join(ROOT, "src", site, "pages/config.mjs")),
 );
 const sources = await inspectSourceLinks({ sites: products, assembled });
 report(

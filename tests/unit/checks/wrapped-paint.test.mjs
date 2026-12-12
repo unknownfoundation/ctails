@@ -44,6 +44,23 @@ describe("line-height of inline paint", () => {
 		);
 	});
 
+	it("finds a short leading on an inline child after stylesheet minification", () => {
+		const run = (leading) =>
+			runCheck(
+				"wrapped-paint",
+				makeTree({
+					"dist/cloudsoup/index.html":
+						"<p><span>Caption that may wrap</span></p>",
+					"dist/cloudsoup/cloudsoup.css": `p>span{background:gold;line-height:${leading}}`,
+				}),
+			);
+		const planted = run(1);
+		assert.equal(planted.code, 1, planted.lines.join("\n"));
+		assert.match(planted.lines[0], /p > span: line-height 1 is below 1.25/);
+		const lawful = run(1.25);
+		assert.equal(lawful.code, 0, lawful.lines.join("\n"));
+	});
+
 	it("refuses an empty build search in the default scope", () => {
 		const result = runCheck("wrapped-paint", makeTree());
 		assert.equal(result.code, 1, result.stderr);

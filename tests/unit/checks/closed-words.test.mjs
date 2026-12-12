@@ -55,7 +55,7 @@ const treeWithRecords = (page, files = {}) =>
 		},
 		"data/cloudsoup/closed-sets.json": SETS,
 		"dist/cloudsoup/index.html": page,
-		"src/cloudsoup/build.json": {},
+		"src/cloudsoup/pages/config.mjs": {},
 		...files,
 	});
 
@@ -232,7 +232,7 @@ describe("closed-words check", () => {
 				"scripts/check/closed-words/sites.json": ["cloudsoup"],
 				"scripts/check/closed-words/words.json": MAP,
 				"src/cloudsoup/locales/size.json": { small: "Small", large: "Large" },
-				"src/cloudsoup/build.json": {
+				"src/cloudsoup/pages/config.mjs": {
 					parts: {
 						out: "cloudsoup/later",
 						files: [{ name: "sizes", source: "input.js" }],
@@ -280,7 +280,7 @@ describe("closed-words check", () => {
 			"scripts/check/closed-words/sites.json": ["cloudsoup"],
 			"scripts/check/closed-words/words.json": MAP,
 			"src/cloudsoup/locales/size.json": { small: "Small", large: "Large" },
-			"src/cloudsoup/build.json": {
+			"src/cloudsoup/pages/config.mjs": {
 				parts: {
 					out: "cloudsoup/later",
 					files: [{ name: "sizes", source: "input.js" }],
@@ -311,7 +311,9 @@ describe("closed-words check", () => {
 			"scripts/check/closed-words/sites.json": ["cloudsoup"],
 			"scripts/check/closed-words/words.json": MAP,
 			"src/cloudsoup/locales/size.json": { small: "Small", large: "Large" },
-			"src/cloudsoup/build.json": { parts: { out: "cloudsoup/later", files } },
+			"src/cloudsoup/pages/config.mjs": {
+				parts: { out: "cloudsoup/later", files },
+			},
 			"dist/cloudsoup/later/broken.js":
 				'window.CTales.parts.register("decoy", "<p>Small</p>");',
 			"dist/cloudsoup/later/sound.js": `window.CTales.parts.register("sound", ${JSON.stringify(shows("large", "size.large", "Large"))});`,

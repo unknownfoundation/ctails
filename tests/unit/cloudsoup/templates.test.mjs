@@ -5,8 +5,8 @@ import {
 	areaById,
 	cardById as byId,
 	uncoveredEntries as UNCOVERED,
-} from "../../../src/cloudsoup/build/read-reference.mjs";
-import { buildSearchIndex as searchIndex } from "../../../src/cloudsoup/build/search-index.mjs";
+} from "../../../src/cloudsoup/pages/read-reference.mjs";
+import { buildSearchIndex as searchIndex } from "../../../src/cloudsoup/pages/search-index.mjs";
 import { matchSearchResults as searchResults } from "../../../src/cloudsoup/managers/search/search-results.mjs";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
 import { renderServiceCard as service } from "../../../src/cloudsoup/views/reference/service-card.mjs";

@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { layoutTable } from "../../../src/cloudforest/managers/scene/table-layout.mjs";
 import { browserModulePaths } from "../../../scripts/build/browser-bundle.mjs";
 
-import { TABLE_LAYOUT as config } from "../../../src/cloudforest/build/config.mjs";
+import { TABLE_LAYOUT as config } from "../../../src/cloudforest/pages/page-settings.mjs";
 // Screen classification and card tilt have their own proofs; this rule governs the geometry calculations.
 const source = browserModulePaths(
 	ROOT,

@@ -4,7 +4,7 @@ import { after, before, describe, it } from "node:test";
 import { browser, sleep } from "../lib/browser.mjs";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { forest } from "../../src/cloudforest/build/page-data.mjs";
+import { forest } from "../../src/cloudforest/pages/page-data.mjs";
 import { openTable } from "./table-page.mjs";
 import { startGame, waitForReadyTable } from "./live-table.mjs";
 

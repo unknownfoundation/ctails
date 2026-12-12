@@ -18,7 +18,7 @@ const tool = fileURLToPath(
 const modulePath = "src/cloudforest/engine/games/game-ladder.mjs";
 
 it("the unused gate refuses an extra export beside the generated entry callable", () => {
-	const entry = "src/cloudforest/board-views-entry.mjs";
+	const entry = "src/cloudforest/board-views.mjs";
 	for (const planted of [true, false]) {
 		const root = makeTree({
 			"package.json": { name: "fixture", type: "module" },
@@ -56,9 +56,9 @@ it("Knip reports an unread export beside a read Ladder export", () => {
 			"package.json": { name: "fixture", type: "module" },
 			"knip.json": {
 				...config,
-				entry: ["src/cloudforest/board-views-entry.mjs"],
+				entry: ["src/cloudforest/board-views.mjs"],
 			},
-			"src/cloudforest/board-views-entry.mjs":
+			"src/cloudforest/board-views.mjs":
 				'import { createLadderGame } from "./engine/games/game-ladder.mjs"; createLadderGame();',
 			[modulePath]:
 				"export function createLadderGame() {}\n" +

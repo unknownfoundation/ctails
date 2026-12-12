@@ -15,13 +15,13 @@ import { flashGame as flash } from "../../../src/cloudforest/engine/games/schedu
 import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/engine/games/game-collect.mjs";
 import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
-import { buildReviewPosition as reviewPosition } from "../../../src/cloudforest/build/review-position.mjs";
-import { forest, ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
+import { buildReviewPosition as reviewPosition } from "../../../src/cloudforest/pages/review-position.mjs";
+import { forest, ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
 import {
 	renderScriptWords as scriptWords,
 	selectTableWords as tableWords,
-} from "../../../src/cloudforest/build/script-words.mjs";
+} from "../../../src/cloudforest/pages/script-words.mjs";
 import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
 
 const GAME = { flash: "flash", ladder: "ladder", collect: "collect" };

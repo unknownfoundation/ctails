@@ -7,12 +7,12 @@ import {
 	statSync,
 } from "node:fs";
 import { isAbsolute, join, posix, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { ROOT, readSourcePopulation } from "../build/places.mjs";
 
 const sourcesByRoot = new Map();
 const CODE_ROLES = Object.freeze([
 	"build",
+	"pages",
 	"components",
 	"consts",
 	"features",
@@ -45,12 +45,6 @@ function isRelativePath(path) {
 
 export function isAuthoredSource(path) {
 	return path.startsWith("src/") || path.startsWith("data/");
-}
-
-export function resolveSourceRoot(url, path) {
-	const physical = fileURLToPath(url);
-	const suffix = "/" + path;
-	return physical.endsWith(suffix) ? physical.slice(0, -suffix.length) : ROOT;
 }
 
 export function openSourceFiles(root = ROOT) {

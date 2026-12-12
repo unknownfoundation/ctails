@@ -3,8 +3,8 @@ import { resolveSourceUrl } from "../../lib/roots.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
-import { areas as AREAS } from "../../../src/cloudsoup/build/read-reference.mjs";
-import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/build/paths.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/pages/read-reference.mjs";
+import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/pages/paths.mjs";
 import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
 import { built, cardArticle } from "./page-records.mjs";
 

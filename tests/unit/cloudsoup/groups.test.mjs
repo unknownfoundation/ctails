@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import {
 	areas as AREAS,
 	groupsHoldingCards,
-} from "../../../src/cloudsoup/build/read-reference.mjs";
+} from "../../../src/cloudsoup/pages/read-reference.mjs";
 import { renderOverview as overview } from "../../../src/cloudsoup/views/reference/overview.mjs";
 import { parse, walk } from "../../../scripts/check/html.mjs";
 
