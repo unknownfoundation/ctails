@@ -2,7 +2,7 @@
 
 # Cases
 
-Use this guide to find the pages included in the frame comparison and the controls or scenes exercised against a reference. [Testing](../repository/testing.md#browser-and-file-runners)
+Use this guide to find the pages included in the frame comparison and the controls or scenes exercised against a reference. [Testing](../development/tests.md#browser-and-file-runners)
 
 ## Frames
 

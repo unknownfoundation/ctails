@@ -1,26 +1,43 @@
 // Every service icon file or AWS sprite symbol reaches a built page, as required by Service Icons.
 // Reads page resources and registered loader markup. Arbitrary URLs computed by script are outside this scan.
 //   node scripts/check/service-icons.mjs [<site>] [--root=<folder>]
-import { createHash } from 'node:crypto';
-import { dirname, join, relative, resolve, sep } from 'node:path';
-import { firstLoad } from '../lib/first-load.mjs';
-import { readDist, readParts, realContext } from './built.mjs';
-import { walk as elements, parse } from './html.mjs';
-import { pathExists, APPS, ROOT, only, read, readBytes, rel, report, walk } from './lib.mjs';
-import { partMarkup } from './texts/parts.mjs';
+import { createHash } from "node:crypto";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import { firstLoad } from "../lib/first-load.mjs";
+import { readDist, readParts, realContext } from "./built.mjs";
+import { walk as elements, parse } from "./html.mjs";
+import {
+	pathExists,
+	APPS,
+	ROOT,
+	only,
+	read,
+	readBytes,
+	rel,
+	report,
+	walk,
+} from "./lib.mjs";
+import { partMarkup } from "./texts/parts.mjs";
 
-const SOURCE = join(ROOT, 'src/shared', 'assets', 'icons');
-const ICONS = join('shared', 'icons');
+const SOURCE = join(ROOT, "src/shared", "assets", "icons");
+const ICONS = join("shared", "icons");
 const ICON_PATH = /(?:^|\/)shared\/icons\/.+\.svg$/;
 const AWS_SYMBOL = /^a-/;
-const EMBEDDED_SVG = 'data:image/svg+xml;base64,';
-const PACKAGE_MANIFEST = join(ROOT, 'src/shared', 'config', 'aws-icon-files.json');
+const EMBEDDED_SVG = "data:image/svg+xml;base64,";
+const PACKAGE_MANIFEST = join(
+	ROOT,
+	"src/shared",
+	"config",
+	"aws-icon-files.json",
+);
 
-const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const svg = name => name.endsWith('.svg');
-const markup = name => svg(name) || name.endsWith('.html');
+const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const svg = (name) => name.endsWith(".svg");
+const markup = (name) => svg(name) || name.endsWith(".html");
 const findings = [];
-const sourceIcons = new Map(walk(SOURCE, svg).map(path => [join(ICONS, relative(SOURCE, path)), path]));
+const sourceIcons = new Map(
+	walk(SOURCE, svg).map((path) => [join(ICONS, relative(SOURCE, path)), path]),
+);
 const embedded = new Set();
 const referencedSources = new Set();
 let pagesRead = 0;
@@ -29,116 +46,155 @@ let symbolsRead = 0;
 const allReferences = new Set();
 
 function inspectMarkup({ path, tree }, recordIcon, usedSymbols, choiceIcons) {
-  const symbols = [];
-  const references = new Set();
-  for (const { name, attributes, line } of elements(tree)) {
-    if (name === 'symbol' && AWS_SYMBOL.test(attributes.id ?? '')) symbols.push({ id: attributes.id, line });
-    if (name === 'use') {
-      const href = attributes.href ?? attributes['xlink:href'];
-      if (href?.startsWith('#')) references.add(href.slice(1));
-    }
-    if (name === 'img') recordIcon(attributes.src ?? '');
-    // The wrong-answer view inserts the picture associated with its selected choice.
-    if (choiceIcons && attributes?.['data-icon']) recordIcon('../shared/icons/' + attributes['data-icon'] + '.svg');
-  }
-  for (const { id, line } of symbols) {
-    if (references.has(id)) usedSymbols.add(id);
-    else findings.push(`${path}:${line}: no page uses symbol #${id}`);
-  }
-  symbolsRead += symbols.length;
+	const symbols = [];
+	const references = new Set();
+	for (const { name, attributes, line } of elements(tree)) {
+		if (name === "symbol" && AWS_SYMBOL.test(attributes.id ?? ""))
+			symbols.push({ id: attributes.id, line });
+		if (name === "use") {
+			const href = attributes.href ?? attributes["xlink:href"];
+			if (href?.startsWith("#")) references.add(href.slice(1));
+		}
+		if (name === "img") recordIcon(attributes.src ?? "");
+		// The wrong-answer view inserts the picture associated with its selected choice.
+		if (choiceIcons && attributes?.["data-icon"])
+			recordIcon("../shared/icons/" + attributes["data-icon"] + ".svg");
+	}
+	for (const { id, line } of symbols) {
+		if (references.has(id)) usedSymbols.add(id);
+		else findings.push(`${path}:${line}: no page uses symbol #${id}`);
+	}
+	symbolsRead += symbols.length;
 }
 
 function inspectPages(dist, pages, parts, site, extra = []) {
-  pagesRead += pages.length;
-  const dependencies = new Map();
-  const referenced = new Set(extra);
-  const usedSymbols = new Set();
-  const runtimeReferences = new Set();
+	pagesRead += pages.length;
+	const dependencies = new Map();
+	const referenced = new Set(extra);
+	const usedSymbols = new Set();
+	const runtimeReferences = new Set();
 
-  function recordIcon(url, from, references = referenced) {
-    if (url.startsWith(EMBEDDED_SVG)) {
-      embedded.add(digest(Buffer.from(url.slice(EMBEDDED_SVG.length), 'base64')));
-      return;
-    }
-    const address = url.split(/[?#]/)[0];
-    if (!ICON_PATH.test(address) || /^(?:[\w+.-]+:|\/\/)/.test(address)) return;
-    const target = address.startsWith('/') ? join(dist, address) : resolve(dirname(from), address);
-    if (target.startsWith(dist + sep)) references.add(relative(dist, target));
-  }
+	function recordIcon(url, from, references = referenced) {
+		if (url.startsWith(EMBEDDED_SVG)) {
+			embedded.add(
+				digest(Buffer.from(url.slice(EMBEDDED_SVG.length), "base64")),
+			);
+			return;
+		}
+		const address = url.split(/[?#]/)[0];
+		if (!ICON_PATH.test(address) || /^(?:[\w+.-]+:|\/\/)/.test(address)) return;
+		const target = address.startsWith("/")
+			? join(dist, address)
+			: resolve(dirname(from), address);
+		if (target.startsWith(dist + sep)) references.add(relative(dist, target));
+	}
 
-  for (const page of pages) {
-    const file = join(ROOT, page.path);
-    inspectMarkup(page, url => recordIcon(url, file), usedSymbols, site === 'cloudforest' || page.path.startsWith('dist/cloudforest/'));
-    const { sizes } = firstLoad(file, { dist, dependencies });
-    for (const path of sizes.keys()) {
-      const at = relative(dist, path);
-      if (ICON_PATH.test(at)) referenced.add(at);
-    }
-  }
+	for (const page of pages) {
+		const file = join(ROOT, page.path);
+		inspectMarkup(
+			page,
+			(url) => recordIcon(url, file),
+			usedSymbols,
+			site === "cloudforest" || page.path.startsWith("dist/cloudforest/"),
+		);
+		const { sizes } = firstLoad(file, { dist, dependencies });
+		for (const path of sizes.keys()) {
+			const at = relative(dist, path);
+			if (ICON_PATH.test(at)) referenced.add(at);
+		}
+	}
 
-  if (parts.length) {
-    const home = join(dist, site, 'index.html');
-    for (const part of parts) inspectMarkup(part, url => recordIcon(url, home, runtimeReferences), usedSymbols, site === 'cloudforest');
-    for (const at of runtimeReferences) {
-      referenced.add(at);
-    }
-  }
-  return { referenced, usedSymbols };
+	if (parts.length) {
+		const home = join(dist, site, "index.html");
+		for (const part of parts)
+			inspectMarkup(
+				part,
+				(url) => recordIcon(url, home, runtimeReferences),
+				usedSymbols,
+				site === "cloudforest",
+			);
+		for (const at of runtimeReferences) {
+			referenced.add(at);
+		}
+	}
+	return { referenced, usedSymbols };
 }
 
 function inspectFiles(dist, referenced, all = true) {
-  const built = walk(join(dist, ICONS), svg).filter(path => all || referenced.has(relative(dist, path)));
-  builtIcons += built.length;
-  for (const path of built) {
-    const at = relative(dist, path);
-    const source = sourceIcons.get(at);
-    if (!referenced.has(at)) findings.push(`${rel(path)}: no page uses this icon`);
-    if (!source) continue;
-    if (referenced.has(at)) referencedSources.add(at);
-    if (!readBytes(path).equals(readBytes(source))) findings.push(`${rel(path)}: differs from the source artwork`);
-  }
-  for (const at of referenced) {
-    if (!pathExists(join(dist, at))) findings.push(`${rel(dist)}: missing built icon ${at}`);
-  }
+	const built = walk(join(dist, ICONS), svg).filter(
+		(path) => all || referenced.has(relative(dist, path)),
+	);
+	builtIcons += built.length;
+	for (const path of built) {
+		const at = relative(dist, path);
+		const source = sourceIcons.get(at);
+		if (!referenced.has(at))
+			findings.push(`${rel(path)}: no page uses this icon`);
+		if (!source) continue;
+		if (referenced.has(at)) referencedSources.add(at);
+		if (!readBytes(path).equals(readBytes(source)))
+			findings.push(`${rel(path)}: differs from the source artwork`);
+	}
+	for (const at of referenced) {
+		if (!pathExists(join(dist, at)))
+			findings.push(`${rel(dist)}: missing built icon ${at}`);
+	}
 }
 
 for (const site of APPS) {
-  const app = join(ROOT, 'src', site);
-  const dist = join(ROOT, 'dist');
-  const { pages, assets } = readDist(site);
-  const hasBuild = pathExists(join(app, 'build.json'));
-  if (!pages.length && (only || hasBuild)) findings.push(`${site}: no built page`);
-  const parts = hasBuild ? readParts(site, assets, partMarkup, realContext(site), findings).documents : [];
-  const { referenced, usedSymbols } = inspectPages(dist, pages, parts, site);
-  for (const at of referenced) allReferences.add(at);
-  for (const file of walk(join(app, 'assets'), markup)) {
-    for (const { name, attributes, line } of elements(parse(read(file)))) {
-      if (name !== 'symbol' || !AWS_SYMBOL.test(attributes.id ?? '')) continue;
-      symbolsRead++;
-      if (!usedSymbols.has(attributes.id)) findings.push(`${rel(file)}:${line}: no page uses symbol #${attributes.id}`);
-    }
-  }
+	const app = join(ROOT, "src", site);
+	const dist = join(ROOT, "dist");
+	const { pages, assets } = readDist(site);
+	const hasBuild = pathExists(join(app, "build.json"));
+	if (!pages.length && (only || hasBuild))
+		findings.push(`${site}: no built page`);
+	const parts = hasBuild
+		? readParts(site, assets, partMarkup, realContext(site), findings).documents
+		: [];
+	const { referenced, usedSymbols } = inspectPages(dist, pages, parts, site);
+	for (const at of referenced) allReferences.add(at);
+	for (const file of walk(join(app, "assets"), markup)) {
+		for (const { name, attributes, line } of elements(parse(read(file)))) {
+			if (name !== "symbol" || !AWS_SYMBOL.test(attributes.id ?? "")) continue;
+			symbolsRead++;
+			if (!usedSymbols.has(attributes.id))
+				findings.push(
+					`${rel(file)}:${line}: no page uses symbol #${attributes.id}`,
+				);
+		}
+	}
 }
 
-inspectFiles(join(ROOT, 'dist'), allReferences, !only);
+inspectFiles(join(ROOT, "dist"), allReferences, !only);
 if (!only) {
-  const hashes = pathExists(PACKAGE_MANIFEST) ? JSON.parse(read(PACKAGE_MANIFEST))?.files : null;
-  if ([...sourceIcons.keys()].some(at => at.startsWith(join(ICONS, 'aws') + sep)) &&
-      (!hashes || typeof hashes !== 'object' || Array.isArray(hashes))) {
-    findings.push(`${rel(PACKAGE_MANIFEST)}: missing package digest authority`);
-  }
-  for (const [at, path] of sourceIcons) {
-    const hash = digest(readBytes(path));
-    if (!referencedSources.has(at) && !embedded.has(hash)) findings.push(`${rel(path)}: no page uses this icon`);
-    if (hashes && at.startsWith(join(ICONS, 'aws') + sep) && hashes[relative(join(ICONS, 'aws'), at)] !== hash) {
-      findings.push(`${rel(path)}: differs from the package digest`);
-    }
-  }
+	const hashes = pathExists(PACKAGE_MANIFEST)
+		? JSON.parse(read(PACKAGE_MANIFEST))?.files
+		: null;
+	if (
+		[...sourceIcons.keys()].some((at) =>
+			at.startsWith(join(ICONS, "aws") + sep),
+		) &&
+		(!hashes || typeof hashes !== "object" || Array.isArray(hashes))
+	) {
+		findings.push(`${rel(PACKAGE_MANIFEST)}: missing package digest authority`);
+	}
+	for (const [at, path] of sourceIcons) {
+		const hash = digest(readBytes(path));
+		if (!referencedSources.has(at) && !embedded.has(hash))
+			findings.push(`${rel(path)}: no page uses this icon`);
+		if (
+			hashes &&
+			at.startsWith(join(ICONS, "aws") + sep) &&
+			hashes[relative(join(ICONS, "aws"), at)] !== hash
+		) {
+			findings.push(`${rel(path)}: differs from the package digest`);
+		}
+	}
 }
 
-report('service-icons', findings, [
-  [pagesRead, 'built pages', 'no built page (build the sites first)'],
-  [sourceIcons.size, 'source icons', 'no service icon source files'],
-  [builtIcons, 'built icons'],
-  [symbolsRead, 'symbols'],
+report("service-icons", findings, [
+	[pagesRead, "built pages", "no built page (build the sites first)"],
+	[sourceIcons.size, "source icons", "no service icon source files"],
+	[builtIcons, "built icons"],
+	[symbolsRead, "symbols"],
 ]);

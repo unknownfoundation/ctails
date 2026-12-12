@@ -1,5 +1,5 @@
 {
-  "pick": "Pick",
-  "answer": "Answer",
-  "order": "{n} of {m}"
+	"pick": "Pick",
+	"answer": "Answer",
+	"order": "{n} of {m}"
 }

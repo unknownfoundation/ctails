@@ -1,73 +1,225 @@
-.group-question { max-width: var(--measure); }
-.ov-grp .well { background: var(--backing-on-plate); }
-
-.overview { max-width: var(--overview-max); }
-.overview [id] { scroll-margin-top: 0; }
-/* a service's row its tile, its one link (its name, its status under it); in the results its line too */
-.ov-svc { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; min-height: var(--target); }
-.ov-svc > .well { grid-row: span 2; align-self: start; }
-.ov-svc > :not(.well) { grid-column: 2; justify-self: start; }
-/* The phone plate leaves room for an area name at the sheet’s compact heading size. */
-.ov-head .plate h2 { overflow-wrap: normal; hyphens: manual; }
-@media (width < 30rem) {
-  .overview .ov-head .plate { padding-inline: var(--s-4); }
-  .overview .ov-head .plate h2 { font-size: var(--t-5); }
+.group-question {
+	max-width: var(--measure);
 }
-.target-arrow { display: inline-block; width: var(--s-5); height: var(--s-3); margin-right: var(--s-2); fill: none; stroke: currentColor; stroke-width: var(--line-2); stroke-linecap: round; stroke-linejoin: round; }
-.ov-head { padding-top: var(--s-5); }
+.ov-grp .well {
+	background: var(--backing-on-plate);
+}
+
+.overview {
+	max-width: var(--overview-max);
+}
+.overview [id] {
+	scroll-margin-top: 0;
+}
+/* a service's row its tile, its one link (its name, its status under it); in the results its line too */
+.ov-svc {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	min-height: var(--target);
+}
+.ov-svc > .well {
+	grid-row: span 2;
+	align-self: start;
+}
+.ov-svc > :not(.well) {
+	grid-column: 2;
+	justify-self: start;
+}
+/* The phone plate leaves room for an area name at the sheet’s compact heading size. */
+.ov-head .plate h2 {
+	overflow-wrap: normal;
+	hyphens: manual;
+}
+@media (width < 30rem) {
+	.overview .ov-head .plate {
+		padding-inline: var(--s-4);
+	}
+	.overview .ov-head .plate h2 {
+		font-size: var(--t-5);
+	}
+}
+.target-arrow {
+	display: inline-block;
+	width: var(--s-5);
+	height: var(--s-3);
+	margin-right: var(--s-2);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: var(--line-2);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.ov-head {
+	padding-top: var(--s-5);
+}
 /* Balance the columns above a trailing square. The square itself starts at the left gutter. */
-.ov-groups { columns: 1; column-gap: var(--s-5); margin-top: var(--s-5); }
+.ov-groups {
+	columns: 1;
+	column-gap: var(--s-5);
+	margin-top: var(--s-5);
+}
 @media (--q-overview-pair) {
-  .ov-groups { columns: 2; }
-  .ov-grp:last-child:nth-child(2n + 3) { column-span: all; margin-block-start: var(--s-5); inline-size: calc((100% - var(--s-5)) / 2); }
+	.ov-groups {
+		columns: 2;
+	}
+	.ov-grp:last-child:nth-child(2n + 3) {
+		column-span: all;
+		margin-block-start: var(--s-5);
+		inline-size: calc((100% - var(--s-5)) / 2);
+	}
 }
 @media (--q-overview-triple) {
-  .ov-groups { columns: 3; }
-  .ov-grp:last-child:nth-child(3n + 4) { column-span: all; margin-block-start: var(--s-5); inline-size: calc((100% - 2 * var(--s-5)) / 3); }
+	.ov-groups {
+		columns: 3;
+	}
+	.ov-grp:last-child:nth-child(3n + 4) {
+		column-span: all;
+		margin-block-start: var(--s-5);
+		inline-size: calc((100% - 2 * var(--s-5)) / 3);
+	}
 }
 /* Area tiles share the group colours of the sidebar and card titles. */
-.ov-grp { position: relative; isolation: isolate; break-inside: avoid; display: grid; align-content: start; gap: var(--s-2); margin-bottom: var(--s-5); padding: var(--s-5); background: var(--cyc, var(--yellow)); border-radius: var(--r-card); color: var(--cycle-text); --focus: var(--cycle-text); }
-.ov-grp h3 { font-family: var(--face-display); font-size: var(--t-4); font-weight: var(--w-heavy); line-height: var(--lh-head); }
-.group-question { font-family: var(--face-question); font-style: italic; font-size: var(--t-1); line-height: var(--lh-text); color: inherit; }
+.ov-grp {
+	position: relative;
+	isolation: isolate;
+	break-inside: avoid;
+	display: grid;
+	align-content: start;
+	gap: var(--s-2);
+	margin-bottom: var(--s-5);
+	padding: var(--s-5);
+	background: var(--cyc, var(--yellow));
+	border-radius: var(--r-card);
+	color: var(--cycle-text);
+	--focus: var(--cycle-text);
+}
+.ov-grp h3 {
+	font-family: var(--face-display);
+	font-size: var(--t-4);
+	font-weight: var(--w-heavy);
+	line-height: var(--lh-head);
+}
+.group-question {
+	font-family: var(--face-question);
+	font-style: italic;
+	font-size: var(--t-1);
+	line-height: var(--lh-text);
+	color: inherit;
+}
 /* a service and its status read as one thing; the next service stands --s-4 away */
-.overview-services { display: grid; gap: var(--s-4); margin-top: var(--s-2); }
-.overview-services .ov-svc { column-gap: var(--s-3); color: inherit; cursor: pointer; }
-.overview-services .ov-svc > .well { grid-row: auto; align-self: center; display: grid; place-items: center; inline-size: var(--icon-l); block-size: var(--icon-l); padding: 0; }
-.ov-svc .well img, .ov-svc .well .letter-tile-face { width: var(--icon-m); height: var(--icon-m); }
+.overview-services {
+	display: grid;
+	gap: var(--s-4);
+	margin-top: var(--s-2);
+}
+.overview-services .ov-svc {
+	column-gap: var(--s-3);
+	color: inherit;
+	cursor: pointer;
+}
+.overview-services .ov-svc > .well {
+	grid-row: auto;
+	align-self: center;
+	display: grid;
+	place-items: center;
+	inline-size: var(--icon-l);
+	block-size: var(--icon-l);
+	padding: 0;
+}
+.ov-svc .well img,
+.ov-svc .well .letter-tile-face {
+	width: var(--icon-m);
+	height: var(--icon-m);
+}
 /* a service's name in a list is a link without an underline at rest; the underline shows under the pointer
    (anywhere on its row, which is the link's target) and with the keyboard's focus. The link holds the name and, on a
    line under it, the status, which is never underlined */
-.ov-grp :is(.ov-name, .st) { color: inherit; }
-.ov-name { display: grid; justify-items: start; font-family: var(--face-display); font-weight: var(--w-head); line-height: var(--lh-head); text-decoration: none; }
-.ov-grp .ov-name { font-size: var(--t-2); font-weight: var(--w-heavy); }
+.ov-grp :is(.ov-name, .st) {
+	color: inherit;
+}
+.ov-name {
+	display: grid;
+	justify-items: start;
+	font-family: var(--face-display);
+	font-weight: var(--w-head);
+	line-height: var(--lh-head);
+	text-decoration: none;
+}
+.ov-grp .ov-name {
+	font-size: var(--t-2);
+	font-weight: var(--w-heavy);
+}
 /* a touch reaches the name's link across a taller box than its line: an empty layer s-1 above and below it, drawn
    nowhere, so nothing moves */
-.overview-services .ov-name { position: relative; }
-.overview-services .ov-name::after { content: ""; position: absolute; inset: calc(var(--s-1) * -1) 0; }
-.ov-nm { text-decoration-thickness: var(--ul); text-underline-offset: var(--ul-off); }
-@media (hover: hover) and (pointer: fine) {
-  .ov-grp .ov-svc:hover .ov-nm { text-decoration: underline; }
+.overview-services .ov-name {
+	position: relative;
 }
-.ov-name:focus-visible .ov-nm { text-decoration: underline; }
+.overview-services .ov-name::after {
+	content: "";
+	position: absolute;
+	inset: calc(var(--s-1) * -1) 0;
+}
+.ov-nm {
+	text-decoration-thickness: var(--ul);
+	text-underline-offset: var(--ul-off);
+}
+@media (hover: hover) and (pointer: fine) {
+	.ov-grp .ov-svc:hover .ov-nm {
+		text-decoration: underline;
+	}
+}
+.ov-name:focus-visible .ov-nm {
+	text-decoration: underline;
+}
 /* the keyboard's ring stands round the whole row, the icon inside it: round the link alone the icon would stand outside
    it) */
-.ov-svc .ov-name:focus-visible { outline: none; }
-.ov-svc:has(.ov-name:focus-visible) { outline: var(--focus-w) solid var(--button-ring); outline-offset: var(--focus-off);
-  box-shadow: 0 0 0 var(--focus-off) var(--paper); border-radius: var(--r-row); }
-.target-arrow.after { margin: 0 0 0 var(--s-2); }
+.ov-svc .ov-name:focus-visible {
+	outline: none;
+}
+.ov-svc:has(.ov-name:focus-visible) {
+	outline: var(--focus-w) solid var(--button-ring);
+	outline-offset: var(--focus-off);
+	box-shadow: 0 0 0 var(--focus-off) var(--paper);
+	border-radius: var(--r-row);
+}
+.target-arrow.after {
+	margin: 0 0 0 var(--s-2);
+}
 @media (--q-wide) {
-  .ov-head .plate h2 { font-size: var(--t-7); }
-  .ov-head { padding-top: var(--s-6); }
+	.ov-head .plate h2 {
+		font-size: var(--t-7);
+	}
+	.ov-head {
+		padding-top: var(--s-6);
+	}
 }
 
-.inked .ov-grp { animation: register-tile var(--dur-register) var(--e-settle) both; }
+.inked .ov-grp {
+	animation: register-tile var(--dur-register) var(--e-settle) both;
+}
 
 /* the groups' tiles are the same sheet of print: no tile moves, since there are many; each has the plate's blue print under it, the plate's step up and left, and all come into
    register with the head, in one move. A flat shadow is that print: it lies under the tile and is nothing at rest. */
-.js:not(.inks-ready) .main .overview .ov-grp { box-shadow: var(--reg-tile-from); }
+.js:not(.inks-ready) .main .overview .ov-grp {
+	box-shadow: var(--reg-tile-from);
+}
 
 /* A group already in sight answers its sidebar selection without moving the page. */
-.ov-grp.is-found { animation: found var(--dur-open) var(--e-settle); }
-@keyframes found { 40% { transform: translateY(calc(var(--s-2) * -1)); } }
+.ov-grp.is-found {
+	animation: found var(--dur-open) var(--e-settle);
+}
+@keyframes found {
+	40% {
+		transform: translateY(calc(var(--s-2) * -1));
+	}
+}
 
-@keyframes register-tile { from { box-shadow: var(--reg-tile-from); } to { box-shadow: 0 0 0 var(--blue); } }
+@keyframes register-tile {
+	from {
+		box-shadow: var(--reg-tile-from);
+	}
+	to {
+		box-shadow: 0 0 0 var(--blue);
+	}
+}

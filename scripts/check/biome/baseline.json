@@ -1,379 +1,1771 @@
 [
-  ["scripts/build/css.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["scripts/build/page-checks.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/build/web-search-catalogue.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/changes/add.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/all.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/assets.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/built.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["scripts/check/closed-words/judge.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/docs.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/html.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["scripts/check/html.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["scripts/check/interface-words/lexemes.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/interface-words/source.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 3],
-  ["scripts/check/interface-words/source.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["scripts/check/laws/judge.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 5],
-  ["scripts/check/laws/judge.mjs", "lint/suspicious/noControlCharactersInRegex", 1],
-  ["scripts/check/laws/targets.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/layers.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["scripts/check/layout.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/lib.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/mentions/comments.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/notices/judge.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/product-records/closed-sets.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/product-records/cloudballoon.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["scripts/check/product-records/cloudforest.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/product-records/cloudsoup.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 3],
-  ["scripts/check/product-records/evidence.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/product-records/files.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/product-records/files.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["scripts/check/product-records/json.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/product-records/shared-records.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/pseudo-locale/parts.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/pseudo-locale/scan.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/refs.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/review-addresses.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/service-icons.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/source-links/judge.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/source-links/producers.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/source-links/script.mjs", "lint/performance/useDomNodeTextContent", 1],
-  ["scripts/check/source-links/source-links.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/supplements.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["scripts/check/text-button-padding.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/texts/judge.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 5],
-  ["scripts/check/unimported-exports.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["scripts/check/web-search-links/inspect.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/window-shadow-token.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/check/wrapped-paint/inspect.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/generate/repository.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/generate/rules.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/inventory/style-audit/audit-scale.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 3],
-  ["scripts/inventory/style-audit/audit.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/inventory/style-audit/style-facts.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/inventory/unused-css.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["scripts/inventory/weight-by-kind.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/lib/balloon-catalogue.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/lib/forest-run-activity.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/lib/forest-run-cells.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["scripts/lib/forest-run-game.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["scripts/lib/forest-run-game.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["scripts/look/capture.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/look/frames-census.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/look/page.mjs", "lint/suspicious/noControlCharactersInRegex", 2],
-  ["scripts/run-gates.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/run-gates.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["scripts/test/accept.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/test/accept.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["scripts/test/button-padding-and-forest.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/test/button-registry/measure.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["scripts/test/mutate.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 3],
-  ["scripts/test/page-resources.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/test/selection-map.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["scripts/test/tests-for-change.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["scripts/test/tests-for-change.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["src/cloudballoon/adapters/answer-history.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudballoon/adapters/answer-history.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["src/cloudballoon/engine/sitting.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudballoon/managers/session/review-address.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudballoon/managers/session/start-visit.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/adapters/address.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/adapters/checkpoint-store.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/adapters/checkpoint-store.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["src/cloudforest/adapters/table-settings.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/adapters/table-settings.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["src/cloudforest/build/collect-review.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/build/ladder-review.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/build/table-reviews.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/build/table-reviews.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["src/cloudforest/engine/games/game-flash.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/engine/games/game-last-card.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/engine/offer.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/engine/table-time.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/engine/table.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 4],
-  ["src/cloudforest/engine/table.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["src/cloudforest/managers/scene/hand-layout.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/managers/scene/table-layout.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["src/cloudforest/managers/scene/table-motion.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/managers/scene/table-motion.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["src/cloudforest/managers/scene/table-scenery.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/managers/table/owl-prompt.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/managers/table/play-session.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["src/cloudforest/managers/table/table-control-routing.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/managers/table/table-focus.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/managers/table/table-painting.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/managers/table/table-painting.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["src/cloudforest/managers/table/table-scene.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 3],
-  ["src/cloudforest/views/page.css", "lint/style/noDescendingSpecificity", 1],
-  ["src/cloudforest/views/setup/table-setup.css", "lint/style/noDescendingSpecificity", 1],
-  ["src/cloudforest/views/table/board-view.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/views/table/board-view.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["src/cloudforest/views/table/card.css", "lint/style/noDescendingSpecificity", 4],
-  ["src/cloudforest/views/table/last-card-face.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["src/cloudforest/views/table/seat.css", "lint/style/noDescendingSpecificity", 1],
-  ["src/cloudsoup/views/reference/brief-and-empty-areas.css", "lint/style/noDescendingSpecificity", 1],
-  ["src/cloudsoup/views/reference/search.css", "lint/style/noDescendingSpecificity", 1],
-  ["src/cloudsunset/build/register-payload.mjs", "lint/suspicious/noControlCharactersInRegex", 2],
-  ["src/cloudsunset/chronology/calendar.mjs", "lint/complexity/useMathMinMax", 1],
-  ["src/shared/features/loader.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["src/shared/interaction/present-notices.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/balloon-review.mjs", "lint/performance/useDomNodeTextContent", 4],
-  ["tests/addresses/balloon.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/addresses/balloon.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/balloon.mjs", "lint/performance/useDomNodeTextContent", 1],
-  ["tests/addresses/forest-board.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/addresses/forest-board.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/forest.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 4],
-  ["tests/addresses/forest.mjs", "lint/complexity/noExcessiveLinesPerFunction", 4],
-  ["tests/addresses/forest.mjs", "lint/performance/useDomNodeTextContent", 2],
-  ["tests/addresses/interface-words/observe.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/addresses/interface-words/observe.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/interface-words/run.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/addresses/interface-words/words.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/addresses/page-keys.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/page.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/registered.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 4],
-  ["tests/addresses/registered.mjs", "lint/complexity/noExcessiveLinesPerFunction", 3],
-  ["tests/addresses/run.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/addresses/soup-controls.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/soup-layout.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/addresses/soup-sheet.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/addresses/soup.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/addresses/soup.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/sunset-mend.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/addresses/sunset.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/addresses/sunset.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/addresses/sunset.mjs", "lint/performance/useDomNodeTextContent", 4],
-  ["tests/addresses/visibility/appearance.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/addresses/visibility/border-gestures.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/addresses/visibility/content.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 3],
-  ["tests/addresses/visibility/content.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/visibility/controls.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/addresses/visibility/controls.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/visibility/layout.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/visibility/measure.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/addresses/visibility/measure.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/visibility/read-appearance.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 4],
-  ["tests/addresses/visibility/read-appearance.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/visibility/rules.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/addresses/visibility/visit.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/addresses/visibility/wrapped-paint.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/addresses/visibility/wrapped-paint.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/addresses/windows.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/addresses/windows.mjs", "lint/performance/useDomNodeTextContent", 7],
-  ["tests/frames/compare-profiles.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/frames/compare-profiles.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/frames/declared-sample.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/frames/frame-comparison.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/frames/media-boundaries.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/frames/profile-capture.mjs", "lint/performance/useDomNodeTextContent", 1],
-  ["tests/frames/sample.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/geometry/measure.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/geometry/sunset.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/geometry/sunset.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/integration/checks/product-records.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/lib/browser.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/lib/browser.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/lib/pixels.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/lib/review-index.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/lib/review-page.css", "lint/complexity/noImportantStyles", 1],
-  ["tests/lib/shards.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/look/appearance-gate.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/look/balloon-owner-cases.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/look/balloon-owner-cases.test.mjs", "lint/performance/useDomNodeTextContent", 1],
-  ["tests/look/bar-above-windows.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/look/bar-above-windows.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/look/common-rules.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/look/component-inventory.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/look/component-inventory.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 3],
-  ["tests/look/final-owner-cases.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/look/night-remarks.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/look/page-key-actions.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/look/project-about.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/look/project-about.test.mjs", "lint/performance/useDomNodeTextContent", 1],
-  ["tests/look/remaining-common-rules.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/look/soup-follow-ups.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/look/source-link-measure.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/look/source-link-measure.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/look/sunset-layout.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/look/visibility-gate.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/motion/run.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/presses/run.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/table/answer-verdicts.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/table/answer-verdicts.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/table/centre-keeps-its-place.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/table/cloudforest.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 5],
-  ["tests/table/cloudforest.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 3],
-  ["tests/table/flash-board.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/table/flash-board.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/table/forest-mend-results.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/table/forest-mend-results.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/table/forest-mend.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/table/forest-mend.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/table/hand-clear-of-centre.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/table/light.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 3],
-  ["tests/table/light.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/table/owner-remarks.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/table/playable-cards.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/table/playable-cards.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/table/review-seats.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/table/rules-reading.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/table/seats-around-the-stump.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/table/setup-chosen.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/table/setup-chosen.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/table/start-check.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/table/table-composition.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/table/table-composition.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/table/table-motion.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/table/table-polish.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/table/table-polish.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/table/table-polish.test.mjs", "lint/performance/useDomNodeTextContent", 2],
-  ["tests/table/window-keeps-table.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/addresses/appearance.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/addresses/build-address.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/addresses/make-dom-id.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/addresses/visibility-registered.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 4],
-  ["tests/unit/addresses/visibility-visit.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/addresses/visibility.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/build/journal.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/build/site.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/changes/journal.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/changes/render.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/all.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/assets.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/build-golden.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 5],
-  ["tests/unit/checks/closed-words.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/command-groups.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/docs.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/html.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/keys.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/laws.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 3],
-  ["tests/unit/checks/links.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/locales.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/magic.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/mentions.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/metadata.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/motion-tokens.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/names.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/pages.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/pseudo-locale.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/pseudo-locale.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/unit/checks/robots.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/rules.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/schemas.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/service-icons.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/source-links.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/supplements.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/texts.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/checks/texts.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/unit/checks/tooling-paths.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/checks/unimported-exports.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/web-search-links.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/weight.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/checks/weight.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/window-shadow-token.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/checks/wrapped-paint.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudballoon/component-adoption.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/cloudballoon/dialog-clock.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudballoon/draw-questions.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudballoon/page-build.build.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/cloudballoon/page-build.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudballoon/page-view.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudballoon/quiz-time.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudballoon/quiz.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/accessibility.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/address.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/unit/cloudforest/board-play.build.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 4],
-  ["tests/unit/cloudforest/board-play.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 3],
-  ["tests/unit/cloudforest/browser-stores.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/unit/cloudforest/card-supply.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/unit/cloudforest/card-supply.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/cycle-checkpoint.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/cycle-runs.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/unit/cloudforest/game-catalogue.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/game-collect.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/game-flash.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/game-ladder.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/game-last-card.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/cloudforest/game-last-card.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/offer.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/cloudforest/offer.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/page-words.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/pages.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/pause.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/play-session.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/cloudforest/play-session.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/unit/cloudforest/question-ledger.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/question-window.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/rule-book.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/rule-sheet-play.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/rule-sheet.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/rules.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/saved-game.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/settings.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/shared-table.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/table-checkpoint.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/table-composition.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/cloudforest/table-cycle.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/table-layout-rules.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 4],
-  ["tests/unit/cloudforest/table-layout-rules.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/table-layout.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/unit/cloudforest/table-layout.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/table-lights.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/cloudforest/table-motion.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/table-play.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/cloudforest/table-play.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/table-presentation.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/table-reviews.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/table-scene.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/table-slots.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/table-time.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudforest/visible-layout.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudsoup/accessibility.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudsoup/comparison-tables.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudsoup/component-adoption.build.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 3],
-  ["tests/unit/cloudsoup/component-adoption.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudsoup/exports.test.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/cloudsoup/page-script.build.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
-  ["tests/unit/cloudsoup/page-script.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudsoup/page-script.build.mjs", "lint/complexity/noStaticOnlyClass", 1],
-  ["tests/unit/cloudsoup/page.build.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 3],
-  ["tests/unit/cloudsoup/page.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/unit/cloudsoup/reference-content.build.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/cloudsoup/reference-content.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudsoup/service-details.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudsoup/templates.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudsunset/accessibility.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudsunset/adoption.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/unit/cloudsunset/build.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/cloudsunset/page.build.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 4],
-  ["tests/unit/cloudsunset/page.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/generate/assets.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/generate/schema.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/geometry/judge.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/inventory/weight-by-kind.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/loader/dist.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/loader/loader.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/loader/parts.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/unit/pages/same-tree.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/presses/run.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/scripts/check/product-records.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/scripts/forest-runs.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/shared/browser-source-producers.build.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/shared/browser-source-producers.build.mjs", "lint/complexity/useIndexOf", 1],
-  ["tests/unit/shared/foot.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/shared/random.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/shared/recurring-roles.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/shared/sheets-and-sources.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/shared/web-search.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/sizes/sizes.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/test/accept.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 3],
-  ["tests/unit/test/mutate.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/test/run-gates.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/tests-lib/browser.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 2],
-  ["tests/unit/tests-lib/built-document.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
-  ["tests/unit/tests-lib/built-document.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/tests-lib/geometry-proof.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/tests-lib/review-runners.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
-  ["tests/unit/tests-lib/shards.test.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1]
+	[
+		"scripts/build/css.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"scripts/build/page-checks.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/build/web-search-catalogue.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/changes/add.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/all.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/assets.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/built.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"scripts/check/closed-words/judge.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/docs.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/html.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	["scripts/check/html.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
+	[
+		"scripts/check/interface-words/lexemes.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/interface-words/source.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		3
+	],
+	[
+		"scripts/check/interface-words/source.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"scripts/check/laws/judge.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		5
+	],
+	[
+		"scripts/check/laws/judge.mjs",
+		"lint/suspicious/noControlCharactersInRegex",
+		1
+	],
+	[
+		"scripts/check/laws/targets.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/layers.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"scripts/check/lib.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/mentions/comments.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/notices/judge.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	["scripts/check/notices/judge.mjs", "lint/style/useDefaultSwitchClause", 1],
+	[
+		"scripts/check/product-records/closed-sets.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/product-records/cloudballoon.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"scripts/check/product-records/cloudforest.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/product-records/cloudsoup.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		3
+	],
+	[
+		"scripts/check/product-records/cloudsoup.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"scripts/check/product-records/evidence.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/product-records/files.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/product-records/json.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/product-records/shared-records.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/pseudo-locale/parts.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/pseudo-locale/scan.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/refs.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/review-addresses.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/service-icons.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/source-links/judge.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/source-links/producers.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/source-links/script.mjs",
+		"lint/performance/useDomNodeTextContent",
+		1
+	],
+	[
+		"scripts/check/source-links/source-links.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/supplements.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"scripts/check/text-button-padding.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/text-button-padding.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"scripts/check/texts/judge.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		5
+	],
+	[
+		"scripts/check/web-search-links/inspect.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/window-shadow-token.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/check/wrapped-paint/inspect.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/generate/repository.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/generate/rules.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/inventory/style-audit/audit-scale.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		3
+	],
+	[
+		"scripts/inventory/style-audit/audit.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/inventory/style-audit/style-facts.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/inventory/unused-css.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"scripts/inventory/weight-by-kind.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/lib/balloon-catalogue.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/lib/forest-run-activity.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/lib/forest-run-cells.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"scripts/lib/forest-run-game.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"scripts/lib/forest-run-game.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"scripts/look/capture.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/look/frames-census.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	["scripts/look/page.mjs", "lint/suspicious/noControlCharactersInRegex", 2],
+	[
+		"scripts/run-gates.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/test/accept.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	["scripts/test/accept.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
+	[
+		"scripts/test/button-padding-and-forest.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/test/button-registry/measure.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"scripts/test/mutate.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		3
+	],
+	[
+		"scripts/test/page-resources.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/test/selection-map.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"scripts/test/tests-for-change.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"scripts/test/tests-for-change.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"src/cloudballoon/adapters/answer-history.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudballoon/engine/sitting.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudballoon/managers/session/review-address.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudballoon/managers/session/start-visit.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/adapters/address.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/adapters/checkpoint-store.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/adapters/checkpoint-store.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"src/cloudforest/adapters/table-settings.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/build/collect-review.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/build/ladder-review.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/build/table-reviews.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/build/table-reviews.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"src/cloudforest/engine/games/game-flash.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/engine/games/game-last-card.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/engine/games/game-last-card.mjs",
+		"lint/style/useDefaultSwitchClause",
+		1
+	],
+	[
+		"src/cloudforest/engine/offer.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/engine/table-time.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/engine/table.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		4
+	],
+	[
+		"src/cloudforest/engine/table.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"src/cloudforest/managers/scene/hand-layout.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/managers/scene/table-layout.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"src/cloudforest/managers/scene/table-motion.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/managers/scene/table-motion.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"src/cloudforest/managers/scene/table-scenery.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/managers/table/owl-prompt.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/managers/table/table-control-routing.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/managers/table/table-focus.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/managers/table/table-painting.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/managers/table/table-painting.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"src/cloudforest/managers/table/table-scene.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		3
+	],
+	["src/cloudforest/views/page.css", "lint/style/noDescendingSpecificity", 1],
+	[
+		"src/cloudforest/views/setup/table-setup.css",
+		"lint/style/noDescendingSpecificity",
+		1
+	],
+	[
+		"src/cloudforest/views/table/board-view.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/views/table/board-view.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"src/cloudforest/views/table/card.css",
+		"lint/style/noDescendingSpecificity",
+		4
+	],
+	[
+		"src/cloudforest/views/table/last-card-face.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"src/cloudforest/views/table/seat.css",
+		"lint/style/noDescendingSpecificity",
+		1
+	],
+	[
+		"src/cloudsoup/views/reference/brief-and-empty-areas.css",
+		"lint/style/noDescendingSpecificity",
+		1
+	],
+	[
+		"src/cloudsoup/views/reference/search.css",
+		"lint/style/noDescendingSpecificity",
+		1
+	],
+	[
+		"src/cloudsunset/build/register-payload.mjs",
+		"lint/suspicious/noControlCharactersInRegex",
+		2
+	],
+	[
+		"src/cloudsunset/chronology/calendar.mjs",
+		"lint/complexity/useMathMinMax",
+		1
+	],
+	[
+		"src/cloudsunset/views/register/entry-row.mjs",
+		"lint/style/useDefaultSwitchClause",
+		1
+	],
+	[
+		"src/shared/interaction/present-notices.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/balloon-review.mjs",
+		"lint/performance/useDomNodeTextContent",
+		4
+	],
+	[
+		"tests/addresses/balloon.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/addresses/balloon.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	["tests/addresses/balloon.mjs", "lint/performance/useDomNodeTextContent", 1],
+	[
+		"tests/addresses/forest-board.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/addresses/forest-board.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/forest.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		4
+	],
+	[
+		"tests/addresses/forest.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		3
+	],
+	["tests/addresses/forest.mjs", "lint/performance/useDomNodeTextContent", 2],
+	[
+		"tests/addresses/interface-words/observe.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/addresses/interface-words/run.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/addresses/interface-words/words.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/addresses/page-keys.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/page.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/registered.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		4
+	],
+	[
+		"tests/addresses/registered.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		3
+	],
+	[
+		"tests/addresses/run.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/addresses/soup-controls.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/soup-layout.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/soup-sheet.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/addresses/soup.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/addresses/soup.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/sunset-mend.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/addresses/sunset.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/addresses/sunset.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	["tests/addresses/sunset.mjs", "lint/performance/useDomNodeTextContent", 4],
+	[
+		"tests/addresses/visibility/appearance.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/addresses/visibility/border-gestures.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/addresses/visibility/content.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		3
+	],
+	[
+		"tests/addresses/visibility/content.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/visibility/controls.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/addresses/visibility/controls.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/visibility/layout.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/visibility/measure.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"tests/addresses/visibility/measure.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/visibility/read-appearance.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		4
+	],
+	[
+		"tests/addresses/visibility/read-appearance.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/visibility/rules.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"tests/addresses/visibility/visit.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/addresses/visibility/visit.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/visibility/wrapped-paint.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"tests/addresses/visibility/wrapped-paint.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/addresses/windows.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	["tests/addresses/windows.mjs", "lint/performance/useDomNodeTextContent", 7],
+	[
+		"tests/frames/compare-profiles.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"tests/frames/compare-profiles.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/frames/declared-sample.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/frames/frame-comparison.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/frames/media-boundaries.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/frames/profile-capture.mjs",
+		"lint/performance/useDomNodeTextContent",
+		1
+	],
+	[
+		"tests/frames/sample.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/geometry/measure.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/geometry/sunset.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/geometry/sunset.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/integration/checks/product-records.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/lib/browser.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	["tests/lib/browser.mjs", "lint/complexity/noExcessiveLinesPerFunction", 1],
+	["tests/lib/pixels.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
+	[
+		"tests/lib/review-index.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	["tests/lib/review-page.css", "lint/complexity/noImportantStyles", 1],
+	["tests/lib/shards.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 2],
+	[
+		"tests/look/appearance-gate.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/look/balloon-owner-cases.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/look/balloon-owner-cases.test.mjs",
+		"lint/performance/useDomNodeTextContent",
+		1
+	],
+	[
+		"tests/look/bar-above-windows.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/look/bar-above-windows.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/look/common-rules.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/look/component-inventory.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/look/component-inventory.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/look/final-owner-cases.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/look/night-remarks.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/look/page-key-actions.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/look/project-about.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/look/project-about.test.mjs",
+		"lint/performance/useDomNodeTextContent",
+		1
+	],
+	[
+		"tests/look/remaining-common-rules.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/look/soup-follow-ups.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/look/source-link-measure.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/look/source-link-measure.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/look/sunset-layout.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/look/visibility-gate.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	["tests/motion/run.mjs", "lint/complexity/noExcessiveCognitiveComplexity", 1],
+	[
+		"tests/presses/run.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"tests/table/answer-verdicts.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/table/answer-verdicts.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/table/centre-keeps-its-place.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/table/cloudforest.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		5
+	],
+	[
+		"tests/table/cloudforest.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		3
+	],
+	[
+		"tests/table/flash-board.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/table/flash-board.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/table/forest-mend-results.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"tests/table/forest-mend-results.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/table/forest-mend.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/table/forest-mend.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/table/hand-clear-of-centre.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/table/hand-clear-of-centre.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/table/light.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		3
+	],
+	[
+		"tests/table/light.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/table/owner-remarks.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/table/phone-hand.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/table/playable-cards.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/table/playable-cards.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/table/review-seats.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/table/rules-reading.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/table/seats-around-the-stump.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/table/seats-around-the-stump.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/table/setup-chosen.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/table/setup-chosen.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/table/start-check.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/table/table-composition.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/table/table-composition.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/table/table-motion.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/table/table-polish.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"tests/table/table-polish.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/table/table-polish.test.mjs",
+		"lint/performance/useDomNodeTextContent",
+		2
+	],
+	[
+		"tests/table/window-keeps-table.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/table/window-keeps-table.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/addresses/appearance.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/addresses/build-address.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/addresses/visibility-registered.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		4
+	],
+	[
+		"tests/unit/addresses/visibility-visit.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/addresses/visibility.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/build/journal.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/build/site.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/changes/journal.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/changes/render.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/all.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/assets.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/build-golden.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		4
+	],
+	[
+		"tests/unit/checks/closed-words.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/command-groups.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/docs.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/keys.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/laws.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		3
+	],
+	[
+		"tests/unit/checks/links.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/locales.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/magic.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/mentions.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/motion-tokens.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/names.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/pages.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/pseudo-locale.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/pseudo-locale.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/unit/checks/robots.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/rules.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/schemas.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/service-icons.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/source-links.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/supplements.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/texts.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/checks/texts.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/unit/checks/tooling-paths.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/checks/web-search-links.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/weight.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/checks/weight.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/window-shadow-token.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/checks/wrapped-paint.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudballoon/answer-links.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudballoon/component-adoption.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/cloudballoon/dialog-clock.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudballoon/draw-questions.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudballoon/page-build.build.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/cloudballoon/page-build.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudballoon/page-view.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudballoon/quiz-time.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudballoon/quiz.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/accessibility.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/address.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/unit/cloudforest/board-play.build.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		4
+	],
+	[
+		"tests/unit/cloudforest/board-play.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		3
+	],
+	[
+		"tests/unit/cloudforest/browser-stores.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/unit/cloudforest/card-supply.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"tests/unit/cloudforest/card-supply.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/cycle-checkpoint.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/cycle-runs.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"tests/unit/cloudforest/ending.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/game-catalogue.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/game-collect.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/game-flash.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/game-ladder.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/game-last-card.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/cloudforest/game-last-card.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/offer.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/cloudforest/offer.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/page-words.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/pages.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/pause.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/play-session.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/cloudforest/play-session.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/unit/cloudforest/question-ledger.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/question-window.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/rule-book.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/rule-sheet-play.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/rule-sheet.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/saved-game.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/settings.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/shared-table.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/table-checkpoint.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/table-composition.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/cloudforest/table-layout-rules.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		4
+	],
+	[
+		"tests/unit/cloudforest/table-layout-rules.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/table-layout.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"tests/unit/cloudforest/table-layout.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/table-lights.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/cloudforest/table-motion.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/unit/cloudforest/table-play.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/cloudforest/table-play.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/table-presentation.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/table-reviews.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/table-scene.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudforest/table-slots.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudsoup/accessibility.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudsoup/comparison-tables.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudsoup/component-adoption.build.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		3
+	],
+	[
+		"tests/unit/cloudsoup/component-adoption.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudsoup/exports.test.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/cloudsoup/page-script.build.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		2
+	],
+	[
+		"tests/unit/cloudsoup/page-script.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudsoup/page-script.build.mjs",
+		"lint/complexity/noStaticOnlyClass",
+		1
+	],
+	[
+		"tests/unit/cloudsoup/page.build.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		3
+	],
+	[
+		"tests/unit/cloudsoup/page.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudsoup/reference-content.build.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/cloudsoup/reference-content.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudsoup/service-details.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudsoup/templates.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudsunset/accessibility.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudsunset/adoption.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/unit/cloudsunset/build.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/cloudsunset/page.build.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		4
+	],
+	[
+		"tests/unit/cloudsunset/page.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/generate/assets.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/geometry/judge.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/inventory/weight-by-kind.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/loader/dist.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/loader/loader.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/loader/parts.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		2
+	],
+	[
+		"tests/unit/scripts/forest-runs.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/shared/browser-source-producers.build.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/shared/browser-source-producers.build.mjs",
+		"lint/complexity/useIndexOf",
+		1
+	],
+	[
+		"tests/unit/shared/foot.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/shared/sheets-and-sources.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/shared/web-search.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/sizes/sizes.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/test/accept.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		4
+	],
+	[
+		"tests/unit/test/mutate.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/test/run-gates.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/tests-lib/browser.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/tests-lib/built-document.mjs",
+		"lint/complexity/noExcessiveCognitiveComplexity",
+		1
+	],
+	[
+		"tests/unit/tests-lib/built-document.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/tests-lib/review-runners.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	],
+	[
+		"tests/unit/tests-lib/shards.test.mjs",
+		"lint/complexity/noExcessiveLinesPerFunction",
+		1
+	]
 ]

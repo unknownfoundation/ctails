@@ -1,41 +1,76 @@
 // Continue computes the same card-moving steps after the verdict has changed the rung or follow.
-import assert from 'node:assert/strict';
-import {describe,it} from 'node:test';
-import {game} from './sheet-table.mjs';
-import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
-import {ladderGame as ladder} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
-import {collectGame as collect} from '../../../src/cloudforest/engine/games/game-collect.mjs';
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { game } from "./sheet-table.mjs";
+import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
+import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
+import { collectGame as collect } from "../../../src/cloudforest/engine/games/game-collect.mjs";
 
-describe('Verdict and Continue',()=>{
-  for(const rule of [lastCardGame,ladder,collect]){
-    const kinds=rule===lastCardGame?['number','jack','queen','king','ace','joker']:rule===ladder?['number','jack','ace']:['number'];
-    for(const kind of kinds) for(const [hook,outcome] of [['hit','right'],['miss','wrong']]){
-      it(rule.id+' '+kind+' '+hook+' keeps the same Continue steps after its verdict',()=>{
-        let match,play;
-        for(let seed=0;seed<64 && !play;seed++){
-          match=game(rule.id,3,5,undefined,seed);
-          play=match.actions('play').find(a=>match.table.cardPlaces[a.id].kind===kind);
-        }
-        assert.ok(play);
-        match.press(play);
-        const t=match.table, id=t.question.placeId, seat=t.turnSeat;
-        const continueSteps=position=>rule[hook](position,id,seat).filter(step=>!['follow','rung'].includes(step.kind));
-        const before=continueSteps(t);
-        match.answer(outcome);
-        assert.deepEqual(continueSteps(match.table),before);
-      });
-    }
-  }
+describe("Verdict and Continue", () => {
+	for (const rule of [lastCardGame, ladder, collect]) {
+		const kinds =
+			rule === lastCardGame
+				? ["number", "jack", "queen", "king", "ace", "joker"]
+				: rule === ladder
+					? ["number", "jack", "ace"]
+					: ["number"];
+		for (const kind of kinds)
+			for (const [hook, outcome] of [
+				["hit", "right"],
+				["miss", "wrong"],
+			]) {
+				it(
+					rule.id +
+						" " +
+						kind +
+						" " +
+						hook +
+						" keeps the same Continue steps after its verdict",
+					() => {
+						let match, play;
+						for (let seed = 0; seed < 64 && !play; seed++) {
+							match = game(rule.id, 3, 5, undefined, seed);
+							play = match
+								.actions("play")
+								.find((a) => match.table.cardPlaces[a.id].kind === kind);
+						}
+						assert.ok(play);
+						match.press(play);
+						const t = match.table,
+							id = t.question.placeId,
+							seat = t.turnSeat;
+						const continueSteps = (position) =>
+							rule[hook](position, id, seat).filter(
+								(step) => !["follow", "rung"].includes(step.kind),
+							);
+						const before = continueSteps(t);
+						match.answer(outcome);
+						assert.deepEqual(continueSteps(match.table), before);
+					},
+				);
+			}
+	}
 });
 
-it('Ladder accepts every suit and gives a rank the same verdict weight in each',()=>{
-  const {table}=game('ladder',2,5);
-  for(const [rank,weight] of [['2',1],['J',2],['A',3]]){
-    const faces=Object.values(table.cardPlaces).filter(face=>face.rank===rank);
-    assert.deepEqual(faces.map(face=>face.suit).sort(),table.rules.shared.deck.playSuits.toSorted());
-    for(const face of faces){
-      assert.equal(ladder.fits(table,face.id),true);
-      assert.deepEqual(ladder.hit(table,face.id,table.turnSeat),[{kind:'rung',seat:table.turnSeat,delta:weight}]);
-    }
-  }
+it("Ladder accepts every suit and gives a rank the same verdict weight in each", () => {
+	const { table } = game("ladder", 2, 5);
+	for (const [rank, weight] of [
+		["2", 1],
+		["J", 2],
+		["A", 3],
+	]) {
+		const faces = Object.values(table.cardPlaces).filter(
+			(face) => face.rank === rank,
+		);
+		assert.deepEqual(
+			faces.map((face) => face.suit).sort(),
+			table.rules.shared.deck.playSuits.toSorted(),
+		);
+		for (const face of faces) {
+			assert.equal(ladder.fits(table, face.id), true);
+			assert.deepEqual(ladder.hit(table, face.id, table.turnSeat), [
+				{ kind: "rung", seat: table.turnSeat, delta: weight },
+			]);
+		}
+	}
 });

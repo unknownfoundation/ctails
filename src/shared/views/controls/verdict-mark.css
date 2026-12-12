@@ -1,1 +1,6 @@
-.mk { inline-size: var(--verdict-mark-base); block-size: var(--verdict-mark-base); flex: none; fill: currentColor; }
+.mk {
+	inline-size: var(--verdict-mark-base);
+	block-size: var(--verdict-mark-base);
+	flex: none;
+	fill: currentColor;
+}

@@ -1,1244 +1,1244 @@
 {
-  "$description": "The family's palettes, by role: one block a product, the same names in all four, so a shared part is\n   written once and dressed by the product it sits in. It comes after the scale's tokens and before the parts'; set\n   data-product=\"cloudsoup|cloudballoon|cloudforest|cloudsunset\" on <html> (or on any box, as the sheet does).\n   Every pair that carries a word is measured (the design system's sheet, its matrix): text 4.5:1, large type and the edge of a\n   control 3:1, a surface 1.25:1 off what it lies on. Starts from docs/family/manner.md and from what each product uses.\n\n   The layers, the same in every product:\n     ground            the page\n     surface           a row, a panel, a field, a quiet button lying on the ground\n     raised            a card lying on the ground (the question, an open entry)\n     well              a choice or a row lying on the raised card\n     sheet, sheet-well a sheet over the dimmed page, and what lies on it (equal to raised and well where they can be)\n   Words: ink and ink-soft on ground and surface; card-ink and card-soft on raised, well, sheet and sheet-well.\n   Edges: edge (the flat block under a control on the ground), card-edge (on a card), focus and card-focus (rings).\n   States, each a fill and the ink on it: act (the filled button), right, wrong, warn, picked, stamp, here (the\n   current tab); picked-edge is the stripe inside a picked choice. The `sample` mark has no role: it is the italic\n   word in the ink of the text it marks (system.css, .tag). right, wrong, picked and stamp serve only Balloon and\n   Forest; bar, bar-late and bar-track only Forest. Disabled and locked take\n   no colour of their own: the well's fill, the soft ink, no block under them (lowered), and a word.\n   Shadow: a card's flat shadow, down and right, an object colour (MANNER rule 5 and the sheet of the kit).\n   Timer: bar-track, bar, bar-late. Veil: dim (flat; only opacity, never a blur). Faces close each block.",
-  "items": [
-    {
-      "selector": "[data-product=\"cloudsoup\"]",
-      "tokens": [
-        {
-          "$comment": "white paper in two inks; green only where they overprint"
-        },
-        {
-          "name": "--ground",
-          "$value": "#ffffff",
-          "$type": "color"
-        },
-        {
-          "name": "--surface",
-          "$value": "#e1e5ec",
-          "$type": "color",
-          "$description": "a plate on the paper: it stands off the paper at 1.26:1"
-        },
-        {
-          "name": "--raised",
-          "$value": "#e1e5ec",
-          "$type": "color",
-          "$description": "a card on paper is a tint plate"
-        },
-        {
-          "name": "--well",
-          "$value": "#ffffff",
-          "$type": "color",
-          "$description": "a choice on the plate is paper again, 1.26:1"
-        },
-        {
-          "name": "--sheet",
-          "$value": "#ffffff",
-          "$type": "color",
-          "$description": "over the dimmed page"
-        },
-        {
-          "name": "--sheet-well",
-          "$value": "#e1e5ec",
-          "$type": "color"
-        },
-        {
-          "name": "--ink",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--ink-soft",
-          "$value": "#4a5263",
-          "$type": "color",
-          "$description": "Secondary ink for Soup’s supporting labels and notes."
-        },
-        {
-          "name": "--card-ink",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--card-soft",
-          "$value": "#4a5263",
-          "$type": "color"
-        },
-        {
-          "name": "--edge",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--card-edge",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--focus",
-          "$value": "#1d6cc0",
-          "$type": "color",
-          "$description": "the blue plate, one tone darker: a ring of 3:1 on paper and on the plate"
-        },
-        {
-          "name": "--card-focus",
-          "$value": "#1d6cc0",
-          "$type": "color"
-        },
-        {
-          "name": "--link",
-          "$value": "#10131c",
-          "$type": "color",
-          "$description": "links are ink, underlined; the blue is for lines and meaning"
-        },
-        {
-          "name": "--card-link",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--obj-1",
-          "$value": "#ffd400",
-          "$type": "color"
-        },
-        {
-          "name": "--obj-2",
-          "$value": "#2a84de",
-          "$type": "color"
-        },
-        {
-          "name": "--obj-3",
-          "$value": "#2a6e00",
-          "$type": "color"
-        },
-        {
-          "name": "--act",
-          "$value": "#ffd400",
-          "$type": "color"
-        },
-        {
-          "name": "--act-ink",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--act-edge",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--card-act-edge",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--right",
-          "$value": "#2a6e00",
-          "$type": "color"
-        },
-        {
-          "name": "--right-ink",
-          "$value": "#ffffff",
-          "$type": "color"
-        },
-        {
-          "name": "--wrong",
-          "$value": "#c4cad5",
-          "$type": "color"
-        },
-        {
-          "name": "--wrong-ink",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--warn",
-          "$value": "#ffd400",
-          "$type": "color"
-        },
-        {
-          "name": "--warn-ink",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--picked",
-          "$value": "#a9cbf0",
-          "$type": "color"
-        },
-        {
-          "name": "--picked-ink",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--picked-edge",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--shadow",
-          "$value": "#2a84de",
-          "$type": "color",
-          "$description": "a card's flat shadow, down and right: an object colour"
-        },
-        {
-          "name": "--stamp",
-          "$value": "#2a84de",
-          "$type": "color"
-        },
-        {
-          "name": "--stamp-ink",
-          "$value": "#ffffff",
-          "$type": "color",
-          "$description": "large type only (22 px bold): 3.85:1"
-        },
-        {
-          "name": "--here",
-          "$value": "#1a1a2e",
-          "$type": "color"
-        },
-        {
-          "name": "--here-ink",
-          "$value": "#ffd400",
-          "$type": "color"
-        },
-        {
-          "name": "--bar-track",
-          "$value": "#e1e5ec",
-          "$type": "color"
-        },
-        {
-          "name": "--bar",
-          "$value": "#2a84de",
-          "$type": "color"
-        },
-        {
-          "name": "--bar-late",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--dim",
-          "$value": "rgb(16 19 28 / 0.6)",
-          "$type": "color"
-        },
-        {
-          "name": "--backing",
-          "$value": "#e1e5ec",
-          "$type": "color"
-        },
-        {
-          "name": "--card-backing",
-          "$value": "#ffffff",
-          "$type": "color",
-          "$description": "the light rounded backing under AWS's icon"
-        },
-        {
-          "name": "--sign-what",
-          "$value": "#2a84de",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-when",
-          "$value": "#ffd400",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-which",
-          "$value": "#2a6e00",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-how",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--face-head",
-          "$value": "\"Besley\", Georgia, serif",
-          "$type": "fontFamily"
-        },
-        {
-          "name": "--w-head",
-          "$value": "800",
-          "$type": "number"
-        },
-        {
-          "name": "--face-text",
-          "$value": "\"Atkinson Hyperlegible\", system-ui, sans-serif",
-          "$type": "fontFamily"
-        },
-        {
-          "name": "--face-quote",
-          "$value": "\"Source Serif 4\", Georgia, serif",
-          "$type": "fontFamily"
-        },
-        {
-          "name": "--face-name",
-          "$value": "\"Besley\", Georgia, serif",
-          "$type": "fontFamily"
-        }
-      ]
-    },
-    {
-      "selector": "[data-product=\"cloudballoon\"]",
-      "tokens": [
-        {
-          "$comment": "a day sky; an aerostat that climbs"
-        },
-        {
-          "name": "--ground",
-          "$value": "#8cc5f0",
-          "$type": "color"
-        },
-        {
-          "name": "--surface",
-          "$value": "#ffffff",
-          "$type": "color"
-        },
-        {
-          "name": "--raised",
-          "$value": "#ffffff",
-          "$type": "color"
-        },
-        {
-          "name": "--well",
-          "$value": "#d6e7f7",
-          "$type": "color",
-          "$description": "a choice on the card: it stands off the card at 1.26:1"
-        },
-        {
-          "name": "--sheet",
-          "$value": "#ffffff",
-          "$type": "color"
-        },
-        {
-          "name": "--sheet-well",
-          "$value": "#d6e7f7",
-          "$type": "color"
-        },
-        {
-          "name": "--ink",
-          "$value": "#15203a",
-          "$type": "color"
-        },
-        {
-          "name": "--ink-soft",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--card-ink",
-          "$value": "#15203a",
-          "$type": "color"
-        },
-        {
-          "name": "--card-soft",
-          "$value": "#3b4a66",
-          "$type": "color"
-        },
-        {
-          "name": "--edge",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--card-edge",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--focus",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--card-focus",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--link",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--card-link",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--obj-1",
-          "$value": "#ffc83d",
-          "$type": "color"
-        },
-        {
-          "name": "--obj-2",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--obj-3",
-          "$value": "#ffffff",
-          "$type": "color"
-        },
-        {
-          "$comment": "the bright button's block is the sky's high band, so its lifted navy face stands 3.6:1 off it (the block keeps\n     one colour, and a lifted face never takes the block's colour)"
-        },
-        {
-          "name": "--act",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--act-ink",
-          "$value": "#ffffff",
-          "$type": "color"
-        },
-        {
-          "name": "--act-edge",
-          "$value": "#3a93dd",
-          "$type": "color"
-        },
-        {
-          "name": "--card-act-edge",
-          "$value": "#3a93dd",
-          "$type": "color"
-        },
-        {
-          "name": "--right",
-          "$value": "#ffc83d",
-          "$type": "color"
-        },
-        {
-          "name": "--right-ink",
-          "$value": "#15203a",
-          "$type": "color"
-        },
-        {
-          "name": "--wrong",
-          "$value": "#c9d0dc",
-          "$type": "color"
-        },
-        {
-          "name": "--wrong-ink",
-          "$value": "#15203a",
-          "$type": "color",
-          "$description": "a missed answer, on the line: plain, never red"
-        },
-        {
-          "name": "--warn",
-          "$value": "#ffdf8f",
-          "$type": "color"
-        },
-        {
-          "name": "--warn-ink",
-          "$value": "#15203a",
-          "$type": "color"
-        },
-        {
-          "name": "--picked",
-          "$value": "#b9d5f0",
-          "$type": "color"
-        },
-        {
-          "name": "--picked-ink",
-          "$value": "#15203a",
-          "$type": "color"
-        },
-        {
-          "name": "--picked-edge",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--shadow",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--stamp",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--stamp-ink",
-          "$value": "#ffffff",
-          "$type": "color"
-        },
-        {
-          "name": "--here",
-          "$value": "#15203a",
-          "$type": "color"
-        },
-        {
-          "name": "--here-ink",
-          "$value": "#ffc83d",
-          "$type": "color"
-        },
-        {
-          "name": "--bar-track",
-          "$value": "#d6e7f7",
-          "$type": "color"
-        },
-        {
-          "name": "--bar",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--bar-late",
-          "$value": "#15203a",
-          "$type": "color"
-        },
-        {
-          "name": "--dim",
-          "$value": "rgb(21 32 58 / 0.55)",
-          "$type": "color"
-        },
-        {
-          "name": "--backing",
-          "$value": "#ffffff",
-          "$type": "color"
-        },
-        {
-          "name": "--card-backing",
-          "$value": "#d6e7f7",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-what",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-when",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-which",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-how",
-          "$value": "#1f3566",
-          "$type": "color"
-        },
-        {
-          "$comment": "no serif: the head is Fredoka, the quoted line the text face"
-        },
-        {
-          "name": "--face-head",
-          "$value": "\"Fredoka\", system-ui, sans-serif",
-          "$type": "fontFamily"
-        },
-        {
-          "name": "--w-head",
-          "$value": "600",
-          "$type": "number"
-        },
-        {
-          "name": "--face-text",
-          "$value": "\"Atkinson Hyperlegible\", system-ui, sans-serif",
-          "$type": "fontFamily"
-        },
-        {
-          "name": "--face-quote",
-          "$value": "\"Atkinson Hyperlegible\", system-ui, sans-serif",
-          "$type": "fontFamily"
-        },
-        {
-          "name": "--face-name",
-          "$value": "\"Fredoka\", system-ui, sans-serif",
-          "$type": "fontFamily"
-        }
-      ]
-    },
-    {
-      "selector": "[data-product=\"cloudforest\"]",
-      "tokens": [
-        {
-          "$comment": "a forest at night; cards of cream paper on a stump"
-        },
-        {
-          "name": "--ground",
-          "$value": "#0c1611",
-          "$type": "color"
-        },
-        {
-          "name": "--surface",
-          "$value": "#1d3b2b",
-          "$type": "color"
-        },
-        {
-          "name": "--raised",
-          "$value": "#fbf6ea",
-          "$type": "color",
-          "$description": "the question card: cream paper"
-        },
-        {
-          "name": "--well",
-          "$value": "#e9dcbc",
-          "$type": "color"
-        },
-        {
-          "name": "--sheet",
-          "$value": "#fbf6ea",
-          "$type": "color"
-        },
-        {
-          "name": "--sheet-well",
-          "$value": "#e9dcbc",
-          "$type": "color"
-        },
-        {
-          "name": "--ink",
-          "$value": "#f3ead2",
-          "$type": "color"
-        },
-        {
-          "name": "--ink-soft",
-          "$value": "#c9bfa4",
-          "$type": "color"
-        },
-        {
-          "name": "--card-ink",
-          "$value": "#18203a",
-          "$type": "color"
-        },
-        {
-          "name": "--card-soft",
-          "$value": "#5a5446",
-          "$type": "color"
-        },
-        {
-          "name": "--edge",
-          "$value": "#c99a35",
-          "$type": "color"
-        },
-        {
-          "name": "--card-edge",
-          "$value": "#8a5a33",
-          "$type": "color"
-        },
-        {
-          "name": "--focus",
-          "$value": "#efbf55",
-          "$type": "color"
-        },
-        {
-          "name": "--card-focus",
-          "$value": "#18203a",
-          "$type": "color",
-          "$description": "gold is 1.59:1 on paper: on a card the ring is ink"
-        },
-        {
-          "name": "--link",
-          "$value": "#efbf55",
-          "$type": "color"
-        },
-        {
-          "name": "--card-link",
-          "$value": "#1f5d73",
-          "$type": "color",
-          "$description": "the teal of \"what it is\", one tone darker"
-        },
-        {
-          "name": "--obj-1",
-          "$value": "#3d9b69",
-          "$type": "color"
-        },
-        {
-          "name": "--obj-2",
-          "$value": "#efbf55",
-          "$type": "color"
-        },
-        {
-          "name": "--obj-3",
-          "$value": "#8a5a33",
-          "$type": "color"
-        },
-        {
-          "name": "--act",
-          "$value": "#efbf55",
-          "$type": "color"
-        },
-        {
-          "name": "--act-ink",
-          "$value": "#1b1408",
-          "$type": "color"
-        },
-        {
-          "name": "--act-edge",
-          "$value": "#c99a35",
-          "$type": "color"
-        },
-        {
-          "name": "--card-act-edge",
-          "$value": "#8a5a33",
-          "$type": "color",
-          "$description": "gold's block is 2.2:1 on paper: wood on a card"
-        },
-        {
-          "name": "--right",
-          "$value": "#2c7a4b",
-          "$type": "color"
-        },
-        {
-          "name": "--right-ink",
-          "$value": "#fbf6ea",
-          "$type": "color"
-        },
-        {
-          "name": "--wrong",
-          "$value": "#a8372a",
-          "$type": "color"
-        },
-        {
-          "name": "--wrong-ink",
-          "$value": "#fbf6ea",
-          "$type": "color"
-        },
-        {
-          "name": "--warn",
-          "$value": "#efbf55",
-          "$type": "color"
-        },
-        {
-          "name": "--warn-ink",
-          "$value": "#1b1408",
-          "$type": "color"
-        },
-        {
-          "name": "--picked",
-          "$value": "#efd38a",
-          "$type": "color"
-        },
-        {
-          "name": "--picked-ink",
-          "$value": "#18203a",
-          "$type": "color"
-        },
-        {
-          "name": "--picked-edge",
-          "$value": "#8a5a33",
-          "$type": "color"
-        },
-        {
-          "name": "--notice-corner",
-          "$value": "var(--r-2) var(--r-2) 0 var(--r-2)"
-        },
-        {
-          "name": "--shadow",
-          "$value": "#8a5a33",
-          "$type": "color"
-        },
-        {
-          "name": "--stamp",
-          "$value": "#a8372a",
-          "$type": "color"
-        },
-        {
-          "name": "--stamp-ink",
-          "$value": "#fbf6ea",
-          "$type": "color"
-        },
-        {
-          "name": "--here",
-          "$value": "#efbf55",
-          "$type": "color"
-        },
-        {
-          "name": "--here-ink",
-          "$value": "#1b1408",
-          "$type": "color",
-          "$description": "the bar's dark \"here\" is 1.2:1 on the night: a current chip or tab is gold"
-        },
-        {
-          "name": "--bar-track",
-          "$value": "#e9dcbc",
-          "$type": "color"
-        },
-        {
-          "name": "--bar",
-          "$value": "#2c7a4b",
-          "$type": "color"
-        },
-        {
-          "name": "--bar-late",
-          "$value": "#a8372a",
-          "$type": "color"
-        },
-        {
-          "name": "--dim",
-          "$value": "rgb(8 16 9 / 0.74)",
-          "$type": "color"
-        },
-        {
-          "name": "--backing",
-          "$value": "#fbf6ea",
-          "$type": "color"
-        },
-        {
-          "name": "--card-backing",
-          "$value": "#ffffff",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-what",
-          "$value": "#2f7d95",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-when",
-          "$value": "#c07a22",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-which",
-          "$value": "#b8492f",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-how",
-          "$value": "#2f8a5a",
-          "$type": "color"
-        },
-        {
-          "name": "--face-head",
-          "$value": "\"Fraunces\", Georgia, serif",
-          "$type": "fontFamily"
-        },
-        {
-          "name": "--w-head",
-          "$value": "700",
-          "$type": "number"
-        },
-        {
-          "name": "--face-text",
-          "$value": "\"Atkinson Hyperlegible\", system-ui, sans-serif",
-          "$type": "fontFamily"
-        },
-        {
-          "name": "--face-quote",
-          "$value": "\"Atkinson Hyperlegible\", system-ui, sans-serif",
-          "$type": "fontFamily"
-        },
-        {
-          "name": "--face-name",
-          "$value": "\"Fraunces\", Georgia, serif",
-          "$type": "fontFamily"
-        }
-      ]
-    },
-    {
-      "selector": "[data-product=\"cloudsunset\"]",
-      "tokens": [
-        {
-          "$comment": "dusk on a horizon"
-        },
-        {
-          "name": "--ground",
-          "$value": "#1e1830",
-          "$type": "color",
-          "$description": "the page's own night under the list"
-        },
-        {
-          "name": "--surface",
-          "$value": "#4d3d7b",
-          "$type": "color",
-          "$description": "the rows as the page draws them; they stand off the ground by tone"
-        },
-        {
-          "name": "--raised",
-          "$value": "#4a3a78",
-          "$type": "color"
-        },
-        {
-          "name": "--well",
-          "$value": "#5e4c94",
-          "$type": "color",
-          "$description": "a row inside an open card, 1.36:1"
-        },
-        {
-          "name": "--sheet",
-          "$value": "#4a3a78",
-          "$type": "color"
-        },
-        {
-          "name": "--sheet-well",
-          "$value": "#5e4c94",
-          "$type": "color"
-        },
-        {
-          "name": "--ink",
-          "$value": "#fbeee6",
-          "$type": "color"
-        },
-        {
-          "name": "--ink-soft",
-          "$value": "#d3c6df",
-          "$type": "color"
-        },
-        {
-          "name": "--card-ink",
-          "$value": "#fbeee6",
-          "$type": "color"
-        },
-        {
-          "name": "--card-soft",
-          "$value": "#e4daee",
-          "$type": "color",
-          "$description": "--ink-soft is 4.40:1 on the well: lifted"
-        },
-        {
-          "name": "--edge",
-          "$value": "#f27a5d",
-          "$type": "color"
-        },
-        {
-          "name": "--card-edge",
-          "$value": "#f4a6b1",
-          "$type": "color"
-        },
-        {
-          "name": "--focus",
-          "$value": "#fbeee6",
-          "$type": "color"
-        },
-        {
-          "name": "--card-focus",
-          "$value": "#fbeee6",
-          "$type": "color"
-        },
-        {
-          "name": "--link",
-          "$value": "#f4a6b1",
-          "$type": "color"
-        },
-        {
-          "name": "--card-link",
-          "$value": "#f9c4cb",
-          "$type": "color",
-          "$description": "rose is 3.72:1 on the well: lifted"
-        },
-        {
-          "name": "--obj-1",
-          "$value": "#7d64c9",
-          "$type": "color"
-        },
-        {
-          "name": "--obj-2",
-          "$value": "#f27a5d",
-          "$type": "color"
-        },
-        {
-          "name": "--obj-3",
-          "$value": "#f4a6b1",
-          "$type": "color"
-        },
-        {
-          "name": "--act",
-          "$value": "#f27a5d",
-          "$type": "color"
-        },
-        {
-          "name": "--act-ink",
-          "$value": "#1e1830",
-          "$type": "color"
-        },
-        {
-          "name": "--act-edge",
-          "$value": "#c4583f",
-          "$type": "color"
-        },
-        {
-          "name": "--card-act-edge",
-          "$value": "#c4583f",
-          "$type": "color"
-        },
-        {
-          "name": "--right",
-          "$value": "#c3b4f2",
-          "$type": "color"
-        },
-        {
-          "name": "--right-ink",
-          "$value": "#1e1830",
-          "$type": "color"
-        },
-        {
-          "name": "--wrong",
-          "$value": "#f4a6b1",
-          "$type": "color"
-        },
-        {
-          "name": "--wrong-ink",
-          "$value": "#1e1830",
-          "$type": "color"
-        },
-        {
-          "name": "--warn",
-          "$value": "#ff9f86",
-          "$type": "color"
-        },
-        {
-          "name": "--warn-ink",
-          "$value": "#1e1830",
-          "$type": "color"
-        },
-        {
-          "name": "--picked",
-          "$value": "#6a55b5",
-          "$type": "color"
-        },
-        {
-          "name": "--picked-ink",
-          "$value": "#fbeee6",
-          "$type": "color"
-        },
-        {
-          "name": "--picked-edge",
-          "$value": "#fbeee6",
-          "$type": "color"
-        },
-        {
-          "name": "--shadow",
-          "$value": "#f27a5d",
-          "$type": "color"
-        },
-        {
-          "name": "--stamp",
-          "$value": "#f27a5d",
-          "$type": "color"
-        },
-        {
-          "name": "--stamp-ink",
-          "$value": "#1e1830",
-          "$type": "color"
-        },
-        {
-          "name": "--here",
-          "$value": "#f27a5d",
-          "$type": "color"
-        },
-        {
-          "name": "--here-ink",
-          "$value": "#1e1830",
-          "$type": "color",
-          "$description": "the bar's dark \"here\" is 1.05:1 on the dusk: a current chip or tab is coral"
-        },
-        {
-          "name": "--bar-track",
-          "$value": "#5e4c94",
-          "$type": "color"
-        },
-        {
-          "name": "--bar",
-          "$value": "#f4a6b1",
-          "$type": "color"
-        },
-        {
-          "name": "--bar-late",
-          "$value": "#ff9f86",
-          "$type": "color"
-        },
-        {
-          "name": "--dim",
-          "$value": "rgb(18 14 31 / 0.7)",
-          "$type": "color"
-        },
-        {
-          "name": "--backing",
-          "$value": "#fbeee6",
-          "$type": "color"
-        },
-        {
-          "name": "--card-backing",
-          "$value": "#fbeee6",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-what",
-          "$value": "#c3b4f2",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-when",
-          "$value": "#f27a5d",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-which",
-          "$value": "#f4a6b1",
-          "$type": "color"
-        },
-        {
-          "name": "--sign-how",
-          "$value": "#fbeee6",
-          "$type": "color"
-        },
-        {
-          "name": "--face-head",
-          "$value": "\"Outfit\", system-ui, sans-serif",
-          "$type": "fontFamily"
-        },
-        {
-          "name": "--w-head",
-          "$value": "700",
-          "$type": "number"
-        },
-        {
-          "name": "--face-text",
-          "$value": "\"Outfit\", system-ui, sans-serif",
-          "$type": "fontFamily"
-        },
-        {
-          "name": "--face-quote",
-          "$value": "\"Source Serif 4\", Georgia, serif",
-          "$type": "fontFamily"
-        },
-        {
-          "name": "--face-name",
-          "$value": "\"Outfit\", system-ui, sans-serif",
-          "$type": "fontFamily"
-        }
-      ]
-    },
-    {
-      "$comment": "---------- the marks: right and wrong, the cycle of plates, the status mark, the letter tile ----------\n   Right and wrong, a fill and the ink on it, each with its shape: right is a tick in a disc, wrong a cross in a disc,\n   and the word beside them (\"Right\", \"Not this one\").\n   Measured, each pair by the WCAG 2.2 formula:\n     Soup     right #2a6e00, white 6.31; on paper 6.31, on the tint 4.99 · wrong #b3261e, white 6.54; paper 6.54, tint 5.17\n     Balloon  right #1d7a3e, white 5.38; on the card 5.38, the well 4.26 · wrong #b3261e, white 6.54; card 6.54, well 5.18\n     Forest   right #2c7a4b (its stamp's green), cream 4.88; card 4.88, well 3.86 · wrong #a8372a, cream 6.00; card 6.00,\n              well 4.75\n     Sunset   right #8fdcaa, dusk ink 10.57; raised 5.99, well 4.42, dusk 10.57 · wrong #ff8a80, dusk ink 7.49; raised 4.24,\n              well 3.13, dusk 7.49  (Soup and Sunset judge no answer: the roles are drawn so the family has one set)"
-    },
-    {
-      "selector": "[data-product=\"cloudsoup\"]",
-      "tokens": [
-        {
-          "name": "--verdict-right",
-          "$value": "#2a6e00",
-          "$type": "color"
-        },
-        {
-          "name": "--verdict-right-ink",
-          "$value": "#ffffff",
-          "$type": "color"
-        },
-        {
-          "name": "--verdict-wrong",
-          "$value": "#b3261e",
-          "$type": "color"
-        },
-        {
-          "name": "--verdict-wrong-ink",
-          "$value": "#ffffff",
-          "$type": "color"
-        },
-        {
-          "$comment": "the status mark, Cloud Sunset's half sun in its coral, standing on a horizon of the ink. The coral alone is\n     1.86 to 2.15 on the four plates (the words carry the status); the horizon holds 12.7:1 and more on every plate."
-        },
-        {
-          "name": "--status-sun",
-          "$value": "#f27a5d",
-          "$type": "color"
-        },
-        {
-          "name": "--status-line",
-          "$value": "#10131c",
-          "$type": "color"
-        },
-        {
-          "name": "--status-ink",
-          "$value": "#4a5263",
-          "$type": "color"
-        },
-        {
-          "$comment": "the letter tile: AWS's tile form (square corners, 32 px, inside the white edge) in the grey of the\n     tint, its letter in the ink: tile on its white edge 1.26, letter 14.68"
-        },
-        {
-          "name": "--letter-tile-fill",
-          "$value": "#e1e5ec",
-          "$type": "color"
-        },
-        {
-          "name": "--letter-tile-ink",
-          "$value": "#10131c",
-          "$type": "color"
-        }
-      ]
-    },
-    {
-      "selector": "[data-product=\"cloudballoon\"]",
-      "tokens": [
-        {
-          "name": "--verdict-right",
-          "$value": "#1d7a3e",
-          "$type": "color"
-        },
-        {
-          "name": "--verdict-right-ink",
-          "$value": "#ffffff",
-          "$type": "color"
-        },
-        {
-          "name": "--verdict-wrong",
-          "$value": "#b3261e",
-          "$type": "color"
-        },
-        {
-          "name": "--verdict-wrong-ink",
-          "$value": "#ffffff",
-          "$type": "color"
-        }
-      ]
-    },
-    {
-      "selector": "[data-product=\"cloudforest\"]",
-      "tokens": [
-        {
-          "name": "--verdict-right",
-          "$value": "#2c7a4b",
-          "$type": "color"
-        },
-        {
-          "name": "--verdict-right-ink",
-          "$value": "#fbf6ea",
-          "$type": "color"
-        },
-        {
-          "name": "--verdict-wrong",
-          "$value": "#a8372a",
-          "$type": "color"
-        },
-        {
-          "name": "--verdict-wrong-ink",
-          "$value": "#fbf6ea",
-          "$type": "color"
-        }
-      ]
-    },
-    {
-      "selector": "[data-product=\"cloudsunset\"]",
-      "tokens": [
-        {
-          "name": "--verdict-right",
-          "$value": "#8fdcaa",
-          "$type": "color"
-        },
-        {
-          "name": "--verdict-right-ink",
-          "$value": "#1e1830",
-          "$type": "color"
-        },
-        {
-          "name": "--verdict-wrong",
-          "$value": "#ff8a80",
-          "$type": "color"
-        },
-        {
-          "name": "--verdict-wrong-ink",
-          "$value": "#1e1830",
-          "$type": "color"
-        }
-      ]
-    }
-  ]
+	"$description": "The family's palettes, by role: one block a product, the same names in all four, so a shared part is\n   written once and dressed by the product it sits in. It comes after the scale's tokens and before the parts'; set\n   data-product=\"cloudsoup|cloudballoon|cloudforest|cloudsunset\" on <html> (or on any box, as the sheet does).\n   Every pair that carries a word is measured (the design system's sheet, its matrix): text 4.5:1, large type and the edge of a\n   control 3:1, a surface 1.25:1 off what it lies on. Starts from docs/family/manner.md and from what each product uses.\n\n   The layers, the same in every product:\n     ground            the page\n     surface           a row, a panel, a field, a quiet button lying on the ground\n     raised            a card lying on the ground (the question, an open entry)\n     well              a choice or a row lying on the raised card\n     sheet, sheet-well a sheet over the dimmed page, and what lies on it (equal to raised and well where they can be)\n   Words: ink and ink-soft on ground and surface; card-ink and card-soft on raised, well, sheet and sheet-well.\n   Edges: edge (the flat block under a control on the ground), card-edge (on a card), focus and card-focus (rings).\n   States, each a fill and the ink on it: act (the filled button), right, wrong, warn, picked, stamp, here (the\n   current tab); picked-edge is the stripe inside a picked choice. The `sample` mark has no role: it is the italic\n   word in the ink of the text it marks (system.css, .tag). right, wrong, picked and stamp serve only Balloon and\n   Forest; bar, bar-late and bar-track only Forest. Disabled and locked take\n   no colour of their own: the well's fill, the soft ink, no block under them (lowered), and a word.\n   Shadow: a card's flat shadow, down and right, an object colour (MANNER rule 5 and the sheet of the kit).\n   Timer: bar-track, bar, bar-late. Veil: dim (flat; only opacity, never a blur). Faces close each block.",
+	"items": [
+		{
+			"selector": "[data-product=\"cloudsoup\"]",
+			"tokens": [
+				{
+					"$comment": "white paper in two inks; green only where they overprint"
+				},
+				{
+					"name": "--ground",
+					"$value": "#ffffff",
+					"$type": "color"
+				},
+				{
+					"name": "--surface",
+					"$value": "#e1e5ec",
+					"$type": "color",
+					"$description": "a plate on the paper: it stands off the paper at 1.26:1"
+				},
+				{
+					"name": "--raised",
+					"$value": "#e1e5ec",
+					"$type": "color",
+					"$description": "a card on paper is a tint plate"
+				},
+				{
+					"name": "--well",
+					"$value": "#ffffff",
+					"$type": "color",
+					"$description": "a choice on the plate is paper again, 1.26:1"
+				},
+				{
+					"name": "--sheet",
+					"$value": "#ffffff",
+					"$type": "color",
+					"$description": "over the dimmed page"
+				},
+				{
+					"name": "--sheet-well",
+					"$value": "#e1e5ec",
+					"$type": "color"
+				},
+				{
+					"name": "--ink",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--ink-soft",
+					"$value": "#4a5263",
+					"$type": "color",
+					"$description": "Secondary ink for Soup’s supporting labels and notes."
+				},
+				{
+					"name": "--card-ink",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--card-soft",
+					"$value": "#4a5263",
+					"$type": "color"
+				},
+				{
+					"name": "--edge",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--card-edge",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--focus",
+					"$value": "#1d6cc0",
+					"$type": "color",
+					"$description": "the blue plate, one tone darker: a ring of 3:1 on paper and on the plate"
+				},
+				{
+					"name": "--card-focus",
+					"$value": "#1d6cc0",
+					"$type": "color"
+				},
+				{
+					"name": "--link",
+					"$value": "#10131c",
+					"$type": "color",
+					"$description": "links are ink, underlined; the blue is for lines and meaning"
+				},
+				{
+					"name": "--card-link",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--obj-1",
+					"$value": "#ffd400",
+					"$type": "color"
+				},
+				{
+					"name": "--obj-2",
+					"$value": "#2a84de",
+					"$type": "color"
+				},
+				{
+					"name": "--obj-3",
+					"$value": "#2a6e00",
+					"$type": "color"
+				},
+				{
+					"name": "--act",
+					"$value": "#ffd400",
+					"$type": "color"
+				},
+				{
+					"name": "--act-ink",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--act-edge",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--card-act-edge",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--right",
+					"$value": "#2a6e00",
+					"$type": "color"
+				},
+				{
+					"name": "--right-ink",
+					"$value": "#ffffff",
+					"$type": "color"
+				},
+				{
+					"name": "--wrong",
+					"$value": "#c4cad5",
+					"$type": "color"
+				},
+				{
+					"name": "--wrong-ink",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--warn",
+					"$value": "#ffd400",
+					"$type": "color"
+				},
+				{
+					"name": "--warn-ink",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--picked",
+					"$value": "#a9cbf0",
+					"$type": "color"
+				},
+				{
+					"name": "--picked-ink",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--picked-edge",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--shadow",
+					"$value": "#2a84de",
+					"$type": "color",
+					"$description": "a card's flat shadow, down and right: an object colour"
+				},
+				{
+					"name": "--stamp",
+					"$value": "#2a84de",
+					"$type": "color"
+				},
+				{
+					"name": "--stamp-ink",
+					"$value": "#ffffff",
+					"$type": "color",
+					"$description": "large type only (22 px bold): 3.85:1"
+				},
+				{
+					"name": "--here",
+					"$value": "#1a1a2e",
+					"$type": "color"
+				},
+				{
+					"name": "--here-ink",
+					"$value": "#ffd400",
+					"$type": "color"
+				},
+				{
+					"name": "--bar-track",
+					"$value": "#e1e5ec",
+					"$type": "color"
+				},
+				{
+					"name": "--bar",
+					"$value": "#2a84de",
+					"$type": "color"
+				},
+				{
+					"name": "--bar-late",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--dim",
+					"$value": "rgb(16 19 28 / 0.6)",
+					"$type": "color"
+				},
+				{
+					"name": "--backing",
+					"$value": "#e1e5ec",
+					"$type": "color"
+				},
+				{
+					"name": "--card-backing",
+					"$value": "#ffffff",
+					"$type": "color",
+					"$description": "the light rounded backing under AWS's icon"
+				},
+				{
+					"name": "--sign-what",
+					"$value": "#2a84de",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-when",
+					"$value": "#ffd400",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-which",
+					"$value": "#2a6e00",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-how",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--face-head",
+					"$value": "\"Besley\", Georgia, serif",
+					"$type": "fontFamily"
+				},
+				{
+					"name": "--w-head",
+					"$value": "800",
+					"$type": "number"
+				},
+				{
+					"name": "--face-text",
+					"$value": "\"Atkinson Hyperlegible\", system-ui, sans-serif",
+					"$type": "fontFamily"
+				},
+				{
+					"name": "--face-quote",
+					"$value": "\"Source Serif 4\", Georgia, serif",
+					"$type": "fontFamily"
+				},
+				{
+					"name": "--face-name",
+					"$value": "\"Besley\", Georgia, serif",
+					"$type": "fontFamily"
+				}
+			]
+		},
+		{
+			"selector": "[data-product=\"cloudballoon\"]",
+			"tokens": [
+				{
+					"$comment": "a day sky; an aerostat that climbs"
+				},
+				{
+					"name": "--ground",
+					"$value": "#8cc5f0",
+					"$type": "color"
+				},
+				{
+					"name": "--surface",
+					"$value": "#ffffff",
+					"$type": "color"
+				},
+				{
+					"name": "--raised",
+					"$value": "#ffffff",
+					"$type": "color"
+				},
+				{
+					"name": "--well",
+					"$value": "#d6e7f7",
+					"$type": "color",
+					"$description": "a choice on the card: it stands off the card at 1.26:1"
+				},
+				{
+					"name": "--sheet",
+					"$value": "#ffffff",
+					"$type": "color"
+				},
+				{
+					"name": "--sheet-well",
+					"$value": "#d6e7f7",
+					"$type": "color"
+				},
+				{
+					"name": "--ink",
+					"$value": "#15203a",
+					"$type": "color"
+				},
+				{
+					"name": "--ink-soft",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--card-ink",
+					"$value": "#15203a",
+					"$type": "color"
+				},
+				{
+					"name": "--card-soft",
+					"$value": "#3b4a66",
+					"$type": "color"
+				},
+				{
+					"name": "--edge",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--card-edge",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--focus",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--card-focus",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--link",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--card-link",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--obj-1",
+					"$value": "#ffc83d",
+					"$type": "color"
+				},
+				{
+					"name": "--obj-2",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--obj-3",
+					"$value": "#ffffff",
+					"$type": "color"
+				},
+				{
+					"$comment": "the bright button's block is the sky's high band, so its lifted navy face stands 3.6:1 off it (the block keeps\n     one colour, and a lifted face never takes the block's colour)"
+				},
+				{
+					"name": "--act",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--act-ink",
+					"$value": "#ffffff",
+					"$type": "color"
+				},
+				{
+					"name": "--act-edge",
+					"$value": "#3a93dd",
+					"$type": "color"
+				},
+				{
+					"name": "--card-act-edge",
+					"$value": "#3a93dd",
+					"$type": "color"
+				},
+				{
+					"name": "--right",
+					"$value": "#ffc83d",
+					"$type": "color"
+				},
+				{
+					"name": "--right-ink",
+					"$value": "#15203a",
+					"$type": "color"
+				},
+				{
+					"name": "--wrong",
+					"$value": "#c9d0dc",
+					"$type": "color"
+				},
+				{
+					"name": "--wrong-ink",
+					"$value": "#15203a",
+					"$type": "color",
+					"$description": "a missed answer, on the line: plain, never red"
+				},
+				{
+					"name": "--warn",
+					"$value": "#ffdf8f",
+					"$type": "color"
+				},
+				{
+					"name": "--warn-ink",
+					"$value": "#15203a",
+					"$type": "color"
+				},
+				{
+					"name": "--picked",
+					"$value": "#b9d5f0",
+					"$type": "color"
+				},
+				{
+					"name": "--picked-ink",
+					"$value": "#15203a",
+					"$type": "color"
+				},
+				{
+					"name": "--picked-edge",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--shadow",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--stamp",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--stamp-ink",
+					"$value": "#ffffff",
+					"$type": "color"
+				},
+				{
+					"name": "--here",
+					"$value": "#15203a",
+					"$type": "color"
+				},
+				{
+					"name": "--here-ink",
+					"$value": "#ffc83d",
+					"$type": "color"
+				},
+				{
+					"name": "--bar-track",
+					"$value": "#d6e7f7",
+					"$type": "color"
+				},
+				{
+					"name": "--bar",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--bar-late",
+					"$value": "#15203a",
+					"$type": "color"
+				},
+				{
+					"name": "--dim",
+					"$value": "rgb(21 32 58 / 0.55)",
+					"$type": "color"
+				},
+				{
+					"name": "--backing",
+					"$value": "#ffffff",
+					"$type": "color"
+				},
+				{
+					"name": "--card-backing",
+					"$value": "#d6e7f7",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-what",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-when",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-which",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-how",
+					"$value": "#1f3566",
+					"$type": "color"
+				},
+				{
+					"$comment": "no serif: the head is Fredoka, the quoted line the text face"
+				},
+				{
+					"name": "--face-head",
+					"$value": "\"Fredoka\", system-ui, sans-serif",
+					"$type": "fontFamily"
+				},
+				{
+					"name": "--w-head",
+					"$value": "600",
+					"$type": "number"
+				},
+				{
+					"name": "--face-text",
+					"$value": "\"Atkinson Hyperlegible\", system-ui, sans-serif",
+					"$type": "fontFamily"
+				},
+				{
+					"name": "--face-quote",
+					"$value": "\"Atkinson Hyperlegible\", system-ui, sans-serif",
+					"$type": "fontFamily"
+				},
+				{
+					"name": "--face-name",
+					"$value": "\"Fredoka\", system-ui, sans-serif",
+					"$type": "fontFamily"
+				}
+			]
+		},
+		{
+			"selector": "[data-product=\"cloudforest\"]",
+			"tokens": [
+				{
+					"$comment": "a forest at night; cards of cream paper on a stump"
+				},
+				{
+					"name": "--ground",
+					"$value": "#0c1611",
+					"$type": "color"
+				},
+				{
+					"name": "--surface",
+					"$value": "#1d3b2b",
+					"$type": "color"
+				},
+				{
+					"name": "--raised",
+					"$value": "#fbf6ea",
+					"$type": "color",
+					"$description": "the question card: cream paper"
+				},
+				{
+					"name": "--well",
+					"$value": "#e9dcbc",
+					"$type": "color"
+				},
+				{
+					"name": "--sheet",
+					"$value": "#fbf6ea",
+					"$type": "color"
+				},
+				{
+					"name": "--sheet-well",
+					"$value": "#e9dcbc",
+					"$type": "color"
+				},
+				{
+					"name": "--ink",
+					"$value": "#f3ead2",
+					"$type": "color"
+				},
+				{
+					"name": "--ink-soft",
+					"$value": "#c9bfa4",
+					"$type": "color"
+				},
+				{
+					"name": "--card-ink",
+					"$value": "#18203a",
+					"$type": "color"
+				},
+				{
+					"name": "--card-soft",
+					"$value": "#5a5446",
+					"$type": "color"
+				},
+				{
+					"name": "--edge",
+					"$value": "#c99a35",
+					"$type": "color"
+				},
+				{
+					"name": "--card-edge",
+					"$value": "#8a5a33",
+					"$type": "color"
+				},
+				{
+					"name": "--focus",
+					"$value": "#efbf55",
+					"$type": "color"
+				},
+				{
+					"name": "--card-focus",
+					"$value": "#18203a",
+					"$type": "color",
+					"$description": "gold is 1.59:1 on paper: on a card the ring is ink"
+				},
+				{
+					"name": "--link",
+					"$value": "#efbf55",
+					"$type": "color"
+				},
+				{
+					"name": "--card-link",
+					"$value": "#1f5d73",
+					"$type": "color",
+					"$description": "the teal of \"what it is\", one tone darker"
+				},
+				{
+					"name": "--obj-1",
+					"$value": "#3d9b69",
+					"$type": "color"
+				},
+				{
+					"name": "--obj-2",
+					"$value": "#efbf55",
+					"$type": "color"
+				},
+				{
+					"name": "--obj-3",
+					"$value": "#8a5a33",
+					"$type": "color"
+				},
+				{
+					"name": "--act",
+					"$value": "#efbf55",
+					"$type": "color"
+				},
+				{
+					"name": "--act-ink",
+					"$value": "#1b1408",
+					"$type": "color"
+				},
+				{
+					"name": "--act-edge",
+					"$value": "#c99a35",
+					"$type": "color"
+				},
+				{
+					"name": "--card-act-edge",
+					"$value": "#8a5a33",
+					"$type": "color",
+					"$description": "gold's block is 2.2:1 on paper: wood on a card"
+				},
+				{
+					"name": "--right",
+					"$value": "#2c7a4b",
+					"$type": "color"
+				},
+				{
+					"name": "--right-ink",
+					"$value": "#fbf6ea",
+					"$type": "color"
+				},
+				{
+					"name": "--wrong",
+					"$value": "#a8372a",
+					"$type": "color"
+				},
+				{
+					"name": "--wrong-ink",
+					"$value": "#fbf6ea",
+					"$type": "color"
+				},
+				{
+					"name": "--warn",
+					"$value": "#efbf55",
+					"$type": "color"
+				},
+				{
+					"name": "--warn-ink",
+					"$value": "#1b1408",
+					"$type": "color"
+				},
+				{
+					"name": "--picked",
+					"$value": "#efd38a",
+					"$type": "color"
+				},
+				{
+					"name": "--picked-ink",
+					"$value": "#18203a",
+					"$type": "color"
+				},
+				{
+					"name": "--picked-edge",
+					"$value": "#8a5a33",
+					"$type": "color"
+				},
+				{
+					"name": "--notice-corner",
+					"$value": "var(--r-2) var(--r-2) 0 var(--r-2)"
+				},
+				{
+					"name": "--shadow",
+					"$value": "#8a5a33",
+					"$type": "color"
+				},
+				{
+					"name": "--stamp",
+					"$value": "#a8372a",
+					"$type": "color"
+				},
+				{
+					"name": "--stamp-ink",
+					"$value": "#fbf6ea",
+					"$type": "color"
+				},
+				{
+					"name": "--here",
+					"$value": "#efbf55",
+					"$type": "color"
+				},
+				{
+					"name": "--here-ink",
+					"$value": "#1b1408",
+					"$type": "color",
+					"$description": "the bar's dark \"here\" is 1.2:1 on the night: a current chip or tab is gold"
+				},
+				{
+					"name": "--bar-track",
+					"$value": "#e9dcbc",
+					"$type": "color"
+				},
+				{
+					"name": "--bar",
+					"$value": "#2c7a4b",
+					"$type": "color"
+				},
+				{
+					"name": "--bar-late",
+					"$value": "#a8372a",
+					"$type": "color"
+				},
+				{
+					"name": "--dim",
+					"$value": "rgb(8 16 9 / 0.74)",
+					"$type": "color"
+				},
+				{
+					"name": "--backing",
+					"$value": "#fbf6ea",
+					"$type": "color"
+				},
+				{
+					"name": "--card-backing",
+					"$value": "#ffffff",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-what",
+					"$value": "#2f7d95",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-when",
+					"$value": "#c07a22",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-which",
+					"$value": "#b8492f",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-how",
+					"$value": "#2f8a5a",
+					"$type": "color"
+				},
+				{
+					"name": "--face-head",
+					"$value": "\"Fraunces\", Georgia, serif",
+					"$type": "fontFamily"
+				},
+				{
+					"name": "--w-head",
+					"$value": "700",
+					"$type": "number"
+				},
+				{
+					"name": "--face-text",
+					"$value": "\"Atkinson Hyperlegible\", system-ui, sans-serif",
+					"$type": "fontFamily"
+				},
+				{
+					"name": "--face-quote",
+					"$value": "\"Atkinson Hyperlegible\", system-ui, sans-serif",
+					"$type": "fontFamily"
+				},
+				{
+					"name": "--face-name",
+					"$value": "\"Fraunces\", Georgia, serif",
+					"$type": "fontFamily"
+				}
+			]
+		},
+		{
+			"selector": "[data-product=\"cloudsunset\"]",
+			"tokens": [
+				{
+					"$comment": "dusk on a horizon"
+				},
+				{
+					"name": "--ground",
+					"$value": "#1e1830",
+					"$type": "color",
+					"$description": "the page's own night under the list"
+				},
+				{
+					"name": "--surface",
+					"$value": "#4d3d7b",
+					"$type": "color",
+					"$description": "the rows as the page draws them; they stand off the ground by tone"
+				},
+				{
+					"name": "--raised",
+					"$value": "#4a3a78",
+					"$type": "color"
+				},
+				{
+					"name": "--well",
+					"$value": "#5e4c94",
+					"$type": "color",
+					"$description": "a row inside an open card, 1.36:1"
+				},
+				{
+					"name": "--sheet",
+					"$value": "#4a3a78",
+					"$type": "color"
+				},
+				{
+					"name": "--sheet-well",
+					"$value": "#5e4c94",
+					"$type": "color"
+				},
+				{
+					"name": "--ink",
+					"$value": "#fbeee6",
+					"$type": "color"
+				},
+				{
+					"name": "--ink-soft",
+					"$value": "#d3c6df",
+					"$type": "color"
+				},
+				{
+					"name": "--card-ink",
+					"$value": "#fbeee6",
+					"$type": "color"
+				},
+				{
+					"name": "--card-soft",
+					"$value": "#e4daee",
+					"$type": "color",
+					"$description": "--ink-soft is 4.40:1 on the well: lifted"
+				},
+				{
+					"name": "--edge",
+					"$value": "#f27a5d",
+					"$type": "color"
+				},
+				{
+					"name": "--card-edge",
+					"$value": "#f4a6b1",
+					"$type": "color"
+				},
+				{
+					"name": "--focus",
+					"$value": "#fbeee6",
+					"$type": "color"
+				},
+				{
+					"name": "--card-focus",
+					"$value": "#fbeee6",
+					"$type": "color"
+				},
+				{
+					"name": "--link",
+					"$value": "#f4a6b1",
+					"$type": "color"
+				},
+				{
+					"name": "--card-link",
+					"$value": "#f9c4cb",
+					"$type": "color",
+					"$description": "rose is 3.72:1 on the well: lifted"
+				},
+				{
+					"name": "--obj-1",
+					"$value": "#7d64c9",
+					"$type": "color"
+				},
+				{
+					"name": "--obj-2",
+					"$value": "#f27a5d",
+					"$type": "color"
+				},
+				{
+					"name": "--obj-3",
+					"$value": "#f4a6b1",
+					"$type": "color"
+				},
+				{
+					"name": "--act",
+					"$value": "#f27a5d",
+					"$type": "color"
+				},
+				{
+					"name": "--act-ink",
+					"$value": "#1e1830",
+					"$type": "color"
+				},
+				{
+					"name": "--act-edge",
+					"$value": "#c4583f",
+					"$type": "color"
+				},
+				{
+					"name": "--card-act-edge",
+					"$value": "#c4583f",
+					"$type": "color"
+				},
+				{
+					"name": "--right",
+					"$value": "#c3b4f2",
+					"$type": "color"
+				},
+				{
+					"name": "--right-ink",
+					"$value": "#1e1830",
+					"$type": "color"
+				},
+				{
+					"name": "--wrong",
+					"$value": "#f4a6b1",
+					"$type": "color"
+				},
+				{
+					"name": "--wrong-ink",
+					"$value": "#1e1830",
+					"$type": "color"
+				},
+				{
+					"name": "--warn",
+					"$value": "#ff9f86",
+					"$type": "color"
+				},
+				{
+					"name": "--warn-ink",
+					"$value": "#1e1830",
+					"$type": "color"
+				},
+				{
+					"name": "--picked",
+					"$value": "#6a55b5",
+					"$type": "color"
+				},
+				{
+					"name": "--picked-ink",
+					"$value": "#fbeee6",
+					"$type": "color"
+				},
+				{
+					"name": "--picked-edge",
+					"$value": "#fbeee6",
+					"$type": "color"
+				},
+				{
+					"name": "--shadow",
+					"$value": "#f27a5d",
+					"$type": "color"
+				},
+				{
+					"name": "--stamp",
+					"$value": "#f27a5d",
+					"$type": "color"
+				},
+				{
+					"name": "--stamp-ink",
+					"$value": "#1e1830",
+					"$type": "color"
+				},
+				{
+					"name": "--here",
+					"$value": "#f27a5d",
+					"$type": "color"
+				},
+				{
+					"name": "--here-ink",
+					"$value": "#1e1830",
+					"$type": "color",
+					"$description": "the bar's dark \"here\" is 1.05:1 on the dusk: a current chip or tab is coral"
+				},
+				{
+					"name": "--bar-track",
+					"$value": "#5e4c94",
+					"$type": "color"
+				},
+				{
+					"name": "--bar",
+					"$value": "#f4a6b1",
+					"$type": "color"
+				},
+				{
+					"name": "--bar-late",
+					"$value": "#ff9f86",
+					"$type": "color"
+				},
+				{
+					"name": "--dim",
+					"$value": "rgb(18 14 31 / 0.7)",
+					"$type": "color"
+				},
+				{
+					"name": "--backing",
+					"$value": "#fbeee6",
+					"$type": "color"
+				},
+				{
+					"name": "--card-backing",
+					"$value": "#fbeee6",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-what",
+					"$value": "#c3b4f2",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-when",
+					"$value": "#f27a5d",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-which",
+					"$value": "#f4a6b1",
+					"$type": "color"
+				},
+				{
+					"name": "--sign-how",
+					"$value": "#fbeee6",
+					"$type": "color"
+				},
+				{
+					"name": "--face-head",
+					"$value": "\"Outfit\", system-ui, sans-serif",
+					"$type": "fontFamily"
+				},
+				{
+					"name": "--w-head",
+					"$value": "700",
+					"$type": "number"
+				},
+				{
+					"name": "--face-text",
+					"$value": "\"Outfit\", system-ui, sans-serif",
+					"$type": "fontFamily"
+				},
+				{
+					"name": "--face-quote",
+					"$value": "\"Source Serif 4\", Georgia, serif",
+					"$type": "fontFamily"
+				},
+				{
+					"name": "--face-name",
+					"$value": "\"Outfit\", system-ui, sans-serif",
+					"$type": "fontFamily"
+				}
+			]
+		},
+		{
+			"$comment": "---------- the marks: right and wrong, the cycle of plates, the status mark, the letter tile ----------\n   Right and wrong, a fill and the ink on it, each with its shape: right is a tick in a disc, wrong a cross in a disc,\n   and the word beside them (\"Right\", \"Not this one\").\n   Measured, each pair by the WCAG 2.2 formula:\n     Soup     right #2a6e00, white 6.31; on paper 6.31, on the tint 4.99 · wrong #b3261e, white 6.54; paper 6.54, tint 5.17\n     Balloon  right #1d7a3e, white 5.38; on the card 5.38, the well 4.26 · wrong #b3261e, white 6.54; card 6.54, well 5.18\n     Forest   right #2c7a4b (its stamp's green), cream 4.88; card 4.88, well 3.86 · wrong #a8372a, cream 6.00; card 6.00,\n              well 4.75\n     Sunset   right #8fdcaa, dusk ink 10.57; raised 5.99, well 4.42, dusk 10.57 · wrong #ff8a80, dusk ink 7.49; raised 4.24,\n              well 3.13, dusk 7.49  (Soup and Sunset judge no answer: the roles are drawn so the family has one set)"
+		},
+		{
+			"selector": "[data-product=\"cloudsoup\"]",
+			"tokens": [
+				{
+					"name": "--verdict-right",
+					"$value": "#2a6e00",
+					"$type": "color"
+				},
+				{
+					"name": "--verdict-right-ink",
+					"$value": "#ffffff",
+					"$type": "color"
+				},
+				{
+					"name": "--verdict-wrong",
+					"$value": "#b3261e",
+					"$type": "color"
+				},
+				{
+					"name": "--verdict-wrong-ink",
+					"$value": "#ffffff",
+					"$type": "color"
+				},
+				{
+					"$comment": "the status mark, Cloud Sunset's half sun in its coral, standing on a horizon of the ink. The coral alone is\n     1.86 to 2.15 on the four plates (the words carry the status); the horizon holds 12.7:1 and more on every plate."
+				},
+				{
+					"name": "--status-sun",
+					"$value": "#f27a5d",
+					"$type": "color"
+				},
+				{
+					"name": "--status-line",
+					"$value": "#10131c",
+					"$type": "color"
+				},
+				{
+					"name": "--status-ink",
+					"$value": "#4a5263",
+					"$type": "color"
+				},
+				{
+					"$comment": "the letter tile: AWS's tile form (square corners, 32 px, inside the white edge) in the grey of the\n     tint, its letter in the ink: tile on its white edge 1.26, letter 14.68"
+				},
+				{
+					"name": "--letter-tile-fill",
+					"$value": "#e1e5ec",
+					"$type": "color"
+				},
+				{
+					"name": "--letter-tile-ink",
+					"$value": "#10131c",
+					"$type": "color"
+				}
+			]
+		},
+		{
+			"selector": "[data-product=\"cloudballoon\"]",
+			"tokens": [
+				{
+					"name": "--verdict-right",
+					"$value": "#1d7a3e",
+					"$type": "color"
+				},
+				{
+					"name": "--verdict-right-ink",
+					"$value": "#ffffff",
+					"$type": "color"
+				},
+				{
+					"name": "--verdict-wrong",
+					"$value": "#b3261e",
+					"$type": "color"
+				},
+				{
+					"name": "--verdict-wrong-ink",
+					"$value": "#ffffff",
+					"$type": "color"
+				}
+			]
+		},
+		{
+			"selector": "[data-product=\"cloudforest\"]",
+			"tokens": [
+				{
+					"name": "--verdict-right",
+					"$value": "#2c7a4b",
+					"$type": "color"
+				},
+				{
+					"name": "--verdict-right-ink",
+					"$value": "#fbf6ea",
+					"$type": "color"
+				},
+				{
+					"name": "--verdict-wrong",
+					"$value": "#a8372a",
+					"$type": "color"
+				},
+				{
+					"name": "--verdict-wrong-ink",
+					"$value": "#fbf6ea",
+					"$type": "color"
+				}
+			]
+		},
+		{
+			"selector": "[data-product=\"cloudsunset\"]",
+			"tokens": [
+				{
+					"name": "--verdict-right",
+					"$value": "#8fdcaa",
+					"$type": "color"
+				},
+				{
+					"name": "--verdict-right-ink",
+					"$value": "#1e1830",
+					"$type": "color"
+				},
+				{
+					"name": "--verdict-wrong",
+					"$value": "#ff8a80",
+					"$type": "color"
+				},
+				{
+					"name": "--verdict-wrong-ink",
+					"$value": "#1e1830",
+					"$type": "color"
+				}
+			]
+		}
+	]
 }

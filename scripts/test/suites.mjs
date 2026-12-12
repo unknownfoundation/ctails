@@ -1,149 +1,240 @@
 // The build suite also runs tests from tests/integration after a successful build.
-import '../build/node-version.mjs';
-import { reviewBuildEnvironment, reviewQuerySource } from '../build/review-addresses.mjs';
-import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { hasGitTree, requireBuildManifest, resolveScratchParent } from '../build/places.mjs';
+import "../build/node-version.mjs";
+import {
+	reviewBuildEnvironment,
+	reviewQuerySource,
+} from "../build/review-addresses.mjs";
+import { spawnSync } from "node:child_process";
+import {
+	existsSync,
+	lstatSync,
+	mkdtempSync,
+	readFileSync,
+	readdirSync,
+	realpathSync,
+	renameSync,
+	rmSync,
+} from "node:fs";
+import { availableParallelism } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+	hasGitTree,
+	requireBuildManifest,
+	resolveScratchParent,
+} from "../build/places.mjs";
 
-const SITE_ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const UNIT_FOLDER = 'tests/unit';
-const TEST_SUFFIX = '.test.mjs';
-const BUILD_SUFFIX = '.build.mjs';
+const SITE_ROOT = fileURLToPath(new URL("../../", import.meta.url));
+const UNIT_FOLDER = "tests/unit";
+const TEST_SUFFIX = ".test.mjs";
+const BUILD_SUFFIX = ".build.mjs";
 // Test files run a few at a time so a whole suite never holds most of the machine's memory,
 // and never more than the machine's cores leave beside the runner itself.
 const MOST_TEST_FILES_AT_ONCE = 4;
-const TEST_FILE_CONCURRENCY = Math.max(1, Math.min(MOST_TEST_FILES_AT_ONCE, availableParallelism() - 1));
-export const TEST_CONCURRENCY_FLAG = '--test-concurrency=' + TEST_FILE_CONCURRENCY;
+const TEST_FILE_CONCURRENCY = Math.max(
+	1,
+	Math.min(MOST_TEST_FILES_AT_ONCE, availableParallelism() - 1),
+);
+export const TEST_CONCURRENCY_FLAG =
+	"--test-concurrency=" + TEST_FILE_CONCURRENCY;
 
 export function discoverIntegrationTests(root) {
-  return discoverTests(root, 'tests/integration', [TEST_SUFFIX, BUILD_SUFFIX]);
+	return discoverTests(root, "tests/integration", [TEST_SUFFIX, BUILD_SUFFIX]);
 }
 
 export function discoverTests(root, folder, suffixes) {
-  const directory = join(root, folder);
-  if (!existsSync(directory)) return [];
-  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
-    const path = join(folder, entry.name);
-    if (entry.isDirectory()) return discoverTests(root, path, suffixes);
-    return entry.isFile() && suffixes.some(suffix => entry.name.endsWith(suffix)) ? [path] : [];
-  }).sort();
+	const directory = join(root, folder);
+	if (!existsSync(directory)) return [];
+	return readdirSync(directory, { withFileTypes: true })
+		.flatMap((entry) => {
+			const path = join(folder, entry.name);
+			if (entry.isDirectory()) return discoverTests(root, path, suffixes);
+			return entry.isFile() &&
+				suffixes.some((suffix) => entry.name.endsWith(suffix))
+				? [path]
+				: [];
+		})
+		.sort();
 }
 
 export function requireTestFiles(root, files) {
-  const missing = [...new Set(files)].sort().filter(file => !lstatSync(join(root, file), { throwIfNoEntry: false })?.isFile());
-  if (missing.length) throw new Error(missing.map(file => file + ': missing test file').join('\n'));
+	const missing = [...new Set(files)]
+		.sort()
+		.filter(
+			(file) =>
+				!lstatSync(join(root, file), { throwIfNoEntry: false })?.isFile(),
+		);
+	if (missing.length)
+		throw new Error(
+			missing.map((file) => file + ": missing test file").join("\n"),
+		);
 }
 
 export function requireBrowserTests(root, suite, expected) {
-  const folder = 'tests/' + suite;
-  if (!expected.length || new Set(expected).size !== expected.length) throw new Error(folder + ': invalid test inventory');
-  const selected = discoverTests(root, folder, [TEST_SUFFIX]);
-  const found = new Set(selected);
-  const required = new Set(expected);
-  const differences = [
-    ...expected.filter(file => !found.has(file)).map(file => file + ': missing test file'),
-    ...selected.filter(file => !required.has(file)).map(file => file + ': unexpected test file'),
-  ];
-  if (differences.length) throw new Error(differences.join('\n'));
-  return selected;
+	const folder = "tests/" + suite;
+	if (!expected.length || new Set(expected).size !== expected.length)
+		throw new Error(folder + ": invalid test inventory");
+	const selected = discoverTests(root, folder, [TEST_SUFFIX]);
+	const found = new Set(selected);
+	const required = new Set(expected);
+	const differences = [
+		...expected
+			.filter((file) => !found.has(file))
+			.map((file) => file + ": missing test file"),
+		...selected
+			.filter((file) => !required.has(file))
+			.map((file) => file + ": unexpected test file"),
+	];
+	if (differences.length) throw new Error(differences.join("\n"));
+	return selected;
 }
 
 export function requireTrackedTests(root, { folders, suffixes }) {
-  if (!hasGitTree(root)) return;
-  const git = (...args) => spawnSync('git', [...args, '-z', '--', ...folders], {
-    cwd: root, encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' },
-  });
-  const indexed = git('ls-files', '--cached');
-  // Source bundles have no index. They can still run the tests they carry.
-  if (indexed.stderr?.startsWith('fatal: not a git repository')) return;
-  const removed = git('diff', '--cached', '--relative', '--name-only', '--diff-filter=D', '--find-renames');
-  for (const result of [indexed, removed]) {
-    if (result.status !== 0) throw new Error(result.error?.message ?? result.stderr.trim());
-  }
-  const files = [indexed.stdout, removed.stdout].flatMap(output => output.split('\0'));
-  requireTestFiles(root, files.filter(file => suffixes.some(suffix => file.endsWith(suffix))));
+	if (!hasGitTree(root)) return;
+	const git = (...args) =>
+		spawnSync("git", [...args, "-z", "--", ...folders], {
+			cwd: root,
+			encoding: "utf8",
+			env: { ...process.env, LC_ALL: "C" },
+		});
+	const indexed = git("ls-files", "--cached");
+	// Source bundles have no index. They can still run the tests they carry.
+	if (indexed.stderr?.startsWith("fatal: not a git repository")) return;
+	const removed = git(
+		"diff",
+		"--cached",
+		"--relative",
+		"--name-only",
+		"--diff-filter=D",
+		"--find-renames",
+	);
+	for (const result of [indexed, removed]) {
+		if (result.status !== 0)
+			throw new Error(result.error?.message ?? result.stderr.trim());
+	}
+	const files = [indexed.stdout, removed.stdout].flatMap((output) =>
+		output.split("\0"),
+	);
+	requireTestFiles(
+		root,
+		files.filter((file) => suffixes.some((suffix) => file.endsWith(suffix))),
+	);
 }
 
 function run(command, args, env = process.env) {
-  if (command === 'npm') requireBuildManifest(SITE_ROOT);
-  const result = spawnSync(command, args, { cwd: SITE_ROOT, stdio: 'inherit', env });
-  if (result.error || result.signal) console.error(`test: ${result.error?.message ?? result.signal}`);
-  return result.status ?? 1;
+	if (command === "npm") requireBuildManifest(SITE_ROOT);
+	const result = spawnSync(command, args, {
+		cwd: SITE_ROOT,
+		stdio: "inherit",
+		env,
+	});
+	if (result.error || result.signal)
+		console.error(`test: ${result.error?.message ?? result.signal}`);
+	return result.status ?? 1;
 }
 
 function withReviewBuilds(test) {
-  const paths = [join(SITE_ROOT, 'dist')];
-  const scratch = mkdtempSync(join(resolveScratchParent(SITE_ROOT), 'ctales-suite-'));
-  const saved = [];
-  try {
-    for (const [index, path] of paths.entries()) {
-      const previous = lstatSync(path, { throwIfNoEntry: false }) ? join(scratch, String(index)) : null;
-      if (previous) renameSync(path, previous);
-      saved.push({ path, previous });
-    }
-    return test();
-  } finally {
-    // Preserve the caller's publication even when the build or its tests fail.
-    for (const { path, previous } of saved.reverse()) {
-      rmSync(path, { recursive: true, force: true });
-      if (previous) renameSync(previous, path);
-    }
-    rmSync(scratch, { recursive: true });
-  }
+	const paths = [join(SITE_ROOT, "dist")];
+	const scratch = mkdtempSync(
+		join(resolveScratchParent(SITE_ROOT), "ctales-suite-"),
+	);
+	const saved = [];
+	try {
+		for (const [index, path] of paths.entries()) {
+			const previous = lstatSync(path, { throwIfNoEntry: false })
+				? join(scratch, String(index))
+				: null;
+			if (previous) renameSync(path, previous);
+			saved.push({ path, previous });
+		}
+		return test();
+	} finally {
+		// Preserve the caller's publication even when the build or its tests fail.
+		for (const { path, previous } of saved.reverse()) {
+			rmSync(path, { recursive: true, force: true });
+			if (previous) renameSync(previous, path);
+		}
+		rmSync(scratch, { recursive: true });
+	}
 }
 
 async function main([suite, ...flags]) {
-  if (!['all', 'unit', 'build'].includes(suite) || flags.length) {
-    console.error('usage: node scripts/test/suites.mjs unit|build|all');
-    return 2;
-  }
-  const suffixes = suite === 'all' ? [TEST_SUFFIX, BUILD_SUFFIX] : [suite === 'build' ? BUILD_SUFFIX : TEST_SUFFIX];
-  try {
-    requireTrackedTests(SITE_ROOT, { folders: [UNIT_FOLDER], suffixes });
-    if (suite !== 'unit') requireTrackedTests(SITE_ROOT, { folders: ['tests/integration'], suffixes: [TEST_SUFFIX, BUILD_SUFFIX] });
-  } catch (error) {
-    console.error('test: ' + error.message);
-    return 1;
-  }
-  const selected = [];
-  for (const suffix of suffixes) {
-    const files = discoverTests(SITE_ROOT, UNIT_FOLDER, [suffix]);
-    if (!files.length) {
-      console.error(`test: ${UNIT_FOLDER}: no ${suffix} files selected`);
-      return 1;
-    }
-    selected.push(...files);
-  }
-  const env = reviewBuildEnvironment(process.env, { reviewAddresses: suite !== 'unit' });
-  delete env.SITE_TEST_BUILD_READY;
-  const prepared = suite !== 'unit' && process.env.SITE_TEST_BUILD_READY === '1';
-  if (prepared) {
-    const { PRESS } = await import('../build/sound.mjs');
-    const press = join(SITE_ROOT, 'dist', PRESS.at);
-    try {
-      if (!readFileSync(press, 'utf8').includes(reviewQuerySource(env))) {
-        throw new Error(press + ': prepared output is not a review build');
-      }
-    } catch (error) {
-      console.error('test: ' + error.message);
-      return 1;
-    }
-  }
-  const exercise = () => {
-    const build = suite === 'unit' || prepared ? 0 : run('npm', ['run', 'build'], env);
-    const files = build ? selected.filter(file => file.endsWith(TEST_SUFFIX)) : selected;
-    if (suite !== 'unit' && build === 0) {
-      files.push(...discoverIntegrationTests(SITE_ROOT));
-    }
-    const tests = files.length ? run(process.execPath, ['--test', '--test-reporter=tap', TEST_CONCURRENCY_FLAG, ...files.sort()], env) : 0;
-    return build || tests;
-  };
-  return suite === 'unit' || prepared ? exercise() : withReviewBuilds(exercise);
+	if (!["all", "unit", "build"].includes(suite) || flags.length) {
+		console.error("usage: node scripts/test/suites.mjs unit|build|all");
+		return 2;
+	}
+	const suffixes =
+		suite === "all"
+			? [TEST_SUFFIX, BUILD_SUFFIX]
+			: [suite === "build" ? BUILD_SUFFIX : TEST_SUFFIX];
+	try {
+		requireTrackedTests(SITE_ROOT, { folders: [UNIT_FOLDER], suffixes });
+		if (suite !== "unit")
+			requireTrackedTests(SITE_ROOT, {
+				folders: ["tests/integration"],
+				suffixes: [TEST_SUFFIX, BUILD_SUFFIX],
+			});
+	} catch (error) {
+		console.error("test: " + error.message);
+		return 1;
+	}
+	const selected = [];
+	for (const suffix of suffixes) {
+		const files = discoverTests(SITE_ROOT, UNIT_FOLDER, [suffix]);
+		if (!files.length) {
+			console.error(`test: ${UNIT_FOLDER}: no ${suffix} files selected`);
+			return 1;
+		}
+		selected.push(...files);
+	}
+	const env = reviewBuildEnvironment(process.env, {
+		reviewAddresses: suite !== "unit",
+	});
+	delete env.SITE_TEST_BUILD_READY;
+	const prepared =
+		suite !== "unit" && process.env.SITE_TEST_BUILD_READY === "1";
+	if (prepared) {
+		const { PRESS } = await import("../build/sound.mjs");
+		const press = join(SITE_ROOT, "dist", PRESS.at);
+		try {
+			if (!readFileSync(press, "utf8").includes(reviewQuerySource(env))) {
+				throw new Error(press + ": prepared output is not a review build");
+			}
+		} catch (error) {
+			console.error("test: " + error.message);
+			return 1;
+		}
+	}
+	const exercise = () => {
+		const build =
+			suite === "unit" || prepared ? 0 : run("npm", ["run", "build"], env);
+		const files = build
+			? selected.filter((file) => file.endsWith(TEST_SUFFIX))
+			: selected;
+		if (suite !== "unit" && build === 0) {
+			files.push(...discoverIntegrationTests(SITE_ROOT));
+		}
+		const tests = files.length
+			? run(
+					process.execPath,
+					[
+						"--test",
+						"--test-reporter=tap",
+						TEST_CONCURRENCY_FLAG,
+						...files.sort(),
+					],
+					env,
+				)
+			: 0;
+		return build || tests;
+	};
+	return suite === "unit" || prepared ? exercise() : withReviewBuilds(exercise);
 }
 
-if (process.argv[1] && existsSync(process.argv[1]) && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
-  process.exitCode = await main(process.argv.slice(2));
+if (
+	process.argv[1] &&
+	existsSync(process.argv[1]) &&
+	fileURLToPath(import.meta.url) === realpathSync(process.argv[1])
+) {
+	process.exitCode = await main(process.argv.slice(2));
 }

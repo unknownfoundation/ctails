@@ -1,79 +1,235 @@
 /* An open reading sits in the document until the browser promotes it to the top layer. */
-.dialog-sheet[open] { display: grid; gap: var(--window-row-gap); }
-.dialog-sheet { box-sizing: border-box; border: 0; border-radius: var(--sheet-corner); box-shadow: var(--sheet-shadow);
-  padding: var(--dialog-sheet-inset, var(--panel-padding));
-  inline-size: min(var(--dialog-sheet-width), calc(100% - 2 * var(--panel-padding))); min-inline-size: 0; font: var(--type-body); }
-.dialog-sheet-reading[open]:not(:modal) { position: static; margin: var(--section-gap) auto; }
+.dialog-sheet[open] {
+	display: grid;
+	gap: var(--window-row-gap);
+}
+.dialog-sheet {
+	box-sizing: border-box;
+	border: 0;
+	border-radius: var(--sheet-corner);
+	box-shadow: var(--sheet-shadow);
+	padding: var(--dialog-sheet-inset, var(--panel-padding));
+	inline-size: min(
+		var(--dialog-sheet-width),
+		calc(100% - 2 * var(--panel-padding))
+	);
+	min-inline-size: 0;
+	font: var(--type-body);
+}
+.dialog-sheet-reading[open]:not(:modal) {
+	position: static;
+	margin: var(--section-gap) auto;
+}
 /* Locking a page that scrolls keeps its scrollbar's room (features/scrollbar-room.js marks it); a page that fits has none. */
-:root[data-page-scrolls] { scrollbar-gutter: stable; }
+:root[data-page-scrolls] {
+	scrollbar-gutter: stable;
+}
 /* A native dialog and its backdrop paint outside the document's stacking order.
    End both below the bar. A short dialog still centres on its old desktop line. */
-:root:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) { overflow: hidden; }
-.dialog-sheet:modal { position: fixed; z-index: var(--layer-sheet); inset: calc((100% - var(--notice-room)) / 2) 0 auto;
-  margin: 0 auto; block-size: fit-content; translate: 0 max(-50%, calc(var(--bar-end) - (100dvh - var(--notice-room)) / 2));
-  max-block-size: min(var(--sheet-limit, 100%), calc(100dvh - var(--notice-room) - var(--bar-end) - var(--panel-padding)));
-  overflow: auto; overscroll-behavior: contain; }
-.dialog-sheet::backdrop { inset-block-start: var(--bar-end); background: var(--sheet-veil); }
-.dialog-sheet-reading { --dialog-sheet-width: var(--reading-sheet-width); --dialog-sheet-inset: var(--reading-sheet-inset); }
-.dialog-sheet-confirmation { inline-size: max-content; max-inline-size: min(var(--compact-sheet-width), calc(100% - 2 * var(--panel-padding))); }
-.dialog-sheet :is(h2, h3, h4, p) { margin: 0; overflow-wrap: anywhere; }
-.dialog-sheet h2 { font: var(--type-title); }
-.dialog-sheet h3 { font: var(--type-section); }
-.dialog-sheet h4 { font: var(--type-subheading); }
+:root:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) {
+	overflow: hidden;
+}
+.dialog-sheet:modal {
+	position: fixed;
+	z-index: var(--layer-sheet);
+	inset: calc((100% - var(--notice-room)) / 2) 0 auto;
+	margin: 0 auto;
+	block-size: fit-content;
+	translate: 0
+		max(-50%, calc(var(--bar-end) - (100dvh - var(--notice-room)) / 2));
+	max-block-size: min(
+		var(--sheet-limit, 100%),
+		calc(100dvh - var(--notice-room) - var(--bar-end) - var(--panel-padding))
+	);
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+.dialog-sheet::backdrop {
+	inset-block-start: var(--bar-end);
+	background: var(--sheet-veil);
+}
+.dialog-sheet-reading {
+	--dialog-sheet-width: var(--reading-sheet-width);
+	--dialog-sheet-inset: var(--reading-sheet-inset);
+}
+.dialog-sheet-confirmation {
+	inline-size: max-content;
+	max-inline-size: min(
+		var(--compact-sheet-width),
+		calc(100% - 2 * var(--panel-padding))
+	);
+}
+.dialog-sheet :is(h2, h3, h4, p) {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.dialog-sheet h2 {
+	font: var(--type-title);
+}
+.dialog-sheet h3 {
+	font: var(--type-section);
+}
+.dialog-sheet h4 {
+	font: var(--type-subheading);
+}
 /* Inline action groups take their content width. */
 .dialog-sheet-actions {
-  display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: var(--control-gap);
-  inline-size: max-content; max-inline-size: 100%; margin-inline: auto;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	justify-content: center;
+	gap: var(--control-gap);
+	inline-size: max-content;
+	max-inline-size: 100%;
+	margin-inline: auto;
 }
 .dialog-sheet-actions:has(> :only-child),
-.dialog-sheet-actions:has(> :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))) { inline-size: 100%; }
+.dialog-sheet-actions:has(
+	> :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))
+) {
+	inline-size: 100%;
+}
 /* Window actions meet the edges of the text column. */
-.dialog-sheet:modal .dialog-sheet-actions, .dialog-sheet-actions-setup {
-  inline-size: 100%; justify-content: space-between;
+.dialog-sheet:modal .dialog-sheet-actions,
+.dialog-sheet-actions-setup {
+	inline-size: 100%;
+	justify-content: space-between;
 }
-.dialog-sheet-reading[open]:not(:modal) > .dialog-sheet-actions { display: none; }
-.dialog-sheet-actions > :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])) { margin-inline-start: auto; }
-.dialog-sheet-actions > .btn { max-inline-size: 100%; --button-padding: var(--button-default-padding); }
-.dialog-sheet-actions-natural > .btn { --button-padding: var(--button-compact-padding); }
-.dialog-sheet-actions-natural > .btn, .dialog-sheet-actions > .btn:not(.btn-quiet) { --button-min-block: var(--target-large); }
+.dialog-sheet-reading[open]:not(:modal) > .dialog-sheet-actions {
+	display: none;
+}
+.dialog-sheet-actions
+	> :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])) {
+	margin-inline-start: auto;
+}
+.dialog-sheet-actions > .btn {
+	max-inline-size: 100%;
+	--button-padding: var(--button-default-padding);
+}
+.dialog-sheet-actions-natural > .btn {
+	--button-padding: var(--button-compact-padding);
+}
+.dialog-sheet-actions-natural > .btn,
+.dialog-sheet-actions > .btn:not(.btn-quiet) {
+	--button-min-block: var(--target-large);
+}
 @media (max-width: 47.99rem) {
-  .dialog-sheet-actions > .btn { --button-padding: var(--button-compact-padding); }
-  .dialog-sheet-actions:has(> :nth-child(3 of :not([hidden])):nth-last-child(1 of :not([hidden]))) { gap: var(--s-2); }
-  .dialog-sheet-actions:has(> :nth-child(3 of :not([hidden])):nth-last-child(1 of :not([hidden]))) > .btn {
-    font-size: var(--action-compact-type);
-  }
+	.dialog-sheet-actions > .btn {
+		--button-padding: var(--button-compact-padding);
+	}
+	.dialog-sheet-actions:has(
+		> :nth-child(3 of :not([hidden])):nth-last-child(1 of :not([hidden]))
+	) {
+		gap: var(--s-2);
+	}
+	.dialog-sheet-actions:has(
+			> :nth-child(3 of :not([hidden])):nth-last-child(1 of :not([hidden]))
+		)
+		> .btn {
+		font-size: var(--action-compact-type);
+	}
 }
-.dialog-sheet-foot { padding-block-start: var(--window-row-gap); border-block-start: var(--line) solid var(--l-well); }
+.dialog-sheet-foot {
+	padding-block-start: var(--window-row-gap);
+	border-block-start: var(--line) solid var(--l-well);
+}
 /* a main action not yet available stands on the window's own ground in its quiet outline, so it never wears the fill of an option */
-:is(.dialog-sheet-foot, .dialog-sheet-foot > .dialog-sheet-actions) > .btn:not(.btn-quiet):is(:disabled, [aria-disabled="true"]) > span { background: var(--l-bg); }
-/* A question about losing something carries the danger role on the action that loses it, in every product. */
-:is(.dialog-sheet[role="alertdialog"] .dialog-sheet-actions > .btn:not(.btn-quiet), .btn-leave) { --button-face: var(--verdict-wrong, var(--act)); --button-ink: var(--verdict-wrong-ink, var(--act-ink)); --button-edge: var(--l-edge); }
-.dialog-sheet-reading:modal { grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
-.dialog-sheet-reading > .dialog-sheet-body { max-inline-size: var(--measure); min-inline-size: 0; }
-.dialog-sheet-reading:modal > .dialog-sheet-body { overflow: auto; overscroll-behavior: contain; }
-@media (max-width: 40rem) {
-  /* A retry inside a window remains reachable alongside that window's own actions. */
-  :is(dialog.dialog-sheet:modal, dialog.dialog-sheet[open]:not(.dialog-sheet-reading), [data-window-open]) {
-    inset: var(--bar-end) 0 0; margin: 0; inline-size: 100%; max-inline-size: none;
-    block-size: auto; max-block-size: none; border-radius: 0; translate: none;
-    overscroll-behavior: contain;
-  }
-  .dialog-sheet-confirmation:modal { align-content: start; }
-  .dialog-sheet:modal:has(:popover-open) {
-    padding-block-end: calc(var(--dialog-sheet-inset, var(--panel-padding)) + var(--notice-room));
-  }
+:is(.dialog-sheet-foot, .dialog-sheet-foot > .dialog-sheet-actions)
+	> .btn:not(.btn-quiet):is(:disabled, [aria-disabled="true"])
+	> span {
+	background: var(--l-bg);
 }
-.about-sheet-body { display: grid; gap: var(--section-gap); }
-.about-sheet-body > section { display: grid; gap: var(--heading-gap); }
+/* A question about losing something carries the danger role on the action that loses it, in every product. */
+:is(
+	.dialog-sheet[role="alertdialog"]
+		.dialog-sheet-actions
+		> .btn:not(.btn-quiet),
+	.btn-leave
+) {
+	--button-face: var(--verdict-wrong, var(--act));
+	--button-ink: var(--verdict-wrong-ink, var(--act-ink));
+	--button-edge: var(--l-edge);
+}
+.dialog-sheet-reading:modal {
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	overflow: hidden;
+}
+.dialog-sheet-reading > .dialog-sheet-body {
+	max-inline-size: var(--measure);
+	min-inline-size: 0;
+}
+.dialog-sheet-reading:modal > .dialog-sheet-body {
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+@media (max-width: 40rem) {
+	/* A retry inside a window remains reachable alongside that window's own actions. */
+	:is(
+		dialog.dialog-sheet:modal,
+		dialog.dialog-sheet[open]:not(.dialog-sheet-reading),
+		[data-window-open]
+	) {
+		inset: var(--bar-end) 0 0;
+		margin: 0;
+		inline-size: 100%;
+		max-inline-size: none;
+		block-size: auto;
+		max-block-size: none;
+		border-radius: 0;
+		translate: none;
+		overscroll-behavior: contain;
+	}
+	.dialog-sheet-confirmation:modal {
+		align-content: start;
+	}
+	.dialog-sheet:modal:has(:popover-open) {
+		padding-block-end: calc(
+			var(--dialog-sheet-inset, var(--panel-padding)) +
+			var(--notice-room)
+		);
+	}
+}
+.about-sheet-body {
+	display: grid;
+	gap: var(--section-gap);
+}
+.about-sheet-body > section {
+	display: grid;
+	gap: var(--heading-gap);
+}
 
-.dialog-sheet-body p:has(> a:not(.source-link)) { line-height: var(--lh-inline-link); }
-.about-sheet-body a:any-link { display: inline; padding: 0; border: 0; background: none; box-shadow: none; color: inherit;
-  font: inherit; line-height: var(--lh-inline-link); text-decoration: underline; box-decoration-break: clone; text-underline-offset: var(--surface-hair); }
-.dialog-sheet-body p > a:not(.source-link) { line-height: inherit; box-decoration-break: clone; }
+.dialog-sheet-body p:has(> a:not(.source-link)) {
+	line-height: var(--lh-inline-link);
+}
+.about-sheet-body a:any-link {
+	display: inline;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	line-height: var(--lh-inline-link);
+	text-decoration: underline;
+	box-decoration-break: clone;
+	text-underline-offset: var(--surface-hair);
+}
+.dialog-sheet-body p > a:not(.source-link) {
+	line-height: inherit;
+	box-decoration-break: clone;
+}
 
-.about-sheet-body > .about-tagline { font: var(--type-subheading); }
+.about-sheet-body > .about-tagline {
+	font: var(--type-subheading);
+}
 /* Credits and references read as links even when their markup carries source metadata. */
-.about-sheet-body .source-links { display: block; }
-.about-sheet-body a :is(svg,.out) { display: none; }
+.about-sheet-body .source-links {
+	display: block;
+}
+.about-sheet-body a :is(svg, .out) {
+	display: none;
+}
 
-.about-sheet-body :is(.source-link,.section-source)::after { content: none; }
+.about-sheet-body :is(.source-link, .section-source)::after {
+	content: none;
+}

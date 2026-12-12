@@ -16,7 +16,7 @@ The register’s check day supplies the window’s starting reference. Dated ent
 | `productId` | Names the output folder and the product marker the page uses to select its About text. |
 | `namesWithFigures` | Allows digits in the listed names when the build checks locale text. |
 
-The register index’s check day sets the default opening day. For a visual review, use the day parameter in [States](states.md) to read the same register at a different day. The dial window stays anchored to the check day. See the [weight check](../repository/testing.md#the-checks) for the first-load limit.
+The register index’s check day sets the default opening day. For a visual review, use the day parameter in [States](states.md) to read the same register at a different day. The dial window stays anchored to the check day. See the [weight check](../development/tests.md#the-checks) for the first-load limit.
 
 See Entry Rows for the register’s spacing and open cards.
 

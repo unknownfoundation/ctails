@@ -1,18 +1,34 @@
 // Identify every card in a source row for a comparison question.
-import assert from 'node:assert/strict';
-import { it } from 'node:test';
-import { answerSourceRow } from '../../../src/cloudforest/engine/questions/source-topic.mjs';
-import { renderSourceLinks } from '../../../src/shared/views/sources/source-links.mjs';
-import { E } from '../../../src/shared/lib/escape.mjs';
-import { siteWord } from '../../../src/cloudforest/build/locales.mjs';
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { answerSourceRow } from "../../../src/cloudforest/engine/questions/source-topic.mjs";
+import { renderSourceLinks } from "../../../src/shared/views/sources/source-links.mjs";
+import { E } from "../../../src/shared/lib/escape.mjs";
+import { siteWord } from "../../../src/cloudforest/build/locales.mjs";
 
-it('names each distinct service in a comparison and links the deciding AWS page', () => {
-  const card = {page:{soup:[
-    '../cloudsoup/storage/amazon-s3/index.html',
-    '../cloudsoup/storage/amazon-ebs/index.html',
-  ],soupNames:['Amazon S3','Amazon EBS'],sources:['https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html']}};
-  const markup = answerSourceRow(card,{word:siteWord,knowsWord:key=>!key.startsWith('source.pages.'),escape:E,render:renderSourceLinks});
-  assert.match(markup,/>Amazon S3<.*>Amazon EBS<.*>AWS page</);
-  assert.equal([...markup.matchAll(/target="_blank" rel="noopener"/g)].length,3);
-  assert.equal([...markup.matchAll(/class="source-link"/g)].length,3);
+it("names each distinct service in a comparison and links the deciding AWS page", () => {
+	const card = {
+		page: {
+			soup: [
+				"../cloudsoup/storage/amazon-s3/index.html",
+				"../cloudsoup/storage/amazon-ebs/index.html",
+			],
+			soupNames: ["Amazon S3", "Amazon EBS"],
+			sources: [
+				"https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+			],
+		},
+	};
+	const markup = answerSourceRow(card, {
+		word: siteWord,
+		knowsWord: (key) => !key.startsWith("source.pages."),
+		escape: E,
+		render: renderSourceLinks,
+	});
+	assert.match(markup, />Amazon S3<.*>Amazon EBS<.*>AWS page</);
+	assert.equal(
+		[...markup.matchAll(/target="_blank" rel="noopener"/g)].length,
+		3,
+	);
+	assert.equal([...markup.matchAll(/class="source-link"/g)].length, 3);
 });

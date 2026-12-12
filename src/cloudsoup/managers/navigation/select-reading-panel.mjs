@@ -2,13 +2,27 @@
 const FOLLOW_SHARE = 0.25;
 
 export function panelReadingLine(top, viewportHeight, minimumGap) {
-  return top + Math.max(minimumGap, (viewportHeight - top) * FOLLOW_SHARE);
+	return top + Math.max(minimumGap, (viewportHeight - top) * FOLLOW_SHARE);
 }
 
-export function selectReadingPanel(panels, line, targetPanel, targetBounds, top, viewportHeight, gap, atEnd) {
-  if (targetPanel && targetBounds.top >= top - gap && targetBounds.top < viewportHeight) return targetPanel;
-  for (const { panel, bounds } of panels()) {
-    if (bounds.top <= line && bounds.bottom > line) return panel;
-  }
-  return atEnd();
+export function selectReadingPanel(
+	panels,
+	line,
+	targetPanel,
+	targetBounds,
+	top,
+	viewportHeight,
+	gap,
+	atEnd,
+) {
+	if (
+		targetPanel &&
+		targetBounds.top >= top - gap &&
+		targetBounds.top < viewportHeight
+	)
+		return targetPanel;
+	for (const { panel, bounds } of panels()) {
+		if (bounds.top <= line && bounds.bottom > line) return panel;
+	}
+	return atEnd();
 }

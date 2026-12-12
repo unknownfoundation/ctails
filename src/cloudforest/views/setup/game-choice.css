@@ -1,84 +1,280 @@
-.screen { padding: 0 var(--gutter) var(--s-7); }
-main > .screen { display: none; }
-.screen-inner { max-inline-size: var(--sheet-max); margin-inline: auto; }
-.screen-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-block: var(--s-4); }
-.screen-head .title { position: static; margin: 0; min-block-size: 0; }
-.screen-head .tools { position: static; margin: 0; }
-.panel .sub { margin-block-start: var(--s-1); color: var(--paper-muted); }
+.screen {
+	padding: 0 var(--gutter) var(--s-7);
+}
+main > .screen {
+	display: none;
+}
+.screen-inner {
+	max-inline-size: var(--sheet-max);
+	margin-inline: auto;
+}
+.screen-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	padding-block: var(--s-4);
+}
+.screen-head .title {
+	position: static;
+	margin: 0;
+	min-block-size: 0;
+}
+.screen-head .tools {
+	position: static;
+	margin: 0;
+}
+.panel .sub {
+	margin-block-start: var(--s-1);
+	color: var(--paper-muted);
+}
 /* the setup's head stands where the board's does: the full width, the board's gutter; the large masthead
    is its h1, "Forest" heavy in the gold with the logo's small star */
-.setup .screen-head { min-block-size: var(--head-h); padding-block: var(--s-3); }
-.setup .mh { --mh-ink: var(--ink); flex: 1 1 var(--mh-basis); }
+.setup .screen-head {
+	min-block-size: var(--head-h);
+	padding-block: var(--s-3);
+}
+.setup .mh {
+	--mh-ink: var(--ink);
+	flex: 1 1 var(--mh-basis);
+}
 /* the small masthead beside a page's name: its own width (the family's container would give it none in a grid) */
-.title .mh-small { container-type: normal; }
-.setup .mh-word { color: var(--gold); }
+.title .mh-small {
+	container-type: normal;
+}
+.setup .mh-word {
+	color: var(--gold);
+}
 
-.mh-twinkle { transform-box: fill-box; transform-origin: center; }
-.mh-logo.m-twinkle .mh-twinkle { animation: twinkle var(--d-6) var(--e-in-out); }
+.mh-twinkle {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+.mh-logo.m-twinkle .mh-twinkle {
+	animation: twinkle var(--d-6) var(--e-in-out);
+}
 
 /* An unavailable game keeps its Rules link and explains why its start control is disabled. */
-.game.is-off { background: var(--paper-d); color: var(--paper-muted); box-shadow: none; outline: var(--surface-hair) solid var(--paper-muted);
-  outline-offset: calc(var(--surface-hair) * -1); cursor: default; }
-.game.is-off h3 { color: var(--paper-muted); }
-.game.is-off:hover:not(:active) { translate: none; }
-.g-reason { font-size: var(--t-1); font-weight: 700; }
-.mh-star { display: inline-block; inline-size: var(--mh-star); block-size: var(--mh-star); margin-inline-start: var(--mh-star-gap); vertical-align: top; fill: var(--gold); }
-.choose-heading { max-inline-size: var(--games-width); margin: 0 auto var(--s-5); font: 700 var(--t-4)/var(--lh-tight) var(--display); }
+.game.is-off {
+	background: var(--paper-d);
+	color: var(--paper-muted);
+	box-shadow: none;
+	outline: var(--surface-hair) solid var(--paper-muted);
+	outline-offset: calc(var(--surface-hair) * -1);
+	cursor: default;
+}
+.game.is-off h3 {
+	color: var(--paper-muted);
+}
+.game.is-off:hover:not(:active) {
+	translate: none;
+}
+.g-reason {
+	font-size: var(--t-1);
+	font-weight: 700;
+}
+.mh-star {
+	display: inline-block;
+	inline-size: var(--mh-star);
+	block-size: var(--mh-star);
+	margin-inline-start: var(--mh-star-gap);
+	vertical-align: top;
+	fill: var(--gold);
+}
+.choose-heading {
+	max-inline-size: var(--games-width);
+	margin: 0 auto var(--s-5);
+	font: 700 var(--t-4) / var(--lh-tight) var(--display);
+}
 /* The catalogue card and its independent Rules control both remain reachable. */
-.games { display: grid; gap: var(--s-5); max-inline-size: var(--games-width); margin: 0 auto; padding: 0; list-style: none; }
-.g-mark { grid-area: mark; inline-size: var(--catalogue-game-mark); block-size: var(--catalogue-game-mark); overflow: visible; }
-.g-words { grid-area: words; display: grid; gap: var(--s-1); }
-.g-acts { grid-area: acts; position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); }
+.games {
+	display: grid;
+	gap: var(--s-5);
+	max-inline-size: var(--games-width);
+	margin: 0 auto;
+	padding: 0;
+	list-style: none;
+}
+.g-mark {
+	grid-area: mark;
+	inline-size: var(--catalogue-game-mark);
+	block-size: var(--catalogue-game-mark);
+	overflow: visible;
+}
+.g-words {
+	grid-area: words;
+	display: grid;
+	gap: var(--s-1);
+}
+.g-acts {
+	grid-area: acts;
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--s-2);
+}
 /* the game's rules page is linked as the sites link a source: the same quiet outlined chip, its face, corner, type and
    press, so a link looks one way across the four sites; it opens in the same tab, so it carries no outward mark. Its
    empty strip reaches the target's height, above the card's own press */
 .game .g-rules {
-  position: relative; display: inline-flex; align-items: center; justify-content: center;
-  min-block-size: var(--s-6); padding-inline: var(--s-2); border-radius: var(--r-1);
-  background: var(--paper); box-shadow: inset 0 0 0 var(--surface-hair) var(--paper-edge);
-  color: var(--paper-ink); font: var(--type-label); line-height: var(--lh-wrap); text-decoration: none; cursor: pointer;
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-block-size: var(--s-6);
+	padding-inline: var(--s-2);
+	border-radius: var(--r-1);
+	background: var(--paper);
+	box-shadow: inset 0 0 0 var(--surface-hair) var(--paper-edge);
+	color: var(--paper-ink);
+	font: var(--type-label);
+	line-height: var(--lh-wrap);
+	text-decoration: none;
+	cursor: pointer;
 }
-.game .g-rules::after { content: ""; position: absolute; inset-inline: 0; inset-block: min(0px, calc((100% - var(--target)) / 2)); }
-.game .g-rules:hover { box-shadow: inset 0 0 0 var(--underline) var(--paper-edge); }
-.game .g-rules:active { box-shadow: inset 0 0 0 var(--line) var(--paper-edge); }
-.game .g-rules:focus-visible { outline: var(--line) solid var(--paper-ink); outline-offset: var(--ring-gap); }
-@media (forced-colors: active) { .game .g-rules { border: var(--ring-gap) solid CanvasText; } }
-.g-seats { color: var(--paper-muted); }
+.game .g-rules::after {
+	content: "";
+	position: absolute;
+	inset-inline: 0;
+	inset-block: min(0px, calc((100% - var(--target)) / 2));
+}
+.game .g-rules:hover {
+	box-shadow: inset 0 0 0 var(--underline) var(--paper-edge);
+}
+.game .g-rules:active {
+	box-shadow: inset 0 0 0 var(--line) var(--paper-edge);
+}
+.game .g-rules:focus-visible {
+	outline: var(--line) solid var(--paper-ink);
+	outline-offset: var(--ring-gap);
+}
+@media (forced-colors: active) {
+	.game .g-rules {
+		border: var(--ring-gap) solid CanvasText;
+	}
+}
+.g-seats {
+	color: var(--paper-muted);
+}
 /* the card's one press: a real button over the whole card (its name the game's, Enter and Space open), no face
    of its own; the card lifts on hover (below) and sinks a press onto its shadow while pressed; the ring is the
    keyboard's alone, round the card (a pointer's press, or the focus given back after a pointer closed the dialog, draws
    none: data-quiet-focus) */
-.g-open { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
-.g-open:focus, .g-open:focus-visible { outline: none; }
-.game:has(.g-open:active) { translate: 0 var(--control-press-depth); }
-.game:has(.g-open:focus-visible:not([data-quiet-focus])) { outline: var(--focus-w) solid var(--ink); outline-offset: var(--s-3); }
+.g-open {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: inherit;
+	background: none;
+	cursor: pointer;
+}
+.g-open:focus,
+.g-open:focus-visible {
+	outline: none;
+}
+.game:has(.g-open:active) {
+	translate: 0 var(--control-press-depth);
+}
+.game:has(.g-open:focus-visible:not([data-quiet-focus])) {
+	outline: var(--focus-w) solid var(--ink);
+	outline-offset: var(--s-3);
+}
 /* the game's marks: the forest's palette, each thing's flat shadow in the paper's darker tone */
-.gm-sh { fill: var(--paper-d); }
-.gm-g { fill: var(--green); }
-.gm-gd { fill: var(--green-d); }
-.gm-gold { fill: var(--gold); }
-.gm-goldd { fill: var(--gold-d); }
-.gm-whatd { fill: var(--what-f); }
-.gm-wood { fill: var(--wood); }
-.gm-woodd { fill: var(--wood-d); }
-.gm-what { fill: var(--what); }
-.gm-when { fill: var(--when); }
-.gm-cut { fill: var(--paper); }
-.gm-arc { fill: none; stroke: var(--gold); stroke-width: 4.5; stroke-linecap: round; }
-.gm-l { font: 900 var(--gm-letter) var(--display); fill: var(--paper); text-anchor: middle; }
+.gm-sh {
+	fill: var(--paper-d);
+}
+.gm-g {
+	fill: var(--green);
+}
+.gm-gd {
+	fill: var(--green-d);
+}
+.gm-gold {
+	fill: var(--gold);
+}
+.gm-goldd {
+	fill: var(--gold-d);
+}
+.gm-whatd {
+	fill: var(--what-f);
+}
+.gm-wood {
+	fill: var(--wood);
+}
+.gm-woodd {
+	fill: var(--wood-d);
+}
+.gm-what {
+	fill: var(--what);
+}
+.gm-when {
+	fill: var(--when);
+}
+.gm-cut {
+	fill: var(--paper);
+}
+.gm-arc {
+	fill: none;
+	stroke: var(--gold);
+	stroke-width: 4.5;
+	stroke-linecap: round;
+}
+.gm-l {
+	font: 900 var(--gm-letter) var(--display);
+	fill: var(--paper);
+	text-anchor: middle;
+}
 /* Four games form complete rows at each catalogue width. */
-.setup { --games-width: 100%; }
-@scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
-  .setup { --games-width: calc(var(--card-max) * 2 + var(--s-5)); }
-  .games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .g-mark { --catalogue-game-mark: calc(var(--s-8) + var(--s-6)); }
+.setup {
+	--games-width: 100%;
+}
+@scope (
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	)
+) {
+	.setup {
+		--games-width: calc(var(--card-max) * 2 + var(--s-5));
+	}
+	.games {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.g-mark {
+		--catalogue-game-mark: calc(var(--s-8) + var(--s-6));
+	}
 }
 @scope (:root[data-screen-class="desktop"]) {
-  .setup { --games-width: 100%; }
-  .games { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	.setup {
+		--games-width: 100%;
+	}
+	.games {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
 }
-.grp .sub { margin-block-start: var(--s-2); color: var(--paper-muted); }
-.setup { position: relative; z-index: 1; }
-@scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
-  main[data-screen="setup"] > .setup { flex: 1 0 auto; padding-block-end: calc(var(--frow-h) + var(--s-4)); }
+.grp .sub {
+	margin-block-start: var(--s-2);
+	color: var(--paper-muted);
+}
+.setup {
+	position: relative;
+	z-index: 1;
+}
+@scope (
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	)
+) {
+	main[data-screen="setup"] > .setup {
+		flex: 1 0 auto;
+		padding-block-end: calc(var(--frow-h) + var(--s-4));
+	}
 }

@@ -38,7 +38,7 @@ npm run version:next -- [--since=<revision>] [--dry-run]
 
 After installing the pinned development tools with `npm ci`, install the pre-commit hook once per checkout with `npm run hooks`.
 
-The site check gate writes to `reports/checks/`, the test gate to `reports/tests/` and built-product acceptance to `reports/acceptance/`. [Testing](testing.md) explains how to select work, prepare built inputs and interpret the result.
+The site check gate writes to `reports/checks/`, the test gate to `reports/tests/` and built-product acceptance to `reports/acceptance/`. [Testing](tests.md) explains how to select work, prepare built inputs and interpret the result.
 
 <!-- Test Commands from scripts/generate/docs.mjs -->
 
@@ -77,6 +77,7 @@ npm run check -- locales [<site>] [--root=<folder>]
 npm run check -- magic [<site>] [--root=<folder>]
 npm run check -- mentions [<site>] [--root=<folder>]
 npm run check -- metadata [<site>] [--root=<folder>]
+npm run check -- module-extensions [--root=<folder>]
 npm run check -- motion-tokens [<site>] [--root=<folder>]
 npm run check -- names [<site>] [--root=<folder>]
 npm run check -- notices [<site>] [--dry] [--root=<folder>]
@@ -90,14 +91,12 @@ npm run check -- robots [<site>] [--root=<folder>]
 npm run check -- rules [<site>] [--root=<folder>]
 npm run check -- schemas [<site>] [--root=<folder>]
 npm run check -- screen-breakpoints [<site>] [--root=<folder>]
-npm run check -- script-kinds [--root=<folder>]
 npm run check -- service-icons [<site>] [--root=<folder>]
 npm run check -- source-link-spacing [<site>] [--root=<folder>]
 npm run check -- source-roots [<site>] [--root=<folder>]
 npm run check -- supplements [<site>] [--root=<folder>]
 npm run check -- text-button-padding [<site>] [--root=<folder>]
 npm run check -- texts [<site>] [--dry] [--root=<folder>]
-npm run check -- unimported-exports [<site>] [--root=<folder>]
 npm run check -- web-search-links [<site>] [--root=<folder>]
 npm run check -- web-search-rules [<site>] [--root=<folder>]
 npm run check -- weight [<site>] [--root=<folder>]
@@ -109,7 +108,7 @@ npm run check -- wrapped-paint [<site>] [--root=<folder>]
 
 ## Browser Runs
 
-Use the built app and the reference required by each [browser runner](testing.md#browser-runs). Give parallel runs distinct debugging ports.
+Use the built app and the reference required by each [browser runner](tests.md#browser-runs). Give parallel runs distinct debugging ports.
 
 <!-- Browser Commands from scripts/generate/docs.mjs -->
 
@@ -129,7 +128,7 @@ npm run browser:shards -- <addresses|frames|presses|motion|geometry> <site> --sh
 
 ## Two-Tree Comparisons
 
-Use the page-profile command on prepared ordinary and review builds. [Paired Page Profiles](testing.md#paired-page-profiles) describes its proof and exit codes. Supply absolute paths for the trees, census and receipts.
+Use the page-profile command on prepared ordinary and review builds. [Paired Page Profiles](tests.md#paired-page-profiles) describes its proof and exit codes. Supply absolute paths for the trees, census and receipts.
 
 ```text
 node tests/frames/compare-profiles.mjs --list --base=<folder> [--base-review=<folder>] [--receipt=<file>] [--save-census=<file>]
@@ -141,7 +140,7 @@ The page-profile command accepts up to eight browser slots and writes its observ
 
 ## Review and Measurement
 
-Use `reports/frames/` for browser captures, markup and comparison reviews, and `reports/addresses/` for saved page lists. Save the rendered journal under `reports/changes/`. [Review Tools](testing.md#review-tools) explains how to inspect comparisons, and the [Change Journal](changes.md) guide describes how to record visible changes.
+Use `reports/frames/` for browser captures, markup and comparison reviews, and `reports/addresses/` for saved page lists. Save the rendered journal under `reports/changes/`. [Review Tools](tests.md#review-tools) explains how to inspect comparisons, and the [Change Journal](changes.md) guide describes how to record visible changes.
 
 <!-- Review Commands from scripts/generate/docs.mjs -->
 
@@ -188,7 +187,7 @@ npm run generate:wordmarks -- <shared folder>
 |---|---|---|---|
 | Page, asset, keyboard and scene registries. Product rules and Soup records where used. | `npm run generate:docs -- <product>` | States, assets, cases and keyboard guides. Settings tables where the product has rules. Soup also writes a frame sample. | `npm run check -- docs` compares a fresh rendering. |
 | Browser key registry | `npm run generate:docs -- family` | Key and storage owner tables in [Browser Storage](../family/keeping.md). | `npm run check -- docs` |
-| Command headers and selection rules | `npm run generate:docs -- repository` | Command syntax here and the selection and check tables in [Testing](testing.md). | `npm run check -- docs` |
+| Command headers and selection rules | `npm run generate:docs -- repository` | Command syntax here and the selection and check tables in [Testing](tests.md). | `npm run check -- docs` |
 | A content JSON file | `npm run generate:schema -- <file>` | A neighbouring schema with observed keys and value types. | `npm run check -- schemas` validates records. Review the schema against what the page accepts. |
 | The family’s font sources | `npm run generate:fonts` | Local WOFF2 files and the font stylesheet. | Update the separately maintained [font notices](../../src/shared/assets/fonts/ofl.txt) when changing the font set. Build the affected products and run the asset and local resource checks. |
 | Family fonts and product names. Requires FontTools and Brotli. | `npm run generate:wordmarks -- src/shared` | Outlined wordmarks for the product links in the bar. | Compare the affected builds and frames. |

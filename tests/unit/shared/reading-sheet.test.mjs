@@ -1,78 +1,100 @@
 // A script-free reading becomes a modal when its real opener is activated.
-import { describe, it } from 'node:test';
-import assert from 'node:assert/strict';
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
 
 class ReadingSheet extends EventTarget {
-  open = true;
-  modal = false;
-  closed = 0;
-  closeButton = new EventTarget();
-  heading = { focus: () => { this.focused = this.heading; } };
+	open = true;
+	modal = false;
+	closed = 0;
+	closeButton = new EventTarget();
+	heading = {
+		focus: () => {
+			this.focused = this.heading;
+		},
+	};
 
-  close() {
-    this.open = false;
-    this.modal = false;
-    this.closed++;
-  }
-  showModal() {
-    assert.equal(this.open, false);
-    this.modal = true;
-    this.open = true;
-  }
-  querySelector(selector) {
-    return selector === '[data-do="close"]' ? this.closeButton : this.heading;
-  }
-  getBoundingClientRect() {
-    return { left: 20, right: 120, top: 30, bottom: 80 };
-  }
+	close() {
+		this.open = false;
+		this.modal = false;
+		this.closed++;
+	}
+	showModal() {
+		assert.equal(this.open, false);
+		this.modal = true;
+		this.open = true;
+	}
+	querySelector(selector) {
+		return selector === '[data-do="close"]' ? this.closeButton : this.heading;
+	}
+	getBoundingClientRect() {
+		return { left: 20, right: 120, top: 30, bottom: 80 };
+	}
 }
 
-describe('reading sheet', () => {
-  it('ignores the queued startup close, focuses the heading and returns to the opener after dismissal', async () => {
-    const { bindReadingSheet } = await import('../../../src/shared/interaction/reading-sheet.mjs');
-    const dialog = new ReadingSheet();
-    const trigger = new EventTarget();
-    let returned = 0;
-    trigger.focus = () => { returned++; };
-    bindReadingSheet({ dialog, trigger });
-    assert.equal(dialog.open, false);
-    trigger.dispatchEvent(new Event('click'));
-    dialog.dispatchEvent(new Event('close'));
-    assert.equal(dialog.modal, true);
-    assert.equal(dialog.focused, dialog.heading);
-    assert.equal(returned, 0);
-    dialog.closeButton.dispatchEvent(new Event('click'));
-    dialog.dispatchEvent(new Event('close'));
-    assert.equal(dialog.open, false);
-    assert.equal(returned, 1);
-  });
+describe("reading sheet", () => {
+	it("ignores the queued startup close, focuses the heading and returns to the opener after dismissal", async () => {
+		const { bindReadingSheet } = await import(
+			"../../../src/shared/interaction/reading-sheet.mjs"
+		);
+		const dialog = new ReadingSheet();
+		const trigger = new EventTarget();
+		let returned = 0;
+		trigger.focus = () => {
+			returned++;
+		};
+		bindReadingSheet({ dialog, trigger });
+		assert.equal(dialog.open, false);
+		trigger.dispatchEvent(new Event("click"));
+		dialog.dispatchEvent(new Event("close"));
+		assert.equal(dialog.modal, true);
+		assert.equal(dialog.focused, dialog.heading);
+		assert.equal(returned, 0);
+		dialog.closeButton.dispatchEvent(new Event("click"));
+		dialog.dispatchEvent(new Event("close"));
+		assert.equal(dialog.open, false);
+		assert.equal(returned, 1);
+	});
 
-  for (const [edge, on, outside] of [
-    ['left', [20, 55], [19, 55]],
-    ['right', [120, 55], [121, 55]],
-    ['top', [70, 30], [70, 29]],
-    ['bottom', [70, 80], [70, 81]],
-  ]) {
-    it('N109 keeps the ' + edge + ' edge inside and a click one pixel beyond it restores the opener once', async () => {
-      const { bindReadingSheet } = await import('../../../src/shared/interaction/reading-sheet.mjs');
-      const dialog = new ReadingSheet();
-      const trigger = new EventTarget();
-      const restored = [];
-      bindReadingSheet({ dialog, trigger, restoreFocus: opener => restored.push(opener) });
-      trigger.dispatchEvent(new Event('click'));
-      const click = (clientX, clientY) => dialog.dispatchEvent(Object.assign(new Event('click'), { clientX, clientY }));
+	for (const [edge, on, outside] of [
+		["left", [20, 55], [19, 55]],
+		["right", [120, 55], [121, 55]],
+		["top", [70, 30], [70, 29]],
+		["bottom", [70, 80], [70, 81]],
+	]) {
+		it(
+			"N109 keeps the " +
+				edge +
+				" edge inside and a click one pixel beyond it restores the opener once",
+			async () => {
+				const { bindReadingSheet } = await import(
+					"../../../src/shared/interaction/reading-sheet.mjs"
+				);
+				const dialog = new ReadingSheet();
+				const trigger = new EventTarget();
+				const restored = [];
+				bindReadingSheet({
+					dialog,
+					trigger,
+					restoreFocus: (opener) => restored.push(opener),
+				});
+				trigger.dispatchEvent(new Event("click"));
+				const click = (clientX, clientY) =>
+					dialog.dispatchEvent(
+						Object.assign(new Event("click"), { clientX, clientY }),
+					);
 
-      click(...on);
-      assert.equal(dialog.open, true);
-      assert.equal(dialog.closed, 1);
-      click(...outside);
-      assert.equal(dialog.open, false);
-      assert.equal(dialog.closed, 2);
-      // The browser can deliver the queued startup close after both presses.
-      dialog.dispatchEvent(new Event('close'));
-      assert.deepEqual(restored, []);
-      dialog.dispatchEvent(new Event('close'));
-      assert.deepEqual(restored, [trigger]);
-    });
-  }
+				click(...on);
+				assert.equal(dialog.open, true);
+				assert.equal(dialog.closed, 1);
+				click(...outside);
+				assert.equal(dialog.open, false);
+				assert.equal(dialog.closed, 2);
+				// The browser can deliver the queued startup close after both presses.
+				dialog.dispatchEvent(new Event("close"));
+				assert.deepEqual(restored, []);
+				dialog.dispatchEvent(new Event("close"));
+				assert.deepEqual(restored, [trigger]);
+			},
+		);
+	}
 });

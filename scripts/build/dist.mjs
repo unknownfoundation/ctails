@@ -12,125 +12,192 @@
 // is asked for) also gets them and their list written, by parts.mjs, which holds their budget.
 //
 //   node scripts/build/dist.mjs <site>
-import { openSourceFiles } from '../repository/source-files.mjs';
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, existsSync, unlinkSync, rmdirSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep, posix } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { PRESS, pressScript } from './sound.mjs';
-import { PARTS_LOADER, partsLoaderScript } from './parts-loader.mjs';
-import { resolveParts, writeParts } from './parts.mjs';
-import { readApps } from './places.mjs';
-import { firstLoad } from '../lib/first-load.mjs';
+import { openSourceFiles } from "../repository/source-files.mjs";
+import {
+	readFileSync,
+	writeFileSync,
+	mkdirSync,
+	readdirSync,
+	statSync,
+	copyFileSync,
+	existsSync,
+	unlinkSync,
+	rmdirSync,
+} from "node:fs";
+import { dirname, join, relative, resolve, sep, posix } from "node:path";
+import { fileURLToPath } from "node:url";
+import { PRESS, pressScript } from "./sound.mjs";
+import { PARTS_LOADER, partsLoaderScript } from "./parts-loader.mjs";
+import { resolveParts, writeParts } from "./parts.mjs";
+import { readApps } from "./places.mjs";
+import { firstLoad } from "../lib/first-load.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const site = process.argv[2];
-if (!site || !openSourceFiles().hasPath(join('src', site))) { console.error('usage: node scripts/build/dist.mjs <site>'); process.exit(2); }
-const DIST = join(ROOT, 'dist');
+if (!site || !openSourceFiles().hasPath(join("src", site))) {
+	console.error("usage: node scripts/build/dist.mjs <site>");
+	process.exit(2);
+}
+const DIST = join(ROOT, "dist");
 const SITE_DIST = join(DIST, site);
-const CROSS_PRODUCT_ROOT = join(ROOT, 'src/shared');
+const CROSS_PRODUCT_ROOT = join(ROOT, "src/shared");
 // a file written here, not copied
-const MADE = { [PRESS.at]: pressScript, [PARTS_LOADER.at]: () => partsLoaderScript(ROOT) };
-const CODE_LICENCE = 'shared/LICENSE';
-const CONTENT_LICENCE = 'shared/LICENSE-CONTENT';
-const FONT_LICENCE = 'shared/fonts/ofl.txt';
+const MADE = {
+	[PRESS.at]: pressScript,
+	[PARTS_LOADER.at]: () => partsLoaderScript(ROOT),
+};
+const CODE_LICENCE = "shared/LICENSE";
+const CONTENT_LICENCE = "shared/LICENSE-CONTENT";
+const FONT_LICENCE = "shared/fonts/ofl.txt";
 const FROM = [
-  [CONTENT_LICENCE, join(ROOT, 'LICENSE-CONTENT')],
-  [CODE_LICENCE, join(ROOT, 'LICENSE')],
-  ['shared/animals/', join(CROSS_PRODUCT_ROOT, 'assets', 'animals', 'portraits')],
-  ['shared/logos/', join(CROSS_PRODUCT_ROOT, 'assets', 'logos')],
-  ['shared/icons/', join(CROSS_PRODUCT_ROOT, 'assets', 'icons')],
-  ['shared/fonts/', join(CROSS_PRODUCT_ROOT, 'assets', 'fonts')],
-  ['shared/', CROSS_PRODUCT_ROOT],
-  [`${site}/`, join(ROOT, 'src', site)],
-  ...readApps(ROOT, undefined, openSourceFiles()).filter((s) => s !== site).map((s) => [`${s}/`, join(DIST, s)]),
+	[CONTENT_LICENCE, join(ROOT, "LICENSE-CONTENT")],
+	[CODE_LICENCE, join(ROOT, "LICENSE")],
+	[
+		"shared/animals/",
+		join(CROSS_PRODUCT_ROOT, "assets", "animals", "portraits"),
+	],
+	["shared/logos/", join(CROSS_PRODUCT_ROOT, "assets", "logos")],
+	["shared/icons/", join(CROSS_PRODUCT_ROOT, "assets", "icons")],
+	["shared/fonts/", join(CROSS_PRODUCT_ROOT, "assets", "fonts")],
+	["shared/", CROSS_PRODUCT_ROOT],
+	[`${site}/`, join(ROOT, "src", site)],
+	...readApps(ROOT, undefined, openSourceFiles())
+		.filter((s) => s !== site)
+		.map((s) => [`${s}/`, join(DIST, s)]),
 ];
-const FILE = /\.(css|js|mjs|json|svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf|otf)$/i;
+const FILE =
+	/\.(css|js|mjs|json|svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf|otf)$/i;
 
 const pages = [];
 (function walk(d) {
-  for (const n of readdirSync(d)) {
-    const p = join(d, n);
-    if (statSync(p).isDirectory()) walk(p); else if (n.endsWith('.html')) pages.push(p);
-  }
+	for (const n of readdirSync(d)) {
+		const p = join(d, n);
+		if (statSync(p).isDirectory()) walk(p);
+		else if (n.endsWith(".html")) pages.push(p);
+	}
 })(SITE_DIST);
 
-const copied = new Set(); let faults = 0;
+const copied = new Set();
+let faults = 0;
 const where = (abs) => relative(DIST, abs).split(sep).join(posix.sep);
 function source(at) {
-  for (const [prefix, dir] of FROM) if (prefix.endsWith('/') ? at.startsWith(prefix) : at === prefix) {
-    return prefix.endsWith('/') ? join(dir, at.slice(prefix.length)) : dir;
-  }
-  return null;
+	for (const [prefix, dir] of FROM)
+		if (prefix.endsWith("/") ? at.startsWith(prefix) : at === prefix) {
+			return prefix.endsWith("/") ? join(dir, at.slice(prefix.length)) : dir;
+		}
+	return null;
 }
 function take(abs) {
-  const at = where(abs);
-  if (copied.has(at)) return;
-  copied.add(at);
-  if (MADE[at]) { mkdirSync(dirname(abs), { recursive: true }); writeFileSync(abs, MADE[at]()); return; }
-  const logical = source(at);
-  let src;
-  if (!logical || !openSourceFiles().exists(logical)) {
-    // a file the build wrote into dist itself (the site's bundled stylesheet) has no source to copy: it is read as it is
-    if (!existsSync(abs) || (!logical && !at.startsWith(site + '/'))) { faults++; console.error(`dist: no source for ${at}`); return; }
-    src = abs;
-  } else {
-    src = openSourceFiles().locate(logical);
-    mkdirSync(dirname(abs), { recursive: true });
-    if (src !== abs) copyFileSync(src, abs);
-  }
-  if (at.endsWith('.css')) {
-    const css = readFileSync(src, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const m of css.matchAll(/url\(\s*(['"]?)(?<url>[^'")]+)\1\s*\)|@import\s+(['"])(?<imported>[^'"]+)\3/g)) {
-      const u = (m.groups.url || m.groups.imported).split('#')[0].split('?')[0];
-      if (!u || /^(data|https?):/i.test(u)) continue;
-      take(resolve(dirname(abs), u));
-    }
-  }
+	const at = where(abs);
+	if (copied.has(at)) return;
+	copied.add(at);
+	if (MADE[at]) {
+		mkdirSync(dirname(abs), { recursive: true });
+		writeFileSync(abs, MADE[at]());
+		return;
+	}
+	const logical = source(at);
+	let src;
+	if (!logical || !openSourceFiles().exists(logical)) {
+		// a file the build wrote into dist itself (the site's bundled stylesheet) has no source to copy: it is read as it is
+		if (!existsSync(abs) || (!logical && !at.startsWith(site + "/"))) {
+			faults++;
+			console.error(`dist: no source for ${at}`);
+			return;
+		}
+		src = abs;
+	} else {
+		src = openSourceFiles().locate(logical);
+		mkdirSync(dirname(abs), { recursive: true });
+		if (src !== abs) copyFileSync(src, abs);
+	}
+	if (at.endsWith(".css")) {
+		const css = readFileSync(src, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+		for (const m of css.matchAll(
+			/url\(\s*(['"]?)(?<url>[^'")]+)\1\s*\)|@import\s+(['"])(?<imported>[^'"]+)\3/g,
+		)) {
+			const u = (m.groups.url || m.groups.imported).split("#")[0].split("?")[0];
+			if (!u || /^(data|https?):/i.test(u)) continue;
+			take(resolve(dirname(abs), u));
+		}
+	}
 }
 for (const page of pages) {
-  const html = readFileSync(page, 'utf8');
-  for (const m of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
-    const u = m[1].split('#')[0].split('?')[0];
-    if (!u || /^[a-z]+:/i.test(u) || !FILE.test(u)) continue;
-    take(resolve(dirname(page), u));
-  }
+	const html = readFileSync(page, "utf8");
+	for (const m of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
+		const u = m[1].split("#")[0].split("?")[0];
+		if (!u || /^[a-z]+:/i.test(u) || !FILE.test(u)) continue;
+		take(resolve(dirname(page), u));
+	}
 }
 // The files a site's script asks for at run time, by an address it builds (Cloud Forest's "another animal" sets
 // '../shared/animals/' + a + '.svg'): no page names them, so the site lists them in the `dist` part of its
 // src/<site>/build.json, { "files": ["shared/animals/owl.svg", …] }, each a path in dist/.
-const build = JSON.parse(openSourceFiles().read(join(ROOT, 'src', site, 'build.json'), 'utf8'));
+const build = JSON.parse(
+	openSourceFiles().read(join(ROOT, "src", site, "build.json"), "utf8"),
+);
 const extra = build.dist;
 if (extra) for (const f of extra.files) take(join(DIST, f));
 if (extra?.deferredFiles) {
-  const paths = JSON.parse(readFileSync(join(DIST, site, extra.deferredFiles), 'utf8'));
-  for (const path of paths) take(join(DIST, path));
+	const paths = JSON.parse(
+		readFileSync(join(DIST, site, extra.deferredFiles), "utf8"),
+	);
+	for (const path of paths) take(join(DIST, path));
 }
 // Copyright and licence notices travel with the files they cover without adding a first-load request.
 for (const notice of [CODE_LICENCE, CONTENT_LICENCE]) take(join(DIST, notice));
-if ([...copied].some(path => /^shared\/fonts\/.*\.(?:woff2?|ttf|otf)$/i.test(path))) take(join(DIST, FONT_LICENCE));
+if (
+	[...copied].some((path) =>
+		/^shared\/fonts\/.*\.(?:woff2?|ttf|otf)$/i.test(path),
+	)
+)
+	take(join(DIST, FONT_LICENCE));
 // The site's parts of the data (the `parts` of its build.json, written by parts.mjs), only where it names them: the list
 // of parts and each part go into dist/, and the budget of a part and of a page's first load is held.
 let partsWritten = null;
 if (build.parts) {
-  const dependencies = new Map();
-  const weighed = pages.map((page) => ({
-    page: where(page),
-    bytes: firstLoad(page, { dist: DIST, dependencies, includeLazyImages: false }).bytes,
-  }));
-  partsWritten = writeParts({ root: ROOT, dist: DIST, site, parts: resolveParts(ROOT, site, build.parts), pages: weighed });
-  for (const problem of partsWritten.problems) { faults++; console.error(`dist: ${problem}`); }
-  for (const at of partsWritten.files) copied.add(at);
+	const dependencies = new Map();
+	const weighed = pages.map((page) => ({
+		page: where(page),
+		bytes: firstLoad(page, {
+			dist: DIST,
+			dependencies,
+			includeLazyImages: false,
+		}).bytes,
+	}));
+	partsWritten = writeParts({
+		root: ROOT,
+		dist: DIST,
+		site,
+		parts: resolveParts(ROOT, site, build.parts),
+		pages: weighed,
+	});
+	for (const problem of partsWritten.problems) {
+		faults++;
+		console.error(`dist: ${problem}`);
+	}
+	for (const at of partsWritten.files) copied.add(at);
 }
 // Prune only this product; another product can still need a shared file.
 let pruned = 0;
 const keep = new Set([...pages.map(where), ...copied]);
 (function prune(d) {
-  for (const n of readdirSync(d)) {
-    const p = join(d, n);
-    if (statSync(p).isDirectory()) { prune(p); if (!readdirSync(p).length) rmdirSync(p); }
-    else if (!keep.has(where(p))) { unlinkSync(p); pruned++; }
-  }
+	for (const n of readdirSync(d)) {
+		const p = join(d, n);
+		if (statSync(p).isDirectory()) {
+			prune(p);
+			if (!readdirSync(p).length) rmdirSync(p);
+		} else if (!keep.has(where(p))) {
+			unlinkSync(p);
+			pruned++;
+		}
+	}
 })(SITE_DIST);
-const partsNote = partsWritten && !partsWritten.problems.length ? `, ${partsWritten.list.length} part${partsWritten.list.length === 1 ? '' : 's'}` : '';
-console.log(`dist ${site}: ${pages.length} page${pages.length === 1 ? '' : 's'}, ${copied.size} files${partsNote}, ${pruned} pruned, ${faults} faults`);
+const partsNote =
+	partsWritten && !partsWritten.problems.length
+		? `, ${partsWritten.list.length} part${partsWritten.list.length === 1 ? "" : "s"}`
+		: "";
+console.log(
+	`dist ${site}: ${pages.length} page${pages.length === 1 ? "" : "s"}, ${copied.size} files${partsNote}, ${pruned} pruned, ${faults} faults`,
+);
 process.exit(faults ? 1 : 0);

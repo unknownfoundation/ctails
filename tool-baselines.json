@@ -1,10 +1,1777 @@
 {
   "unused": {
     "files": 0,
-    "exports": 0,
-    "nsExports": 1
+    "exports": 5,
+    "nsExports": 1,
+    "heldExports": [
+      [
+        "exports",
+        "src/cloudsoup/reference/record-kinds.mjs",
+        "SECTION_USE",
+        "Used locally; no consumer of the export. Remove the export during site refactoring."
+      ],
+      [
+        "exports",
+        "src/cloudsoup/reference/record-kinds.mjs",
+        "SECTION_ELSE",
+        "Used locally; no consumer of the export. Remove the export during site refactoring."
+      ],
+      [
+        "exports",
+        "src/cloudsoup/reference/record-kinds.mjs",
+        "LEVELS_OPEN",
+        "No consumer; remove during site refactoring."
+      ],
+      [
+        "exports",
+        "src/cloudsunset/build/config.mjs",
+        "ENTRY_ICONS",
+        "No consumer; remove during site refactoring."
+      ],
+      [
+        "exports",
+        "src/cloudsunset/build/config.mjs",
+        "RENAME_ANCHORS",
+        "No consumer; remove during site refactoring."
+      ],
+      [
+        "nsExports",
+        "src/cloudforest/build/content.mjs",
+        "findQuestion",
+        "No consumer; remove during site refactoring."
+      ]
+    ]
   },
   "duplicates": {
-    "clones": 54
-  }
+    "clones": 137,
+    "heldClones": [
+      [
+        [
+          "scripts/check/docs.mjs",
+          "73c762cda8f6352115c8d1cf5fea5ea33c1db4a06d99267cf007a8dc6d2435e3",
+          "scripts/check/docs.mjs",
+          "73c762cda8f6352115c8d1cf5fea5ea33c1db4a06d99267cf007a8dc6d2435e3"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "scripts/check/rules.mjs",
+          "ee6d89120bf5348700006c0094d7ed88fc436ebd19448e7dc67386e047e83aa3",
+          "scripts/generate/rules.mjs",
+          "1e783cc51b7c8a2fb05d9407d2acac24202cdc622a3e9d2c010013aa3e8e4d1a"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "scripts/generate/keeping.mjs",
+          "29cd3109db2c547dfb7b599d427025c19d931503c491b08e7d2f375c55a181bb",
+          "scripts/generate/rules.mjs",
+          "1308b8915ecdac1d2871e65d2904f1919a920afc81d0703415390ec8220c485c"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "scripts/lint-spelling.mjs",
+          "403be13091c391772149278772fd4a3597268c056699605f932fe2f0de84db85",
+          "scripts/lint-unused.mjs",
+          "74f5e4cbcdffe826c4f6d197aad49880ea4db830df51f5e46897c093b2136dcd"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "scripts/test/button-padding-and-forest.mjs",
+          "811c7cba2568464759c99ee97e2da0b3e66efc5b7f9343fb2af14dc1a04f34c2",
+          "scripts/test/button-registry.mjs",
+          "8dda7e43f8ac0b12828db1f947d12d1b09a325ec889a3231ef808fe995853513"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "src/cloudforest/managers/scene/seat-measurements.mjs",
+          "3af86a3d9bc774093edcc17fa2c8dc37cef52f0cbf208862c5e44fe6dd98e1f7",
+          "tests/table/seats-around-the-stump.test.mjs",
+          "74e81dc09ec2836bb7b1c0f88b72917d5d8f23d47855fa9bdf273d9aabb112be"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "src/shared/sound/sound-synthesis.mjs",
+          "3e5cc4c1aa011a44543605a8328e6378bff0163fbd4868a7138dc7e3821f0de8",
+          "src/shared/sound/sound-synthesis.mjs",
+          "6b392f1a2b64003b03fe7848fe24b054e18d05e9bc94b731e615f685cac50a31"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/addresses/balloon.mjs",
+          "60f7993f0f53d0f11fa564bf665a0c6628602adf8ff5ef030198922cc5f1d827",
+          "tests/addresses/page.mjs",
+          "60f7993f0f53d0f11fa564bf665a0c6628602adf8ff5ef030198922cc5f1d827"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/addresses/balloon.mjs",
+          "b042cc5931485c99a96f4fa227df187f17696acc154beff3fa405cb887db88e4",
+          "tests/addresses/page.mjs",
+          "b042cc5931485c99a96f4fa227df187f17696acc154beff3fa405cb887db88e4"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/addresses/balloon.mjs",
+          "c7193f3e97089efe1568755e957c01f8613d3418d854903a4c98bda640ea7df0",
+          "tests/addresses/balloon.mjs",
+          "c7193f3e97089efe1568755e957c01f8613d3418d854903a4c98bda640ea7df0"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/addresses/soup-layout.mjs",
+          "5b4984f07b99626024dab5239679c0484d9ef9691f04ad90ab9d8d6ff492c800",
+          "tests/addresses/soup-layout.mjs",
+          "8dac4b1b4618b06ea05154fb6c11e66a201f2213e4e74e67f8ea0084937c8375"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/addresses/soup-layout.mjs",
+          "99f0598205bd19d32716846e6bb9b6ada038a532356cf98a56cd7e753c517bb5",
+          "tests/addresses/soup-layout.mjs",
+          "a456ffe4ff506b519f0900e987392a539f9d59aaac25fa8cf4735f474fef4240"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/addresses/soup.mjs",
+          "7f30232524918137d745c361615043348ae15e803ed602712e986537a42a758f",
+          "tests/addresses/soup.mjs",
+          "ee592283838a2879d056bf2c0983ca26f2f039d40d4c5b04f8eeb547f937afd6"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/addresses/windows.mjs",
+          "915ee6f2d1259d1dc2620826e72693513f23f6b93165a07b372fdbccdfead268",
+          "tests/addresses/windows.mjs",
+          "e7fb86952748bbddee8e6e86f797e9124bc3b631fad1da99b6f7d0452014d986"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/git/checks/docpaths.test.mjs",
+          "907db8c05d4eb7511950362b73b7eee7f95faa46d22a48f431f00f1a02b2bfcc",
+          "tests/git/checks/docpaths.test.mjs",
+          "cb3402b3f89d2aebee8ff4d2f1cd430ca1fd5f7fadb99cb4706806eeb733e199"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/git/selection/changed-pages.test.mjs",
+          "4cfaad01d2409bc74bc3682af1395a4d1b96264d01278e263f3898de8c4f4aa0",
+          "tests/unit/selection/changed-pages.test.mjs",
+          "a358c40b4f3bb5069737e766e51f3f09c2ac56eac35b641ae2d0a6491d105994"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/git/selection/changed-pages.test.mjs",
+          "cb37a830221fcf4506254f5bf088e76a3d813d05a53e41ba505c321df38ce4f0",
+          "tests/git/selection/changed-pages.test.mjs",
+          "d034df47e27db382f9e8a0354ac8a5f371f8b5c7029282ff4f54d73afb8e3e28"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/git/selection/changed-pages.test.mjs",
+          "d039d3e7d3dd1261c80e51fa2d699821786af4dc697eb861b71bc526c6b8ef63",
+          "tests/unit/selection/changed-pages.test.mjs",
+          "59f9273b0067d851d4a8274df0d6d14dc4568dc929e183a8e2c7a22ec642dfd9"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/git/selection/changed-pages.test.mjs",
+          "f601bde8457e6261881325f8d6e70e943f86c69b05fe41a70f63599b65a25f6f",
+          "tests/unit/selection/changed-pages.test.mjs",
+          "d377e1ca1b205fb18acd6506282ddb287ab664c13bad65647b2e514c7e2aa201"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/git/selection/tests-for-change.test.mjs",
+          "0d493c52b4f92cc1519fc20766f81a080c6f90511609d860cc89c2bfa20dcd57",
+          "tests/git/selection/tests-for-change.test.mjs",
+          "b895c5ffbf4b26ca1ec2eb68aa653290db8674c3c9a1e355712485a6b9b632d6"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/git/selection/tests-for-change.test.mjs",
+          "1b2a6c71b029edbe375a084dad6e174f1a1baf184ab53acb1de1cefdb1ff6d4c",
+          "tests/git/selection/tests-for-change.test.mjs",
+          "a5522a99afdec2dabd3fc179e5231b19a03e83dd45e744aa827d3280bd780073"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/git/selection/tests-for-change.test.mjs",
+          "356bb751412b3682de1d68a5b4af0492804bba8c9ebe4268e293e96a880540d3",
+          "tests/git/selection/tests-for-change.test.mjs",
+          "b7acd3e0ae9667c65c902c6e5eca3309fc0d642df86ae85c2c2e371dff5f35d4"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/git/selection/tests-for-change.test.mjs",
+          "66beda1fadee3c3a3167292d6a8e4b7be3aa7408d5deed271b59c407f2966401",
+          "tests/git/selection/tests-for-change.test.mjs",
+          "b7acd3e0ae9667c65c902c6e5eca3309fc0d642df86ae85c2c2e371dff5f35d4"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/git/selection/tests-for-change.test.mjs",
+          "738c4f8cb45a94c53abe7d9148712f50618cec05178583f77c22c155580a6d95",
+          "tests/git/selection/tests-for-change.test.mjs",
+          "f90a9b9b22a83b38059e22351814100754482f201470a3977c33a7422f1991a2"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/git/selection/tests-for-change.test.mjs",
+          "93b3d14f4cd1fee1ed4701d2e9f3fa2f046eab74ad847df2fc07c1671e0c81b2",
+          "tests/git/selection/tests-for-change.test.mjs",
+          "fc2fe9f1621e7adff8928e42bc32b964bfefee27a5df9772d73e5a981716224a"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/integration/checks/product-records.test.mjs",
+          "938d9635d7947c0b1ba85080c7c2b50d824a89be4b9bcf02fb37be53f43ac247",
+          "tests/integration/checks/product-records.test.mjs",
+          "e011fb24616440f4af29cda00af716bcb57098c33a283860e208aba9b4b67a5c"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/integration/checks/product-records.test.mjs",
+          "b3b45127f52df09435126995af19e841450741decd5e6aedd53be72cf64ade00",
+          "tests/integration/checks/product-records.test.mjs",
+          "e789aecbf8764c9e24e7724b123d3e4931f67db783aa5da3655950ef84dd07c1"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/look/appearance-gate.test.mjs",
+          "d4a3380bc9b1c16690c8d7ad895dad57eaefd5272a9a093763ad86a2e23da8a9",
+          "tests/look/visibility-gate.test.mjs",
+          "e883743fb90fe81cb0975c08c68b037d32635b9f4a758f9078280c1f2ece3b24"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/look/choice-mark.test.mjs",
+          "3ce669d40cd4bdfcf4e9b7179f0946b4356050ec3bd66808f1f7c9dc1eb81c13",
+          "tests/look/unavailable-length.test.mjs",
+          "5441304e4e8b86837ea22f482bae8025ed56e8bfb5f97cd2eb140a985df1e016"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/look/choice-mark.test.mjs",
+          "4d815ddd2eeb91665b2ccca95d7af1ef00ac16cef7130227db701b938c6bc556",
+          "tests/look/foot-emblem.test.mjs",
+          "4d815ddd2eeb91665b2ccca95d7af1ef00ac16cef7130227db701b938c6bc556"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/look/choice-mark.test.mjs",
+          "4d815ddd2eeb91665b2ccca95d7af1ef00ac16cef7130227db701b938c6bc556",
+          "tests/look/foot-height.test.mjs",
+          "4d815ddd2eeb91665b2ccca95d7af1ef00ac16cef7130227db701b938c6bc556"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/look/choice-mark.test.mjs",
+          "b04571ed9631067d3f225232fb66a2c5019140a2cbeba9d7570c742882288b78",
+          "tests/look/modal-actions.test.mjs",
+          "b04571ed9631067d3f225232fb66a2c5019140a2cbeba9d7570c742882288b78"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/look/choice-mark.test.mjs",
+          "e0f9b7694182b85a7a1ba78a985fff19297b147254b201838b36ded20abccbcd",
+          "tests/look/choice-sign.test.mjs",
+          "e0f9b7694182b85a7a1ba78a985fff19297b147254b201838b36ded20abccbcd"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/look/choice-sign.test.mjs",
+          "b2eb7466b6d5fc50c95de60dba6c2b6f50d85dfb957ac565b439064fb2d3e3ad",
+          "tests/look/soup-follow-ups.test.mjs",
+          "b2eb7466b6d5fc50c95de60dba6c2b6f50d85dfb957ac565b439064fb2d3e3ad"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/look/choice-sign.test.mjs",
+          "e59aaa3f1068494d2ebf0e6b7056ca9547cbe68f633cbfc5e4212d2f806a1078",
+          "tests/look/foot-emblem.test.mjs",
+          "ee563573a97083f4fad26a2bbe4ac99ffddda615ea229a2427aab4c626c6490c"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/look/choice-sign.test.mjs",
+          "e59aaa3f1068494d2ebf0e6b7056ca9547cbe68f633cbfc5e4212d2f806a1078",
+          "tests/look/foot-height.test.mjs",
+          "578418315c3df5292e198621c49c0f3bba9d6a4a1b72812240683e60e8fdbe36"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/look/common-rules.test.mjs",
+          "0acfbd0bbdf798e6405fef8e8f6793dcdebc9f12128837fa7339f7d0e310312b",
+          "tests/look/remaining-common-rules.test.mjs",
+          "d48f2b2d9c632d7e566afd9399efb7f89475e339b663eba92caded7181ecf65d"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/look/modal-actions.test.mjs",
+          "8ace5876af23ba93b09efebf5020e2051d542be882573090961ebad9237bd386",
+          "tests/look/sunset-layout.test.mjs",
+          "8ace5876af23ba93b09efebf5020e2051d542be882573090961ebad9237bd386"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/look/night-remarks.test.mjs",
+          "c8a9a0a9938b1c351a124846a5ff44e9314923c179c91dee2d835503d4314ecf",
+          "tests/look/soup-follow-ups.test.mjs",
+          "2ebd50640ad53a325f2aa6c98dc6bbf18184735504be0cf8219655e3a942783e"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/look/night-remarks.test.mjs",
+          "c8a9a0a9938b1c351a124846a5ff44e9314923c179c91dee2d835503d4314ecf",
+          "tests/look/sunset-layout.test.mjs",
+          "87be2ca318d7bc80d465dcdad885506dae18e33728f9787cf3fbdf8ec42f15d9"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/look/source-link-measure.test.mjs",
+          "189686ab02c3f440fcaa6c6f55086abae66c7c07c11c6e3bdad8691ab51a0de6",
+          "tests/look/source-link-measure.test.mjs",
+          "394ed4bfb7dda7b6963f2315a0e770c36365250fc1647a7930ad31aed0fa1acb"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/motion/run.mjs",
+          "370dfd85b97b86bb21442a8f10259e34412ccbe765ed7eea32c7b3847630768d",
+          "tests/presses/run.mjs",
+          "370dfd85b97b86bb21442a8f10259e34412ccbe765ed7eea32c7b3847630768d"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/motion/run.mjs",
+          "3c5e4afcabe58c628f0ba3fdc6c5c7c4731a5e5790513e820aafa7fb9abfa9d5",
+          "tests/presses/run.mjs",
+          "5f8f4516748835cb89e42466c1fc2b8c7403d5073e396f3b912533f339fb93f7"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/motion/run.mjs",
+          "436975c9ac0ef4e6f504bf7b0628aa2e2ad4abf5df4af9f8d84c2fc4f3ca081c",
+          "tests/presses/run.mjs",
+          "436975c9ac0ef4e6f504bf7b0628aa2e2ad4abf5df4af9f8d84c2fc4f3ca081c"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/motion/run.mjs",
+          "4c1a8bdaf2df765a46f5a41393dd21ea4f8d8be9885d8a244869a2ca90ed3d36",
+          "tests/presses/run.mjs",
+          "077dc88906b8fb7cbed1a99e589ce843e2a3aa547aad4eb64320ff3e381c5568"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/motion/run.mjs",
+          "d4b9b634500a57772bd65ba8308c18ce71038be5e559d3a12c53515dbc302d94",
+          "tests/presses/run.mjs",
+          "27d4929950391ffa017543333f68c4dd31cee62c25698d1f69e5d43f5ded512b"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/table/card-captions.test.mjs",
+          "8b0206d433100db6040de125df26c0a2453d177c16c5bb3fc3d4abbae24b476e",
+          "tests/table/start-check.test.mjs",
+          "962babec2303d8c462902590795cc7578169e1b81509425437e304da0bfbd15e"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/card-captions.test.mjs",
+          "a57032bb8d0f23f9ffaeca298399113a100b7b94fe0ebcdc5c3cf712cf56b1e6",
+          "tests/table/choice-mark-centre.test.mjs",
+          "f2ca8df45ad06a1979b89dc22610a2216108a82fbf5e9dd0959a5c7ecc43c2e6"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/card-captions.test.mjs",
+          "a57032bb8d0f23f9ffaeca298399113a100b7b94fe0ebcdc5c3cf712cf56b1e6",
+          "tests/table/judging-pair.test.mjs",
+          "044c78e87cef7641da3f2c463251ca2ec76cf7cd33d8fe5d236cdce6a8ded669"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/card-captions.test.mjs",
+          "a57032bb8d0f23f9ffaeca298399113a100b7b94fe0ebcdc5c3cf712cf56b1e6",
+          "tests/table/pile-rule.test.mjs",
+          "0fa8235d8971d96de1e6ed1eed29c92313d430cf71793c86e1da89a9ece72a5b"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/card-captions.test.mjs",
+          "c7a16198e078f1c94b7d7b92be12bff6268b5a71494e487c786e7bb6f60238d2",
+          "tests/table/hand-service-icons.test.mjs",
+          "a1e8fff8225ef2f15917c425c6897c30671cf1777b8d2cc981539df8d06ab3d5"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/card-captions.test.mjs",
+          "c7a16198e078f1c94b7d7b92be12bff6268b5a71494e487c786e7bb6f60238d2",
+          "tests/table/seat-place-mark.test.mjs",
+          "e09aa39ea93269ef1e6bdead61fa0a3b5e153e65b386a10b374e39f40d13e81d"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/card-captions.test.mjs",
+          "c7a16198e078f1c94b7d7b92be12bff6268b5a71494e487c786e7bb6f60238d2",
+          "tests/table/two-answers.test.mjs",
+          "412041d261d4f8432223a3b0ac249c4fdcc84ae1549df6f218778f604aaff847"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/card-captions.test.mjs",
+          "c7a16198e078f1c94b7d7b92be12bff6268b5a71494e487c786e7bb6f60238d2",
+          "tests/table/waiting-hand.test.mjs",
+          "980a317732d6a2183cd91f8da3c26431cb3d84fc9f3566998bc949aed8b48a44"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/centre-keeps-its-place.test.mjs",
+          "28587b1a88e1313cc623d1e204a701b0eb9b9c582ffb24e213e69997b53c42b1",
+          "tests/table/light.test.mjs",
+          "3fa4a8f5a1cf32986c408d9b1d0eb16910b19dd63905b0c48c94bed8d0e0246f"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/choice-mark-centre.test.mjs",
+          "50fcc2792717502cad2761b2955ebace04f049651c159ceabef9e20dcb0b1868",
+          "tests/table/two-answers.test.mjs",
+          "50fcc2792717502cad2761b2955ebace04f049651c159ceabef9e20dcb0b1868"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/table/choice-mark-centre.test.mjs",
+          "7b0fd312a9aa82b7c65dfeb61cd1a1e59f4d75add6cea2af525fc080df5fd046",
+          "tests/table/pile-rule.test.mjs",
+          "7b0fd312a9aa82b7c65dfeb61cd1a1e59f4d75add6cea2af525fc080df5fd046"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/choice-mark-centre.test.mjs",
+          "8c7565f3954d25397a79fde461690ee8023b6837a0c00a19ceca875030c5d6d1",
+          "tests/table/judging-pair.test.mjs",
+          "8c7565f3954d25397a79fde461690ee8023b6837a0c00a19ceca875030c5d6d1"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/cloudforest.test.mjs",
+          "5fe463d079567ae003af4ed38ed6be4547071da1619f39fd2f0ee8025fd3888f",
+          "tests/table/cloudforest.test.mjs",
+          "6348c18f06b0f7a79f2c994cdc1784cb6e9ff5494039258ac5c4c0367d193490"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/cloudforest.test.mjs",
+          "7d2ef778c79e9e535b0c6720b975ff5c5af6c08dc24a4a185e57783dba9b9f0f",
+          "tests/table/flash-board.test.mjs",
+          "057f7e6271a109e292a0f6d6d3164a636e9b27559c457cd1369227dfdc66831d"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/cloudforest.test.mjs",
+          "7d2ef778c79e9e535b0c6720b975ff5c5af6c08dc24a4a185e57783dba9b9f0f",
+          "tests/table/table-polish.test.mjs",
+          "394af0004fc98ca15fbf7ed7411df1d52bb7d9abd4d57ffcd147ee2c10933b6a"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/creature-controls.test.mjs",
+          "52425494afb3081eac5f71e009e8e7f0bef8bbc7e6e7e7bc91af7f3645392693",
+          "tests/table/review-seats.test.mjs",
+          "ab71ec807b2b60ec8f7665141fab2ee4b78d00ff2b5237e7aac51ccabcbd810f"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/creature-controls.test.mjs",
+          "efafcd7e5eb9cefe371c8cebf38cb372103e4d6adadfcfbd61024ab1d71d1973",
+          "tests/table/one-shadow.test.mjs",
+          "5390e0e1f629de7e44c29c721e5f5b1f6190c8d73e6d340c0246cf8a42d4607a"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/creature-controls.test.mjs",
+          "efafcd7e5eb9cefe371c8cebf38cb372103e4d6adadfcfbd61024ab1d71d1973",
+          "tests/table/turn-plate.test.mjs",
+          "ea7a6ee801bb1bf9952198550ed73198285cb1b07d754baaeae87815f63fc9cf"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/cycle-presses.test.mjs",
+          "0bdd0dfc63d4587117bccbb670c0135e7aa53dd4b512ae7938e0d0187b7b4b73",
+          "tests/table/pile-rule.test.mjs",
+          "ce9c2fb3bb5d48bb35f60135f91e1897d0b583bea261060eb2af70c48bfbb326"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/cycle-presses.test.mjs",
+          "0bdd0dfc63d4587117bccbb670c0135e7aa53dd4b512ae7938e0d0187b7b4b73",
+          "tests/table/review-seats.test.mjs",
+          "34970ee8a4dfdc1c5705f4ca84476287b998db76f22e9e4113cb06fb7897fc6a"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/cycle-presses.test.mjs",
+          "cd20cc4d83edaae72b8eed82a307129f1502068315cecca50b370b3d9d5b7403",
+          "tests/table/playable-cards.test.mjs",
+          "fd8562e57a09db58be2f34b88b3ae081efba0a3ecb12f8ae2eb952f36db690b8"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/cycle-presses.test.mjs",
+          "cd20cc4d83edaae72b8eed82a307129f1502068315cecca50b370b3d9d5b7403",
+          "tests/table/table-motion.test.mjs",
+          "8473e5c03a45548b34034c1fb6c83ee0fbfe40e9cae3f5ec45a0e5b6eb013201"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/cycle-presses.test.mjs",
+          "ea4b40c15f02b03f7cca1dd27059f1ff38e4e47b40bf44abb79e4e64f8236658",
+          "tests/table/ladder-lanes.test.mjs",
+          "7a4517a94b4b2ecbf4350fb3d1ea1a6363148dd223d4269ff66d1f1d52b089ad"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/cycle-presses.test.mjs",
+          "ea4b40c15f02b03f7cca1dd27059f1ff38e4e47b40bf44abb79e4e64f8236658",
+          "tests/table/rules-reading.test.mjs",
+          "7656dfb8ab07edad4993e9bbfed197f854203c3cc50b67be11f4750ad409756a"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/deck.test.mjs",
+          "90305d322ecd0658c0ac67999b6c4fefdd9bb37ca9a693334fa2c09786f91652",
+          "tests/table/setup-chosen.test.mjs",
+          "158f45a2e4e2bcdf67e198c53a98415f896431000fb5c3779e6af740d7a46024"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/flash-board.test.mjs",
+          "1f89beb664ea98b50095cb5280de4eab807c33495e45752467d363a615f85888",
+          "tests/table/flash-board.test.mjs",
+          "c0abfa8228a3d668b517a9a61082530ab65318ff234bdf82cae49635cb01911f"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/hand-clear-of-centre.test.mjs",
+          "af53d1b5e253b529b85ae6598a4f9f1c87476865dda2b736e573d9ed69d8b79c",
+          "tests/table/light.test.mjs",
+          "0d9177d1137e73bdc8497de4ca4987915f75fcd660ff5ab33ba5d6ce8a692412"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/hand-clear-of-centre.test.mjs",
+          "ce37e47447f6de8163bd70e12e0190b1ad1fbf9da78e396177302dab7f982c44",
+          "tests/table/phone-hand.test.mjs",
+          "c18d85f19d4a27d7e35b51ea3dd170ec68732de13429c0abd4ed93e532474323"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/hand-service-icons.test.mjs",
+          "03ae577400a7022c02cabedd8e911c81ea81e8cc5bced7911e5fd7bf5cb9e10f",
+          "tests/table/seat-place-mark.test.mjs",
+          "03ae577400a7022c02cabedd8e911c81ea81e8cc5bced7911e5fd7bf5cb9e10f"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/hand-service-icons.test.mjs",
+          "03ae577400a7022c02cabedd8e911c81ea81e8cc5bced7911e5fd7bf5cb9e10f",
+          "tests/table/two-answers.test.mjs",
+          "03ae577400a7022c02cabedd8e911c81ea81e8cc5bced7911e5fd7bf5cb9e10f"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/hand-service-icons.test.mjs",
+          "03ae577400a7022c02cabedd8e911c81ea81e8cc5bced7911e5fd7bf5cb9e10f",
+          "tests/table/waiting-hand.test.mjs",
+          "03ae577400a7022c02cabedd8e911c81ea81e8cc5bced7911e5fd7bf5cb9e10f"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/ladder-lanes.test.mjs",
+          "c26e0f41847d36f62d0508cc338c8f750aaed27f410219dd1346702facc7adfc",
+          "tests/table/rules-reading.test.mjs",
+          "c26e0f41847d36f62d0508cc338c8f750aaed27f410219dd1346702facc7adfc"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/notice.test.mjs",
+          "5d0627bc07c92e6745d4248c2c9d7ec38ffdcdfde3f5c2d2c6b1655da7574d57",
+          "tests/table/two-answers.test.mjs",
+          "615cbc8d75c35724b72422ed2fbd61b10fd4be92f89ddf3cca79219e2b44f80e"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/table/one-shadow.test.mjs",
+          "1d5888b46258e74fb6b909277a36b8125ea3a32a6e2eb9b578dce8b97a1c6966",
+          "tests/table/turn-plate.test.mjs",
+          "1d5888b46258e74fb6b909277a36b8125ea3a32a6e2eb9b578dce8b97a1c6966"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/pile-rule.test.mjs",
+          "36dcdc202297e1db4b0bfee75be19abbb78ee7c8ae9f8937825912f1d64460a8",
+          "tests/table/setup-chosen.test.mjs",
+          "36dcdc202297e1db4b0bfee75be19abbb78ee7c8ae9f8937825912f1d64460a8"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/pile-rule.test.mjs",
+          "fea41360bfc033fcde755addd36854335d9ceaadd25083a197a88cb7e226f3bf",
+          "tests/table/review-seats.test.mjs",
+          "fea41360bfc033fcde755addd36854335d9ceaadd25083a197a88cb7e226f3bf"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/seats-around-the-stump.test.mjs",
+          "240c839b4637f38b76815693de4f8b494fe383b5b6e98ce8081dfe08e4cd2fa8",
+          "tests/table/seats-around-the-stump.test.mjs",
+          "d2973e350bf4c6a11a34a0ea49cc1cbd5bc4fabc305ab7f0b584c4404d7c69a4"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/start-check.test.mjs",
+          "0ff4768b7ef514dc7119fbd75f3c8214217776eff2f812e8f4e03fb3fa0191d6",
+          "tests/table/start-check.test.mjs",
+          "de9963fe151514c48313bf53d0ecd306bc26fb5041af32cecb0b26df4e3b9a93"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/table/stump.test.mjs",
+          "06a27d6eea06aea1b6c2b83fc98c2670be7344588de2ebb20dea4fb4ad8017f3",
+          "tests/table/stump.test.mjs",
+          "8369248c8ce63f5c7ac3dcee2ac6d52c112777867d002f6bf7bc59e8fa8eee0c"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/table-polish.test.mjs",
+          "7636a6132351cb1d0492f2f0f2789ee579ca91bd774a64fad3dbacd70b45e300",
+          "tests/table/table-polish.test.mjs",
+          "dbd9d62e6576db5a9252f3d372cb9ee2ac0538e950fbd7745232f0ebbdf5dafd"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/table/turn-plate.test.mjs",
+          "650dd269dbf66883e08bf91d1fe4e3c0c85131098c368f389797e92ad59343b2",
+          "tests/table/turn-plate.test.mjs",
+          "caa3da2aabf3cac15fc435a69d846c8a8b5f62d75cff027582d5538742955d0d"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/table/two-answers.test.mjs",
+          "e68f234a336a8862c2a1f4a06324f1ca9f39fc400e1d8c60fe12b15273156450",
+          "tests/unit/cloudforest/question-picks.test.mjs",
+          "8e48ba1dddace4bcc802d1fc024fd0f1b623119ebf6fe495268fcc892e780c3e"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/build/css.test.mjs",
+          "9d6991e76dc808a44e375587cefb5681cdd76cb86082838d6bde4990ecb54119",
+          "tests/unit/build/css.test.mjs",
+          "f33ffaeae8fd2b3eecc96505054b0755043f5852e02d4d66fc43001b4fcc7a50"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/checks/build-golden.test.mjs",
+          "13005bca7047ede91feb421a80b2b4c0d7ff1e39f3bc15eaaf227d71a4ec337f",
+          "tests/unit/checks/build-golden.test.mjs",
+          "13005bca7047ede91feb421a80b2b4c0d7ff1e39f3bc15eaaf227d71a4ec337f"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/checks/closed-words.test.mjs",
+          "1c5866276205a018accbf600b82bd9f7317d589df21418db23211bb6c2d593d9",
+          "tests/unit/checks/closed-words.test.mjs",
+          "b24cf5d4d8963b1ddd365a1edbad2428329760501d3eca8621c1c202ae332f5b"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/checks/laws.test.mjs",
+          "6b9b6121137ca3b81d61ea99118c4c2b0f339f10b66c5f5cc116588783d8c454",
+          "tests/unit/checks/laws.test.mjs",
+          "e2fe5e08271b7946cf711dbb772c7929a2560a1172e3eba63d7602f2b29e2e82"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/checks/layers.test.mjs",
+          "3ee57f66e86c070828d18d7e62726d6e525ff3768a3050cb706f02896b0e9bc6",
+          "tests/unit/checks/lib.test.mjs",
+          "3ee57f66e86c070828d18d7e62726d6e525ff3768a3050cb706f02896b0e9bc6"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/checks/layers.test.mjs",
+          "e188cf94a2b6a98abcf5203f8d2cc2cd33b03bd450af456a5ff01247e87c0015",
+          "tests/unit/frames/run.test.mjs",
+          "e188cf94a2b6a98abcf5203f8d2cc2cd33b03bd450af456a5ff01247e87c0015"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/checks/lib.test.mjs",
+          "7ea1d40b198f7c5631c7a89056edb657359edfb270bc6c01a0ca3a11d45b0d2e",
+          "tests/unit/checks/lib.test.mjs",
+          "a54c19ef0f5d737b6be12f3a29eddc2813f3f494603a0b5e1fb55f3b4de93e33"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/checks/mentions.test.mjs",
+          "87d14a7534d3c748321034734da9c0976a51f14a577b0fb256aa2f8fee271b95",
+          "tests/unit/checks/mentions.test.mjs",
+          "953bb8f04ab5bb81fe0853af2cc7f2b8adbda2266cdb120bf027eed9e383f0e0"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/checks/package-test-suites.test.mjs",
+          "9ed41ed17b436dac83b01a947ecf75c02f639998eec5bd49916734da89096250",
+          "tests/unit/checks/package-test-suites.test.mjs",
+          "d34437bb2613afff4386c607568526c23209a4c951b5b013488f98f0294e8773"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/checks/repository-docs.test.mjs",
+          "52ce04e60fcf5618f3cb070d9d466ef6112ea7734dba960716d23045afa1697f",
+          "tests/unit/checks/repository-docs.test.mjs",
+          "95ae6c86b815f871c1812c311e7a0a99f15fe082e6f1f1b2edd9f65e6d9c5a4f"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/checks/texts.test.mjs",
+          "8edf3962080342cb365648ce30b918d3995124a56a45c6518155dba4d211866f",
+          "tests/unit/checks/texts.test.mjs",
+          "abfd171dcdd50be42740d9492ed72ebd4c16cbe3061b781071261564aaee0c31"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudballoon/answer-links.test.mjs",
+          "3944aea0cfde7565ca7b2b2adec4cee6f8e9a6ca3b4350f5a3290ddd78cc7142",
+          "tests/unit/cloudballoon/answer-links.test.mjs",
+          "ccaba397db87494dd46be31d319c492ad12400662581ad600020e1c500059709"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudballoon/answers.test.mjs",
+          "9412e16f180462302a2a86eba5d0e90cfd66025eeeeba5d4ecb0ea0bc1a3b9d8",
+          "tests/unit/cloudballoon/answers.test.mjs",
+          "bf8792536c43005610b340f6c47f9cc5408f7a442ef95497a30b41c986e3bfb4"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudballoon/answers.test.mjs",
+          "e4c1a02943bf80259375dd80d3213d4576eafbe1b08e443232532cffd02d122f",
+          "tests/unit/cloudballoon/answers.test.mjs",
+          "e4c1a02943bf80259375dd80d3213d4576eafbe1b08e443232532cffd02d122f"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudballoon/page-view.test.mjs",
+          "2ad82ffeaa132e0646bc0e02d003e3e262bc16c75b4614b7f9f72e11e4d6c37c",
+          "tests/unit/cloudballoon/page-view.test.mjs",
+          "31fad2e08fc950b3edf3ba37ef2d3e74651ce3d7af7277bff1d179fd064945a0"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudballoon/quiz.test.mjs",
+          "422f123310d15e56aa65d92a967c10df6ce4bd627db482e0cbab17a4e1cd6506",
+          "tests/unit/cloudballoon/quiz.test.mjs",
+          "9e3317e585afdb45afb9ff5d8d79787d46d2d66b47435c0808da2c2e9048137a"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/board-play.build.mjs",
+          "452f3b94f059deff52c3e4bdfb39264834dcf5790c1f08b45f79d60a412f3247",
+          "tests/unit/cloudforest/board-play.build.mjs",
+          "840f736e97bb4c180c1590c136b040488c95c97b5db8649cbf85ab613ffd1b12"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/browser-stores.test.mjs",
+          "14a23d4da445e7a02230d87833ea8f0b9509a02573a50bc4112bbdc29ae6f90e",
+          "tests/unit/cloudforest/browser-stores.test.mjs",
+          "388b0bf0a110f1af2e965c1339613a06c1e678ed427e588f8407da13af1f8363"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/browser-stores.test.mjs",
+          "4e33d2f0dad58741cb0d939d822a4aa187c237ca95fafe8c891e0fc3ff83addb",
+          "tests/unit/cloudforest/browser-stores.test.mjs",
+          "4e641ca062b1dea3b77cade8409f8d5864793824d96fc2789a877389f988ef31"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/cycle-checkpoint.test.mjs",
+          "1de80a964442da0bd05442fa3865375bc791434e85893348a9d09f21f907c702",
+          "tests/unit/cloudforest/table-cycle.test.mjs",
+          "cdbb2abb28dac0df5b2d459e454b81731f8d49276d46524ffc692231ca929fd0"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/cycle-checkpoint.test.mjs",
+          "26a7c5d21f7059708e22c693aac21d775af5c437c68ee8986532ebeffb59ee27",
+          "tests/unit/cloudforest/table-cycle.test.mjs",
+          "08605c3239bed7dc85b755cb1804d939202f74a2118418c76fb7d00ebe721a20"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/deferred-rule.test.mjs",
+          "38a2341c63dc93026fed95e1882cdcd956cc1e41372266bfa27b2e2985346891",
+          "tests/unit/cloudforest/deferred-rule.test.mjs",
+          "874fe7850ebad79a4ce168314442146f21d5fe1c7edaaa9637ad3f9ae3e7464c"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-flash.test.mjs",
+          "f5d0624c586b2e80d22d6e2010b9df81cbbaf036f349b369d0c1ba8e0b871cca",
+          "tests/unit/cloudforest/table-checkpoint.test.mjs",
+          "95dee2a8fb57e4ec52b3dc6fd9c972458426875ec6cb2ea0ea82f833fc4c922d"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-ladder.test.mjs",
+          "251f2e8c6d7c45e1e8c81304844d59db4bce048ee437c8369e180e5d710cf211",
+          "tests/unit/cloudforest/game-ladder.test.mjs",
+          "7900753b3cae3fd60d2f8f1f9561c5c3e182c83a7dd1ff2f9a99acb3805f7212"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "115d4e788544a78261f422f0356f43d15bb0b01a71c5fac5be97acd87229ae11",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "971d5c8840def9e497121ba17c3a6cc4b0e559284e4551f8606213307b4a6c04"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "1f2d107f4a034a85276cecf29c9d0d46758ffa74aad7b39a2ccb0fb24bf2a1c3",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "e981d3b5ebc23cf5737facb971383a3df9b333d5023796f9c1e6a389050049f9"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "29525de218f15efb80d0604110133fe6f043bf7f43d1016edfe26140db400c1b",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "7e29d34a5002a54709f84e5e499458de5159b5450a51263fb44b558319df1730"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "37e92ce6f9e5d8b104f6b02c19eea1f89026f4e11b80fac957005b2194485848",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "c7cbcf7f83813445899aad6d13ea41cda3784680a13b4e6847c7292adff65833"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "3aa180920a527abe6bfc09ce89859195c0dbbe16cfa7ad629375a012acdea804",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "a04aeeaec44daa957d2f72151d2c839c90eb354021cfced6e8e94ba295af92ae"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "565d6017577b1a337b04cabb676ecd5cd0a5f74294b9b90ec7365a2fbc2bd4e7",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "ab08d1ec759ee66ddadd03d7e60b49d087b27796cd6a12304546574a756c44ae"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "63b544c43a75281705f758a5b872b8760329cfb6c56d27e89a35f43a4553d2b2",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "d07742b2d40a5e695675bec95982fcedd3e1de160caf2cc8dc52cb90141c6758"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/question-picks.test.mjs",
+          "40f6bee27de774f99e7d9f0b8488804624d869299140ba21afece33558b50549",
+          "tests/unit/cloudforest/question-picks.test.mjs",
+          "75b4b2cab0da609c2411f40cfb41b8d46be98594cdfbaa8b0e2e66c71156dc44"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/settings.test.mjs",
+          "5519420af34e19416ad70584e056081b7587ae6396c43aee1722f4d9ed85b938",
+          "tests/unit/cloudforest/settings.test.mjs",
+          "96c82c24d3baf127f351690d1f4321ac6efce5a3786d6292544f2d65e31ef5f6"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/sheet-table.mjs",
+          "2975bcacc99538a10b4bdcac15f11eba8e9cf7919728a5497f14d0934a1d4ced",
+          "tests/unit/cloudforest/sheet-table.mjs",
+          "6c20b84472fc686160c634a2eae97236941f2824c002165a3abb4db0d16c1b0b"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/table-presentation.test.mjs",
+          "f8a39ac578e9ac020161d3c5fe6409c83c676fe566e74b80e7c27417fd431942",
+          "tests/unit/cloudforest/table-presentation.test.mjs",
+          "f8a39ac578e9ac020161d3c5fe6409c83c676fe566e74b80e7c27417fd431942"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/web-search.build.mjs",
+          "be5c406dce97724ca48f5b6050bc60ed2972e5ae609449225131173c3ae67c4a",
+          "tests/unit/cloudforest/web-search.build.mjs",
+          "d156c10da0e44abbf5c210bd1655ebb057eb453306a578e0afce77018223d7d9"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudsunset/accessibility.build.mjs",
+          "8fed20c69f75414e3b6719b98866766d5392c57bba6a0cca5b1d09ebd415a2dd",
+          "tests/unit/cloudsunset/accessibility.build.mjs",
+          "c3407193cfaa4de6e0bd63682ae5b5a815818e27a38a9fd6187aa6cb158021b7"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudsunset/adoption.build.mjs",
+          "75a1503cee66ebbe5c07f43b01d316730c4af520d0451619a09be717825d45a4",
+          "tests/unit/cloudsunset/entry-card.build.mjs",
+          "dd957468059f01d40d57a3086fb85ecac79b3d0ad623425a69d80534a762eeb7"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudsunset/page.build.mjs",
+          "887b66ce422a6d99b64a78c1a69c29f1a29946172554ad3e9641e8d4ec68056b",
+          "tests/unit/cloudsunset/page.build.mjs",
+          "c78c9cdf36de821f4152debb0325f03a2d3bce4fcad488eb7065b8d8376ca2b2"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudsunset/urgency-steps.build.mjs",
+          "1793a9a384b4d30e6d74622debc105bdbda66deb94b2b72cb23a9085118f8ade",
+          "tests/unit/cloudsunset/urgency-steps.build.mjs",
+          "8deb976192e7a9497f3132bb4a36e3d96de6fb366ef1db7abb96115d204874ca"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/frames/compare-profiles.test.mjs",
+          "16be09d234db54364a9bea5b8ddc7f76dbc1066867b9838112744c5c53c4cb8d",
+          "tests/unit/tests-lib/browser.test.mjs",
+          "1c2476bcbd9acaba10e16ce8d6bd532053d02042844cedafef1764dd05e33f5b"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/generate/schema.test.mjs",
+          "7707e493c500e5f99316c1a451c9d5e652d4956abca7fd0576b0bd504df83172",
+          "tests/unit/generate/schema.test.mjs",
+          "a1c0334a800c6c48890dff56c7dd1442625e270c05d64ee12c49e9f92affab90"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/loader/dist.test.mjs",
+          "2d029335053ac77096da75318ebd52de335700b0d9954eccb091dbfdcd6c124b",
+          "tests/unit/loader/dist.test.mjs",
+          "96898ab29f7f57aa242327efc520cf804bded09ba0c71798f86432928c829b29"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/loader/parts.test.mjs",
+          "34b743d83f908f19d8426025e8f576845da82b24d261f30ef1dd26a1cc293fe1",
+          "tests/unit/loader/parts.test.mjs",
+          "cec8b163f9d547a6d882de04532e4bc7711eae05e494826e33bbf8eeca1f2023"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/shared/source-link-line.build.mjs",
+          "cfea5fece7b5093310213d21e4bd0dc370e7d569e6e73d459e07e75c88fc232c",
+          "tests/unit/shared/source-link-size.build.mjs",
+          "a8bb4f03b0cefccfc3a9f3b73a17a98fceb7d62e6e94c65d505d7f52d82c6b52"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/test/accept.test.mjs",
+          "b8d7bcf5988a0cfd3c57400ff02d72cf1eb7b113f81d1ef8a4964506276e12cc",
+          "tests/unit/test/accept.test.mjs",
+          "d93c8cda2ed92f8678e429ae1daa10255efececad122cfa7501449357b4a5411"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/test/button-review.test.mjs",
+          "b1f1efb0531328dc1992c04f07b3827427fbf1ca32a1e53d49988b5220a4a11b",
+          "tests/unit/test/button-review.test.mjs",
+          "e8ba02529c0aa106a4c1f63a335d22879775d643acb8a5fce1a669d7967b903e"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/test/mutate.test.mjs",
+          "4390e1612ff287bde3434d5d1fc97afedb00dc9e2471e45bc1a95d879633b242",
+          "tests/unit/test/mutate.test.mjs",
+          "dd784ea065a1a1154d4761a88a4995e2471157e22c0955dc1850e65e32cc505c"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/test/run-gates.test.mjs",
+          "753ba36c4b50c44ec72dbd0c4471dcf13d41391c0817f8e9e5d1af2259d731da",
+          "tests/unit/test/run-gates.test.mjs",
+          "ad20ee4a3b9a467a8413b00cd2adf078c442c6c77102c865243c28a215a6ad1c"
+        ],
+        "pre-existing duplication"
+      ]
+    ]
+  },
+  "sourceReader": [
+    [
+      "layout",
+      "scripts/check/mentions/comments.mjs",
+      "CONTINUED_MESSAGE",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "scripts/check/mentions/comments.mjs",
+      "DIAGNOSTIC_CALL",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/scene/seats.mjs",
+      "LAYOUT_PROPERTY_PREFIX",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/scene/seats.mjs",
+      "PLATE_BOX",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/scene/seats.mjs",
+      "PX",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/scene/seats.mjs",
+      "TENTHS",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/scene/table-motion.mjs",
+      "SHUFFLE_FALLS",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/scene/table-motion.mjs",
+      "SHUFFLE_LAYERS",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/setup/areas.mjs",
+      "AREAS_PARAMETER",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/setup/areas.mjs",
+      "AREA_ALL",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/setup/setup.mjs",
+      "REVIEW_SETUP_SEED",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "FIG_BADGER",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "FIG_BEAR",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "FIG_FOX",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "FIG_FROG",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "FIG_HARE",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "FIG_HEDGEHOG",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "FIG_HERON",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "FIG_OWL",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "FIG_RACCOON",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "FIG_SNAIL",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "FIREFLIES",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "FOUR_WINNERS",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "RING_IN",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "RING_OUT",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "STAR_OFFSET",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "STUMP_CENTRE",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "STUMP_FACE",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "STUMP_HEIGHTS",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "STUMP_RADIUS",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "STUMP_SHADOW",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "STUMP_TOP",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "STUMP_WIDTH",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "STUMP_X",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "THREE_WINNERS",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/ending.mjs",
+      "WHOLE",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/pause.mjs",
+      "AT_TABLE",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/pause.mjs",
+      "BEFORE_TABLE",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/pause.mjs",
+      "PAUSE_BUBBLE",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/pause.mjs",
+      "PAUSE_OWL",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/pause.mjs",
+      "PREVIOUS_PAGE_OFFSET",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/pause.mjs",
+      "TABLE_HISTORY",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudforest/managers/table/table-opening.mjs",
+      "STORAGE_EVENT",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "layout",
+      "src/cloudsunset/chronology/core.mjs",
+      "PARAM",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "leftovers",
+      "src/cloudforest/build/ladder-review.mjs",
+      "wrong",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "leftovers",
+      "src/cloudforest/build/rule-parameters.mjs",
+      "joker",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "leftovers",
+      "src/cloudforest/build/table-reviews.mjs",
+      "when8",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "leftovers",
+      "src/cloudforest/engine/questions/question-ledger.mjs",
+      "middle",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/build/site.mjs",
+      ".body[20].body.body[6].argument.expressions[2].right:3",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/build/site.mjs",
+      ".body[24].body.body[7].argument.expressions[2].right:3",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/check/interface-words/lexemes.mjs",
+      ".body[11].declaration.body.body[0].argument.arguments[1].body.body[1].declarations[0].init.consequent.test.right:1114111",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/check/interface-words/lexemes.mjs",
+      ".body[12].declaration.body.body[0].argument.arguments[1].body.body[1].declarations[0].init.consequent.test.left.right.right:1114111",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/check/interface-words/lexemes.mjs",
+      ".body[12].declaration.body.body[0].argument.arguments[1].body.body[1].declarations[0].init.consequent.test.right.argument.left.right:55296",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/check/interface-words/lexemes.mjs",
+      ".body[12].declaration.body.body[0].argument.arguments[1].body.body[1].declarations[0].init.consequent.test.right.argument.right.right:57343",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/check/leftovers.mjs",
+      ".body[15].body.body[6].body.body[4].body.body[2].expression.arguments[0].properties[2].value.expressions[1].arguments[1]:60",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/check/locales.mjs",
+      ".body[26].consequent.body[3].body.body[2].expression.arguments[0].expressions[0].arguments[1]:50",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/check/locales.mjs",
+      ".body[27].consequent.body[3].body.body[2].body.body[1].consequent.expression.arguments[0].expressions[2].arguments[1]:40",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/check/locales.mjs",
+      ".body[27].consequent.body[3].body.body[2].body.body[2].consequent.expression.arguments[0].expressions[3].arguments[1]:40",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/check/mentions.mjs",
+      ".body[15].body.body[3].body.body[0].consequent.expression.arguments[0].expressions[2].arguments[1]:90",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/check/mentions.mjs",
+      ".body[17].body.body[7].body.body[1].consequent.expression.arguments[0].expressions[2].arguments[1]:90",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/check/mentions.mjs",
+      ".body[17].body.body[7].body.body[2].consequent.expression.arguments[0].expressions[2].arguments[1]:90",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/look/frames-census.mjs",
+      ".body[19].body.body[11].body.body[1].body.body[4].expression.right.right:255",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/look/frames-census.mjs",
+      ".body[20].declaration.body.body[3].body.body[6].alternate.consequent.expression.arguments[0].expressions[1].callee.object.right:100",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/release/next-version.mjs",
+      ".body[15].body.body[6].consequent.body[0].expression.arguments[0].expressions[0].arguments[1]:8",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "scripts/test/report-run.mjs",
+      ".body[8].declaration.body.body[4].body.body[1].block.body[0].expression.arguments[1].properties[0].value:448",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "src/cloudforest/managers/scene/table-motion.mjs",
+      ".body[39].declaration.body.body[19].body.body[16].consequent.body[0].declarations[0].init.left:0.12",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "src/cloudforest/managers/scene/table-motion.mjs",
+      ".body[39].declaration.body.body[19].body.body[16].consequent.body[0].declarations[0].init.right.left.left:0.42",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "src/cloudforest/managers/scene/table-motion.mjs",
+      ".body[47].body.body[0].body.body[5].expression.arguments[1].elements[1].properties[1].value:0.5",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "src/cloudforest/managers/scene/table-motion.mjs",
+      ".body[49].declaration.body.body[10].argument.arguments[0].arguments[0].body.body[18].declarations[0].init.arguments[1].elements[1].properties[0].value:0.2",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "src/cloudforest/managers/scene/table-motion.mjs",
+      ".body[50].body.body[0].argument.elements[1].properties[0].value:0.5",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "src/cloudforest/managers/scene/table-motion.mjs",
+      ".body[50].body.body[0].argument.elements[2].properties[0].value:0.85",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/addresses/forest-board.mjs",
+      ".body[30].body.body[18].consequent.body[14].expression.arguments[1].arguments[0].body.right:0.02",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/addresses/forest.mjs",
+      ".body[124].declaration.body.body[14].expression.arguments[1].body.body[8].body.body[1].expression.arguments[0].left.right:0.1",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/addresses/forest.mjs",
+      ".body[124].declaration.body.body[14].expression.arguments[1].body.body[8].body.body[1].expression.arguments[0].right.right:0.001",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/addresses/forest.mjs",
+      ".body[124].declaration.body.body[8].expression.arguments[2].body.body[16].expression.arguments[1]:29000",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/addresses/forest.mjs",
+      ".body[124].declaration.body.body[8].expression.arguments[2].body.body[8].declarations[0].init.properties[2].value:29000",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/lib/browser.mjs",
+      ".body[39].body.body[1].block.body[0].expression.argument.arguments[0].body.body[2].expression.right.arguments[0].body.arguments[0].arguments[0].expressions[0].right:1000",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/lib/browser.mjs",
+      ".body[40].declaration.body.body[12].block.body[19].declarations[0].init.body.arguments[0].body.body[2].declarations[0].init.arguments[0].body.body[0].consequent.expression.arguments[0].arguments[0].expressions[1].right:1000",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/look/visibility-gate.test.mjs",
+      ".body[36].expression.arguments[1].body.body[1].declarations[0].init.expressions[0].arguments[2]:8",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/look/visibility-gate.test.mjs",
+      ".body[36].expression.arguments[1].body.body[1].declarations[0].init.expressions[1].arguments[2]:8",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/look/visibility-gate.test.mjs",
+      ".body[36].expression.arguments[1].body.body[2].declarations[0].init.expressions[0].arguments[2]:8",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/look/visibility-gate.test.mjs",
+      ".body[36].expression.arguments[1].body.body[2].declarations[0].init.expressions[1].arguments[2]:24",
+      "found by the parser reading; named by the source refactoring"
+    ]
+  ]
 }

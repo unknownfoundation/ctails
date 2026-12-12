@@ -1,28 +1,98 @@
 /* Sprites stay inside their own figure while the winner has room for the cheer. */
-@scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
-  .end-animated [data-cheers] .w-who { animation: award-cheer calc(var(--award-unit) * var(--award-length)) var(--e-out) calc(var(--award-unit) * var(--award-at)) both; }
-  .end-animated .end-arms-down { animation: end-arms-down var(--d-1) var(--e-out) calc(var(--award-unit) * var(--award-at)) both; }
-  .end-animated .end-arms-up { animation: end-arms-up var(--d-1) var(--e-out) calc(var(--award-unit) * var(--award-at)) both; }
-  .end-animated .podium-star { animation: end-star calc(var(--award-unit) * var(--award-length)) var(--e-out) calc(var(--award-unit) * var(--award-at)) both; }
-  .end-animated .w-ff { animation: end-firefly var(--d-3) var(--e-out) calc(var(--award-unit) * var(--award-at) + var(--d-stagger) * var(--firefly-step)) both; }
-  .end-animated [data-cheers] .w-all { animation: award-all calc(var(--award-unit) * var(--award-all-length)) var(--e-out) calc(var(--award-unit) * var(--award-all-at)) both; }
+@scope (
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	)
+) {
+	.end-animated [data-cheers] .w-who {
+		animation: award-cheer calc(var(--award-unit) * var(--award-length))
+			var(--e-out) calc(var(--award-unit) * var(--award-at)) both;
+	}
+	.end-animated .end-arms-down {
+		animation: end-arms-down var(--d-1) var(--e-out)
+			calc(var(--award-unit) * var(--award-at)) both;
+	}
+	.end-animated .end-arms-up {
+		animation: end-arms-up var(--d-1) var(--e-out)
+			calc(var(--award-unit) * var(--award-at)) both;
+	}
+	.end-animated .podium-star {
+		animation: end-star calc(var(--award-unit) * var(--award-length))
+			var(--e-out) calc(var(--award-unit) * var(--award-at)) both;
+	}
+	.end-animated .w-ff {
+		animation: end-firefly var(--d-3) var(--e-out)
+			calc(
+				var(--award-unit) *
+				var(--award-at) +
+				var(--d-stagger) *
+				var(--firefly-step)
+			)
+			both;
+	}
+	.end-animated [data-cheers] .w-all {
+		animation: award-all calc(var(--award-unit) * var(--award-all-length))
+			var(--e-out) calc(var(--award-unit) * var(--award-all-at)) both;
+	}
 }
-@keyframes award-cheer { 40% { transform: translateY(calc(var(--s-3) * -1)); } }
-@keyframes award-all { 35% { transform: translateY(calc(var(--s-1) * -1)); } }
-@keyframes end-arms-down { from { opacity: 1; } to { opacity: 0; } }
-@keyframes end-arms-up { from { opacity: 0; } }
-@keyframes end-firefly { from { opacity: 0; transform: translateY(var(--s-6)); } }
+@keyframes award-cheer {
+	40% {
+		transform: translateY(calc(var(--s-3) * -1));
+	}
+}
+@keyframes award-all {
+	35% {
+		transform: translateY(calc(var(--s-1) * -1));
+	}
+}
+@keyframes end-arms-down {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
+}
+@keyframes end-arms-up {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes end-firefly {
+	from {
+		opacity: 0;
+		transform: translateY(var(--s-6));
+	}
+}
 @keyframes end-star {
-  from { opacity: 0; transform: translateY(calc(var(--s-6) * -1)); }
-  36% { opacity: 1; transform: translateY(0); }
+	from {
+		opacity: 0;
+		transform: translateY(calc(var(--s-6) * -1));
+	}
+	36% {
+		opacity: 1;
+		transform: translateY(0);
+	}
 }
 
 @scope (:root[data-screen-class="phone"]) {
-  .end-animated [data-cheers] .w-who { transform-origin: center; transform-box: fill-box;
-    animation: winner-hop var(--winner-moment) var(--winner-curve) both; }
+	.end-animated [data-cheers] .w-who {
+		transform-origin: center;
+		transform-box: fill-box;
+		animation: winner-hop var(--winner-moment) var(--winner-curve) both;
+	}
 }
 @keyframes winner-hop {
-  30% { transform: translateY(calc(var(--winner-rise) * -1)) scale(var(--winner-grow)); }
-  55.56% { transform: none; }
-  75.56% { transform: translateY(calc(var(--winner-rise) / -2)); }
+	30% {
+		transform: translateY(calc(var(--winner-rise) * -1))
+			scale(var(--winner-grow));
+	}
+	55.56% {
+		transform: none;
+	}
+	75.56% {
+		transform: translateY(calc(var(--winner-rise) / -2));
+	}
 }

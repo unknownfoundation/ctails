@@ -40,7 +40,7 @@ The family template adds metadata to every page that requests no indexing, follo
 
 ## Shared Files
 
-The family holds assets, styles and browser behaviour used by more than one product, as well as its own drawings. The app manifest selects these files in build order. [Build Manifest](../repository/build.md#build-manifest)
+The family holds assets, styles and browser behaviour used by more than one product, as well as its own drawings. The app manifest selects these files in build order. [Build Manifest](../development/build.md#build-manifest)
 
 | Place in `src/shared/` | Holds |
 |---|---|

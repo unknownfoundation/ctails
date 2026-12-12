@@ -15,7 +15,7 @@ The register index supplies the opening day and the older fragments that still o
 | `register/schedules.json` | Schedule IDs, names and addresses in register order. | `schedules.schema.json` |
 | `about/site.json` | The site name, tagline, AWS links and bundled asset credits. | `site.schema.json` |
 
-[Dataset Fingerprint](../repository/conventions.md#dataset-fingerprint) explains the metadata delivered with the records. The [interface words reference](../family/locales.md) explains shared labels such as the maker credit. About takes its bundled asset credits from the About record.
+[Dataset Fingerprint](../family/composition.md#dataset-fingerprint) explains the metadata delivered with the records. The [interface words reference](../family/locales.md) explains shared labels such as the maker credit. About takes its bundled asset credits from the About record.
 
 ### Fields and Relations
 
@@ -56,4 +56,4 @@ Each link of an entry is named for what its page is, in one order for every entr
 | `announcement` | 6 | AWS announcement, with the day a person read it |
 | `related_announcement` | 7 | Further reading, with no read day |
 
-An entry whose page and another field would carry one name stops the build. The row’s field reference and the displayed field identify the local value even after sorting. [Page Marks](../repository/conventions.md#page-marks) explains how the page carries the reference.
+An entry whose page and another field would carry one name stops the build. The row’s field reference and the displayed field identify the local value even after sorting. [Page Marks](../family/composition.md#page-marks) explains how the page carries the reference.

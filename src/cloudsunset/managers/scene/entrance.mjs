@@ -10,12 +10,13 @@ let requestedDayIndex;
 let disc;
 
 const entered = () => {
-  root.classList.add("is-entered");
-  if (requestedDayIndex !== null) moveTo(requestedDayIndex);
+	root.classList.add("is-entered");
+	if (requestedDayIndex !== null) moveTo(requestedDayIndex);
 };
 
 export function bindEntrance() {
-  requestedDayIndex = dayOf(params.get(PARAM.walk));
-  disc = document.querySelector(SUN_DISC);
-  if (getComputedStyle(disc).animationName === "none") entered(); else disc.addEventListener("animationend", entered, { once: true });
+	requestedDayIndex = dayOf(params.get(PARAM.walk));
+	disc = document.querySelector(SUN_DISC);
+	if (getComputedStyle(disc).animationName === "none") entered();
+	else disc.addEventListener("animationend", entered, { once: true });
 }

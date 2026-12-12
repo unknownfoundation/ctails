@@ -1,14 +1,37 @@
 /* the masthead: the panel's head; on the home the heavy word in the sky's blue, and the logo's aerostat rises a
    little, once, as the page opens */
-.mh-large { margin: 0 0 var(--s-5); }
-.mh-large .mh-word { color: var(--c-sky-high); }
-.mh-large .mh-in:focus { outline: 0; }
-.masthead-aerostat { animation: masthead-aerostat-rise var(--d-5) var(--e-settle) var(--logo-start) both; }
+.mh-large {
+	margin: 0 0 var(--s-5);
+}
+.mh-large .mh-word {
+	color: var(--c-sky-high);
+}
+.mh-large .mh-in:focus {
+	outline: 0;
+}
+.masthead-aerostat {
+	animation: masthead-aerostat-rise var(--d-5) var(--e-settle) var(--logo-start)
+		both;
+}
 /* … and again at a press on the logo: the aerostat sinks to where it started and takes off again. The logo's feature
    gives .is-up once the first rise has ended (so the rise is never started twice) and .is-again for the length of a
    replay */
-.masthead-aerostat.is-up { animation: none; }
-.masthead-aerostat.is-again { animation: mh-again var(--d-6) var(--e-in-out); }
-.mh-small { margin: 0 0 var(--s-3); }
-@keyframes mh-again { 40% { transform: translateY(var(--mh-rise)); } }
-@keyframes masthead-aerostat-rise { from { transform: translateY(var(--mh-rise)); } }
+.masthead-aerostat.is-up {
+	animation: none;
+}
+.masthead-aerostat.is-again {
+	animation: mh-again var(--d-6) var(--e-in-out);
+}
+.mh-small {
+	margin: 0 0 var(--s-3);
+}
+@keyframes mh-again {
+	40% {
+		transform: translateY(var(--mh-rise));
+	}
+}
+@keyframes masthead-aerostat-rise {
+	from {
+		transform: translateY(var(--mh-rise));
+	}
+}

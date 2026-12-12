@@ -1,139 +1,158 @@
 // Cloud Forest cases for a creature's press: a press while its animation plays is ignored, and a press after it ends replays only that creature.
-import {resolveSourceUrl} from '../../lib/roots.mjs';
-import {runForestModules} from './module-probe.mjs';
-import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-
+import { resolveSourceUrl } from "../../lib/roots.mjs";
+import { runForestModules } from "./module-probe.mjs";
+// The VM probes exercise these modules with browser doubles.
+import "../../../src/cloudforest/managers/scene/creature-motion.mjs";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 
 function creatureTable({ motion = true, soundOn = true } = {}) {
-  class DrawingAnimation {
-    constructor() {
-      const { promise, resolve, reject } = Promise.withResolvers();
-      this.finished = promise;
-      this.finish = resolve;
-      this.cancel = reject;
-    }
-  }
+	class DrawingAnimation {
+		constructor() {
+			const { promise, resolve, reject } = Promise.withResolvers();
+			this.finished = promise;
+			this.finish = resolve;
+			this.cancel = reject;
+		}
+	}
 
-  function drawingOf(name, animatedPart) {
-    const creature = new EventTarget();
-    const drawing = new EventTarget();
-    const classes = new Set(['c-' + name]);
-    let animation;
-    creature.classList = {
-      contains: name => classes.has(name),
-      add(name) {
-        if (name === 'act' && !classes.has(name) && motion) animation = new DrawingAnimation();
-        classes.add(name);
-      },
-      remove: name => classes.delete(name),
-    };
-    drawing.getAnimations = () => classes.has('act') && animation ? [animation] : [];
-    return { creature, drawing, animatedPart, animation: () => animation };
-  }
+	function drawingOf(name, animatedPart) {
+		const creature = new EventTarget();
+		const drawing = new EventTarget();
+		const classes = new Set(["c-" + name]);
+		let animation;
+		creature.classList = {
+			contains: (name) => classes.has(name),
+			add(name) {
+				if (name === "act" && !classes.has(name) && motion)
+					animation = new DrawingAnimation();
+				classes.add(name);
+			},
+			remove: (name) => classes.delete(name),
+		};
+		drawing.getAnimations = () =>
+			classes.has("act") && animation ? [animation] : [];
+		return { creature, drawing, animatedPart, animation: () => animation };
+	}
 
-  const drawings = {
-    hedgehog: drawingOf('hedgehog', '.h-ball'),
-    mushroom: drawingOf('mushroom', '.c-body'),
-    owl: drawingOf('owl', '.c-body'),
-  };
-  const sounds = [];
-  let spoken = 0;
-  const table = {};
-  const creatures = Object.values(drawings);
-  runForestModules([resolveSourceUrl('src/cloudforest/managers/scene/creature-motion.mjs')],'\nbindCreatures();',{
-    table, playing:null, GAME:{ladder:'ladder'}, soundOn, onPageLayer() {}, onPageMainAction() {}, pageDocument: new EventTarget(),
-    CRITTER: '.critter', CSSAnimation: DrawingAnimation,
-    $$(selector, root) {
-      assert.equal(selector, '.critter');
-      assert.equal(root, table);
-      return creatures.map(({ creature }) => creature);
-    },
-    $(selector, creature) {
-      return creatures.find(row => row.creature === creature && row.animatedPart === selector)?.drawing;
-    },
-    play: sound => sounds.push(sound),
-    showTableSpeech: () => { spoken++; if (soundOn) sounds.push('critter'); },
-  });
-  return {
-    sounds,
-    spoken: () => spoken,
-    press: name => drawings[name].creature.dispatchEvent(new Event('click')),
-    animation: name => drawings[name].animation(),
-    isMoving: name => drawings[name].creature.classList.contains('act'),
-    async finish(name) {
-      drawings[name].animation().finish();
-      drawings[name].drawing.dispatchEvent(new Event('animationend'));
-    },
-    async cancel(name) {
-      const animation = drawings[name].animation();
-      animation.cancel(new Error('The drawing was hidden'));
-      drawings[name].drawing.dispatchEvent(new Event('animationcancel'));
-      await assert.rejects(animation.finished, /The drawing was hidden/);
-    },
-  };
+	const drawings = {
+		hedgehog: drawingOf("hedgehog", ".h-ball"),
+		mushroom: drawingOf("mushroom", ".c-body"),
+		owl: drawingOf("owl", ".c-body"),
+	};
+	const sounds = [];
+	let spoken = 0;
+	const table = {};
+	const creatures = Object.values(drawings);
+	runForestModules(
+		[resolveSourceUrl("src/cloudforest/managers/scene/creature-motion.mjs")],
+		"\nbindCreatures();",
+		{
+			table,
+			playing: null,
+			GAME: { ladder: "ladder" },
+			soundOn,
+			onPageLayer() {},
+			onPageMainAction() {},
+			pageDocument: new EventTarget(),
+			CRITTER: ".critter",
+			CSSAnimation: DrawingAnimation,
+			$$(selector, root) {
+				assert.equal(selector, ".critter");
+				assert.equal(root, table);
+				return creatures.map(({ creature }) => creature);
+			},
+			$(selector, creature) {
+				return creatures.find(
+					(row) => row.creature === creature && row.animatedPart === selector,
+				)?.drawing;
+			},
+			play: (sound) => sounds.push(sound),
+			showTableSpeech: () => {
+				spoken++;
+				if (soundOn) sounds.push("critter");
+			},
+		},
+	);
+	return {
+		sounds,
+		spoken: () => spoken,
+		press: (name) => drawings[name].creature.dispatchEvent(new Event("click")),
+		animation: (name) => drawings[name].animation(),
+		isMoving: (name) => drawings[name].creature.classList.contains("act"),
+		async finish(name) {
+			drawings[name].animation().finish();
+			drawings[name].drawing.dispatchEvent(new Event("animationend"));
+		},
+		async cancel(name) {
+			const animation = drawings[name].animation();
+			animation.cancel(new Error("The drawing was hidden"));
+			drawings[name].drawing.dispatchEvent(new Event("animationcancel"));
+			await assert.rejects(animation.finished, /The drawing was hidden/);
+		},
+	};
 }
 
-describe('Forest creature presses', () => {
-  for (const creature of ['hedgehog', 'mushroom', 'owl']) {
-    it(`a second ${creature} press leaves its animation and sound alone until it finishes`, async () => {
-      const table = creatureTable();
-      table.press(creature);
-      const first = table.animation(creature);
-      assert.ok(first);
-      table.press(creature);
-      assert.equal(table.animation(creature), first);
-      assert.deepEqual(table.sounds, ['critter']);
-      await table.finish(creature);
-      assert.equal(table.isMoving(creature), false);
-      table.press(creature);
-      assert.equal(table.isMoving(creature), true);
-      assert.notEqual(table.animation(creature), first);
-      assert.deepEqual(table.sounds, ['critter', 'critter']);
-    });
-  }
+describe("Forest creature presses", () => {
+	for (const creature of ["hedgehog", "mushroom", "owl"]) {
+		it(`a second ${creature} press leaves its animation and sound alone until it finishes`, async () => {
+			const table = creatureTable();
+			table.press(creature);
+			const first = table.animation(creature);
+			assert.ok(first);
+			table.press(creature);
+			assert.equal(table.animation(creature), first);
+			assert.deepEqual(table.sounds, ["critter"]);
+			await table.finish(creature);
+			assert.equal(table.isMoving(creature), false);
+			table.press(creature);
+			assert.equal(table.isMoving(creature), true);
+			assert.notEqual(table.animation(creature), first);
+			assert.deepEqual(table.sounds, ["critter", "critter"]);
+		});
+	}
 
-  it('a mushroom can move while the hedgehog is still curling', () => {
-    const table = creatureTable({ soundOn: false });
-    table.press('hedgehog');
-    const curl = table.animation('hedgehog');
-    assert.ok(curl);
-    table.press('mushroom');
-    assert.ok(table.animation('mushroom'));
-    assert.equal(table.animation('hedgehog'), curl);
-    assert.equal(table.isMoving('owl'), false);
-    assert.deepEqual(table.sounds, []);
-  });
+	it("a mushroom can move while the hedgehog is still curling", () => {
+		const table = creatureTable({ soundOn: false });
+		table.press("hedgehog");
+		const curl = table.animation("hedgehog");
+		assert.ok(curl);
+		table.press("mushroom");
+		assert.ok(table.animation("mushroom"));
+		assert.equal(table.animation("hedgehog"), curl);
+		assert.equal(table.isMoving("owl"), false);
+		assert.deepEqual(table.sounds, []);
+	});
 
-  it('only clicking the owl repeats its speech once per showing (OX.23)', async () => {
-    const table = creatureTable();
-    table.press('hedgehog');
-    table.press('mushroom');
-    assert.equal(table.spoken(),0);
-    table.press('owl');
-    table.press('owl');
-    assert.equal(table.spoken(),1);
-    await table.finish('owl');
-    table.press('owl');
-    assert.equal(table.spoken(),2);
-  });
+	it("only clicking the owl repeats its speech once per showing (OX.23)", async () => {
+		const table = creatureTable();
+		table.press("hedgehog");
+		table.press("mushroom");
+		assert.equal(table.spoken(), 0);
+		table.press("owl");
+		table.press("owl");
+		assert.equal(table.spoken(), 1);
+		await table.finish("owl");
+		table.press("owl");
+		assert.equal(table.spoken(), 2);
+	});
 
-  it('a cancelled movement releases the creature for another press', async () => {
-    const table = creatureTable();
-    table.press('mushroom');
-    const first = table.animation('mushroom');
-    assert.ok(first);
-    await table.cancel('mushroom');
-    assert.equal(table.isMoving('mushroom'), false);
-    table.press('mushroom');
-    assert.notEqual(table.animation('mushroom'), first);
-  });
+	it("a cancelled movement releases the creature for another press", async () => {
+		const table = creatureTable();
+		table.press("mushroom");
+		const first = table.animation("mushroom");
+		assert.ok(first);
+		await table.cancel("mushroom");
+		assert.equal(table.isMoving("mushroom"), false);
+		table.press("mushroom");
+		assert.notEqual(table.animation("mushroom"), first);
+	});
 
-  it('a press with motion disabled leaves the creature ready for the next press', () => {
-    const table = creatureTable({ motion: false });
-    table.press('mushroom');
-    assert.equal(table.isMoving('mushroom'), false);
-    table.press('mushroom');
-    assert.deepEqual(table.sounds, ['critter', 'critter']);
-  });
+	it("a press with motion disabled leaves the creature ready for the next press", () => {
+		const table = creatureTable({ motion: false });
+		table.press("mushroom");
+		assert.equal(table.isMoving("mushroom"), false);
+		table.press("mushroom");
+		assert.deepEqual(table.sounds, ["critter", "critter"]);
+	});
 });

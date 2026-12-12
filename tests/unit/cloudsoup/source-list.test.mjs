@@ -1,68 +1,116 @@
 // The list at the foot of a card names each page it stands on once, by its full address.
-import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-import { renderSourceList as sourceList } from '../../../src/cloudsoup/views/reference/source-list.mjs';
-import { collapse, parse, textOf, walk } from '../../../scripts/check/html.mjs';
-import { findAddressPathProblem } from '../../../scripts/check/texts/address-path.mjs';
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { renderSourceList as sourceList } from "../../../src/cloudsoup/views/reference/source-list.mjs";
+import { collapse, parse, textOf, walk } from "../../../scripts/check/html.mjs";
+import { findAddressPathProblem } from "../../../scripts/check/texts/address-path.mjs";
 
-const GUIDE = 'https://docs.aws.amazon.com/example/latest/guide/guide.html';
-const LIMITS = 'https://docs.aws.amazon.com/example/latest/guide/limits.html';
-const PRICING = 'https://docs.aws.amazon.com/example/latest/guide/pricing.html';
-const OWNER = 'made-up-service';
+const GUIDE = "https://docs.aws.amazon.com/example/latest/guide/guide.html";
+const LIMITS = "https://docs.aws.amazon.com/example/latest/guide/limits.html";
+const PRICING = "https://docs.aws.amazon.com/example/latest/guide/pricing.html";
+const OWNER = "made-up-service";
 
-const entriesOf = markup => [...walk(parse(markup))].filter(node => node.name === 'li');
-const linkOf = entry => [...walk(entry)].find(node => node.name === 'a');
+const entriesOf = (markup) =>
+	[...walk(parse(markup))].filter((node) => node.name === "li");
+const linkOf = (entry) => [...walk(entry)].find((node) => node.name === "a");
 
-describe('sourceList', () => {
-  it('lists the pages in the order the card first stands on them, each once', () => {
-    const entries = entriesOf(sourceList([PRICING, GUIDE, PRICING, LIMITS + '#quotas', GUIDE, LIMITS + '#request-limits'], OWNER));
-    assert.deepEqual(entries.map(entry => linkOf(entry).attributes.href), [PRICING, GUIDE, LIMITS]);
-  });
+describe("sourceList", () => {
+	it("lists the pages in the order the card first stands on them, each once", () => {
+		const entries = entriesOf(
+			sourceList(
+				[
+					PRICING,
+					GUIDE,
+					PRICING,
+					LIMITS + "#quotas",
+					GUIDE,
+					LIMITS + "#request-limits",
+				],
+				OWNER,
+			),
+		);
+		assert.deepEqual(
+			entries.map((entry) => linkOf(entry).attributes.href),
+			[PRICING, GUIDE, LIMITS],
+		);
+	});
 
-  it('L4 numbers each full address and opens its full page in a new tab', () => {
-    const markup = sourceList([GUIDE, LIMITS + '#quotas'], OWNER);
-    const entries = entriesOf(markup);
-    assert.deepEqual(entries.map(entry => textOf(linkOf(entry)).trim()), [GUIDE, LIMITS]);
-    assert.ok(entries.every(entry => linkOf(entry).attributes.target === '_blank' && linkOf(entry).attributes.rel.includes('noopener')));
-    assert.equal([...walk(parse(markup))].some(node => node.name === 'ol'), true);
-    assert.ok(!markup.includes('href="#'));
-  });
+	it("L4 numbers each full address and opens its full page in a new tab", () => {
+		const markup = sourceList([GUIDE, LIMITS + "#quotas"], OWNER);
+		const entries = entriesOf(markup);
+		assert.deepEqual(
+			entries.map((entry) => textOf(linkOf(entry)).trim()),
+			[GUIDE, LIMITS],
+		);
+		assert.ok(
+			entries.every(
+				(entry) =>
+					linkOf(entry).attributes.target === "_blank" &&
+					linkOf(entry).attributes.rel.includes("noopener"),
+			),
+		);
+		assert.equal(
+			[...walk(parse(markup))].some((node) => node.name === "ol"),
+			true,
+		);
+		assert.ok(!markup.includes('href="#'));
+	});
 
-  it('F3 uses the family source address with path breaks and a terminal sibling glyph', () => {
-    const [entry] = entriesOf(sourceList([GUIDE], OWNER));
-    const [address, glyph] = linkOf(entry).children;
-    assert.equal(textOf(address), GUIDE);
-    assert.ok(address.children.some(node => node.name === 'wbr'));
-    assert.equal(glyph.name, 'svg');
-  });
+	it("F3 uses the family source address with path breaks and a terminal sibling glyph", () => {
+		const [entry] = entriesOf(sourceList([GUIDE], OWNER));
+		const [address, glyph] = linkOf(entry).children;
+		assert.equal(textOf(address), GUIDE);
+		assert.ok(address.children.some((node) => node.name === "wbr"));
+		assert.equal(glyph.name, "svg");
+	});
 
-  it('L4a distinguishes sources with identical filenames by their full addresses', () => {
-    const fromFirstGuide = 'https://docs.aws.amazon.com/example/latest/guide/welcome.html';
-    const fromSecondGuide = 'https://docs.aws.amazon.com/example/latest/reference/welcome.html';
-    const links = entriesOf(sourceList([fromFirstGuide, fromSecondGuide, GUIDE], OWNER)).map(linkOf);
-    assert.deepEqual(links.map(link => textOf(link).trim()), [fromFirstGuide, fromSecondGuide, GUIDE]);
-    assert.deepEqual(links.map(link => link.attributes.href), [fromFirstGuide, fromSecondGuide, GUIDE]);
-    for (const link of links) assert.equal(findAddressPathProblem(link, collapse(textOf(link))), null);
-  });
+	it("L4a distinguishes sources with identical filenames by their full addresses", () => {
+		const fromFirstGuide =
+			"https://docs.aws.amazon.com/example/latest/guide/welcome.html";
+		const fromSecondGuide =
+			"https://docs.aws.amazon.com/example/latest/reference/welcome.html";
+		const links = entriesOf(
+			sourceList([fromFirstGuide, fromSecondGuide, GUIDE], OWNER),
+		).map(linkOf);
+		assert.deepEqual(
+			links.map((link) => textOf(link).trim()),
+			[fromFirstGuide, fromSecondGuide, GUIDE],
+		);
+		assert.deepEqual(
+			links.map((link) => link.attributes.href),
+			[fromFirstGuide, fromSecondGuide, GUIDE],
+		);
+		for (const link of links)
+			assert.equal(findAddressPathProblem(link, collapse(textOf(link))), null);
+	});
 
-  it('marks each link as showing the path of its own address, which the checks hold to its href', () => {
-    const entries = entriesOf(sourceList([GUIDE, LIMITS + '#quotas'], OWNER));
-    assert.equal(entries.length, 2);
-    for (const entry of entries) {
-      const link = linkOf(entry);
-      assert.equal(link.attributes.class, 'source-list-link');
-      assert.ok('data-address-path' in link.attributes, link.attributes.href);
-      assert.equal(findAddressPathProblem(link, collapse(textOf(link))), null, link.attributes.href);
-    }
-  });
+	it("marks each link as showing the path of its own address, which the checks hold to its href", () => {
+		const entries = entriesOf(sourceList([GUIDE, LIMITS + "#quotas"], OWNER));
+		assert.equal(entries.length, 2);
+		for (const entry of entries) {
+			const link = linkOf(entry);
+			assert.equal(link.attributes.class, "source-list-link");
+			assert.ok("data-address-path" in link.attributes, link.attributes.href);
+			assert.equal(
+				findAddressPathProblem(link, collapse(textOf(link))),
+				null,
+				link.attributes.href,
+			);
+		}
+	});
 
-  it('is the section named by the owner\'s id, headed by the word for AWS sources', () => {
-    const [section] = [...walk(parse(sourceList([GUIDE], OWNER)))].filter(node => node.name === 'section');
-    assert.equal(section.attributes.id, OWNER + '--sources');
-    assert.equal(textOf([...walk(section)].find(node => node.name === 'h2')).trim(), 'AWS sources');
-  });
+	it("is the section named by the owner's id, headed by the word for AWS sources", () => {
+		const [section] = [...walk(parse(sourceList([GUIDE], OWNER)))].filter(
+			(node) => node.name === "section",
+		);
+		assert.equal(section.attributes.id, OWNER + "--sources");
+		assert.equal(
+			textOf([...walk(section)].find((node) => node.name === "h2")).trim(),
+			"AWS sources",
+		);
+	});
 
-  it('draws nothing for a card that records no page', () => {
-    assert.equal(sourceList([], OWNER), '');
-  });
+	it("draws nothing for a card that records no page", () => {
+		assert.equal(sourceList([], OWNER), "");
+	});
 });

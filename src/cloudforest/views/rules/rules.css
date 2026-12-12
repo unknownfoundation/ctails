@@ -1,88 +1,204 @@
 .rules {
-  --dialog-sheet-width: var(--rules-w);
-  --dialog-sheet-inset: var(--s-4);
-  --rule-type: var(--t-1);
-  --rule-margin: var(--s-8);
-  --rule-column-gap: var(--s-3);
-  --rule-card-width: var(--rules-card-phone);
-  /* every card a rule line shows, a face or a back in a fan, is one card size, so the pictures read as one set */
-  --rule-back-width: var(--rule-card-width);
+	--dialog-sheet-width: var(--rules-w);
+	--dialog-sheet-inset: var(--s-4);
+	--rule-type: var(--t-1);
+	--rule-margin: var(--s-8);
+	--rule-column-gap: var(--s-3);
+	--rule-card-width: var(--rules-card-phone);
+	/* every card a rule line shows, a face or a back in a fan, is one card size, so the pictures read as one set */
+	--rule-back-width: var(--rule-card-width);
 }
 
 .r-body {
-  font: var(--rule-type)/var(--lh-text) var(--text);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-color: var(--paper-edge) var(--paper-d);
-  padding-block-end: var(--s-4);
+	font: var(--rule-type) / var(--lh-text) var(--text);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-color: var(--paper-edge) var(--paper-d);
+	padding-block-end: var(--s-4);
 }
-.r-body:focus-visible { outline-offset: calc(-1 * var(--focus-w)); }
-.rules .r-lead { margin-block-end: var(--s-3); font-weight: 700; }
+.r-body:focus-visible {
+	outline-offset: calc(-1 * var(--focus-w));
+}
+.rules .r-lead {
+	margin-block-end: var(--s-3);
+	font-weight: 700;
+}
 
-.r-sections { display: grid; gap: var(--s-5); }
-.r-sections section { display: grid; gap: var(--s-2); }
-.r-sections h3 { font: 700 var(--t-3)/var(--lh-tight) var(--display); }
-.r-sections ul { display: grid; gap: var(--s-2); margin: 0; padding-inline-start: calc(var(--s-4) + var(--s-1)); }
-.r-sections li { display: flow-root list-item; }
-.r-sections li::marker { color: var(--green-d); }
-.r-sections li:has(> .rule-picture) { display: flow-root; }
-.rule-copy { display: block; }
-.rule-picture + .rule-copy { margin-inline-start: calc(var(--rule-margin) + var(--rule-column-gap)); }
-.rule-picture {
-  float: inline-start;
-  display: grid;
-  justify-items: center;
-  inline-size: var(--rule-margin);
-  max-inline-size: 100%;
-  margin-inline-end: var(--rule-column-gap);
-  --cw: var(--rule-card-width);
-  --rule-corner-type: calc(var(--cw) * .26);
+.r-sections {
+	display: grid;
+	gap: var(--s-5);
 }
-.rule-deck-example { display: flex; max-inline-size: 100%; }
+.r-sections section {
+	display: grid;
+	gap: var(--s-2);
+}
+.r-sections h3 {
+	font: 700 var(--t-3) / var(--lh-tight) var(--display);
+}
+.r-sections ul {
+	display: grid;
+	gap: var(--s-2);
+	margin: 0;
+	padding-inline-start: calc(var(--s-4) + var(--s-1));
+}
+.r-sections li {
+	display: flow-root list-item;
+}
+.r-sections li::marker {
+	color: var(--green-d);
+}
+.r-sections li:has(> .rule-picture) {
+	display: flow-root;
+}
+.rule-copy {
+	display: block;
+}
+.rule-picture + .rule-copy {
+	margin-inline-start: calc(var(--rule-margin) + var(--rule-column-gap));
+}
+.rule-picture {
+	float: inline-start;
+	display: grid;
+	justify-items: center;
+	inline-size: var(--rule-margin);
+	max-inline-size: 100%;
+	margin-inline-end: var(--rule-column-gap);
+	--cw: var(--rule-card-width);
+	--rule-corner-type: calc(var(--cw) * 0.26);
+}
+.rule-deck-example {
+	display: flex;
+	max-inline-size: 100%;
+}
 /* A picture card is a few times smaller than a table card, so its corner follows its own width: the rim (5%) and the field's
    corner (6%) together, or the table's fixed corner would round past the field and leave the field's corners standing out. */
-.rule-picture .card { border-radius: calc(var(--cw) * .11); }
-.rule-deck-example .cb { inline-size: var(--rule-back-width); min-inline-size: 0; flex: none; border-radius: calc(var(--rule-back-width) * .11); }
-.rule-deck-example .cb + .cb { margin-inline-start: calc((var(--rule-margin) - var(--rule-back-width)) / (var(--rule-backs) - 1) - var(--rule-back-width)); }
-.rule-levels { display: grid; justify-items: center; }
-.rule-levels > * + * { margin-block-start: calc(var(--cw) * -0.96); }
-.rule-picture :is(.card, .cb, .corner, .field, svg, img) { box-shadow: none; filter: none; }
+.rule-picture .card {
+	border-radius: calc(var(--cw) * 0.11);
+}
+.rule-deck-example .cb {
+	inline-size: var(--rule-back-width);
+	min-inline-size: 0;
+	flex: none;
+	border-radius: calc(var(--rule-back-width) * 0.11);
+}
+.rule-deck-example .cb + .cb {
+	margin-inline-start: calc(
+		(var(--rule-margin) - var(--rule-back-width)) /
+		(var(--rule-backs) - 1) -
+		var(--rule-back-width)
+	);
+}
+.rule-levels {
+	display: grid;
+	justify-items: center;
+}
+.rule-levels > * + * {
+	margin-block-start: calc(var(--cw) * -0.96);
+}
+.rule-picture :is(.card, .cb, .corner, .field, svg, img) {
+	box-shadow: none;
+	filter: none;
+}
 .rule-picture .card .corner {
-  inset: var(--surface-hair) auto auto var(--surface-hair);
-  padding-inline: var(--surface-hair);
-  font-size: var(--rule-corner-type);
+	inset: var(--surface-hair) auto auto var(--surface-hair);
+	padding-inline: var(--surface-hair);
+	font-size: var(--rule-corner-type);
 }
 /* Keep the rank beside the effect in the reading, where the corner explains the card. */
-.rule-picture .last-card-face .corner .rk { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; }
-.rule-picture .last-card-face:has(.effect-corner) .corner { grid-auto-flow: column; }
-.rule-picture .last-card-face[data-kind="joker"]:not(:has(.effect-corner)) .rk { grid-column: span 2; }
+.rule-picture .last-card-face .corner .rk {
+	position: static;
+	inline-size: auto;
+	block-size: auto;
+	overflow: visible;
+	clip-path: none;
+}
+.rule-picture .last-card-face:has(.effect-corner) .corner {
+	grid-auto-flow: column;
+}
+.rule-picture .last-card-face[data-kind="joker"]:not(:has(.effect-corner)) .rk {
+	grid-column: span 2;
+}
 /* a joker that shows the suit to follow has a tall corner: its art stands in the middle of the room below that corner */
-.rule-picture .last-card-face[data-kind="joker"]:has(.corner .sign) .field { justify-content: center; padding-block-start: 52cqw; }
-.rule-picture .effect-corner .effect-sign { inline-size: 1cap; block-size: 1cap; }
-.rule-picture .effect-corner .effect-sign[data-effect="joker"] { inline-size: var(--rule-corner-type); block-size: var(--rule-corner-type); }
-.rule-picture .last-card-face .field .art { inline-size: var(--art-size); block-size: var(--art-size); }
-.rule-picture .follow-mark { inline-size: var(--s-3); inset: var(--surface-hair) var(--surface-hair) auto auto; }
-.rule-empty-card { inline-size: var(--cw); aspect-ratio: 1 / var(--card-height-share); color: var(--paper-edge); }
+.rule-picture .last-card-face[data-kind="joker"]:has(.corner .sign) .field {
+	justify-content: center;
+	padding-block-start: 52cqw;
+}
+.rule-picture .effect-corner .effect-sign {
+	inline-size: 1cap;
+	block-size: 1cap;
+}
+.rule-picture .effect-corner .effect-sign[data-effect="joker"] {
+	inline-size: var(--rule-corner-type);
+	block-size: var(--rule-corner-type);
+}
+.rule-picture .last-card-face .field .art {
+	inline-size: var(--art-size);
+	block-size: var(--art-size);
+}
+.rule-picture .follow-mark {
+	inline-size: var(--s-3);
+	inset: var(--surface-hair) var(--surface-hair) auto auto;
+}
+.rule-empty-card {
+	inline-size: var(--cw);
+	aspect-ratio: 1 / var(--card-height-share);
+	color: var(--paper-edge);
+}
 /* a seat's list of services, drawn as its plate draws it, at the reading margin's height */
 /* two service icons side by side, together as wide as the picture column, so they never reach the words */
-.rule-service-list { display: flex; gap: var(--s-1); }
-.rule-service-list .ib { padding: 0; background: none; }
-.rule-service-list .ib img { inline-size: calc((var(--rule-margin) - var(--s-1)) / 2); block-size: auto; }
+.rule-service-list {
+	display: flex;
+	gap: var(--s-1);
+}
+.rule-service-list .ib {
+	padding: 0;
+	background: none;
+}
+.rule-service-list .ib img {
+	inline-size: calc((var(--rule-margin) - var(--s-1)) / 2);
+	block-size: auto;
+}
 
-@scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
-  .rules {
-    --dialog-sheet-inset: var(--s-5);
-    --rule-type: var(--rules-desktop-type);
-    --rule-column-gap: var(--s-4);
-    --rule-card-width: var(--s-7);
-  }
-  .r-body { padding-block-end: var(--s-5); }
+@scope (
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	)
+) {
+	.rules {
+		--dialog-sheet-inset: var(--s-5);
+		--rule-type: var(--rules-desktop-type);
+		--rule-column-gap: var(--s-4);
+		--rule-card-width: var(--s-7);
+	}
+	.r-body {
+		padding-block-end: var(--s-5);
+	}
 }
 /* a seat's climb as its plate shows it: the gold of the rungs climbed on its track, the track outlined so it shows on any ground */
-.rule-rungs { display: block; inline-size: 100%; block-size: var(--bar-h); margin-block-start: var(--s-2); border-radius: var(--r-round); background: var(--night-deep);
-  box-shadow: inset 0 0 0 var(--surface-hair) var(--ink-muted); overflow: hidden; }
-.rule-rungs > span { display: block; inline-size: 60%; block-size: 100%; border-radius: var(--r-round); background: var(--gold); }
+.rule-rungs {
+	display: block;
+	inline-size: 100%;
+	block-size: var(--bar-h);
+	margin-block-start: var(--s-2);
+	border-radius: var(--r-round);
+	background: var(--night-deep);
+	box-shadow: inset 0 0 0 var(--surface-hair) var(--ink-muted);
+	overflow: hidden;
+}
+.rule-rungs > span {
+	display: block;
+	inline-size: 60%;
+	block-size: 100%;
+	border-radius: var(--r-round);
+	background: var(--gold);
+}
 
-.collect-list-choice { display: block; }
+.collect-list-choice {
+	display: block;
+}
 .collect-list-choice:not(:target) + .r-body,
-.rules-page:has(.collect-list-choice:target) [data-collect-default] { display: none; }
+.rules-page:has(.collect-list-choice:target) [data-collect-default] {
+	display: none;
+}

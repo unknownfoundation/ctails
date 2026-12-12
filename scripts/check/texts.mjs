@@ -44,20 +44,31 @@
 // texts/sites.json sets the product scope. An empty list runs the planted cases alone.
 //
 //   node scripts/check/texts.mjs [<site>] [--dry] [--root=<folder>]
-import { allowedRows } from './texts/allowed.mjs';
-import { only } from './lib.mjs';
-import { runBuilt } from './built.mjs';
-import { judge, staleRows } from './texts/judge.mjs';
-import { PLANTS } from './texts/plants.mjs';
-import { partMarkup } from './texts/parts.mjs';
+import { allowedRows } from "./texts/allowed.mjs";
+import { only } from "./lib.mjs";
+import { runBuilt } from "./built.mjs";
+import { judge, staleRows } from "./texts/judge.mjs";
+import { PLANTS } from "./texts/plants.mjs";
+import { partMarkup } from "./texts/parts.mjs";
 
 const allowed = allowedRows();
 
 runBuilt({
-  check: 'texts',
-  plants: PLANTS,
-  partMarkup,
-  judge: (input) => judge({ allowed, ...input }),
-  units: [['text nodes', 'the pages of a held site hold no visible text'], ['marked elements', 'the pages of a held site hold no element marked data-label, data-field or data-supplement'], ['computed dates']],
-  after: (results) => staleRows(allowed.filter(row => !only || row.site === only), new Set(results.flatMap((result) => [...result.used]))),
+	check: "texts",
+	plants: PLANTS,
+	partMarkup,
+	judge: (input) => judge({ allowed, ...input }),
+	units: [
+		["text nodes", "the pages of a held site hold no visible text"],
+		[
+			"marked elements",
+			"the pages of a held site hold no element marked data-label, data-field or data-supplement",
+		],
+		["computed dates"],
+	],
+	after: (results) =>
+		staleRows(
+			allowed.filter((row) => !only || row.site === only),
+			new Set(results.flatMap((result) => [...result.used])),
+		),
 });

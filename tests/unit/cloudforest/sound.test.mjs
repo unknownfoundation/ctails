@@ -1,107 +1,239 @@
 // Forest browser actions trigger a scheduled score. The audio nodes record calls without a speaker.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
-import {runForestModules} from './module-probe.mjs';
-import { CONFIG as sharedConfig, DECK } from '../../../src/cloudforest/build/config.mjs';
-import {createTableEngine as tableEngine} from '../../../src/cloudforest/engine/table.mjs';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { it } from 'node:test';
-import { runInNewContext } from 'node:vm';
-import { soundScript } from '../../../scripts/build/sound.mjs';
-import {lastCardGame} from '../../../src/cloudforest/engine/games/scheduled-rules.mjs';
-import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
-import { findGameRules as rules } from '../../../src/cloudforest/build/rules.mjs';
-import {dealFlights} from './deal-flights.mjs';
-import { card, makeSeats } from './fixtures.mjs';
+import { resolveSourceUrl } from "../../lib/roots.mjs";
+import { runForestModules } from "./module-probe.mjs";
+// The VM probe exercises these modules with browser and audio doubles.
+import "../../../src/cloudforest/managers/table/sound-cues.mjs";
+import "../../../src/cloudforest/managers/scene/table-motion.mjs";
+import {
+	CONFIG as sharedConfig,
+	DECK,
+} from "../../../src/cloudforest/build/config.mjs";
+import { createTableEngine as tableEngine } from "../../../src/cloudforest/engine/table.mjs";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { it } from "node:test";
+import { runInNewContext } from "node:vm";
+import { soundScript } from "../../../scripts/build/sound.mjs";
+import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
+import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
+import { findGameRules as rules } from "../../../src/cloudforest/build/rules.mjs";
+import { dealFlights } from "./deal-flights.mjs";
+import { card, makeSeats } from "./fixtures.mjs";
 
-const config = JSON.parse(readFileSync(resolveSourceUrl('src/cloudforest/config/sounds.json')));
+const config = JSON.parse(
+	readFileSync(resolveSourceUrl("src/cloudforest/config/sounds.json")),
+);
 
 function playToAnEmptyHand() {
-  const cards=Array.from({length:8},(_,index)=>card('card-'+index,{band:index<5?'ace':'middle'}));
-  const seats=makeSeats(2);
-  const rule={...rules('last-card'),id:'last-card',enabled:true,handSize:1};
-  const shared={...sharedConfig,deck:DECK,handSize:1,timer:{...sharedConfig.timer,choices:[180],signals:[60,30,10]}};
-  const engine=tableEngine({cards,areaOrder:['one'],game:lastCardGame,rule,shared,seeded,fingerprint:'fixture'});
-  let {table,events}=engine.start({game:'last-card',seats,way:'aloud',answerSeconds:180},{seed:7,now:0,tableId:'sound'});
-  const dealt=events.filter(event=>event.type==='cardDealt').map(event=>event.id);
-  assert.equal(dealt.length,2);
-  while(!table.endReason){
-    const actions=engine.legalActions(table);
-    const action=['draw','play','show','mark','next','remove','nameSuit'].map(type=>
-      actions.find(a=>a.type===type && (type!=='mark' || a.outcome==='right'))).find(Boolean);
-    assert.ok(action,table.phase);
-    ({table,events}=engine.step(table,{...action,tableId:table.tableId,revision:table.revision,now:0}));
-    assert.ok(table.completedTurns<=seats.length);
-  }
-  assert.equal(events.filter(event=>event.type==='ended').length,1);
-  assert.equal(table.report.reason,'empty-hand');
-  return {dealt,standings:table.report.places};
+	const cards = Array.from({ length: 8 }, (_, index) =>
+		card("card-" + index, { band: index < 5 ? "ace" : "middle" }),
+	);
+	const seats = makeSeats(2);
+	const rule = {
+		...rules("last-card"),
+		id: "last-card",
+		enabled: true,
+		handSize: 1,
+	};
+	const shared = {
+		...sharedConfig,
+		deck: DECK,
+		handSize: 1,
+		timer: { ...sharedConfig.timer, choices: [180], signals: [60, 30, 10] },
+	};
+	const engine = tableEngine({
+		cards,
+		areaOrder: ["one"],
+		game: lastCardGame,
+		rule,
+		shared,
+		seeded,
+		fingerprint: "fixture",
+	});
+	let { table, events } = engine.start(
+		{ game: "last-card", seats, way: "aloud", answerSeconds: 180 },
+		{ seed: 7, now: 0, tableId: "sound" },
+	);
+	const dealt = events
+		.filter((event) => event.type === "cardDealt")
+		.map((event) => event.id);
+	assert.equal(dealt.length, 2);
+	while (!table.endReason) {
+		const actions = engine.legalActions(table);
+		const action = [
+			"draw",
+			"play",
+			"show",
+			"mark",
+			"next",
+			"remove",
+			"nameSuit",
+		]
+			.map((type) =>
+				actions.find(
+					(a) => a.type === type && (type !== "mark" || a.outcome === "right"),
+				),
+			)
+			.find(Boolean);
+		assert.ok(action, table.phase);
+		({ table, events } = engine.step(table, {
+			...action,
+			tableId: table.tableId,
+			revision: table.revision,
+			now: 0,
+		}));
+		assert.ok(table.completedTurns <= seats.length);
+	}
+	assert.equal(events.filter((event) => event.type === "ended").length, 1);
+	assert.equal(table.report.reason, "empty-hand");
+	return { dealt, standings: table.report.places };
 }
 
 function score({ muted, dealt = [] }) {
-  const events = [];
-  const param = () => ({ setValueAtTime() {}, exponentialRampToValueAtTime() {} });
-  const node = () => ({ connect() {}, stop() {} });
-  class AudioContext {
-    currentTime = 2;
-    sampleRate = 80;
-    state = 'running';
-    destination = {};
-    createDynamicsCompressor() { return { ...node(), threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() }; }
-    createGain() { return { ...node(), gain: param() }; }
-    createBuffer(_channels, length) { return { getChannelData: () => new Float32Array(length) }; }
-    createBiquadFilter() {
-      const frequency = param();
-      const filter = { ...node(), frequency, Q: param() };
-      Object.defineProperty(frequency, 'value', { set: pitch => {
-        if (filter.type === 'bandpass') events.push(['band', pitch]);
-      } });
-      return filter;
-    }
-    createBufferSource() { return { ...node(), start: when => events.push(['noise', when]) }; }
-    createOscillator() {
-      return { ...node(), frequency: { ...param(), setValueAtTime: pitch => events.push(['pitch', pitch]) },
-        start: when => events.push(['tone', when]) };
-    }
-  }
-  const timers = new Map();
-  let timerId = 0;
-  const tick = 0;
-  const flights=dealFlights({hands:dealt.map(id=>({id}))});
-  const window = { AudioContext, matchMedia: () => ({ matches:false }), clearTimeout: id => timers.delete(id), setTimeout(callback, delay) {
-    const id = ++timerId;
-    timers.set(id, { callback, at: tick + delay });
-    return id;
-  } };
-  const document = { documentElement: {}, querySelector: () => null, addEventListener() {} };
-  const settings = config;
-  const context = { ...flights, window, document, pageDocument: document, URLSearchParams,
-    dealt,
-    showPartError:error=>{throw error;},
-    localStorage: { getItem: () => muted ? 'off' : null }, location: { search: '' },
-    getComputedStyle: () => ({ getPropertyValue: token => settings.lengths?.[token] ?? '10ms' }), Math: Object.create(Math),
-    shown: () => true, readMilliseconds: () => 100, RULES_DEPARTURE: 'forestRulesTable',
-  };
-  context.Math.random = () => 0.75;
-  runForestModules(["managers/table/sound-cues.mjs","managers/scene/table-motion.mjs"],'',context, {before:soundScript({ title: 'Fixture score', from: 'Forest', settings, api: 'forestSound' })});
-  return {
-    deal() { runInNewContext('audio(); moveToSlots(dealt,"deal").catch(showPartError)', context); return events.splice(0); },
-    cue(name, after) { window.CTales.forestSound.play(name, after); return events.splice(0); },
-  };
+	const events = [];
+	const param = () => ({
+		setValueAtTime() {},
+		exponentialRampToValueAtTime() {},
+	});
+	const node = () => ({ connect() {}, stop() {} });
+	class AudioContext {
+		currentTime = 2;
+		sampleRate = 80;
+		state = "running";
+		destination = {};
+		createDynamicsCompressor() {
+			return {
+				...node(),
+				threshold: param(),
+				knee: param(),
+				ratio: param(),
+				attack: param(),
+				release: param(),
+			};
+		}
+		createGain() {
+			return { ...node(), gain: param() };
+		}
+		createBuffer(_channels, length) {
+			return { getChannelData: () => new Float32Array(length) };
+		}
+		createBiquadFilter() {
+			const frequency = param();
+			const filter = { ...node(), frequency, Q: param() };
+			Object.defineProperty(frequency, "value", {
+				set: (pitch) => {
+					if (filter.type === "bandpass") events.push(["band", pitch]);
+				},
+			});
+			return filter;
+		}
+		createBufferSource() {
+			return { ...node(), start: (when) => events.push(["noise", when]) };
+		}
+		createOscillator() {
+			return {
+				...node(),
+				frequency: {
+					...param(),
+					setValueAtTime: (pitch) => events.push(["pitch", pitch]),
+				},
+				start: (when) => events.push(["tone", when]),
+			};
+		}
+	}
+	const timers = new Map();
+	let timerId = 0;
+	const tick = 0;
+	const flights = dealFlights({ hands: dealt.map((id) => ({ id })) });
+	const window = {
+		AudioContext,
+		matchMedia: () => ({ matches: false }),
+		clearTimeout: (id) => timers.delete(id),
+		setTimeout(callback, delay) {
+			const id = ++timerId;
+			timers.set(id, { callback, at: tick + delay });
+			return id;
+		},
+	};
+	const document = {
+		documentElement: {},
+		querySelector: () => null,
+		addEventListener() {},
+	};
+	const settings = config;
+	const context = {
+		...flights,
+		window,
+		document,
+		pageDocument: document,
+		URLSearchParams,
+		dealt,
+		showPartError: (error) => {
+			throw error;
+		},
+		localStorage: { getItem: () => (muted ? "off" : null) },
+		location: { search: "" },
+		getComputedStyle: () => ({
+			getPropertyValue: (token) => settings.lengths?.[token] ?? "10ms",
+		}),
+		Math: Object.create(Math),
+		shown: () => true,
+		readMilliseconds: () => 100,
+		RULES_DEPARTURE: "forestRulesTable",
+	};
+	context.Math.random = () => 0.75;
+	runForestModules(
+		["managers/table/sound-cues.mjs", "managers/scene/table-motion.mjs"],
+		"",
+		context,
+		{
+			before: soundScript({
+				title: "Fixture score",
+				from: "Forest",
+				settings,
+				api: "forestSound",
+			}),
+		},
+	);
+	return {
+		deal() {
+			runInNewContext(
+				'audio(); moveToSlots(dealt,"deal").catch(showPartError)',
+				context,
+			);
+			return events.splice(0);
+		},
+		cue(name, after) {
+			window.CTales.forestSound.play(name, after);
+			return events.splice(0);
+		},
+	};
 }
 
-it('P233 plays each dealt card and the winner cue and honours mute', () => {
-  const position = playToAnEmptyHand();
-  const enabled = score({ ...position, muted: false });
-  const oneCard = score({ muted: false,dealt:['only-card'] }).deal().filter(([kind]) => kind === 'noise');
-  assert.equal(oneCard.length, 1);
-  assert.equal(enabled.deal().filter(([kind]) => kind === 'noise').length, position.dealt.length);
-  const pitched = rows => rows.filter(([kind]) => kind === 'pitch' || kind === 'tone');
-  const winner = pitched(enabled.cue('win'));
-  assert.ok(winner.some(([kind]) => kind === 'tone'));
-  const muted = score({ ...position, muted: true });
-  assert.deepEqual(muted.deal(), []);
-  assert.deepEqual(muted.cue('win'), []);
-  const pitches = rows => rows.filter(([kind]) => kind === 'pitch').map(row => row[1]);
-  assert.deepEqual(pitches(enabled.cue('wrong')).filter(pitch => pitch === 293.66 || pitch === 220), [293.66, 220]);
+it("P233 plays each dealt card and the winner cue and honours mute", () => {
+	const position = playToAnEmptyHand();
+	const enabled = score({ ...position, muted: false });
+	const oneCard = score({ muted: false, dealt: ["only-card"] })
+		.deal()
+		.filter(([kind]) => kind === "noise");
+	assert.equal(oneCard.length, 1);
+	assert.equal(
+		enabled.deal().filter(([kind]) => kind === "noise").length,
+		position.dealt.length,
+	);
+	const pitched = (rows) =>
+		rows.filter(([kind]) => kind === "pitch" || kind === "tone");
+	const winner = pitched(enabled.cue("win"));
+	assert.ok(winner.some(([kind]) => kind === "tone"));
+	const muted = score({ ...position, muted: true });
+	assert.deepEqual(muted.deal(), []);
+	assert.deepEqual(muted.cue("win"), []);
+	const pitches = (rows) =>
+		rows.filter(([kind]) => kind === "pitch").map((row) => row[1]);
+	assert.deepEqual(
+		pitches(enabled.cue("wrong")).filter(
+			(pitch) => pitch === 293.66 || pitch === 220,
+		),
+		[293.66, 220],
+	);
 });

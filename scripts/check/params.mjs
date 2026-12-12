@@ -9,44 +9,108 @@
 // names its parameter.
 //
 //   node scripts/check/params.mjs [<site>] [--root=<folder>]
-import { join } from 'node:path';
-import { pathExists, ROOT, APPS, read, report } from './lib.mjs';
-import { browserScriptSourcePaths } from '../build/browser-bundle.mjs';
+import { join } from "node:path";
+import { pathExists, ROOT, APPS, read, report } from "./lib.mjs";
+import {
+	parseScript,
+	scriptNodes,
+	readString,
+	readMemberName,
+} from "./script/program.mjs";
+import { browserScriptSourcePaths } from "../build/browser-bundle.mjs";
 
-const SOUND = 'src/shared/sound/sound-preference.mjs';
-const SOUND_PARAM = /const SOUND_PARAM = '([a-z]+)'/;
-// a parameter read by a name written in place: .get('x') or .has('x') on the address's parameters
-const WRITTEN = /\b(?:params|address|p)\.(?:get|has)\(\s*['"]([A-Za-z]+)['"]/g;
-// an address built with a parameter's name written into it: '?screen=end', '&game='
-const BUILT = /['"][^'"\n]*[?&]([a-z]+)=[^'"\n]*['"]/g;
-const READ = /\bPARAM\.([A-Za-z]+)\b/g;
+const SOUND = "src/shared/sound/sound-preference.mjs";
+const PARAM_NAME = /^[A-Za-z]+$/;
+const ADDRESS_PARAM = /[?&]([a-z]+)=/;
+const ADDRESS_OBJECTS = new Set(["params", "address", "p"]);
+const READ_METHODS = new Set(["get", "has"]);
 const findings = [];
-const bare = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-
 let parametersRead = 0;
 let partsRead = 0;
-const soundParam = SOUND_PARAM.exec(pathExists(join(ROOT, SOUND)) ? read(join(ROOT, SOUND)) : '')?.[1];
-if (!soundParam) findings.push(`${SOUND}: holds no SOUND_PARAM, the name of the parameter the family's sound reads`);
-for (const a of APPS) {
-  const pagesPath = join(ROOT, 'src', a, 'pages.json'), build = join(ROOT, 'src', a, 'build.json');
-  if (!pathExists(pagesPath)) continue;
-  const registered = new Set(Object.values(JSON.parse(read(pagesPath)).pages).flatMap((p) => Object.keys(p.params || {})));
-  const scripts = pathExists(build) ? JSON.parse(read(build)).scripts : null;
-  const parts = scripts ? browserScriptSourcePaths(ROOT, scripts) ?? [] : [];
-  parametersRead += registered.size;
-  partsRead += parts.length;
-  const read_ = new Set();
-  for (const part of parts) {
-    const text = bare(read(join(ROOT, part)));
-    for (const [, name] of text.matchAll(WRITTEN)) findings.push(`${part}: reads the parameter "${name}" by a name it writes; read PARAM.${name}`);
-    for (const [, name] of text.matchAll(BUILT)) findings.push(`${part}: builds an address with the parameter "${name}" written in; use PARAM.${name}`);
-    for (const [, name] of text.matchAll(READ)) {
-      read_.add(name);
-      if (!registered.has(name)) findings.push(`${part}: reads PARAM.${name}, which src/${a}/pages.json does not register`);
-    }
-  }
-  if (soundParam && !registered.has(soundParam)) findings.push(`src/${a}/pages.json: registers no "${soundParam}", which the family's sound reads`);
-  if (soundParam) read_.add(soundParam);
-  for (const name of registered) if (!read_.has(name)) findings.push(`src/${a}/pages.json: registers "${name}", which no part of its script reads`);
+
+function readSoundParam() {
+	const path = join(ROOT, SOUND);
+	if (!pathExists(path)) return undefined;
+	for (const { node } of scriptNodes(parseScript(read(path), SOUND))) {
+		if (node.type !== "VariableDeclarator" || node.id.name !== "SOUND_PARAM")
+			continue;
+		const name = readString(node.init);
+		if (name && PARAM_NAME.test(name)) return name;
+	}
+	return undefined;
 }
-report('params', findings, [[parametersRead, 'registered parameters', 'no pages.json registers a parameter'], [partsRead, 'script parts', 'no build.json lists a script part']]);
+
+function checkPart(part, registered, site, reads) {
+	const program = parseScript(read(join(ROOT, part)), part);
+	for (const { node } of scriptNodes(program)) {
+		if (
+			node.type === "CallExpression" &&
+			ADDRESS_OBJECTS.has(node.callee.object?.name) &&
+			READ_METHODS.has(readMemberName(node.callee))
+		) {
+			const name = readString(node.arguments[0]);
+			if (name && PARAM_NAME.test(name))
+				findings.push(
+					`${part}: reads the parameter "${name}" by a name it writes; read PARAM.${name}`,
+				);
+		}
+		const literal = readString(node);
+		const written =
+			literal &&
+			!/^https?:\/\//.test(literal) &&
+			ADDRESS_PARAM.exec(literal)?.[1];
+		if (written)
+			findings.push(
+				`${part}: builds an address with the parameter "${written}" written in; use PARAM.${written}`,
+			);
+		if (node.type !== "MemberExpression" || node.object.name !== "PARAM")
+			continue;
+		const name = readMemberName(node);
+		if (!name || !PARAM_NAME.test(name)) continue;
+		reads.add(name);
+		if (!registered.has(name))
+			findings.push(
+				`${part}: reads PARAM.${name}, which src/${site}/pages.json does not register`,
+			);
+	}
+}
+
+const soundParam = readSoundParam();
+if (!soundParam)
+	findings.push(
+		`${SOUND}: holds no SOUND_PARAM, the name of the parameter the family's sound reads`,
+	);
+for (const a of APPS) {
+	const pagesPath = join(ROOT, "src", a, "pages.json"),
+		build = join(ROOT, "src", a, "build.json");
+	if (!pathExists(pagesPath)) continue;
+	const registered = new Set(
+		Object.values(JSON.parse(read(pagesPath)).pages).flatMap((p) =>
+			Object.keys(p.params || {}),
+		),
+	);
+	const scripts = pathExists(build) ? JSON.parse(read(build)).scripts : null;
+	const parts = scripts ? (browserScriptSourcePaths(ROOT, scripts) ?? []) : [];
+	parametersRead += registered.size;
+	partsRead += parts.length;
+	const read_ = new Set();
+	for (const part of parts) checkPart(part, registered, a, read_);
+	if (soundParam && !registered.has(soundParam))
+		findings.push(
+			`src/${a}/pages.json: registers no "${soundParam}", which the family's sound reads`,
+		);
+	if (soundParam) read_.add(soundParam);
+	for (const name of registered)
+		if (!read_.has(name))
+			findings.push(
+				`src/${a}/pages.json: registers "${name}", which no part of its script reads`,
+			);
+}
+report("params", findings, [
+	[
+		parametersRead,
+		"registered parameters",
+		"no pages.json registers a parameter",
+	],
+	[partsRead, "script parts", "no build.json lists a script part"],
+]);

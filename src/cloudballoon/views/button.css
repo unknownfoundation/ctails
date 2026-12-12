@@ -1,2 +1,4 @@
 /* An anchor that is drawn as a button keeps the button’s own face. */
-a.btn { text-decoration: none; }
+a.btn {
+	text-decoration: none;
+}

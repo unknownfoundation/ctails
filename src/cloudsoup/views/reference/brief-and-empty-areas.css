@@ -1,25 +1,86 @@
 /* The name links to the card; the neighbouring button opens its details without leaving the area. */
-.row-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
-.row-text { min-width: 0; }
-.area-view .row-card { background: var(--paper); }
-.brief-row.is-open .row-line, html:not(.js) .brief-row .row-line, .js .row:not(.is-open) .row-card { display: none; }
-.area-view .rows { margin-top: var(--s-5); max-width: var(--page-w); }
-.row-head { gap: var(--s-1) var(--s-3); min-block-size: var(--choice-h); padding: var(--s-2) var(--s-3); cursor: pointer; border-radius: var(--r-2); }
-.row-btn { min-inline-size: var(--target); max-inline-size: 100%; }
-[data-product="cloudsoup"] .row-btn:has(.plus) { --press-padding: 0; }
-.area-view .row-name { font-family: var(--face-display); font-weight: var(--w-head); }
-.area-view .rows > .pr { --button-face-display: block; --press-padding: 0; }
+.row-head {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+}
+.row-text {
+	min-width: 0;
+}
+.area-view .row-card {
+	background: var(--paper);
+}
+.brief-row.is-open .row-line,
+html:not(.js) .brief-row .row-line,
+.js .row:not(.is-open) .row-card {
+	display: none;
+}
+.area-view .rows {
+	margin-top: var(--s-5);
+	max-width: var(--page-w);
+}
+.row-head {
+	gap: var(--s-1) var(--s-3);
+	min-block-size: var(--choice-h);
+	padding: var(--s-2) var(--s-3);
+	cursor: pointer;
+	border-radius: var(--r-2);
+}
+.row-btn {
+	min-inline-size: var(--target);
+	max-inline-size: 100%;
+}
+[data-product="cloudsoup"] .row-btn:has(.plus) {
+	--press-padding: 0;
+}
+.area-view .row-name {
+	font-family: var(--face-display);
+	font-weight: var(--w-head);
+}
+.area-view .rows > .pr {
+	--button-face-display: block;
+	--press-padding: 0;
+}
 /* Wrapped heading lines retain the spacing the display face needs. */
-[data-product="cloudsoup"] .row .row-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--control-gap); line-height: var(--lh-head); }
-[data-product="cloudsoup"] .row .row-line { color: var(--l-ink); line-height: var(--lh-wrap); }
+[data-product="cloudsoup"] .row .row-name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 var(--control-gap);
+	line-height: var(--lh-head);
+}
+[data-product="cloudsoup"] .row .row-line {
+	color: var(--l-ink);
+	line-height: var(--lh-wrap);
+}
 /* an area of brief cards: each row carries the service's AWS icon, on the plate's light backing at the overview's
    size, as the overview's cards and the search's results carry it, so the icon never melts into the row's tint */
-.area-view .row-head > .well, .results .ov-svc > .well { background: var(--backing-on-plate); }
-.area-view .row-head > .well img, .area-view .row-head > .well .letter-tile-face { width: var(--icon-m); height: var(--icon-m); }
+.area-view .row-head > .well,
+.results .ov-svc > .well {
+	background: var(--backing-on-plate);
+}
+.area-view .row-head > .well img,
+.area-view .row-head > .well .letter-tile-face {
+	width: var(--icon-m);
+	height: var(--icon-m);
+}
 
-.row-link { color: inherit; text-decoration: none; }
-.row-link:hover { text-decoration: underline; text-decoration-thickness: var(--ul); text-underline-offset: var(--ul-off); }
-.row-btn > .pr-face > .plus { display: block; margin-inline: auto; }
+.row-link {
+	color: inherit;
+	text-decoration: none;
+}
+.row-link:hover {
+	text-decoration: underline;
+	text-decoration-thickness: var(--ul);
+	text-underline-offset: var(--ul-off);
+}
+.row-btn > .pr-face > .plus {
+	display: block;
+	margin-inline: auto;
+}
 /* an area the data names with no card: its plate, and under it the search's own empty shelf and snail with one
    sentence; nothing else */
-.empty-area .empty { margin-top: var(--s-6); max-width: var(--measure); }
+.empty-area .empty {
+	margin-top: var(--s-6);
+	max-width: var(--measure);
+}

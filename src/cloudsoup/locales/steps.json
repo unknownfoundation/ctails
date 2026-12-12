@@ -1,6 +1,6 @@
 {
-  "navigation": "Previous, Next",
-  "context": "{step} · {place}",
-  "next": "Next",
-  "previous": "Previous"
+	"navigation": "Previous, Next",
+	"context": "{step} · {place}",
+	"next": "Next",
+	"previous": "Previous"
 }

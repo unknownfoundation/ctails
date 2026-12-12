@@ -1,53 +1,130 @@
 {
-  "volume": 0.32,
-  "limiter": { "threshold": -10, "knee": 6, "ratio": 12 },
-  "silence": 0.0001,
-  "glide": 0.6,
-  "bar": [
-    { "partial": 1, "level": 0.8, "length": 1 },
-    { "partial": 2, "level": 0.3, "length": 0.45 },
-    { "partial": 3, "level": 0.14, "length": 0.25 }
-  ],
-  "tick": [
-    { "partial": 1, "level": 0.45, "length": 1 },
-    { "partial": 2, "level": 0.15, "length": 0.5 }
-  ],
-  "knock": {
-    "body": [
-      { "from": 520, "to": 260, "level": 1 },
-      { "from": 260, "to": 180, "level": 0.6 }
-    ],
-    "click": { "band": 3200, "q": 2, "level": 0.5 }
-  },
-  "lowpass": 1200,
-  "deal": { "length": 0.5, "band": 560, "q": 0.9, "level": 0.72, "lower": 0.97, "quieter": 0.95, "quietest": 0.5 },
-  "horn": { "level": 0.45, "hold": 0.8, "reeds": [220, 277.18], "wave": "triangle" },
-  "sounds": {
-    "knock": [{ "kind": "knock" }],
-    "turn": [{ "kind": "soft", "length": "--snd-tick", "band": 650, "q": 0.9, "level": 0.62 }],
-    "right": [{ "kind": "notes", "pitches": [523.25, 783.99] }],
-    "wrong": [{ "kind": "notes", "pitches": [293.66, 220] }],
-    "sig60": [{ "kind": "notes", "pitches": [440, 554.37, 659.25], "step": "--snd-gap" }],
-    "sig30": [{ "kind": "notes", "pitches": [440, 554.37, 659.25], "step": "--snd-gap" }],
-    "sig10": [{ "kind": "notes", "pitches": [440, 554.37, 659.25], "step": "--snd-gap" }],
-    "deal": [{ "kind": "deal" }],
-    "pick": [{ "kind": "tick", "pitch": 660 }],
-    "choose": [{ "kind": "tick", "pitch": 1180 }],
-    "change": [{ "kind": "tick", "pitch": 1180 }, { "kind": "tick", "pitch": 880, "after": "--snd-tick" }],
-    "confirm": [{ "kind": "notes", "pitches": [659.25, 880], "level": 0.8 }],
-    "pass": [{ "kind": "knock" }, { "kind": "bar", "pitch": 392, "level": 0.7, "after": "--snd-note" }],
-    "pause": [{ "kind": "notes", "pitches": [523.25, 392], "level": 0.7 }],
-    "resume": [{ "kind": "notes", "pitches": [392, 523.25], "level": 0.7 }],
-    "sheet": [{ "kind": "noise", "length": "--snd-tick", "band": 2000, "q": 1, "level": 0.34 }],
-    "suit": [{ "kind": "bar", "pitch": 783.99 }],
-    "dealwon": [{ "kind": "notes", "pitches": [523.25, 659.25, 783.99] }],
-    "climb": [{ "kind": "notes", "pitches": [523.25, 659.25], "level": 0.9 }],
-    "riffle": [{ "kind": "noise", "length": "--snd-swish", "band": 2400, "sweepTo": 4200, "q": 0.8, "level": 0.4 }, { "kind": "noise", "length": "--snd-swish", "after": "--snd-tap", "band": 1800, "sweepTo": 3600, "q": 0.8, "level": 0.3 }],
-    "flip": [{ "kind": "noise", "length": "--snd-swish", "band": 900, "q": 1, "level": 0.6, "sweepTo": 3200 }, { "kind": "bar", "pitch": 698.46, "level": 0.6, "after": "--snd-note" }],
-    "count": [{ "kind": "tick", "pitch": 880 }],
-    "late": [{ "kind": "horn" }],
-    "critter": [{ "kind": "tone", "from": 880, "to": 1320, "level": 0.5, "length": "--snd-ping" }],
-    "win": [{ "kind": "notes", "pitches": [523.25, 659.25, 783.99, 1046.5] }],
-    "lantern": []
-  }
+	"volume": 0.32,
+	"limiter": { "threshold": -10, "knee": 6, "ratio": 12 },
+	"silence": 0.0001,
+	"glide": 0.6,
+	"bar": [
+		{ "partial": 1, "level": 0.8, "length": 1 },
+		{ "partial": 2, "level": 0.3, "length": 0.45 },
+		{ "partial": 3, "level": 0.14, "length": 0.25 }
+	],
+	"tick": [
+		{ "partial": 1, "level": 0.45, "length": 1 },
+		{ "partial": 2, "level": 0.15, "length": 0.5 }
+	],
+	"knock": {
+		"body": [
+			{ "from": 520, "to": 260, "level": 1 },
+			{ "from": 260, "to": 180, "level": 0.6 }
+		],
+		"click": { "band": 3200, "q": 2, "level": 0.5 }
+	},
+	"lowpass": 1200,
+	"deal": {
+		"length": 0.5,
+		"band": 560,
+		"q": 0.9,
+		"level": 0.72,
+		"lower": 0.97,
+		"quieter": 0.95,
+		"quietest": 0.5
+	},
+	"horn": {
+		"level": 0.45,
+		"hold": 0.8,
+		"reeds": [220, 277.18],
+		"wave": "triangle"
+	},
+	"sounds": {
+		"knock": [{ "kind": "knock" }],
+		"turn": [
+			{
+				"kind": "soft",
+				"length": "--snd-tick",
+				"band": 650,
+				"q": 0.9,
+				"level": 0.62
+			}
+		],
+		"right": [{ "kind": "notes", "pitches": [523.25, 783.99] }],
+		"wrong": [{ "kind": "notes", "pitches": [293.66, 220] }],
+		"sig60": [
+			{ "kind": "notes", "pitches": [440, 554.37, 659.25], "step": "--snd-gap" }
+		],
+		"sig30": [
+			{ "kind": "notes", "pitches": [440, 554.37, 659.25], "step": "--snd-gap" }
+		],
+		"sig10": [
+			{ "kind": "notes", "pitches": [440, 554.37, 659.25], "step": "--snd-gap" }
+		],
+		"deal": [{ "kind": "deal" }],
+		"pick": [{ "kind": "tick", "pitch": 660 }],
+		"choose": [{ "kind": "tick", "pitch": 1180 }],
+		"change": [
+			{ "kind": "tick", "pitch": 1180 },
+			{ "kind": "tick", "pitch": 880, "after": "--snd-tick" }
+		],
+		"confirm": [{ "kind": "notes", "pitches": [659.25, 880], "level": 0.8 }],
+		"pass": [
+			{ "kind": "knock" },
+			{ "kind": "bar", "pitch": 392, "level": 0.7, "after": "--snd-note" }
+		],
+		"pause": [{ "kind": "notes", "pitches": [523.25, 392], "level": 0.7 }],
+		"resume": [{ "kind": "notes", "pitches": [392, 523.25], "level": 0.7 }],
+		"sheet": [
+			{
+				"kind": "noise",
+				"length": "--snd-tick",
+				"band": 2000,
+				"q": 1,
+				"level": 0.34
+			}
+		],
+		"suit": [{ "kind": "bar", "pitch": 783.99 }],
+		"dealwon": [{ "kind": "notes", "pitches": [523.25, 659.25, 783.99] }],
+		"climb": [{ "kind": "notes", "pitches": [523.25, 659.25], "level": 0.9 }],
+		"riffle": [
+			{
+				"kind": "noise",
+				"length": "--snd-swish",
+				"band": 2400,
+				"sweepTo": 4200,
+				"q": 0.8,
+				"level": 0.4
+			},
+			{
+				"kind": "noise",
+				"length": "--snd-swish",
+				"after": "--snd-tap",
+				"band": 1800,
+				"sweepTo": 3600,
+				"q": 0.8,
+				"level": 0.3
+			}
+		],
+		"flip": [
+			{
+				"kind": "noise",
+				"length": "--snd-swish",
+				"band": 900,
+				"q": 1,
+				"level": 0.6,
+				"sweepTo": 3200
+			},
+			{ "kind": "bar", "pitch": 698.46, "level": 0.6, "after": "--snd-note" }
+		],
+		"count": [{ "kind": "tick", "pitch": 880 }],
+		"late": [{ "kind": "horn" }],
+		"critter": [
+			{
+				"kind": "tone",
+				"from": 880,
+				"to": 1320,
+				"level": 0.5,
+				"length": "--snd-ping"
+			}
+		],
+		"win": [{ "kind": "notes", "pitches": [523.25, 659.25, 783.99, 1046.5] }],
+		"lantern": []
+	}
 }

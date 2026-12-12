@@ -2,7 +2,11 @@
 // from and a rule of bounds. A module for the page and for the test runner alike: it imports nothing and runs nothing
 // when loaded.
 
-export const SIZE_KIND = Object.freeze({ none: 'none', line: 'line', list: 'list' });
+export const SIZE_KIND = Object.freeze({
+	none: "none",
+	line: "line",
+	list: "list",
+});
 
 const isWholeSizeNumber = (value) => Number.isInteger(value) && value >= 0;
 
@@ -15,18 +19,37 @@ const isWholeSizeNumber = (value) => Number.isInteger(value) && value >= 0;
 //   line  one size fits (the pool is from the least to below the next step): it is said as a line; sizes holds it
 //   list  two or more sizes fit: sizes holds them, up to the pool and the most
 export function calculateOfferedSizes(poolSize, bounds) {
-  if (!isWholeSizeNumber(poolSize)) throw new Error(`offeredSizes: the pool size ${String(poolSize)} is not a whole number from 0`);
-  const { least: siteLeast, most, step, dataLeast = null } = bounds;
-  if (dataLeast !== null && !isWholeSizeNumber(dataLeast)) throw new Error(`offeredSizes: the data's least ${String(dataLeast)} is not a whole number from 0`);
-  const least = dataLeast ?? siteLeast;
-  if (!Number.isInteger(least) || least < 1) throw new Error(`offeredSizes: the least ${String(least)} is not a whole number from 1`);
-  if (!Number.isInteger(siteLeast) || siteLeast < 1) throw new Error(`offeredSizes: the least ${String(siteLeast)} is not a whole number from 1`);
-  if (!Number.isInteger(step) || step < 1) throw new Error(`offeredSizes: the step ${String(step)} is not a whole number from 1`);
-  if (!Number.isInteger(most) || most < least) throw new Error(`offeredSizes: the most ${String(most)} is below the least ${least}`);
-  const ceiling = Math.min(most, poolSize);
-  const sizes = [];
-  if (least <= ceiling) sizes.push(least);
-  for (let size = siteLeast; size <= ceiling; size += step) if (size > least) sizes.push(size);
-  if (!sizes.length) return { kind: SIZE_KIND.none, sizes };
-  return { kind: sizes.length === 1 ? SIZE_KIND.line : SIZE_KIND.list, sizes };
+	if (!isWholeSizeNumber(poolSize))
+		throw new Error(
+			`offeredSizes: the pool size ${String(poolSize)} is not a whole number from 0`,
+		);
+	const { least: siteLeast, most, step, dataLeast = null } = bounds;
+	if (dataLeast !== null && !isWholeSizeNumber(dataLeast))
+		throw new Error(
+			`offeredSizes: the data's least ${String(dataLeast)} is not a whole number from 0`,
+		);
+	const least = dataLeast ?? siteLeast;
+	if (!Number.isInteger(least) || least < 1)
+		throw new Error(
+			`offeredSizes: the least ${String(least)} is not a whole number from 1`,
+		);
+	if (!Number.isInteger(siteLeast) || siteLeast < 1)
+		throw new Error(
+			`offeredSizes: the least ${String(siteLeast)} is not a whole number from 1`,
+		);
+	if (!Number.isInteger(step) || step < 1)
+		throw new Error(
+			`offeredSizes: the step ${String(step)} is not a whole number from 1`,
+		);
+	if (!Number.isInteger(most) || most < least)
+		throw new Error(
+			`offeredSizes: the most ${String(most)} is below the least ${least}`,
+		);
+	const ceiling = Math.min(most, poolSize);
+	const sizes = [];
+	if (least <= ceiling) sizes.push(least);
+	for (let size = siteLeast; size <= ceiling; size += step)
+		if (size > least) sizes.push(size);
+	if (!sizes.length) return { kind: SIZE_KIND.none, sizes };
+	return { kind: sizes.length === 1 ? SIZE_KIND.line : SIZE_KIND.list, sizes };
 }

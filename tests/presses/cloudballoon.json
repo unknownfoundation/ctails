@@ -1,32 +1,244 @@
 [
-  { "name": "a quiz chosen and started", "page": "cloudballoon/index.html", "state": "?state=home", "steps": [
-    { "press": ".qz[data-area=\"compute\"]", "instruction": "Open Compute." }, { "press": "[data-do=\"start\"]", "instruction": "Press Start." } ] },
-  { "name": "two questions answered", "page": "cloudballoon/index.html", "state": "?state=question", "steps": [
-    { "press": ".question.is-current .choice[data-choice=\"bucket-event-destination-notifications\"]", "instruction": "Pick the bucket event destination answer." }, { "press": ".question.is-current .next", "instruction": "Press Next question." },
-    { "press": ".question.is-current .choice[data-choice=\"bucket-policy-scope-bucket-policy\"]", "instruction": "Pick the bucket policy answer." }, { "press": ".question.is-current .next", "instruction": "Press Next question." } ] },
-  { "name": "a pick-two question confirmed", "page": "cloudballoon/index.html", "state": "?state=picktwo&picked=1", "steps": [
-    { "press": ".question.is-current .choice[aria-checked=\"false\"]", "instruction": "Pick a second answer." }, { "press": ".question.is-current .confirm-two", "instruction": "Confirm both answers." }, { "press": ".question.is-current .next", "instruction": "Press Next question." } ] },
-  { "name": "the last question, the end, a retry", "page": "cloudballoon/index.html", "state": "?state=question&q=8", "steps": [
-    { "press": ".question.is-current .choice[data-choice=\"lifecycle-actions-lifecycle\"]", "instruction": "Pick the lifecycle actions answer." }, { "press": ".question.is-current .next", "instruction": "Press See where you are." }, { "press": ".retry", "instruction": "Press Retry missed." },
-    { "press": ".question.is-current .choice", "instruction": "Pick the first answer." }, { "press": ".question.is-current .next", "instruction": "Advance from the verdict." } ] },
-  { "name": "time up, then the next question", "page": "cloudballoon/index.html", "state": "?state=late", "design": "?state=timeout", "steps": [
-    { "press": ".question.is-current .next", "instruction": "Press Next question after the timer expires." } ] },
-  { "name": "set a minute per question and start", "page": "cloudballoon/index.html", "state": "?state=setup", "steps": [
-    { "press": "input[name=time][value='60']", "instruction": "Choose one minute per question." }, { "press": "[data-do=start]", "instruction": "Press Start." } ] },
-  { "name": "resume a paused question", "page": "cloudballoon/index.html", "state": "?state=question&dialog=away", "steps": [
-    { "press": "[data-do=resume]", "instruction": "Press Resume quiz." } ] },
-  { "name": "the timer's last seconds run out", "page": "cloudballoon/index.html", "state": "?state=question&signal=10", "steps": [
-    { "wait": 3500, "instruction": "Wait for the next few timer ticks." }, { "wait": 8000, "instruction": "Wait for time to run out." } ] },
-  { "name": "every sound by its name", "page": "cloudballoon/index.html", "state": "?state=question", "steps": [
-    { "call": "CTales.balloonSound.play('choose')", "instruction": "Play the choose cue." }, { "call": "CTales.balloonSound.play('soft')", "instruction": "Play the soft cue." }, { "call": "CTales.balloonSound.play('right')", "instruction": "Play the right answer cue." },
-    { "call": "CTales.balloonSound.play('wrong')", "instruction": "Play the wrong answer cue." }, { "call": "CTales.balloonSound.play('late')", "instruction": "Play the late cue." }, { "call": "CTales.balloonSound.play('climb')", "instruction": "Play the climb cue." },
-    { "call": "CTales.balloonSound.play('summit')", "instruction": "Play the summit cue." }, { "call": "CTales.balloonSound.play('puff')", "instruction": "Play the puff cue." } ] },
-  { "name": "leaving a quiz, then staying", "page": "cloudballoon/index.html", "state": "?state=question&dialog=leave", "steps": [
-    { "press": "[data-do=\"stay\"]", "instruction": "Press Keep answering." }, { "key": "Escape", "instruction": "Press Escape." } ] },
-  { "name": "the last ten seconds behind About and the storage notice", "page": "cloudballoon/index.html", "state": "?state=question&signal=10&notice=1", "steps": [
-    { "press": ".about-open", "instruction": "Open About." }, { "wait": 11000, "instruction": "Wait longer than the remaining time." }, { "key": "Escape", "instruction": "Press Escape." }, { "press": ".notice .btn", "instruction": "Dismiss the storage notice." }, { "wait": 11000, "instruction": "Wait for time to run out." } ] },
-  {"name":"choose a length, open a short area, then reopen a larger area","page":"cloudballoon/index.html","state":"?state=setup","steps":[{"press":".len-choice:has(input[name=len][value=\"40\"])","instruction":"Choose a length of 40 questions."},{"expect":"#d-set[open] input[name=len][value=\"40\"]:checked","instruction":"Check that 40 is selected in Storage."},{"press":"[data-do=\"back\"]","instruction":"Press Back."},{"press":".qz[data-area=\"cost\"]","instruction":"Open Cost, where the entire 18-question pool is offered."},{"press":"[data-do=\"back\"]","instruction":"Press Back."},{"press":".qz[data-area=\"compute\"]","instruction":"Open Compute."},{"expect":"#d-set[open] input[name=len][value=\"40\"]:checked","instruction":"Check that Compute restores 40."}]},
-  {"name":"retry a failed area load","page":"cloudballoon/index.html","state":"?state=setup&load=failed","steps":[{"press":"[data-do=\"retry-load\"]","instruction":"Press Try again."},{"press":"[data-do=\"start\"]","instruction":"Press Start."}]},
-  {"name":"show the two source chips","page":"cloudballoon/index.html","state":"?state=evidence","steps":[{"expect":".answer[open] .source-links a[data-stands-on]","instruction":"Check the named AWS page link."}]},
-  {"name":"toggle a numbered pick before confirming","page":"cloudballoon/index.html","state":"?state=picktwo","steps":[{"press":".choice[aria-checked=\"true\"]","instruction":"Clear the selected answer."},{"press":".choice[aria-checked=\"false\"]","instruction":"Pick an answer."},{"press":".confirm-two","instruction":"Confirm the answers."},{"press":".next","instruction":"Press Next question."}]}
+	{
+		"name": "a quiz chosen and started",
+		"page": "cloudballoon/index.html",
+		"state": "?state=home",
+		"steps": [
+			{ "press": ".qz[data-area=\"compute\"]", "instruction": "Open Compute." },
+			{ "press": "[data-do=\"start\"]", "instruction": "Press Start." }
+		]
+	},
+	{
+		"name": "two questions answered",
+		"page": "cloudballoon/index.html",
+		"state": "?state=question",
+		"steps": [
+			{
+				"press": ".question.is-current .choice[data-choice=\"bucket-event-destination-notifications\"]",
+				"instruction": "Pick the bucket event destination answer."
+			},
+			{
+				"press": ".question.is-current .next",
+				"instruction": "Press Next question."
+			},
+			{
+				"press": ".question.is-current .choice[data-choice=\"bucket-policy-scope-bucket-policy\"]",
+				"instruction": "Pick the bucket policy answer."
+			},
+			{
+				"press": ".question.is-current .next",
+				"instruction": "Press Next question."
+			}
+		]
+	},
+	{
+		"name": "a pick-two question confirmed",
+		"page": "cloudballoon/index.html",
+		"state": "?state=picktwo&picked=1",
+		"steps": [
+			{
+				"press": ".question.is-current .choice[aria-checked=\"false\"]",
+				"instruction": "Pick a second answer."
+			},
+			{
+				"press": ".question.is-current .confirm-two",
+				"instruction": "Confirm both answers."
+			},
+			{
+				"press": ".question.is-current .next",
+				"instruction": "Press Next question."
+			}
+		]
+	},
+	{
+		"name": "the last question, the end, a retry",
+		"page": "cloudballoon/index.html",
+		"state": "?state=question&q=8",
+		"steps": [
+			{
+				"press": ".question.is-current .choice[data-choice=\"lifecycle-actions-lifecycle\"]",
+				"instruction": "Pick the lifecycle actions answer."
+			},
+			{
+				"press": ".question.is-current .next",
+				"instruction": "Press See where you are."
+			},
+			{ "press": ".retry", "instruction": "Press Retry missed." },
+			{
+				"press": ".question.is-current .choice",
+				"instruction": "Pick the first answer."
+			},
+			{
+				"press": ".question.is-current .next",
+				"instruction": "Advance from the verdict."
+			}
+		]
+	},
+	{
+		"name": "time up, then the next question",
+		"page": "cloudballoon/index.html",
+		"state": "?state=late",
+		"design": "?state=timeout",
+		"steps": [
+			{
+				"press": ".question.is-current .next",
+				"instruction": "Press Next question after the timer expires."
+			}
+		]
+	},
+	{
+		"name": "set a minute per question and start",
+		"page": "cloudballoon/index.html",
+		"state": "?state=setup",
+		"steps": [
+			{
+				"press": "input[name=time][value='60']",
+				"instruction": "Choose one minute per question."
+			},
+			{ "press": "[data-do=start]", "instruction": "Press Start." }
+		]
+	},
+	{
+		"name": "resume a paused question",
+		"page": "cloudballoon/index.html",
+		"state": "?state=question&dialog=away",
+		"steps": [
+			{ "press": "[data-do=resume]", "instruction": "Press Resume quiz." }
+		]
+	},
+	{
+		"name": "the timer's last seconds run out",
+		"page": "cloudballoon/index.html",
+		"state": "?state=question&signal=10",
+		"steps": [
+			{ "wait": 3500, "instruction": "Wait for the next few timer ticks." },
+			{ "wait": 8000, "instruction": "Wait for time to run out." }
+		]
+	},
+	{
+		"name": "every sound by its name",
+		"page": "cloudballoon/index.html",
+		"state": "?state=question",
+		"steps": [
+			{
+				"call": "CTales.balloonSound.play('choose')",
+				"instruction": "Play the choose cue."
+			},
+			{
+				"call": "CTales.balloonSound.play('soft')",
+				"instruction": "Play the soft cue."
+			},
+			{
+				"call": "CTales.balloonSound.play('right')",
+				"instruction": "Play the right answer cue."
+			},
+			{
+				"call": "CTales.balloonSound.play('wrong')",
+				"instruction": "Play the wrong answer cue."
+			},
+			{
+				"call": "CTales.balloonSound.play('late')",
+				"instruction": "Play the late cue."
+			},
+			{
+				"call": "CTales.balloonSound.play('climb')",
+				"instruction": "Play the climb cue."
+			},
+			{
+				"call": "CTales.balloonSound.play('summit')",
+				"instruction": "Play the summit cue."
+			},
+			{
+				"call": "CTales.balloonSound.play('puff')",
+				"instruction": "Play the puff cue."
+			}
+		]
+	},
+	{
+		"name": "leaving a quiz, then staying",
+		"page": "cloudballoon/index.html",
+		"state": "?state=question&dialog=leave",
+		"steps": [
+			{ "press": "[data-do=\"stay\"]", "instruction": "Press Keep answering." },
+			{ "key": "Escape", "instruction": "Press Escape." }
+		]
+	},
+	{
+		"name": "the last ten seconds behind About and the storage notice",
+		"page": "cloudballoon/index.html",
+		"state": "?state=question&signal=10&notice=1",
+		"steps": [
+			{ "press": ".about-open", "instruction": "Open About." },
+			{ "wait": 11000, "instruction": "Wait longer than the remaining time." },
+			{ "key": "Escape", "instruction": "Press Escape." },
+			{ "press": ".notice .btn", "instruction": "Dismiss the storage notice." },
+			{ "wait": 11000, "instruction": "Wait for time to run out." }
+		]
+	},
+	{
+		"name": "choose a length, open a short area, then reopen a larger area",
+		"page": "cloudballoon/index.html",
+		"state": "?state=setup",
+		"steps": [
+			{
+				"press": ".len-choice:has(input[name=len][value=\"40\"])",
+				"instruction": "Choose a length of 40 questions."
+			},
+			{
+				"expect": "#d-set[open] input[name=len][value=\"40\"]:checked",
+				"instruction": "Check that 40 is selected in Storage."
+			},
+			{ "press": "[data-do=\"back\"]", "instruction": "Press Back." },
+			{
+				"press": ".qz[data-area=\"cost\"]",
+				"instruction": "Open Cost, where the entire 18-question pool is offered."
+			},
+			{ "press": "[data-do=\"back\"]", "instruction": "Press Back." },
+			{ "press": ".qz[data-area=\"compute\"]", "instruction": "Open Compute." },
+			{
+				"expect": "#d-set[open] input[name=len][value=\"40\"]:checked",
+				"instruction": "Check that Compute restores 40."
+			}
+		]
+	},
+	{
+		"name": "retry a failed area load",
+		"page": "cloudballoon/index.html",
+		"state": "?state=setup&load=failed",
+		"steps": [
+			{
+				"press": "[data-do=\"retry-load\"]",
+				"instruction": "Press Try again."
+			},
+			{ "press": "[data-do=\"start\"]", "instruction": "Press Start." }
+		]
+	},
+	{
+		"name": "show the two source chips",
+		"page": "cloudballoon/index.html",
+		"state": "?state=evidence",
+		"steps": [
+			{
+				"expect": ".answer[open] .source-links a[data-stands-on]",
+				"instruction": "Check the named AWS page link."
+			}
+		]
+	},
+	{
+		"name": "toggle a numbered pick before confirming",
+		"page": "cloudballoon/index.html",
+		"state": "?state=picktwo",
+		"steps": [
+			{
+				"press": ".choice[aria-checked=\"true\"]",
+				"instruction": "Clear the selected answer."
+			},
+			{
+				"press": ".choice[aria-checked=\"false\"]",
+				"instruction": "Pick an answer."
+			},
+			{ "press": ".confirm-two", "instruction": "Confirm the answers." },
+			{ "press": ".next", "instruction": "Press Next question." }
+		]
+	}
 ]

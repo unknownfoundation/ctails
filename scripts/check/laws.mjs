@@ -42,15 +42,20 @@
 // the delivery judgement reads every built text file independently of that list.
 //
 //   node scripts/check/laws.mjs [<site>] [--dry] [--root=<folder>]
-import { runBuilt } from './built.mjs';
-import { judge, judgeDelivered } from './laws/judge.mjs';
-import { PLANTS, DELIVERY_PLANTS } from './laws/plants.mjs';
+import { runBuilt } from "./built.mjs";
+import { judge, judgeDelivered } from "./laws/judge.mjs";
+import { PLANTS, DELIVERY_PLANTS } from "./laws/plants.mjs";
 
 runBuilt({
-  check: 'laws',
-  plants: PLANTS,
-  judge,
-  requireHeld: true,
-  allSitesJudge: { judge: judgeDelivered, plants: DELIVERY_PLANTS },
-  units: [['scanned files', 'a held site has no built page, stylesheet or script'], ['scanned texts', 'the pages of a held site hold no visible text'], ['shown choices'], ['targets']],
+	check: "laws",
+	plants: PLANTS,
+	judge,
+	requireHeld: true,
+	allSitesJudge: { judge: judgeDelivered, plants: DELIVERY_PLANTS },
+	units: [
+		["scanned files", "a held site has no built page, stylesheet or script"],
+		["scanned texts", "the pages of a held site hold no visible text"],
+		["shown choices"],
+		["targets"],
+	],
 });

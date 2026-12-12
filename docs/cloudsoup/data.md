@@ -45,4 +45,4 @@ On the Storage area page, the Amazon Elastic File System card appears under File
 | [Storage cards](../../data/cloudsoup/cards/storage.json) | The card with ID `amazon-efs`, its group and its definition fields. |
 | `cloudsoup/storage/amazon-efs/index.html` | The card page with its definition and the File System comparison under Choosing. |
 
-A field reference identifies the value behind displayed text even when the page groups records. [Page Marks](../repository/conventions.md#page-marks) explains how the page carries the reference. [Dataset Fingerprint](../repository/conventions.md#dataset-fingerprint) explains the metadata delivered with the records.
+A field reference identifies the value behind displayed text even when the page groups records. [Page Marks](../family/composition.md#page-marks) explains how the page carries the reference. [Dataset Fingerprint](../family/composition.md#dataset-fingerprint) explains the metadata delivered with the records.

@@ -1,33 +1,94 @@
 /* The finder follows the period key and shares the register's gutters. */
-.finder { margin-inline: var(--gutter); padding-block-start: var(--s-4); display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--panel-padding); scroll-margin-top: var(--s-4); }
-.find { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--heading-gap); }
-.find label { font-weight: var(--label-w); }
-.find input {
-  width: 100%; min-height: var(--target); padding: 0 var(--s-4); border: 0; border-radius: var(--r-1);
-  font: inherit; color: var(--input-ink); background: var(--input); caret-color: var(--input-ink);
+.finder {
+	margin-inline: var(--gutter);
+	padding-block-start: var(--s-4);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: start;
+	gap: var(--panel-padding);
+	scroll-margin-top: var(--s-4);
 }
-.find input:focus-visible { outline: var(--line) solid var(--focus); outline-offset: var(--ring-gap); }
+.find {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--heading-gap);
+}
+.find label {
+	font-weight: var(--label-w);
+}
+.find input {
+	width: 100%;
+	min-height: var(--target);
+	padding: 0 var(--s-4);
+	border: 0;
+	border-radius: var(--r-1);
+	font: inherit;
+	color: var(--input-ink);
+	background: var(--input);
+	caret-color: var(--input-ink);
+}
+.find input:focus-visible {
+	outline: var(--line) solid var(--focus);
+	outline-offset: var(--ring-gap);
+}
 /* a press with a pointer puts the caret in the field and draws no ring (a ring is the keyboard's); the script
    (features/focus.js) marks the field so while it holds a focus a pointer gave it */
-.find input[data-quiet-focus]:focus-visible { outline: none; box-shadow: none; }
+.find input[data-quiet-focus]:focus-visible {
+	outline: none;
+	box-shadow: none;
+}
 /* the status line keeps its height in every state, so nothing beside or under the field moves when it speaks */
-.find-status { min-height: calc(var(--lh-text) * 1em); color: var(--ink-soft); }
+.find-status {
+	min-height: calc(var(--lh-text) * 1em);
+	color: var(--ink-soft);
+}
 /* a search with no result: the family's empty shelf and its hurrying snail (assets/drawings/empty-shelf.svg) */
 .find-empty {
-  display: grid; grid-template-columns: minmax(0, var(--empty-w)) auto; gap: var(--s-4); align-items: center; justify-content: start;
-  inline-size: fit-content; max-inline-size: 100%; padding: var(--s-4);
-  background: var(--row); border-radius: var(--r-3);
+	display: grid;
+	grid-template-columns: minmax(0, var(--empty-w)) auto;
+	gap: var(--s-4);
+	align-items: center;
+	justify-content: start;
+	inline-size: fit-content;
+	max-inline-size: 100%;
+	padding: var(--s-4);
+	background: var(--row);
+	border-radius: var(--r-3);
 }
-.empty-drawing { width: 100%; max-width: var(--empty-w); height: auto; display: block; }
+.empty-drawing {
+	width: 100%;
+	max-width: var(--empty-w);
+	height: auto;
+	display: block;
+}
 @media (--q-register-wide) {
-  .finder { grid-template-columns: var(--rail-w) minmax(0, 1fr); column-gap: var(--s-5); }
-  .finder > * { grid-column: 2; }
+	.finder {
+		grid-template-columns: var(--rail-w) minmax(0, 1fr);
+		column-gap: var(--s-5);
+	}
+	.finder > * {
+		grid-column: 2;
+	}
 }
 
 /* On a phone, search results follow the field while the summary controls step aside. */
 @media (max-width: 63.99rem) {
-  .is-finding :is(.next, .ends-bar, .soon-key) { display: none; }
+	.is-finding :is(.next, .ends-bar, .soon-key) {
+		display: none;
+	}
 }
 
-.is-finding main .rows > li, .find-empty { animation: row-in var(--d-2) var(--e-out) both; }
-@keyframes row-in { from { opacity: 0; transform: translateY(calc(var(--s-1) * -1)); } to { opacity: 1; transform: none; } }
+.is-finding main .rows > li,
+.find-empty {
+	animation: row-in var(--d-2) var(--e-out) both;
+}
+@keyframes row-in {
+	from {
+		opacity: 0;
+		transform: translateY(calc(var(--s-1) * -1));
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}

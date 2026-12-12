@@ -2,9 +2,20 @@
 // entrance), and #<id> opens that entry and the year it may stand in. ?q is the search's, ?dialog=about the dialog's,
 // ?peck the heron's.
 import { parseDayParameter } from "../../chronology/calendar-parameter.mjs";
-import { start, span, PARAM, input, checkedIndex, words } from "../../chronology/core.mjs";
+import {
+	start,
+	span,
+	PARAM,
+	input,
+	checkedIndex,
+	words,
+} from "../../chronology/core.mjs";
 import { readFragmentId } from "../../../shared/lib/fragment-id.mjs";
-import { entryContext, revealEntryParents, showEntryContext } from "./entry-context.mjs";
+import {
+	entryContext,
+	revealEntryParents,
+	showEntryContext,
+} from "./entry-context.mjs";
 import { clearFilter } from "./search.mjs";
 import { setOpen } from "./entry-disclosure.mjs";
 
@@ -14,19 +25,22 @@ let at;
 
 // Public fragment aliases resolve to the register entry ID.
 export function openFromHash() {
-  const asked = readFragmentId(location.hash);
-  const el = asked && document.getElementById(words.anchors[asked] ?? asked);
-  if (!el?.classList.contains("row")) { entryContext.hidden = true; return; }
-  if (el.parentElement.hidden) clearFilter();
-  revealEntryParents(el);
-  setOpen(el, true, false);
-  showEntryContext(el);
-  el.scrollIntoView({ block: "start" });
+	const asked = readFragmentId(location.hash);
+	const el = asked && document.getElementById(words.anchors[asked] ?? asked);
+	if (!el?.classList.contains("row")) {
+		entryContext.hidden = true;
+		return;
+	}
+	if (el.parentElement.hidden) clearFilter();
+	revealEntryParents(el);
+	setOpen(el, true, false);
+	showEntryContext(el);
+	el.scrollIntoView({ block: "start" });
 }
 
 export function bindRegisterAddress() {
-  // the page opens at the day of the check, or at the day the address asks for
-  at = dayOf(new URLSearchParams(location.search).get(PARAM.at));
-  input.value = String(at ?? checkedIndex);
-  window.addEventListener("hashchange", openFromHash);
+	// the page opens at the day of the check, or at the day the address asks for
+	at = dayOf(new URLSearchParams(location.search).get(PARAM.at));
+	input.value = String(at ?? checkedIndex);
+	window.addEventListener("hashchange", openFromHash);
 }

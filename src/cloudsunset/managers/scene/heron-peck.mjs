@@ -2,22 +2,23 @@
 const PECK_DELAY = 10_000;
 
 export function observeHeronPeck({ forced, awake, schedule, play, stop }) {
-  let isDue = forced;
-  let hasPlayed = false;
+	let isDue = forced;
+	let hasPlayed = false;
 
-  function peck() {
-    if (!isDue || hasPlayed || (!forced && !awake())) return;
-    hasPlayed = true;
-    play();
-  }
+	function peck() {
+		if (!isDue || hasPlayed || (!forced && !awake())) return;
+		hasPlayed = true;
+		play();
+	}
 
-  if (!forced) schedule(() => {
-    isDue = true;
-    peck();
-  }, PECK_DELAY);
+	if (!forced)
+		schedule(() => {
+			isDue = true;
+			peck();
+		}, PECK_DELAY);
 
-  return isVisible => {
-    if (isVisible) peck();
-    else if (hasPlayed) stop();
-  };
+	return (isVisible) => {
+		if (isVisible) peck();
+		else if (hasPlayed) stop();
+	};
 }

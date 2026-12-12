@@ -1,0 +1,200 @@
+[
+	{
+		"type": "dependency",
+		"from": "src/cloudforest/adapters/address.mjs",
+		"to": "src/cloudforest/managers/scene/entrance.mjs",
+		"unresolvedTo": "../managers/scene/entrance.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "adapter-does-not-use-manager-or-view"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudforest/adapters/address.mjs",
+		"to": "src/cloudforest/managers/scene/motion-lifecycle.mjs",
+		"unresolvedTo": "../managers/scene/motion-lifecycle.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "adapter-does-not-use-manager-or-view"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudforest/adapters/address.mjs",
+		"to": "src/cloudforest/managers/scene/seats.mjs",
+		"unresolvedTo": "../managers/scene/seats.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "adapter-does-not-use-manager-or-view"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudforest/adapters/address.mjs",
+		"to": "src/cloudforest/managers/scene/token-reads.mjs",
+		"unresolvedTo": "../managers/scene/token-reads.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "adapter-does-not-use-manager-or-view"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudforest/adapters/address.mjs",
+		"to": "src/cloudforest/managers/setup/areas.mjs",
+		"unresolvedTo": "../managers/setup/areas.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "adapter-does-not-use-manager-or-view"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudforest/adapters/address.mjs",
+		"to": "src/cloudforest/managers/setup/setup.mjs",
+		"unresolvedTo": "../managers/setup/setup.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "adapter-does-not-use-manager-or-view"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudforest/adapters/address.mjs",
+		"to": "src/cloudforest/managers/setup/start-table.mjs",
+		"unresolvedTo": "../managers/setup/start-table.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "adapter-does-not-use-manager-or-view"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudforest/adapters/address.mjs",
+		"to": "src/cloudforest/managers/table/about-sheet.mjs",
+		"unresolvedTo": "../managers/table/about-sheet.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "adapter-does-not-use-manager-or-view"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudforest/adapters/address.mjs",
+		"to": "src/cloudforest/managers/table/dom-hooks.mjs",
+		"unresolvedTo": "../managers/table/dom-hooks.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "adapter-does-not-use-manager-or-view"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudforest/adapters/address.mjs",
+		"to": "src/cloudforest/managers/table/focus.mjs",
+		"unresolvedTo": "../managers/table/focus.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "adapter-does-not-use-manager-or-view"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudforest/adapters/parts.mjs",
+		"to": "src/cloudforest/managers/scene/creature-motion.mjs",
+		"unresolvedTo": "../managers/scene/creature-motion.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "adapter-does-not-use-manager-or-view"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudforest/adapters/parts.mjs",
+		"to": "src/cloudforest/managers/table/dom-hooks.mjs",
+		"unresolvedTo": "../managers/table/dom-hooks.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "adapter-does-not-use-manager-or-view"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudforest/adapters/script-words.mjs",
+		"to": "src/cloudforest/managers/table/dom-hooks.mjs",
+		"unresolvedTo": "../managers/table/dom-hooks.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "adapter-does-not-use-manager-or-view"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudballoon/views/quiz/question-view.mjs",
+		"to": "src/cloudballoon/managers/session/evidence.mjs",
+		"unresolvedTo": "../../managers/session/evidence.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "view-does-not-use-manager"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudballoon/views/quiz/report-view.mjs",
+		"to": "src/cloudballoon/managers/session/evidence.mjs",
+		"unresolvedTo": "../../managers/session/evidence.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "view-does-not-use-manager"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudsunset/views/register/entry-card.mjs",
+		"to": "src/cloudsunset/managers/register/entry-details.mjs",
+		"unresolvedTo": "../../managers/register/entry-details.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "view-does-not-use-manager"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudsunset/views/register/entry-row.mjs",
+		"to": "src/cloudsunset/managers/register/entry-details.mjs",
+		"unresolvedTo": "../../managers/register/entry-details.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "view-does-not-use-manager"
+		}
+	},
+	{
+		"type": "dependency",
+		"from": "src/cloudsunset/views/register/web-search.mjs",
+		"to": "src/cloudsunset/managers/register/entry-details.mjs",
+		"unresolvedTo": "../../managers/register/entry-details.mjs",
+		"dependencyTypes": ["local", "import"],
+		"rule": {
+			"severity": "error",
+			"name": "view-does-not-use-manager"
+		}
+	}
+]

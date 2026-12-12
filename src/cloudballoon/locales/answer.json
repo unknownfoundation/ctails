@@ -1,4 +1,4 @@
 {
-  "line": "{label}: {answers}",
-  "list": "{first}, {next}"
+	"line": "{label}: {answers}",
+	"list": "{first}, {next}"
 }

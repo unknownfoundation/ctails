@@ -1,58 +1,89 @@
 // The burner takes the rise and return from the same motion scale as the stylesheet.
-import { ROOT } from '../../lib/roots.mjs';
-import { browserBundle } from '../../../scripts/build/browser-bundle.mjs';
-import assert from 'node:assert/strict';
-import { runInNewContext } from 'node:vm';
-import { it } from 'node:test';
+import { ROOT } from "../../lib/roots.mjs";
+import { browserBundle } from "../../../scripts/build/browser-bundle.mjs";
+import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
+import { it } from "node:test";
 
-it('R090 the burner rises higher on the next press and returns to its score when the flame goes out', () => {
-  const classes = () => {
-    const names = new Set();
-    return { add: name => names.add(name), remove: name => names.delete(name), contains: name => names.has(name) };
-  };
-  const properties = new Map();
-  const lift = { classList: classes(), style: {
-    setProperty: (name, value) => properties.set(name, value), removeProperty: name => properties.delete(name),
-  } };
-  const height = 50;
-  let endTransition;
-  const aero = { parentElement: lift, classList: classes(),
-    addEventListener: (_, listener) => { endTransition = listener; },
-    getBoundingClientRect: () => ({ height }) };
-  const tokens = { '--puff-step': '0.2', '--puff-grow': '0.25', '--puff-fall-most': '3.5' };
-  let translate = 'none';
-  let sounds = 0;
-  let finishBurn;
-  const { text } = browserBundle(ROOT, { output: 'burner-probe.js', contents: `
+it("R090 the burner rises higher on the next press and returns to its score when the flame goes out", () => {
+	const classes = () => {
+		const names = new Set();
+		return {
+			add: (name) => names.add(name),
+			remove: (name) => names.delete(name),
+			contains: (name) => names.has(name),
+		};
+	};
+	const properties = new Map();
+	const lift = {
+		classList: classes(),
+		style: {
+			setProperty: (name, value) => properties.set(name, value),
+			removeProperty: (name) => properties.delete(name),
+		},
+	};
+	const height = 50;
+	let endTransition;
+	const aero = {
+		parentElement: lift,
+		classList: classes(),
+		addEventListener: (_, listener) => {
+			endTransition = listener;
+		},
+		getBoundingClientRect: () => ({ height }),
+	};
+	const tokens = {
+		"--puff-step": "0.2",
+		"--puff-grow": "0.25",
+		"--puff-fall-most": "3.5",
+	};
+	let translate = "none";
+	let sounds = 0;
+	let finishBurn;
+	const { text } = browserBundle(ROOT, {
+		output: "burner-probe.js",
+		contents: `
     import { prepareBurner } from './src/cloudballoon/managers/scene/burner.mjs';
     globalThis.burn = prepareBurner(aero, { css, readDurationMs: ms, sound });
-  ` });
-  const context = {
-    aero, css: { getPropertyValue: name => tokens[name] }, ms: () => 1,
-    getComputedStyle: () => ({ translate }),
-    sound: { play: cue => { assert.equal(cue, 'puff'); sounds++; } },
-    setTimeout: callback => { finishBurn = callback; return 1; }, clearTimeout() {},
-  };
-  runInNewContext(text, context);
-  const { burn } = context;
-  burn(height);
-  assert.equal(aero.classList.contains('is-puff'), true);
-  assert.equal(lift.classList.contains('is-up'), true);
-  assert.equal(properties.get('--up'), '10.0px');
-  assert.equal(properties.get('--up-duration'), 'var(--puff-rise)');
-  assert.equal(properties.get('--up-ease'), 'var(--e-out)');
-  assert.equal(sounds, 1);
-  translate = '0px -10px';
-  burn(height);
-  assert.equal(properties.get('--up'), '22.5px');
-  assert.equal(sounds, 2);
-  assert.equal(typeof finishBurn, 'function');
-  finishBurn();
-  assert.equal(aero.classList.contains('is-puff'), false);
-  assert.equal(properties.get('--up'), '0.0px');
-  assert.equal(properties.get('--up-duration'), 'calc(var(--puff-fall) * 1)');
-  assert.equal(properties.get('--up-ease'), 'var(--e-in-out)');
-  translate = 'none';
-  endTransition({ propertyName: 'translate' });
-  assert.equal(lift.classList.contains('is-up'), false);
+  `,
+	});
+	const context = {
+		aero,
+		css: { getPropertyValue: (name) => tokens[name] },
+		ms: () => 1,
+		getComputedStyle: () => ({ translate }),
+		sound: {
+			play: (cue) => {
+				assert.equal(cue, "puff");
+				sounds++;
+			},
+		},
+		setTimeout: (callback) => {
+			finishBurn = callback;
+			return 1;
+		},
+		clearTimeout() {},
+	};
+	runInNewContext(text, context);
+	const { burn } = context;
+	burn(height);
+	assert.equal(aero.classList.contains("is-puff"), true);
+	assert.equal(lift.classList.contains("is-up"), true);
+	assert.equal(properties.get("--up"), "10.0px");
+	assert.equal(properties.get("--up-duration"), "var(--puff-rise)");
+	assert.equal(properties.get("--up-ease"), "var(--e-out)");
+	assert.equal(sounds, 1);
+	translate = "0px -10px";
+	burn(height);
+	assert.equal(properties.get("--up"), "22.5px");
+	assert.equal(sounds, 2);
+	assert.equal(typeof finishBurn, "function");
+	finishBurn();
+	assert.equal(aero.classList.contains("is-puff"), false);
+	assert.equal(properties.get("--up"), "0.0px");
+	assert.equal(properties.get("--up-duration"), "calc(var(--puff-fall) * 1)");
+	assert.equal(properties.get("--up-ease"), "var(--e-in-out)");
+	translate = "none";
+	endTransition({ propertyName: "translate" });
+	assert.equal(lift.classList.contains("is-up"), false);
 });

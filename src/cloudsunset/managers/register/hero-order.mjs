@@ -6,14 +6,17 @@ import { root, dial, input } from "../../chronology/core.mjs";
 let wideHero;
 
 const orderHero = () => {
-  const focused = document.activeElement;
-  if (wideHero.matches) dial.prepend(input);
-  else dial.append(input);
-  if (focused && focused !== document.activeElement) focused.focus({ preventScroll: true });
+	const focused = document.activeElement;
+	if (wideHero.matches) dial.prepend(input);
+	else dial.append(input);
+	if (focused && focused !== document.activeElement)
+		focused.focus({ preventScroll: true });
 };
 
 export function bindHeroOrder() {
-  wideHero = matchMedia(getComputedStyle(root).getPropertyValue("--q-register-wide").trim());
-  if (!wideHero.matches) orderHero();
-  wideHero.addEventListener("change", orderHero);
+	wideHero = matchMedia(
+		getComputedStyle(root).getPropertyValue("--q-register-wide").trim(),
+	);
+	if (!wideHero.matches) orderHero();
+	wideHero.addEventListener("change", orderHero);
 }

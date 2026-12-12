@@ -9,23 +9,24 @@ let aboutOpen;
 export let openAbout;
 
 export function bindQuizAbout() {
-  about = $('#d-about');
-  aboutOpen = $('.about-open');
-  openAbout = bindReadingSheet({
-    dialog: about, trigger: aboutOpen,
-    onOpen() {
-      dialogState.dialog = about;
-      dialogState.dialogFrom = aboutOpen;
-      syncClock();
-    },
-    onClose() {
-      if (dialogState.dialog !== about) return;
-      dialogState.dialog = null;
-      syncClock();
-    },
-    restoreFocus() {
-      if (!dialogState.dialog) returnFromDialog(dialogState.dialogFrom);
-    },
-  });
-  document.documentElement.classList.add('controls-ready');
+	about = $("#d-about");
+	aboutOpen = $(".about-open");
+	openAbout = bindReadingSheet({
+		dialog: about,
+		trigger: aboutOpen,
+		onOpen() {
+			dialogState.dialog = about;
+			dialogState.dialogFrom = aboutOpen;
+			syncClock();
+		},
+		onClose() {
+			if (dialogState.dialog !== about) return;
+			dialogState.dialog = null;
+			syncClock();
+		},
+		restoreFocus() {
+			if (!dialogState.dialog) returnFromDialog(dialogState.dialogFrom);
+		},
+	});
+	document.documentElement.classList.add("controls-ready");
 }

@@ -14,7 +14,7 @@ A part is a named piece of product data the page requests when it needs it. The 
 
 The build rejects duplicate names, a source listed under two names and missing sources. It writes a JSON list and a script copy of the list. Both carry the name, filename, byte count and checksum. A part must register its declared name exactly once. The output folder contains the indexes as a JSON file and a browser script. The checksum is SHA-256 in lowercase hexadecimal, over the JSON serialization of the registered content.
 
-The per-part budget holds each lazy-loaded file by itself. The first-load budget covers the resources needed when the page opens. [Weight Budgets](../repository/testing.md#weight-budgets)
+The per-part budget holds each lazy-loaded file by itself. The first-load budget covers the resources needed when the page opens. [Weight Budgets](../development/tests.md#weight-budgets)
 
 ### Loading and Retry
 
@@ -27,7 +27,7 @@ A page uses the current folder or a folder path ending in a slash as the base. T
 | `ready` | The part registers and its checksum matches. |
 | `failed` | The index or script fails to load, the part fails to register, the name is absent or the checksum differs. |
 
-Retry requests the failed item again. If the index failed, the next retry requests the index too. The page can display the failure reason and a retry control. [Loader Tests](../repository/testing.md#loader-tests)
+Retry requests the failed item again. If the index failed, the next retry requests the index too. The page can display the failure reason and a retry control. [Loader Tests](../development/tests.md#loader-tests)
 
 ## Offered Sizes
 

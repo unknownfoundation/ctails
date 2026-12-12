@@ -1,26 +1,47 @@
 // Reports use the latest result of each question, including retried answers.
 import { reportView } from "../../views/quiz/report-view.mjs";
 import { list, sittingState } from "./sitting-state.mjs";
-import { $, $$, end, readDurationMs, put, say, sound, world } from "../../adapters/core.mjs";
+import {
+	$,
+	$$,
+	end,
+	readDurationMs,
+	put,
+	say,
+	sound,
+	world,
+} from "../../adapters/core.mjs";
 import { renderSourceLinks } from "../../../shared/views/sources/source-links.mjs";
 import { escapeHtml } from "../../../../src/shared/lib/escape.mjs";
 import { stopClock } from "./answer-timer.mjs";
 import { setScore } from "../scene/score-flight.mjs";
 function drawReport(result) {
-  const view = reportView({ result, questions: sittingState.sitting.questions, services: sittingState.servicesInPlay, say, word: say, render: renderSourceLinks, escape: escapeHtml });
-  $('.missed', end).innerHTML = view.missed;
-  $$('.e-up', end).forEach(element => { put(element, 'end.right', { count: result.right }); });
-  put($('.e-miss', end), 'end.review', { count: result.missed.length });
+	const view = reportView({
+		result,
+		questions: sittingState.sitting.questions,
+		services: sittingState.servicesInPlay,
+		say,
+		word: say,
+		render: renderSourceLinks,
+		escape: escapeHtml,
+	});
+	$(".missed", end).innerHTML = view.missed;
+	$$(".e-up", end).forEach((element) => {
+		put(element, "end.right", { count: result.right });
+	});
+	put($(".e-miss", end), "end.review", { count: result.missed.length });
 }
 export function showEnd(result, isQuiet) {
-  stopClock(); list.replaceChildren();
-  world.dataset.state = result.summit ? 'summit' : 'end';
-  end.setAttribute('aria-labelledby', result.summit ? 'summit-h' : 'end-h');
-  drawReport(result);
-  setScore();
-  if (!isQuiet) {
-    world.classList.add('ending');
-    if (result.summit) sound.play('summit', readDurationMs('--snd-note'));
-    window.scrollTo({ top: 0 }); $(result.summit ? '#summit-h' : '#end-h').focus({ preventScroll: true });
-  }
+	stopClock();
+	list.replaceChildren();
+	world.dataset.state = result.summit ? "summit" : "end";
+	end.setAttribute("aria-labelledby", result.summit ? "summit-h" : "end-h");
+	drawReport(result);
+	setScore();
+	if (!isQuiet) {
+		world.classList.add("ending");
+		if (result.summit) sound.play("summit", readDurationMs("--snd-note"));
+		window.scrollTo({ top: 0 });
+		$(result.summit ? "#summit-h" : "#end-h").focus({ preventScroll: true });
+	}
 }

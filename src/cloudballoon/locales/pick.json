@@ -1,4 +1,4 @@
 {
-  "withStatement": "{choice}: {statement}",
-  "sentenceWithStatement": "{choice} {statement}"
+	"withStatement": "{choice}: {statement}",
+	"sentenceWithStatement": "{choice} {statement}"
 }

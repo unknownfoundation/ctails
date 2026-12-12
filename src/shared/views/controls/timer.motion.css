@@ -1,4 +1,13 @@
 /* The timer's motion: in its last ten seconds the pips pulse; a still timer holds them at the pulse's size. */
-.timer[data-signal="10"] .pips i { animation: timer-pips-pulse var(--pulse) var(--e-in-out) infinite; }
-@keyframes timer-pips-pulse { 50% { transform: scale(var(--pulse-to)); } }
-.timer.is-still .pips i { animation: none; transform: scale(var(--pulse-to)); }
+.timer[data-signal="10"] .pips i {
+	animation: timer-pips-pulse var(--pulse) var(--e-in-out) infinite;
+}
+@keyframes timer-pips-pulse {
+	50% {
+		transform: scale(var(--pulse-to));
+	}
+}
+.timer.is-still .pips i {
+	animation: none;
+	transform: scale(var(--pulse-to));
+}

@@ -10,27 +10,35 @@ let areaMasthead;
 let bowlLogo;
 
 function raiseBowlLetters() {
-  if (!bowlLogo.offsetWidth || $('.soup-bits', areaMasthead)) return;
-  const letterContainer = document.createElement('span');
-  letterContainer.className = 'soup-bits'; letterContainer.setAttribute('aria-hidden', 'true');
-  letterContainer.style.left = bowlLogo.offsetLeft + 'px'; letterContainer.style.top = bowlLogo.offsetTop + 'px';
-  letterContainer.style.width = bowlLogo.offsetWidth + 'px'; letterContainer.style.height = bowlLogo.offsetHeight + 'px';
-  areaMasthead.dataset.bowlNames.split(' ').forEach((name) => {
-    const letter = document.createElement('b');
-    letter.textContent = name;
-    letterContainer.appendChild(letter);
-  });
-  areaMasthead.appendChild(letterContainer);
-  letterContainer.lastChild.addEventListener('animationend', () => { letterContainer.remove(); });
+	if (!bowlLogo.offsetWidth || $(".soup-bits", areaMasthead)) return;
+	const letterContainer = document.createElement("span");
+	letterContainer.className = "soup-bits";
+	letterContainer.setAttribute("aria-hidden", "true");
+	letterContainer.style.left = bowlLogo.offsetLeft + "px";
+	letterContainer.style.top = bowlLogo.offsetTop + "px";
+	letterContainer.style.width = bowlLogo.offsetWidth + "px";
+	letterContainer.style.height = bowlLogo.offsetHeight + "px";
+	areaMasthead.dataset.bowlNames.split(" ").forEach((name) => {
+		const letter = document.createElement("b");
+		letter.textContent = name;
+		letterContainer.appendChild(letter);
+	});
+	areaMasthead.appendChild(letterContainer);
+	letterContainer.lastChild.addEventListener("animationend", () => {
+		letterContainer.remove();
+	});
 }
 
 export function bindBowlLetters() {
-  areaMasthead = $('.mh-home');
-  bowlLogo = areaMasthead && $('.mh-logo', areaMasthead);
-  if (bowlLogo && areaMasthead.dataset.bowlNames) {
-    bowlLogo.addEventListener('click', raiseBowlLetters);
-    const logoStart = css('--logo-start');
-    const MS_PER_SECOND = 1000;
-    window.setTimeout(raiseBowlLetters, parseFloat(logoStart) * (logoStart.endsWith('ms') ? 1 : MS_PER_SECOND));
-  }
+	areaMasthead = $(".mh-home");
+	bowlLogo = areaMasthead && $(".mh-logo", areaMasthead);
+	if (bowlLogo && areaMasthead.dataset.bowlNames) {
+		bowlLogo.addEventListener("click", raiseBowlLetters);
+		const logoStart = css("--logo-start");
+		const MS_PER_SECOND = 1000;
+		window.setTimeout(
+			raiseBowlLetters,
+			parseFloat(logoStart) * (logoStart.endsWith("ms") ? 1 : MS_PER_SECOND),
+		);
+	}
 }

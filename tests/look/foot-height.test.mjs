@@ -1,58 +1,91 @@
 // Measure the room above and below the footer rows on the built sites.
-import assert from 'node:assert/strict';
-import { after, before, describe, it } from 'node:test';
-import { browser } from '../lib/browser.mjs';
-import { PORT, VIEWS, builtAddress } from './built-address.mjs';
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { browser } from "../lib/browser.mjs";
+import { PORT, VIEWS, builtAddress } from "./built-address.mjs";
 
-const PRODUCTS = ['cloudballoon', 'cloudforest', 'cloudsoup', 'cloudsunset'];
+const PRODUCTS = ["cloudballoon", "cloudforest", "cloudsoup", "cloudsunset"];
 // The scale's s-1, s-3 and s-4 steps in pixels.
-const STEP_S1 = 4, STEP_S3 = 12, STEP_S4 = 16;
+const STEP_S1 = 4,
+	STEP_S3 = 12,
+	STEP_S4 = 16;
 // the least a foot holds: the words of the family, the maker's link and the button
 const LEAST_LINES = 4;
 
 function readStrip() {
-  const strip = document.querySelector('.ft-in');
-  // the site's version stands out of the row's flow on a wider foot; the rows are the items in the flow
-  const flowing = [...strip.children].filter(item => getComputedStyle(item).position !== 'absolute');
-  const items = flowing.map(item => item.getBoundingClientRect());
-  const rows = [];
-  for (const box of items) {
-    const row = rows.find(known => Math.abs(known.top - box.top) < 1 || (box.top < known.bottom && box.bottom > known.top));
-    if (row) { row.top = Math.min(row.top, box.top); row.bottom = Math.max(row.bottom, box.bottom); } else rows.push({ top: box.top, bottom: box.bottom });
-  }
-  const box = strip.getBoundingClientRect(), style = getComputedStyle(strip);
-  const footer = strip.closest('.ft');
-  const last = flowing.at(-1).getBoundingClientRect();
-  return { height: box.height, lines: items.length, rowCount: rows.length, linesHeight: rows.reduce((sum, row) => sum + row.bottom - row.top, 0),
-    above: rows[0].top - box.top, below: box.bottom - last.bottom, version: footer.querySelector('.ft-version')?.textContent.trim() ?? null,
-    paddingTop: parseFloat(style.paddingTop), paddingBottom: parseFloat(style.paddingBottom) };
+	const strip = document.querySelector(".ft-in");
+	// the site's version stands out of the row's flow on a wider foot; the rows are the items in the flow
+	const flowing = [...strip.children].filter(
+		(item) => getComputedStyle(item).position !== "absolute",
+	);
+	const items = flowing.map((item) => item.getBoundingClientRect());
+	const rows = [];
+	for (const box of items) {
+		const row = rows.find(
+			(known) =>
+				Math.abs(known.top - box.top) < 1 ||
+				(box.top < known.bottom && box.bottom > known.top),
+		);
+		if (row) {
+			row.top = Math.min(row.top, box.top);
+			row.bottom = Math.max(row.bottom, box.bottom);
+		} else rows.push({ top: box.top, bottom: box.bottom });
+	}
+	const box = strip.getBoundingClientRect(),
+		style = getComputedStyle(strip);
+	const footer = strip.closest(".ft");
+	const last = flowing.at(-1).getBoundingClientRect();
+	return {
+		height: box.height,
+		lines: items.length,
+		rowCount: rows.length,
+		linesHeight: rows.reduce((sum, row) => sum + row.bottom - row.top, 0),
+		above: rows[0].top - box.top,
+		below: box.bottom - last.bottom,
+		version: footer.querySelector(".ft-version")?.textContent.trim() ?? null,
+		paddingTop: parseFloat(style.paddingTop),
+		paddingBottom: parseFloat(style.paddingBottom),
+	};
 }
 
 let tab;
-before(async () => { tab = await browser(PORT, { settled: true, steady: true }); });
-after(async () => { await tab?.close(); });
+before(async () => {
+	tab = await browser(PORT, { settled: true, steady: true });
+});
+after(async () => {
+	await tab?.close();
+});
 
-describe('The strip of words in the foot of a product', () => {
-  const pages = PRODUCTS.map(product => [product, 'index.html']);
-  pages.push(['cloudforest', 'index.html?screen=end']);
-  for (const [product, address] of pages) {
-    for (const view of VIEWS) {
-      it(`stands the words a small step from its edges, ${product}/${address} at ${view.width}`, async () => {
-        assert.ok(await tab.load(builtAddress(product, address), view));
-        const strip = await tab.js(`(${readStrip.toString()})()`);
-        assert.ok(strip.lines >= LEAST_LINES, `the foot keeps its words: ${strip.lines} lines`);
-        const top = product === 'cloudsoup' ? STEP_S1 : STEP_S3;
-        const bottom = STEP_S4;
-        const gap = STEP_S1;
-        // the foot carries the site's version as v and its number
-        assert.match(strip.version ?? '', /^v\d+\.\d+\.\d+$/);
-        assert.equal(strip.paddingTop, top);
-        assert.equal(strip.paddingBottom, bottom);
-        assert.ok(strip.above <= top + 1 && Math.abs(strip.below - bottom) <= 1, `above ${strip.above}, below ${strip.below}`);
-        const overhead = strip.height - strip.linesHeight;
-        const bound = top + bottom + strip.rowCount * gap;
-        assert.ok(overhead <= bound + 1, `the strip holds ${overhead} px beyond its lines, more than ${bound}`);
-      });
-    }
-  }
+describe("The strip of words in the foot of a product", () => {
+	const pages = PRODUCTS.map((product) => [product, "index.html"]);
+	pages.push(["cloudforest", "index.html?screen=end"]);
+	for (const [product, address] of pages) {
+		for (const view of VIEWS) {
+			it(`stands the words a small step from its edges, ${product}/${address} at ${view.width}`, async () => {
+				assert.ok(await tab.load(builtAddress(product, address), view));
+				const strip = await tab.js(`(${readStrip.toString()})()`);
+				assert.ok(
+					strip.lines >= LEAST_LINES,
+					`the foot keeps its words: ${strip.lines} lines`,
+				);
+				const top = product === "cloudsoup" ? STEP_S1 : STEP_S3;
+				const bottom = STEP_S4;
+				const gap = STEP_S1;
+				// the foot carries the site's version as v and its number
+				assert.match(strip.version ?? "", /^v\d+\.\d+\.\d+$/);
+				assert.equal(strip.paddingTop, top);
+				assert.equal(strip.paddingBottom, bottom);
+				assert.ok(
+					strip.above <= top + 1 && Math.abs(strip.below - bottom) <= 1,
+					`above ${strip.above}, below ${strip.below}`,
+				);
+				const overhead = strip.height - strip.linesHeight;
+				const bound = top + bottom + strip.rowCount * gap;
+				assert.ok(
+					overhead <= bound + 1,
+					`the strip holds ${overhead} px beyond its lines, more than ${bound}`,
+				);
+			});
+		}
+	}
 });

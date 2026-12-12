@@ -1,97 +1,362 @@
-.t-bar { display: flex; align-items: center; justify-content: center; min-block-size: var(--target); padding: 0 var(--s-3); border-radius: var(--r-2); background: var(--glass); color: var(--ink); font-weight: 700; }
-.t-word { position: absolute; inline-size: var(--surface-hair); block-size: var(--surface-hair); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.t-word > span, .t-fig > span:not(.s0) { display: none; }
-.t-fig { display: inline-block; font: 800 var(--t-2)/1 var(--display); font-variant-numeric: tabular-nums; }
-.question-window[data-signal="60"] .t-fig { animation: pulse var(--dur-pulse) var(--e-in-out) 2 alternate; }
-.question-window[data-signal="30"] .t-fig { animation: pulse var(--dur-pulse) var(--e-in-out) 4 alternate; }
+.t-bar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-block-size: var(--target);
+	padding: 0 var(--s-3);
+	border-radius: var(--r-2);
+	background: var(--glass);
+	color: var(--ink);
+	font-weight: 700;
+}
+.t-word {
+	position: absolute;
+	inline-size: var(--surface-hair);
+	block-size: var(--surface-hair);
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.t-word > span,
+.t-fig > span:not(.s0) {
+	display: none;
+}
+.t-fig {
+	display: inline-block;
+	font: 800 var(--t-2) / 1 var(--display);
+	font-variant-numeric: tabular-nums;
+}
+.question-window[data-signal="60"] .t-fig {
+	animation: pulse var(--dur-pulse) var(--e-in-out) 2 alternate;
+}
+.question-window[data-signal="30"] .t-fig {
+	animation: pulse var(--dur-pulse) var(--e-in-out) 4 alternate;
+}
 @media (forced-colors: active) {
-  .choices .choice-item:has(button[aria-checked="true"]) { border: var(--line) solid Highlight; }
+	.choices .choice-item:has(button[aria-checked="true"]) {
+		border: var(--line) solid Highlight;
+	}
 }
-.clue { font: 600 var(--t-3)/var(--lh-tight) var(--display); text-wrap: pretty; }
+.clue {
+	font: 600 var(--t-3) / var(--lh-tight) var(--display);
+	text-wrap: pretty;
+}
 @scope (:root[data-screen-class="phone"]) {
-  .clue { font-size: var(--t-2); }
+	.clue {
+		font-size: var(--t-2);
+	}
 }
-.hint, .late-rule, .g-note { color: var(--paper-muted); }
-.said { font-size: var(--t-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.said b { font-weight: 700; }
-.recorded-choice { display: inline-block; white-space: nowrap; }
-.ans { font-size: var(--t-2); }
-.ans b { font: 800 var(--t-4)/var(--lh-tight) var(--display); }
-.verdict-right { background: var(--ok); }
-.verdict-wrong { background: var(--no); }
-.verdict-late { background: var(--late); }
-.effect { padding: var(--s-2) var(--s-3); border-radius: var(--r-2); background: var(--paper-d); font-weight: 700; }
-.tog { min-block-size: var(--target); min-inline-size: var(--target); padding: 0 var(--s-2); border: 0; border-radius: var(--r-2); background: var(--paper-d); color: var(--paper-ink);
-  font-weight: 700; box-shadow: 0 var(--control-press-depth) 0 0 var(--paper-edge); transition: translate var(--dur-press) var(--e-out); }
-.tog[aria-pressed="true"] { translate: 0 var(--control-press-depth); background: var(--paper-ink); color: var(--paper); box-shadow: none; }
+.hint,
+.late-rule,
+.g-note {
+	color: var(--paper-muted);
+}
+.said {
+	font-size: var(--t-1);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.said b {
+	font-weight: 700;
+}
+.recorded-choice {
+	display: inline-block;
+	white-space: nowrap;
+}
+.ans {
+	font-size: var(--t-2);
+}
+.ans b {
+	font: 800 var(--t-4) / var(--lh-tight) var(--display);
+}
+.verdict-right {
+	background: var(--ok);
+}
+.verdict-wrong {
+	background: var(--no);
+}
+.verdict-late {
+	background: var(--late);
+}
+.effect {
+	padding: var(--s-2) var(--s-3);
+	border-radius: var(--r-2);
+	background: var(--paper-d);
+	font-weight: 700;
+}
+.tog {
+	min-block-size: var(--target);
+	min-inline-size: var(--target);
+	padding: 0 var(--s-2);
+	border: 0;
+	border-radius: var(--r-2);
+	background: var(--paper-d);
+	color: var(--paper-ink);
+	font-weight: 700;
+	box-shadow: 0 var(--control-press-depth) 0 0 var(--paper-edge);
+	transition: translate var(--dur-press) var(--e-out);
+}
+.tog[aria-pressed="true"] {
+	translate: 0 var(--control-press-depth);
+	background: var(--paper-ink);
+	color: var(--paper);
+	box-shadow: none;
+}
 
-.question-window { --dialog-sheet-width: var(--question-w); box-shadow: var(--window-shadow-on-wood); }
-.question-window[open] { position: fixed; z-index: var(--layer-sheet); inset: calc(var(--fam-h) + var(--head-h)) 0 var(--notice-room); margin: auto; block-size: fit-content;
-  max-block-size: calc(100svh - var(--notice-room) - var(--fam-h) - var(--head-h) - var(--panel-padding)); grid-template-rows: minmax(0, 1fr);
-  padding-block-start: calc(var(--s-7) / 2 + var(--panel-padding)); }
-@scope (:root[data-screen-class="phone"]) {
-  .question-window[open] { padding-block-start: var(--panel-padding); grid-template-rows: minmax(0, max-content); align-content: start; }
-  .question-window .question-panel { grid-template-rows: minmax(0, max-content); }
-  .question-window .question-portraits { inset: var(--panel-padding) auto auto var(--panel-padding); translate: none; }
-  .question-window:has(.question-portraits img) { padding-block-start: calc(var(--panel-padding) + var(--s-7)); }
+.question-window {
+	--dialog-sheet-width: var(--question-w);
+	box-shadow: var(--window-shadow-on-wood);
 }
-.question-window::backdrop { background: transparent; }
+.question-window[open] {
+	position: fixed;
+	z-index: var(--layer-sheet);
+	inset: calc(var(--fam-h) + var(--head-h)) 0 var(--notice-room);
+	margin: auto;
+	block-size: fit-content;
+	max-block-size: calc(
+		100svh -
+		var(--notice-room) -
+		var(--fam-h) -
+		var(--head-h) -
+		var(--panel-padding)
+	);
+	grid-template-rows: minmax(0, 1fr);
+	padding-block-start: calc(var(--s-7) / 2 + var(--panel-padding));
+}
+@scope (:root[data-screen-class="phone"]) {
+	.question-window[open] {
+		padding-block-start: var(--panel-padding);
+		grid-template-rows: minmax(0, max-content);
+		align-content: start;
+	}
+	.question-window .question-panel {
+		grid-template-rows: minmax(0, max-content);
+	}
+	.question-window .question-portraits {
+		inset: var(--panel-padding) auto auto var(--panel-padding);
+		translate: none;
+	}
+	.question-window:has(.question-portraits img) {
+		padding-block-start: calc(var(--panel-padding) + var(--s-7));
+	}
+}
+.question-window::backdrop {
+	background: transparent;
+}
 /* The mover's portrait stays above the window as the reading scrolls. */
-.question-portraits { position: absolute; inset-block-start: 0; inset-inline-start: 50%; translate: -50% -50%; display: flex; pointer-events: none; }
-.question-portraits .portrait { display: block; inline-size: var(--s-7); block-size: var(--s-7); }
+.question-portraits {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 50%;
+	translate: -50% -50%;
+	display: flex;
+	pointer-events: none;
+}
+.question-portraits .portrait {
+	display: block;
+	inline-size: var(--s-7);
+	block-size: var(--s-7);
+}
 /* The panel takes the window's height, so only the reading scrolls; the action row stays in view at its foot. */
-.question-window .question-panel { display: grid; grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto;
-  gap: var(--s-4); min-block-size: 0; min-inline-size: 0; }
-.question-body { display: grid; align-content: start; gap: var(--s-4); grid-template-columns: minmax(0, 1fr);
-  min-block-size: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--paper-edge) var(--paper-d); }
-.question-content { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: var(--s-4); }
-.question-window :is(.ask, .clue, .svc, .ans, .said, .why, .effect, .late-rule, .hint, .letters) { margin: 0; }
-.question-window :is(h2, h3) { color: var(--paper-ink); }
-.question-window h2.ask { text-align: start; text-wrap: pretty; color: var(--ink);
-  background: var(--green-d); border-radius: var(--r-2); padding: var(--s-2) var(--s-3); }
-.question-window[data-revealed] .svc { color: var(--paper-muted); }
-.question-context { color: var(--paper-muted); font: var(--type-label); }
-.question-context:empty, .question-timer:empty { display: none; }
-.question-window .choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin: 0; padding: 0; }
-.question-window .why { display: grid; gap: var(--list-gap); }
-.question-window .choice-item { min-inline-size: 0; }
-.question-window .question-verdict { padding-block: var(--s-1); }
-.question-verdict .verdict { animation: stamp var(--dur-verdict) var(--e-settle) both; }
-.question-window .question-actions { margin-block-start: calc(-1 * var(--line)); padding-block-start: var(--window-row-gap);
-  inline-size: 100%; justify-content: space-between; }
-.question-window .question-actions:empty { display: none; }
-.question-window .question-body:focus-within { scroll-padding-block: var(--s-2); }
-.question-window[data-signal="10"] .t-fig { font-size: var(--t-5); color: var(--gold); }
-.question-window .signal-word { position: static; inline-size: auto; block-size: auto; clip-path: none; margin-inline-end: var(--s-2); }
+.question-window .question-panel {
+	display: grid;
+	grid-template-rows: minmax(0, 1fr);
+	grid-auto-rows: auto;
+	gap: var(--s-4);
+	min-block-size: 0;
+	min-inline-size: 0;
+}
+.question-body {
+	display: grid;
+	align-content: start;
+	gap: var(--s-4);
+	grid-template-columns: minmax(0, 1fr);
+	min-block-size: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--paper-edge) var(--paper-d);
+}
+.question-content {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	overflow-wrap: anywhere;
+	gap: var(--s-4);
+}
+.question-window
+	:is(
+		.ask,
+		.clue,
+		.svc,
+		.ans,
+		.said,
+		.why,
+		.effect,
+		.late-rule,
+		.hint,
+		.letters
+	) {
+	margin: 0;
+}
+.question-window :is(h2, h3) {
+	color: var(--paper-ink);
+}
+.question-window h2.ask {
+	text-align: start;
+	text-wrap: pretty;
+	color: var(--ink);
+	background: var(--green-d);
+	border-radius: var(--r-2);
+	padding: var(--s-2) var(--s-3);
+}
+.question-window[data-revealed] .svc {
+	color: var(--paper-muted);
+}
+.question-context {
+	color: var(--paper-muted);
+	font: var(--type-label);
+}
+.question-context:empty,
+.question-timer:empty {
+	display: none;
+}
+.question-window .choices {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--s-3);
+	margin: 0;
+	padding: 0;
+}
+.question-window .why {
+	display: grid;
+	gap: var(--list-gap);
+}
+.question-window .choice-item {
+	min-inline-size: 0;
+}
+.question-window .question-verdict {
+	padding-block: var(--s-1);
+}
+.question-verdict .verdict {
+	animation: stamp var(--dur-verdict) var(--e-settle) both;
+}
+.question-window .question-actions {
+	margin-block-start: calc(-1 * var(--line));
+	padding-block-start: var(--window-row-gap);
+	inline-size: 100%;
+	justify-content: space-between;
+}
+.question-window .question-actions:empty {
+	display: none;
+}
+.question-window .question-body:focus-within {
+	scroll-padding-block: var(--s-2);
+}
+.question-window[data-signal="10"] .t-fig {
+	font-size: var(--t-5);
+	color: var(--gold);
+}
+.question-window .signal-word {
+	position: static;
+	inline-size: auto;
+	block-size: auto;
+	clip-path: none;
+	margin-inline-end: var(--s-2);
+}
 
 /* Keeping the choice text outside its button lets a reader select and copy it. */
-.question-window .choice-item { --l-well: var(--paper-d); --l-ink: var(--paper-ink); --l-edge: var(--paper-edge);
-  --picked: var(--paper-ink); --picked-ink: var(--paper); --picked-edge: var(--paper-ink); --choice-h: var(--target); }
-.choice-item .choice-face { padding: var(--s-2) var(--s-3); }
+.question-window .choice-item {
+	--l-well: var(--paper-d);
+	--l-ink: var(--paper-ink);
+	--l-edge: var(--paper-edge);
+	--picked: var(--paper-ink);
+	--picked-ink: var(--paper);
+	--picked-edge: var(--paper-ink);
+	--choice-h: var(--target);
+}
+.choice-item .choice-face {
+	padding: var(--s-2) var(--s-3);
+}
 /* The mark of a choice has the shape of its role: round for one answer (a radio), square with a tick for two (a check box) */
-.choice-item .choice-face > .choice-mark { flex: none; display: inline-grid; place-items: center; box-sizing: border-box;
-  inline-size: var(--s-5); block-size: var(--s-5); padding: 0; border: var(--line) solid currentColor;
-  border-radius: var(--r-round); background: transparent; cursor: pointer; }
-.choice-item .choice-face > .choice-mark[role="checkbox"] { border-radius: var(--s-1); }
-.choice-item .choice-face > .choice-mark:focus-visible { outline: none; }
-.choice-item:has(button:focus-visible) { outline: var(--focus-w) solid var(--paper-ink); outline-offset: var(--focus-off); }
-.choice-item .choice-mark[aria-checked="true"]::after { content: ""; display: block; }
-.choice-item .choice-mark[role="radio"][aria-checked="true"]::after { inline-size: 50%; block-size: 50%; border-radius: var(--r-round); background: currentColor; }
-.choice-item .choice-mark[role="checkbox"][aria-checked="true"]::after { inline-size: 30%; block-size: 60%; border: solid currentColor;
-  border-width: 0 var(--line) var(--line) 0; transform: translateY(-10%) rotate(var(--tick-turn)); }
+.choice-item .choice-face > .choice-mark {
+	flex: none;
+	display: inline-grid;
+	place-items: center;
+	box-sizing: border-box;
+	inline-size: var(--s-5);
+	block-size: var(--s-5);
+	padding: 0;
+	border: var(--line) solid currentColor;
+	border-radius: var(--r-round);
+	background: transparent;
+	cursor: pointer;
+}
+.choice-item .choice-face > .choice-mark[role="checkbox"] {
+	border-radius: var(--s-1);
+}
+.choice-item .choice-face > .choice-mark:focus-visible {
+	outline: none;
+}
+.choice-item:has(button:focus-visible) {
+	outline: var(--focus-w) solid var(--paper-ink);
+	outline-offset: var(--focus-off);
+}
+.choice-item .choice-mark[aria-checked="true"]::after {
+	content: "";
+	display: block;
+}
+.choice-item .choice-mark[role="radio"][aria-checked="true"]::after {
+	inline-size: 50%;
+	block-size: 50%;
+	border-radius: var(--r-round);
+	background: currentColor;
+}
+.choice-item .choice-mark[role="checkbox"][aria-checked="true"]::after {
+	inline-size: 30%;
+	block-size: 60%;
+	border: solid currentColor;
+	border-width: 0 var(--line) var(--line) 0;
+	transform: translateY(-10%) rotate(var(--tick-turn));
+}
 /* a choice that cannot be pressed because the picks are made: flat, muted, a quiet solid outline, its words struck through */
-.choice-item .choice-face > .choice-mark:disabled { border-color: var(--paper-edge); cursor: not-allowed; }
-.choice-item:has(> .choice-face > .choice-mark:disabled) .choice-face > span { color: var(--paper-edge); text-decoration: line-through; }
-.choice-item:has(> .choice-face > .choice-mark:disabled) { translate: 0 0; box-shadow: none; }
+.choice-item .choice-face > .choice-mark:disabled {
+	border-color: var(--paper-edge);
+	cursor: not-allowed;
+}
+.choice-item:has(> .choice-face > .choice-mark:disabled) .choice-face > span {
+	color: var(--paper-edge);
+	text-decoration: line-through;
+}
+.choice-item:has(> .choice-face > .choice-mark:disabled) {
+	translate: 0 0;
+	box-shadow: none;
+}
 /* the count is the one sign that two picks are needed, so it keeps the window's ink */
-.pick-count { margin: 0 0 var(--s-2); color: var(--paper-ink); font-size: var(--t-1); }
+.pick-count {
+	margin: 0 0 var(--s-2);
+	color: var(--paper-ink);
+	font-size: var(--t-1);
+}
 
 /* choices that are sentences or long values stand one under another at every width, their words from the start; the mark stays
    in the middle of its row whatever the number of lines the words take */
-.choices.lines .choice-face { line-height: var(--lh-text); }
+.choices.lines .choice-face {
+	line-height: var(--lh-text);
+}
 
-@scope (:root:is([data-screen-class="phone"],[data-screen-class="tablet"])) {
-  .question-window[open] { inset-block-start: var(--table-title-bottom); max-block-size: calc(100svh - var(--notice-room) - var(--table-title-bottom) - var(--panel-padding)); }
+@scope (:root:is([data-screen-class="phone"], [data-screen-class="tablet"])) {
+	.question-window[open] {
+		inset-block-start: var(--table-title-bottom);
+		max-block-size: calc(
+			100svh -
+			var(--notice-room) -
+			var(--table-title-bottom) -
+			var(--panel-padding)
+		);
+	}
 }
 /* every answer of Forest's question window keeps the label weight; a closed or capped answer fades only its colour */
-.question-window .choice:is([data-state="locked"], .is-capped) .choice-face { font-weight: var(--label-w); }
+.question-window .choice:is([data-state="locked"], .is-capped) .choice-face {
+	font-weight: var(--label-w);
+}

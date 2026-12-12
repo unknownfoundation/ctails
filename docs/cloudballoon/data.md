@@ -13,7 +13,7 @@ The catalogue orders the areas and candidate quiz rows. The [quiz rules](config.
 | `cards/services.json` | Service and term cards by area-qualified key, with page addresses, icons and report names where supplied. | `cards.schema.json` |
 | `about.json` | AWS links and the asset credits for About. | `about.schema.json` |
 
-The build applies the [quiz rules](config.md#quiz-rules) before counting eligible questions. Each candidate area with at least one eligible question has its own quiz row. Every offered area contributes to All areas when two or more areas are offered. [Family Data](../family/data.md) explains how area parts load. [Dataset Fingerprint](../repository/conventions.md#dataset-fingerprint) explains the metadata delivered with the records.
+The build applies the [quiz rules](config.md#quiz-rules) before counting eligible questions. Each candidate area with at least one eligible question has its own quiz row. Every offered area contributes to All areas when two or more areas are offered. [Family Data](../family/data.md) explains how area parts load. [Dataset Fingerprint](../family/composition.md#dataset-fingerprint) explains the metadata delivered with the records.
 
 ### Fields and Relations
 

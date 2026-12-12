@@ -90,6 +90,21 @@ module.exports = {
       comment: 'Site rendering uses build readers and shared calculations, not command-specific tools.',
       from: { path: '^src/' }, to: { path: '^scripts/(?!(?:build|lib|repository)/)' },
     },
+    {
+      name: 'view-does-not-use-manager', severity: 'error',
+      comment: 'A view draws what its manager gives it; the manager decides.',
+      from: { path: '^src/[^/]+/views/' }, to: { path: '^src/[^/]+/managers/' },
+    },
+    {
+      name: 'adapter-does-not-use-manager-or-view', severity: 'error',
+      comment: 'An adapter connects the engine to the browser for managers; it neither decides nor draws.',
+      from: { path: '^src/[^/]+/adapters/' }, to: { path: '^src/[^/]+/(?:managers|views)/' },
+    },
+    {
+      name: 'engine-uses-engine-only', severity: 'error',
+      comment: 'Engine rules are pure: no manager, view or adapter reaches into them.',
+      from: { path: '^src/[^/]+/engine/' }, to: { path: '^src/[^/]+/(?:managers|views|adapters)/' },
+    },
   ],
   options: {
     includeOnly: { path: '^(scripts|tests|src)/.*[.]m?js$' },

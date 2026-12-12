@@ -15,9 +15,9 @@ An unofficial project about AWS services, made and maintained by [Unknown Founda
 npm run build
 ```
 
-Other commands: [Commands](docs/repository/commands.md), [Testing](docs/repository/testing.md), [Build](docs/repository/build.md).
+Other commands: [Commands](docs/development/commands.md), [Testing](docs/development/tests.md), [Build](docs/development/build.md).
 
-Capture a Cloud Forest table and its layout guides with `scripts/look/capture-table-layout.mjs`. Its arguments and an example are in [Review Tools](docs/repository/testing.md#review-tools).
+Capture a Cloud Forest table and its layout guides with `scripts/look/capture-table-layout.mjs`. Its arguments and an example are in [Review Tools](docs/development/tests.md#review-tools).
 
 ## Licences
 

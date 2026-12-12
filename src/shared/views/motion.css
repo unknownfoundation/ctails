@@ -1,6 +1,21 @@
+@keyframes drop-in {
+	from {
+		opacity: 0;
+		transform: translateY(calc(var(--s-2) * -1));
+	}
+}
+@keyframes rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(var(--s-6));
+	}
+}
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+}
 
-@keyframes drop-in { from { opacity: 0; transform: translateY(calc(var(--s-2) * -1)); } }
-@keyframes rise-in { from { opacity: 0; transform: translateY(var(--s-6)); } }
-@keyframes fade-in { from { opacity: 0; } }
-
-[data-animated-press] { cursor: pointer; }
+[data-animated-press] {
+	cursor: pointer;
+}

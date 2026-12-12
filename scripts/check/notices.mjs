@@ -22,13 +22,15 @@
 // notices/sites.json sets the product scope. An empty list runs the planted cases alone.
 //
 //   node scripts/check/notices.mjs [<site>] [--dry] [--root=<folder>]
-import { runBuilt } from './built.mjs';
-import { judge } from './notices/judge.mjs';
-import { PLANTS } from './notices/plants.mjs';
+import { runBuilt } from "./built.mjs";
+import { judge } from "./notices/judge.mjs";
+import { PLANTS } from "./notices/plants.mjs";
 
 runBuilt({
-  check: 'notices',
-  plants: PLANTS,
-  judge,
-  units: [['notices', 'the pages of a held site hold no element marked data-notice']],
+	check: "notices",
+	plants: PLANTS,
+	judge,
+	units: [
+		["notices", "the pages of a held site hold no element marked data-notice"],
+	],
 });

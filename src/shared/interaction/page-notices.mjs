@@ -4,5 +4,5 @@ import { bindNotices } from "./present-notices.mjs";
 export let pageNotices;
 
 export function bindPageNotices() {
-  pageNotices = bindNotices(document);
+	pageNotices = bindNotices(document);
 }

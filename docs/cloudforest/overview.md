@@ -46,7 +46,7 @@ The final standings show each seat’s name, animal, place, score and right answ
 
 Open the setup, table, rules and end addresses from the state list. [States](states.md) · [Keyboard](keyboard.md)
 
-Use [Cases](cases.md) for frame, press and motion coverage. A comparison needs a [reference build or design](../repository/testing.md#browser-runs). [Testing](../repository/testing.md) covers the table and game rule tests.
+Use [Cases](cases.md) for frame, press and motion coverage. A comparison needs a [reference build or design](../development/tests.md#browser-runs). [Testing](../development/tests.md) covers the table and game rule tests.
 
 ## Maintain the Game
 
@@ -60,4 +60,4 @@ Edit Forest’s labels in its locale namespaces. The [interface words reference]
 | [Page registry](../../src/cloudforest/pages.json) | Set the addresses and visible review states. |
 | [Build manifest](../../src/cloudforest/build.json) | Set the resources included in the product build. |
 
-The shared table tracks seats, cards and time. Each game applies its own moves and scoring. The [repository conventions](../repository/conventions.md) explain the app’s build and source layout. See [Build](../repository/build.md) for the product’s build and output.
+The shared table tracks seats, cards and time. Each game applies its own moves and scoring. The [Development Structure](../development/structure.md) explain the app’s build and source layout. See [Build](../development/build.md) for the product’s build and output.

@@ -1,0 +1,106 @@
+# Names
+
+These rules govern the vocabulary, grammar and ownership of names.
+
+## Grammar
+
+Choose a name for the thing it identifies.
+
+- `name-exact` — Name bindings, fields and files for their exact purpose; name features for their action. Use [Glossary](glossary.md) terms and [Interface Words](../family/locales.md) namespaces. (review)
+- `name-case` — Use the grammar of the binding kind. Where the case tool cannot distinguish their declaration forms, require callable constants in camel case and immutable non-callable module constants in upper snake case. (review)
+
+| Kind | Grammar |
+| --- | --- |
+| Function or method | Verb + domain subject + qualifier (when needed) |
+| Predicate | is, has or should + state |
+| Event handler | on + event |
+| Variable or field | Domain noun; plural for collections |
+| Immutable non-callable module constant | Domain noun |
+| Class or type | Domain noun |
+
+- `name-file` — Use kebab case for authored file and folder names outside the filename tool's coverage; preserve established extensions and test suffixes. [tool for script files; names scanner for source folders; review elsewhere]
+- `name-file-concept` — Each file holds one concept. Name component files for their component. Name content collections in the plural. (review)
+- `name-boolean` — Start proven boolean names with is, has or should; retain binding case. (review)
+- `name-verb` — Choose an owned named callable's verb by its operation and result shape. (review)
+
+## Generic verbs
+
+This dictionary is closed; choose one meaning and result shape, not a synonym.
+
+| Verb | Operation | Result |
+| --- | --- | --- |
+| apply | Apply a supplied action or value to an existing subject | Resulting subject state |
+| bind | Attach handlers | Unbind function (no-op for permanent binding) |
+| build | Construct a value from inputs | New value |
+| calculate | Derive a value from inputs | Derived value |
+| check | Judge against a contract | Findings, including an empty collection if compliant |
+| count | Count members | Integer |
+| find | Locate a single matching member | One member or undefined |
+| format | Express a value in a display or serialization form | String |
+| hide | Make a supplied element or view not visible | No value |
+| list | Enumerate all members of a kind | Collection |
+| load | Perform asynchronous input/output for a subject | Promise of the completed input/output result |
+| measure | Read geometry from the DOM | Measurement value |
+| paint | Draw supplied values into the DOM | No value |
+| parse | Interpret serialized input | Structured value |
+| read | Read an existing value from given inputs or a store without side effects | Existing value |
+| render | Produce markup from supplied values without writing the DOM | Markup string |
+| require | Refuse an absent or invalid required value | Value or throws |
+| resolve | Determine the single outcome of a rule or declared choice | Resolved value |
+| save | Persist a subject for recovery | No value on completion |
+| select | Choose members by criteria | Selected collection |
+| show | Make a supplied element or view visible | No value |
+| start | Begin a lifecycle | No value |
+| stop | End a lifecycle | No value |
+| write | Transfer a supplied value to its output | No value on completion |
+
+- Register domain action verbs such as deal, play, answer and draw in the glossary, not in this generic dictionary.
+
+## Verbs by role
+
+Choose the verbs permitted for a callable's owning role. Predicates follow their grammar.
+
+| Role | Permitted verbs |
+| --- | --- |
+| Engine | apply, build, calculate, count, find, list, read, require, resolve, select, domain actions, predicates |
+| Views | paint, render |
+| Managers | apply, bind, build, find, format, hide, list, measure, read, resolve, select, show, start, stop; event handlers |
+| Adapters | build, list, load, parse, read, save, write |
+| Pages | build, check, find, format, list, read, render, require, resolve, select |
+| Checks | check, count, find, parse, read, resolve |
+
+## Vocabulary
+
+These anchors govern owned names across the repository.
+
+- `name-registered` — Compose names only from registered verbs, glossary nouns, generic qualifiers and allowed short forms. (review)
+- `name-banned` — Refuse the banned synonyms in the glossary's Not column for the concepts they replace. [names scanner]
+- `name-role` — Use only the verbs listed for the owning role. (review)
+- `name-vocabulary` — Register a concept shared by two sites once in the family vocabulary; a site vocabulary holds only its own words. (review)
+- `name-export-file` — Match a file's name to its main export, using file-name case. (review)
+- `name-export-concept` — One concept has one exported name, and one exported name identifies one concept, across the repository. (review)
+- `name-word` — Use full words. Accept new terms only through a vocabulary decision. (review)
+
+### Generic qualifiers
+
+Use a qualifier only to distinguish the subject's declared condition.
+
+- Position: first, last, next, previous, current.
+- Membership: all, selected, available, active, required.
+- Bounds: minimum, maximum (or their allowed short forms).
+- Direction: from, to, before, after, by, for, with, without.
+
+### Allowed short forms
+
+These short forms are authorized; other technical initialisms use their accepted dictionary spellings in their own domains.
+
+| Form | Meaning |
+| --- | --- |
+| consts | constants folder |
+| id | identifier |
+| max | maximum |
+| min | minimum |
+| url | Uniform Resource Locator |
+
+- Config is a full word.
+- Preserve foreign contract names, required extensions, fixed paths, generated file spellings, schema and content IDs (fragments and stored positions use them), licensed fonts and reproduced fixture trees.

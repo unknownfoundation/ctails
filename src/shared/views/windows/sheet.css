@@ -1,2 +1,11 @@
-.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--control-gap); }
-.sheet-head h4, .sheet-title { margin: 0; font: var(--type-title); }
+.sheet-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--control-gap);
+}
+.sheet-head h4,
+.sheet-title {
+	margin: 0;
+	font: var(--type-title);
+}

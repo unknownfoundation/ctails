@@ -1,64 +1,96 @@
 // Each game has a rules page of its own: its rules first, then the cards it deals, row by row from the lowest to the
 // highest, each row in the four suits; the jokers are four cards. The game's catalogue card leads there.
-import assert from 'node:assert/strict';
-import {describe,it} from 'node:test';
-import {parse,textOf,walk} from '../../../scripts/check/html.mjs';
-import {pages} from '../../../src/cloudforest/build/pages.mjs';
-import {ruleBook} from '../../../src/cloudforest/build/page-data.mjs';
-import {resolveRulesFileName as rulesFile} from '../../../src/cloudforest/views/rules/rules.mjs';
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
+import { pages } from "../../../src/cloudforest/build/pages.mjs";
+import { ruleBook } from "../../../src/cloudforest/build/page-data.mjs";
+import { resolveRulesFileName as rulesFile } from "../../../src/cloudforest/views/rules/rules.mjs";
 
-const html=pages();
-const classOf=node=>(node.attributes?.class ?? '').split(' ');
-const nodes=name=>[...walk(parse(html[name]))];
-const withClass=(list,name)=>list.filter(node=>classOf(node).includes(name));
-const SUITS=ruleBook.shared.deck.playSuits;
+const html = pages();
+const classOf = (node) => (node.attributes?.class ?? "").split(" ");
+const nodes = (name) => [...walk(parse(html[name]))];
+const withClass = (list, name) =>
+	list.filter((node) => classOf(node).includes(name));
+const SUITS = ruleBook.shared.deck.playSuits;
 // the rows each game deals, from the lowest height to the highest
-const ROW_KINDS={
-  'last-card':['number','jack','queen','king','ace','joker'],
-  ladder:['number','jack','queen','king','ace'],
-  collect:['number','jack','queen','king','ace','joker'],
+const ROW_KINDS = {
+	"last-card": ["number", "jack", "queen", "king", "ace", "joker"],
+	ladder: ["number", "jack", "queen", "king", "ace"],
+	collect: ["number", "jack", "queen", "king", "ace", "joker"],
 };
 
-describe('The rules pages',()=>{
-  it('gives every game one page of its own and no other rules or deck page',()=>{
-    const games=Object.keys(ruleBook.games);
-    assert.deepEqual(Object.keys(html).filter(name=>name!=='index.html').sort(),games.map(rulesFile).sort());
-  });
+describe("The rules pages", () => {
+	it("gives every game one page of its own and no other rules or deck page", () => {
+		const games = Object.keys(ruleBook.games);
+		assert.deepEqual(
+			Object.keys(html)
+				.filter((name) => name !== "index.html")
+				.sort(),
+			games.map(rulesFile).sort(),
+		);
+	});
 
-  for (const game of Object.keys(ruleBook.games)) {
-    it(game+' puts its rules before its cards',()=>{
-      const all=nodes(rulesFile(game));
-      const rules=all.findIndex(node=>classOf(node).includes('rules-page'));
-      const cards=all.findIndex(node=>classOf(node).includes('game-cards'));
-      assert.ok(rules>=0 && cards>rules,game);
-    });
+	for (const game of Object.keys(ruleBook.games)) {
+		it(game + " puts its rules before its cards", () => {
+			const all = nodes(rulesFile(game));
+			const rules = all.findIndex((node) =>
+				classOf(node).includes("rules-page"),
+			);
+			const cards = all.findIndex((node) =>
+				classOf(node).includes("game-cards"),
+			);
+			assert.ok(rules >= 0 && cards > rules, game);
+		});
 
-    it(game+' draws every row of its cards in four faces',()=>{
-      const rows=withClass(nodes(rulesFile(game)),'card-row');
-      assert.ok(rows.length>0,game);
-      for (const row of rows) {
-        const faces=withClass([...walk(row)],'card');
-        assert.equal(faces.length,SUITS.length,game+': '+textOf(row));
-      }
-    });
-  }
+		it(game + " draws every row of its cards in four faces", () => {
+			const rows = withClass(nodes(rulesFile(game)), "card-row");
+			assert.ok(rows.length > 0, game);
+			for (const row of rows) {
+				const faces = withClass([...walk(row)], "card");
+				assert.equal(faces.length, SUITS.length, game + ": " + textOf(row));
+			}
+		});
+	}
 
-  for (const [game,kinds] of Object.entries(ROW_KINDS)) {
-    it(game+' lays its rows from the lowest height to the highest, a row in the four suits and the jokers as four cards',()=>{
-      const rows=withClass(nodes(rulesFile(game)),'card-row');
-      assert.deepEqual(rows.map(row=>withClass([...walk(row)],'card')[0].attributes['data-kind']),kinds);
-      for (const row of rows) {
-        const faces=withClass([...walk(row)],'card');
-        if (faces[0].attributes['data-kind']==='joker') continue;
-        assert.deepEqual(faces.map(face=>face.attributes['data-suit']),SUITS,game);
-      }
-    });
-  }
+	for (const [game, kinds] of Object.entries(ROW_KINDS)) {
+		it(
+			game +
+				" lays its rows from the lowest height to the highest, a row in the four suits and the jokers as four cards",
+			() => {
+				const rows = withClass(nodes(rulesFile(game)), "card-row");
+				assert.deepEqual(
+					rows.map(
+						(row) =>
+							withClass([...walk(row)], "card")[0].attributes["data-kind"],
+					),
+					kinds,
+				);
+				for (const row of rows) {
+					const faces = withClass([...walk(row)], "card");
+					if (faces[0].attributes["data-kind"] === "joker") continue;
+					assert.deepEqual(
+						faces.map((face) => face.attributes["data-suit"]),
+						SUITS,
+						game,
+					);
+				}
+			},
+		);
+	}
 
-  it('leads to its game\'s page from the game\'s catalogue card',()=>{
-    const index=nodes('index.html');
-    for (const game of Object.keys(ruleBook.games)) {
-      assert.ok(index.some(node=>node.name==='a' && classOf(node).includes('g-rules') && node.attributes.href===rulesFile(game)),game);
-    }
-  });
+	it("leads to its game's page from the game's catalogue card", () => {
+		const index = nodes("index.html");
+		for (const game of Object.keys(ruleBook.games)) {
+			assert.ok(
+				index.some(
+					(node) =>
+						node.name === "a" &&
+						classOf(node).includes("g-rules") &&
+						node.attributes.href === rulesFile(game),
+				),
+				game,
+			);
+		}
+	});
 });

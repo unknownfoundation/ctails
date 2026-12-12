@@ -1,10 +1,22 @@
 /* Keep controls distinguishable with the reader’s forced colours. */
 @media (forced-colors: active) {
-  .btn > span, .choice-face, .pr-face, .dialog-sheet, .bar {
-    border: var(--hair) solid ButtonText;
-  }
-  .len-choices .len-choice input:checked + span {
-    forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight;
-  }
-  .bar .bar-fill, .timer[data-signal] .bar-fill, .pips i { forced-color-adjust: none; background: Highlight; }
+	.btn > span,
+	.choice-face,
+	.pr-face,
+	.dialog-sheet,
+	.bar {
+		border: var(--hair) solid ButtonText;
+	}
+	.len-choices .len-choice input:checked + span {
+		forced-color-adjust: none;
+		background: Highlight;
+		color: HighlightText;
+		border-color: Highlight;
+	}
+	.bar .bar-fill,
+	.timer[data-signal] .bar-fill,
+	.pips i {
+		forced-color-adjust: none;
+		background: Highlight;
+	}
 }

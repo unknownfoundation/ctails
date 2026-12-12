@@ -1,6 +1,19 @@
-# Testing
+# Tests
 
 Select the work for the change, then read each runner's counts and exit code. Run commands from the repository root. [Commands](commands.md)
+
+## Test rules
+
+These rules govern tests and proof of a change.
+
+- `test-behavior` — Test supported entries and visible outcomes, not source spelling/format. Defect proof fails without the fix; a check has a plant reaching the intended failure. (review)
+- `test-name` — Name tests for behavior; use `<subject>.test.mjs` for unit and `<subject>.build.mjs` for product build tests. (review)
+- `test-selection` — Permit a skip only at a supported explicit gate. Reject option-based focus and unapproved skips outside the configured checks' reach. (review)
+- `test-nesting` — Group one behavior per suite level; avoid grouping that obscures behavior. (review)
+- `test-fixture` — Keep expected values explicit and fixtures minimal and independent of the subject. (review)
+- `test-number` — Keep structural or mathematical numeric literals in tests; never extract production constants just to silence test lint. Justify nontrivial metric exceptions in the scoped exception register. (review)
+- `test-check` — Each new check is a file in `scripts/check/` that `scripts/check/all.mjs` discovers. Add a plant that makes it fail and leave `package.json` alone. (review)
+- `test-change` — A visible change carries a [journal entry](changes.md); check affected content, geometry and frames. Compare built bytes for a move of files. Select further interaction, motion or sound evidence below. (review)
 
 ## Find Reports
 
@@ -186,24 +199,23 @@ The catalogue groups checks by what they hold. Build an app before a check of it
 | Repository | `layout` | Code files open with a header and keep imports and named constants in declaration order. |
 | Repository | `leftovers` | Script and template literals are checked for copies of content, locale and configuration strings. |
 | Repository | `magic` | Styles use tokens for measured values and scripts use named constants for numbers outside the allowed forms. |
-| Repository | `mentions` | Documents, source comments and literal diagnostics avoid dates, history, work markers and checkout names; only the folder `.tmp` and the tools' fallback `.tmp/scratch` may be named. |
+| Repository | `mentions` | Markdown outside the documentation tree, source comments and literal diagnostics avoid dates, history, work markers and checkout names; only the folder `.tmp` and the tools' fallback `.tmp/scratch` may be named. |
 | Repository | `names` | File, folder, key and style names follow the naming conventions and the glossary. |
 | Other Checks | `action-labels` | Refuse explicit start alignment on button labels. The address suite measures the applied layout. |
 | Other Checks | `answered-card-history` | Refuse feature hooks, controls, labels and assets that erase records of answered cards. |
 | Other Checks | `area-cycle-ownership` | The cycle of coloured area marks belongs to Cloud Soup. Refuse retired family names in tokens and styles. |
-| Other Checks | `biome` | Lint with biome.jsonc; the baseline holds counts by rule and file, and the check refuses increases and requires decreases to lower the baseline. Limit: exchanging one violation for another of the same rule in the same file passes the check, and an increase to the baseline itself requires review of its previous bytes. |
+| Other Checks | `biome` | Check formatting without writing and lint with biome.jsonc; the baseline holds counts by rule and file, and the check refuses increases and requires decreases to lower the baseline. Limit: exchanging one violation for another of the same rule in the same file passes the check, and an increase to the baseline itself requires review of its previous bytes. |
 | Other Checks | `interface-words` | Check authored pages, templates, scripts and styles for interface words outside the locale files. |
 | Other Checks | `metadata` | Built meta elements carry no AWS, Amazon or service names. The release rule covers every meta attribute. |
+| Other Checks | `module-extensions` | Authored JavaScript uses .mjs, including modules used only by the build. |
 | Other Checks | `motion-tokens` | Keep CSS and inline shorthands on the family motion scale and limit system preference reads to the named controls. |
 | Other Checks | `owl-lines` | The Forest rules for owl wording are checked in the source locale before the build splits the portraits from the words. |
 | Other Checks | `review-addresses` | Published pages and scripts keep review queries out. Cloud Sunset accepts its public date query. |
 | Other Checks | `screen-breakpoints` | Does Forest choose its viewport layout through the screen classes? |
-| Other Checks | `script-kinds` | A source script's extension distinguishes joined classic parts from modules. |
 | Other Checks | `service-icons` | Every service icon file or AWS sprite symbol reaches a built page, as required by Service Icons. |
 | Other Checks | `source-link-spacing` | Keep source-link padding and gaps in the family component so every product uses the same chip spacing. |
 | Other Checks | `source-roots` | Refuse entries at retired source roots, including empty directories and symlinks. |
 | Other Checks | `text-button-padding` | Check raw padding declarations for the shared .btn face, including conditional rules. |
-| Other Checks | `unimported-exports` | A named export must have an importing module or a reader in a joined browser script. |
 | Other Checks | `web-search-rules` | The web search types and routes must cover the page's section kinds, verdicts and register states. |
 
 <!-- End Checks -->
@@ -214,7 +226,7 @@ The static check reads built CSS, including the family tokens and font shorthand
 
 ### Record and Text Checks
 
-The schema check walks app content and checks the neighbouring schemas. The text check resolves page marks to local product records or locale words and validates the records it reads. The closed-word check reads the local closed-set registries. The supplement and documentation checks also use local metadata to validate references and keep internal identifiers out of public prose. The documentation check finds broken local links, including links to missing sections. [Page Marks](conventions.md#page-marks)
+The schema check walks app content and checks the neighbouring schemas. The text check resolves page marks to local product records or locale words and validates the records it reads. The closed-word check reads the local closed-set registries. The supplement and documentation checks also use local metadata to validate references and keep internal identifiers out of public prose. The documentation check finds broken local links, including links to missing sections. [Page Marks](../family/composition.md#page-marks)
 
 Text and closed-word checks read declared part markup as well as pages. That includes Soup's search results, Balloon's questions and results after record expansion, and Forest's embedded markup. The text check also validates Forest review checkpoint indexes.
 

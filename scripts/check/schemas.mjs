@@ -8,43 +8,69 @@
 // content/ included.
 //
 //   node scripts/check/schemas.mjs [<site>] [--root=<folder>]
-import { join, basename } from 'node:path';
-import { pathExists, ROOT, APPS, only, rel, read, walk, summarize } from './lib.mjs';
-import { validate, SchemaError } from '../lib/schema.mjs';
-import { openSourceFiles } from '../repository/source-files.mjs';
+import { join, basename } from "node:path";
+import {
+	pathExists,
+	ROOT,
+	APPS,
+	only,
+	rel,
+	read,
+	walk,
+	summarize,
+} from "./lib.mjs";
+import { validate, SchemaError } from "../lib/schema.mjs";
+import { openSourceFiles } from "../repository/source-files.mjs";
 
 const findings = [];
 const omitted = [];
 const excess = [];
 let filesRead = 0;
-const MAX_PER_FILE = 20;   // findings listed for one file before the rest are counted
-const ANNOTATIONS = ['$comment'];
+const MAX_PER_FILE = 20; // findings listed for one file before the rest are counted
+const ANNOTATIONS = ["$comment"];
 
 for (const a of APPS) {
-  for (const f of walk(join(ROOT, 'data', a, 'content'), (n) => n.endsWith('.json') && !n.endsWith('.schema.json'))) {
-    filesRead++;
-    const s = f.replace(/\.json$/, '.schema.json');
-    if (!pathExists(s)) { findings.push(`${rel(f)}: no schema beside it (${basename(s)})`); continue; }
-    let out;
-    try {
-      out = validate(JSON.parse(read(s)), JSON.parse(read(f)), { root: basename(f), ignore: ANNOTATIONS });
-    } catch (error) {
-      if (!(error instanceof SchemaError)) throw error;
-      findings.push(`${rel(s)}: ${error.findings.join('; ')}`);
-      continue;
-    }
-    const details = out.map(finding => `${rel(f)}: ${finding}`);
-    findings.push(...details.slice(0, MAX_PER_FILE));
-    const remaining = details.slice(MAX_PER_FILE);
-    if (remaining.length) {
-      for (const finding of remaining) omitted.push(finding);
-      excess.push(`${rel(f)}: and ${remaining.length} more`);
-    }
-  }
+	for (const f of walk(
+		join(ROOT, "data", a, "content"),
+		(n) => n.endsWith(".json") && !n.endsWith(".schema.json"),
+	)) {
+		filesRead++;
+		const s = f.replace(/\.json$/, ".schema.json");
+		if (!pathExists(s)) {
+			findings.push(`${rel(f)}: no schema beside it (${basename(s)})`);
+			continue;
+		}
+		let out;
+		try {
+			out = validate(JSON.parse(read(s)), JSON.parse(read(f)), {
+				root: basename(f),
+				ignore: ANNOTATIONS,
+			});
+		} catch (error) {
+			if (!(error instanceof SchemaError)) throw error;
+			findings.push(`${rel(s)}: ${error.findings.join("; ")}`);
+			continue;
+		}
+		const details = out.map((finding) => `${rel(f)}: ${finding}`);
+		findings.push(...details.slice(0, MAX_PER_FILE));
+		const remaining = details.slice(MAX_PER_FILE);
+		if (remaining.length) {
+			for (const finding of remaining) omitted.push(finding);
+			excess.push(`${rel(f)}: and ${remaining.length} more`);
+		}
+	}
 }
-const reads = [[filesRead, 'content files', 'no app holds a content/ file']];
-const summary = summarize('schemas', [...findings, ...omitted], reads, only, openSourceFiles(ROOT).countReads());
-const details = omitted.length ? summarize('schemas', [...findings, ...excess], reads, only) : summary;
+const reads = [[filesRead, "content files", "no app holds a content/ file"]];
+const summary = summarize(
+	"schemas",
+	[...findings, ...omitted],
+	reads,
+	only,
+	openSourceFiles(ROOT).countReads(),
+);
+const details = omitted.length
+	? summarize("schemas", [...findings, ...excess], reads, only)
+	: summary;
 for (const line of details.lines.slice(0, -1)) console.log(line);
 console.log(summary.lines.at(-1));
 process.exitCode = summary.code;

@@ -1,2 +1,6 @@
-.about-opened { overflow: hidden; }
-.dialog-sheet-reading[open]:not(:modal) { --sheet: var(--tint); }
+.about-opened {
+	overflow: hidden;
+}
+.dialog-sheet-reading[open]:not(:modal) {
+	--sheet: var(--tint);
+}

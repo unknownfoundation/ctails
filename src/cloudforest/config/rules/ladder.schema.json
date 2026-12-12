@@ -1,136 +1,102 @@
 {
-  "type": "object",
-  "properties": {
-    "restrictOpeningHand": {
-      "type": "boolean"
-    },
-    "caption": {
-      "type": "string",
-      "enum": [
-        "area",
-        "service"
-      ]
-    },
-    "seats": {
-      "type": "array",
-      "enum": [
-        [
-          "1",
-          "2",
-          "3",
-          "4"
-        ]
-      ]
-    },
-    "ways": {
-      "type": "array",
-      "enum": [
-        [
-          "pick",
-          "aloud"
-        ]
-      ]
-    },
-    "answerBandsByType": {
-      "type": "object",
-      "properties": {
-        "simple": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "enum": [
-              "low",
-              "middle",
-              "court",
-              "ace"
-            ]
-          }
-        },
-        "middle": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "enum": [
-              "low",
-              "middle",
-              "court",
-              "ace"
-            ]
-          }
-        },
-        "hard": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "enum": [
-              "low",
-              "middle",
-              "court",
-              "ace"
-            ]
-          }
-        }
-      },
-      "required": [
-        "simple",
-        "middle",
-        "hard"
-      ],
-      "additionalProperties": false
-    },
-    "captionShown": {
-      "type": "boolean"
-    },
-    "heights": {
-      "type": "array",
-      "minItems": 3,
-      "maxItems": 3,
-      "items": {
-        "type": "integer"
-      }
-    },
-    "base": {
-      "type": "integer"
-    },
-    "deckSize": {
-      "type": "integer"
-    },
-    "deckRebuildLimit": {
-      "type": "integer"
-    },
-    "numberWeight": {
-      "type": "integer"
-    },
-    "courtWeight": {
-      "type": "integer"
-    },
-    "aceWeight": {
-      "type": "integer"
-    },
-    "deckChoices": {
-      "type": "array",
-      "items": {
-        "type": "integer"
-      }
-    }
-  },
-  "required": [
-    "caption",
-    "seats",
-    "ways",
-    "answerBandsByType",
-    "captionShown",
-    "heights",
-    "base",
-    "deckSize",
-    "deckRebuildLimit",
-    "numberWeight",
-    "courtWeight",
-    "aceWeight",
-    "deckChoices"
-  ],
-  "additionalProperties": false
+	"type": "object",
+	"properties": {
+		"restrictOpeningHand": {
+			"type": "boolean"
+		},
+		"caption": {
+			"type": "string",
+			"enum": ["area", "service"]
+		},
+		"seats": {
+			"type": "array",
+			"enum": [["1", "2", "3", "4"]]
+		},
+		"ways": {
+			"type": "array",
+			"enum": [["pick", "aloud"]]
+		},
+		"answerBandsByType": {
+			"type": "object",
+			"properties": {
+				"simple": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"type": "string",
+						"enum": ["low", "middle", "court", "ace"]
+					}
+				},
+				"middle": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"type": "string",
+						"enum": ["low", "middle", "court", "ace"]
+					}
+				},
+				"hard": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"type": "string",
+						"enum": ["low", "middle", "court", "ace"]
+					}
+				}
+			},
+			"required": ["simple", "middle", "hard"],
+			"additionalProperties": false
+		},
+		"captionShown": {
+			"type": "boolean"
+		},
+		"heights": {
+			"type": "array",
+			"minItems": 3,
+			"maxItems": 3,
+			"items": {
+				"type": "integer"
+			}
+		},
+		"base": {
+			"type": "integer"
+		},
+		"deckSize": {
+			"type": "integer"
+		},
+		"deckRebuildLimit": {
+			"type": "integer"
+		},
+		"numberWeight": {
+			"type": "integer"
+		},
+		"courtWeight": {
+			"type": "integer"
+		},
+		"aceWeight": {
+			"type": "integer"
+		},
+		"deckChoices": {
+			"type": "array",
+			"items": {
+				"type": "integer"
+			}
+		}
+	},
+	"required": [
+		"caption",
+		"seats",
+		"ways",
+		"answerBandsByType",
+		"captionShown",
+		"heights",
+		"base",
+		"deckSize",
+		"deckRebuildLimit",
+		"numberWeight",
+		"courtWeight",
+		"aceWeight",
+		"deckChoices"
+	],
+	"additionalProperties": false
 }

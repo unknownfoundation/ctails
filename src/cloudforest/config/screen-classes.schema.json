@@ -1,92 +1,70 @@
 {
-  "type": "array",
-  "minItems": 4,
-  "maxItems": 4,
-  "prefixItems": [
-    {
-      "type": "object",
-      "properties": {
-        "name": {
-          "enum": [
-            "phone"
-          ]
-        },
-        "below": {
-          "type": "integer",
-          "exclusiveMinimum": 0
-        },
-        "dialogs": {
-          "type": "object",
-          "properties": {
-            "narrowBelow": {
-              "type": "integer",
-              "exclusiveMinimum": 0
-            }
-          },
-          "required": [
-            "narrowBelow"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "required": [
-        "name",
-        "below",
-        "dialogs"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "name": {
-          "enum": [
-            "tablet"
-          ]
-        },
-        "below": {
-          "type": "integer",
-          "exclusiveMinimum": 0
-        }
-      },
-      "required": [
-        "name",
-        "below"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "name": {
-          "enum": [
-            "small-desktop"
-          ]
-        },
-        "below": {
-          "type": "integer",
-          "exclusiveMinimum": 0
-        }
-      },
-      "required": [
-        "name",
-        "below"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "name": {
-          "enum": [
-            "desktop"
-          ]
-        }
-      },
-      "required": [
-        "name"
-      ],
-      "additionalProperties": false
-    }
-  ]
+	"type": "array",
+	"minItems": 4,
+	"maxItems": 4,
+	"prefixItems": [
+		{
+			"type": "object",
+			"properties": {
+				"name": {
+					"enum": ["phone"]
+				},
+				"below": {
+					"type": "integer",
+					"exclusiveMinimum": 0
+				},
+				"dialogs": {
+					"type": "object",
+					"properties": {
+						"narrowBelow": {
+							"type": "integer",
+							"exclusiveMinimum": 0
+						}
+					},
+					"required": ["narrowBelow"],
+					"additionalProperties": false
+				}
+			},
+			"required": ["name", "below", "dialogs"],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"name": {
+					"enum": ["tablet"]
+				},
+				"below": {
+					"type": "integer",
+					"exclusiveMinimum": 0
+				}
+			},
+			"required": ["name", "below"],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"name": {
+					"enum": ["small-desktop"]
+				},
+				"below": {
+					"type": "integer",
+					"exclusiveMinimum": 0
+				}
+			},
+			"required": ["name", "below"],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"name": {
+					"enum": ["desktop"]
+				}
+			},
+			"required": ["name"],
+			"additionalProperties": false
+		}
+	]
 }

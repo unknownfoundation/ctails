@@ -1,69 +1,122 @@
 // The adapter, overview and side column preserve the order of the site records.
-import { resolveSourcePath, resolveSourceUrl } from '../../lib/roots.mjs';
-import { describe, it } from 'node:test';
-import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
-import { areas as AREAS } from '../../../src/cloudsoup/build/read-reference.mjs';
+import { resolveSourcePath, resolveSourceUrl } from "../../lib/roots.mjs";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/build/read-reference.mjs";
 
-const DATA = fileURLToPath(new URL('../../../data/cloudsoup/', import.meta.url));
-const DIST = fileURLToPath(new URL('../../../dist/cloudsoup/', import.meta.url));
+const DATA = fileURLToPath(
+	new URL("../../../data/cloudsoup/", import.meta.url),
+);
+const DIST = fileURLToPath(
+	new URL("../../../dist/cloudsoup/", import.meta.url),
+);
 const GROUP_IN_OVERVIEW = /<section class="ov-grp" data-group="([^"]+)"/g;
 const CARD_IN_OVERVIEW = /<a class="ov-name" href="([^"/]+)\/index.html"/g;
-const TERMS_PATH = '/cloudsoup/terms/index.html';
+const TERMS_PATH = "/cloudsoup/terms/index.html";
 
-const record = path => JSON.parse(readFileSync(resolveSourcePath(DATA + path + '.json'), 'utf8'));
-const index = record('index');
-const { pages } = JSON.parse(readFileSync(resolveSourceUrl('src/cloudsoup/pages.json'), 'utf8'));
+const record = (path) =>
+	JSON.parse(readFileSync(resolveSourcePath(DATA + path + ".json"), "utf8"));
+const index = record("index");
+const { pages } = JSON.parse(
+	readFileSync(resolveSourceUrl("src/cloudsoup/pages.json"), "utf8"),
+);
 
 function expectedOrder(id) {
-  const cards = record('cards/' + id);
-  return record('areas/' + id).groups.map(group => ({
-    id: group.id, services: cards.filter(card => card.group === group.id)
-      .sort((a, b) => a.name.text.localeCompare(b.name.text, 'en')).map(card => card.id),
-  }));
+	const cards = record("cards/" + id);
+	return record("areas/" + id).groups.map((group) => ({
+		id: group.id,
+		services: cards
+			.filter((card) => card.group === group.id)
+			.sort((a, b) => a.name.text.localeCompare(b.name.text, "en"))
+			.map((card) => card.id),
+	}));
 }
 
 const page = (path) => {
-  assert.ok(existsSync(`${DIST}${path}`), `${path} is not built (node scripts/build/build.mjs cloudsoup)`);
-  return readFileSync(`${DIST}${path}`, 'utf8');
+	assert.ok(
+		existsSync(`${DIST}${path}`),
+		`${path} is not built (node scripts/build/build.mjs cloudsoup)`,
+	);
+	return readFileSync(`${DIST}${path}`, "utf8");
 };
 
-describe('the order of Cloud Soup', () => {
-  it('hands the areas in the index\'s order, and each area\'s groups and services in the order of the page records', () => {
-    assert.deepEqual(AREAS.map((a) => a.id), index.areas);
-    for (const area of AREAS) {
-      const expected = expectedOrder(area.id);
-      assert.deepEqual(area.groups.map((g) => g.id), expected.map((g) => g.id), area.id);
-      assert.deepEqual(area.groups.map((g) => g.services.map((s) => s.id)), expected.map((g) => g.services), area.id);
-      assert.deepEqual(area.services.map((s) => s.id), expected.flatMap((g) => g.services), area.id);
-    }
-  });
+describe("the order of Cloud Soup", () => {
+	it("hands the areas in the index's order, and each area's groups and services in the order of the page records", () => {
+		assert.deepEqual(
+			AREAS.map((a) => a.id),
+			index.areas,
+		);
+		for (const area of AREAS) {
+			const expected = expectedOrder(area.id);
+			assert.deepEqual(
+				area.groups.map((g) => g.id),
+				expected.map((g) => g.id),
+				area.id,
+			);
+			assert.deepEqual(
+				area.groups.map((g) => g.services.map((s) => s.id)),
+				expected.map((g) => g.services),
+				area.id,
+			);
+			assert.deepEqual(
+				area.services.map((s) => s.id),
+				expected.flatMap((g) => g.services),
+				area.id,
+			);
+		}
+	});
 
-  it('builds each overview\'s groups and its rows in that order', () => {
-    for (const area of AREAS.filter((a) => a.form === 'full')) {
-      const html = page(`${area.id}/index.html`);
-      const expected = expectedOrder(area.id);
-      assert.deepEqual([...html.matchAll(GROUP_IN_OVERVIEW)].map((m) => m[1]), expected.map((g) => g.id), area.id);
-      assert.deepEqual([...html.matchAll(CARD_IN_OVERVIEW)].map((m) => m[1]), expected.flatMap((g) => g.services), area.id);
-    }
-  });
+	it("builds each overview's groups and its rows in that order", () => {
+		for (const area of AREAS.filter((a) => a.form === "full")) {
+			const html = page(`${area.id}/index.html`);
+			const expected = expectedOrder(area.id);
+			assert.deepEqual(
+				[...html.matchAll(GROUP_IN_OVERVIEW)].map((m) => m[1]),
+				expected.map((g) => g.id),
+				area.id,
+			);
+			assert.deepEqual(
+				[...html.matchAll(CARD_IN_OVERVIEW)].map((m) => m[1]),
+				expected.flatMap((g) => g.services),
+				area.id,
+			);
+		}
+	});
 
-  it('TR.01 the side column omits Terms on every page and lists the areas in index order', () => {
-    const sidebars = Object.keys(pages).map(path => {
-      const nodes = [...walk(parse(page(path.slice('cloudsoup/'.length))))];
-      const sidebar = nodes.find(node => node.attributes?.id === 'side');
-      const links = [...walk(sidebar)].filter(node => node.name === 'a');
-      return { path, links };
-    });
-    assert.deepEqual(sidebars.filter(({ path, links }) => links.some(link =>
-      textOf(link).trim() === 'Terms' || new URL(link.attributes.href, `https://site.test/${path}`).pathname === TERMS_PATH))
-      .map(({ path }) => path), [], 'the side column links to Terms');
-    assert.ok(sidebars.length >= index.areas.length);
-    for (const { path, links } of sidebars) {
-      const areas = links.filter(link => link.parent?.attributes?.['data-area']);
-      assert.deepEqual(areas.map(link => link.parent.attributes['data-area']), index.areas, path);
-    }
-  });
+	it("TR.01 the side column omits Terms on every page and lists the areas in index order", () => {
+		const sidebars = Object.keys(pages).map((path) => {
+			const nodes = [...walk(parse(page(path.slice("cloudsoup/".length))))];
+			const sidebar = nodes.find((node) => node.attributes?.id === "side");
+			const links = [...walk(sidebar)].filter((node) => node.name === "a");
+			return { path, links };
+		});
+		assert.deepEqual(
+			sidebars
+				.filter(({ path, links }) =>
+					links.some(
+						(link) =>
+							textOf(link).trim() === "Terms" ||
+							new URL(link.attributes.href, `https://site.test/${path}`)
+								.pathname === TERMS_PATH,
+					),
+				)
+				.map(({ path }) => path),
+			[],
+			"the side column links to Terms",
+		);
+		assert.ok(sidebars.length >= index.areas.length);
+		for (const { path, links } of sidebars) {
+			const areas = links.filter(
+				(link) => link.parent?.attributes?.["data-area"],
+			);
+			assert.deepEqual(
+				areas.map((link) => link.parent.attributes["data-area"]),
+				index.areas,
+				path,
+			);
+		}
+	});
 });

@@ -1,51 +1,108 @@
 /* The head and deadlines stand above the scene and its timeline. */
 .hero {
-  display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr) var(--gutter);
-  background: var(--ground); position: relative; overflow-x: clip;
+	display: grid;
+	grid-template-columns: var(--gutter) minmax(0, 1fr) var(--gutter);
+	background: var(--ground);
+	position: relative;
+	overflow-x: clip;
 }
-.hero > * { grid-column: 2; position: relative; z-index: 1; }
+.hero > * {
+	grid-column: 2;
+	position: relative;
+	z-index: 1;
+}
 /* the sky in flat bands, counted up from the horizon; the top band holds the words */
 .sky-background {
-  grid-row: 1 / 4; grid-column: 1 / -1; z-index: 0;
-  background: linear-gradient(to top, var(--rose) 0 var(--band-h), var(--violet) var(--band-h) calc(var(--band-h) * 2),
-    var(--band) calc(var(--band-h) * 2) calc(var(--band-h) * 3), var(--dusk) calc(var(--band-h) * 3));
+	grid-row: 1 / 4;
+	grid-column: 1 / -1;
+	z-index: 0;
+	background: linear-gradient(
+		to top,
+		var(--rose) 0 var(--band-h),
+		var(--violet) var(--band-h) calc(var(--band-h) * 2),
+		var(--band) calc(var(--band-h) * 2) calc(var(--band-h) * 3),
+		var(--dusk) calc(var(--band-h) * 3)
+	);
 }
-.sky-background::after {   /* night falls as the share still ahead falls */
-  content: ""; position: absolute; inset: 0; opacity: var(--night);
-  background: linear-gradient(to top, var(--night-4) 0 var(--band-h), var(--night-3) var(--band-h) calc(var(--band-h) * 2),
-    var(--night-2) calc(var(--band-h) * 2) calc(var(--band-h) * 3), var(--night-1) calc(var(--band-h) * 3));
+.sky-background::after {
+	/* night falls as the share still ahead falls */
+	content: "";
+	position: absolute;
+	inset: 0;
+	opacity: var(--night);
+	background: linear-gradient(
+		to top,
+		var(--night-4) 0 var(--band-h),
+		var(--night-3) var(--band-h) calc(var(--band-h) * 2),
+		var(--night-2) calc(var(--band-h) * 2) calc(var(--band-h) * 3),
+		var(--night-1) calc(var(--band-h) * 3)
+	);
 }
-.hero-title { grid-row: 1; padding-block: var(--s-5); }
-.hero-title .mh-word { color: var(--coral); }
+.hero-title {
+	grid-row: 1;
+	padding-block: var(--s-5);
+}
+.hero-title .mh-word {
+	color: var(--coral);
+}
 /* under the name, one block of small lines --s-1 apart: the disclaimer and the maker on one line, then "List
    checked"; the block a step under the name and the lede the same step under it, so the head reads as three things:
    the name, its facts, its sentence */
-.head-lines { display: grid; gap: var(--s-1); margin-top: var(--section-gap); color: var(--ink-soft); font: var(--type-secondary); }
-.checked time { color: var(--ink); font-weight: var(--label-w); }
-.lede { margin-top: var(--section-gap); max-width: var(--measure); font-size: var(--t-lede); }
+.head-lines {
+	display: grid;
+	gap: var(--s-1);
+	margin-top: var(--section-gap);
+	color: var(--ink-soft);
+	font: var(--type-secondary);
+}
+.checked time {
+	color: var(--ink);
+	font-weight: var(--label-w);
+}
+.lede {
+	margin-top: var(--section-gap);
+	max-width: var(--measure);
+	font-size: var(--t-lede);
+}
 @media (max-width: 39.99rem) {
-  .hero-title { padding-block: var(--s-4); }
-  .head-lines, .lede { margin-top: var(--control-gap); }
+	.hero-title {
+		padding-block: var(--s-4);
+	}
+	.head-lines,
+	.lede {
+		margin-top: var(--control-gap);
+	}
 }
 @media (--q-register-wide) {
-  .hero {
-    grid-template-columns: var(--gutter) minmax(0, 1fr) var(--s-7) minmax(0, var(--upcoming-column-width)) var(--gutter);
-    grid-template-rows: auto var(--stage-h) auto auto auto auto;
-    grid-template-areas:
-      ". title . next ."
-      "stage stage stage stage stage"
-      "ruler ruler ruler ruler ruler"
-      "plate plate plate plate plate"
-      ". bar bar bar ."
-      ". key key key .";
-  }
-  .sky-background { grid-row: 1 / 3; }
-  .hero-title {
-    grid-area: title; align-self: end;
-    margin-block-end: var(--head-clearance); padding-block: 0;
-  }
-  .hero-title .head-lines, .hero-title .lede {
-    margin-top: var(--control-gap);
-  }
-  .hero-title .mh .mh-logo { inline-size: var(--mh-logo-xl); block-size: var(--mh-logo-xl); }
+	.hero {
+		grid-template-columns: var(--gutter) minmax(0, 1fr) var(--s-7) minmax(
+				0,
+				var(--upcoming-column-width)
+			) var(--gutter);
+		grid-template-rows: auto var(--stage-h) auto auto auto auto;
+		grid-template-areas:
+			". title . next ."
+			"stage stage stage stage stage"
+			"ruler ruler ruler ruler ruler"
+			"plate plate plate plate plate"
+			". bar bar bar ."
+			". key key key .";
+	}
+	.sky-background {
+		grid-row: 1 / 3;
+	}
+	.hero-title {
+		grid-area: title;
+		align-self: end;
+		margin-block-end: var(--head-clearance);
+		padding-block: 0;
+	}
+	.hero-title .head-lines,
+	.hero-title .lede {
+		margin-top: var(--control-gap);
+	}
+	.hero-title .mh .mh-logo {
+		inline-size: var(--mh-logo-xl);
+		block-size: var(--mh-logo-xl);
+	}
 }

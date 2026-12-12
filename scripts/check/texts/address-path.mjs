@@ -1,24 +1,38 @@
 // Text marked as a source address must match the link it names.
-import { buildSourceAddressLabel } from '../../../src/shared/lib/source-address-label.mjs';
+import { buildSourceAddressLabel } from "../../../src/shared/lib/source-address-label.mjs";
 
-const ADDRESS_PATH_MARK = 'data-address-path';
+const ADDRESS_PATH_MARK = "data-address-path";
 
 function sourceLabelOf(node) {
-  const href = node.attributes.href ?? '';
-  if (node.attributes[ADDRESS_PATH_MARK] === 'full') return buildSourceAddressLabel(href) === null ? null : href;
-  const list = node.parent?.parent;
-  const rest = list?.name === 'ol' ? list.children.flatMap(item => (item.children ?? [])
-    .filter(child => child.name === 'a' && Object.hasOwn(child.attributes, ADDRESS_PATH_MARK))
-    .map(child => child.attributes.href)) : [];
-  return buildSourceAddressLabel(href, rest);
+	const href = node.attributes.href ?? "";
+	if (node.attributes[ADDRESS_PATH_MARK] === "full")
+		return buildSourceAddressLabel(href) === null ? null : href;
+	const list = node.parent?.parent;
+	const rest =
+		list?.name === "ol"
+			? list.children.flatMap((item) =>
+					(item.children ?? [])
+						.filter(
+							(child) =>
+								child.name === "a" &&
+								Object.hasOwn(child.attributes, ADDRESS_PATH_MARK),
+						)
+						.map((child) => child.attributes.href),
+				)
+			: [];
+	return buildSourceAddressLabel(href, rest);
 }
 
 function findAddressPathProblem(node, seen) {
-  const href = node.attributes.href;
-  if (href === undefined || href === '') return `carries ${ADDRESS_PATH_MARK} on an element with no href`;
-  const label = sourceLabelOf(node);
-  if (label === null) return `carries ${ADDRESS_PATH_MARK} on an element whose href "${href}" is no web address`;
-  return seen === label ? null : `shows "${seen}" for the ${node.attributes[ADDRESS_PATH_MARK] === 'full' ? 'full' : 'abbreviated'} address of its href, which is "${label}"`;
+	const href = node.attributes.href;
+	if (href === undefined || href === "")
+		return `carries ${ADDRESS_PATH_MARK} on an element with no href`;
+	const label = sourceLabelOf(node);
+	if (label === null)
+		return `carries ${ADDRESS_PATH_MARK} on an element whose href "${href}" is no web address`;
+	return seen === label
+		? null
+		: `shows "${seen}" for the ${node.attributes[ADDRESS_PATH_MARK] === "full" ? "full" : "abbreviated"} address of its href, which is "${label}"`;
 }
 
 export { ADDRESS_PATH_MARK, findAddressPathProblem, sourceLabelOf };

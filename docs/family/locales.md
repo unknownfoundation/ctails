@@ -45,7 +45,7 @@ The source check reads templates, markup, script writes and CSS `content` withou
 
 The browser check opens the pseudo-locale build at every address in the public products' and System's page registries. At 360 and 1440 pixels it reads rendered text nodes, `aria-label`, `title`, `alt`, `placeholder` and computed pseudo-element content. Locale words carry visible marks. The checker matches remaining letters to full record values, known field displays such as an initial or a split name, or the address's search query. A finding names the address, state, width and element. Browser acceptance in `npm test` runs this check. The source check runs in `npm run check`.
 
-The locale check finds absent keys and conflicting definitions. The text check compares built words with their marked source. The built-markup pseudo-locale check also reads loader parts and checks separators. [Checks](../repository/testing.md#the-checks)
+The locale check finds absent keys and conflicting definitions. The text check compares built words with their marked source. The built-markup pseudo-locale check also reads loader parts and checks separators. [Checks](../development/tests.md#the-checks)
 
 Run these commands from the checkout root after building the site. The System sound sheet uses the built sound resources of the public sites.
 

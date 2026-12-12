@@ -1,138 +1,313 @@
 // Cloud Forest cases for physical places and question admission.
-import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-import { createSeededRandom as seeded } from '../../../src/shared/adapters/random.mjs';
-import { countSeatAnswers } from '../../../src/cloudforest/engine/questions/answer-counts.mjs';
-import { CONFIG, DECK } from '../../../src/cloudforest/build/config.mjs';
-import { findGameRules as rules } from '../../../src/cloudforest/build/rules.mjs';
-import { admitQuestions, findQuestionCandidates as questionCandidates, openQuestionAttempt, recordQuestionVerdict, verifyQuestionLedger } from '../../../src/cloudforest/engine/questions/question-ledger.mjs';
-import {createCardPlace as cardPlace} from '../../../src/cloudforest/engine/deck/card-places.mjs';
-import {dealOpeningHands} from '../../../src/cloudforest/engine/deck/card-deck.mjs';
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { createSeededRandom as seeded } from "../../../src/shared/adapters/random.mjs";
+import { countSeatAnswers } from "../../../src/cloudforest/engine/questions/answer-counts.mjs";
+import { CONFIG, DECK } from "../../../src/cloudforest/build/config.mjs";
+import { findGameRules as rules } from "../../../src/cloudforest/build/rules.mjs";
+import {
+	admitQuestions,
+	findQuestionCandidates as questionCandidates,
+	openQuestionAttempt,
+	recordQuestionVerdict,
+	verifyQuestionLedger,
+} from "../../../src/cloudforest/engine/questions/question-ledger.mjs";
+import { createCardPlace as cardPlace } from "../../../src/cloudforest/engine/deck/card-places.mjs";
+import { dealOpeningHands } from "../../../src/cloudforest/engine/deck/card-deck.mjs";
 
-const question = (id,area='storage',band='low',pointer=id) => ({id,area,band,rests_on:[pointer]});
-const place = (rank='2') => cardPlace({id:'place-1',rank,caption:'storage',suit:'cone',effect:'skip'},DECK);
-const bands = () => rules('last-card').answerBandsByType;
+const question = (id, area = "storage", band = "low", pointer = id) => ({
+	id,
+	area,
+	band,
+	rests_on: [pointer],
+});
+const place = (rank = "2") =>
+	cardPlace(
+		{ id: "place-1", rank, caption: "storage", suit: "cone", effect: "skip" },
+		DECK,
+	);
+const bands = () => rules("last-card").answerBandsByType;
 const ledger = (...questions) => admitQuestions(questions);
-const options = seat => ({seat,bands:bands(),random:seeded(87)});
-function judge(previous,id,outcome,seat='north') {
-  const opened = openQuestionAttempt(previous,place(),options(seat));
-  assert.equal(opened.attempt.questionId,id);
-  return recordQuestionVerdict(opened.ledger,outcome);
+const options = (seat) => ({ seat, bands: bands(), random: seeded(87) });
+function judge(previous, id, outcome, seat = "north") {
+	const opened = openQuestionAttempt(previous, place(), options(seat));
+	assert.equal(opened.attempt.questionId, id);
+	return recordQuestionVerdict(opened.ledger, outcome);
 }
 
-describe('Physical places and question admission',()=>{
-  it('1.01 binds only on selection, using the chosen caption and type',()=>{
-    const physical = place();
-    const admitted = ledger(question('other','networking'),question('hard','storage','ace'),question('simple'));
-    assert.equal(physical.questionId,undefined);
-    assert.equal(openQuestionAttempt(admitted,physical,options('north')).attempt.questionId,'simple');
-  });
-  it('1.02 a moved place keeps its ID and binds again for its new owner',()=>{
-    const hands={north:[place()],south:[]};
-    const first = openQuestionAttempt(ledger(question('a'),question('b')),hands.north[0],options('north'));
-    hands.south.push(hands.north.shift());
-    const second = openQuestionAttempt(recordQuestionVerdict(first.ledger,'wrong'),hands.south[0],options('south'));
-    assert.equal(second.attempt.placeId,first.attempt.placeId);
-    assert.notEqual(second.attempt.questionId,first.attempt.questionId);
-    assert.equal(second.attempt.seat,'south');
-  });
-  it('1.03 number, courts, ace and joker resolve to simple, middle, hard and hard',()=>{
-    assert.deepEqual(['2','J','Q','K','A','joker'].map(rank=>place(rank).type),['simple','middle','middle','middle','hard','hard']);
-    assert.equal(place('7').printedBand,'low');
-    assert.equal(place('8').printedBand,'middle');
-    assert.equal(place('joker').suit,undefined);
-    assert.ok(DECK.jokerPictureIds.includes(place('joker').artId));
-  });
-  it('a low card takes the nearest higher band in its own area',()=>{
-    const admitted=ledger(question('ace','storage','ace'),question('decoy','networking','low'),question('middle','storage','middle'));
-    assert.deepEqual(questionCandidates(admitted,place(),options('north')).map(row=>row.id),['middle']);
-  });
+describe("Physical places and question admission", () => {
+	it("1.01 binds only on selection, using the chosen caption and type", () => {
+		const physical = place();
+		const admitted = ledger(
+			question("other", "networking"),
+			question("hard", "storage", "ace"),
+			question("simple"),
+		);
+		assert.equal(physical.questionId, undefined);
+		assert.equal(
+			openQuestionAttempt(admitted, physical, options("north")).attempt
+				.questionId,
+			"simple",
+		);
+	});
+	it("1.02 a moved place keeps its ID and binds again for its new owner", () => {
+		const hands = { north: [place()], south: [] };
+		const first = openQuestionAttempt(
+			ledger(question("a"), question("b")),
+			hands.north[0],
+			options("north"),
+		);
+		hands.south.push(hands.north.shift());
+		const second = openQuestionAttempt(
+			recordQuestionVerdict(first.ledger, "wrong"),
+			hands.south[0],
+			options("south"),
+		);
+		assert.equal(second.attempt.placeId, first.attempt.placeId);
+		assert.notEqual(second.attempt.questionId, first.attempt.questionId);
+		assert.equal(second.attempt.seat, "south");
+	});
+	it("1.03 number, courts, ace and joker resolve to simple, middle, hard and hard", () => {
+		assert.deepEqual(
+			["2", "J", "Q", "K", "A", "joker"].map((rank) => place(rank).type),
+			["simple", "middle", "middle", "middle", "hard", "hard"],
+		);
+		assert.equal(place("7").printedBand, "low");
+		assert.equal(place("8").printedBand, "middle");
+		assert.equal(place("joker").suit, undefined);
+		assert.ok(DECK.jokerPictureIds.includes(place("joker").artId));
+	});
+	it("a low card takes the nearest higher band in its own area", () => {
+		const admitted = ledger(
+			question("ace", "storage", "ace"),
+			question("decoy", "networking", "low"),
+			question("middle", "storage", "middle"),
+		);
+		assert.deepEqual(
+			questionCandidates(admitted, place(), options("north")).map(
+				(row) => row.id,
+			),
+			["middle"],
+		);
+	});
 
-  it('a middle card takes a lower band before a higher one',()=>{
-    const admitted=ledger(question('court','storage','court'),question('low','storage','low'));
-    assert.deepEqual(questionCandidates(admitted,place('8'),options('north')).map(row=>row.id),['low']);
-  });
+	it("a middle card takes a lower band before a higher one", () => {
+		const admitted = ledger(
+			question("court", "storage", "court"),
+			question("low", "storage", "low"),
+		);
+		assert.deepEqual(
+			questionCandidates(admitted, place("8"), options("north")).map(
+				(row) => row.id,
+			),
+			["low"],
+		);
+	});
 
-  it('two questions cannot share an ID even with different evidence',()=>{
-    assert.throws(()=>ledger(question('same','storage','low','first'),question('same','storage','ace','second')),
-      /Question ID is missing or repeated: same/);
-  });
+	it("two questions cannot share an ID even with different evidence", () => {
+		assert.throws(
+			() =>
+				ledger(
+					question("same", "storage", "low", "first"),
+					question("same", "storage", "ace", "second"),
+				),
+			/Question ID is missing or repeated: same/,
+		);
+	});
 
-  it('1.04 a remapped band changes the candidate pool, leaving type and effect intact',()=>{
-    const physical = place('J');
-    const admitted = ledger(question('court','storage','court'),question('ace','storage','ace'));
-    const ids = answerBands => questionCandidates(admitted,physical,{bands:answerBands}).map(row=>row.id);
-    assert.deepEqual(ids(bands()),['court']);
-    assert.deepEqual(ids({...bands(),middle:['ace']}),['ace']);
-    assert.deepEqual([physical.type,physical.effect],['middle','skip']);
-  });
-  it('1.05 fresh questions are offered before returns for either verdict',()=>{
-    let admitted = judge(ledger(question('miss')),'miss','wrong');
-    admitted = admitQuestions([...Object.values(admitted.questions),question('fresh')],admitted.attempts);
-    assert.deepEqual(questionCandidates(admitted,place(),options('north')).map(row=>row.id),['fresh']);
-    admitted = judge(admitted,'fresh','right');
-    assert.deepEqual(questionCandidates(admitted,place(),options('north')).map(row=>row.id),['miss','fresh']);
-    assert.deepEqual(questionCandidates(judge(admitted,'miss','right'),place(),options('north')).map(row=>row.id),['fresh']);
-  });
-  it('1.06 the oldest eligible missed opening returns first',()=>{
-    let admitted = judge(ledger(question('z')),'z','late');
-    admitted = admitQuestions([...Object.values(admitted.questions),question('a')],admitted.attempts);
-    admitted = judge(admitted,'a','wrong');
-    judge(admitted,'z','right');
-  });
-  it('1.07 a repeated miss remains eligible after each pass',()=>{
-    const admitted = judge(judge(ledger(question('a')),'a','wrong'),'a','late','south');
-    assert.equal(openQuestionAttempt(admitted,place(),options('north')).attempt.questionId,'a');
-    assert.deepEqual(admitted.attempts.map(({seat,outcome})=>[seat,outcome]),[['north','wrong'],['south','late']]);
-    assert.deepEqual(countSeatAnswers([{id:'north'},{id:'south'}],admitted.attempts),{
-      north:{rightAnswers:0,missedAnswers:1},south:{rightAnswers:0,missedAnswers:1}
-    });
-  });
-  it('an open question blocks another until its verdict',()=>{
-    const opened=openQuestionAttempt(ledger(question('a'),question('b')),place(),{...options('north'),random:()=>0});
-    assert.equal(opened.attempt.questionId,'a');
-    assert.deepEqual(questionCandidates(opened.ledger,place(),options('south')),[]);
-    assert.equal(openQuestionAttempt(opened.ledger,place(),options('south')),null);
-    const judged=recordQuestionVerdict(opened.ledger,'wrong');
-    assert.deepEqual(questionCandidates(judged,place(),options('south')).map(({id})=>id),['b']);
-  });
+	it("1.04 a remapped band changes the candidate pool, leaving type and effect intact", () => {
+		const physical = place("J");
+		const admitted = ledger(
+			question("court", "storage", "court"),
+			question("ace", "storage", "ace"),
+		);
+		const ids = (answerBands) =>
+			questionCandidates(admitted, physical, { bands: answerBands }).map(
+				(row) => row.id,
+			);
+		assert.deepEqual(ids(bands()), ["court"]);
+		assert.deepEqual(ids({ ...bands(), middle: ["ace"] }), ["ace"]);
+		assert.deepEqual([physical.type, physical.effect], ["middle", "skip"]);
+	});
+	it("1.05 fresh questions are offered before returns for either verdict", () => {
+		let admitted = judge(ledger(question("miss")), "miss", "wrong");
+		admitted = admitQuestions(
+			[...Object.values(admitted.questions), question("fresh")],
+			admitted.attempts,
+		);
+		assert.deepEqual(
+			questionCandidates(admitted, place(), options("north")).map(
+				(row) => row.id,
+			),
+			["fresh"],
+		);
+		admitted = judge(admitted, "fresh", "right");
+		assert.deepEqual(
+			questionCandidates(admitted, place(), options("north")).map(
+				(row) => row.id,
+			),
+			["miss", "fresh"],
+		);
+		assert.deepEqual(
+			questionCandidates(
+				judge(admitted, "miss", "right"),
+				place(),
+				options("north"),
+			).map((row) => row.id),
+			["fresh"],
+		);
+	});
+	it("1.06 the oldest eligible missed opening returns first", () => {
+		let admitted = judge(ledger(question("z")), "z", "late");
+		admitted = admitQuestions(
+			[...Object.values(admitted.questions), question("a")],
+			admitted.attempts,
+		);
+		admitted = judge(admitted, "a", "wrong");
+		judge(admitted, "z", "right");
+	});
+	it("1.07 a repeated miss remains eligible after each pass", () => {
+		const admitted = judge(
+			judge(ledger(question("a")), "a", "wrong"),
+			"a",
+			"late",
+			"south",
+		);
+		assert.equal(
+			openQuestionAttempt(admitted, place(), options("north")).attempt
+				.questionId,
+			"a",
+		);
+		assert.deepEqual(
+			admitted.attempts.map(({ seat, outcome }) => [seat, outcome]),
+			[
+				["north", "wrong"],
+				["south", "late"],
+			],
+		);
+		assert.deepEqual(
+			countSeatAnswers([{ id: "north" }, { id: "south" }], admitted.attempts),
+			{
+				north: { rightAnswers: 0, missedAnswers: 1 },
+				south: { rightAnswers: 0, missedAnswers: 1 },
+			},
+		);
+	});
+	it("an open question blocks another until its verdict", () => {
+		const opened = openQuestionAttempt(
+			ledger(question("a"), question("b")),
+			place(),
+			{ ...options("north"), random: () => 0 },
+		);
+		assert.equal(opened.attempt.questionId, "a");
+		assert.deepEqual(
+			questionCandidates(opened.ledger, place(), options("south")),
+			[],
+		);
+		assert.equal(
+			openQuestionAttempt(opened.ledger, place(), options("south")),
+			null,
+		);
+		const judged = recordQuestionVerdict(opened.ledger, "wrong");
+		assert.deepEqual(
+			questionCandidates(judged, place(), options("south")).map(({ id }) => id),
+			["b"],
+		);
+	});
 
-  it('a verdict must belong to one open question and use a known outcome',()=>{
-    const initial=ledger(question('a'));
-    assert.throws(()=>recordQuestionVerdict(initial,'right'),/No open attempt for verdict right/);
-    const opened=openQuestionAttempt(initial,place(),options('north'));
-    assert.throws(()=>recordQuestionVerdict(opened.ledger,'unknown'),/No open attempt for verdict unknown/);
-    const judged=recordQuestionVerdict(opened.ledger,'right');
-    assert.throws(()=>recordQuestionVerdict(judged,'wrong'),/No open attempt for verdict wrong/);
-    assert.equal(opened.ledger.attempts[0].outcome,null);
-    assert.equal(judged.attempts[0].outcome,'right');
-  });
+	it("a verdict must belong to one open question and use a known outcome", () => {
+		const initial = ledger(question("a"));
+		assert.throws(
+			() => recordQuestionVerdict(initial, "right"),
+			/No open attempt for verdict right/,
+		);
+		const opened = openQuestionAttempt(initial, place(), options("north"));
+		assert.throws(
+			() => recordQuestionVerdict(opened.ledger, "unknown"),
+			/No open attempt for verdict unknown/,
+		);
+		const judged = recordQuestionVerdict(opened.ledger, "right");
+		assert.throws(
+			() => recordQuestionVerdict(judged, "wrong"),
+			/No open attempt for verdict wrong/,
+		);
+		assert.equal(opened.ledger.attempts[0].outcome, null);
+		assert.equal(judged.attempts[0].outcome, "right");
+	});
 
-  it('a question must have distinct evidence of its own',()=>{
-    assert.throws(()=>ledger({...question('a'),rests_on:[]}),/Question evidence is missing or shared: a/);
-    assert.throws(()=>ledger({...question('a'),rests_on:['line','line']}),/Question evidence is missing or shared: a/);
-    assert.throws(()=>ledger(question('a','storage','low','line'),question('b','storage','low','line')),
-      /Question evidence is missing or shared: b/);
-  });
+	it("a question must have distinct evidence of its own", () => {
+		assert.throws(
+			() => ledger({ ...question("a"), rests_on: [] }),
+			/Question evidence is missing or shared: a/,
+		);
+		assert.throws(
+			() => ledger({ ...question("a"), rests_on: ["line", "line"] }),
+			/Question evidence is missing or shared: a/,
+		);
+		assert.throws(
+			() =>
+				ledger(
+					question("a", "storage", "low", "line"),
+					question("b", "storage", "low", "line"),
+				),
+			/Question evidence is missing or shared: b/,
+		);
+	});
 
-  it('a saved pass admits each question once and keeps only its final opening pending',()=>{
-    const admitted=ledger(question('a'),question('b'));
-    const attempt=(questionId,outcome)=>({questionId,outcome,placeId:'place-1',seat:'north',choices:[]});
-    const verify=attempts=>verifyQuestionLedger({...admitted,attempts},rule=>{throw new Error(rule);});
-    assert.doesNotThrow(()=>verify([attempt('a','wrong'),attempt('b',null)]));
-    assert.throws(()=>verify([attempt('a','wrong'),attempt('a','right')]),/fresh-first/);
-    assert.throws(()=>verify([attempt('a',null),attempt('b','right')]),/verdict/);
-    assert.throws(()=>verify([attempt('absent','right')]),/question supply/);
-  });
+	it("a saved pass admits each question once and keeps only its final opening pending", () => {
+		const admitted = ledger(question("a"), question("b"));
+		const attempt = (questionId, outcome) => ({
+			questionId,
+			outcome,
+			placeId: "place-1",
+			seat: "north",
+			choices: [],
+		});
+		const verify = (attempts) =>
+			verifyQuestionLedger({ ...admitted, attempts }, (rule) => {
+				throw new Error(rule);
+			});
+		assert.doesNotThrow(() =>
+			verify([attempt("a", "wrong"), attempt("b", null)]),
+		);
+		assert.throws(
+			() => verify([attempt("a", "wrong"), attempt("a", "right")]),
+			/fresh-first/,
+		);
+		assert.throws(
+			() => verify([attempt("a", null), attempt("b", "right")]),
+			/verdict/,
+		);
+		assert.throws(
+			() => verify([attempt("absent", "right")]),
+			/question supply/,
+		);
+	});
 
-  it('1.09 both hand starts deal the shared count and emit receipts in starter order',()=>{
-    for (const id of ['last-card','ladder']) {
-      const stock = Array.from({length:12},(_,index)=>id+'-'+index);
-      const result = dealOpeningHands({stock,seats:['north','south'],starter:'south',handSize:CONFIG.handSize});
-      assert.deepEqual(result.hands.south,stock.filter((_,index)=>index%2===0));
-      assert.deepEqual(result.hands.north,stock.filter((_,index)=>index%2===1));
-      assert.deepEqual(result.receipts,stock.map((placeId,index)=>({placeId,seat:index%2?'north':'south'})));
-    }
-  });
-
+	it("1.09 both hand starts deal the shared count and emit receipts in starter order", () => {
+		for (const id of ["last-card", "ladder"]) {
+			const stock = Array.from({ length: 12 }, (_, index) => id + "-" + index);
+			const result = dealOpeningHands({
+				stock,
+				seats: ["north", "south"],
+				starter: "south",
+				handSize: CONFIG.handSize,
+			});
+			assert.deepEqual(
+				result.hands.south,
+				stock.filter((_, index) => index % 2 === 0),
+			);
+			assert.deepEqual(
+				result.hands.north,
+				stock.filter((_, index) => index % 2 === 1),
+			);
+			assert.deepEqual(
+				result.receipts,
+				stock.map((placeId, index) => ({
+					placeId,
+					seat: index % 2 ? "north" : "south",
+				})),
+			);
+		}
+	});
 });

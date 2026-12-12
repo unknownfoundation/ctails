@@ -20,7 +20,7 @@ The answer window shows the explanation and links to its sources. When a face ca
 | `about/credits.json` | AWS artwork and site terms links, font licence addresses and copyright notices. |
 | `source.json` | The deck data’s fingerprint. |
 
-The data files have matching paths under the schema folder. For example, the [card schema](../../data/cloudforest/schemas/deck/cards.schema.json) defines the play record. [Configuration](config.md) explains the app-owned rules for allowed seats, answer modes and moves. [Dataset Fingerprint](../repository/conventions.md#dataset-fingerprint) explains the metadata delivered with the records.
+The data files have matching paths under the schema folder. For example, the [card schema](../../data/cloudforest/schemas/deck/cards.schema.json) defines the play record. [Configuration](config.md) explains the app-owned rules for allowed seats, answer modes and moves. [Dataset Fingerprint](../family/composition.md#dataset-fingerprint) explains the metadata delivered with the records.
 
 ### Fields and Relations
 

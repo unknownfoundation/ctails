@@ -1,65 +1,67 @@
 {
-  "cloudsoup/areas#services[].retirements[].status": {
-    "announced": "status.announced",
-    "closed-to-new": "status.noNewCustomers",
-    "ended": "status.ended",
-    "ending": "status.retiring"
-  },
-  "cloudsoup/index#bundled_assets[].licence": {
-    "aws-icon-terms": "credits.architectureIcons",
-    "cc-by-4.0": "credits.attributionLicence",
-    "cc-by-sa-4.0": "credits.ownLicence",
-    "mit": "credits.mitLicence",
-    "ofl-1.1": "credits.facesLicence"
-  },
-  "cloudforest/rules#games[].game": {
-    "last-card": "game.last-card", "ladder": "game.ladder",
-    "collect": "game.collect", "flash-cards": "game.flash"
-  },
-  "cloudsunset/register#renames[].category": {
-    "ai-and-ml": "areas.aiAndMl",
-    "analytics": "areas.analytics",
-    "business-apps": "areas.businessApps",
-    "communication": "areas.communication",
-    "compute-and-containers": "areas.computeAndContainers",
-    "databases": "areas.databases",
-    "developer-tools": "areas.developerTools",
-    "end-user-computing": "areas.endUserComputing",
-    "iot": "areas.iot",
-    "management": "areas.management",
-    "media": "areas.media",
-    "migration-and-transfer": "areas.migrationAndTransfer",
-    "networking": "areas.networking",
-    "security-and-identity": "areas.securityAndIdentity",
-    "storage": "areas.storage"
-  },
-  "cloudsunset/register#retirements[].category": {
-    "ai-and-ml": "areas.aiAndMl",
-    "analytics": "areas.analytics",
-    "business-apps": "areas.businessApps",
-    "communication": "areas.communication",
-    "compute-and-containers": "areas.computeAndContainers",
-    "databases": "areas.databases",
-    "developer-tools": "areas.developerTools",
-    "end-user-computing": "areas.endUserComputing",
-    "iot": "areas.iot",
-    "management": "areas.management",
-    "media": "areas.media",
-    "migration-and-transfer": "areas.migrationAndTransfer",
-    "networking": "areas.networking",
-    "security-and-identity": "areas.securityAndIdentity",
-    "storage": "areas.storage"
-  },
-  "cloudsunset/register#retirements[].status": {
-    "announced": "status.announced",
-    "closed-to-new": "status.noNewCustomers",
-    "ended": "status.ended",
-    "ending": "status.retiring"
-  },
-  "cloudsunset/register#retirements[].scope": {
-    "feature": "scope.feature",
-    "region": "scope.region",
-    "service": "scope.service",
-    "version": "scope.version"
-  }
+	"cloudsoup/areas#services[].retirements[].status": {
+		"announced": "status.announced",
+		"closed-to-new": "status.noNewCustomers",
+		"ended": "status.ended",
+		"ending": "status.retiring"
+	},
+	"cloudsoup/index#bundled_assets[].licence": {
+		"aws-icon-terms": "credits.architectureIcons",
+		"cc-by-4.0": "credits.attributionLicence",
+		"cc-by-sa-4.0": "credits.ownLicence",
+		"mit": "credits.mitLicence",
+		"ofl-1.1": "credits.facesLicence"
+	},
+	"cloudforest/rules#games[].game": {
+		"last-card": "game.last-card",
+		"ladder": "game.ladder",
+		"collect": "game.collect",
+		"flash-cards": "game.flash"
+	},
+	"cloudsunset/register#renames[].category": {
+		"ai-and-ml": "areas.aiAndMl",
+		"analytics": "areas.analytics",
+		"business-apps": "areas.businessApps",
+		"communication": "areas.communication",
+		"compute-and-containers": "areas.computeAndContainers",
+		"databases": "areas.databases",
+		"developer-tools": "areas.developerTools",
+		"end-user-computing": "areas.endUserComputing",
+		"iot": "areas.iot",
+		"management": "areas.management",
+		"media": "areas.media",
+		"migration-and-transfer": "areas.migrationAndTransfer",
+		"networking": "areas.networking",
+		"security-and-identity": "areas.securityAndIdentity",
+		"storage": "areas.storage"
+	},
+	"cloudsunset/register#retirements[].category": {
+		"ai-and-ml": "areas.aiAndMl",
+		"analytics": "areas.analytics",
+		"business-apps": "areas.businessApps",
+		"communication": "areas.communication",
+		"compute-and-containers": "areas.computeAndContainers",
+		"databases": "areas.databases",
+		"developer-tools": "areas.developerTools",
+		"end-user-computing": "areas.endUserComputing",
+		"iot": "areas.iot",
+		"management": "areas.management",
+		"media": "areas.media",
+		"migration-and-transfer": "areas.migrationAndTransfer",
+		"networking": "areas.networking",
+		"security-and-identity": "areas.securityAndIdentity",
+		"storage": "areas.storage"
+	},
+	"cloudsunset/register#retirements[].status": {
+		"announced": "status.announced",
+		"closed-to-new": "status.noNewCustomers",
+		"ended": "status.ended",
+		"ending": "status.retiring"
+	},
+	"cloudsunset/register#retirements[].scope": {
+		"feature": "scope.feature",
+		"region": "scope.region",
+		"service": "scope.service",
+		"version": "scope.version"
+	}
 }

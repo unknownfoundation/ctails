@@ -2,5 +2,8 @@ lefthook: node node_modules/lefthook/bin/index.js
 
 pre-commit:
   jobs:
+    - name: format
+      run: npm run format:staged
+      stage_fixed: true
     - name: check
       run: npm run check

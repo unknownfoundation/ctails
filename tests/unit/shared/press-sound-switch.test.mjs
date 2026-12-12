@@ -1,46 +1,56 @@
 // The family's sound switch turns the sound off and on for the whole family without an error.
-import assert from 'node:assert/strict';
-import { it } from 'node:test';
-import { runInNewContext } from 'node:vm';
-import { pressScript } from '../../../scripts/build/sound.mjs';
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { runInNewContext } from "node:vm";
+import { pressScript } from "../../../scripts/build/sound.mjs";
 
 function loadPressPage() {
-  const stored = new Map();
-  const switchButton = {
-    attributes: new Map(),
-    setAttribute(name, value) { this.attributes.set(name, value); },
-    closest: selector => (selector === '.fam-sound' ? switchButton : null),
-  };
-  const clickListeners = [];
-  const document = {
-    readyState: 'complete',
-    querySelector: selector => (selector === '.fam-sound' ? switchButton : null),
-    addEventListener(type, listener) { if (type === 'click') clickListeners.push(listener); },
-  };
-  class Element {}
-  Object.setPrototypeOf(switchButton, Element.prototype);
-  const context = {
-    window: {}, document, Element, URLSearchParams, location: { search: '' },
-    localStorage: {
-      getItem: key => stored.get(key) ?? null,
-      setItem: (key, value) => stored.set(key, value),
-      removeItem: key => stored.delete(key),
-    },
-  };
-  runInNewContext(pressScript(), context);
-  const pressSwitch = () => {
-    for (const listener of clickListeners) listener({ target: switchButton, detail: 1 });
-  };
-  return { pressSwitch, stored, switchButton };
+	const stored = new Map();
+	const switchButton = {
+		attributes: new Map(),
+		setAttribute(name, value) {
+			this.attributes.set(name, value);
+		},
+		closest: (selector) => (selector === ".fam-sound" ? switchButton : null),
+	};
+	const clickListeners = [];
+	const document = {
+		readyState: "complete",
+		querySelector: (selector) =>
+			selector === ".fam-sound" ? switchButton : null,
+		addEventListener(type, listener) {
+			if (type === "click") clickListeners.push(listener);
+		},
+	};
+	class Element {}
+	Object.setPrototypeOf(switchButton, Element.prototype);
+	const context = {
+		window: {},
+		document,
+		Element,
+		URLSearchParams,
+		location: { search: "" },
+		localStorage: {
+			getItem: (key) => stored.get(key) ?? null,
+			setItem: (key, value) => stored.set(key, value),
+			removeItem: (key) => stored.delete(key),
+		},
+	};
+	runInNewContext(pressScript(), context);
+	const pressSwitch = () => {
+		for (const listener of clickListeners)
+			listener({ target: switchButton, detail: 1 });
+	};
+	return { pressSwitch, stored, switchButton };
 }
 
-it('the family sound switch turns the sound off, then on again', () => {
-  const page = loadPressPage();
-  assert.equal(page.switchButton.attributes.get('aria-pressed'), 'true');
-  page.pressSwitch();
-  assert.equal(page.stored.get('sound'), 'off');
-  assert.equal(page.switchButton.attributes.get('aria-pressed'), 'false');
-  page.pressSwitch();
-  assert.equal(page.stored.has('sound'), false);
-  assert.equal(page.switchButton.attributes.get('aria-pressed'), 'true');
+it("the family sound switch turns the sound off, then on again", () => {
+	const page = loadPressPage();
+	assert.equal(page.switchButton.attributes.get("aria-pressed"), "true");
+	page.pressSwitch();
+	assert.equal(page.stored.get("sound"), "off");
+	assert.equal(page.switchButton.attributes.get("aria-pressed"), "false");
+	page.pressSwitch();
+	assert.equal(page.stored.has("sound"), false);
+	assert.equal(page.switchButton.attributes.get("aria-pressed"), "true");
 });

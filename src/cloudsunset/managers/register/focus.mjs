@@ -7,9 +7,9 @@ import { q } from "./search.mjs";
 import { byKey } from "../../../shared/interaction/focus-ring.mjs";
 
 export function bindRegisterFocus() {
-  q.addEventListener("focus", () => {
-    q.toggleAttribute("data-quiet-focus", !byKey);
-    q.scrollIntoView({ block: "nearest" });
-  });
-  q.addEventListener("blur", () => q.removeAttribute("data-quiet-focus"));
+	q.addEventListener("focus", () => {
+		q.toggleAttribute("data-quiet-focus", !byKey);
+		q.scrollIntoView({ block: "nearest" });
+	});
+	q.addEventListener("blur", () => q.removeAttribute("data-quiet-focus"));
 }

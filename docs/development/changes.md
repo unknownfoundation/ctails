@@ -52,6 +52,6 @@ Supply `--allowed` when the journal contains a removal. The removal file is a Ma
 | <number> | <what goes> | <site> |
 ```
 
-A missing approval number, absent list entry or entry for another product receives a red mark, and the page command exits with `1`. The change journal unit tests exercise rows, removal approvals and the rendered index. [Unit Tests](testing.md#unit-tests)
+A missing approval number, absent list entry or entry for another product receives a red mark, and the page command exits with `1`. The change journal unit tests exercise rows, removal approvals and the rendered index. [Unit Tests](tests.md#unit-tests)
 
 The journal page generator embeds `scripts/changes/journal-page.js` in its review page.

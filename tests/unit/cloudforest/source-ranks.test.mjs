@@ -1,47 +1,67 @@
 // Exercise prepared ranks through printed faces.
-import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-import { buildRankFactsFromBands as ranksFromBands } from '../../../src/cloudforest/engine/deck/deck-vocabulary.mjs';
-import { readForest } from '../../../src/cloudforest/build/content.mjs';
-import { buildPrintedCard as printedCard } from '../../../src/cloudforest/build/page-data.mjs';
-import { card as paintCard } from '../../../src/cloudforest/views/table/card.mjs';
-import { buildAreaCardRecords } from '../../../src/cloudforest/build/game-data.mjs';
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { buildRankFactsFromBands as ranksFromBands } from "../../../src/cloudforest/engine/deck/deck-vocabulary.mjs";
+import { readForest } from "../../../src/cloudforest/build/content.mjs";
+import { buildPrintedCard as printedCard } from "../../../src/cloudforest/build/page-data.mjs";
+import { card as paintCard } from "../../../src/cloudforest/views/table/card.mjs";
+import { buildAreaCardRecords } from "../../../src/cloudforest/build/game-data.mjs";
 
 const DECK = readForest();
 const BANDS = [
-  {band:'low',ranks:['2','3','4','5']},
-  {band:'middle',ranks:['6','7','8','9','10']},
-  {band:'court',ranks:['J','Q','K']},
-  {band:'ace',ranks:['A']}
+	{ band: "low", ranks: ["2", "3", "4", "5"] },
+	{ band: "middle", ranks: ["6", "7", "8", "9", "10"] },
+	{ band: "court", ranks: ["J", "Q", "K"] },
+	{ band: "ace", ranks: ["A"] },
 ];
 
-describe('Cloud Forest source ranks', () => {
-  it('every prepared rank has its gameplay band and the same face uses its configured print treatment', () => {
-    const expected = new Map(BANDS.flatMap(({band,ranks}) => ranks.map(rank => [rank,band])));
-    assert.deepEqual(new Set(DECK.cards.map(card => card.rank)), new Set(expected.keys()));
-    for (const {id,rank,band} of DECK.cards) assert.equal(band,expected.get(rank),id);
-    const queen = DECK.cards.find(card=>card.rank==='Q');
-    const face = printedCard(queen.id);
-    assert.equal(face.band,'court');
-    assert.equal(face.print,'half');
-    assert.match(paintCard(face),/data-band="half"/);
-  });
+describe("Cloud Forest source ranks", () => {
+	it("every prepared rank has its gameplay band and the same face uses its configured print treatment", () => {
+		const expected = new Map(
+			BANDS.flatMap(({ band, ranks }) => ranks.map((rank) => [rank, band])),
+		);
+		assert.deepEqual(
+			new Set(DECK.cards.map((card) => card.rank)),
+			new Set(expected.keys()),
+		);
+		for (const { id, rank, band } of DECK.cards)
+			assert.equal(band, expected.get(rank), id);
+		const queen = DECK.cards.find((card) => card.rank === "Q");
+		const face = printedCard(queen.id);
+		assert.equal(face.band, "court");
+		assert.equal(face.print, "half");
+		assert.match(paintCard(face), /data-band="half"/);
+	});
 
-  it('a missing or duplicate rank assignment is refused', () => {
-    assert.throws(() => ranksFromBands([]), /Rank bands must assign each known rank once/);
-    for (const replacement of [['J','Q'],['J','Q','Q'],['J','Q','L']]) {
-      const invalid = BANDS.map(({band,ranks})=>({band,ranks:band==='court'?replacement:ranks}));
-      assert.throws(()=>ranksFromBands(invalid),/rank.bands|rank assignment/i);
-    }
-  });
+	it("a missing or duplicate rank assignment is refused", () => {
+		assert.throws(
+			() => ranksFromBands([]),
+			/Rank bands must assign each known rank once/,
+		);
+		for (const replacement of [
+			["J", "Q"],
+			["J", "Q", "Q"],
+			["J", "Q", "L"],
+		]) {
+			const invalid = BANDS.map(({ band, ranks }) => ({
+				band,
+				ranks: band === "court" ? replacement : ranks,
+			}));
+			assert.throws(
+				() => ranksFromBands(invalid),
+				/rank.bands|rank assignment/i,
+			);
+		}
+	});
 
-  it('the prepared card and area-part record carry one rank and one print treatment', () => {
-    const rows = DECK.parts[0].cards;
-    for (const record of [...rows,...buildAreaCardRecords(rows)]) {
-      for (const field of ['toldRank','toldSuit','faceBand']) assert.equal(Object.hasOwn(record,field),false,field);
-    }
-    const printed = buildAreaCardRecords(rows)[0];
-    assert.equal(printed.band,rows[0].band);
-    assert.equal(printed.print,printedCard(printed.id).print);
-  });
+	it("the prepared card and area-part record carry one rank and one print treatment", () => {
+		const rows = DECK.parts[0].cards;
+		for (const record of [...rows, ...buildAreaCardRecords(rows)]) {
+			for (const field of ["toldRank", "toldSuit", "faceBand"])
+				assert.equal(Object.hasOwn(record, field), false, field);
+		}
+		const printed = buildAreaCardRecords(rows)[0];
+		assert.equal(printed.band, rows[0].band);
+		assert.equal(printed.print, printedCard(printed.id).print);
+	});
 });

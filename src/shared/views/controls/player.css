@@ -1,4 +1,18 @@
 /* ---------- 9. a player ---------- */
-.player { display: inline-flex; align-items: center; gap: var(--s-3); }
-.portrait { inline-size: var(--portrait-size); block-size: var(--portrait-size); flex: none; }
-.player-name { max-inline-size: var(--name-w); font-family: var(--face-name); font-weight: var(--label-w); font-size: var(--t-2); line-height: var(--lh-tight); }
+.player {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--s-3);
+}
+.portrait {
+	inline-size: var(--portrait-size);
+	block-size: var(--portrait-size);
+	flex: none;
+}
+.player-name {
+	max-inline-size: var(--name-w);
+	font-family: var(--face-name);
+	font-weight: var(--label-w);
+	font-size: var(--t-2);
+	line-height: var(--lh-tight);
+}

@@ -1,3 +1,13 @@
-.is-board-stepping .g:not(.g-flash) > * { animation: arrive var(--dur-arrive) var(--e-out) both; }
-.g { position: relative; z-index: 3; display: grid; justify-items: center; min-inline-size: 0; }
-.g:empty { display: none; }
+.is-board-stepping .g:not(.g-flash) > * {
+	animation: arrive var(--dur-arrive) var(--e-out) both;
+}
+.g {
+	position: relative;
+	z-index: 3;
+	display: grid;
+	justify-items: center;
+	min-inline-size: 0;
+}
+.g:empty {
+	display: none;
+}

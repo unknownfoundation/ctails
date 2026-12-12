@@ -1,160 +1,364 @@
 // The content tests compare the shipped reference pages with their records.
-import { resolveSourceUrl } from '../../lib/roots.mjs';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { describe, it } from 'node:test';
-import { areas as AREAS } from '../../../src/cloudsoup/build/read-reference.mjs';
-import { buildAreaPagePath as areaPage, buildCardPagePath as cardPage } from '../../../src/cloudsoup/build/paths.mjs';
-import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
-import { built, cardArticle, DIST } from './page-records.mjs';
+import { resolveSourceUrl } from "../../lib/roots.mjs";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import { areas as AREAS } from "../../../src/cloudsoup/build/read-reference.mjs";
+import {
+	buildAreaPagePath as areaPage,
+	buildCardPagePath as cardPage,
+} from "../../../src/cloudsoup/build/paths.mjs";
+import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
+import { built, cardArticle, DIST } from "./page-records.mjs";
 
-const registry = JSON.parse(readFileSync(resolveSourceUrl('src/cloudsoup/pages.json')));
-const sample = JSON.parse(readFileSync(new URL('../../frames/cloudsoup.sample.json', import.meta.url)));
-const storage = AREAS.find(area => area.id === 'storage');
-const efs = storage.services.find(card => card.id === 'amazon-efs');
+const registry = JSON.parse(
+	readFileSync(resolveSourceUrl("src/cloudsoup/pages.json")),
+);
+const sample = JSON.parse(
+	readFileSync(new URL("../../frames/cloudsoup.sample.json", import.meta.url)),
+);
+const storage = AREAS.find((area) => area.id === "storage");
+const efs = storage.services.find((card) => card.id === "amazon-efs");
 const efsPage = cardPage(storage.id, efs.id);
-const hasClass = (node, token) => node.attributes?.class?.split(' ').includes(token);
+const hasClass = (node, token) =>
+	node.attributes?.class?.split(" ").includes(token);
 const groupsOn = (nodes, area, path) => {
-  const main = nodes.find(node => node.name === 'main');
-  assert.ok(main, path);
-  const groups = [...walk(main)].filter(node => hasClass(node, 'ov-grp'));
-  assert.deepEqual(groups.map(group => group.attributes['data-group']), area.groups.map(group => group.id), path);
-  for (const [i, group] of groups.entries()) {
-    const shortNames = area.groups[i].services.map(card => card.shortName.text);
-    assert.deepEqual([...walk(group)].filter(node => hasClass(node, 'ov-nm')).map(textOf), shortNames, path);
-  }
-  return main;
+	const main = nodes.find((node) => node.name === "main");
+	assert.ok(main, path);
+	const groups = [...walk(main)].filter((node) => hasClass(node, "ov-grp"));
+	assert.deepEqual(
+		groups.map((group) => group.attributes["data-group"]),
+		area.groups.map((group) => group.id),
+		path,
+	);
+	for (const [i, group] of groups.entries()) {
+		const shortNames = area.groups[i].services.map(
+			(card) => card.shortName.text,
+		);
+		assert.deepEqual(
+			[...walk(group)].filter((node) => hasClass(node, "ov-nm")).map(textOf),
+			shortNames,
+			path,
+		);
+	}
+	return main;
 };
-const elements = path => [...walk(parse(built(path)))];
-const article = (area, card) => [...walk(cardArticle(built(cardPage(area.id, card.id)), card))];
+const elements = (path) => [...walk(parse(built(path)))];
+const article = (area, card) => [
+	...walk(cardArticle(built(cardPage(area.id, card.id)), card)),
+];
 
-describe('Cloud Soup reference pages', () => {
-  it('keeps documentation links and claims across the reference while removing quotation controls and passages', () => {
-    assert.ok(article(storage, efs).some(node => textOf(node) === efs.definitions[0].claim.text));
-    assert.ok(article(storage, efs).some(node => node.name === 'a' && hasClass(node, 'source-list-link')));
-    for (const path of Object.keys(registry.pages)) {
-      const nodes = elements(path);
-      const home = path === 'cloudsoup/index.html' ? storage : AREAS.find(area => areaPage(area.id) === path);
-      if (home) groupsOn(nodes, home, path);
-      for (const node of nodes) {
-        assert.ok(!/\.quotes?\[/.test(node.attributes?.['data-field'] ?? ''), path);
-        assert.ok(node.name !== 'q' && !['quote-chip', 'aws', 'awsd', 'deep', 'cell-source'].some(token => hasClass(node, token)), path);
-        assert.ok(!hasClass(node, 'counts'), path);
-      }
-    }
-  });
+describe("Cloud Soup reference pages", () => {
+	it("keeps documentation links and claims across the reference while removing quotation controls and passages", () => {
+		assert.ok(
+			article(storage, efs).some(
+				(node) => textOf(node) === efs.definitions[0].claim.text,
+			),
+		);
+		assert.ok(
+			article(storage, efs).some(
+				(node) => node.name === "a" && hasClass(node, "source-list-link"),
+			),
+		);
+		for (const path of Object.keys(registry.pages)) {
+			const nodes = elements(path);
+			const home =
+				path === "cloudsoup/index.html"
+					? storage
+					: AREAS.find((area) => areaPage(area.id) === path);
+			if (home) groupsOn(nodes, home, path);
+			for (const node of nodes) {
+				assert.ok(
+					!/\.quotes?\[/.test(node.attributes?.["data-field"] ?? ""),
+					path,
+				);
+				assert.ok(
+					node.name !== "q" &&
+						!["quote-chip", "aws", "awsd", "deep", "cell-source"].some(
+							(token) => hasClass(node, token),
+						),
+					path,
+				);
+				assert.ok(!hasClass(node, "counts"), path);
+			}
+		}
+	});
 
-  it('keeps a setting’s default value without the Default plaque', () => {
-    const values = efs.panels.parts.flatMap(section => section.items).map(item => item.default).filter(Boolean);
-    assert.ok(values.length);
-    const nodes = article(storage, efs);
-    for (const value of values) assert.ok(nodes.some(node => node.attributes?.['data-field'] === value.ref && textOf(node) === value.text));
-    const defaults = nodes.filter(node => node.attributes?.['data-label'] === 'panel.default');
-    assert.ok(defaults.length > 0);
-    assert.ok(defaults.every(node => hasClass(node, 'lab') && hasClass(node.parent, 'dflt')));
-    assert.ok(nodes.filter(node => node.type === 'element' && /^Default$/.test(textOf(node))).every(node => hasClass(node, 'lab')));
-  });
+	it("keeps a setting’s default value without the Default plaque", () => {
+		const values = efs.panels.parts
+			.flatMap((section) => section.items)
+			.map((item) => item.default)
+			.filter(Boolean);
+		assert.ok(values.length);
+		const nodes = article(storage, efs);
+		for (const value of values)
+			assert.ok(
+				nodes.some(
+					(node) =>
+						node.attributes?.["data-field"] === value.ref &&
+						textOf(node) === value.text,
+				),
+			);
+		const defaults = nodes.filter(
+			(node) => node.attributes?.["data-label"] === "panel.default",
+		);
+		assert.ok(defaults.length > 0);
+		assert.ok(
+			defaults.every(
+				(node) => hasClass(node, "lab") && hasClass(node.parent, "dflt"),
+			),
+		);
+		assert.ok(
+			nodes
+				.filter(
+					(node) => node.type === "element" && /^Default$/.test(textOf(node)),
+				)
+				.every((node) => hasClass(node, "lab")),
+		);
+	});
 
-  it('shows the masthead group as a plain subheading and keeps the foot free of the group card', () => {
-    const nodes = article(storage, efs);
-    assert.ok(nodes.some(node => hasClass(node, 'soup-tabs') && node.name === 'h2' && !node.attributes.tabindex));
-    assert.ok(!nodes.some(node => hasClass(node, 'kin-plate')));
-  });
+	it("shows the masthead group as a plain subheading and keeps the foot free of the group card", () => {
+		const nodes = article(storage, efs);
+		assert.ok(
+			nodes.some(
+				(node) =>
+					hasClass(node, "soup-tabs") &&
+					node.name === "h2" &&
+					!node.attributes.tabindex,
+			),
+		);
+		assert.ok(!nodes.some((node) => hasClass(node, "kin-plate")));
+	});
 
-  it('heads the figures and flags Facts', () => {
-    const s3 = storage.services.find(card => card.id === 'amazon-s3');
-    const nodes = article(storage, s3);
-    assert.ok(nodes.some(node => node.attributes?.['data-field'] === s3.numbers[0].value.ref));
-    assert.ok(nodes.some(node => node.name === 'h3' && textOf(node) === 'Facts'));
-  });
+	it("heads the figures and flags Facts", () => {
+		const s3 = storage.services.find((card) => card.id === "amazon-s3");
+		const nodes = article(storage, s3);
+		assert.ok(
+			nodes.some(
+				(node) => node.attributes?.["data-field"] === s3.numbers[0].value.ref,
+			),
+		);
+		assert.ok(
+			nodes.some((node) => node.name === "h3" && textOf(node) === "Facts"),
+		);
+	});
 
-  it('shows the AWS documentation check date under the mascot', () => {
-    const dated = storage.services.find(card => card.checkedOn);
-    const nodes = article(storage, dated);
-    const date = nodes.find(node => node.name === 'time' && node.attributes?.datetime === dated.checkedOn.day);
-    assert.ok(date);
-    const dateLine = date.parent;
-    assert.match(textOf(dateLine), /^Based on AWS documentation of /);
-    assert.ok(hasClass(dateLine.parent, 'card-mascot'));
-    assert.equal(dateLine.parent.children.filter(node => node.name).at(-1), dateLine);
-  });
+	it("shows the AWS documentation check date under the mascot", () => {
+		const dated = storage.services.find((card) => card.checkedOn);
+		const nodes = article(storage, dated);
+		const date = nodes.find(
+			(node) =>
+				node.name === "time" &&
+				node.attributes?.datetime === dated.checkedOn.day,
+		);
+		assert.ok(date);
+		const dateLine = date.parent;
+		assert.match(textOf(dateLine), /^Based on AWS documentation of /);
+		assert.ok(hasClass(dateLine.parent, "card-mascot"));
+		assert.equal(
+			dateLine.parent.children.filter((node) => node.name).at(-1),
+			dateLine,
+		);
+	});
 
-  it('puts each whole group table in Which to pick on its member pages and marks only the current row', () => {
-    let comparisons = 0;
-    for (const area of AREAS) {
-      const path = areaPage(area.id);
-      const main = groupsOn(elements(path), area, path);
-      assert.ok(![...walk(main)].some(node => node.name === 'table'), area.id);
-      for (const group of area.groups.filter(group => group.table)) {
-        for (const row of group.table.rows) {
-          const card = area.services.find(card => card.id === row.type);
-          assert.ok(card, row.type);
-          const nodes = article(area, card);
-          const comparison = nodes.find(node => node.name === 'table' && [...walk(node)].some(child => child.attributes?.['data-field'] === group.table.columns[0].heading.ref));
-          assert.ok(comparison, card.id);
-          for (let parent = comparison.parent; parent; parent = parent.parent) {
-            if (parent.name === 'section' && [...walk(parent)].some(node => node.name === 'h2' && textOf(node) === 'Choosing')) break;
-            assert.ok(parent.name !== 'article', card.id);
-          }
-          const rows = [...walk(comparison)].filter(node => node.name === 'tr' && node.parent.name === 'tbody');
-          assert.deepEqual(rows.map(node => [...walk(node)].find(child => child.name === 'th').children.map(textOf).join('')), group.table.rows.map(row => row.name.text));
-          assert.deepEqual(rows.filter(node => [...walk(node)].some(child => child.attributes?.['aria-current'] === 'page')).map(node => textOf(node.children.find(child => child.name === 'th'))), [row.name.text]);
-          comparisons++;
-        }
-      }
-    }
-    assert.ok(comparisons > 0);
-  });
+	it("puts each whole group table in Which to pick on its member pages and marks only the current row", () => {
+		let comparisons = 0;
+		for (const area of AREAS) {
+			const path = areaPage(area.id);
+			const main = groupsOn(elements(path), area, path);
+			assert.ok(
+				![...walk(main)].some((node) => node.name === "table"),
+				area.id,
+			);
+			for (const group of area.groups.filter((group) => group.table)) {
+				for (const row of group.table.rows) {
+					const card = area.services.find((card) => card.id === row.type);
+					assert.ok(card, row.type);
+					const nodes = article(area, card);
+					const comparison = nodes.find(
+						(node) =>
+							node.name === "table" &&
+							[...walk(node)].some(
+								(child) =>
+									child.attributes?.["data-field"] ===
+									group.table.columns[0].heading.ref,
+							),
+					);
+					assert.ok(comparison, card.id);
+					for (let parent = comparison.parent; parent; parent = parent.parent) {
+						if (
+							parent.name === "section" &&
+							[...walk(parent)].some(
+								(node) => node.name === "h2" && textOf(node) === "Choosing",
+							)
+						)
+							break;
+						assert.ok(parent.name !== "article", card.id);
+					}
+					const rows = [...walk(comparison)].filter(
+						(node) => node.name === "tr" && node.parent.name === "tbody",
+					);
+					assert.deepEqual(
+						rows.map((node) =>
+							[...walk(node)]
+								.find((child) => child.name === "th")
+								.children.map(textOf)
+								.join(""),
+						),
+						group.table.rows.map((row) => row.name.text),
+					);
+					assert.deepEqual(
+						rows
+							.filter((node) =>
+								[...walk(node)].some(
+									(child) => child.attributes?.["aria-current"] === "page",
+								),
+							)
+							.map((node) =>
+								textOf(node.children.find((child) => child.name === "th")),
+							),
+						[row.name.text],
+					);
+					comparisons++;
+				}
+			}
+		}
+		assert.ok(comparisons > 0);
+	});
 
-  it('M1 lists the open area’s services directly, with the current service marked', () => {
-    const nodes = elements(efsPage);
-    const currentArea = nodes.find(node => hasClass(node, 'aa') && hasClass(node, 'is-current'));
-    const list = currentArea.children.find(node => hasClass(node, 'side-rows'));
-    assert.ok(list);
-    const rows = list.children.filter(node => node.name === 'li');
-    assert.deepEqual(rows.map(row => textOf(row).trim()), storage.groups.flatMap(group => group.services.map(card => card.shortName.text)));
-    assert.ok(rows.every(row => row.children.some(link => link.name === 'a' && [...walk(link)].some(node => hasClass(node, 'well')))));
-    assert.deepEqual(rows.flatMap(row => row.children.filter(link => link.attributes?.['aria-current'] === 'page').map(textOf)), [efs.shortName.text]);
-  });
+	it("M1 lists the open area’s services directly, with the current service marked", () => {
+		const nodes = elements(efsPage);
+		const currentArea = nodes.find(
+			(node) => hasClass(node, "aa") && hasClass(node, "is-current"),
+		);
+		const list = currentArea.children.find((node) =>
+			hasClass(node, "side-rows"),
+		);
+		assert.ok(list);
+		const rows = list.children.filter((node) => node.name === "li");
+		assert.deepEqual(
+			rows.map((row) => textOf(row).trim()),
+			storage.groups.flatMap((group) =>
+				group.services.map((card) => card.shortName.text),
+			),
+		);
+		assert.ok(
+			rows.every((row) =>
+				row.children.some(
+					(link) =>
+						link.name === "a" &&
+						[...walk(link)].some((node) => hasClass(node, "well")),
+				),
+			),
+		);
+		assert.deepEqual(
+			rows.flatMap((row) =>
+				row.children
+					.filter((link) => link.attributes?.["aria-current"] === "page")
+					.map(textOf),
+			),
+			[efs.shortName.text],
+		);
+	});
 
-  it('uses ink for table text and headers and uses weight for the header', () => {
-    assert.ok(article(storage, efs).some(node => node.name === 'table'));
-    const css = readFileSync(DIST + 'cloudsoup/cloudsoup.css', 'utf8');
-    assert.match(css, /\.cmp\s*\{[^}]*color:\s*var\(--ink\)/);
-    assert.match(css, /\.cmp thead th\s*\{[^}]*font-weight:\s*var\(--w-strong\)/);
-    assert.doesNotMatch(css, /(?:\.cmp[^{}]*|\.retire-dates)\s*\{[^}]*color:\s*var\(--ink-soft\)/);
-    assert.match(css, /\.checked-on\s*\{[^}]*color:\s*var\(--ink-soft\)/);
-  });
+	it("uses ink for table text and headers and uses weight for the header", () => {
+		assert.ok(article(storage, efs).some((node) => node.name === "table"));
+		const css = readFileSync(DIST + "cloudsoup/cloudsoup.css", "utf8");
+		assert.match(css, /\.cmp\s*\{[^}]*color:\s*var\(--ink\)/);
+		assert.match(
+			css,
+			/\.cmp thead th\s*\{[^}]*font-weight:\s*var\(--w-strong\)/,
+		);
+		assert.doesNotMatch(
+			css,
+			/(?:\.cmp[^{}]*|\.retire-dates)\s*\{[^}]*color:\s*var\(--ink-soft\)/,
+		);
+		assert.match(css, /\.checked-on\s*\{[^}]*color:\s*var\(--ink-soft\)/);
+	});
 
-  it('puts the service’s practical sections in order and names each retired feature', () => {
-    const nodes = article(storage, efs);
-    const headings = nodes.filter(node => node.name === 'h2').map(textOf);
-    assert.deepEqual(headings, ['File system', 'When to use', 'Rules', 'Parts', 'Choosing', 'Cost', 'AWS sources']);
-    const retired = storage.services.find(card => card.id === 'amazon-s3');
-    assert.ok(retired.partNotes.length);
-    for (const note of retired.partNotes) {
-      assert.ok(article(storage, retired).some(node => node.attributes?.['data-field'] === note.name.ref && textOf(node) === note.name.text));
-    }
-  });
+	it("puts the service’s practical sections in order and names each retired feature", () => {
+		const nodes = article(storage, efs);
+		const headings = nodes.filter((node) => node.name === "h2").map(textOf);
+		assert.deepEqual(headings, [
+			"File system",
+			"When to use",
+			"Rules",
+			"Parts",
+			"Choosing",
+			"Cost",
+			"AWS sources",
+		]);
+		const retired = storage.services.find((card) => card.id === "amazon-s3");
+		assert.ok(retired.partNotes.length);
+		for (const note of retired.partNotes) {
+			assert.ok(
+				article(storage, retired).some(
+					(node) =>
+						node.attributes?.["data-field"] === note.name.ref &&
+						textOf(node) === note.name.text,
+				),
+			);
+		}
+	});
 
-  it('registers review states for the comparison and area tile and removes quotation states', () => {
-    const comparison = '#amazon-efs--file-system-comparison';
-    assert.ok(registry.states.some(({ page, state }) => page === efsPage && state === comparison));
-    const table = article(storage, efs).find(node => node.attributes?.id === comparison.slice(1));
-    assert.ok(table && [...walk(table)].some(node => node.attributes?.['aria-current'] === 'page'));
-    const changedStates = registry.states.filter(({ page, state }) =>
-      page === cardPage(storage.id, 'amazon-s3') && ['', '#amazon-s3--parts'].includes(state)
-      || page === efsPage && state === '#amazon-efs--throughput-modes');
-    assert.equal(changedStates.length, 3);
-    for (const { page, state, shows } of changedStates) {
-      assert.doesNotMatch(shows, /quotations?|AWS’s text|Quoted from AWS|plus opens/i);
-      const nodes = elements(page);
-      assert.ok(nodes.some(node => state ? node.attributes?.id === state.slice(1) : node.name === 'article'));
-    }
-    groupsOn(elements(areaPage('business-applications')), AREAS.find(area => area.id === 'business-applications'), areaPage('business-applications'));
-    assert.ok(registry.states.some(({ page, state }) => page === areaPage('storage') && state === '#ov-file-system'));
-    assert.ok(!registry.states.some(({ state }) => state.includes('quotes=')));
-    assert.ok(!Object.values(registry.pages).some(page => Object.hasOwn(page.params ?? {}, 'quotes')));
-    assert.ok(!sample.some(({ reasons }) => reasons.some(reason => /quotes/i.test(reason))));
-  });
+	it("registers review states for the comparison and area tile and removes quotation states", () => {
+		const comparison = "#amazon-efs--file-system-comparison";
+		assert.ok(
+			registry.states.some(
+				({ page, state }) => page === efsPage && state === comparison,
+			),
+		);
+		const table = article(storage, efs).find(
+			(node) => node.attributes?.id === comparison.slice(1),
+		);
+		assert.ok(
+			table &&
+				[...walk(table)].some(
+					(node) => node.attributes?.["aria-current"] === "page",
+				),
+		);
+		const changedStates = registry.states.filter(
+			({ page, state }) =>
+				(page === cardPage(storage.id, "amazon-s3") &&
+					["", "#amazon-s3--parts"].includes(state)) ||
+				(page === efsPage && state === "#amazon-efs--throughput-modes"),
+		);
+		assert.equal(changedStates.length, 3);
+		for (const { page, state, shows } of changedStates) {
+			assert.doesNotMatch(
+				shows,
+				/quotations?|AWS’s text|Quoted from AWS|plus opens/i,
+			);
+			const nodes = elements(page);
+			assert.ok(
+				nodes.some((node) =>
+					state
+						? node.attributes?.id === state.slice(1)
+						: node.name === "article",
+				),
+			);
+		}
+		groupsOn(
+			elements(areaPage("business-applications")),
+			AREAS.find((area) => area.id === "business-applications"),
+			areaPage("business-applications"),
+		);
+		assert.ok(
+			registry.states.some(
+				({ page, state }) =>
+					page === areaPage("storage") && state === "#ov-file-system",
+			),
+		);
+		assert.ok(!registry.states.some(({ state }) => state.includes("quotes=")));
+		assert.ok(
+			!Object.values(registry.pages).some((page) =>
+				Object.hasOwn(page.params ?? {}, "quotes"),
+			),
+		);
+		assert.ok(
+			!sample.some(({ reasons }) =>
+				reasons.some((reason) => /quotes/i.test(reason)),
+			),
+		);
+	});
 });

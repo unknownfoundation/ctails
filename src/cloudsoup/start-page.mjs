@@ -16,19 +16,19 @@ import { bindKeyboard } from "../shared/interaction/keyboard.mjs";
 import { bindScrollbarRoom } from "../shared/interaction/scrollbar-room.mjs";
 
 export function startPage(settings) {
-  initializeReferencePage();
-  bindKeyboard(settings.familyBindings, settings.productBindings);
-  bindScrollbarRoom();
-  bindPageNotices();
-  bindSiteBar();
-  bindPhoneLayers(dismissSearchResults);
-  bindSearch();
-  bindAbout();
-  bindLayerKeys();
-  bindPageClicks();
-  bindPanelTabs();
-  bindComparisonTables();
-  bindHistory();
-  openFromAddress(settings);
-  bindBowlLetters();
+	initializeReferencePage();
+	bindKeyboard(settings.familyBindings, settings.productBindings);
+	bindScrollbarRoom();
+	bindPageNotices();
+	bindSiteBar();
+	bindPhoneLayers(dismissSearchResults);
+	bindSearch();
+	bindAbout();
+	bindLayerKeys();
+	bindPageClicks();
+	bindPanelTabs();
+	bindComparisonTables();
+	bindHistory();
+	openFromAddress(settings);
+	bindBowlLetters();
 }

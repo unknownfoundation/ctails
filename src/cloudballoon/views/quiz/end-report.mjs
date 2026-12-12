@@ -1,34 +1,49 @@
 // Both report forms, using the review fixture for visitors without scripts.
-import { renderSourceLinks } from '../../../shared/views/sources/source-links.mjs';
-import { L, say, counted } from '../../build/locales.mjs';
-import { escapeHtml as E } from '../../../shared/lib/escape.mjs';
-import { REVIEW_QUESTIONS, READING_REPORT, SERVICES_BY_CARD_KEY } from '../../build/read-catalogue.mjs';
-import { reportView } from './report-view.mjs';
-import { HOME_ADDRESS } from '../../build/paths.mjs';
-import { renderSmallMasthead } from '../masthead.mjs';
+import { renderSourceLinks } from "../../../shared/views/sources/source-links.mjs";
+import { L, say, counted } from "../../build/locales.mjs";
+import { escapeHtml as E } from "../../../shared/lib/escape.mjs";
+import {
+	REVIEW_QUESTIONS,
+	READING_REPORT,
+	SERVICES_BY_CARD_KEY,
+} from "../../build/read-catalogue.mjs";
+import { reportView } from "./report-view.mjs";
+import { HOME_ADDRESS } from "../../build/paths.mjs";
+import { renderSmallMasthead } from "../masthead.mjs";
 
-const ordinary = { ...READING_REPORT, ...reportView({ result: READING_REPORT, questions: REVIEW_QUESTIONS, services: SERVICES_BY_CARD_KEY, say, render: renderSourceLinks, escape: E }) };
-const endReport = () => `    <section class="screen end" id="end" aria-labelledby="end-h">
+const ordinary = {
+	...READING_REPORT,
+	...reportView({
+		result: READING_REPORT,
+		questions: REVIEW_QUESTIONS,
+		services: SERVICES_BY_CARD_KEY,
+		say,
+		render: renderSourceLinks,
+		escape: E,
+	}),
+};
+const endReport =
+	() => `    <section class="screen end" id="end" aria-labelledby="end-h">
       <div class="card c-card end-card">
         ${renderSmallMasthead()}
         <div class="end-ordinary">
-          <h2 class="verdict-h" id="end-h" tabindex="-1">${counted('end.right', ordinary.right, 'e-up')} ${counted('end.review', REVIEW_QUESTIONS.length - ordinary.right, 'e-miss')}</h2>
-          ${L('end.missed', {}, 'h3', ' class="sub-h"')}
+          <h2 class="verdict-h" id="end-h" tabindex="-1">${counted("end.right", ordinary.right, "e-up")} ${counted("end.review", REVIEW_QUESTIONS.length - ordinary.right, "e-miss")}</h2>
+          ${L("end.missed", {}, "h3", ' class="sub-h"')}
           <ol class="missed">
             ${ordinary.missed}
           </ol>
           <div class="question-actions dialog-sheet-foot">
             <div class="dialog-sheet-actions">
-              <button type="button" class="btn btn-quiet retry" disabled>${L('end.retry')}</button>
-              <button type="button" class="btn again" data-page-main disabled>${L('end.again')}</button>
+              <button type="button" class="btn btn-quiet retry" disabled>${L("end.retry")}</button>
+              <button type="button" class="btn again" data-page-main disabled>${L("end.again")}</button>
             </div>
           </div>
         </div>
         <div class="end-summit">
-          <h2 class="verdict-h" id="summit-h" tabindex="-1">${counted('end.right', REVIEW_QUESTIONS.length, 'e-up')} ${L('end.none')}</h2>
+          <h2 class="verdict-h" id="summit-h" tabindex="-1">${counted("end.right", REVIEW_QUESTIONS.length, "e-up")} ${L("end.none")}</h2>
           <div class="question-actions dialog-sheet-actions">
-            <a class="btn btn-quiet other-quizzes" href="${HOME_ADDRESS}"><span>${L('end.other')}</span></a>
-            <button type="button" class="btn again" data-page-main disabled>${L('end.again')}</button>
+            <a class="btn btn-quiet other-quizzes" href="${HOME_ADDRESS}"><span>${L("end.other")}</span></a>
+            <button type="button" class="btn again" data-page-main disabled>${L("end.again")}</button>
           </div>
         </div>
       </div>

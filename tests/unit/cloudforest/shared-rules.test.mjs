@@ -1,76 +1,140 @@
 // Cloud Forest cases for the shared rule settings and their coverage check.
-import { copySourceFolder, resolveSourceUrl } from '../../lib/roots.mjs';
-import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
-import { buildEffectiveRules as effectiveRules } from '../../../src/cloudforest/build/rules.mjs';
-import { renderRulesSheet as shortSheet } from '../../../src/cloudforest/views/rules/rules.mjs';
-import exported from '../../../data/cloudforest/rules/book.json' with {type:'json'};
+import { copySourceFolder, resolveSourceUrl } from "../../lib/roots.mjs";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+	mkdtempSync,
+	mkdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/build/rules.mjs";
+import { renderRulesSheet as shortSheet } from "../../../src/cloudforest/views/rules/rules.mjs";
+import exported from "../../../data/cloudforest/rules/book.json" with {
+	type: "json",
+};
 
-const app = new URL('../../../src/cloudforest/',import.meta.url);
-const check = new URL('../../../scripts/check/rules.mjs',import.meta.url);
+const app = new URL("../../../src/cloudforest/", import.meta.url);
+const check = new URL("../../../scripts/check/rules.mjs", import.meta.url);
 function scratch(t) {
-  const folder = mkdtempSync(join(tmpdir(),'forest-shared-rules-'));
-  t.after(()=>rmSync(folder,{recursive:true,force:true}));
-  return folder;
+	const folder = mkdtempSync(join(tmpdir(), "forest-shared-rules-"));
+	t.after(() => rmSync(folder, { recursive: true, force: true }));
+	return folder;
 }
-const json = path => JSON.parse(readFileSync(path,'utf8'));
-const write = (path,value) => writeFileSync(path,JSON.stringify(value));
+const json = (path) => JSON.parse(readFileSync(path, "utf8"));
+const write = (path, value) => writeFileSync(path, JSON.stringify(value));
 
-describe('Shared Forest rules',()=>{
-  it('1.10 a consumed numeric key needs a rules mapping with its file and full path',t=>{
-    const root = scratch(t);
-    const target = join(root,'src','cloudforest');
-    mkdirSync(target,{recursive:true});
-    for (const folder of ['build','config','components','consts','features','lib','locales','content']) copySourceFolder(new URL(folder+'/',app),join(target,folder));
-    const path = join(target,'config','rules','last-card.json');
-    const rule = json(path);
-    rule.unmappedTurnAllowance=73;
-    write(path,rule);
-    writeFileSync(join(target,'lib','unmapped-turn.mjs'),'export const getAllowance = rule => rule.unmappedTurnAllowance;');
-    const result=spawnSync(process.execPath,[check.pathname,'cloudforest','--root='+root],{encoding:'utf8'});
-    assert.equal(result.status,1,result.stdout+result.stderr);
-    assert.match(result.stdout+result.stderr,/last-card\.json.*unmappedTurnAllowance.*mapping/);
-  });
-  it('M.01 the rule files load and their schemas reject an extra turn bound',t=>{
-    const rulesFolder=scratch(t);
-    copySourceFolder(new URL('config/rules/',app),rulesFolder);
-    for (const game of ['last-card','ladder','collect','flash']) {
-      const path=join(rulesFolder,game+'.json');
-      const record=json(path);
-      assert.ok(!Object.hasOwn(record,'maxTurns'),game+' includes a turn bound');
-      if (game==='last-card') assert.ok(!Object.hasOwn(record,'questionBudget'),game+' includes a question budget');
-      assert.ok(effectiveRules(exported,{rulesFolder}).games[game]);
-      write(path,{...record,maxTurns:80});
-      assert.throws(()=>effectiveRules(exported,{rulesFolder}),/maxTurns/);
-      if (game==='last-card') {
-        write(path,{...record,questionBudget:54});
-        assert.throws(()=>effectiveRules(exported,{rulesFolder}),/questionBudget/);
-      }
-      write(path,record);
-    }
-  });
+describe("Shared Forest rules", () => {
+	it("1.10 a consumed numeric key needs a rules mapping with its file and full path", (t) => {
+		const root = scratch(t);
+		const target = join(root, "src", "cloudforest");
+		mkdirSync(target, { recursive: true });
+		for (const folder of [
+			"build",
+			"config",
+			"components",
+			"consts",
+			"features",
+			"lib",
+			"locales",
+			"content",
+		])
+			copySourceFolder(new URL(folder + "/", app), join(target, folder));
+		const path = join(target, "config", "rules", "last-card.json");
+		const rule = json(path);
+		rule.unmappedTurnAllowance = 73;
+		write(path, rule);
+		writeFileSync(
+			join(target, "lib", "unmapped-turn.mjs"),
+			"export const getAllowance = rule => rule.unmappedTurnAllowance;",
+		);
+		const result = spawnSync(
+			process.execPath,
+			[check.pathname, "cloudforest", "--root=" + root],
+			{ encoding: "utf8" },
+		);
+		assert.equal(result.status, 1, result.stdout + result.stderr);
+		assert.match(
+			result.stdout + result.stderr,
+			/last-card\.json.*unmappedTurnAllowance.*mapping/,
+		);
+	});
+	it("M.01 the rule files load and their schemas reject an extra turn bound", (t) => {
+		const rulesFolder = scratch(t);
+		copySourceFolder(new URL("config/rules/", app), rulesFolder);
+		for (const game of ["last-card", "ladder", "collect", "flash"]) {
+			const path = join(rulesFolder, game + ".json");
+			const record = json(path);
+			assert.ok(
+				!Object.hasOwn(record, "maxTurns"),
+				game + " includes a turn bound",
+			);
+			if (game === "last-card")
+				assert.ok(
+					!Object.hasOwn(record, "questionBudget"),
+					game + " includes a question budget",
+				);
+			assert.ok(effectiveRules(exported, { rulesFolder }).games[game]);
+			write(path, { ...record, maxTurns: 80 });
+			assert.throws(
+				() => effectiveRules(exported, { rulesFolder }),
+				/maxTurns/,
+			);
+			if (game === "last-card") {
+				write(path, { ...record, questionBudget: 54 });
+				assert.throws(
+					() => effectiveRules(exported, { rulesFolder }),
+					/questionBudget/,
+				);
+			}
+			write(path, record);
+		}
+	});
 
-  it('M.03 the rules show how the deck is laid again and when the decks end the game',()=>{
-    assert.match(shortSheet('last-card'),/The game ends with the last deck/);
-    assert.doesNotMatch(shortSheet('last-card'),/draw pile|new pile/);
-    assert.doesNotMatch(shortSheet('last-card'),/at its last turn/);
-    assert.ok(!Object.hasOwn(json(resolveSourceUrl(new URL('locales/rules.json',app))).shared ?? {},'limit'));
-  });
+	it("M.03 the rules show how the deck is laid again and when the decks end the game", () => {
+		assert.match(shortSheet("last-card"), /The game ends with the last deck/);
+		assert.doesNotMatch(shortSheet("last-card"), /draw pile|new pile/);
+		assert.doesNotMatch(shortSheet("last-card"), /at its last turn/);
+		assert.ok(
+			!Object.hasOwn(
+				json(resolveSourceUrl(new URL("locales/rules.json", app))).shared ?? {},
+				"limit",
+			),
+		);
+	});
 
-  it('M.04 the Forest rule reference describes supply and has no turn bound',()=>{
-    const docs=new URL('../../../docs/cloudforest/',import.meta.url);
-    assert.match(readFileSync(new URL('config.md',docs),'utf8'),/Ladder offers three heights for any selected area/);
-    assert.match(readFileSync(new URL('rules/last-card.md',docs),'utf8'),/Unasked questions come before any answered question returns/);
-    for (const name of ['config','rules/last-card','rules/ladder','rules/collect','rules/flash']) {
-      assert.doesNotMatch(readFileSync(new URL(name+'.md',docs),'utf8'),/maxTurns|questionBudget|at the last play|last allowed play/);
-    }
-  });
-  it('1.24 the rules leave the clocks to the table, which shows them',()=>{
-    const sheet = shortSheet('ladder');
-    assert.doesNotMatch(sheet,/Pausing stops both clocks|the time each player spent on their turns/);
-  });
+	it("M.04 the Forest rule reference describes supply and has no turn bound", () => {
+		const docs = new URL("../../../docs/cloudforest/", import.meta.url);
+		assert.match(
+			readFileSync(new URL("config.md", docs), "utf8"),
+			/Ladder offers three heights for any selected area/,
+		);
+		assert.match(
+			readFileSync(new URL("rules/last-card.md", docs), "utf8"),
+			/Unasked questions come before any answered question returns/,
+		);
+		for (const name of [
+			"config",
+			"rules/last-card",
+			"rules/ladder",
+			"rules/collect",
+			"rules/flash",
+		]) {
+			assert.doesNotMatch(
+				readFileSync(new URL(name + ".md", docs), "utf8"),
+				/maxTurns|questionBudget|at the last play|last allowed play/,
+			);
+		}
+	});
+	it("1.24 the rules leave the clocks to the table, which shows them", () => {
+		const sheet = shortSheet("ladder");
+		assert.doesNotMatch(
+			sheet,
+			/Pausing stops both clocks|the time each player spent on their turns/,
+		);
+	});
 });

@@ -12,12 +12,16 @@ let pageStart;
 let openAbout;
 
 export function bindAboutDialog() {
-  about = document.getElementById("about");
-  aboutOpen = document.querySelector(".about-open");
-  pageStart = document.querySelector(".fam-item");
-  openAbout = bindReadingSheet({ dialog: about, trigger: aboutOpen, restoreFocus(opener) {
-    if (opener === pageStart) pageStart.scrollIntoView({ block: "nearest" });
-    giveBack(opener);
-  } });
-  if (params.get(PARAM.dialog) === "about") openAbout(pageStart);
+	about = document.getElementById("about");
+	aboutOpen = document.querySelector(".about-open");
+	pageStart = document.querySelector(".fam-item");
+	openAbout = bindReadingSheet({
+		dialog: about,
+		trigger: aboutOpen,
+		restoreFocus(opener) {
+			if (opener === pageStart) pageStart.scrollIntoView({ block: "nearest" });
+			giveBack(opener);
+		},
+	});
+	if (params.get(PARAM.dialog) === "about") openAbout(pageStart);
 }

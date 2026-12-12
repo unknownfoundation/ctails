@@ -1,27 +1,43 @@
 // The build escapes every row and writes its addresses relative to the site's home page.
 export function renderResultFragment(html, pageDocument, drop) {
-  const template = pageDocument.createElement('template');
-  template.innerHTML = html;
-  const homePath = drop.dataset.home.replace(/[^/]+$/, '');
-  Array.prototype.slice.call(template.content.querySelectorAll('[href], [src]')).forEach((element) => {
-    const attributeName = element.hasAttribute('src') ? 'src' : 'href';
-    const path = element.getAttribute(attributeName);
-    if (!/^(?:[a-z]+:|#)/i.test(path)) element.setAttribute(attributeName, homePath + path);
-  });
-  return template.content;
+	const template = pageDocument.createElement("template");
+	template.innerHTML = html;
+	const homePath = drop.dataset.home.replace(/[^/]+$/, "");
+	Array.prototype.slice
+		.call(template.content.querySelectorAll("[href], [src]"))
+		.forEach((element) => {
+			const attributeName = element.hasAttribute("src") ? "src" : "href";
+			const path = element.getAttribute(attributeName);
+			if (!/^(?:[a-z]+:|#)/i.test(path))
+				element.setAttribute(attributeName, homePath + path);
+		});
+	return template.content;
 }
 
 export function renderSearchGroup(area, hits, hitCount, pageDocument, drop) {
-  const section = pageDocument.createElement('section'), headingRow = pageDocument.createElement('div'), mark = pageDocument.createElement('span');
-  const label = pageDocument.createElement('h2'), count = pageDocument.createElement('span'), list = pageDocument.createElement('ul');
-  section.className = 'res-area'; section.dataset.cycle = area.cycle;
-  label.id = area.headingId; headingRow.className = 'res-head'; section.setAttribute('aria-labelledby', label.id);
-  mark.className = 'cyc-mark'; mark.setAttribute('aria-hidden', 'true');
-  label.className = 'ra-n'; label.dataset.field = area.name.ref; label.textContent = area.name.text;
-  count.className = 'cnt'; count.textContent = hitCount;
-  headingRow.append(mark, label, count);
-  list.className = 'results';
-  hits.forEach((card) => { list.appendChild(renderResultFragment(card.html, pageDocument, drop)); });
-  section.append(headingRow, list);
-  return section;
+	const section = pageDocument.createElement("section"),
+		headingRow = pageDocument.createElement("div"),
+		mark = pageDocument.createElement("span");
+	const label = pageDocument.createElement("h2"),
+		count = pageDocument.createElement("span"),
+		list = pageDocument.createElement("ul");
+	section.className = "res-area";
+	section.dataset.cycle = area.cycle;
+	label.id = area.headingId;
+	headingRow.className = "res-head";
+	section.setAttribute("aria-labelledby", label.id);
+	mark.className = "cyc-mark";
+	mark.setAttribute("aria-hidden", "true");
+	label.className = "ra-n";
+	label.dataset.field = area.name.ref;
+	label.textContent = area.name.text;
+	count.className = "cnt";
+	count.textContent = hitCount;
+	headingRow.append(mark, label, count);
+	list.className = "results";
+	hits.forEach((card) => {
+		list.appendChild(renderResultFragment(card.html, pageDocument, drop));
+	});
+	section.append(headingRow, list);
+	return section;
 }

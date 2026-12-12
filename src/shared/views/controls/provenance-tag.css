@@ -1,5 +1,17 @@
 /* Its place is fixed: the last line of the thing it marks, on a line of its own, in roman small capitals, so it is
    never read as part of a quote's italic nor runs into the words it marks. It inherits full ink to keep the contrast of
    the text it marks. */
-.tag { display: block; padding: 0; background: none; color: inherit; font-family: var(--face-text); font-size: var(--t-1);
-  font-style: normal; font-weight: var(--text-w); font-variant-caps: all-small-caps; letter-spacing: var(--tag-track); line-height: var(--lh-text); white-space: nowrap; }
+.tag {
+	display: block;
+	padding: 0;
+	background: none;
+	color: inherit;
+	font-family: var(--face-text);
+	font-size: var(--t-1);
+	font-style: normal;
+	font-weight: var(--text-w);
+	font-variant-caps: all-small-caps;
+	letter-spacing: var(--tag-track);
+	line-height: var(--lh-text);
+	white-space: nowrap;
+}

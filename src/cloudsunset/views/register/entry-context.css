@@ -2,12 +2,29 @@
    the list. On a phone the group's head is far above and out of sight; wide, it stands in the rail beside the list, so
    only the way back is added. */
 .entry-context {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--control-gap) var(--s-4);
-  padding-block-end: var(--s-2); border-block-end: var(--surface-hair) solid var(--ink-soft);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--control-gap) var(--s-4);
+	padding-block-end: var(--s-2);
+	border-block-end: var(--surface-hair) solid var(--ink-soft);
 }
-.entry-context-line { flex: 1 1 auto; min-inline-size: 0; }
-.entry-context-meaning { color: var(--ink-soft); }
+.entry-context-line {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+.entry-context-meaning {
+	color: var(--ink-soft);
+}
 @media (--q-register-wide) {
-  .rows > li:has(> .row.is-open) .card > .entry-context { column-span: all; justify-content: flex-end; border-block-end: 0; padding-block-end: 0; }
-  .entry-context-line { display: none; }
+	.rows > li:has(> .row.is-open) .card > .entry-context {
+		column-span: all;
+		justify-content: flex-end;
+		border-block-end: 0;
+		padding-block-end: 0;
+	}
+	.entry-context-line {
+		display: none;
+	}
 }

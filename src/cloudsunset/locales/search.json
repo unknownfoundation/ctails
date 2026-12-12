@@ -1,5 +1,5 @@
 {
-  "emptyClear": "Clear the search",
-  "found": { "one": "{n} entry", "many": "{n} entries" },
-  "none": "No entry matches “{q}”."
+	"emptyClear": "Clear the search",
+	"found": { "one": "{n} entry", "many": "{n} entries" },
+	"none": "No entry matches “{q}”."
 }

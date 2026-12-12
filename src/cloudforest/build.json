@@ -1,131 +1,153 @@
 {
-  "styles": {
-    "out": "cloudforest/cloudforest.css",
-    "layer": "cloud",
-    "collapseWhitespace": true,
-    "files": [
-      "src/shared/tokens/scale.tokens.json",
-      "src/shared/views/navigation/wordmarks.css",
-      "src/shared/views/navigation/site-bar.css",
-      "src/shared/tokens/palettes.tokens.json",
-      "src/shared/tokens/components.tokens.json",
-      "src/shared/tokens/interaction.tokens.json",
-      "src/cloudforest/styles/cloudforest.tokens.json"
-    ]
-  },
-  "screenStyles": {
-    "components.css": [
-      "src/shared/styles/surfaces.css",
-      "src/shared/views/controls/verdict-mark.css",
-      "src/shared/views/controls/button.css",
-      "src/shared/views/controls/choice.css",
-      "src/shared/views/controls/card.css",
-      "src/shared/views/controls/chip.css",
-      "src/shared/views/controls/badge.css",
-      "src/shared/views/controls/provenance-tag.css",
-      "src/shared/views/controls/jump-links.css",
-      "src/shared/views/controls/row.css",
-      "src/shared/views/controls/search.css",
-      "src/shared/views/controls/panel.css",
-      "src/shared/views/windows/miniature-page.css",
-      "src/shared/views/windows/sheet-veil.css",
-      "src/shared/views/windows/sheet.css",
-      "src/shared/views/windows/sheet-shapes.css",
-      "src/shared/views/sources/source-links.css",
-      "src/shared/views/windows/sheet.motion.css",
-      "src/shared/views/controls/verdict.css",
-      "src/shared/views/controls/verdict.motion.css",
-      "src/shared/views/controls/player.css",
-      "src/shared/views/controls/service.css",
-      "src/shared/views/controls/timer.css",
-      "src/shared/views/controls/question-progress.css",
-      "src/shared/views/controls/timer.motion.css",
-      "src/shared/views/controls/links.css",
-      "src/shared/views/sources/quotation.css",
-      "src/shared/views/windows/credits.css",
-      "src/shared/views/windows/notice.css",
-      "src/shared/views/windows/notice.motion.css",
-      "src/shared/views/motion.css",
-      "src/shared/styles/reset.css",
-      "src/shared/views/navigation/masthead.css",
-      "src/shared/views/controls/press.css",
-      "src/shared/views/navigation/foot.css",
-      "src/cloudforest/views/page.css",
-      "src/cloudforest/views/button.css"
-    ],
-    "table.css": [
-      "src/cloudforest/views/table/table.css",
-      "src/cloudforest/views/table/seat.css",
-      "src/cloudforest/views/table/card.css",
-      "src/cloudforest/views/table/pile.css",
-      "src/cloudforest/views/table/suit-window.css",
-      "src/cloudforest/views/table/question.css",
-      "src/cloudforest/views/rules/rules-page.css",
-      "src/cloudforest/views/ending/ending.css",
-      "src/cloudforest/views/ending/ending-figures.css",
-      "src/cloudforest/views/ending/ending-missed.css",
-      "src/cloudforest/views/ending/ending-responsive.css",
-      "src/cloudforest/views/ending/ending.motion.css",
-      "src/cloudforest/views/table/game-board.css",
-      "src/cloudforest/views/table/ladder.css",
-      "src/cloudforest/views/table/collect.css",
-      "src/cloudforest/views/table/flash.css",
-      "src/cloudforest/views/table/pause.css",
-      "src/cloudforest/views/rules/rules.css",
-      "src/cloudforest/views/table/creatures.css",
-      "src/cloudforest/views/setup/table-setup.css"
-    ],
-    "screens.css": [
-      "src/cloudforest/views/dialogs.css",
-      "src/cloudforest/views/setup/game-choice.css",
-      "src/cloudforest/views/foot.css",
-      "src/cloudforest/views/setup/entrance.css",
-      "src/cloudforest/views/table/table.motion.css"
-    ]
-  },
-  "parts": {
-    "out": "cloudforest/parts",
-    "areaRecords": { "file": "data/cloudforest/deck/areas.json", "populated": "cards", "prefix": "deck-" },
-    "files": [
-      {"name":"table","source":"dist/cloudforest/parts/table.js"},
-      {"name":"review-last-card","source":"dist/cloudforest/parts/review-last-card.js"},
-      {"name":"review-collect","source":"dist/cloudforest/parts/review-collect.js"},
-      {"name":"review-ladder","source":"dist/cloudforest/parts/review-ladder.js"},
-      {"name":"review-flash","source":"dist/cloudforest/parts/review-flash.js"},
-      {"name":"end","source":"dist/cloudforest/parts/end.js"},
-      {"name":"answer-index","source":"dist/cloudforest/parts/answer-index.js"},
-      {"name":"game-last-card","source":"dist/cloudforest/parts/game-last-card.js"}
-    ]
-  },
-  "scripts": {
-    "out": "cloudforest/board.js",
-    "entry": "src/cloudforest/board-entry.mjs",
-    "deferred": {
-      "out": "cloudforest/board-views.js",
-      "entry": "src/cloudforest/board-views-entry.mjs"
-    }
-  },
-  "dist": {
-    "deferredFiles": "deferred-files.json",
-    "files": [
-      "cloudforest/table.css",
-      "cloudforest/board-views.js",
-      "shared/icons/aws/Arch_Amazon-CloudFront_64.svg",
-      "shared/icons/aws/Arch_Amazon-Route-53_64.svg",
-      "shared/icons/aws/Arch_AWS-Backup_64.svg",
-      "shared/icons/aws/Arch_AWS-Interconnect_64.svg",
-      "shared/icons/aws/Arch_AWS-Storage-Gateway_64.svg",
-      "shared/icons/aws/Arch_AWS-Transit-Gateway_64.svg",
-      "shared/animals/owl.svg",
-      "shared/animals/fox.svg",
-      "shared/animals/hedgehog.svg",
-      "shared/animals/bear.svg",
-      "shared/animals/raccoon.svg",
-      "shared/animals/hare.svg",
-      "shared/animals/frog.svg",
-      "shared/animals/snail.svg",
-      "shared/animals/badger.svg",
-      "shared/animals/heron.svg"
-    ]
-  }
+	"styles": {
+		"out": "cloudforest/cloudforest.css",
+		"layer": "cloud",
+		"collapseWhitespace": true,
+		"files": [
+			"src/shared/tokens/scale.tokens.json",
+			"src/shared/views/navigation/wordmarks.css",
+			"src/shared/views/navigation/site-bar.css",
+			"src/shared/tokens/palettes.tokens.json",
+			"src/shared/tokens/components.tokens.json",
+			"src/shared/tokens/interaction.tokens.json",
+			"src/cloudforest/styles/cloudforest.tokens.json"
+		]
+	},
+	"screenStyles": {
+		"components.css": [
+			"src/shared/styles/surfaces.css",
+			"src/shared/views/controls/verdict-mark.css",
+			"src/shared/views/controls/button.css",
+			"src/shared/views/controls/choice.css",
+			"src/shared/views/controls/card.css",
+			"src/shared/views/controls/chip.css",
+			"src/shared/views/controls/badge.css",
+			"src/shared/views/controls/provenance-tag.css",
+			"src/shared/views/controls/jump-links.css",
+			"src/shared/views/controls/row.css",
+			"src/shared/views/controls/search.css",
+			"src/shared/views/controls/panel.css",
+			"src/shared/views/windows/miniature-page.css",
+			"src/shared/views/windows/sheet-veil.css",
+			"src/shared/views/windows/sheet.css",
+			"src/shared/views/windows/sheet-shapes.css",
+			"src/shared/views/sources/source-links.css",
+			"src/shared/views/windows/sheet.motion.css",
+			"src/shared/views/controls/verdict.css",
+			"src/shared/views/controls/verdict.motion.css",
+			"src/shared/views/controls/player.css",
+			"src/shared/views/controls/service.css",
+			"src/shared/views/controls/timer.css",
+			"src/shared/views/controls/question-progress.css",
+			"src/shared/views/controls/timer.motion.css",
+			"src/shared/views/controls/links.css",
+			"src/shared/views/sources/quotation.css",
+			"src/shared/views/windows/credits.css",
+			"src/shared/views/windows/notice.css",
+			"src/shared/views/windows/notice.motion.css",
+			"src/shared/views/motion.css",
+			"src/shared/styles/reset.css",
+			"src/shared/views/navigation/masthead.css",
+			"src/shared/views/controls/press.css",
+			"src/shared/views/navigation/foot.css",
+			"src/cloudforest/views/page.css",
+			"src/cloudforest/views/button.css"
+		],
+		"table.css": [
+			"src/cloudforest/views/table/table.css",
+			"src/cloudforest/views/table/seat.css",
+			"src/cloudforest/views/table/card.css",
+			"src/cloudforest/views/table/pile.css",
+			"src/cloudforest/views/table/suit-window.css",
+			"src/cloudforest/views/table/question.css",
+			"src/cloudforest/views/rules/rules-page.css",
+			"src/cloudforest/views/ending/ending.css",
+			"src/cloudforest/views/ending/ending-figures.css",
+			"src/cloudforest/views/ending/ending-missed.css",
+			"src/cloudforest/views/ending/ending-responsive.css",
+			"src/cloudforest/views/ending/ending.motion.css",
+			"src/cloudforest/views/table/game-board.css",
+			"src/cloudforest/views/table/ladder.css",
+			"src/cloudforest/views/table/collect.css",
+			"src/cloudforest/views/table/flash.css",
+			"src/cloudforest/views/table/pause.css",
+			"src/cloudforest/views/rules/rules.css",
+			"src/cloudforest/views/table/creatures.css",
+			"src/cloudforest/views/setup/table-setup.css"
+		],
+		"screens.css": [
+			"src/cloudforest/views/dialogs.css",
+			"src/cloudforest/views/setup/game-choice.css",
+			"src/cloudforest/views/foot.css",
+			"src/cloudforest/views/setup/entrance.css",
+			"src/cloudforest/views/table/table.motion.css"
+		]
+	},
+	"parts": {
+		"out": "cloudforest/parts",
+		"areaRecords": {
+			"file": "data/cloudforest/deck/areas.json",
+			"populated": "cards",
+			"prefix": "deck-"
+		},
+		"files": [
+			{ "name": "table", "source": "dist/cloudforest/parts/table.js" },
+			{
+				"name": "review-last-card",
+				"source": "dist/cloudforest/parts/review-last-card.js"
+			},
+			{
+				"name": "review-collect",
+				"source": "dist/cloudforest/parts/review-collect.js"
+			},
+			{
+				"name": "review-ladder",
+				"source": "dist/cloudforest/parts/review-ladder.js"
+			},
+			{
+				"name": "review-flash",
+				"source": "dist/cloudforest/parts/review-flash.js"
+			},
+			{ "name": "end", "source": "dist/cloudforest/parts/end.js" },
+			{
+				"name": "answer-index",
+				"source": "dist/cloudforest/parts/answer-index.js"
+			},
+			{
+				"name": "game-last-card",
+				"source": "dist/cloudforest/parts/game-last-card.js"
+			}
+		]
+	},
+	"scripts": {
+		"out": "cloudforest/board.js",
+		"entry": "src/cloudforest/board-entry.mjs",
+		"deferred": {
+			"out": "cloudforest/board-views.js",
+			"entry": "src/cloudforest/board-views-entry.mjs"
+		}
+	},
+	"dist": {
+		"deferredFiles": "deferred-files.json",
+		"files": [
+			"cloudforest/table.css",
+			"cloudforest/board-views.js",
+			"shared/icons/aws/Arch_Amazon-CloudFront_64.svg",
+			"shared/icons/aws/Arch_Amazon-Route-53_64.svg",
+			"shared/icons/aws/Arch_AWS-Backup_64.svg",
+			"shared/icons/aws/Arch_AWS-Interconnect_64.svg",
+			"shared/icons/aws/Arch_AWS-Storage-Gateway_64.svg",
+			"shared/icons/aws/Arch_AWS-Transit-Gateway_64.svg",
+			"shared/animals/owl.svg",
+			"shared/animals/fox.svg",
+			"shared/animals/hedgehog.svg",
+			"shared/animals/bear.svg",
+			"shared/animals/raccoon.svg",
+			"shared/animals/hare.svg",
+			"shared/animals/frog.svg",
+			"shared/animals/snail.svg",
+			"shared/animals/badger.svg",
+			"shared/animals/heron.svg"
+		]
+	}
 }

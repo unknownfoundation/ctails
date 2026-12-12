@@ -1,213 +1,264 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
-  "assist": {
-    "enabled": false
-  },
-  // The two excluded entry fragments have lawful top-level returns inside their assembled functions; Biome cannot parse them in isolation.
-  "files": {
-    "includes": [
-      "src/**/*.{js,mjs,css,json}",
-      "scripts/**/*.{js,mjs,css,json}",
-      "tests/**/*.{js,mjs,css,json}",
-      "package.json",
-      "biome.jsonc",
-      "!!dist",
-      "!!data",
-      "!!node_modules",
-      "!!.tmp"
-    ]
-  },
-  "formatter": {
-    "enabled": false
-  },
-  "linter": {
-    "rules": {
-      "complexity": {
-        "noAdjacentSpacesInRegex": "error",
-        "noArguments": "error",
-        "noBannedTypes": "error",
-        "noCommaOperator": "error",
-        "noEmptyTypeParameters": "error",
-        // Twenty permits ordinary branching while exposing functions with nested decisions.
-        "noExcessiveCognitiveComplexity": {
-          "level": "error",
-          "options": {
-            "maxAllowedComplexity": 20
-          }
-        },
-        // Sixty body lines permit a cohesive routine without treating file length as function length.
-        "noExcessiveLinesPerFunction": {
-          "level": "error",
-          "options": {
-            "maxLines": 60
-          }
-        },
-        "noExtraBooleanCast": "error",
-        "noFlatMapIdentity": "error",
-        "noImportantStyles": "error",
-        "noRedundantDefaultExport": "error",
-        "noStaticOnlyClass": "error",
-        "noThisInStatic": "error",
-        "noUselessCatch": "error",
-        "noUselessConstructor": "error",
-        "noUselessContinue": "error",
-        "noUselessEmptyExport": "error",
-        "noUselessEscapeInRegex": "error",
-        "noUselessFragments": "error",
-        "noUselessLabel": "error",
-        "noUselessLoneBlockStatements": "error",
-        "noUselessRename": "error",
-        "noUselessStringRaw": "error",
-        "noUselessSwitchCase": "error",
-        "noUselessTernary": "error",
-        "noUselessThisAlias": "error",
-        "noUselessTypeConstraint": "error",
-        "noUselessUndefinedInitialization": "error",
-        "useArrowFunction": "error",
-        "useDateNow": "error",
-        "useFlatMap": "error",
-        "useIndexOf": "error",
-        // Equivalent computed and literal property access is not itself a defect.
-        "useLiteralKeys": "off",
-        "useMathMinMax": "error",
-        "useNumericLiterals": "error",
-        "useOptionalChain": "error",
-        "useRegexLiterals": "error",
-        "useSimpleNumberKeys": "error"
-      },
-      "correctness": {
-        // The lexical readers use [^] to match every code unit, including newlines.
-        "noEmptyCharacterClassInRegex": "off",
-        "noGlobalDirnameFilename": "error",
-        "noUndeclaredDependencies": "error",
-        "noUndeclaredVariables": "error",
-        "noUnresolvedImports": "error",
-        "noUnusedFunctionParameters": "error",
-        "noUnusedImports": "error",
-        "noUnusedLabels": "error",
-        "noUnusedPrivateClassMembers": "error",
-        "noUnusedVariables": "error",
-        "useImportExtensions": "error",
-        "useJsonImportAttributes": "error",
-        "useParseIntRadix": "error"
-      },
-      "performance": {
-        "noAccumulatingSpread": "error",
-        "noDynamicNamespaceImportAccess": "error",
-        "noReExportAll": "error",
-        "useDomNodeTextContent": "error"
-      },
-      "preset": "recommended",
-      "security": {
-        // The rule does not cover ordinary script URL strings; destination checks govern assembled markup.
-        "noScriptUrl": "off"
-      },
-      "style": {
-        "noCommonJs": "error",
-        // The render contract and mutation reporter legitimately use default exports.
-        "noDefaultExport": "off",
-        "noDescendingSpecificity": "error",
-        "noNonNullAssertion": "error",
-        // Normalizing an input binding is not itself a defect.
-        "noParameterAssign": "off",
-        "useArrayLiterals": "error",
-        "useConst": "error",
-        "useDeprecatedReason": "error",
-        "useErrorCause": "error",
-        "useExponentiationOperator": "error",
-        "useExportType": "error",
-        // Naming is governed separately.
-        "useFilenamingConvention": "off",
-        "useImportType": "error",
-        "useImportsFirst": "error",
-        "useLiteralEnumMembers": "error",
-        // Naming is governed separately.
-        "useNamingConvention": "off",
-        "useNodeAssertStrict": "error",
-        "useNodejsImportProtocol": "error",
-        "useShorthandFunctionType": "error",
-        // String concatenation and templates are a style choice, not a defect.
-        "useTemplate": "off",
-        // Calling built-in Error and constructing it are equivalent.
-        "useThrowNewError": "off",
-        "useThrowOnlyError": "error",
-        // Trim aliases are equivalent operations.
-        "useTrimStartEnd": "off"
-      },
-      "suspicious": {
-        "noAlert": "error",
-        "noApproximativeNumericConstant": "error",
-        "noCatchAssign": "error",
-        "noConfusingLabels": "error",
-        "noConfusingVoidType": "error",
-        "noConstEnum": "error",
-        "noConstantBinaryExpressions": "error",
-        "noDeprecatedImports": "error",
-        "noDeprecatedMediaType": "error",
-        "noDocumentCookie": "error",
-        "noDuplicateDependencies": "error",
-        "noDuplicateEnumValues": "error",
-        "noDuplicateFields": "error",
-        "noEmptyBlock": "error",
-        "noExplicitAny": "error",
-        "noExtraNonNullAssertion": "error",
-        // Node test options { only: true } and { skip: true } escape the focus and skip rules.
-        "noFocusedTests": "error",
-        "noForIn": "error",
-        "noGlobalIsFinite": "error",
-        "noGlobalIsNan": "error",
-        "noImportCycles": "error",
-        "noIrregularWhitespace": "error",
-        "noOctalEscape": "error",
-        "noProto": "error",
-        "noPrototypeBuiltins": "error",
-        "noQuickfixBiome": "error",
-        "noRedundantUseStrict": "error",
-        "noSkippedTests": "error",
-        "noSuspiciousSemicolonInJsx": "error",
-        "noTemplateCurlyInString": "error",
-        "noTsIgnore": "error",
-        "noUnusedExpressions": "error",
-        "noUselessEscapeInString": "error",
-        "noUselessRegexBackrefs": "error",
-        "noVar": "error",
-        "useAdjacentOverloadSignatures": "error",
-        "useBiomeIgnoreFolder": "error",
-        "useDefaultSwitchClauseLast": "error",
-        "useErrorMessage": "error",
-        "useGoogleFontDisplay": "error",
-        "useIsArray": "error"
-      }
-    }
-  },
-  // Classic parts share bindings in the assembled function: per-file binding checks cannot resolve them. Implicit missing bindings and import cycles between parts are outside Biome's reach.
-  "overrides": [
-    {
-      "includes": [
-        "src/**/*.js"
-      ],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noUndeclaredVariables": "off",
-            "noUnusedFunctionParameters": "off",
-            "noUnusedImports": "off",
-            "noUnusedVariables": "off"
-          },
-          "style": {
-            "useConst": "off"
-          },
-          "suspicious": {
-            "noVar": "off"
-          }
-        }
-      }
-    }
-  ],
-  "vcs": {
-    "clientKind": "git",
-    "enabled": true,
-    "root": ".",
-    "useIgnoreFile": true
-  }
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+	"assist": {
+		"enabled": false
+	},
+	// The two excluded entry fragments have lawful top-level returns inside their assembled functions; Biome cannot parse them in isolation.
+	"files": {
+		"includes": [
+			"src/**/*.{js,mjs,css,json}",
+			"scripts/**/*.{js,mjs,css,json}",
+			"tests/**/*.{js,mjs,css,json}",
+			"package.json",
+			"biome.jsonc",
+			"!!dist",
+			"!!data",
+			"!!node_modules",
+			"!!.tmp",
+			// The frame sample is written by the documentation generator, and the documentation check compares its exact bytes.
+			"!tests/frames/*.sample.json"
+		]
+	},
+	"formatter": {
+		"enabled": true
+	},
+	"linter": {
+		"rules": {
+			"complexity": {
+				"noAdjacentSpacesInRegex": "error",
+				"noArguments": "error",
+				"noBannedTypes": "error",
+				"noCommaOperator": "error",
+				"noEmptyTypeParameters": "error",
+				// Twenty permits ordinary branching while exposing functions with nested decisions.
+				"noExcessiveCognitiveComplexity": {
+					"level": "error",
+					"options": {
+						"maxAllowedComplexity": 20
+					}
+				},
+				// The limit preserves the prior set of overlength routines as closely as default formatting permits.
+				"noExcessiveLinesPerFunction": {
+					"level": "error",
+					"options": {
+						"maxLines": 134
+					}
+				},
+				"noExtraBooleanCast": "error",
+				"noFlatMapIdentity": "error",
+				"noImportantStyles": "error",
+				"noRedundantDefaultExport": "error",
+				"noStaticOnlyClass": "error",
+				"noThisInStatic": "error",
+				"noUselessCatch": "error",
+				"noUselessConstructor": "error",
+				"noUselessContinue": "error",
+				"noUselessEmptyExport": "error",
+				"noUselessEscapeInRegex": "error",
+				"noUselessFragments": "error",
+				"noUselessLabel": "error",
+				"noUselessLoneBlockStatements": "error",
+				"noUselessRename": "error",
+				"noUselessStringRaw": "error",
+				"noUselessSwitchCase": "error",
+				"noUselessTernary": "error",
+				"noUselessThisAlias": "error",
+				"noUselessTypeConstraint": "error",
+				"noUselessUndefinedInitialization": "error",
+				"useArrowFunction": "error",
+				"useDateNow": "error",
+				"useFlatMap": "error",
+				"useIndexOf": "error",
+				// Equivalent computed and literal property access is not itself a defect.
+				"useLiteralKeys": "off",
+				"useMathMinMax": "error",
+				"useNumericLiterals": "error",
+				"useOptionalChain": "error",
+				"useRegexLiterals": "error",
+				"useSimpleNumberKeys": "error"
+			},
+			"correctness": {
+				// The lexical readers use [^] to match every code unit, including newlines.
+				"noEmptyCharacterClassInRegex": "off",
+				"noGlobalDirnameFilename": "error",
+				"noUndeclaredDependencies": "error",
+				"noUndeclaredVariables": "error",
+				"noUnresolvedImports": "error",
+				"noUnusedFunctionParameters": "error",
+				"noUnusedImports": "error",
+				"noUnusedLabels": "error",
+				"noUnusedPrivateClassMembers": "error",
+				"noUnusedVariables": "error",
+				"useImportExtensions": "error",
+				"useJsonImportAttributes": "error",
+				"useParseIntRadix": "error"
+			},
+			"performance": {
+				"noAccumulatingSpread": "error",
+				"noDynamicNamespaceImportAccess": "error",
+				"noReExportAll": "error",
+				"useDomNodeTextContent": "error"
+			},
+			"preset": "recommended",
+			"security": {
+				// The rule does not cover ordinary script URL strings; destination checks govern assembled markup.
+				"noScriptUrl": "off"
+			},
+			"style": {
+				"noCommonJs": "error",
+				// The render contract and mutation reporter legitimately use default exports.
+				"noDefaultExport": "off",
+				"noDescendingSpecificity": "error",
+				"noNonNullAssertion": "error",
+				// Normalizing an input binding is not itself a defect.
+				"noParameterAssign": "off",
+				"useArrayLiterals": "error",
+				"useConst": "error",
+				"useDeprecatedReason": "error",
+				"useErrorCause": "error",
+				"useExponentiationOperator": "error",
+				"useExportType": "error",
+				// Authored script files are kebab case, with the test and build suffixes the project uses.
+				"useFilenamingConvention": {
+					"level": "error",
+					"options": {
+						"match": "[a-z0-9]+(?:-[a-z0-9]+)*(?:[.](?:test|build))?[.](?:mjs|js)"
+					}
+				},
+				// A switch over a closed set ends in a default branch; review judges that it refuses.
+				"useDefaultSwitchClause": "error",
+				"useImportType": "error",
+				"useImportsFirst": "error",
+				"useLiteralEnumMembers": "error",
+				// Naming is governed separately.
+				"useNamingConvention": "off",
+				"useNodeAssertStrict": "error",
+				"useNodejsImportProtocol": "error",
+				"useShorthandFunctionType": "error",
+				// String concatenation and templates are a style choice, not a defect.
+				"useTemplate": "off",
+				// Calling built-in Error and constructing it are equivalent.
+				"useThrowNewError": "off",
+				"useThrowOnlyError": "error",
+				// Trim aliases are equivalent operations.
+				"useTrimStartEnd": "off"
+			},
+			"suspicious": {
+				"noAlert": "error",
+				"noApproximativeNumericConstant": "error",
+				"noCatchAssign": "error",
+				"noConfusingLabels": "error",
+				"noConfusingVoidType": "error",
+				"noConstEnum": "error",
+				"noConstantBinaryExpressions": "error",
+				"noDeprecatedImports": "error",
+				"noDeprecatedMediaType": "error",
+				"noDocumentCookie": "error",
+				"noDuplicateDependencies": "error",
+				"noDuplicateEnumValues": "error",
+				"noDuplicateFields": "error",
+				"noEmptyBlock": "error",
+				"noExplicitAny": "error",
+				"noExtraNonNullAssertion": "error",
+				// Node test options { only: true } and { skip: true } escape the focus and skip rules.
+				"noFocusedTests": "error",
+				"noForIn": "error",
+				"noGlobalIsFinite": "error",
+				"noGlobalIsNan": "error",
+				"noImportCycles": "error",
+				"noIrregularWhitespace": "error",
+				"noOctalEscape": "error",
+				"noProto": "error",
+				"noPrototypeBuiltins": "error",
+				"noQuickfixBiome": "error",
+				"noRedundantUseStrict": "error",
+				"noSkippedTests": "error",
+				"noSuspiciousSemicolonInJsx": "error",
+				"noTemplateCurlyInString": "error",
+				"noTsIgnore": "error",
+				"noUnusedExpressions": "error",
+				"noUselessEscapeInString": "error",
+				"noUselessRegexBackrefs": "error",
+				"noVar": "error",
+				"useAdjacentOverloadSignatures": "error",
+				"useBiomeIgnoreFolder": "error",
+				"useDefaultSwitchClauseLast": "error",
+				"useErrorMessage": "error",
+				"useGoogleFontDisplay": "error",
+				"useIsArray": "error"
+			}
+		}
+	},
+	// Classic parts share bindings in the assembled function: per-file binding checks cannot resolve them. Implicit missing bindings and import cycles between parts are outside Biome's reach.
+	"overrides": [
+		// Colors in site stylesheets come from owned tokens.
+		{
+			"includes": ["src/**/*.css"],
+			"linter": { "rules": { "style": { "noHexColors": "error" } } }
+		},
+		// Engines read no browser, storage, timer or environment global; the caller supplies them.
+		{
+			"includes": ["src/*/engine/**/*.mjs"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedGlobals": {
+							"level": "error",
+							"options": {
+								"deniedGlobals": {
+									"window": "Engine rules are pure; receive this as an input",
+									"document": "Engine rules are pure; receive this as an input",
+									"location": "Engine rules are pure; receive this as an input",
+									"navigator": "Engine rules are pure; receive this as an input",
+									"self": "Engine rules are pure; receive this as an input",
+									"fetch": "Engine rules are pure; receive this as an input",
+									"localStorage": "Engine rules are pure; receive this as an input",
+									"sessionStorage": "Engine rules are pure; receive this as an input",
+									"indexedDB": "Engine rules are pure; receive this as an input",
+									"caches": "Engine rules are pure; receive this as an input",
+									"setTimeout": "Engine rules are pure; receive this as an input",
+									"clearTimeout": "Engine rules are pure; receive this as an input",
+									"setInterval": "Engine rules are pure; receive this as an input",
+									"clearInterval": "Engine rules are pure; receive this as an input",
+									"requestAnimationFrame": "Engine rules are pure; receive this as an input",
+									"cancelAnimationFrame": "Engine rules are pure; receive this as an input",
+									"requestIdleCallback": "Engine rules are pure; receive this as an input",
+									"cancelIdleCallback": "Engine rules are pure; receive this as an input",
+									"performance": "Engine rules are pure; receive this as an input",
+									"crypto": "Engine rules are pure; receive this as an input",
+									"process": "Engine rules are pure; receive this as an input",
+									"Buffer": "Engine rules are pure; receive this as an input"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/**/*.js"],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noUndeclaredVariables": "off",
+						"noUnusedFunctionParameters": "off",
+						"noUnusedImports": "off",
+						"noUnusedVariables": "off"
+					},
+					"style": {
+						"useConst": "off"
+					},
+					"suspicious": {
+						"noVar": "off"
+					}
+				}
+			}
+		}
+	],
+	"vcs": {
+		"clientKind": "git",
+		"enabled": true,
+		"root": ".",
+		"useIgnoreFile": true
+	}
 }

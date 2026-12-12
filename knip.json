@@ -5,6 +5,7 @@
   "github-actions": false,
   "lefthook": false,
   "typescript": false,
+  "includeEntryExports": true,
   "entry": [
     "scripts/changes/journal-page.js",
     "scripts/check/*.mjs",
@@ -77,18 +78,5 @@
     "nsExports"
   ],
   "ignore": [],
-  "ignoreIssues": {
-    "src/cloudforest/engine/games/game-ladder.mjs": [
-      "exports"
-    ],
-    "src/cloudforest/views/table/collect-face.mjs": [
-      "exports"
-    ],
-    "src/cloudsoup/reference/record-kinds.mjs": [
-      "exports"
-    ],
-    "src/cloudsunset/build/config.mjs": [
-      "exports"
-    ]
-  }
+  "ignoreIssues": {}
 }

@@ -1,15 +1,63 @@
 /* ---------- 5. a row that opens to a card ---------- */
-.rows { display: grid; gap: var(--list-gap); margin: 0; padding: 0; list-style: none; }
-.row { border-radius: var(--r-2); background: var(--l-well); color: var(--l-ink); }
+.rows {
+	display: grid;
+	gap: var(--list-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.row {
+	border-radius: var(--r-2);
+	background: var(--l-well);
+	color: var(--l-ink);
+}
 /* Each product supplies its own opener. The open row has the same visual state in both lists. */
-.row .row-name { font-weight: var(--label-w); font-size: var(--t-2); line-height: var(--lh-wrap); }
-.row .row-line { display: block; color: var(--l-soft); font-weight: var(--text-w); font-size: var(--t-1); }
-.row .plus { position: relative; inline-size: var(--s-6); block-size: var(--s-6); border-radius: var(--r-round); background: var(--l-bg); }
-.row .plus::before, .row .plus::after { content: ""; position: absolute; inset: calc(50% - var(--line) / 2) var(--s-2); border-radius: var(--r-round);
-  background: var(--l-ink); transition: transform var(--d-2) var(--e-out); }
-.row .plus::after { transform: rotate(var(--quarter-turn)); }
-.row.is-open .plus::after { transform: rotate(0deg); }
-.row-card { display: grid; gap: var(--s-3); margin: 0 var(--s-2) var(--s-2); padding: var(--panel-padding); border-radius: var(--r-2);
-  background: var(--l-bg); }
-.row-card > * { margin: 0; }
-.row-card ul { display: grid; gap: var(--s-1); padding-inline-start: var(--s-5); }
+.row .row-name {
+	font-weight: var(--label-w);
+	font-size: var(--t-2);
+	line-height: var(--lh-wrap);
+}
+.row .row-line {
+	display: block;
+	color: var(--l-soft);
+	font-weight: var(--text-w);
+	font-size: var(--t-1);
+}
+.row .plus {
+	position: relative;
+	inline-size: var(--s-6);
+	block-size: var(--s-6);
+	border-radius: var(--r-round);
+	background: var(--l-bg);
+}
+.row .plus::before,
+.row .plus::after {
+	content: "";
+	position: absolute;
+	inset: calc(50% - var(--line) / 2) var(--s-2);
+	border-radius: var(--r-round);
+	background: var(--l-ink);
+	transition: transform var(--d-2) var(--e-out);
+}
+.row .plus::after {
+	transform: rotate(var(--quarter-turn));
+}
+.row.is-open .plus::after {
+	transform: rotate(0deg);
+}
+.row-card {
+	display: grid;
+	gap: var(--s-3);
+	margin: 0 var(--s-2) var(--s-2);
+	padding: var(--panel-padding);
+	border-radius: var(--r-2);
+	background: var(--l-bg);
+}
+.row-card > * {
+	margin: 0;
+}
+.row-card ul {
+	display: grid;
+	gap: var(--s-1);
+	padding-inline-start: var(--s-5);
+}

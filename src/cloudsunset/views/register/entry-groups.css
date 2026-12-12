@@ -1,111 +1,347 @@
 /* How soon, one scale for the rows, Next to go, the tiles and the plates: near, mid, far (the settings nearDays and
    midDays), each told in words by the key under the tiles. A row and its card in Next to go carry the same step. */
-[data-soon="near"] { --soon: var(--near); --soon-text: var(--near-text); }
-[data-soon="mid"] { --soon: var(--mid); --soon-text: var(--mid-text); }
-[data-soon="far"] { --soon: var(--far); --soon-text: var(--far-text); }
-.days-left { font-weight: var(--label-w); color: var(--soon-text, var(--ink)); }
+[data-soon="near"] {
+	--soon: var(--near);
+	--soon-text: var(--near-text);
+}
+[data-soon="mid"] {
+	--soon: var(--mid);
+	--soon-text: var(--mid-text);
+}
+[data-soon="far"] {
+	--soon: var(--far);
+	--soon-text: var(--far-text);
+}
+.days-left {
+	font-weight: var(--label-w);
+	color: var(--soon-text, var(--ink));
+}
 
-.sec { --field: var(--ground); --row-bg: var(--row); --sec-pad: var(--s-5); background: var(--field); padding: var(--sec-pad) var(--gutter); }
+.sec {
+	--field: var(--ground);
+	--row-bg: var(--row);
+	--sec-pad: var(--s-5);
+	background: var(--field);
+	padding: var(--sec-pad) var(--gutter);
+}
 /* the gaps are equal everywhere, the foot's too: the last group ends as far from the foot as two groups' rows stand
    from each other (one group's space below and the next one's above) */
-.sec:last-of-type { padding-block-end: calc(var(--sec-pad) * 2); }
-.group-section-shut-down { --field: var(--field-gone); --row-bg: var(--row-gone); }
-.sec-body { display: grid; gap: var(--section-gap); }
-.sec > * { max-width: var(--page-max); margin-inline: auto; }
+.sec:last-of-type {
+	padding-block-end: calc(var(--sec-pad) * 2);
+}
+.group-section-shut-down {
+	--field: var(--field-gone);
+	--row-bg: var(--row-gone);
+}
+.sec-body {
+	display: grid;
+	gap: var(--section-gap);
+}
+.sec > * {
+	max-width: var(--page-max);
+	margin-inline: auto;
+}
 .sec-head {
-  display: grid; grid-template-columns: var(--drawing-w) minmax(0, 1fr); column-gap: var(--s-4); align-items: center;
-  margin-bottom: var(--section-gap);
+	display: grid;
+	grid-template-columns: var(--drawing-w) minmax(0, 1fr);
+	column-gap: var(--s-4);
+	align-items: center;
+	margin-bottom: var(--section-gap);
 }
-.sec-drawing { grid-row: 1 / span 2; width: 100%; height: auto; display: block; }
-.sec-head h2 { align-self: end; }
-.sec-meaning { color: var(--ink-soft); align-self: start; margin-top: var(--heading-gap); }
+.sec-drawing {
+	grid-row: 1 / span 2;
+	width: 100%;
+	height: auto;
+	display: block;
+}
+.sec-head h2 {
+	align-self: end;
+}
+.sec-meaning {
+	color: var(--ink-soft);
+	align-self: start;
+	margin-top: var(--heading-gap);
+}
 /* Each schedule gets the same tile width, with more tiles per row as the rail opens up. */
-.sec-lists { grid-column: 1 / -1; display: grid; gap: var(--heading-gap); margin-top: var(--panel-padding); color: var(--ink-soft); }
-.sec-lists ul {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--schedule-tile-width)), var(--schedule-tile-width)));
-  align-items: start; gap: var(--list-gap);
-  --source-link-leading: var(--lh-inline-link);
-  /* the schedules are tiles of one width: each link fills its cell, not only its words */
-  --source-link-inline-size: auto;
+.sec-lists {
+	grid-column: 1 / -1;
+	display: grid;
+	gap: var(--heading-gap);
+	margin-top: var(--panel-padding);
+	color: var(--ink-soft);
 }
-.sec-lists li { display: grid; max-inline-size: 100%; }
-.sec-lists .source-link { white-space: nowrap; }
+.sec-lists ul {
+	display: grid;
+	grid-template-columns: repeat(
+			auto-fit,
+			minmax(min(100%, var(--schedule-tile-width)), var(--schedule-tile-width))
+		);
+	align-items: start;
+	gap: var(--list-gap);
+	--source-link-leading: var(--lh-inline-link);
+	/* the schedules are tiles of one width: each link fills its cell, not only its words */
+	--source-link-inline-size: auto;
+}
+.sec-lists li {
+	display: grid;
+	max-inline-size: 100%;
+}
+.sec-lists .source-link {
+	white-space: nowrap;
+}
 @media (--q-register-wide) {
-  /* the versions keep the rail of every other section, so their list starts where the others' do; the schedules stack
+	/* the versions keep the rail of every other section, so their list starts where the others' do; the schedules stack
      in it one to a row */
-  .sec-versions .sec-lists ul { grid-template-columns: minmax(0, 1fr); }
-  .sec-lists li { min-block-size: calc(var(--target) + var(--s-1)); }
+	.sec-versions .sec-lists ul {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.sec-lists li {
+		min-block-size: calc(var(--target) + var(--s-1));
+	}
 }
 /* a group's head is the bar's bucket again: a rounded plate, the count large, the words beside it; in the bucket's
    colour with the dark ink, or in the group's own quiet tone where the bar has no bucket for it */
 .gplate {
-  display: inline-flex; align-items: center; gap: var(--s-3); min-height: var(--target); padding: var(--s-2) var(--s-4);
-  border-radius: var(--r-2); background: var(--plate-quiet); color: var(--ink); font-size: var(--t-1); line-height: var(--lh-wrap);
+	display: inline-flex;
+	align-items: center;
+	gap: var(--s-3);
+	min-height: var(--target);
+	padding: var(--s-2) var(--s-4);
+	border-radius: var(--r-2);
+	background: var(--plate-quiet);
+	color: var(--ink);
+	font-size: var(--t-1);
+	line-height: var(--lh-wrap);
 }
-.plate-n { font-size: var(--t-figure); font-weight: var(--w-medium); line-height: 1; display: inline-block; }
-.plate-words { font-weight: var(--text-w); }
+.plate-n {
+	font-size: var(--t-figure);
+	font-weight: var(--w-medium);
+	line-height: 1;
+	display: inline-block;
+}
+.plate-words {
+	font-weight: var(--text-w);
+}
 /* a group's lead words are strong and its date plain on every plate; a section's quiet heading is strong whole */
-.plate-strong, h2.gplate.is-quiet .plate-words { font-weight: var(--label-w); }
-.group-section-shut-down .gplate.is-quiet, .gplate.is-night { background: var(--plate-night); }
+.plate-strong,
+h2.gplate.is-quiet .plate-words {
+	font-weight: var(--label-w);
+}
+.group-section-shut-down .gplate.is-quiet,
+.gplate.is-night {
+	background: var(--plate-night);
+}
 /* a hidden "Ended by" line pushes nothing: the first year starts where every group's first block starts */
-.sub > .gplate { margin-bottom: var(--heading-gap); }
+.sub > .gplate {
+	margin-bottom: var(--heading-gap);
+}
 /* every sub-group's plate is as wide as its content, the same inset at its left and at its right; the count starts
    at the left inset whatever its figures and its box is two figures wide, so the words start on one line down the
    list */
-.sub .gplate { display: flex; justify-content: center; box-sizing: border-box; inline-size: fit-content;
-  min-inline-size: var(--group-plate-min); }
-.sub[data-soon] > .gplate { background: var(--soon); color: var(--ink-dark); }
-@media (max-width: 39.99rem) { .sub .gplate { --group-plate-min: var(--group-plate-min-phone); } }
-.sub summary.gplate { display: grid; grid-template-columns: var(--group-knob) minmax(0, 1fr) var(--group-knob); text-align: center; }
-.sub summary.gplate::before { content: ""; }
-.sub-n { display: inline-block; min-inline-size: var(--sub-n-w); text-align: start; }
+.sub .gplate {
+	display: flex;
+	justify-content: center;
+	box-sizing: border-box;
+	inline-size: fit-content;
+	min-inline-size: var(--group-plate-min);
+}
+.sub[data-soon] > .gplate {
+	background: var(--soon);
+	color: var(--ink-dark);
+}
+@media (max-width: 39.99rem) {
+	.sub .gplate {
+		--group-plate-min: var(--group-plate-min-phone);
+	}
+}
+.sub summary.gplate {
+	display: grid;
+	grid-template-columns: var(--group-knob) minmax(0, 1fr) var(--group-knob);
+	text-align: center;
+}
+.sub summary.gplate::before {
+	content: "";
+}
+.sub-n {
+	display: inline-block;
+	min-inline-size: var(--sub-n-w);
+	text-align: start;
+}
 /* a year of what is gone: one line that opens to its rows; the left inset of every plate, and at the right the plus
    (not its round knob) stands the same inset from the edge */
 .year > summary {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: var(--target);
-  padding: var(--s-2) calc(var(--s-4) - (var(--group-knob) - var(--bar-plus)) / 2) var(--s-2) var(--s-4);
-  cursor: pointer; list-style: none;
-  background: var(--row-gone); border-radius: var(--r-2);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--s-3);
+	min-height: var(--target);
+	padding: var(--s-2)
+		calc(var(--s-4) - (var(--group-knob) - var(--bar-plus)) / 2) var(--s-2)
+		var(--s-4);
+	cursor: pointer;
+	list-style: none;
+	background: var(--row-gone);
+	border-radius: var(--r-2);
 }
-.year > summary::-webkit-details-marker { display: none; }
-.year-label { display: inline-flex; align-items: center; gap: var(--s-3); }
-.sub summary .year-label { justify-content: center; }
-.year[open] > summary { margin-bottom: var(--heading-gap); }
+.year > summary::-webkit-details-marker {
+	display: none;
+}
+.year-label {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--s-3);
+}
+.sub summary .year-label {
+	justify-content: center;
+}
+.year[open] > summary {
+	margin-bottom: var(--heading-gap);
+}
 @media (--q-register-wide) {
-  .sec { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); column-gap: var(--s-5); align-items: start; --sec-pad: var(--s-6); }
-  .sec > * { max-width: none; margin-inline: 0; }
-  .sec-head { position: sticky; top: var(--s-4); grid-template-columns: minmax(0, 1fr); row-gap: var(--s-2); margin: 0; }
-  .sec-drawing { grid-row: auto; width: var(--drawing-w); }
+	.sec {
+		display: grid;
+		grid-template-columns: var(--rail-w) minmax(0, 1fr);
+		column-gap: var(--s-5);
+		align-items: start;
+		--sec-pad: var(--s-6);
+	}
+	.sec > * {
+		max-width: none;
+		margin-inline: 0;
+	}
+	.sec-head {
+		position: sticky;
+		top: var(--s-4);
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: var(--s-2);
+		margin: 0;
+	}
+	.sec-drawing {
+		grid-row: auto;
+		width: var(--drawing-w);
+	}
 }
 /* Version deadlines lists all of the data's versions: those still ahead first, soonest first, under the plate of
    their months in the tone of how soon; then those already past, newest first, a night plate a year and their rows on
    the night's row tone, as Shut down draws them. Past is said three ways: the plate's words ("ended in"), the row's
    "Ended", and the darker row. */
-.sec-versions .sub.is-past { --row-bg: var(--row-gone); }
+.sec-versions .sub.is-past {
+	--row-bg: var(--row-gone);
+}
 /* the still forms of the played drawings */
-.play-dusk, .play-under { opacity: 0; }
-.play-turn { transform-box: view-box; transform-origin: var(--turn-origin); }
-.sec-drawing.is-play .play-sink { animation: play-sink var(--d-6) var(--e-in-out) both; }
+.play-dusk,
+.play-under {
+	opacity: 0;
+}
+.play-turn {
+	transform-box: view-box;
+	transform-origin: var(--turn-origin);
+}
+.sec-drawing.is-play .play-sink {
+	animation: play-sink var(--d-6) var(--e-in-out) both;
+}
 
 /* A group's drawing plays its state once when it comes into view, then stands still in its form */
-.sec-drawing.is-armed:not(.is-play) .play-sink { transform: translateY(var(--play-rise)); }
-.sec-drawing.is-armed:not(.is-play) :is(.play-glow, .play-drop) { opacity: 0; }
-.sec-drawing.is-armed:not(.is-play) :is(.play-dusk, .play-under) { opacity: 1; }
-.sec-drawing.is-play .play-glow { animation: play-show var(--d-6) var(--e-in-out) both; }
-.sec-drawing.is-play .play-slide { animation: play-slide var(--d-6) var(--e-in-out) both; }
-.sec-drawing.is-armed:not(.is-play) .play-slide { transform: translateX(var(--play-slide)); }
-.sec-drawing.is-play .play-dusk { animation: play-hide var(--d-6) var(--e-in-out) both; }
-.sec-drawing.is-play .play-under { animation: play-under var(--d-6) var(--e-in-out) both; }
-.sec-drawing.is-play .play-turn { animation: play-turn var(--d-6) var(--e-in-out) both; }
-.sec-drawing.is-armed:not(.is-play) .play-turn { transform: scaleY(-1); }
-.sec-drawing.is-play .play-drop { animation: play-drop var(--d-4) var(--e-settle) both; }
+.sec-drawing.is-armed:not(.is-play) .play-sink {
+	transform: translateY(var(--play-rise));
+}
+.sec-drawing.is-armed:not(.is-play) :is(.play-glow, .play-drop) {
+	opacity: 0;
+}
+.sec-drawing.is-armed:not(.is-play) :is(.play-dusk, .play-under) {
+	opacity: 1;
+}
+.sec-drawing.is-play .play-glow {
+	animation: play-show var(--d-6) var(--e-in-out) both;
+}
+.sec-drawing.is-play .play-slide {
+	animation: play-slide var(--d-6) var(--e-in-out) both;
+}
+.sec-drawing.is-armed:not(.is-play) .play-slide {
+	transform: translateX(var(--play-slide));
+}
+.sec-drawing.is-play .play-dusk {
+	animation: play-hide var(--d-6) var(--e-in-out) both;
+}
+.sec-drawing.is-play .play-under {
+	animation: play-under var(--d-6) var(--e-in-out) both;
+}
+.sec-drawing.is-play .play-turn {
+	animation: play-turn var(--d-6) var(--e-in-out) both;
+}
+.sec-drawing.is-armed:not(.is-play) .play-turn {
+	transform: scaleY(-1);
+}
+.sec-drawing.is-play .play-drop {
+	animation: play-drop var(--d-4) var(--e-settle) both;
+}
 /* the versions' squares go down in turn: the second waits half the drawing's spare time, the third all of it */
-.sec-drawing.is-play .play-delay-half { animation-delay: calc((var(--d-6) - var(--d-4)) / 2); }
-.sec-drawing.is-play .play-delay-whole { animation-delay: calc(var(--d-6) - var(--d-4)); }
-@keyframes play-sink { from { transform: translateY(var(--play-rise)); } to { transform: none; } }
-@keyframes play-show { from { opacity: 0; } to { opacity: 1; } }
-@keyframes play-hide { from { opacity: 1; } to { opacity: 0; } }
-@keyframes play-slide { from { transform: translateX(var(--play-slide)); } to { transform: none; } }
-@keyframes play-under { from { opacity: 1; transform: none; } 70% { opacity: 1; } to { opacity: 0; transform: translateY(var(--play-under)); } }
-@keyframes play-turn { from { transform: scaleY(-1); } to { transform: none; } }
-@keyframes play-drop { from { opacity: 0; transform: translateY(var(--play-drop)); } to { opacity: 1; transform: none; } }
+.sec-drawing.is-play .play-delay-half {
+	animation-delay: calc((var(--d-6) - var(--d-4)) / 2);
+}
+.sec-drawing.is-play .play-delay-whole {
+	animation-delay: calc(var(--d-6) - var(--d-4));
+}
+@keyframes play-sink {
+	from {
+		transform: translateY(var(--play-rise));
+	}
+	to {
+		transform: none;
+	}
+}
+@keyframes play-show {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+@keyframes play-hide {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
+}
+@keyframes play-slide {
+	from {
+		transform: translateX(var(--play-slide));
+	}
+	to {
+		transform: none;
+	}
+}
+@keyframes play-under {
+	from {
+		opacity: 1;
+		transform: none;
+	}
+	70% {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+		transform: translateY(var(--play-under));
+	}
+}
+@keyframes play-turn {
+	from {
+		transform: scaleY(-1);
+	}
+	to {
+		transform: none;
+	}
+}
+@keyframes play-drop {
+	from {
+		opacity: 0;
+		transform: translateY(var(--play-drop));
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}

@@ -15,7 +15,7 @@ The [site settings](../../src/cloudballoon/config/site.json) choose the default 
 
 ## Quiz Rules
 
-The [quiz settings](../../src/cloudballoon/config/quiz-rules.json) set offered sizes, time per question and which questions can appear. [Quiz Rules](rules/quiz.md#settings) gives the configured values. After changing the rules, [regenerate the quiz guide](../repository/commands.md#generate-reference-files) for Cloud Balloon.
+The [quiz settings](../../src/cloudballoon/config/quiz-rules.json) set offered sizes, time per question and which questions can appear. [Quiz Rules](rules/quiz.md#settings) gives the configured values. After changing the rules, [regenerate the quiz guide](../development/commands.md#generate-reference-files) for Cloud Balloon.
 
 | Key | Effect |
 |---|---|

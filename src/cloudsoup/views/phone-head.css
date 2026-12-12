@@ -1,22 +1,65 @@
-.topbar { display: none; }
-.topbar { background: var(--paper); padding: var(--s-3) var(--gutter) var(--s-3); gap: var(--s-3); align-items: center; }
+.topbar {
+	display: none;
+}
+.topbar {
+	background: var(--paper);
+	padding: var(--s-3) var(--gutter) var(--s-3);
+	gap: var(--s-3);
+	align-items: center;
+}
 /* on a phone the head scrolls away with the page; the tabs stay */
-.js .topbar { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 25; }
+.js .topbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	position: relative;
+	z-index: 25;
+}
 @media (--q-narrow) {
-  .drawer-open .app { padding-block-start: var(--top-h); }
-  .drawer-open .drawer { position: fixed; inset: var(--bar-end) 0 0; z-index: var(--layer-sheet); background: var(--paper); }
+	.drawer-open .app {
+		padding-block-start: var(--top-h);
+	}
+	.drawer-open .drawer {
+		position: fixed;
+		inset: var(--bar-end) 0 0;
+		z-index: var(--layer-sheet);
+		background: var(--paper);
+	}
 }
 @media (--q-wide) {
-  .js .topbar { display: none; }
+	.js .topbar {
+		display: none;
+	}
 }
 /* a phone's head: the menu's button at the left, the name in the middle, the search at the right;
    the page's order is the same, so the keyboard walks it as it is seen */
-.phone-head-masthead { min-width: 0; flex: 1 1 auto; }
-.phone-head-masthead .mh-in { justify-content: center; }
-.topbar > .icon-btn { flex: none; }
-.icon-btn.pr { --press-padding: 0; }
-.icon-btn > .pr-face { inline-size: var(--icon-btn); }
-.icon-btn svg { width: var(--icon-s); height: var(--icon-s); fill: none; stroke: currentColor; stroke-width: var(--line-2); stroke-linecap: round; }
+.phone-head-masthead {
+	min-width: 0;
+	flex: 1 1 auto;
+}
+.phone-head-masthead .mh-in {
+	justify-content: center;
+}
+.topbar > .icon-btn {
+	flex: none;
+}
+.icon-btn.pr {
+	--press-padding: 0;
+}
+.icon-btn > .pr-face {
+	inline-size: var(--icon-btn);
+}
+.icon-btn svg {
+	width: var(--icon-s);
+	height: var(--icon-s);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: var(--line-2);
+	stroke-linecap: round;
+}
 /* a phone's head holds the masthead and two round buttons: the large logo is a step smaller there (64, not 88), so
    the plate and its tab stand clear of the menu's button at 360 */
-.phone-head-masthead .mh { --mh-logo-xl: var(--s-8); --mh-gap: var(--s-2); }
+.phone-head-masthead .mh {
+	--mh-logo-xl: var(--s-8);
+	--mh-gap: var(--s-2);
+}

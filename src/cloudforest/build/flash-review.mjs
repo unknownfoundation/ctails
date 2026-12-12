@@ -1,85 +1,133 @@
 // Registered Flash scenes play legal picks on the same seeded opening board.
-import { VERDICT_RIGHT, VERDICT_WRONG } from '../engine/game-vocabulary.mjs';
-import {listEndOutcomes} from './end-reviews.mjs';
-import {calculateScoreBands} from './scripted-end.mjs';
-import {ANSWERS_ALOUD} from '../engine/game-vocabulary.mjs';
-import {calculateFlashPoints,findFlashQuestionForSlot} from '../engine/games/game-flash.mjs';
-import {flashGame} from '../engine/games/scheduled-rules.mjs';
-import {COVER_STATES,buildReviewPosition} from './review-position.mjs';
-import {forest} from './page-data.mjs';
+import { VERDICT_RIGHT, VERDICT_WRONG } from "../engine/game-vocabulary.mjs";
+import { listEndOutcomes } from "./end-reviews.mjs";
+import { calculateScoreBands } from "./scripted-end.mjs";
+import { ANSWERS_ALOUD } from "../engine/game-vocabulary.mjs";
+import {
+	calculateFlashPoints,
+	findFlashQuestionForSlot,
+} from "../engine/games/game-flash.mjs";
+import { flashGame } from "../engine/games/scheduled-rules.mjs";
+import { COVER_STATES, buildReviewPosition } from "./review-position.mjs";
+import { forest } from "./page-data.mjs";
 
-const BOARD_SEED=2037;
+const BOARD_SEED = 2037;
 
-export function buildFlashReviewPosition(reviewParameters,{pages=forest.pages}={}) {
-  const state=reviewParameters.get('state') ?? 'pick';
-  const openingParameters=new URLSearchParams(reviewParameters);
-  // Existing review addresses depict the spoken question, independently of setup's default.
-  if (!openingParameters.has('answers')) openingParameters.set('answers',ANSWERS_ALOUD);
-  const position=buildReviewPosition(flashGame,openingParameters,{seed:BOARD_SEED});
-  const {move,answer}=position;
-  if (reviewParameters.get('screen')==='end') {
-    if(reviewParameters.has('end') || reviewParameters.has('outcome')) return prepareFlashEnding(position,reviewParameters);
-    while (!position.table.endReason) {
-      move('choose');
-      answer(VERDICT_RIGHT);
-      move('next');
-    }
-    return position.table;
-  }
-  if (state==='board-two') {
-    const {length}=position.table.zones.laid;
-    for (let turn=0;turn<length;turn++) {
-      move('choose');
-      answer(VERDICT_RIGHT);
-      move('next');
-    }
-    return position.table;
-  }
-  if (state==='pick') return position.table;
-  move('choose',{id:chooseLongestClueSlot(position,pages,reviewParameters)});
-  if (state==='signal30') return position.firstWarning();
-  if (COVER_STATES.includes(state)) return position.cover(state);
-  if (state==='late') answer('late');
-  if (state==='shown') move('show');
-  if (state==='marked') answer(VERDICT_RIGHT);
-  return position.table;
+export function buildFlashReviewPosition(
+	reviewParameters,
+	{ pages = forest.pages } = {},
+) {
+	const state = reviewParameters.get("state") ?? "pick";
+	const openingParameters = new URLSearchParams(reviewParameters);
+	// Existing review addresses depict the spoken question, independently of setup's default.
+	if (!openingParameters.has("answers"))
+		openingParameters.set("answers", ANSWERS_ALOUD);
+	const position = buildReviewPosition(flashGame, openingParameters, {
+		seed: BOARD_SEED,
+	});
+	const { move, answer } = position;
+	if (reviewParameters.get("screen") === "end") {
+		if (reviewParameters.has("end") || reviewParameters.has("outcome"))
+			return prepareFlashEnding(position, reviewParameters);
+		while (!position.table.endReason) {
+			move("choose");
+			answer(VERDICT_RIGHT);
+			move("next");
+		}
+		return position.table;
+	}
+	if (state === "board-two") {
+		const { length } = position.table.zones.laid;
+		for (let turn = 0; turn < length; turn++) {
+			move("choose");
+			answer(VERDICT_RIGHT);
+			move("next");
+		}
+		return position.table;
+	}
+	if (state === "pick") return position.table;
+	move("choose", {
+		id: chooseLongestClueSlot(position, pages, reviewParameters),
+	});
+	if (state === "signal30") return position.firstWarning();
+	if (COVER_STATES.includes(state)) return position.cover(state);
+	if (state === "late") answer("late");
+	if (state === "shown") move("show");
+	if (state === "marked") answer(VERDICT_RIGHT);
+	return position.table;
 }
 
 // The Flash question specimen exercises the longest clue that a legal opening pick can show.
-function chooseLongestClueSlot(position,pages,reviewParameters) {
-  const {flash:{index, questions},pool,zones}=position.table;
-  const cards=new Map(forest.cards.map(card=>[card.id,card]));
-  const getCard=id=>cards.get(id);
-  const getClueLength=id=>{
-    const slot=zones.laid.indexOf(id);
-    const question=findFlashQuestionForSlot({board:index,questions,capacity:pool.length,slot,used:new Set(),card:getCard});
-    return pages[question].prompt.clue?.length ?? 0;
-  };
-  const byClue=position.actions('choose').map(action=>action.id).sort((a,b)=>getClueLength(b)-getClueLength(a));
-  if (!byClue.length) throw new Error('Flash review has no matching question for ' + reviewParameters);
-  return byClue[0];
+function chooseLongestClueSlot(position, pages, reviewParameters) {
+	const {
+		flash: { index, questions },
+		pool,
+		zones,
+	} = position.table;
+	const cards = new Map(forest.cards.map((card) => [card.id, card]));
+	const getCard = (id) => cards.get(id);
+	const getClueLength = (id) => {
+		const slot = zones.laid.indexOf(id);
+		const question = findFlashQuestionForSlot({
+			board: index,
+			questions,
+			capacity: pool.length,
+			slot,
+			used: new Set(),
+			card: getCard,
+		});
+		return pages[question].prompt.clue?.length ?? 0;
+	};
+	const byClue = position
+		.actions("choose")
+		.map((action) => action.id)
+		.sort((a, b) => getClueLength(b) - getClueLength(a));
+	if (!byClue.length)
+		throw new Error(
+			"Flash review has no matching question for " + reviewParameters,
+		);
+	return byClue[0];
 }
 
 // Play higher-value cards first so the final scoring turns have equal stakes.
-function prepareFlashEnding(position,reviewParameters){
-  const opening=position.table;
-  const seatCount=opening.seats.length;
-  const outcome=reviewParameters.get('outcome');
-  if(reviewParameters.get('end')!=='board-empty' || !listEndOutcomes(seatCount).includes(outcome)) throw new Error('Unreachable Flash end '+reviewParameters);
-  const bands=calculateScoreBands(seatCount,outcome);
-  const turns=opening.zones.laid.length*opening.flash.total;
-  const remaining=new Map(opening.seats.map(({id})=>[id,turns/seatCount]));
-  const goal=new Map(opening.seats.map(({id},index)=>[id,Math.max(...bands)-bands[index]]));
-  const records=new Map(forest.cards.map(record=>[record.id,record]));
-  while(!position.table.endReason){
-    const table=position.table;
-    const getCardPoints=({id})=>calculateFlashPoints(records.get(table.flash.questions[table.zones.laid.indexOf(id)]),table.rules.game);
-    const [choice]=position.actions('choose').sort((a,b)=>getCardPoints(b)-getCardPoints(a));
-    const seat=table.turnSeat;
-    position.move('choose',{id:choice.id});
-    position.answer(remaining.get(seat)<=goal.get(seat)?VERDICT_RIGHT:VERDICT_WRONG);
-    remaining.set(seat,remaining.get(seat)-1);
-    position.move('next');
-  }
-  return position.table;
+function prepareFlashEnding(position, reviewParameters) {
+	const opening = position.table;
+	const seatCount = opening.seats.length;
+	const outcome = reviewParameters.get("outcome");
+	if (
+		reviewParameters.get("end") !== "board-empty" ||
+		!listEndOutcomes(seatCount).includes(outcome)
+	)
+		throw new Error("Unreachable Flash end " + reviewParameters);
+	const bands = calculateScoreBands(seatCount, outcome);
+	const turns = opening.zones.laid.length * opening.flash.total;
+	const remaining = new Map(
+		opening.seats.map(({ id }) => [id, turns / seatCount]),
+	);
+	const goal = new Map(
+		opening.seats.map(({ id }, index) => [
+			id,
+			Math.max(...bands) - bands[index],
+		]),
+	);
+	const records = new Map(forest.cards.map((record) => [record.id, record]));
+	while (!position.table.endReason) {
+		const table = position.table;
+		const getCardPoints = ({ id }) =>
+			calculateFlashPoints(
+				records.get(table.flash.questions[table.zones.laid.indexOf(id)]),
+				table.rules.game,
+			);
+		const [choice] = position
+			.actions("choose")
+			.sort((a, b) => getCardPoints(b) - getCardPoints(a));
+		const seat = table.turnSeat;
+		position.move("choose", { id: choice.id });
+		position.answer(
+			remaining.get(seat) <= goal.get(seat) ? VERDICT_RIGHT : VERDICT_WRONG,
+		);
+		remaining.set(seat, remaining.get(seat) - 1);
+		position.move("next");
+	}
+	return position.table;
 }

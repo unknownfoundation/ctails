@@ -1,9 +1,41 @@
 /* ---------- the shared screens ---------- */
-.credits { display: grid; margin: 0; padding: 0; list-style: none; }
-.credit { display: grid; gap: var(--s-1); padding: var(--s-3); border-radius: var(--r-2); background: var(--l-well); }
-.credit > * { margin: 0; }
-.credit h5 { font-size: var(--t-2); }
-.credit dl { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--s-3); margin: 0; }
-.credit dt { color: var(--l-soft); } .credit dd { margin: 0; overflow-wrap: anywhere; }
-.gap-mark { font-weight: var(--text-w); font-style: normal; }
-.credit dd a { overflow-wrap: normal; word-break: normal; }
+.credits {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.credit {
+	display: grid;
+	gap: var(--s-1);
+	padding: var(--s-3);
+	border-radius: var(--r-2);
+	background: var(--l-well);
+}
+.credit > * {
+	margin: 0;
+}
+.credit h5 {
+	font-size: var(--t-2);
+}
+.credit dl {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0 var(--s-3);
+	margin: 0;
+}
+.credit dt {
+	color: var(--l-soft);
+}
+.credit dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.gap-mark {
+	font-weight: var(--text-w);
+	font-style: normal;
+}
+.credit dd a {
+	overflow-wrap: normal;
+	word-break: normal;
+}

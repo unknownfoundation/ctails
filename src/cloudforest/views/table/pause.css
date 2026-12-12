@@ -1,50 +1,161 @@
 /* Leave the family bar above the cover. The pause actions stand inside its window. */
-.cover { position: fixed; z-index: var(--layer-sheet); inset: var(--bar-end) 0 0; display: none; place-items: center;
-  padding: var(--s-3); padding-block-end: calc(var(--s-3) + var(--notice-room)); background: var(--pause-ground); text-align: center; cursor: pointer; overflow: auto; }
-.table[data-pause-window] .cover { display: grid; }
-.table[data-pause-window] > .tools { visibility: hidden; }
-.pause-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--list-gap); }
-/* the title, the game's time, the hint and the buttons each stand a step apart, so the held game reads calm */
-.pause-content { display: grid; justify-items: center; gap: var(--s-4); }
-/* lantern and owl, one centred group; the owl's pointer margin on three sides */
-.pause-art { position: relative; display: flex; align-items: end; gap: var(--s-5);
-  padding: var(--pause-owl-clear) var(--pause-owl-clear) var(--s-1); cursor: default; }
-.pause-owl { display: block; padding: 0; border: 0; background: transparent; inline-size: var(--pause-owl-size);
-  block-size: var(--pause-owl-size); border-radius: var(--r-2); cursor: pointer; }
-/* the table's lantern, smaller, level with the branch (y=86 of the owl's 100) */
-.pause-art > .lantern { flex: none; inline-size: calc(var(--s-7) + var(--s-2)); pointer-events: none;
-  margin-block-end: calc(var(--pause-owl-size) * .14); }
-.pause-art .sleep { inline-size: 100%; block-size: 100%; }
-.pause-art[data-owl-eye] .sleep { scale: -1 1; }
-.pause-art[data-owl-mood] .sleep { --pause-eye-opacity: 1; --pause-lid-opacity: 0; --pause-eye-transition: var(--pause-lid-open); }
-.pause-art[data-owl-mood="wake"] .sleep { --pause-frown-opacity: 1; }
-.pause-open-eye { opacity: var(--pause-eye-opacity, 0); transition: opacity var(--pause-eye-transition) var(--e-out); }
-.pause-lid { opacity: var(--pause-lid-opacity, 1); transition: opacity var(--pause-eye-transition) var(--e-out); }
-.pause-frown { opacity: var(--pause-frown-opacity, 0); }
-.pause-bubble { position: absolute; inset-inline-start: calc(100% - var(--pause-owl-clear) + var(--s-2)); inset-block-start: 50%;
-  translate: 0 -50%; inline-size: max-content; max-inline-size: min(var(--pause-bubble-width), calc(100vw / 2 - var(--pause-owl-size) / 2 - var(--s-5)));
-  text-align: start; }
-.pause-bubble::before { content: ""; position: absolute; inset-inline-end: 100%; inset-block-start: 50%; translate: 0 -50%;
-  inline-size: var(--s-2); block-size: var(--s-3); background: inherit; clip-path: polygon(100% 0, 100% 100%, 0 50%); }
-.pause-bubble:empty { visibility: hidden; }
-/* the pause cover's bubble is quiet, with no edge, until the woken owl draws one in the miss colour */
-.cover h2 { font-size: var(--pause-title-size); font-weight: 800; }
-.pause-clock { padding: var(--s-1) var(--s-3); border-radius: var(--r-2); background: var(--glass); font: var(--type-subheading); }
-.pause-pointer { display: none; }
-@media (pointer: coarse) {
-  .pause-pointer { display: inline; }
-  .pause-keyboard { display: none; }
+.cover {
+	position: fixed;
+	z-index: var(--layer-sheet);
+	inset: var(--bar-end) 0 0;
+	display: none;
+	place-items: center;
+	padding: var(--s-3);
+	padding-block-end: calc(var(--s-3) + var(--notice-room));
+	background: var(--pause-ground);
+	text-align: center;
+	cursor: pointer;
+	overflow: auto;
 }
-.pause-reason { max-inline-size: var(--measure); font-weight: 700; }
-.leave { box-shadow: var(--window-shadow-on-veil); }
-.leave .dialog-sheet-actions > .btn { --button-padding: var(--button-compact-padding); }
+.table[data-pause-window] .cover {
+	display: grid;
+}
+.table[data-pause-window] > .tools {
+	visibility: hidden;
+}
+.pause-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--list-gap);
+}
+/* the title, the game's time, the hint and the buttons each stand a step apart, so the held game reads calm */
+.pause-content {
+	display: grid;
+	justify-items: center;
+	gap: var(--s-4);
+}
+/* lantern and owl, one centred group; the owl's pointer margin on three sides */
+.pause-art {
+	position: relative;
+	display: flex;
+	align-items: end;
+	gap: var(--s-5);
+	padding: var(--pause-owl-clear) var(--pause-owl-clear) var(--s-1);
+	cursor: default;
+}
+.pause-owl {
+	display: block;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	inline-size: var(--pause-owl-size);
+	block-size: var(--pause-owl-size);
+	border-radius: var(--r-2);
+	cursor: pointer;
+}
+/* the table's lantern, smaller, level with the branch (y=86 of the owl's 100) */
+.pause-art > .lantern {
+	flex: none;
+	inline-size: calc(var(--s-7) + var(--s-2));
+	pointer-events: none;
+	margin-block-end: calc(var(--pause-owl-size) * 0.14);
+}
+.pause-art .sleep {
+	inline-size: 100%;
+	block-size: 100%;
+}
+.pause-art[data-owl-eye] .sleep {
+	scale: -1 1;
+}
+.pause-art[data-owl-mood] .sleep {
+	--pause-eye-opacity: 1;
+	--pause-lid-opacity: 0;
+	--pause-eye-transition: var(--pause-lid-open);
+}
+.pause-art[data-owl-mood="wake"] .sleep {
+	--pause-frown-opacity: 1;
+}
+.pause-open-eye {
+	opacity: var(--pause-eye-opacity, 0);
+	transition: opacity var(--pause-eye-transition) var(--e-out);
+}
+.pause-lid {
+	opacity: var(--pause-lid-opacity, 1);
+	transition: opacity var(--pause-eye-transition) var(--e-out);
+}
+.pause-frown {
+	opacity: var(--pause-frown-opacity, 0);
+}
+.pause-bubble {
+	position: absolute;
+	inset-inline-start: calc(100% - var(--pause-owl-clear) + var(--s-2));
+	inset-block-start: 50%;
+	translate: 0 -50%;
+	inline-size: max-content;
+	max-inline-size: min(
+		var(--pause-bubble-width),
+		calc(100vw / 2 - var(--pause-owl-size) / 2 - var(--s-5))
+	);
+	text-align: start;
+}
+.pause-bubble::before {
+	content: "";
+	position: absolute;
+	inset-inline-end: 100%;
+	inset-block-start: 50%;
+	translate: 0 -50%;
+	inline-size: var(--s-2);
+	block-size: var(--s-3);
+	background: inherit;
+	clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+.pause-bubble:empty {
+	visibility: hidden;
+}
+/* the pause cover's bubble is quiet, with no edge, until the woken owl draws one in the miss colour */
+.cover h2 {
+	font-size: var(--pause-title-size);
+	font-weight: 800;
+}
+.pause-clock {
+	padding: var(--s-1) var(--s-3);
+	border-radius: var(--r-2);
+	background: var(--glass);
+	font: var(--type-subheading);
+}
+.pause-pointer {
+	display: none;
+}
+@media (pointer: coarse) {
+	.pause-pointer {
+		display: inline;
+	}
+	.pause-keyboard {
+		display: none;
+	}
+}
+.pause-reason {
+	max-inline-size: var(--measure);
+	font-weight: 700;
+}
+.leave {
+	box-shadow: var(--window-shadow-on-veil);
+}
+.leave .dialog-sheet-actions > .btn {
+	--button-padding: var(--button-compact-padding);
+}
 @scope (:root[data-screen-class="phone"]) {
-  .leave { --action-compact-type: var(--game-label-min); }
+	.leave {
+		--action-compact-type: var(--game-label-min);
+	}
 }
 @scope (:root[data-phone-dialog="narrow"]) {
-  .leave .dialog-sheet-actions > :last-child { margin-inline-start: auto; }
+	.leave .dialog-sheet-actions > :last-child {
+		margin-inline-start: auto;
+	}
 }
 @scope (:root[data-screen-class="phone"]) {
-  .cover { --pause-owl-size: var(--pause-owl-phone); --pause-title-size: var(--pause-title-phone); }
-  .pause-art > .lantern { inline-size: var(--s-7); }
+	.cover {
+		--pause-owl-size: var(--pause-owl-phone);
+		--pause-title-size: var(--pause-title-phone);
+	}
+	.pause-art > .lantern {
+		inline-size: var(--s-7);
+	}
 }

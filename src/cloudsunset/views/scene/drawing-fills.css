@@ -1,15 +1,43 @@
 /* drawing fills */
-.fill-dusk { fill: var(--dusk); }
-.fill-band { fill: var(--band); }
-.fill-violet { fill: var(--violet); }
-.fill-lavender { fill: var(--lavender); }
-.fill-coral { fill: var(--coral); }
-.fill-rose { fill: var(--rose); }
-.fill-earth { fill: var(--ground); }
-.fill-cloud { fill: var(--cloud); }
-.fill-ink { fill: var(--ink); }
-.fill-ink-dark { fill: var(--ink-dark); }
-.fill-night { fill: var(--night-1); }
-.fill-shade { fill: var(--night-3); }
-.fill-row { fill: var(--row); }
-.stroke-row { stroke: var(--row); }
+.fill-dusk {
+	fill: var(--dusk);
+}
+.fill-band {
+	fill: var(--band);
+}
+.fill-violet {
+	fill: var(--violet);
+}
+.fill-lavender {
+	fill: var(--lavender);
+}
+.fill-coral {
+	fill: var(--coral);
+}
+.fill-rose {
+	fill: var(--rose);
+}
+.fill-earth {
+	fill: var(--ground);
+}
+.fill-cloud {
+	fill: var(--cloud);
+}
+.fill-ink {
+	fill: var(--ink);
+}
+.fill-ink-dark {
+	fill: var(--ink-dark);
+}
+.fill-night {
+	fill: var(--night-1);
+}
+.fill-shade {
+	fill: var(--night-3);
+}
+.fill-row {
+	fill: var(--row);
+}
+.stroke-row {
+	stroke: var(--row);
+}

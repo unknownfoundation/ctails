@@ -3,6 +3,9 @@
 // any.
 let problems = 0;
 
-const warn = (message) => { problems++; console.error('build: ' + message); };
+const warn = (message) => {
+	problems++;
+	console.error("build: " + message);
+};
 
 export { problems, warn };

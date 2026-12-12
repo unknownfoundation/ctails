@@ -1,101 +1,170 @@
 // Pick Cloud Soup's frame pages from the same validated areas and cards as its build.
-import { HOME_PAGE, buildAreaPagePath as areaPage, buildCardPagePath as cardPage } from '../../src/cloudsoup/build/paths.mjs';
-import { AREA_FULL, AREA_BRIEF, AREA_EMPTY } from '../../src/cloudsoup/reference/area-services.mjs';
-import { FOLDED_LEVEL } from '../../src/cloudsoup/reference/record-kinds.mjs';
-import { makeDomId } from '../../src/shared/lib/addresses.mjs';
-import { resolveServicePanels as servicePanels } from '../../src/cloudsoup/build/prepare-reference-page.mjs';
+import {
+	HOME_PAGE,
+	buildAreaPagePath as areaPage,
+	buildCardPagePath as cardPage,
+} from "../../src/cloudsoup/build/paths.mjs";
+import {
+	AREA_FULL,
+	AREA_BRIEF,
+	AREA_EMPTY,
+} from "../../src/cloudsoup/reference/area-services.mjs";
+import { FOLDED_LEVEL } from "../../src/cloudsoup/reference/record-kinds.mjs";
+import { makeDomId } from "../../src/shared/lib/addresses.mjs";
+import { resolveServicePanels as servicePanels } from "../../src/cloudsoup/build/prepare-reference-page.mjs";
 
 // Measure strings and lists by length. Keep the first
 // maximum in source order, so a tie cannot displace an equally large case already seen.
 function largest(rows, measure, reason) {
-  let winner, size = 0;
-  for (const row of rows) {
-    const value = measure(row);
-    if (value > size) {
-      winner = row;
-      size = value;
-    }
-  }
-  if (!winner) throw new Error(`Cloud Soup frame sample: no ${reason}`);
-  return { winner, size };
+	let winner,
+		size = 0;
+	for (const row of rows) {
+		const value = measure(row);
+		if (value > size) {
+			winner = row;
+			size = value;
+		}
+	}
+	if (!winner) throw new Error(`Cloud Soup frame sample: no ${reason}`);
+	return { winner, size };
 }
 
 function hasThirdLevel(section) {
-  return section.lines?.some(line => line.level === FOLDED_LEVEL)
-    || section.items?.some(hasThirdLevel) || section.options?.some(hasThirdLevel);
+	return (
+		section.lines?.some((line) => line.level === FOLDED_LEVEL) ||
+		section.items?.some(hasThirdLevel) ||
+		section.options?.some(hasThirdLevel)
+	);
 }
 
 function countParts(card) {
-  return card.panels.parts.reduce((count, section) =>
-    count + section.items.reduce((total, item) => total + 1 + item.options.length, 0), 0);
+	return card.panels.parts.reduce(
+		(count, section) =>
+			count +
+			section.items.reduce((total, item) => total + 1 + item.options.length, 0),
+		0,
+	);
 }
 
 export function pickSample(areas, registry) {
-  const reasons = new Map();
-  function add(page, reason) {
-    if (!page || !Object.hasOwn(registry.pages, page)) {
-      throw new Error(`Cloud Soup frame sample: no registered page for ${reason}${page ? ' (' + page + ')' : ''}`);
-    }
-    if (!reasons.has(page)) reasons.set(page, []);
-    reasons.get(page).push(reason);
-  }
+	const reasons = new Map();
+	function add(page, reason) {
+		if (!page || !Object.hasOwn(registry.pages, page)) {
+			throw new Error(
+				`Cloud Soup frame sample: no registered page for ${reason}${page ? " (" + page + ")" : ""}`,
+			);
+		}
+		if (!reasons.has(page)) reasons.set(page, []);
+		reasons.get(page).push(reason);
+	}
 
-  add(HOME_PAGE, 'Home');
-  for (const form of [AREA_FULL, AREA_BRIEF, AREA_EMPTY]) {
-    const area = areas.find(area => area.form === form);
-    if (area || form === AREA_FULL) add(area && areaPage(area.id), `${form} area`);
-  }
-  const cards = areas.flatMap(area => area.services.map(card => ({
-    page: cardPage(area.id, card.id), card, group: area.groups.find(group => group.id === card.group), sections: Object.values(card.panels).flat(),
-  })));
-  const full = ({ card, group }) => servicePanels(card, group).length > 0;
-  add(cards.find(full)?.page, 'Full card');
-  add(cards.find(row => !full(row))?.page, 'Brief card');
-  const withTables = cards.filter(({ sections }) => sections.some(section => section.table));
-  const comparison = withTables.find(({ sections }) => sections.filter(section => section.table).length > 1) ?? withTables[0];
-  add(comparison?.page, 'Card with comparison tables');
-  add(cards.find(({ sections }) => sections.some(hasThirdLevel))?.page, 'Card with a third-level section');
-  const renamed = cards.find(({ card }) => card.formerNames.length);
-  if (renamed) add(renamed.page, 'Renamed service');
+	add(HOME_PAGE, "Home");
+	for (const form of [AREA_FULL, AREA_BRIEF, AREA_EMPTY]) {
+		const area = areas.find((area) => area.form === form);
+		if (area || form === AREA_FULL)
+			add(area && areaPage(area.id), `${form} area`);
+	}
+	const cards = areas.flatMap((area) =>
+		area.services.map((card) => ({
+			page: cardPage(area.id, card.id),
+			card,
+			group: area.groups.find((group) => group.id === card.group),
+			sections: Object.values(card.panels).flat(),
+		})),
+	);
+	const full = ({ card, group }) => servicePanels(card, group).length > 0;
+	add(cards.find(full)?.page, "Full card");
+	add(cards.find((row) => !full(row))?.page, "Brief card");
+	const withTables = cards.filter(({ sections }) =>
+		sections.some((section) => section.table),
+	);
+	const comparison =
+		withTables.find(
+			({ sections }) => sections.filter((section) => section.table).length > 1,
+		) ?? withTables[0];
+	add(comparison?.page, "Card with comparison tables");
+	add(
+		cards.find(({ sections }) => sections.some(hasThirdLevel))?.page,
+		"Card with a third-level section",
+	);
+	const renamed = cards.find(({ card }) => card.formerNames.length);
+	if (renamed) add(renamed.page, "Renamed service");
 
-  // One card per status covers the notices of retiring parts on live services.
-  const retirements = new Map();
-  for (const { page, card } of cards) {
-    for (const note of card.partNotes) {
-      if (!retirements.has(note.status.value)) retirements.set(note.status.value, page);
-    }
-  }
-  if (!retirements.size) throw new Error('Cloud Soup frame sample: no retiring part notice');
-  for (const [status, page] of retirements) add(page, `Retiring part notice (${status})`);
+	// One card per status covers the notices of retiring parts on live services.
+	const retirements = new Map();
+	for (const { page, card } of cards) {
+		for (const note of card.partNotes) {
+			if (!retirements.has(note.status.value))
+				retirements.set(note.status.value, page);
+		}
+	}
+	if (!retirements.size)
+		throw new Error("Cloud Soup frame sample: no retiring part notice");
+	for (const [status, page] of retirements)
+		add(page, `Retiring part notice (${status})`);
 
-  const name = largest(cards, ({ card }) => card.name.text.length, 'service name');
-  add(name.winner.page, `Longest service name (${name.size} characters)`);
-  const groupTables = areas.flatMap(area => area.groups.filter(group => group.table)
-    .map(({ table }) => ({ page: cardPage(area.id, table.rows[0].type), table })));
-  if (groupTables.length) add(groupTables[0].page, 'Card with a group comparison');
-  const tables = [
-    ...groupTables,
-    ...cards.flatMap(({ page, sections }) => sections.map(section => ({ page, table: section.table }))),
-  ];
-  const width = largest(tables, row => row.table?.columns.length ?? 0, 'comparison table');
-  add(width.winner.page, `Widest table (${width.size} data columns)`);
-  const parts = largest(cards, ({ card }) => countParts(card), 'card with parts');
-  add(parts.winner.page, `Most parts on a card (${parts.size}, including options)`);
-  const groups = largest(cards, ({ card }) => card.panels.parts.length, 'Parts panel');
-  add(groups.winner.page, `Longest Parts panel (${groups.size} sections)`);
+	const name = largest(
+		cards,
+		({ card }) => card.name.text.length,
+		"service name",
+	);
+	add(name.winner.page, `Longest service name (${name.size} characters)`);
+	const groupTables = areas.flatMap((area) =>
+		area.groups
+			.filter((group) => group.table)
+			.map(({ table }) => ({
+				page: cardPage(area.id, table.rows[0].type),
+				table,
+			})),
+	);
+	if (groupTables.length)
+		add(groupTables[0].page, "Card with a group comparison");
+	const tables = [
+		...groupTables,
+		...cards.flatMap(({ page, sections }) =>
+			sections.map((section) => ({ page, table: section.table })),
+		),
+	];
+	const width = largest(
+		tables,
+		(row) => row.table?.columns.length ?? 0,
+		"comparison table",
+	);
+	add(width.winner.page, `Widest table (${width.size} data columns)`);
+	const parts = largest(
+		cards,
+		({ card }) => countParts(card),
+		"card with parts",
+	);
+	add(
+		parts.winner.page,
+		`Most parts on a card (${parts.size}, including options)`,
+	);
+	const groups = largest(
+		cards,
+		({ card }) => card.panels.parts.length,
+		"Parts panel",
+	);
+	add(groups.winner.page, `Longest Parts panel (${groups.size} sections)`);
 
-  // One registered landing per section form keeps these special views in the run even
-  // when an ordinary card wins the data picks. More anchors of one form add no pages.
-  const cardsByPage = new Map(cards.map(row => [row.page, row]));
-  const landings = new Map();
-  for (const { page, state } of registry.states) {
-    if (state.startsWith('?q=') && !landings.has('search')) landings.set('search', { page, state });
-    if (state.startsWith('#ov-') && !landings.has('group')) landings.set('group', { page, state });
-    if (!state.startsWith('#')) continue;
-    const row = cardsByPage.get(page);
-    const section = row?.sections.find(section => '#' + makeDomId(row.card.id, section.id) === state);
-    if (section && !landings.has(section.form)) landings.set(section.form, { page, state });
-  }
-  for (const [form, { page, state }] of landings) add(page, `Registered ${form} state (${state})`);
-  return Array.from(reasons, ([page, reasons]) => ({ page, reasons }));
+	// One registered landing per section form keeps these special views in the run even
+	// when an ordinary card wins the data picks. More anchors of one form add no pages.
+	const cardsByPage = new Map(cards.map((row) => [row.page, row]));
+	const landings = new Map();
+	for (const { page, state } of registry.states) {
+		if (state.startsWith("?q=") && !landings.has("search"))
+			landings.set("search", { page, state });
+		if (state.startsWith("#ov-") && !landings.has("group"))
+			landings.set("group", { page, state });
+		if (!state.startsWith("#")) continue;
+		const row = cardsByPage.get(page);
+		const section = row?.sections.find(
+			(section) => "#" + makeDomId(row.card.id, section.id) === state,
+		);
+		if (section && !landings.has(section.form))
+			landings.set(section.form, { page, state });
+	}
+	for (const [form, { page, state }] of landings)
+		add(page, `Registered ${form} state (${state})`);
+	return Array.from(reasons, ([page, reasons]) => ({ page, reasons }));
 }

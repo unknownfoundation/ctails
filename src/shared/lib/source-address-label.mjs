@@ -1,37 +1,53 @@
 // Retain the shortest context that distinguishes otherwise identical file names.
-import { resolveSourcePageAddress } from './source-addresses.mjs';
+import { resolveSourcePageAddress } from "./source-addresses.mjs";
 
 function parseWebSourceAddress(href) {
-  if (!URL.canParse(href)) return null;
-  const url = new URL(resolveSourcePageAddress(href));
-  return url.protocol === 'http:' || url.protocol === 'https:' ? url : null;
+	if (!URL.canParse(href)) return null;
+	const url = new URL(resolveSourcePageAddress(href));
+	return url.protocol === "http:" || url.protocol === "https:" ? url : null;
 }
 
 function splitPathSegments(pathname) {
-  return pathname.slice(1).match(/[^/]+\/?/g) ?? [''];
+	return pathname.slice(1).match(/[^/]+\/?/g) ?? [""];
 }
 
 // Retain the shortest context that tells two pages with the same filename apart.
 export function buildSourceAddressLabel(href, peerAddresses = []) {
-  const url = parseWebSourceAddress(href);
-  if (!url) return null;
-  const { host, pathname, search } = url;
-  const segments = splitPathSegments(pathname);
-  const tail = segments.at(-1);
-  const peers = peerAddresses.map(parseWebSourceAddress).filter(peer => peer && peer.href !== url.href && peer.host === host &&
-    splitPathSegments(peer.pathname).at(-1) === tail);
-  if (!peers.length) return host + '/' + (segments.length > 1 ? '…/' : '') + tail;
-  const distinctPaths = peers.filter(peer => peer.pathname !== pathname).map(peer => splitPathSegments(peer.pathname));
-  const candidates = [pathname.slice(1)];
-  for (let length = 1; length < segments.length; length++) {
-    const prefix = segments.slice(0, length).join('');
-    const suffix = segments.slice(-length).join('');
-    if (length < segments.length - 1 && distinctPaths.every(path => path.slice(0, length).join('') !== prefix)) {
-      candidates.push(prefix + '…/' + tail);
-    }
-    if (distinctPaths.every(path => path.slice(-length).join('') !== suffix)) candidates.push('…/' + suffix);
-  }
-  const shortest = candidates.reduce((best, candidate) => candidate.length < best.length ? candidate : best);
-  const query = peers.some(peer => peer.pathname === pathname) ? search : '';
-  return host + '/' + shortest + query;
+	const url = parseWebSourceAddress(href);
+	if (!url) return null;
+	const { host, pathname, search } = url;
+	const segments = splitPathSegments(pathname);
+	const tail = segments.at(-1);
+	const peers = peerAddresses
+		.map(parseWebSourceAddress)
+		.filter(
+			(peer) =>
+				peer &&
+				peer.href !== url.href &&
+				peer.host === host &&
+				splitPathSegments(peer.pathname).at(-1) === tail,
+		);
+	if (!peers.length)
+		return host + "/" + (segments.length > 1 ? "…/" : "") + tail;
+	const distinctPaths = peers
+		.filter((peer) => peer.pathname !== pathname)
+		.map((peer) => splitPathSegments(peer.pathname));
+	const candidates = [pathname.slice(1)];
+	for (let length = 1; length < segments.length; length++) {
+		const prefix = segments.slice(0, length).join("");
+		const suffix = segments.slice(-length).join("");
+		if (
+			length < segments.length - 1 &&
+			distinctPaths.every((path) => path.slice(0, length).join("") !== prefix)
+		) {
+			candidates.push(prefix + "…/" + tail);
+		}
+		if (distinctPaths.every((path) => path.slice(-length).join("") !== suffix))
+			candidates.push("…/" + suffix);
+	}
+	const shortest = candidates.reduce((best, candidate) =>
+		candidate.length < best.length ? candidate : best,
+	);
+	const query = peers.some((peer) => peer.pathname === pathname) ? search : "";
+	return host + "/" + shortest + query;
 }

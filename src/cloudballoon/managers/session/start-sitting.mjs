@@ -13,21 +13,46 @@ import { signalAt } from "../../../shared/adapters/countdown-signal.mjs";
 import { MS_PER_SECOND } from "../../engine/answer-clock.mjs";
 import { consume } from "./quiz-session.mjs";
 export function begin(requestedLength) {
-  const offer = preference.open(capacity);
-  const length = requestedLength ?? offer.length;
-  if (!sittingState.activeParts.length || !length) return;
-  sittingState.random = seeded(crypto.getRandomValues(new Uint32Array(1))[0]);
-  const areaOrder = getAreaIds(visitSelection.row.dataset.area);
-  const histories = Object.fromEntries(areaOrder.map(id => [id, historyManager.answered(id)]));
-  const previous = requestedLength === undefined ? [] : sittingState.sitting.questions.map(question => question.id);
-  const draw = drawQuestions({ areas: sittingState.activeParts, scope: visitSelection.row.dataset.area, length, histories, previous, areaOrder, random: sittingState.random });
-  if (draw.areasRestarted.length) put($('.restart-say'), 'question.allAnswered');
-  if (dialogState.dialog) closeDialog(false);
-  sittingState.isReviewClockHeld = false;
-  pendingSignals.length = 0;
-  $(SIGNAL_LOG).replaceChildren();
-  const transition = start({ ...draw, sittingId: ++sittingState.sittingNumber, scope: visitSelection.row.dataset.area, rules: RULES,
-    signalAt, seconds: offer.durationMs / MS_PER_SECOND, at: performance.now(), visible: clockAvailable() });
-  document.title = say('site.quizTitle', { quiz: visitSelection.row.dataset.name, site: say('site.name') });
-  consume(transition);
+	const offer = preference.open(capacity);
+	const length = requestedLength ?? offer.length;
+	if (!sittingState.activeParts.length || !length) return;
+	sittingState.random = seeded(crypto.getRandomValues(new Uint32Array(1))[0]);
+	const areaOrder = getAreaIds(visitSelection.row.dataset.area);
+	const histories = Object.fromEntries(
+		areaOrder.map((id) => [id, historyManager.answered(id)]),
+	);
+	const previous =
+		requestedLength === undefined
+			? []
+			: sittingState.sitting.questions.map((question) => question.id);
+	const draw = drawQuestions({
+		areas: sittingState.activeParts,
+		scope: visitSelection.row.dataset.area,
+		length,
+		histories,
+		previous,
+		areaOrder,
+		random: sittingState.random,
+	});
+	if (draw.areasRestarted.length)
+		put($(".restart-say"), "question.allAnswered");
+	if (dialogState.dialog) closeDialog(false);
+	sittingState.isReviewClockHeld = false;
+	pendingSignals.length = 0;
+	$(SIGNAL_LOG).replaceChildren();
+	const transition = start({
+		...draw,
+		sittingId: ++sittingState.sittingNumber,
+		scope: visitSelection.row.dataset.area,
+		rules: RULES,
+		signalAt,
+		seconds: offer.durationMs / MS_PER_SECOND,
+		at: performance.now(),
+		visible: clockAvailable(),
+	});
+	document.title = say("site.quizTitle", {
+		quiz: visitSelection.row.dataset.name,
+		site: say("site.name"),
+	});
+	consume(transition);
 }

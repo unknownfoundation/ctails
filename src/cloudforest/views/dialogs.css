@@ -1,20 +1,47 @@
 /* Forest’s paper is shared by the native reading and the game sheets. */
 .dialog-sheet {
-  --l-bg: var(--paper);
-  --l-ink: var(--paper-ink);
-  --l-soft: var(--paper-muted);
-  --l-edge: var(--paper-edge);
-  --l-focus: var(--paper-ink);
-  --l-well: var(--paper-d);
-  background: var(--l-bg);
-  color: var(--l-ink);
+	--l-bg: var(--paper);
+	--l-ink: var(--paper-ink);
+	--l-soft: var(--paper-muted);
+	--l-edge: var(--paper-edge);
+	--l-focus: var(--paper-ink);
+	--l-well: var(--paper-d);
+	background: var(--l-bg);
+	color: var(--l-ink);
 }
-.no-js button { display: none; }
-.credits-list { display: grid; gap: var(--list-gap) var(--control-gap); }
-.credits-list dt, .credits-list a { font-weight: var(--label-w); }
-.credits-list a .out { vertical-align: var(--icon-drop); }
-@scope (:root:is([data-screen-class="tablet"],[data-screen-class="small-desktop"],[data-screen-class="desktop"])) {
-  .credits-list { grid-template-columns: auto minmax(0, 1fr); }
+.no-js button {
+	display: none;
 }
-.sheet { max-inline-size: var(--sheet-max); margin-inline: auto; padding: 0 var(--gutter) var(--s-7); }
-.sheet-head .title, .sheet-head .tools { position: static; margin: 0; min-block-size: 0; }
+.credits-list {
+	display: grid;
+	gap: var(--list-gap) var(--control-gap);
+}
+.credits-list dt,
+.credits-list a {
+	font-weight: var(--label-w);
+}
+.credits-list a .out {
+	vertical-align: var(--icon-drop);
+}
+@scope (
+	:root:is(
+		[data-screen-class="tablet"],
+		[data-screen-class="small-desktop"],
+		[data-screen-class="desktop"]
+	)
+) {
+	.credits-list {
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+}
+.sheet {
+	max-inline-size: var(--sheet-max);
+	margin-inline: auto;
+	padding: 0 var(--gutter) var(--s-7);
+}
+.sheet-head .title,
+.sheet-head .tools {
+	position: static;
+	margin: 0;
+	min-block-size: 0;
+}

@@ -8,8 +8,9 @@ const FNV_PRIME = 16777619;
 const SHARES_ON_EACH_SIDE = 1000;
 
 export function laidTiltShare(cardId) {
-  let hash = FNV_OFFSET;
-  for (const character of cardId) hash = Math.imul(hash ^ character.codePointAt(0), FNV_PRIME);
-  const unsigned = hash >>> 0;
-  return (unsigned % (2 * SHARES_ON_EACH_SIDE + 1)) / SHARES_ON_EACH_SIDE - 1;
+	let hash = FNV_OFFSET;
+	for (const character of cardId)
+		hash = Math.imul(hash ^ character.codePointAt(0), FNV_PRIME);
+	const unsigned = hash >>> 0;
+	return (unsigned % (2 * SHARES_ON_EACH_SIDE + 1)) / SHARES_ON_EACH_SIDE - 1;
 }

@@ -1,66 +1,130 @@
 // A row says which of three things its replacement is: named, stated by AWS as none, or not recorded.
-import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-import { parse, textOf, walk } from '../../../scripts/check/html.mjs';
-import { renderRows } from '../../../src/cloudsunset/views/register/entry-row.mjs';
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { parse, textOf, walk } from "../../../scripts/check/html.mjs";
+import { renderRows } from "../../../src/cloudsunset/views/register/entry-row.mjs";
 
-const CHECKED_ON = '2026-11-22';
-const NONE_LINE = 'AWS names no replacement';
-const NAMED = 'Amazon CloudWatch';
-const elements = node => [...walk(node)].filter(child => child.type === 'element');
+const CHECKED_ON = "2026-11-22";
+const NONE_LINE = "AWS names no replacement";
+const NAMED = "Amazon CloudWatch";
+const elements = (node) =>
+	[...walk(node)].filter((child) => child.type === "element");
 
 // a retirement of the register: only what a test names differs
 function entry(fields = {}) {
-  const record = {
-    name: 'Amazon Madeup', category: null, scope: 'service', summary: null, status: 'ending', stands_on: 'page',
-    key_day: '2027-09-29', key_day_kind: 'ends', announced: null, closed_to_new: null, ends: '2027-09-29',
-    replacement: null, replacement_status: 'not-recorded', ...fields,
-  };
-  return { id: 'madeup', ref: 'cloudsunset/register.json#retirements[id=madeup]', kind: 'entry', card: null, note: null, icon: null, record };
+	const record = {
+		name: "Amazon Madeup",
+		category: null,
+		scope: "service",
+		summary: null,
+		status: "ending",
+		stands_on: "page",
+		key_day: "2027-09-29",
+		key_day_kind: "ends",
+		announced: null,
+		closed_to_new: null,
+		ends: "2027-09-29",
+		replacement: null,
+		replacement_status: "not-recorded",
+		...fields,
+	};
+	return {
+		id: "madeup",
+		ref: "cloudsunset/register.json#retirements[id=madeup]",
+		kind: "entry",
+		card: null,
+		note: null,
+		icon: null,
+		record,
+	};
 }
 
 function moveOf(item) {
-  const html = renderRows([item], { checkedOn: CHECKED_ON, icons: new Map(), deferArtwork: false });
-  const [move] = elements(parse(html)).filter(node => node.attributes.class === 'row-move');
-  return move;
+	const html = renderRows([item], {
+		checkedOn: CHECKED_ON,
+		icons: new Map(),
+		deferArtwork: false,
+	});
+	const [move] = elements(parse(html)).filter(
+		(node) => node.attributes.class === "row-move",
+	);
+	return move;
 }
 
-describe('the replacement of a row', () => {
-  it('names the replacement where the register names one, after the arrow and the words Move to', () => {
-    const move = moveOf(entry({ replacement: NAMED, replacement_status: 'named' }));
-    assert.equal(textOf(move).replace(/\s+/g, ' ').trim(), '→ Move to ' + NAMED);
-    assert.equal(elements(move).find(node => node.attributes['data-field']?.endsWith('.replacement')).children[0].text, NAMED);
-  });
+describe("the replacement of a row", () => {
+	it("names the replacement where the register names one, after the arrow and the words Move to", () => {
+		const move = moveOf(
+			entry({ replacement: NAMED, replacement_status: "named" }),
+		);
+		assert.equal(
+			textOf(move).replace(/\s+/g, " ").trim(),
+			"→ Move to " + NAMED,
+		);
+		assert.equal(
+			elements(move).find((node) =>
+				node.attributes["data-field"]?.endsWith(".replacement"),
+			).children[0].text,
+			NAMED,
+		);
+	});
 
-  it('says in a plain line that AWS states there is none, with no arrow and no replacement', () => {
-    const move = moveOf(entry({ replacement_status: 'none-named' }));
-    assert.equal(textOf(move).trim(), NONE_LINE);
-    assert.equal(elements(move).some(node => node.attributes['data-field']?.endsWith('.replacement')), false);
-    assert.equal(elements(move).some(node => node.attributes.class === 'row-arrow'), false);
-  });
+	it("says in a plain line that AWS states there is none, with no arrow and no replacement", () => {
+		const move = moveOf(entry({ replacement_status: "none-named" }));
+		assert.equal(textOf(move).trim(), NONE_LINE);
+		assert.equal(
+			elements(move).some((node) =>
+				node.attributes["data-field"]?.endsWith(".replacement"),
+			),
+			false,
+		);
+		assert.equal(
+			elements(move).some((node) => node.attributes.class === "row-arrow"),
+			false,
+		);
+	});
 
-  it('shows nothing where the replacement is not recorded: no dash, no word none, no arrow', () => {
-    const move = moveOf(entry({ replacement_status: 'not-recorded' }));
-    assert.equal(textOf(move), '');
-    assert.equal(elements(move).length, 1, 'the place stays, with nothing inside it');
-  });
+	it("shows nothing where the replacement is not recorded: no dash, no word none, no arrow", () => {
+		const move = moveOf(entry({ replacement_status: "not-recorded" }));
+		assert.equal(textOf(move), "");
+		assert.equal(
+			elements(move).length,
+			1,
+			"the place stays, with nothing inside it",
+		);
+	});
 
-  it('tells the three states apart on the page', () => {
-    const texts = [
-      moveOf(entry({ replacement: NAMED, replacement_status: 'named' })),
-      moveOf(entry({ replacement_status: 'none-named' })),
-      moveOf(entry({ replacement_status: 'not-recorded' })),
-    ].map(move => textOf(move).replace(/\s+/g, ' ').trim());
-    assert.equal(new Set(texts).size, 3);
-  });
+	it("tells the three states apart on the page", () => {
+		const texts = [
+			moveOf(entry({ replacement: NAMED, replacement_status: "named" })),
+			moveOf(entry({ replacement_status: "none-named" })),
+			moveOf(entry({ replacement_status: "not-recorded" })),
+		].map((move) => textOf(move).replace(/\s+/g, " ").trim());
+		assert.equal(new Set(texts).size, 3);
+	});
 
-  it('refuses a replacement the register names under a status that says it names none', () => {
-    assert.throws(() => moveOf(entry({ replacement: NAMED, replacement_status: 'none-named' })), /madeup: replacement_status none-named holds a replacement/);
-    assert.throws(() => moveOf(entry({ replacement: NAMED, replacement_status: 'not-recorded' })), /madeup: replacement_status not-recorded holds a replacement/);
-  });
+	it("refuses a replacement the register names under a status that says it names none", () => {
+		assert.throws(
+			() =>
+				moveOf(entry({ replacement: NAMED, replacement_status: "none-named" })),
+			/madeup: replacement_status none-named holds a replacement/,
+		);
+		assert.throws(
+			() =>
+				moveOf(
+					entry({ replacement: NAMED, replacement_status: "not-recorded" }),
+				),
+			/madeup: replacement_status not-recorded holds a replacement/,
+		);
+	});
 
-  it('refuses a status named without a replacement, and a status the register does not hold', () => {
-    assert.throws(() => moveOf(entry({ replacement: null, replacement_status: 'named' })), /madeup: replacement_status named holds no replacement/);
-    assert.throws(() => moveOf(entry({ replacement_status: 'maybe' })), /madeup: replacement_status maybe/);
-  });
+	it("refuses a status named without a replacement, and a status the register does not hold", () => {
+		assert.throws(
+			() => moveOf(entry({ replacement: null, replacement_status: "named" })),
+			/madeup: replacement_status named holds no replacement/,
+		);
+		assert.throws(
+			() => moveOf(entry({ replacement_status: "maybe" })),
+			/madeup: replacement_status maybe/,
+		);
+	});
 });

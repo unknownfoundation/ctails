@@ -1,5 +1,24 @@
-.badge { display: inline-flex; align-items: center; gap: var(--s-2); min-block-size: var(--s-6); padding: 0 var(--s-3);
-  border-radius: var(--r-1); background: var(--l-well); color: var(--l-ink); font-weight: var(--label-w); }
-.badge svg { inline-size: var(--sign); block-size: var(--sign); fill: currentColor; }
-.badge[data-tone="right"] { background: var(--right); color: var(--right-ink); }
-.badge[data-tone="warn"] { background: var(--warn); color: var(--warn-ink); }
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--s-2);
+	min-block-size: var(--s-6);
+	padding: 0 var(--s-3);
+	border-radius: var(--r-1);
+	background: var(--l-well);
+	color: var(--l-ink);
+	font-weight: var(--label-w);
+}
+.badge svg {
+	inline-size: var(--sign);
+	block-size: var(--sign);
+	fill: currentColor;
+}
+.badge[data-tone="right"] {
+	background: var(--right);
+	color: var(--right-ink);
+}
+.badge[data-tone="warn"] {
+	background: var(--warn);
+	color: var(--warn-ink);
+}

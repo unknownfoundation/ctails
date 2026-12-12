@@ -1,14 +1,16 @@
 // Exercises the page's dialog and notice events against a sitting with a scripted clock.
-import { ROOT } from '../../lib/roots.mjs';
-import { browserBundle } from '../../../scripts/build/browser-bundle.mjs';
-import { withNoticeBinding } from '../tests-lib/notice-binding.mjs';
-import { describe, it } from 'node:test';
-import assert from 'node:assert/strict';
-import { createContext, runInContext } from 'node:vm';
-import { start, step } from '../../../src/cloudballoon/engine/sitting.mjs';
-import { question, rules, signalAt, storeOf } from './fixtures.mjs';
+import { ROOT } from "../../lib/roots.mjs";
+import { browserBundle } from "../../../scripts/build/browser-bundle.mjs";
+import { withNoticeBinding } from "../tests-lib/notice-binding.mjs";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { createContext, runInContext } from "node:vm";
+import { start, step } from "../../../src/cloudballoon/engine/sitting.mjs";
+import { question, rules, signalAt, storeOf } from "./fixtures.mjs";
 
-const { text: probe } = browserBundle(ROOT, { output: 'dialog-clock-probe.js', contents: `
+const { text: probe } = browserBundle(ROOT, {
+	output: "dialog-clock-probe.js",
+	contents: `
   import { initializeQuizPage } from './src/cloudballoon/adapters/core.mjs';
   import { bindPageNotices } from './src/shared/interaction/page-notices.mjs';
   import { bindQuizVisit, initializeQuizVisit } from './src/cloudballoon/managers/session/quiz-visit.mjs';
@@ -34,195 +36,327 @@ const { text: probe } = browserBundle(ROOT, { output: 'dialog-clock-probe.js', c
   sittingState.liveCard = document.querySelectorAll('.question')[0];
   runClock();
   Object.assign(globalThis, { sittingState, dialogState, inputTag, runClock, openDialog, closeDialog, openAbout, drawTimer });
-` });
+`,
+});
 
 function page() {
-  let at = 0, interval = null, focused = null;
-  const elements = new Map(), announcements = [];
-  function element(selector) {
-    if (!elements.has(selector)) elements.set(selector, {
-      id: selector.slice(1), matches() { return false; }, hidden: true, dataset: {}, style: { setProperty(key, value) { this[key] = value; } }, toggleAttribute() {},
-      addEventListener(type, handler) { this[type === 'close' ? 'closeListener' : type] = handler; },
-      focus() { focused = selector; }, scrollIntoView() {},
-      showModal() { this.open = true; },
-      close() { this.open = false; this.closeListener?.(); },
-      querySelector(target) { return element(target); }, querySelectorAll() { return []; }, isConnected: true,
-      append(line) { announcements.push(line.textContent); },
-      cloneNode() { return this; }, replaceChildren() {},
-    });
-    return elements.get(selector);
-  }
-  const session = start({ sittingId: 'quiz', scope: 'A', questions: [question('one'), question('two')],
-    choiceOrders: { one: ['a', 'b', 'c'], two: ['a', 'b', 'c'] }, rules, signalAt, at });
-  const document = element('document');
-  document.createElement = () => ({ dataset: {} });
-  document.hidden = false;
-  document.documentElement = { classList: { add() {} } };
-  const firstQuiz = element('first quiz');
-  firstQuiz.dataset.area = 'A';
-  const storage = storeOf();
-  const listeners = new Map();
-  const window = { addEventListener(type, listener) { listeners.set(type, listener); }, localStorage: storage };
-  const notices = [];
-  document.querySelector = element;
-  document.querySelectorAll = selector => selector === '.qz' ? [firstQuiz] : selector === '.question' ? [element('card')] :
-    selector === '#d-set, #d-leave, #d-away' ? selector.split(', ').map(element) : [];
-  element('#rules').textContent = JSON.stringify(rules);
-  element('#script-words').textContent = JSON.stringify(Object.fromEntries(['timer.tenSecondsLeft', 'notice.lost', 'notice.unavailable'].map(key => [key, key]).concat([['timer.clock', '{minutes}:{seconds}']])));
-  window.notices = { show: message => notices.push(message.label), withdraw() {} };
-  const context = createContext({ document, window, session, step, URLSearchParams,
-    performance: { now: () => at }, setInterval: fn => { interval = fn; return 1; },
-    clearInterval: () => { interval = null; }, getComputedStyle: () => ({ getPropertyValue: () => '1000ms' }),
-  });
-  const run = code => runInContext(code, context);
-  run(withNoticeBinding(probe));
-  return { run, announcements, notices, document, element, focus: () => focused,
-    corruptAnswer() { storage.setItem('cloudballoon.answered.A', '{'); listeners.get('storage')(); },
-    refuseStorage() {
-      storage.getItem = () => { throw new DOMException('Refused', 'SecurityError'); };
-      listeners.get('storage')();
-    },
-    advance(ms) { at += ms; }, tick() { interval?.(); },
-    left: () => run('sittingState.sitting.remainingMs'), ticking: () => interval !== null };
+	let at = 0,
+		interval = null,
+		focused = null;
+	const elements = new Map(),
+		announcements = [];
+	function element(selector) {
+		if (!elements.has(selector))
+			elements.set(selector, {
+				id: selector.slice(1),
+				matches() {
+					return false;
+				},
+				hidden: true,
+				dataset: {},
+				style: {
+					setProperty(key, value) {
+						this[key] = value;
+					},
+				},
+				toggleAttribute() {},
+				addEventListener(type, handler) {
+					this[type === "close" ? "closeListener" : type] = handler;
+				},
+				focus() {
+					focused = selector;
+				},
+				scrollIntoView() {},
+				showModal() {
+					this.open = true;
+				},
+				close() {
+					this.open = false;
+					this.closeListener?.();
+				},
+				querySelector(target) {
+					return element(target);
+				},
+				querySelectorAll() {
+					return [];
+				},
+				isConnected: true,
+				append(line) {
+					announcements.push(line.textContent);
+				},
+				cloneNode() {
+					return this;
+				},
+				replaceChildren() {},
+			});
+		return elements.get(selector);
+	}
+	const session = start({
+		sittingId: "quiz",
+		scope: "A",
+		questions: [question("one"), question("two")],
+		choiceOrders: { one: ["a", "b", "c"], two: ["a", "b", "c"] },
+		rules,
+		signalAt,
+		at,
+	});
+	const document = element("document");
+	document.createElement = () => ({ dataset: {} });
+	document.hidden = false;
+	document.documentElement = { classList: { add() {} } };
+	const firstQuiz = element("first quiz");
+	firstQuiz.dataset.area = "A";
+	const storage = storeOf();
+	const listeners = new Map();
+	const window = {
+		addEventListener(type, listener) {
+			listeners.set(type, listener);
+		},
+		localStorage: storage,
+	};
+	const notices = [];
+	document.querySelector = element;
+	document.querySelectorAll = (selector) =>
+		selector === ".qz"
+			? [firstQuiz]
+			: selector === ".question"
+				? [element("card")]
+				: selector === "#d-set, #d-leave, #d-away"
+					? selector.split(", ").map(element)
+					: [];
+	element("#rules").textContent = JSON.stringify(rules);
+	element("#script-words").textContent = JSON.stringify(
+		Object.fromEntries(
+			["timer.tenSecondsLeft", "notice.lost", "notice.unavailable"]
+				.map((key) => [key, key])
+				.concat([["timer.clock", "{minutes}:{seconds}"]]),
+		),
+	);
+	window.notices = {
+		show: (message) => notices.push(message.label),
+		withdraw() {},
+	};
+	const context = createContext({
+		document,
+		window,
+		session,
+		step,
+		URLSearchParams,
+		performance: { now: () => at },
+		setInterval: (fn) => {
+			interval = fn;
+			return 1;
+		},
+		clearInterval: () => {
+			interval = null;
+		},
+		getComputedStyle: () => ({ getPropertyValue: () => "1000ms" }),
+	});
+	const run = (code) => runInContext(code, context);
+	run(withNoticeBinding(probe));
+	return {
+		run,
+		announcements,
+		notices,
+		document,
+		element,
+		focus: () => focused,
+		corruptAnswer() {
+			storage.setItem("cloudballoon.answered.A", "{");
+			listeners.get("storage")();
+		},
+		refuseStorage() {
+			storage.getItem = () => {
+				throw new DOMException("Refused", "SecurityError");
+			};
+			listeners.get("storage")();
+		},
+		advance(ms) {
+			at += ms;
+		},
+		tick() {
+			interval?.();
+		},
+		left: () => run("sittingState.sitting.remainingMs"),
+		ticking: () => interval !== null,
+	};
 }
 
-describe('A question behind a dialog', () => {
-  for (const [input, modifiers] of [
-    ['Control-click', { ctrlKey: true }], ['Command-click', { metaKey: true }],
-  ]) {
-    it('N101 ' + input + ' leaves the quiz running and a following same-tab click opens Leave', () => {
-      const p = page();
-      const productLink = {
-        target: '', getAttribute: name => name === 'href' ? '../cloudforest/index.html' : null,
-        href: '../cloudforest/index.html',
-        closest(selector) { return ['a[href]', '.mh-small'].includes(selector) ? this : null; },
-      };
-      let prevented = 0;
-      const click = modifiers => p.document.click({
-        target: productLink, preventDefault() { prevented++; }, ...modifiers,
-      });
-      p.run('sittingState.sitting = step(sittingState.sitting, { ...inputTag(), type: "pick", choice: "c", at: 0 }).state');
-      p.run('sittingState.sitting = step(sittingState.sitting, { ...inputTag(), type: "next", at: 0 }).state; runClock()');
-      const sitting = p.run('sittingState.sitting');
-      assert.equal(sitting.index, 1);
-      assert.equal(sitting.results.one.outcome, 'right');
+describe("A question behind a dialog", () => {
+	for (const [input, modifiers] of [
+		["Control-click", { ctrlKey: true }],
+		["Command-click", { metaKey: true }],
+	]) {
+		it(
+			"N101 " +
+				input +
+				" leaves the quiz running and a following same-tab click opens Leave",
+			() => {
+				const p = page();
+				const productLink = {
+					target: "",
+					getAttribute: (name) =>
+						name === "href" ? "../cloudforest/index.html" : null,
+					href: "../cloudforest/index.html",
+					closest(selector) {
+						return ["a[href]", ".mh-small"].includes(selector) ? this : null;
+					},
+				};
+				let prevented = 0;
+				const click = (modifiers) =>
+					p.document.click({
+						target: productLink,
+						preventDefault() {
+							prevented++;
+						},
+						...modifiers,
+					});
+				p.run(
+					'sittingState.sitting = step(sittingState.sitting, { ...inputTag(), type: "pick", choice: "c", at: 0 }).state',
+				);
+				p.run(
+					'sittingState.sitting = step(sittingState.sitting, { ...inputTag(), type: "next", at: 0 }).state; runClock()',
+				);
+				const sitting = p.run("sittingState.sitting");
+				assert.equal(sitting.index, 1);
+				assert.equal(sitting.results.one.outcome, "right");
 
-      click(modifiers);
-      assert.equal(prevented, 0);
-      assert.equal(p.element('#d-leave').open, undefined);
-      assert.equal(p.run('sittingState.sitting'), sitting);
-      assert.equal(p.ticking(), true);
-      p.advance(1000);
-      p.tick();
-      assert.equal(p.left(), 29000);
+				click(modifiers);
+				assert.equal(prevented, 0);
+				assert.equal(p.element("#d-leave").open, undefined);
+				assert.equal(p.run("sittingState.sitting"), sitting);
+				assert.equal(p.ticking(), true);
+				p.advance(1000);
+				p.tick();
+				assert.equal(p.left(), 29000);
 
-      click({});
-      assert.equal(prevented, 1);
-      assert.equal(p.element('#d-leave').open, true);
-      assert.equal(p.ticking(), false);
-      p.advance(1000);
-      p.tick();
-      assert.equal(p.left(), 29000);
-      assert.equal(p.run('sittingState.sitting.results.one.outcome'), 'right');
-    });
-  }
-  for (const id of ['d-leave', 'd-about']) {
-    it(id + ' settles the elapsed time and delivers a due signal once after dismissal', () => {
-      const p = page();
-      p.advance(20000); // Ten seconds left just before the next display tick.
-      p.run(id === 'd-about' ? 'openAbout()' : 'openDialog("d-leave")');
-      assert.equal(p.left(), 10000);
-      assert.equal(p.ticking(), false);
-      assert.deepEqual(p.announcements, []);
-      p.advance(90000);
-      p.document.visibilitychange();
-      assert.equal(p.ticking(), false);
-      if (id === 'd-about') p.element('#d-about').close(); else p.run('closeDialog()');
-      assert.equal(p.left(), 10000);
-      assert.deepEqual(p.announcements, ['timer.tenSecondsLeft']);
-      p.advance(1000);
-      p.tick();
-      assert.equal(p.left(), 9000);
-      assert.equal(p.announcements.length, 1);
-    });
-  }
-  it('an answer notice leaves the ordinary dialog and hidden-tab pauses in charge', () => {
-    const p = page();
-    p.advance(20000);
-    p.run('openAbout()');
-    p.corruptAnswer();
-    assert.deepEqual(p.notices, ['notice.lost']);
-    assert.equal(p.ticking(), false);
-    p.document.hidden = true;
-    p.document.visibilitychange();
-    p.run('closeDialog()');
-    assert.equal(p.ticking(), false);
-    p.advance(90000);
-    p.document.hidden = false;
-    p.document.visibilitychange();
-    assert.equal(p.left(), 10000);
-    assert.equal(p.ticking(), false);
-    p.element('[data-do="resume"]').click();
-    assert.equal(p.left(), 10000);
-    assert.deepEqual(p.announcements, ['timer.tenSecondsLeft']);
-    assert.equal(p.ticking(), true);
-  });
-  it('FR.26 Escape closes the return window and resumes the clock', () => {
-    const p = page();
-    p.document.hidden = true;
-    p.document.visibilitychange();
-    p.advance(90000);
-    p.document.hidden = false;
-    p.document.visibilitychange();
-    assert.equal(p.element('#d-away').open, true);
-    assert.equal(p.ticking(), false);
-    p.element('#d-away').cancel({ preventDefault() {} });
-    assert.equal(p.element('#d-away').open, false);
-    assert.equal(p.left(), 30000);
-    assert.equal(p.ticking(), true);
-  });
-  it('draws the bar against this question’s budget and announces the ten-second signal once', () => {
-    const p = page();
-    p.run('drawTimer()');
-    assert.equal(p.element('.timer').style['--run'], 30000);
-    p.advance(20000);
-    p.tick();
-    assert.equal(p.element('.timer').dataset.signal, '10');
-    assert.equal(p.element('.timer').style['--run'], 10000, 'the bar runs down over the time left');
-    p.tick();
-    assert.deepEqual(p.announcements, ['timer.tenSecondsLeft']);
-  });
-  it('returning behind About waits for both dismissal and a Back press', () => {
-    const p = page();
-    p.advance(500);
-    p.run('openAbout()');
-    p.document.hidden = true;
-    p.document.visibilitychange();
-    p.advance(90000);
-    p.document.hidden = false;
-    p.document.visibilitychange();
-    assert.equal(p.run('dialogState.dialog.id'), 'd-about');
-    p.element('#d-about').close(); p.run('closeDialog()');
-    assert.equal(p.run('dialogState.dialog.id'), 'd-away');
-    assert.equal(p.ticking(), false);
-    p.advance(90000);
-    p.element('[data-do="resume"]').click();
-    assert.equal(p.left(), 29500);
-    p.advance(500);
-    p.tick();
-    assert.equal(p.left(), 29000);
-  });
-  for (const [label, report] of [['notice.lost','corruptAnswer'], ['notice.unavailable','refuseStorage']]) {
-    it(label+' leaves the question clock running and the question focused', () => {
-      const p = page();
-      p.element('.stem').focus();
-      p[report]();
-      assert.deepEqual(p.notices,[label]);
-      assert.equal(p.focus(),'.stem');
-      assert.equal(p.ticking(),true);
-      p.advance(1000);
-      p.tick();
-      assert.equal(p.left(),29000);
-    });
-  }
+				click({});
+				assert.equal(prevented, 1);
+				assert.equal(p.element("#d-leave").open, true);
+				assert.equal(p.ticking(), false);
+				p.advance(1000);
+				p.tick();
+				assert.equal(p.left(), 29000);
+				assert.equal(
+					p.run("sittingState.sitting.results.one.outcome"),
+					"right",
+				);
+			},
+		);
+	}
+	for (const id of ["d-leave", "d-about"]) {
+		it(
+			id +
+				" settles the elapsed time and delivers a due signal once after dismissal",
+			() => {
+				const p = page();
+				p.advance(20000); // Ten seconds left just before the next display tick.
+				p.run(id === "d-about" ? "openAbout()" : 'openDialog("d-leave")');
+				assert.equal(p.left(), 10000);
+				assert.equal(p.ticking(), false);
+				assert.deepEqual(p.announcements, []);
+				p.advance(90000);
+				p.document.visibilitychange();
+				assert.equal(p.ticking(), false);
+				if (id === "d-about") p.element("#d-about").close();
+				else p.run("closeDialog()");
+				assert.equal(p.left(), 10000);
+				assert.deepEqual(p.announcements, ["timer.tenSecondsLeft"]);
+				p.advance(1000);
+				p.tick();
+				assert.equal(p.left(), 9000);
+				assert.equal(p.announcements.length, 1);
+			},
+		);
+	}
+	it("an answer notice leaves the ordinary dialog and hidden-tab pauses in charge", () => {
+		const p = page();
+		p.advance(20000);
+		p.run("openAbout()");
+		p.corruptAnswer();
+		assert.deepEqual(p.notices, ["notice.lost"]);
+		assert.equal(p.ticking(), false);
+		p.document.hidden = true;
+		p.document.visibilitychange();
+		p.run("closeDialog()");
+		assert.equal(p.ticking(), false);
+		p.advance(90000);
+		p.document.hidden = false;
+		p.document.visibilitychange();
+		assert.equal(p.left(), 10000);
+		assert.equal(p.ticking(), false);
+		p.element('[data-do="resume"]').click();
+		assert.equal(p.left(), 10000);
+		assert.deepEqual(p.announcements, ["timer.tenSecondsLeft"]);
+		assert.equal(p.ticking(), true);
+	});
+	it("FR.26 Escape closes the return window and resumes the clock", () => {
+		const p = page();
+		p.document.hidden = true;
+		p.document.visibilitychange();
+		p.advance(90000);
+		p.document.hidden = false;
+		p.document.visibilitychange();
+		assert.equal(p.element("#d-away").open, true);
+		assert.equal(p.ticking(), false);
+		p.element("#d-away").cancel({ preventDefault() {} });
+		assert.equal(p.element("#d-away").open, false);
+		assert.equal(p.left(), 30000);
+		assert.equal(p.ticking(), true);
+	});
+	it("draws the bar against this question’s budget and announces the ten-second signal once", () => {
+		const p = page();
+		p.run("drawTimer()");
+		assert.equal(p.element(".timer").style["--run"], 30000);
+		p.advance(20000);
+		p.tick();
+		assert.equal(p.element(".timer").dataset.signal, "10");
+		assert.equal(
+			p.element(".timer").style["--run"],
+			10000,
+			"the bar runs down over the time left",
+		);
+		p.tick();
+		assert.deepEqual(p.announcements, ["timer.tenSecondsLeft"]);
+	});
+	it("returning behind About waits for both dismissal and a Back press", () => {
+		const p = page();
+		p.advance(500);
+		p.run("openAbout()");
+		p.document.hidden = true;
+		p.document.visibilitychange();
+		p.advance(90000);
+		p.document.hidden = false;
+		p.document.visibilitychange();
+		assert.equal(p.run("dialogState.dialog.id"), "d-about");
+		p.element("#d-about").close();
+		p.run("closeDialog()");
+		assert.equal(p.run("dialogState.dialog.id"), "d-away");
+		assert.equal(p.ticking(), false);
+		p.advance(90000);
+		p.element('[data-do="resume"]').click();
+		assert.equal(p.left(), 29500);
+		p.advance(500);
+		p.tick();
+		assert.equal(p.left(), 29000);
+	});
+	for (const [label, report] of [
+		["notice.lost", "corruptAnswer"],
+		["notice.unavailable", "refuseStorage"],
+	]) {
+		it(
+			label + " leaves the question clock running and the question focused",
+			() => {
+				const p = page();
+				p.element(".stem").focus();
+				p[report]();
+				assert.deepEqual(p.notices, [label]);
+				assert.equal(p.focus(), ".stem");
+				assert.equal(p.ticking(), true);
+				p.advance(1000);
+				p.tick();
+				assert.equal(p.left(), 29000);
+			},
+		);
+	}
 });

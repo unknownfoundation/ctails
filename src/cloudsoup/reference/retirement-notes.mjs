@@ -1,17 +1,27 @@
 // A shared announcement and closure date is spoken once. Distinct entries need distinct link names.
 function selectNoteDates(note) {
-  return [
-    ['service.announced', note.announced],
-    ['service.closedToNew', note.closedToNew?.day === note.announced?.day ? null : note.closedToNew],
-    ['service.ends', note.ends],
-  ].filter(([, day]) => day);
+	return [
+		["service.announced", note.announced],
+		[
+			"service.closedToNew",
+			note.closedToNew?.day === note.announced?.day ? null : note.closedToNew,
+		],
+		["service.ends", note.ends],
+	].filter(([, day]) => day);
 }
 
 export function prepareRetirementNotes(card) {
-  const entryCount = new Set([...card.notes, ...card.partNotes].map(note => note.entry).filter(Boolean)).size;
-  return card.notes.map(note => ({
-    note, name: note.name.text !== card.name.text ? note.name : null,
-    dates: selectNoteDates(note),
-    source: note.entry ? { address: note.entry, name: note.name, isNamedByField: entryCount > 1 } : null,
-  }));
+	const entryCount = new Set(
+		[...card.notes, ...card.partNotes]
+			.map((note) => note.entry)
+			.filter(Boolean),
+	).size;
+	return card.notes.map((note) => ({
+		note,
+		name: note.name.text !== card.name.text ? note.name : null,
+		dates: selectNoteDates(note),
+		source: note.entry
+			? { address: note.entry, name: note.name, isNamedByField: entryCount > 1 }
+			: null,
+	}));
 }
