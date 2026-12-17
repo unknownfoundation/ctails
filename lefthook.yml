@@ -1,0 +1,7 @@
+pre-commit:
+  jobs:
+    - name: format-staged
+      run: node_modules/.bin/biome check --write --staged --no-errors-on-unmatched --linter-enabled=false --assist-enabled=false
+      stage_fixed: true
+    - name: check
+      run: npm run check

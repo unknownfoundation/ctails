@@ -1,0 +1,6 @@
+// The icon inventory uses AWS's source asset identities.
+export const ICON_PACKAGE = "src/shared/assets/icons/aws/";
+export const FOREST_WORD_NAMESPACE =
+	/^src\/cloudforest\/locales\/(?:game|game-description|rules)\.(?:json|mjs)$/;
+export const FOREST_LAYOUT =
+	/^src\/cloudforest\/config\/table-layout(?:\.schema\.json|\.(?:json|mjs))$/;

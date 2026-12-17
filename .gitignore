@@ -9,8 +9,7 @@ GEMINI.md
 
 # Builds (rebuilt from the sources by the site's build scripts, never edited)
 /dist/
-/publish/
-/src/apps/*/dist/
+/dist.assembly-lock
 
 # Packages (the site takes no dependency; a tool's local install is never project content)
 node_modules/

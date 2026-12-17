@@ -1,0 +1,23 @@
+{
+	"absolute": true,
+	"failOnEmpty": true,
+	"format": ["javascript"],
+	"ignore": [
+		"**/data/**",
+		"**/dist/**",
+		"**/docs/**",
+		"**/unit/cloudforest/last-card-table-fixture.mjs",
+		"**/unit/cloudforest/collect-table-fixture.mjs",
+		"**/unit/cloudforest/flash-table-fixture.mjs"
+	],
+	"minLines": 5,
+	"minTokens": 50,
+	"mode": "mild",
+	"noColors": true,
+	"noGitignore": false,
+	"noTips": true,
+	"path": ["scripts", "tests", "src"],
+	"pattern": "**/*.{js,mjs}",
+	"reporters": ["console", "json"],
+	"threshold": 0.6053584359160029
+}

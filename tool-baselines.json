@@ -1,0 +1,4022 @@
+{
+  "biome": [
+    [
+      "tests/runners/forest-simulator/forest-run-activity.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/runners/forest-simulator/forest-run-cells.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/runners/forest-simulator/forest-run-game.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/runners/forest-simulator/forest-run-game.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/runners/accept.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/look/button-registry/measure.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "src/cloudballoon/adapters/answer-history.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudballoon/engine/sitting.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudballoon/features/quiz/managers/review-address.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudballoon/features/quiz/managers/start-visit.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/features/setup/managers/address-opening.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/adapters/checkpoint-store.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/adapters/checkpoint-store.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "src/cloudforest/adapters/table-settings.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/pages/collect-review.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/pages/ladder-review.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/pages/table-reviews.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/pages/table-reviews.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "src/cloudforest/engine/games/game-flash.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/engine/games/game-last-card.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/engine/games/game-last-card.mjs",
+      "lint/style/useDefaultSwitchClause",
+      1
+    ],
+    [
+      "src/cloudforest/engine/offer.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/engine/table-time.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/engine/table.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      4
+    ],
+    [
+      "src/cloudforest/engine/table.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "src/cloudforest/features/table/managers/hand-layout.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/features/table/managers/table-layout.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "src/cloudforest/features/table/managers/table-scenery.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/features/table/managers/owl-prompt.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/features/table/managers/table-control-routing.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/features/table/managers/table-focus.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/features/table/managers/table-painting.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/features/table/managers/table-painting.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "src/cloudforest/features/table/managers/table-scene.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      3
+    ],
+    [
+      "src/cloudforest/styles/page.css",
+      "lint/style/noDescendingSpecificity",
+      1
+    ],
+    [
+      "src/cloudforest/features/setup/views/table-setup.css",
+      "lint/style/noDescendingSpecificity",
+      1
+    ],
+    [
+      "src/cloudforest/features/table/views/board-view.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/features/table/views/board-view.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "src/cloudforest/features/table/views/card.css",
+      "lint/style/noDescendingSpecificity",
+      4
+    ],
+    [
+      "src/cloudforest/features/table/views/last-card-face.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "src/cloudforest/features/table/views/seat.css",
+      "lint/style/noDescendingSpecificity",
+      1
+    ],
+    [
+      "src/cloudsoup/features/reference/views/brief-and-empty-areas.css",
+      "lint/style/noDescendingSpecificity",
+      1
+    ],
+    [
+      "src/cloudsoup/features/search/views/search.css",
+      "lint/style/noDescendingSpecificity",
+      1
+    ],
+    [
+      "src/cloudsunset/pages/register-payload.mjs",
+      "lint/suspicious/noControlCharactersInRegex",
+      2
+    ],
+    ["src/cloudsunset/engine/calendar.mjs", "lint/complexity/useMathMinMax", 1],
+    [
+      "tests/browser/cloudballoon/addresses/balloon-review.mjs",
+      "lint/performance/useDomNodeTextContent",
+      4
+    ],
+    [
+      "tests/browser/cloudballoon/addresses/balloon.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudballoon/addresses/balloon.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudballoon/addresses/balloon.mjs",
+      "lint/performance/useDomNodeTextContent",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/addresses/forest-board.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/addresses/forest-board.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/addresses/forest.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      4
+    ],
+    [
+      "tests/browser/cloudforest/addresses/forest.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      3
+    ],
+    [
+      "tests/browser/cloudforest/addresses/forest.mjs",
+      "lint/performance/useDomNodeTextContent",
+      2
+    ],
+    [
+      "tests/browser/shared/addresses/interface-words/observe.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/interface-words/run.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/interface-words/words.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/page-keys.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/page.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/registered.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      4
+    ],
+    [
+      "tests/browser/shared/addresses/registered.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      3
+    ],
+    [
+      "tests/browser/cloudsoup/addresses/soup-controls.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudsoup/addresses/soup-layout.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudsoup/addresses/soup-sheet.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/browser/cloudsoup/addresses/soup.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudsoup/addresses/soup.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudsunset/addresses/sunset-mend.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudsunset/addresses/sunset.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudsunset/addresses/sunset.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/browser/cloudsunset/addresses/sunset.mjs",
+      "lint/performance/useDomNodeTextContent",
+      4
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/appearance.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/border-gestures.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/content.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      3
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/content.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/controls.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/controls.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/layout.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/measure.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/measure.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/read-appearance.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      4
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/read-appearance.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/rules.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/visit.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/visit.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/read-inline-fragments.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/browser/shared/addresses/visibility/read-inline-fragments.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/addresses/windows.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/browser/cloudforest/addresses/windows.mjs",
+      "lint/performance/useDomNodeTextContent",
+      7
+    ],
+    [
+      "tests/e2e/frames/compare-profiles.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/e2e/frames/compare-profiles.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/frames/declared-sample.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/frames/frame-comparison.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/frames/media-boundaries.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/frames/profile-capture.mjs",
+      "lint/performance/useDomNodeTextContent",
+      1
+    ],
+    [
+      "tests/browser/shared/frames/sample.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/geometry/measure.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudsunset/geometry/sunset.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudsunset/geometry/sunset.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/e2e/lib/browser.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/e2e/lib/browser.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "scripts/report/review-page/review-index.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "scripts/report/review-page/review-page.css",
+      "lint/complexity/noImportantStyles",
+      1
+    ],
+    [
+      "tests/e2e/lib/shards.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/browser/shared/look/appearance-gate.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudballoon/look/balloon-owner-cases.test.mjs",
+      "lint/performance/useDomNodeTextContent",
+      1
+    ],
+    [
+      "tests/browser/shared/look/bar-above-windows.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/look/bar-above-windows.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/look/common-rules.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/look/component-inventory.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/look/component-inventory.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/browser/shared/look/final-owner-cases.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/look/night-remarks.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/addresses/page-keys.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/look/project-about.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/look/project-about.test.mjs",
+      "lint/performance/useDomNodeTextContent",
+      1
+    ],
+    [
+      "tests/browser/cloudsoup/look/soup-follow-ups.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/look/source-link-measure.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/shared/look/source-link-measure.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudsunset/look/sunset-layout.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/shared/look/visibility-gate.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/answer-verdicts.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/answer-verdicts.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/browser/cloudforest/table/centre-keeps-its-place.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/cloudforest.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      4
+    ],
+    [
+      "tests/browser/cloudforest/table/measure-question-window.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/cloudforest.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/browser/cloudforest/table/measure-question-window.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/flash-board.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/flash-board.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/forest-mend-results.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/browser/cloudforest/table/forest-mend-results.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/forest-mend.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/forest-mend.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/hand-clear-of-centre.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/hand-clear-of-centre.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/light.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      3
+    ],
+    [
+      "tests/browser/cloudforest/table/light.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/browser/cloudforest/table/owner-remarks.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/phone-hand.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/playable-cards.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/playable-cards.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/review-seats.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/rules-reading.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/browser/cloudforest/table/seats-around-the-stump.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/seats-around-the-stump.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/browser/cloudforest/table/setup-chosen.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/setup-chosen.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/start-check.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/table-composition.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/table-composition.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/table-motion.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/browser/cloudforest/table/table-polish.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/browser/cloudforest/table/table-polish.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/table-polish.test.mjs",
+      "lint/performance/useDomNodeTextContent",
+      2
+    ],
+    [
+      "tests/browser/cloudforest/table/window-keeps-table.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/browser/cloudforest/table/window-keeps-table.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/addresses/appearance.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/addresses/visibility-registered.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      4
+    ],
+    [
+      "tests/unit/addresses/visibility-visit.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/addresses/visibility.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudballoon/answer-links.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudballoon/component-adoption.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/unit/cloudballoon/dialog-clock.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudballoon/draw-questions.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudballoon/page-build.build.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/unit/cloudballoon/page-build.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudballoon/page-view.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudballoon/quiz-time.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudballoon/quiz.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/accessibility.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/address.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/unit/cloudforest/board-play.build.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      4
+    ],
+    [
+      "tests/unit/cloudforest/board-play.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      3
+    ],
+    [
+      "tests/unit/cloudforest/browser-stores.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/unit/cloudforest/card-supply.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/unit/cloudforest/card-supply.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/cycle-checkpoint.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/cycle-runs.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/unit/cloudforest/ending.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/game-catalogue.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/game-collect.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/game-flash.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/game-ladder.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/game-last-card.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/game-last-card.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/offer.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/offer.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/page-words.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/pages.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/pause.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/play-session.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/play-session.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/unit/cloudforest/question-ledger.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/question-window.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/rule-book.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/rule-sheet-play.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/rule-sheet.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/saved-game.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/settings.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/shared-table.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/table-checkpoint.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/table-composition.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/table-layout-rules.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      4
+    ],
+    [
+      "tests/unit/cloudforest/table-layout-rules.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/table-layout.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/unit/cloudforest/table-layout.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/table-lights.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/table-motion.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/unit/cloudforest/table-play.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/table-play.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/table-presentation.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/table-reviews.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/table-scene.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudforest/table-slots.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudsoup/accessibility.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudsoup/comparison-tables.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudsoup/component-adoption.build.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      3
+    ],
+    [
+      "tests/unit/cloudsoup/component-adoption.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudsoup/exports.test.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/unit/cloudsoup/page-script.build.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      2
+    ],
+    [
+      "tests/unit/cloudsoup/page-script.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudsoup/page-script.build.mjs",
+      "lint/complexity/noStaticOnlyClass",
+      1
+    ],
+    [
+      "tests/unit/cloudsoup/page.build.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      3
+    ],
+    [
+      "tests/unit/cloudsoup/page.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudsoup/reference-content.build.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/unit/cloudsoup/reference-content.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudsoup/service-details.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudsoup/templates.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudsunset/accessibility.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudsunset/adoption.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      2
+    ],
+    [
+      "tests/unit/cloudsunset/build.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/cloudsunset/page.build.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      4
+    ],
+    [
+      "tests/unit/cloudsunset/page.build.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/geometry/judge.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/loader/loader.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/runners/forest-simulator/forest-runs.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/test/accept.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      4
+    ],
+    [
+      "tests/unit/tests-lib/browser.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/tests-lib/built-document.mjs",
+      "lint/complexity/noExcessiveCognitiveComplexity",
+      1
+    ],
+    [
+      "tests/unit/tests-lib/built-document.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/tests-lib/review-runners.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ],
+    [
+      "tests/unit/tests-lib/shards.test.mjs",
+      "lint/complexity/noExcessiveLinesPerFunction",
+      1
+    ]
+  ],
+  "duplicates": {
+    "clones": 43,
+    "heldClones": [
+      [
+        [
+          "src/cloudforest/features/table/managers/seat-measurements.mjs",
+          "3af86a3d9bc774093edcc17fa2c8dc37cef52f0cbf208862c5e44fe6dd98e1f7",
+          "tests/browser/cloudforest/table/seats-around-the-stump.test.mjs",
+          "74e81dc09ec2836bb7b1c0f88b72917d5d8f23d47855fa9bdf273d9aabb112be"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/browser/cloudballoon/addresses/balloon.mjs",
+          "60f7993f0f53d0f11fa564bf665a0c6628602adf8ff5ef030198922cc5f1d827",
+          "tests/browser/shared/addresses/page.mjs",
+          "60f7993f0f53d0f11fa564bf665a0c6628602adf8ff5ef030198922cc5f1d827"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/browser/cloudballoon/addresses/balloon.mjs",
+          "b042cc5931485c99a96f4fa227df187f17696acc154beff3fa405cb887db88e4",
+          "tests/browser/shared/addresses/page.mjs",
+          "b042cc5931485c99a96f4fa227df187f17696acc154beff3fa405cb887db88e4"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/browser/cloudsoup/addresses/soup.mjs",
+          "7f30232524918137d745c361615043348ae15e803ed602712e986537a42a758f",
+          "tests/browser/cloudsoup/addresses/soup.mjs",
+          "ee592283838a2879d056bf2c0983ca26f2f039d40d4c5b04f8eeb547f937afd6"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/browser/cloudforest/addresses/windows.mjs",
+          "915ee6f2d1259d1dc2620826e72693513f23f6b93165a07b372fdbccdfead268",
+          "tests/browser/cloudforest/addresses/windows.mjs",
+          "e7fb86952748bbddee8e6e86f797e9124bc3b631fad1da99b6f7d0452014d986"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/browser/shared/look/appearance-gate.test.mjs",
+          "34c8c878f6cfb1334c52224064c52209c4ecd7d67860a1cf1bbca564e3d8057f",
+          "tests/browser/shared/look/visibility-gate.test.mjs",
+          "735982af108c53460a290d45e08fdf71bbdc614331b470cd73befab287fe141a"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/browser/shared/look/source-link-measure.test.mjs",
+          "189686ab02c3f440fcaa6c6f55086abae66c7c07c11c6e3bdad8691ab51a0de6",
+          "tests/browser/shared/look/source-link-measure.test.mjs",
+          "394ed4bfb7dda7b6963f2315a0e770c36365250fc1647a7930ad31aed0fa1acb"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/browser/cloudforest/table/cloudforest.test.mjs",
+          "5fe463d079567ae003af4ed38ed6be4547071da1619f39fd2f0ee8025fd3888f",
+          "tests/browser/cloudforest/table/cloudforest.test.mjs",
+          "d7f03e33af72e692e64f11628e89bdb04328e2150ab4903898dc09102dd97a0c"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/browser/cloudforest/table/flash-board.test.mjs",
+          "1f89beb664ea98b50095cb5280de4eab807c33495e45752467d363a615f85888",
+          "tests/browser/cloudforest/table/flash-board.test.mjs",
+          "c0abfa8228a3d668b517a9a61082530ab65318ff234bdf82cae49635cb01911f"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/browser/cloudforest/table/start-check.test.mjs",
+          "0ff4768b7ef514dc7119fbd75f3c8214217776eff2f812e8f4e03fb3fa0191d6",
+          "tests/browser/cloudforest/table/start-check.test.mjs",
+          "de9963fe151514c48313bf53d0ecd306bc26fb5041af32cecb0b26df4e3b9a93"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/browser/cloudforest/table/stump-observations.mjs",
+          "06a27d6eea06aea1b6c2b83fc98c2670be7344588de2ebb20dea4fb4ad8017f3",
+          "tests/browser/cloudforest/table/stump-observations.mjs",
+          "8369248c8ce63f5c7ac3dcee2ac6d52c112777867d002f6bf7bc59e8fa8eee0c"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/browser/cloudforest/table/turn-plate.test.mjs",
+          "650dd269dbf66883e08bf91d1fe4e3c0c85131098c368f389797e92ad59343b2",
+          "tests/browser/cloudforest/table/turn-plate.test.mjs",
+          "caa3da2aabf3cac15fc435a69d846c8a8b5f62d75cff027582d5538742955d0d"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/checks/package-test-suites.test.mjs",
+          "22f6546c3ac55c76824f37047489330270223c0cccab7f909a5aca6da4e59573",
+          "tests/unit/checks/package-test-suites.test.mjs",
+          "e30621057e0d01d69ecc92bd4ed0cd83fff780ec323416dd6ae8e486cd6db628"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudballoon/answer-links.test.mjs",
+          "4635e6dc3c781764dd70798659860c8dda4462b3510d18c4fbb2870e58a3cc08",
+          "tests/unit/cloudballoon/answer-links.test.mjs",
+          "eedff9ec6ad9622be71ab18a9e9a7a4ee8e1721a07f9660a099f3f7c8c00b294"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudballoon/answers.test.mjs",
+          "9412e16f180462302a2a86eba5d0e90cfd66025eeeeba5d4ecb0ea0bc1a3b9d8",
+          "tests/unit/cloudballoon/answers.test.mjs",
+          "bf8792536c43005610b340f6c47f9cc5408f7a442ef95497a30b41c986e3bfb4"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudballoon/answers.test.mjs",
+          "e4c1a02943bf80259375dd80d3213d4576eafbe1b08e443232532cffd02d122f",
+          "tests/unit/cloudballoon/answers.test.mjs",
+          "e4c1a02943bf80259375dd80d3213d4576eafbe1b08e443232532cffd02d122f"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudballoon/page-view.test.mjs",
+          "05ac957a32d66ce3d4d028b57d13ea86e1ab8d7065d047d2e2bb114e024de7e3",
+          "tests/unit/cloudballoon/page-view.test.mjs",
+          "4303eb9341b36b3167232a0f0aba62031b79b7786b2c496a83e24a779f869cf8"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudballoon/quiz.test.mjs",
+          "422f123310d15e56aa65d92a967c10df6ce4bd627db482e0cbab17a4e1cd6506",
+          "tests/unit/cloudballoon/quiz.test.mjs",
+          "9e3317e585afdb45afb9ff5d8d79787d46d2d66b47435c0808da2c2e9048137a"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/board-play.build.mjs",
+          "452f3b94f059deff52c3e4bdfb39264834dcf5790c1f08b45f79d60a412f3247",
+          "tests/unit/cloudforest/board-play.build.mjs",
+          "840f736e97bb4c180c1590c136b040488c95c97b5db8649cbf85ab613ffd1b12"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/browser-stores.test.mjs",
+          "14a23d4da445e7a02230d87833ea8f0b9509a02573a50bc4112bbdc29ae6f90e",
+          "tests/unit/cloudforest/browser-stores.test.mjs",
+          "388b0bf0a110f1af2e965c1339613a06c1e678ed427e588f8407da13af1f8363"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/browser-stores.test.mjs",
+          "4e33d2f0dad58741cb0d939d822a4aa187c237ca95fafe8c891e0fc3ff83addb",
+          "tests/unit/cloudforest/browser-stores.test.mjs",
+          "4e641ca062b1dea3b77cade8409f8d5864793824d96fc2789a877389f988ef31"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/cycle-checkpoint.test.mjs",
+          "1de80a964442da0bd05442fa3865375bc791434e85893348a9d09f21f907c702",
+          "tests/unit/cloudforest/table-cycle.test.mjs",
+          "cdbb2abb28dac0df5b2d459e454b81731f8d49276d46524ffc692231ca929fd0"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/cycle-checkpoint.test.mjs",
+          "26a7c5d21f7059708e22c693aac21d775af5c437c68ee8986532ebeffb59ee27",
+          "tests/unit/cloudforest/table-cycle.test.mjs",
+          "08605c3239bed7dc85b755cb1804d939202f74a2118418c76fb7d00ebe721a20"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-flash.test.mjs",
+          "f5d0624c586b2e80d22d6e2010b9df81cbbaf036f349b369d0c1ba8e0b871cca",
+          "tests/unit/cloudforest/table-checkpoint.test.mjs",
+          "95dee2a8fb57e4ec52b3dc6fd9c972458426875ec6cb2ea0ea82f833fc4c922d"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-ladder.test.mjs",
+          "251f2e8c6d7c45e1e8c81304844d59db4bce048ee437c8369e180e5d710cf211",
+          "tests/unit/cloudforest/game-ladder.test.mjs",
+          "7900753b3cae3fd60d2f8f1f9561c5c3e182c83a7dd1ff2f9a99acb3805f7212"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "115d4e788544a78261f422f0356f43d15bb0b01a71c5fac5be97acd87229ae11",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "971d5c8840def9e497121ba17c3a6cc4b0e559284e4551f8606213307b4a6c04"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "1f2d107f4a034a85276cecf29c9d0d46758ffa74aad7b39a2ccb0fb24bf2a1c3",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "e981d3b5ebc23cf5737facb971383a3df9b333d5023796f9c1e6a389050049f9"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "29525de218f15efb80d0604110133fe6f043bf7f43d1016edfe26140db400c1b",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "7e29d34a5002a54709f84e5e499458de5159b5450a51263fb44b558319df1730"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "37e92ce6f9e5d8b104f6b02c19eea1f89026f4e11b80fac957005b2194485848",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "c7cbcf7f83813445899aad6d13ea41cda3784680a13b4e6847c7292adff65833"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "3aa180920a527abe6bfc09ce89859195c0dbbe16cfa7ad629375a012acdea804",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "a04aeeaec44daa957d2f72151d2c839c90eb354021cfced6e8e94ba295af92ae"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "565d6017577b1a337b04cabb676ecd5cd0a5f74294b9b90ec7365a2fbc2bd4e7",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "ab08d1ec759ee66ddadd03d7e60b49d087b27796cd6a12304546574a756c44ae"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "63b544c43a75281705f758a5b872b8760329cfb6c56d27e89a35f43a4553d2b2",
+          "tests/unit/cloudforest/game-last-card.test.mjs",
+          "d07742b2d40a5e695675bec95982fcedd3e1de160caf2cc8dc52cb90141c6758"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/question-picks.test.mjs",
+          "40f6bee27de774f99e7d9f0b8488804624d869299140ba21afece33558b50549",
+          "tests/unit/cloudforest/question-picks.test.mjs",
+          "75b4b2cab0da609c2411f40cfb41b8d46be98594cdfbaa8b0e2e66c71156dc44"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/settings.test.mjs",
+          "5519420af34e19416ad70584e056081b7587ae6396c43aee1722f4d9ed85b938",
+          "tests/unit/cloudforest/settings.test.mjs",
+          "96c82c24d3baf127f351690d1f4321ac6efce5a3786d6292544f2d65e31ef5f6"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/sheet-table.mjs",
+          "2975bcacc99538a10b4bdcac15f11eba8e9cf7919728a5497f14d0934a1d4ced",
+          "tests/unit/cloudforest/sheet-table.mjs",
+          "6c20b84472fc686160c634a2eae97236941f2824c002165a3abb4db0d16c1b0b"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/table-presentation.test.mjs",
+          "f8a39ac578e9ac020161d3c5fe6409c83c676fe566e74b80e7c27417fd431942",
+          "tests/unit/cloudforest/table-presentation.test.mjs",
+          "f8a39ac578e9ac020161d3c5fe6409c83c676fe566e74b80e7c27417fd431942"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudforest/web-search.build.mjs",
+          "be5c406dce97724ca48f5b6050bc60ed2972e5ae609449225131173c3ae67c4a",
+          "tests/unit/cloudforest/web-search.build.mjs",
+          "d156c10da0e44abbf5c210bd1655ebb057eb453306a578e0afce77018223d7d9"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudsunset/adoption.build.mjs",
+          "d23e3c5d3ec275680299155c1135dd9800c88ce072d4a426857630691b94cc8b",
+          "tests/unit/cloudsunset/entry-card.build.mjs",
+          "65088a811c07545a262536091dc6fb281d27a52399a44913ba0c329512c42318"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/cloudsunset/page.build.mjs",
+          "887b66ce422a6d99b64a78c1a69c29f1a29946172554ad3e9641e8d4ec68056b",
+          "tests/unit/cloudsunset/page.build.mjs",
+          "c78c9cdf36de821f4152debb0325f03a2d3bce4fcad488eb7065b8d8376ca2b2"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/cloudsunset/urgency-steps.build.mjs",
+          "1793a9a384b4d30e6d74622debc105bdbda66deb94b2b72cb23a9085118f8ade",
+          "tests/unit/cloudsunset/urgency-steps.build.mjs",
+          "8deb976192e7a9497f3132bb4a36e3d96de6fb366ef1db7abb96115d204874ca"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/frames/compare-profiles.test.mjs",
+          "16be09d234db54364a9bea5b8ddc7f76dbc1066867b9838112744c5c53c4cb8d",
+          "tests/unit/tests-lib/browser.test.mjs",
+          "1c2476bcbd9acaba10e16ce8d6bd532053d02042844cedafef1764dd05e33f5b"
+        ],
+        "pre-existing duplication that formatting made visible"
+      ],
+      [
+        [
+          "tests/unit/test/accept.test.mjs",
+          "b8d7bcf5988a0cfd3c57400ff02d72cf1eb7b113f81d1ef8a4964506276e12cc",
+          "tests/unit/test/accept.test.mjs",
+          "d93c8cda2ed92f8678e429ae1daa10255efececad122cfa7501449357b4a5411"
+        ],
+        "pre-existing duplication"
+      ],
+      [
+        [
+          "tests/unit/test/button-review.test.mjs",
+          "11a73f6e1ce35ead1ddfe9d9cec0d6d0f8793a67fa7c7ecb6bdbdb976cb876e4",
+          "tests/unit/test/button-review.test.mjs",
+          "a6e0d8a04ec337464cd81203c1a92d29093e9b00a04c0977431f4f54e6eb5faa"
+        ],
+        "pre-existing duplication"
+      ]
+    ]
+  },
+  "sourceReader": [
+    [
+      "class-names",
+      "src/cloudballoon/adapters/core.mjs",
+      "no-js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/assets/drawings/sprite.svg",
+      "defs",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/flight/views/sky.css",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/flight/views/sky.mjs",
+      "flag-n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/answer.css",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/dialogs.css",
+      "qz-icons",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/dialogs.mjs",
+      "qz-icons",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/end-report.css",
+      "sub-h",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/end-report.css",
+      "verdict-h",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/end-report.mjs",
+      "verdict-h",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/home.css",
+      "qz",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/home.css",
+      "qz-count",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/home.css",
+      "qz-icons",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/home.css",
+      "qz-name",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/home.css",
+      "qz-none",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/home.css",
+      "qz-text",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/home.mjs",
+      "qz",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/home.mjs",
+      "qz-icons",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/home.mjs",
+      "qz-name",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/home.mjs",
+      "qz-none",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/home.mjs",
+      "qz-text",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/question.css",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/screens.css",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/features/quiz/views/screens.css",
+      "no-js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/pages/page.mjs",
+      "no-js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/styles/page.css",
+      "defs",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudballoon/styles/page.css",
+      "qz",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/forest-side-left.svg",
+      "fside-l",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/forest-side-right.svg",
+      "fside-r",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/hedgehog.svg",
+      "c-body",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/hedgehog.svg",
+      "h-ball",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/masthead-logo.svg",
+      "mh-twinkle",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/masthead-star.svg",
+      "mh-star",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/mushrooms.svg",
+      "c-body",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/mushrooms.svg",
+      "c-ground",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/owl.svg",
+      "c-body",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/owl.svg",
+      "c-ground",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/place-animal.svg",
+      "w-all",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/place-animal.svg",
+      "w-who",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/place-fireflies.svg",
+      "podium-ffs",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/place-fireflies.svg",
+      "w-ff",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/place-star.svg",
+      "w-star",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/place-stump.svg",
+      "w-stump",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/place-stump.svg",
+      "ws-bark",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/place-stump.svg",
+      "ws-ring",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/place-stump.svg",
+      "ws-sh",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/place-stump.svg",
+      "ws-top",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/sprite.svg",
+      "ff1",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/sprite.svg",
+      "ff2",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/sprite.svg",
+      "ff3",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/sprite.svg",
+      "ff4",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/sprite.svg",
+      "ff5",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/sprite.svg",
+      "ff6",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/sprite.svg",
+      "gm-g",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/stump.svg",
+      "m-back",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/stump.svg",
+      "m-front",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/assets/drawings/stump.svg",
+      "st-b",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/about/about-sheet.mjs",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/about/about-sheet.mjs",
+      "no-js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/ending/views/ending-figures.css",
+      "c-s",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/ending/views/ending-figures.css",
+      "w-ff",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/ending/views/ending-figures.css",
+      "ws-bark",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/ending/views/ending-figures.css",
+      "ws-ring",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/ending/views/ending-figures.css",
+      "ws-sh",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/ending/views/ending-figures.css",
+      "ws-top",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/ending/views/ending.motion.css",
+      "w-all",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/ending/views/ending.motion.css",
+      "w-ff",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/ending/views/ending.motion.css",
+      "w-who",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/rules/views/rules-page.css",
+      "r-body",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/rules/views/rules.css",
+      "r-body",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/rules/views/rules.css",
+      "r-lead",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/rules/views/rules.css",
+      "r-sections",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/rules/views/rules.css",
+      "rk",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/rules/views/rules.mjs",
+      "r-body",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/rules/views/rules.mjs",
+      "r-lead",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/rules/views/rules.mjs",
+      "r-sections",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/managers/entrance.mjs",
+      "m-grow",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/managers/entrance.mjs",
+      "m-light",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/managers/entrance.mjs",
+      "m-lit",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/managers/entrance.mjs",
+      "m-twinkle",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/managers/setup.mjs",
+      "m-back",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/managers/setup.mjs",
+      "m-fwd",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/entrance.css",
+      "ff1",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/entrance.css",
+      "ff2",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/entrance.css",
+      "ff3",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/entrance.css",
+      "ff4",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/entrance.css",
+      "ff5",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/entrance.css",
+      "ff6",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/entrance.css",
+      "fside-l",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/entrance.css",
+      "fside-r",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/entrance.css",
+      "m-grow",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/entrance.css",
+      "m-light",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/entrance.css",
+      "m-lit",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.css",
+      "g-acts",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.css",
+      "g-mark",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.css",
+      "g-open",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.css",
+      "g-reason",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.css",
+      "g-rules",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.css",
+      "g-seats",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.css",
+      "g-words",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.css",
+      "gm-g",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.css",
+      "gm-l",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.css",
+      "grp",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.css",
+      "m-twinkle",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.css",
+      "mh-star",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.css",
+      "mh-twinkle",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.mjs",
+      "g-acts",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.mjs",
+      "g-how",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.mjs",
+      "g-open",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.mjs",
+      "g-reason",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.mjs",
+      "g-rules",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.mjs",
+      "g-seats",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.mjs",
+      "g-words",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/game-choice.mjs",
+      "s-form",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/table-setup.css",
+      "grp",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/table-setup.css",
+      "m-back",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/table-setup.css",
+      "m-fwd",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/setup/views/table-setup.mjs",
+      "grp",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/managers/creature-motion.mjs",
+      "c-hedgehog",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/managers/creature-motion.mjs",
+      "c-owl",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/managers/seats.mjs",
+      "w",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/managers/table-parts.mjs",
+      "g",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/board-view.mjs",
+      "verdict-",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/card.css",
+      "rk",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/card.mjs",
+      "rk",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/collect-face.mjs",
+      "rk",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/collect.css",
+      "g-collect",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/collect.css",
+      "lbl",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/creatures.css",
+      "c-body",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/creatures.css",
+      "c-ground",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/creatures.css",
+      "c-hedgehog",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/creatures.css",
+      "c-mushroom",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/creatures.css",
+      "c-owl",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/creatures.css",
+      "h-ball",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/creatures.mjs",
+      "c-owl",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/flash.css",
+      "g-flash",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/game-board.css",
+      "g",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/game-board.css",
+      "g-flash",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/last-card-face.mjs",
+      "rk",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/pile.css",
+      "lbl",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/pile.css",
+      "m-light",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/pile.css",
+      "m-lit",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/pile.mjs",
+      "lbl",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/question.css",
+      "g-note",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/question.css",
+      "s0",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/question.css",
+      "t-bar",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/question.css",
+      "t-fig",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/question.css",
+      "t-word",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/question.mjs",
+      "s0",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/question.mjs",
+      "t-bar",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/question.mjs",
+      "t-fig",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/question.mjs",
+      "t-word",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/table.css",
+      "c-fig",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/table.css",
+      "c-owl",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/table.css",
+      "g",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/table.css",
+      "g-collect",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/table.css",
+      "m-back",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/table.css",
+      "m-front",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/table.css",
+      "st-b",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/table.css",
+      "w-play",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/table.mjs",
+      "c-fig",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/features/table/views/table.mjs",
+      "w-play",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/pages/document-head.mjs",
+      "no-js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/shared/flash-face.mjs",
+      "rk",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/styles/dialogs.css",
+      "no-js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/styles/page.css",
+      "g",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/styles/page.css",
+      "g-sheet",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudforest/styles/page.css",
+      "r-body",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/assets/drawings/bowl.svg",
+      "bowl-l",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/assets/drawings/bowl.svg",
+      "register-b",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/masthead/masthead-view.mjs",
+      "mh-home",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/masthead/masthead.css",
+      "mh-home",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/masthead/masthead.css",
+      "svc-head",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/phone-layers/phone-head.css",
+      "icon-btn",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/phone-layers/phone-head.css",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/brief-and-empty-areas.css",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/brief-and-empty-areas.css",
+      "ov-svc",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/brief-and-empty-areas.css",
+      "row-btn",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/brief-and-empty-areas.mjs",
+      "ov-head",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/brief-and-empty-areas.mjs",
+      "row-btn",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/comparison-table.css",
+      "cmp",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/comparison-table.css",
+      "cond",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/comparison-table.css",
+      "n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/comparison-table.css",
+      "num",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/comparison-table.mjs",
+      "cmp",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/overview.css",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/overview.css",
+      "ov-groups",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/overview.css",
+      "ov-grp",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/overview.css",
+      "ov-head",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/overview.css",
+      "ov-name",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/overview.css",
+      "ov-nm",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/overview.css",
+      "ov-svc",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/overview.mjs",
+      "ov-groups",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/overview.mjs",
+      "ov-grp",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/overview.mjs",
+      "ov-head",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/overview.mjs",
+      "ov-name",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/overview.mjs",
+      "ov-svc",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/panel.css",
+      "defs",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/panel.css",
+      "soup-svc",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/service-card.css",
+      "bowl-l",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/service-card.css",
+      "defs",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/service-card.css",
+      "dl",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/service-card.css",
+      "dw",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/service-card.css",
+      "repl",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/service-card.css",
+      "soup-svc",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/service-card.css",
+      "svc-head",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/service-card.mjs",
+      "bowl-l",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/service-card.mjs",
+      "defs",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/service-card.mjs",
+      "dw",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/service-card.mjs",
+      "repl",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/service-card.mjs",
+      "svc-head",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/side-column.css",
+      "aa-n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/side-column.css",
+      "cyc-mark",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/side-column.css",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/reference/views/side-column.mjs",
+      "cyc-mark",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search-result-group.mjs",
+      "cnt",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search-result-group.mjs",
+      "cyc-mark",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search-result-group.mjs",
+      "ra-n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search.css",
+      "cnt",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search.css",
+      "find-l",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search.css",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search.css",
+      "ov-def",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search.css",
+      "ov-former",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search.css",
+      "ov-name",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search.css",
+      "ov-svc",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search.css",
+      "ra-n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search.css",
+      "soup-svc",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search.mjs",
+      "find-l",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/features/search/views/search.mjs",
+      "repl",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/pages/page.mjs",
+      "icon-btn",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/styles/controls.css",
+      "icon-btn",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/styles/controls.css",
+      "row-btn",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/styles/layout.css",
+      "icon-btn",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/styles/layout.css",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/styles/layout.css",
+      "soup-svc",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/styles/page.motion.css",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsoup/styles/page.motion.css",
+      "register-b",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/app.mjs",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/assets/drawings/heron-asleep.svg",
+      "h-fold",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/assets/drawings/heron.svg",
+      "h-fold",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/assets/drawings/heron.svg",
+      "h-neck",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/features/masthead/masthead-view.mjs",
+      "mh-sun",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/features/register/views/entry-groups.css",
+      "plate-n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/features/register/views/entry-groups.css",
+      "sub-n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/features/register/views/entry-groups.mjs",
+      "plate-n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/features/register/views/entry-groups.mjs",
+      "sub-n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/features/register/views/entry-row.css",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/features/register/views/period-tiles.css",
+      "cell-n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/features/register/views/period-tiles.mjs",
+      "cell-n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/features/scene/views/motion.css",
+      "cell-n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/features/scene/views/motion.css",
+      "mh-sun",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/pages/page.mjs",
+      "sec-nnc",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/styles/page.css",
+      "cell-n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/styles/page.css",
+      "js",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "class-names",
+      "src/cloudsunset/styles/page.css",
+      "sub-n",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudballoon/styles/tokens.mjs",
+      "708 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudforest/config/table-layout.schema.json",
+      "1018 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudforest/engine/table-checkpoint.mjs",
+      "628 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudforest/engine/table.mjs",
+      "738 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudforest/features/setup/views/table-setup.css",
+      "588 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudforest/features/table/managers/table-layout.mjs",
+      "1008 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      "617 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudforest/features/table/managers/table-painting.mjs",
+      "699 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudforest/features/table/views/seat.css",
+      "710 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudforest/features/table/views/table.css",
+      "535 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudforest/pages.mjs",
+      "889 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudforest/styles/cloudforest.tokens.mjs",
+      "1550 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudsoup/pages.mjs",
+      "1932 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudsoup/styles/tokens.mjs",
+      "539 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "src/cloudsunset/styles/tokens.mjs",
+      "706 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudballoon/addresses/balloon-review.mjs",
+      "988 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudballoon/addresses/balloon.mjs",
+      "1816 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudforest/addresses/forest-board.mjs",
+      "660 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudforest/addresses/forest.mjs",
+      "4536 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/shared/addresses/registered.mjs",
+      "747 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudsoup/addresses/soup-layout.mjs",
+      "692 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudsoup/addresses/soup-sheet.mjs",
+      "714 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudsoup/addresses/soup.mjs",
+      "1390 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudsunset/addresses/sunset.mjs",
+      "1592 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudforest/addresses/windows.mjs",
+      "1657 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/e2e/lib/browser.mjs",
+      "864 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/e2e/lib/shards.mjs",
+      "565 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/shared/look/bar-above-windows.test.mjs",
+      "576 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/shared/look/component-inventory.test.mjs",
+      "506 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/shared/look/final-owner-cases.test.mjs",
+      "860 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/shared/look/source-link-measure.test.mjs",
+      "513 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/shared/presses/run.mjs",
+      "525 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudforest/table/cloudforest.test.mjs",
+      "1344 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudforest/table/flash-board.test.mjs",
+      "530 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudforest/table/forest-mend-results.test.mjs",
+      "817 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudforest/table/forest-mend.test.mjs",
+      "862 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudforest/table/light.test.mjs",
+      "840 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudforest/table/owner-remarks.test.mjs",
+      "1025 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudforest/table/rules-reading.test.mjs",
+      "676 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudforest/table/table-composition.test.mjs",
+      "779 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudforest/table/table-motion.test.mjs",
+      "903 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/browser/cloudforest/table/table-polish.test.mjs",
+      "721 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/runners/accept.mjs",
+      "791 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/addresses/visibility-registered.test.mjs",
+      "1434 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/addresses/visibility.test.mjs",
+      "1342 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/checks/package-test-suites.test.mjs",
+      "1037 lines",
+      "Existing suite combines the mandatory site entry and version-refusal proofs."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudballoon/draw-questions.test.mjs",
+      "532 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudballoon/page-build.build.mjs",
+      "975 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudballoon/page-view.test.mjs",
+      "619 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudballoon/quiz.test.mjs",
+      "703 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudballoon/startup.test.mjs",
+      "523 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/board-play.build.mjs",
+      "1882 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/browser-stores.test.mjs",
+      "1759 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/card-supply.test.mjs",
+      "615 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/collect-with-added-spares.json",
+      "588 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/game-collect.test.mjs",
+      "601 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/game-flash.test.mjs",
+      "1089 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/game-ladder.test.mjs",
+      "1099 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/game-last-card.test.mjs",
+      "1315 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/owner-table.test.mjs",
+      "748 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/pages.build.mjs",
+      "762 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/play-session.test.mjs",
+      "710 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/table-composition.test.mjs",
+      "1017 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/table-layout.test.mjs",
+      "637 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/table-play.test.mjs",
+      "690 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudforest/table-presentation.test.mjs",
+      "789 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudsoup/page-script.build.mjs",
+      "705 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudsoup/page.build.mjs",
+      "638 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudsoup/templates.test.mjs",
+      "560 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudsunset/adoption.build.mjs",
+      "681 lines",
+      "Existing site build cases include the assembled script address and copy spacing."
+    ],
+    [
+      "file-length",
+      "tests/unit/cloudsunset/page.build.mjs",
+      "1342 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/frames/compare-profiles.test.mjs",
+      "705 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "file-length",
+      "tests/unit/test/accept.test.mjs",
+      "1768 lines",
+      "Existing acceptance suite uses Plan A's unchanged runtime proof."
+    ],
+    [
+      "file-length",
+      "tests/unit/tests-lib/review-runners.test.mjs",
+      "669 lines",
+      "Existing suite is shorter after the outdated Plan A command case was removed."
+    ],
+    [
+      "file-length",
+      "tests/unit/tests-lib/shards.test.mjs",
+      "988 lines",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "leftovers",
+      "src/cloudforest/engine/questions/question-ledger.mjs",
+      "middle",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "leftovers",
+      "src/cloudforest/pages/rule-parameters.mjs",
+      "joker",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "leftovers",
+      "src/cloudforest/pages/table-reviews.mjs",
+      "when8",
+      "found by the parser reading; reordered by the source refactoring"
+    ],
+    [
+      "magic",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      ".body[35].declaration.body.body[19].body.body[16].consequent.body[0].declarations[0].init.left:0.12",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      ".body[35].declaration.body.body[19].body.body[16].consequent.body[0].declarations[0].init.right.left.left:0.42",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      ".body[41].declaration.body.body[10].argument.arguments[0].arguments[0].body.body[18].declarations[0].init.arguments[1].elements[1].properties[0].value:0.2",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      ".body[50].body.body[0].body.body[5].expression.arguments[1].elements[1].properties[1].value:0.5",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      ".body[51].body.body[0].argument.elements[1].properties[0].value:0.5",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "src/cloudforest/features/table/managers/table-motion.mjs",
+      ".body[51].body.body[0].argument.elements[2].properties[0].value:0.85",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/browser/cloudforest/addresses/forest-board.mjs",
+      ".body[31].declarations[0].init.body.body[18].consequent.body[14].expression.arguments[1].arguments[0].body.right:0.02",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/browser/cloudforest/addresses/forest.mjs",
+      ".body[127].declaration.declarations[0].init.body.body[14].expression.arguments[1].body.body[8].body.body[1].expression.arguments[0].left.right:0.1",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/browser/cloudforest/addresses/forest.mjs",
+      ".body[127].declaration.declarations[0].init.body.body[14].expression.arguments[1].body.body[8].body.body[1].expression.arguments[0].right.right:0.001",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/browser/cloudforest/addresses/forest.mjs",
+      ".body[127].declaration.declarations[0].init.body.body[8].expression.arguments[2].body.body[16].expression.arguments[1]:29000",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/browser/cloudforest/addresses/forest.mjs",
+      ".body[127].declaration.declarations[0].init.body.body[8].expression.arguments[2].body.body[8].declarations[0].init.properties[2].value:29000",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/browser/shared/look/visibility-gate.test.mjs",
+      ".body[36].expression.arguments[1].body.body[1].declarations[0].init.expressions[0].arguments[2]:8",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/browser/shared/look/visibility-gate.test.mjs",
+      ".body[36].expression.arguments[1].body.body[1].declarations[0].init.expressions[1].arguments[2]:8",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/browser/shared/look/visibility-gate.test.mjs",
+      ".body[36].expression.arguments[1].body.body[2].declarations[0].init.expressions[0].arguments[2]:8",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "magic",
+      "tests/browser/shared/look/visibility-gate.test.mjs",
+      ".body[36].expression.arguments[1].body.body[2].declarations[0].init.expressions[1].arguments[2]:24",
+      "found by the parser reading; named by the source refactoring"
+    ],
+    [
+      "names",
+      "tests/browser/shared/look/final-owner-cases.test.mjs",
+      "file or folder stop word",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudballoon/answers.test.mjs",
+      "tests/unit/cloudballoon/adapters",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudballoon/bundle.test.mjs",
+      "tests/unit/cloudballoon/pages",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudballoon/dialog-clock.test.mjs",
+      "tests/unit/cloudballoon/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudballoon/draw-questions.test.mjs",
+      "tests/unit/cloudballoon/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudballoon/evidence.test.mjs",
+      "tests/unit/cloudballoon/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudballoon/load-areas.test.mjs",
+      "tests/unit/cloudballoon/adapters",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudballoon/loading-line.test.mjs",
+      "tests/unit/cloudballoon/features",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudballoon/logo-replay.test.mjs",
+      "tests/unit/cloudballoon/features",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudballoon/question-parts.test.mjs",
+      "tests/unit/cloudballoon/adapters",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudballoon/question-sources.test.mjs",
+      "tests/unit/cloudballoon/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudballoon/rules.test.mjs",
+      "tests/unit/cloudballoon/pages",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudballoon/snapshot.test.mjs",
+      "tests/unit/cloudballoon/pages",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/accepted-owl.test.mjs",
+      "tests/unit/cloudforest/features/table/managers",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/answer-clock-signals.test.mjs",
+      "tests/unit/cloudforest/engine/games",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/answer-history.test.mjs",
+      "tests/unit/cloudforest/adapters",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/answers.test.mjs",
+      "tests/unit/cloudforest/adapters",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/card-deck.test.mjs",
+      "tests/unit/cloudforest/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/card-supply.test.mjs",
+      "tests/unit/cloudforest/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/creature-press.test.mjs",
+      "tests/unit/cloudforest/features/table/managers",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/draw-cards.test.mjs",
+      "tests/unit/cloudforest/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/hand-press.test.mjs",
+      "tests/unit/cloudforest/features/table/managers",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/laid-tilt.test.mjs",
+      "tests/unit/cloudforest/features/table/managers",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/last-card-effect.test.mjs",
+      "tests/unit/cloudforest/engine/games",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/manual-draw.test.mjs",
+      "tests/unit/cloudforest/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/page-data.test.mjs",
+      "tests/unit/cloudforest/pages",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/review-cases.test.mjs",
+      "tests/unit/cloudforest/pages",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/round-endings.test.mjs",
+      "tests/unit/cloudforest/engine/games",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/save-fingerprint.test.mjs",
+      "tests/unit/cloudforest/pages",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/settings.test.mjs",
+      "tests/unit/cloudforest/adapters",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/table-layout-schema.test.mjs",
+      "tests/unit/shared/build",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/table-motion.test.mjs",
+      "tests/unit/cloudforest/features",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/table-seats.test.mjs",
+      "tests/unit/cloudforest/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/table.test.mjs",
+      "tests/unit/cloudforest/engine/games",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/turn-light.test.mjs",
+      "tests/unit/cloudforest/features/table/managers",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/verdict-steps.test.mjs",
+      "tests/unit/cloudforest/engine/games",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudforest/winner-points.test.mjs",
+      "tests/unit/cloudforest/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudsoup/section-columns.test.mjs",
+      "tests/unit/cloudsoup/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudsoup/steps.test.mjs",
+      "tests/unit/cloudsoup/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudsunset/calendar-parameter.test.mjs",
+      "tests/unit/cloudsunset/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/cloudsunset/register-day.test.mjs",
+      "tests/unit/cloudsunset/engine",
+      "Existing source or test finding held for refactoring."
+    ],
+    [
+      "test-place",
+      "tests/unit/tests-lib/review-runners.test.mjs",
+      "tests/unit/shared/build",
+      "Existing source or test finding held for refactoring."
+    ]
+  ],
+  "unused": {
+    "exports": 5,
+    "files": 0,
+    "heldExports": [
+      [
+        "exports",
+        "src/cloudsoup/consts/record-kinds.mjs",
+        "SECTION_USE",
+        "Used locally; no consumer of the export. Remove the export during site refactoring."
+      ],
+      [
+        "exports",
+        "src/cloudsoup/consts/record-kinds.mjs",
+        "SECTION_ELSE",
+        "Used locally; no consumer of the export. Remove the export during site refactoring."
+      ],
+      [
+        "exports",
+        "src/cloudsoup/consts/record-kinds.mjs",
+        "LEVELS_OPEN",
+        "No consumer; remove during site refactoring."
+      ],
+      [
+        "exports",
+        "src/cloudsunset/pages/page-settings.mjs",
+        "ENTRY_ICONS",
+        "No consumer; remove during site refactoring."
+      ],
+      [
+        "exports",
+        "src/cloudsunset/pages/page-settings.mjs",
+        "RENAME_ANCHORS",
+        "No consumer; remove during site refactoring."
+      ],
+      [
+        "nsExports",
+        "src/cloudforest/pages/content.mjs",
+        "findQuestion",
+        "No consumer; remove during site refactoring."
+      ]
+    ],
+    "nsExports": 1
+  },
+  "words": [
+    "dealwon",
+    "dflt",
+    "dists",
+    "docpaths",
+    "fband",
+    "fside",
+    "gamedescription",
+    "goldd",
+    "gplate",
+    "gstate",
+    "longstem",
+    "metas",
+    "nocard",
+    "nofind",
+    "notime",
+    "picktwo",
+    "sentencepair",
+    "tframe",
+    "topbar",
+    "unrun",
+    "vmark",
+    "whatd",
+    "woodd"
+  ]
+}

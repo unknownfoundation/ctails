@@ -1,0 +1,15 @@
+// Each permitted source JSON path names its outside reader.
+export const SOURCE_JSON_READERS = Object.freeze({
+	"src/cloudforest/config/rules/collect.schema.json":
+		"src/cloudforest/pages/rules.mjs reads the collocated JSON Schema for the rule",
+	"src/cloudforest/config/rules/flash.schema.json":
+		"src/cloudforest/pages/rules.mjs reads the collocated JSON Schema for the rule",
+	"src/cloudforest/config/rules/ladder.schema.json":
+		"src/cloudforest/pages/rules.mjs reads the collocated JSON Schema for the rule",
+	"src/cloudforest/config/rules/last-card.schema.json":
+		"src/cloudforest/pages/rules.mjs reads the collocated JSON Schema for the rule",
+	"src/cloudforest/config/screen-classes.schema.json":
+		"src/cloudforest/pages/page-settings.mjs reads the JSON Schema for the settings",
+	"src/cloudforest/config/table-layout.schema.json":
+		"src/cloudforest/pages/page-settings.mjs reads the JSON Schema for the settings",
+});

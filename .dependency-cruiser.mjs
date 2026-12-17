@@ -1,0 +1,179 @@
+// Folder boundaries use the existing command-line callers and the product homes.
+import { readFileSync } from "node:fs";
+import { builtinModules } from "node:module";
+import { FAMILY_ENTRIES, SITES } from "./src/sites.mjs";
+
+const manifest = JSON.parse(
+	readFileSync(new URL("./package.json", import.meta.url), "utf8"),
+);
+const buildSource = "^src/[^/]+/(?:build|pages)/";
+const pinnedDevelopment = Object.entries(manifest.devDependencies ?? {})
+	.filter(
+		([name, version]) =>
+			/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(version) &&
+			!Object.hasOwn(manifest.dependencies ?? {}, name) &&
+			!Object.hasOwn(manifest.optionalDependencies ?? {}, name) &&
+			!Object.hasOwn(manifest.peerDependencies ?? {}, name),
+	)
+	.map(([name]) => RegExp.escape(name));
+const permittedBuildTarget = [
+	"^src/",
+	...(pinnedDevelopment.length
+		? ["^node_modules/(?:" + pinnedDevelopment.join("|") + ")(?:/|$)"]
+		: []),
+].join("|");
+const browserEntryPaths = [
+	...Object.values(SITES).flatMap(({ scripts }) => [
+		scripts?.entry,
+		scripts?.deferred?.entry,
+	]),
+	FAMILY_ENTRIES.partsLoader,
+	FAMILY_ENTRIES.soundPreference,
+	FAMILY_ENTRIES.pressSound,
+]
+	.filter(Boolean)
+	.map((path) => RegExp.escape(path))
+	.join("|");
+// Dependency Cruiser drops the protocol for built-ins that also have a bare name.
+const coreTargets = builtinModules.map(
+	(name) => "^" + RegExp.escape(name) + "$",
+);
+const scriptLayers = [
+	["shared"],
+	["build"],
+	["check"],
+	["run"],
+	["report", "release", "serve"],
+];
+const toolTestInputs = "[.]test[.]mjs$|/fixtures/|^scripts/shared/testing/";
+const products = ["cloudballoon", "cloudforest", "cloudsoup", "cloudsunset"];
+// Feature folders preserve the same roles as the original site-wide shelves.
+const views = [
+	"^src/[^/]+/(?:views/|features/[^/]+/(?:views/|[^/]+-view[.]mjs$))",
+	"^src/cloudforest/features/about/(?:about|face)[.]mjs$",
+	"^src/cloudforest/pages/(?:body-opening|document-close|document-head|foot|masthead)[.]mjs$",
+	"^src/(?:cloudballoon|cloudsoup|cloudsunset)/pages/page[.]mjs$",
+].join("|");
+const managers = [
+	"^src/[^/]+/(?:managers/|features/[^/]+/(?:managers/|[^/]+-manager[.]mjs$))",
+	"^src/cloudforest/features/about/about-sheet[.]mjs$",
+].join("|");
+const adapters =
+	"^src/[^/]+/(?:adapters/|features/[^/]+/(?:adapters/|[^/]+-adapter[.]mjs$))";
+export default {
+	forbidden: [
+		{
+			name: "no-circular",
+			severity: "error",
+			comment:
+				"Runtime imports must not make initialization depend on which module loads first.",
+			from: {},
+			to: { circular: true },
+		},
+		...scriptLayers.flatMap((layer, index) => {
+			const currentAndAbove = scriptLayers.slice(index).flat();
+			return layer.map((folder) => ({
+				name: "script-dependencies-point-down-from-" + folder,
+				severity: "error",
+				comment: "Shared code and lower tool layers are available to callers.",
+				from: { path: "^scripts/" + folder + "/", pathNot: toolTestInputs },
+				to: {
+					path:
+						"^scripts/(?:" +
+						currentAndAbove.filter((peer) => peer !== folder).join("|") +
+						")/",
+				},
+			}));
+		}),
+		...products.map((product) => ({
+			name: product + "-owns-its-source",
+			severity: "error",
+			comment:
+				"A product uses its own source and the family, not another product.",
+			from: { path: "^src/" + product + "/" },
+			to: {
+				path:
+					"^src/(?:" +
+					products.filter((other) => other !== product).join("|") +
+					")/",
+			},
+		})),
+		{
+			name: "family-does-not-use-products",
+			severity: "error",
+			comment: "Family resources remain usable by every product.",
+			from: { path: "^src/shared/" },
+			to: { path: "^src/(?:" + products.join("|") + ")/" },
+		},
+		{
+			name: "source-imports-stay-in-source",
+			severity: "error",
+			comment: "The product source owns its entire file dependency graph.",
+			from: { path: "^src/", pathNot: buildSource },
+			to: { pathNot: "^src/", dependencyTypesNot: ["core"] },
+		},
+		{
+			name: "source-build-imports-pinned-development-packages",
+			severity: "error",
+			comment: "Build source can import exact development dependencies.",
+			from: { path: buildSource },
+			to: { pathNot: permittedBuildTarget, dependencyTypesNot: ["core"] },
+		},
+		{
+			name: "browser-entries-reach-no-development-packages",
+			severity: "error",
+			comment:
+				"A browser entry and everything it reaches stay free of development dependencies.",
+			from: { path: "^(?:" + browserEntryPaths + ")$" },
+			to: { path: "^node_modules/", reachable: true },
+		},
+		{
+			name: "node-builtins-stay-in-build-code",
+			severity: "error",
+			comment: "Only the build trees may import the Node runtime.",
+			from: {
+				path: "^src/",
+				pathNot: "^src/(?:shared/build|(?:" + products.join("|") + ")/pages)/",
+			},
+			to: { dependencyTypes: ["core"] },
+		},
+		{
+			name: "browser-entries-do-not-reach-node-builtins",
+			severity: "error",
+			comment:
+				"A browser entry and its dependencies run without the Node runtime.",
+			from: { path: "^(?:" + browserEntryPaths + ")$" },
+			to: { path: coreTargets, reachable: true },
+		},
+		{
+			name: "view-does-not-use-manager",
+			severity: "error",
+			comment: "A view draws what its manager gives it; the manager decides.",
+			from: { path: views },
+			to: { path: managers },
+		},
+		{
+			name: "adapter-does-not-use-manager-or-view",
+			severity: "error",
+			comment:
+				"An adapter connects the engine to the browser for managers; it neither decides nor draws.",
+			from: { path: adapters },
+			to: { path: [managers, views].join("|") },
+		},
+		{
+			name: "engine-uses-engine-only",
+			severity: "error",
+			comment:
+				"Engine rules are pure: no manager, view or adapter reaches into them.",
+			from: { path: "^src/[^/]+/engine/" },
+			to: { path: [managers, views, adapters].join("|") },
+		},
+	],
+	options: {
+		doNotFollow: {
+			path: "^(?!(?:scripts|tests|src)(?:/|$))|(^|/)(?:node_modules|data|dist|docs|[.]tmp|coverage|[.]cache|[.]claude|[.]codex|[.]agents|[.]gemini|__pycache__)(?:/|$)",
+		},
+		baseline: { staleEntriesSeverity: "error" },
+		skipAnalysisNotInRules: true,
+	},
+};
