@@ -1,0 +1,183 @@
+// Every sound passes through the same gain and limiter so overlapping sounds do not clip.
+import {
+	buildSoundSynthesis,
+	MILLISECONDS_PER_SECOND,
+	SOUND_STRIKE,
+	SOUND_TAP,
+} from "./sound-synthesis.mjs";
+
+const SOUND_LIMITER_ATTACK = "--snd-lim-attack";
+const SOUND_LIMITER_RELEASE = "--snd-lim-release";
+
+const buildSoundLayers = (
+	{
+		startTone,
+		startNoise,
+		startSoftBurst,
+		startBar,
+		startTick,
+		startNotes,
+		startKnock,
+		startDeal,
+		startRain,
+		startHorn,
+	},
+	calculateDurationSeconds,
+	volume,
+) => {
+	return {
+		tone: (context, time, layer) => {
+			return startTone(context, time, {
+				from: layer.from,
+				to: layer.to,
+				peak: volume * layer.level,
+				decay: calculateDurationSeconds(layer.length),
+				attack: calculateDurationSeconds(SOUND_STRIKE),
+			});
+		},
+		noise: (context, time, layer) => {
+			return startNoise(context, time, {
+				duration: calculateDurationSeconds(layer.length),
+				frequency: layer.band,
+				quality: layer.quality,
+				peak: volume * layer.level,
+				sweepTo: layer.sweepTo,
+			});
+		},
+		soft: (context, time, layer) => {
+			return startSoftBurst(context, time, {
+				duration: calculateDurationSeconds(layer.length),
+				frequency: layer.band,
+				quality: layer.quality,
+				peak: volume * layer.level,
+			});
+		},
+		bar: (context, time, layer) => {
+			return startBar(context, time, {
+				frequency: layer.pitch,
+				level: layer.level,
+			});
+		},
+		tick: (context, time, layer) => {
+			return startTick(context, time, layer.pitch);
+		},
+		notes: (context, time, layer) => {
+			return startNotes(context, time, {
+				frequencies: layer.pitches,
+				level: layer.level,
+				step: layer.step,
+			});
+		},
+		knock: startKnock,
+		deal: startDeal,
+		rain: startRain,
+		horn: startHorn,
+	};
+};
+
+export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
+	const root = document.documentElement;
+	const { volume, sounds = {} } = settings;
+	const lengths = settings.lengths || {};
+	let audioContext = null,
+		masterGain = null;
+	const readSoundToken = (name) => {
+		return (
+			getComputedStyle(root).getPropertyValue(name).trim() ||
+			lengths[name] ||
+			""
+		);
+	};
+
+	const readDurationMilliseconds = (name) => {
+		const duration = readSoundToken(name);
+
+		return duration.endsWith("ms")
+			? parseFloat(duration)
+			: parseFloat(duration) * MILLISECONDS_PER_SECOND;
+	};
+
+	const calculateDurationSeconds = (name) => {
+		return readDurationMilliseconds(name) / MILLISECONDS_PER_SECOND;
+	};
+
+	const synthesis = buildSoundSynthesis(
+		settings,
+		calculateDurationSeconds,
+		() => masterGain,
+		synthesisInputs,
+	);
+	const scheduleLayerByKind = buildSoundLayers(
+		synthesis,
+		calculateDurationSeconds,
+		volume,
+	);
+
+	for (const [cue, layers] of Object.entries(sounds)) {
+		for (const { kind } of layers) {
+			if (!Object.hasOwn(scheduleLayerByKind, kind))
+				throw new Error(`Unknown sound layer kind "${kind}" in cue "${cue}"`);
+		}
+	}
+
+	const resolveAudioContext = () => {
+		const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+		if (!AudioContext) return null;
+		if (!audioContext) {
+			audioContext = new AudioContext();
+			const limiter = audioContext.createDynamicsCompressor();
+			limiter.threshold.value = settings.limiter.threshold;
+			limiter.knee.value = settings.limiter.knee;
+			limiter.ratio.value = settings.limiter.ratio;
+			limiter.attack.value = calculateDurationSeconds(SOUND_LIMITER_ATTACK);
+			limiter.release.value = calculateDurationSeconds(SOUND_LIMITER_RELEASE);
+			masterGain = audioContext.createGain();
+			masterGain.gain.value = 1;
+			masterGain.connect(limiter);
+			limiter.connect(audioContext.destination);
+		}
+		if (audioContext.state === "suspended") {
+			audioContext.resume().catch((error) => {
+				// biome-ignore lint/suspicious/noConsole: AudioContext resume failure explains why a selected cue is silent.
+				console.warn("Audio resume failed", error);
+			});
+		}
+
+		return audioContext;
+	};
+	// `after` (ms) lets a sound be laid along a motion, as the deal'layer flicks are along its cards
+	const startSoundCue = (name, after) => {
+		if (!Object.hasOwn(sounds, name))
+			throw new Error(`Unknown sound cue "${name}"`);
+		if (!isSoundOn()) return;
+
+		const context = resolveAudioContext();
+		if (!context) return;
+
+		const layers = sounds[name];
+
+		const time =
+			context.currentTime +
+			calculateDurationSeconds(SOUND_TAP) +
+			(after || 0) / MILLISECONDS_PER_SECOND;
+
+		for (const layer of layers)
+			scheduleLayerByKind[layer.kind](
+				context,
+				layer.after ? time + calculateDurationSeconds(layer.after) : time,
+				layer,
+			);
+	};
+
+	return {
+		play: startSoundCue,
+		wake: resolveAudioContext,
+		isAudioReady: () => {
+			return Boolean(audioContext);
+		},
+		isAudioRunning: () => {
+			return Boolean(audioContext) && audioContext.state === "running";
+		},
+	};
+};

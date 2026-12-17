@@ -1,0 +1,4 @@
+/* An anchor that is drawn as a button keeps the button’s own face. */
+a.action-button {
+	text-decoration: none;
+}
