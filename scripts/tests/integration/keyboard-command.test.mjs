@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import {
+	buildCheckFixtureTree,
+	runCheck,
+	stopFixtureTrees,
+} from "../../shared/testing/fixtures/check-tree.mjs";
+
+it("reports a keyboard finding through the process exit and summary", (t) => {
+	t.after(stopFixtureTrees);
+	const entry = "src/cloudballoon/quiz-page.mjs";
+	const root = buildCheckFixtureTree({
+		"src/shared/config/keyboard.json": {
+			keys: [{ keys: ["Escape"], action: "closeTopLayer" }],
+		},
+		"src/shared/keyboard/keyboard.mjs": "export function bindKeyboard() {}",
+		"src/cloudballoon/config/keyboard.json": { keys: [] },
+		"src/cloudballoon/pages/config.mjs": { scripts: { entry } },
+		"src/cloudballoon/adapters/core.mjs":
+			"export function initializeQuizPage() { if (!main) return false; return true; }",
+		[entry]:
+			"import { initializeQuizPage } from './adapters/core.mjs'; import { bindKeyboard } from '../shared/keyboard/keyboard.mjs'; export function startPage() { if (!initializeQuizPage()) bindKeyboard(); }",
+	});
+	const result = runCheck("keyboard", root, { args: ["cloudballoon"] });
+	assert.equal(result.code, 1, result.stderr || result.lines.join("\n"));
+	assert.equal(
+		result.last,
+		"keyboard: 1 key maps read, 3 script parts read, 1 finding in cloudballoon",
+	);
+});

@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import {
+	buildCheckFixtureTree,
+	runCheck,
+	stopFixtureTrees,
+} from "../../shared/testing/fixtures/check-tree.mjs";
+
+it("reads the physical source and test mirrors, skipping fixture and runner modules", (t) => {
+	t.after(stopFixtureTrees);
+	const logic = "export const read = () => true;";
+	const root = buildCheckFixtureTree({
+		"scripts/check/probe/probe.mjs": logic,
+		"scripts/check/probe/missing.mjs": logic,
+		"scripts/check/probe/build-finding-plants.mjs": logic,
+		"scripts/check/probe/fixtures/setup.mjs": logic,
+		"scripts/tests/integration/read.mjs": logic,
+		"scripts/tests/unit/check/probe/probe.test.mjs":
+			"import '../../../../check/probe/probe.mjs';",
+		"scripts/tests/unit/check/probe/fixtures/setup.test.mjs": logic,
+		"src/shared/lib/read.mjs": logic,
+		"tests/unit/shared/read.test.mjs":
+			"import '../../../src/shared/lib/read.mjs';",
+		"tests/unit/demo/absent.test.mjs": "import '../../../src/demo/absent.mjs';",
+	});
+	const result = runCheck("test-place", root);
+	assert.equal(result.code, 1, result.stderr);
+	assert.deepEqual(result.lines, [
+		"test-place: scripts/check/probe/missing.mjs: add the unit test scripts/tests/unit/check/probe/missing.test.mjs",
+		"test-place: 2 unit tests read, 1 unit tests with a directly identifiable source folder read, 1 unit tests without an identifiable source folder read, 1 mirrored unit tests read, 1 finding",
+	]);
+});

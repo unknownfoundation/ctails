@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { runSiteCommand } from "../../../../build/site/site.mjs";
+import { BUILD_STAGES } from "../../../../build/site/list-build-stages.mjs";
+
+it("selects the complete build and the default or requested assembly destination", () => {
+	const root = "/example";
+	const builds = [];
+	const outputs = [];
+	const lines = [];
+	const inputs = {
+		root,
+		workingFolder: "/",
+		build: (sourceRoot, stages) => builds.push([sourceRoot, stages]),
+		assemble: (sourceRoot, out) => outputs.push([sourceRoot, out]),
+		writeLine: (line) => lines.push(line),
+		writeProblem: (line) => assert.fail(line),
+	};
+	assert.equal(runSiteCommand(["--build"], inputs), 0);
+	assert.equal(runSiteCommand([], inputs), 0);
+	assert.equal(runSiteCommand(["--out=preview"], inputs), 0);
+	assert.deepEqual(builds, [[root, BUILD_STAGES]]);
+	assert.deepEqual(outputs, [
+		[root, "example/dist"],
+		[root, "preview"],
+	]);
+	assert.equal(lines.length, 3);
+});
+
+it("reports bad arguments and an assembly failure with different exits", () => {
+	const problems = [];
+	const inputs = {
+		assemble: () => {
+			throw Error("the destination is locked");
+		},
+		build: () => assert.fail("an export must not run a product build"),
+		writeLine: (line) => assert.fail(line),
+		writeProblem: (line) => problems.push(line),
+	};
+
+	assert.equal(runSiteCommand(["--out="], inputs), 2);
+	assert.equal(runSiteCommand(["--out=preview"], inputs), 1);
+	assert.match(problems[0], /^usage: /);
+	assert.equal(problems[1], "site: the destination is locked");
+});
