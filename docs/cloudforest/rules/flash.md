@@ -36,7 +36,7 @@ Opening Rules holds both clocks. Back returns directly to play. End game on the 
 
 These values come from the product’s rules configuration.
 
-<!-- Written by scripts/generate/rules.mjs from config/rules/flash.json; not edited by hand. -->
+<!-- Written by scripts/generate/build-rules-documents.mjs from config/rules/flash.mjs; not edited by hand. -->
 
 | Key | Value |
 |---|---|

@@ -29,7 +29,7 @@ Use these terms for the same controls, states and actions across products. The n
 
 ## Family Parts
 
-The [Design System](../family/ui-design-system.html#components) shows where each of these parts appears.
+The Design System shows where each of these parts appears.
 
 | Term | Meaning |
 |---|---|
@@ -37,7 +37,6 @@ The [Design System](../family/ui-design-system.html#components) shows where each
 | `fam` | The bar's classes and custom properties (`.fam-item`, `--fam-bg`). |
 | `focus-ring` | The ring for the keyboard alone, and the focus a script hands back without it. |
 | `letter-tile` | Tile with the first letter of a service that has no assigned AWS icon. |
-| `modal-layer` | Dialog or sheet that holds focus and makes the page beneath it inert. |
 | `motion` | The family's shared keyframes. |
 | `notice` | The notice that progress cannot be kept, and the setup's list. |
 | `status-marks` | Shared styles for verdict and service status marks. |
@@ -54,7 +53,9 @@ These terms describe what pages read or display.
 | field reference | Product, record path and field location that identify a displayed value. |
 | part | Named piece of data a page loads on request. |
 | pointer | A reference to a field in a card that supports a record. |
+| product | The identifier of one of the four products in tool code, such as `cloudsoup`. |
 | register | Cloud Sunset’s ordered list of retirement and rename records. |
+| site | The assembled pages and resources a reader opens. Prose uses site for the reader's view of each product. |
 | size | A length the page offers from the eligible pool and the product rules. |
 | supplement | A separately registered record that supplies a field to a page. |
 | thread | The lines of the cards a record's pointers lead to. |

@@ -1,10 +1,10 @@
-<!-- Written by scripts/generate/docs.mjs from pages.json; not edited by hand. -->
+<!-- Written by scripts/generate/docs.mjs from pages.mjs; not edited by hand. -->
 
 # States
 
 Open a registered address to select a page state. The [frame cases](cases.md#frames) show which addresses the default frame comparison opens.
 
-The date dial accepts a month as `<year>-<month>`. The [page registry](../../src/apps/cloudsunset/pages.json) holds the exact fixture months.
+The date dial accepts a month as `<year>-<month>`. The [page registry](../../src/cloudsunset/pages.mjs) holds the exact fixture months.
 
 ## The List
 

@@ -1,4 +1,4 @@
-<!-- Written by scripts/generate/docs.mjs from pages.json; not edited by hand. -->
+<!-- Written by scripts/generate/docs.mjs from pages.mjs; not edited by hand. -->
 
 # States
 
@@ -6,7 +6,7 @@ Open a registered address to select a page state. The [frame cases](cases.md#fra
 
 ## The Site's Address
 
-The overview of the area `config/site.json` names (Storage), the same overview as that area's own page, built at the site's address.
+The overview of the area `config/site.mjs` names (Storage), the same overview as that area's own page, built at the site's address.
 
 `cloudsoup/index.html`
 
