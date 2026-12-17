@@ -1,136 +1,471 @@
 // Exercise Forest’s pause, resume and visibility handlers for live and review tables.
-import assert from 'node:assert/strict';
-import { focusAfterTableAction } from '../../../src/apps/cloudforest/features/table-focus.mjs';
-import { EventEmitter } from 'node:events';
-import { readFileSync } from 'node:fs';
-import { describe, it } from 'node:test';
-import { runInNewContext } from 'node:vm';
-
-const features = new URL('../../../src/apps/cloudforest/features/', import.meta.url);
-const scripts = ['pause', 'dialogs', 'play-table', 'play-question'].map(name =>
-  readFileSync(new URL(name + '.js', features), 'utf8')).join('\n');
+import { runForestModules } from "./module-probe.mjs";
+// The VM probes exercise these modules with browser doubles.
+import "../../../src/cloudforest/features/about/about-sheet.mjs";
+import "../../../src/cloudforest/features/table/managers/focus.mjs";
+import "../../../src/cloudforest/features/table/managers/pause.mjs";
+import "../../../src/cloudforest/features/table/managers/question-window.mjs";
+import "../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
+import "../../../src/cloudforest/features/table/managers/table-leaving.mjs";
+import "../../../src/cloudforest/features/table/managers/table-opening.mjs";
+import "../../../src/cloudforest/features/table/managers/table-painting.mjs";
+import "../../../src/cloudforest/features/table/managers/table-session-actions.mjs";
+import assert from "node:assert/strict";
+import { RULES_DEPARTURE } from "../../../src/cloudforest/board-page.mjs";
+import { focusAfterTableAction } from "../../../src/cloudforest/features/table/managers/table-focus.mjs";
+import { EventEmitter } from "node:events";
+import { describe, it } from "node:test";
+import { setImmediate } from "node:timers/promises";
 
 function element(dataset = {}) {
-  const events = new EventEmitter();
-  return { dataset, addEventListener: events.on.bind(events), dispatch: events.emit.bind(events) };
+	const events = new EventEmitter();
+	return {
+		dataset,
+		addEventListener: events.on.bind(events),
+		dispatch: events.emit.bind(events),
+	};
 }
 
-function question(playing) {
-  const d = element();
-  const table = element({ game: 'ladder', gstate: 'question' });
-  const rules = element();
-  const nodes = { dim: element(), rules, clear:element() };
-  d.documentElement = {classList:{replace(){}}};
-  d.getElementById = id => nodes[id];
-  const noop = () => {};
-  runInNewContext(scripts, {
-    onKey: noop, observeKeyboardInput:noop, LEAVE_DIALOG:'#leave',PAUSE_ART:'.pause-art', playing, d, table, motionBusy:false,window: element(), narrow: element(), main: { dataset: { screen: 'play' } },
-    GAME_LAST_CARD:'last-card',lastCardGame: {}, collect: {}, ladder: {}, flash: {},
-    $: () => null, $$: () => [],
-    COVER_PAUSED: 'paused', HAND_TOGGLE:'.hand-toggle', STATE_QUESTION: 'question', PAUSE_CONTROLS: '#pause',
-    RULES_OPEN:'rules-open', PAUSE_RULES:'[data-paused-tool="rules"]', RESUME_CONTROL:'[data-go="resume"]', CRITTER: '.critter', DECK_STACK: '.deck', END_GAME: 'over', PAUSE_END:'[data-paused-tool=end]', reviewSetup: false,
-    bindReadingSheet:noop, soundOn: false, pausedIs: noop, release: noop, giveBack: noop, rememberTableFocus: noop,
-    showGameProblem(error) { throw error; },
-  });
-  return { d, table, rules };
+function question(playing, { history, notices, warnings } = {}) {
+	const pageDocument = element();
+	const pageWindow = { ...element(), history };
+	const table = element({ game: "ladder", gstate: "question" });
+	const rules = element();
+	const nodes = { dim: element(), rules, clear: element() };
+	pageDocument.documentElement = { classList: { replace() {} } };
+	pageDocument.getElementById = (id) => nodes[id];
+	const noop = () => {};
+	runForestModules(
+		[
+			"features/table/managers/pause.mjs",
+			"features/about/about-sheet.mjs",
+			"features/table/managers/table-opening.mjs",
+			"features/table/managers/table-session-actions.mjs",
+			"features/table/managers/table-painting.mjs",
+			"features/table/managers/table-leaving.mjs",
+			"features/table/managers/table-control-routing.mjs",
+			"features/table/managers/question-window.mjs",
+		],
+		"",
+		{
+			registerKeyAction: noop,
+			observeKeyboardInput: noop,
+			LEAVE_DIALOG: "#leave",
+			PAUSE_ART: ".pause-art",
+			playing,
+			pageDocument,
+			table,
+			motionBusy: false,
+			window: pageWindow,
+			RULES_DEPARTURE,
+			narrow: element(),
+			main: { dataset: { screen: "play" } },
+			GAME_LAST_CARD: "last-card",
+			lastCardGame: {},
+			collect: {},
+			ladder: {},
+			flash: {},
+			$: () => null,
+			$$: () => [],
+			COVER_PAUSED: "paused",
+			HAND_TOGGLE: ".hand-toggle",
+			STATE_QUESTION: "question",
+			PAUSE_CONTROLS: "#pause",
+			RULES_OPEN: "rules-open",
+			PAUSE_RULES: '[data-paused-tool="rules"]',
+			RESUME_CONTROL: '[data-go="resume"]',
+			CRITTER: ".critter",
+			DECK_STACK: ".deck",
+			END_GAME: "over",
+			PAUSE_END: "[data-paused-tool=end]",
+			reviewSetup: false,
+			bindReadingSheet: noop,
+			soundOn: false,
+			pausedIs: noop,
+			release: noop,
+			applyFocusReturn: noop,
+			rememberTableFocus: noop,
+			console: {
+				warn(...warning) {
+					warnings?.push(warning);
+				},
+			},
+			showGameProblem(error) {
+				if (!notices) throw error;
+				notices.push(error);
+			},
+		},
+	);
+	return { pageDocument, pageWindow, table, rules };
 }
 
 function liveTable(covers = []) {
-  const sent = [];
-  const actions = ['pause', 'resume', 'hide', 'visible'].map(type => ({ type }));
-  const playing = { table: { covers }, actions: () => actions, async send(action) { sent.push(action.type); },
-    async visibility(hidden) { sent.push(hidden); } };
-  return { ...question(playing), sent };
+	const sent = [];
+	const actions = ["pause", "resume", "hide", "visible"].map((type) => ({
+		type,
+	}));
+	const playing = {
+		table: { covers },
+		actions: () => actions,
+		async send(action) {
+			sent.push(action.type);
+		},
+		async visibility(hidden) {
+			sent.push(hidden);
+		},
+	};
+	return { ...question(playing), sent };
 }
 
-describe('Forest pause controls', () => {
-  it('sends Pause and then Play on from the table button to the live game', () => {
-    const covers = [];
-    const { d, table, sent } = liveTable(covers);
-    const button = { matches: selector => selector === '#pause', closest: () => null };
-    const click = { target: { closest: selector => selector.startsWith('.c-dialog') || selector === '#family-notices' ? null : button }, stopImmediatePropagation() {}, preventDefault() {} };
-    d.dispatch('click', click);
-    assert.deepEqual(sent, ['pause']);
-    covers.push('pause');
-    table.dataset.cover = 'paused';
-    d.dispatch('click', click);
-    assert.deepEqual(sent, ['pause', 'resume']);
-  });
+describe("Forest pause controls", () => {
+	for (const firstReleased of ["away", "sleep"])
+		it(
+			"keeps End game disabled while Pause is interrupted, releasing " +
+				firstReleased +
+				" first",
+			async () => {
+				const covers = ["pause", "away", "sleep"];
+				const position = { covers, seed: 1, completedTurns: 0 };
+				const noop = () => {};
+				const endingFocus = [];
+				const endGame = { disabled: false };
+				const leave = {
+					addEventListener: noop,
+					querySelector: () => ({}),
+					showModal() {
+						this.open = true;
+					},
+					open: false,
+				};
+				const nodes = { leave, "leave-owl": {} };
+				const elements = {
+					"#cover": { addEventListener: noop, removeAttribute: noop },
+					"[data-paused-tool=end]": endGame,
+					".pause-reason": { dataset: {} },
+					".pause-art": { dataset: {} },
+					".pause-bubble": {},
+				};
+				const { paintPlayCover, confirmEndGame } = runForestModules(
+					["features/table/managers/pause.mjs"],
+					"bindPauseCover(); ({ paintPlayCover, confirmEndGame })",
+					{
+						playing: {
+							table: position,
+							actions: () => [{ type: "abandon" }],
+						},
+						ABANDON: "abandon",
+						PLAY_COVER: "#cover",
+						PAUSE_END: "[data-paused-tool=end]",
+						PAUSE_ART: ".pause-art",
+						COVER_PAUSED: "paused",
+						COVER_SLEPT: "slept",
+						pauseShown: true,
+						pageDocument: { getElementById: (id) => nodes[id] },
+						$: (selector) => elements[selector],
+						table: { dataset: {}, removeAttribute: noop },
+						window: { history: {}, clearTimeout: noop },
+						gameData: {
+							shared: { owlVariants: { "cover.leave": ["End game?"] } },
+						},
+						word: String,
+						pausedIs: noop,
+						holdTable: noop,
+						rememberEndingFocus: (control) => endingFocus.push(control),
+						applyFocusReturn: noop,
+						updatePlayWake: noop,
+					},
+					{ skipInitializers: ["features/table/managers/pause.mjs"] },
+				);
+				for (const cover of ["away", "sleep"]) {
+					position.covers = [cover];
+					await paintPlayCover(position);
+					assert.equal(endGame.disabled, false, cover);
+				}
+				for (const reasons of [
+					covers,
+					covers.filter((cover) => cover !== firstReleased),
+				]) {
+					position.covers = reasons;
+					await paintPlayCover(position);
+					assert.equal(endGame.disabled, true, reasons.join("+"));
+					await confirmEndGame();
+					assert.equal(leave.open, false, reasons.join("+"));
+					assert.equal(endingFocus.length, 0, reasons.join("+"));
+				}
+				position.covers = ["pause"];
+				await paintPlayCover(position);
+				assert.equal(endGame.disabled, false, "plain Pause");
+				await confirmEndGame();
+				assert.equal(leave.open, true);
+				assert.equal(endingFocus.length, 1);
+			},
+		);
 
-  it('AF.04 hands hiding and returning to the tab to the live game', () => {
-    const { d, table, sent } = liveTable();
-    d.hidden = true;
-    d.dispatch('visibilitychange');
-    assert.deepEqual(sent, [true]);
-    assert.equal(table.dataset.cover, undefined);
-    d.hidden = false;
-    d.dispatch('visibilitychange');
-    assert.deepEqual(sent, [true, false]);
-  });
+	it("sends Pause and then Play on from the table button to the live game", () => {
+		const covers = [];
+		const { pageDocument, table, sent } = liveTable(covers);
+		const button = {
+			matches: (selector) => selector === "#pause",
+			closest: () => null,
+		};
+		const click = {
+			target: {
+				closest: (selector) =>
+					selector.startsWith(".c-dialog") || selector === "#page-notices"
+						? null
+						: button,
+			},
+			stopImmediatePropagation() {},
+			preventDefault() {},
+		};
+		pageDocument.dispatch("click", click);
+		assert.deepEqual(sent, ["pause"]);
+		covers.push("pause");
+		table.dataset.cover = "paused";
+		pageDocument.dispatch("click", click);
+		assert.deepEqual(sent, ["pause", "resume"]);
+	});
 
-  it('hands focus back to the same card when the pause button takes focus and the card remounts',()=>{
-    const selector='.hand > li';
-    const card=id=>({dataset:{},checkVisibility:()=>true,matches:()=>false,hasAttribute:()=>true,
-      closest:key=>key===selector ? {dataset:{card:id}} : null,focus(){d.activeElement=this;},scrollIntoView() {}});
-    const first=card('first'), replacement=card('first'), second=card('second');
-    const pause={closest:()=>pause};
-    const d={activeElement:first};
-    const run=runInNewContext(readFileSync(new URL('focus.js',features),'utf8')+'\n({recordPointerPause,rememberTableFocus,restoreTableFocus})',{
-      d,questionWindow:null,table:{dataset:{}},HAND_LI:selector,END_GAME:'over',QUESTION_CONTROLS:'button,a[href]',
-      $$:()=>[second,replacement],narrow:{matches:false},pauseB:pause
-    });
-    run.recordPointerPause({target:pause});
-    d.activeElement=pause;
-    run.rememberTableFocus(pause,{detail:1});
-    run.restoreTableFocus();
-    assert.equal(d.activeElement,replacement);
-  });
+	it("AF.04 hands hiding and returning to the tab to the live game", () => {
+		const { pageDocument, table, sent } = liveTable();
+		pageDocument.hidden = true;
+		pageDocument.dispatch("visibilitychange");
+		assert.deepEqual(sent, [true]);
+		assert.equal(table.dataset.cover, undefined);
+		pageDocument.hidden = false;
+		pageDocument.dispatch("visibilitychange");
+		assert.deepEqual(sent, [true, false]);
+	});
 
-  for (const remembered of ['pause button','remounted card','missing card']) {
-    it('Play on during a deal restores visible focus after a pause on the '+remembered,async()=>{
-      const d=new EventTarget();
-      d.body={};
-      const table={ownerDocument:d,dataset:{},querySelector:()=>null};
-      const hand='.hand > li';
-      function button(id) {
-        const row=id && {dataset:{card:id}};
-        return {dataset:{},visible:true,closest:selector=>selector==='#table'?table:
-          [hand,'[data-card]'].includes(selector)?row:null,
-          checkVisibility(){return this.visible;},matches:selector=>selector.includes('button'),
-          hasAttribute:()=>true,focus(){d.activeElement=this;},scrollIntoView(){}};
-      }
-      const pause=button(),first=button('first'),old=button('second'),second=button('second');
-      const mounted=remembered==='missing card'?[first]:[first,second];
-      table.querySelectorAll=()=>mounted;
-      d.getElementById=id=>id==='draw-card'?null:pause;
-      const scene={moves:[],cues:[],focus:'first'};
-      const paint=runInNewContext(['focus','play-table'].map(name=>
-        readFileSync(new URL(name+'.js',features),'utf8')).join('\n')+`
+	for (const event of ["resume", "pageshow", "visibilitychange"]) {
+		for (const refusesHistory of [false, true]) {
+			it(
+				"on " +
+					event +
+					(refusesHistory
+						? ", warns once without showing a notice when return from Rules is refused"
+						: ", resumes the table on return from Rules"),
+				async () => {
+					const tableId = "table";
+					const refusal = new DOMException("History refused", "SecurityError");
+					const history = {
+						state: { [RULES_DEPARTURE]: tableId, preserved: true },
+						replaceState(state) {
+							if (refusesHistory) throw refusal;
+							this.state = { ...state };
+						},
+					};
+					const sent = [];
+					const notices = [];
+					const warnings = [];
+					const playing = {
+						table: { tableId, covers: ["pause"] },
+						actions: () => [{ type: "wake" }, { type: "resume" }],
+						async send(action) {
+							sent.push(action.type);
+						},
+						async visibility(hidden) {
+							sent.push(hidden);
+						},
+					};
+					const { pageDocument, pageWindow } = question(playing, {
+						history,
+						notices,
+						warnings,
+					});
+					pageDocument.hidden = false;
+					if (event === "pageshow")
+						pageWindow.dispatch(event, { persisted: true });
+					else pageDocument.dispatch(event);
+					await setImmediate();
+					assert.deepEqual(notices, []);
+					assert.deepEqual(
+						warnings,
+						refusesHistory
+							? [["Could not resume the table after Rules", refusal]]
+							: [],
+					);
+					const beforeResume = event === "resume" ? "wake" : false;
+					assert.deepEqual(
+						sent,
+						refusesHistory ? [beforeResume] : [beforeResume, "resume"],
+					);
+					assert.deepEqual(
+						history.state,
+						refusesHistory
+							? { [RULES_DEPARTURE]: tableId, preserved: true }
+							: { preserved: true },
+					);
+				},
+			);
+		}
+	}
+
+	it("hands focus back to the same card when the pause button takes focus and the card remounts", () => {
+		const selector = ".hand > li";
+		const card = (id) => ({
+			dataset: {},
+			checkVisibility: () => true,
+			matches: () => false,
+			hasAttribute: () => true,
+			closest: (key) => (key === selector ? { dataset: { card: id } } : null),
+			focus() {
+				pageDocument.activeElement = this;
+			},
+			scrollIntoView() {},
+		});
+		const first = card("first"),
+			replacement = card("first"),
+			second = card("second");
+		const pause = { closest: () => pause };
+		const pageDocument = { activeElement: first };
+		const run = runForestModules(
+			["features/table/managers/focus.mjs"],
+			"\n({recordPointerPause,rememberTableFocus,restoreTableFocus})",
+			{
+				pageDocument,
+				questionWindow: null,
+				table: { dataset: {} },
+				HAND_CARD_ITEM: selector,
+				END_GAME: "over",
+				QUESTION_CONTROLS: "button,a[href]",
+				$$: () => [second, replacement],
+				narrow: { matches: false },
+				tablePauseButton: pause,
+			},
+		);
+		run.recordPointerPause({ target: pause });
+		pageDocument.activeElement = pause;
+		run.rememberTableFocus(pause, { detail: 1 });
+		run.restoreTableFocus();
+		assert.equal(pageDocument.activeElement, replacement);
+	});
+
+	for (const remembered of ["pause button", "remounted card", "missing card"]) {
+		it(
+			"Play on during a deal restores visible focus after a pause on the " +
+				remembered,
+			async () => {
+				const pageDocument = new EventTarget();
+				pageDocument.body = {};
+				const table = {
+					ownerDocument: pageDocument,
+					dataset: {},
+					querySelector: () => null,
+				};
+				const hand = ".hand > li";
+				function button(id) {
+					const row = id && { dataset: { card: id } };
+					return {
+						dataset: {},
+						visible: true,
+						closest: (selector) =>
+							selector === "#table"
+								? table
+								: [hand, "[data-card]"].includes(selector)
+									? row
+									: null,
+						checkVisibility() {
+							return this.visible;
+						},
+						matches: (selector) => selector.includes("button"),
+						hasAttribute: () => true,
+						focus() {
+							pageDocument.activeElement = this;
+						},
+						scrollIntoView() {},
+					};
+				}
+				const pause = button(),
+					first = button("first"),
+					old = button("second"),
+					second = button("second");
+				const mounted =
+					remembered === "missing card" ? [first] : [first, second];
+				table.querySelectorAll = () => mounted;
+				pageDocument.getElementById = (id) =>
+					id === "draw-card" ? null : pause;
+				const scene = { moves: [], cues: [], focus: "first" };
+				const paint = runForestModules(
+					[
+						"features/table/managers/focus.mjs",
+						"features/table/managers/table-opening.mjs",
+						"features/table/managers/table-session-actions.mjs",
+						"features/table/managers/table-painting.mjs",
+						"features/table/managers/table-leaving.mjs",
+					],
+					`
         readScene=()=>scene;
-        ({rememberTableFocus,paintPlaying})`,{
-        d,table,scene,window:Object.assign(new EventTarget(),{ForestBoards:{focusAfterTableAction}}),
-        narrow:new EventTarget(),pauseB:pause,HAND_LI:hand,QUESTION_CONTROLS:'button,a[href]',
-        PICK:'.pick',DRAW_CARD:'draw-card',PAGE_HEADING:'h1',SUITS_BUTTON:'.suits button',
-        COVER_ACTIONS:['pause','resume'],RESUMED:'resumed',motionBusy:true,soundOn:false,
-        $$:()=>mounted,mover:()=>table,questionWindow:{hidden:true},freezeTableMotion(){},
-        paintPlayCover(t){table.dataset.cover=t.covers[0]??'';d.activeElement=t.covers.length?cover:d.body;},
-      });
-      const cover=button(),position={game:'last-card',phase:'choose',rules:{game:{handSize:6}}};
-      d.activeElement=remembered==='pause button'?pause:old;
-      paint.rememberTableFocus(pause);
-      await paint.paintPlaying({...position,covers:['pause']},[{type:'covered'}],'pause');
-      assert.equal(d.activeElement,cover);
-      old.visible=false;
-      await paint.paintPlaying({...position,covers:[]},[{type:'resumed'}],'resume');
-      assert.equal(d.activeElement,remembered==='pause button'?pause:remembered==='missing card'?first:second);
-      assert.ok(d.activeElement.checkVisibility());
-    });
-  }
+        ({rememberTableFocus,paintPlaying})`,
+					{
+						pageDocument,
+						table,
+						scene,
+						window: Object.assign(new EventTarget(), {
+							CTales: { forestBoards: { focusAfterTableAction } },
+						}),
+						narrow: new EventTarget(),
+						tablePauseButton: pause,
+						HAND_CARD_ITEM: hand,
+						QUESTION_CONTROLS: "button,a[href]",
+						PICK: ".pick",
+						DRAW_CARD: "draw-card",
+						PAGE_HEADING: "h1",
+						SUITS_BUTTON: ".suits button",
+						COVER_ACTIONS: ["pause", "resume"],
+						RESUMED: "resumed",
+						motionBusy: true,
+						soundOn: false,
+						$$: () => mounted,
+						mover: () => table,
+						questionWindow: { hidden: true },
+						freezeTableMotion() {},
+						paintPlayCover(t) {
+							table.dataset.cover = t.covers[0] ?? "";
+							pageDocument.activeElement = t.covers.length
+								? cover
+								: pageDocument.body;
+						},
+					},
+				);
+				const cover = button(),
+					position = {
+						game: "last-card",
+						phase: "choose",
+						rules: { game: { handSize: 6 } },
+					};
+				pageDocument.activeElement =
+					remembered === "pause button" ? pause : old;
+				paint.rememberTableFocus(pause);
+				await paint.paintPlaying(
+					{ ...position, covers: ["pause"] },
+					[{ type: "covered" }],
+					"pause",
+				);
+				assert.equal(pageDocument.activeElement, cover);
+				old.visible = false;
+				await paint.paintPlaying(
+					{ ...position, covers: [] },
+					[{ type: "resumed" }],
+					"resume",
+				);
+				assert.equal(
+					pageDocument.activeElement,
+					remembered === "pause button"
+						? pause
+						: remembered === "missing card"
+							? first
+							: second,
+				);
+				assert.ok(pageDocument.activeElement.checkVisibility());
+			},
+		);
+	}
 
-  it('leaves the table unchanged when a tab has no game to pause', () => {
-    const { d, table } = question(null);
-    d.hidden = true;
-    d.dispatch('visibilitychange');
-    assert.equal(table.dataset.cover, undefined);
-  });
+	it("leaves the table unchanged when a tab has no game to pause", () => {
+		const { pageDocument, table } = question(null);
+		pageDocument.hidden = true;
+		pageDocument.dispatch("visibilitychange");
+		assert.equal(table.dataset.cover, undefined);
+	});
 });

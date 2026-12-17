@@ -1,12 +1,21 @@
 // Exercise the table as it is presented to a player.
-import {sceneOf} from '../../../src/apps/cloudforest/lib/table-scene.mjs';
-import {ruleBook} from '../../../src/apps/cloudforest/build/page-data.mjs';
-import {collect} from '../../../src/apps/cloudforest/lib/game-collect.mjs';
-import {flash} from '../../../src/apps/cloudforest/lib/game-flash.mjs';
-import {ladder} from '../../../src/apps/cloudforest/lib/game-ladder.mjs';
-import {lastCardGame} from '../../../src/apps/cloudforest/lib/game-last-card.mjs';
+import { initializePageInputs } from "../../../src/cloudforest/pages/page-inputs.mjs";
+import { buildScene as sceneOf } from "../../../src/cloudforest/features/table/managers/table-scene.mjs";
+import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
+import { collectGame as collect } from "../../../src/cloudforest/engine/games/game-collect.mjs";
+import { flashGame as flash } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
+import { ladderGame as ladder } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
+import { lastCardGame } from "../../../src/cloudforest/engine/games/scheduled-rules.mjs";
 
-export function tableSceneFor(table,actions=[],events=[]){
-  const rule=[lastCardGame,ladder,collect,flash].find(game=>game.id===table.game);
-  return sceneOf(table,events,{actions,rule,variants:ruleBook.shared.owlVariants});
+initializePageInputs();
+
+export function tableSceneFor(table, actions = [], events = []) {
+	const rule = [lastCardGame, ladder, collect, flash].find(
+		(game) => game.id === table.game,
+	);
+	return sceneOf(table, events, {
+		actions,
+		rule,
+		variants: ruleBook.shared.owlVariants,
+	});
 }

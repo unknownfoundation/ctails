@@ -1,0 +1,228 @@
+// The sound boundary handles browser resume refusals and keeps scheduling allowed cues.
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { buildSoundPlayer } from "../../../../src/shared/sound/build-sound-player.mjs";
+
+const openSoundPlayer = (test, resume, playback = {}) => {
+	const toneStarts = [];
+	const noiseStarts = [];
+	const connections = [];
+	const audioParameter = () => ({
+		setValueAtTime() {},
+		exponentialRampToValueAtTime() {},
+	});
+	const limiter = {
+		threshold: {},
+		knee: {},
+		ratio: {},
+		attack: {},
+		release: {},
+		connect: (node) => connections.push(["limiter", node]),
+	};
+	const gain = {
+		gain: audioParameter(),
+		connect: (node) => connections.push(["gain", node]),
+	};
+	class AudioContext {
+		currentTime = 2;
+		state = "suspended";
+		destination = {};
+		sampleRate = 16;
+		resume = resume;
+		createDynamicsCompressor() {
+			return limiter;
+		}
+		createGain() {
+			return gain;
+		}
+		createOscillator() {
+			return {
+				frequency: audioParameter(),
+				connect() {},
+				start: (at) => toneStarts.push(at),
+				stop() {},
+			};
+		}
+		createBuffer(_channels, frames) {
+			return { getChannelData: () => new Float32Array(frames) };
+		}
+		createBufferSource() {
+			return {
+				connect: () => {},
+				start: (at) => noiseStarts.push(at),
+				stop: () => {},
+			};
+		}
+		createBiquadFilter() {
+			return { frequency: audioParameter(), Q: {}, connect: () => {} };
+		}
+	}
+	const browser = {
+		window: playback.hasAudioContext === false ? {} : { AudioContext },
+		document: { documentElement: {} },
+		getComputedStyle: () => ({
+			getPropertyValue: playback.readVisualToken ?? (() => "10ms"),
+		}),
+	};
+	Object.assign(globalThis, browser);
+	test.after(() => {
+		for (const name of Object.keys(browser))
+			Reflect.deleteProperty(globalThis, name);
+	});
+	const warning = test.mock.method(console, "warn", () => {});
+	const player = buildSoundPlayer(
+		{
+			volume: 0.1,
+			silence: 0.001,
+			limiter: { threshold: -6, knee: 3, ratio: 4 },
+			lowpass: 400,
+			bar: [{ partial: 1, level: 1, length: 1 }],
+			tick: [{ partial: 1, level: 1, length: 1 }],
+			lengths: playback.lengths,
+			sounds: {
+				press: playback.layers ?? [
+					{ kind: "tone", from: 220, to: 220, level: 1, length: "--snd-tap" },
+				],
+			},
+		},
+		() => true,
+		{ drawNoise: () => 0.75, readClock: () => 1000 },
+	);
+	return {
+		player,
+		toneStarts,
+		noiseStarts,
+		warning,
+		gain,
+		limiter,
+		connections,
+	};
+};
+
+it("reports a refused resume once and preserves the browser's reason", async (test) => {
+	const refusal = new Error("Audio is blocked");
+	const { player, warning } = openSoundPlayer(test, () =>
+		Promise.reject(refusal),
+	);
+	player.play("press");
+	await Promise.resolve();
+	assert.deepEqual(
+		warning.mock.calls.map(({ arguments: args }) => args),
+		[["Audio resume failed", refusal]],
+	);
+});
+
+it("schedules the cue at the same time when audio can resume", async (test) => {
+	const { player, toneStarts, warning } = openSoundPlayer(test, () =>
+		Promise.resolve(),
+	);
+	player.play("press");
+	assert.deepEqual(toneStarts, [2.01]);
+	await Promise.resolve();
+	assert.equal(warning.mock.callCount(), 0);
+});
+
+it("overlapping cues use visual timing first and fall back to settings for their staggered layers", (test) => {
+	const tone = {
+		kind: "tone",
+		from: 220,
+		to: 220,
+		level: 1,
+		length: "--snd-tap",
+	};
+	const { player, toneStarts } = openSoundPlayer(
+		test,
+		() => Promise.resolve(),
+		{
+			readVisualToken: (name) => (name === "--snd-tap" ? "125ms" : ""),
+			layers: [tone, { ...tone, after: "--snd-gap" }],
+			lengths: {
+				"--snd-tap": "500ms",
+				"--snd-gap": "0.25s",
+				"--snd-lim-attack": "5ms",
+				"--snd-lim-release": "100ms",
+				"--snd-strike": "10ms",
+			},
+		},
+	);
+	player.play("press");
+	player.play("press", 125);
+	assert.deepEqual(toneStarts, [2.125, 2.375, 2.25, 2.5]);
+});
+
+it("names an unknown cue before opening the audio context", (test) => {
+	const { player } = openSoundPlayer(test, () => Promise.resolve());
+	assert.throws(() => player.play("missing"), /Unknown sound cue "missing"/);
+	assert.equal(player.isAudioReady(), false);
+});
+
+it("names an unknown layer and its cue when it reads settings", (test) => {
+	assert.throws(
+		() =>
+			openSoundPlayer(test, () => Promise.resolve(), {
+				layers: [{ kind: "whistle" }],
+			}),
+		/Unknown sound layer kind "whistle" in cue "press"/,
+	);
+});
+
+it("reports audio readiness and connects the master gain through the configured limiter", (test) => {
+	const { player, connections, gain, limiter } = openSoundPlayer(test, () =>
+		Promise.resolve(),
+	);
+	assert.equal(player.isAudioReady(), false);
+	assert.doesNotThrow(() => assert.equal(player.isAudioRunning(), false));
+	const context = player.wake();
+	assert.equal(player.isAudioReady(), true);
+	assert.equal(player.isAudioRunning(), false);
+	context.state = "running";
+	assert.equal(player.isAudioRunning(), true);
+	assert.equal(player.wake(), context);
+	assert.equal(gain.gain.value, 1);
+	assert.deepEqual(
+		[
+			limiter.threshold.value,
+			limiter.knee.value,
+			limiter.ratio.value,
+			limiter.attack.value,
+			limiter.release.value,
+		],
+		[-6, 3, 4, 0.01, 0.01],
+	);
+	assert.deepEqual(connections, [
+		["gain", limiter],
+		["limiter", context.destination],
+	]);
+});
+
+it("leaves a configured cue silent when the browser has no audio context", (test) => {
+	const { player, toneStarts } = openSoundPlayer(
+		test,
+		() => Promise.resolve(),
+		{
+			hasAudioContext: false,
+		},
+	);
+	assert.doesNotThrow(() => player.play("press"));
+	assert.deepEqual(toneStarts, []);
+	assert.equal(player.isAudioReady(), false);
+});
+
+it("dispatches each configured noise and pitched layer of a cue", (test) => {
+	const { player, noiseStarts, toneStarts } = openSoundPlayer(
+		test,
+		() => Promise.resolve(),
+		{
+			layers: [
+				{ kind: "noise", length: "--snd-tap", band: 700, quality: 1, level: 1 },
+				{ kind: "soft", length: "--snd-tap", band: 500, quality: 1, level: 1 },
+				{ kind: "bar", pitch: 220, level: 1 },
+				{ kind: "tick", pitch: 440 },
+				{ kind: "notes", pitches: [330, 550], step: "--snd-tap", level: 1 },
+			],
+		},
+	);
+	player.play("press");
+	assert.deepEqual(noiseStarts, [2.01, 2.01]);
+	assert.deepEqual(toneStarts, [2.01, 2.01, 2.01, 2.01 + 0.01]);
+});
