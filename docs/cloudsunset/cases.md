@@ -1,8 +1,8 @@
-<!-- Written by scripts/generate/docs.mjs from pages.json, tests/presses/cloudsunset.json, tests/motion/cloudsunset.json; not edited by hand. -->
+<!-- Written by scripts/generate/docs.mjs from pages.mjs, tests/e2e/presses/cloudsunset.json, tests/e2e/motion/cloudsunset.json; not edited by hand. -->
 
 # Cases
 
-Use this guide to find the pages included in the frame comparison and the controls or scenes exercised against a reference. [Testing](../repository/testing.md#browser-and-file-runners)
+Use this guide to find the pages included in the frame comparison and the controls or scenes exercised against a reference. [Testing](../development/tests.md#browser-and-file-runners)
 
 ## Frames
 

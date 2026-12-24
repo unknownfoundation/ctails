@@ -1,12 +1,12 @@
-<!-- Written by scripts/generate/docs.mjs from pages.json, tests/presses/cloudsoup.json, tests/motion/cloudsoup.json, tests/presses/cloudsoup.sweep.json, src/apps/cloudsoup/data/; not edited by hand. -->
+<!-- Written by scripts/generate/docs.mjs from pages.mjs, tests/e2e/presses/cloudsoup.json, tests/e2e/motion/cloudsoup.json, tests/e2e/presses/cloudsoup.sweep.json, data/cloudsoup/; not edited by hand. -->
 
 # Cases
 
-Use this guide to find the pages included in the frame comparison and the controls or scenes exercised against a reference. [Testing](../repository/testing.md#browser-and-file-runners)
+Use this guide to find the pages included in the frame comparison and the controls or scenes exercised against a reference. [Testing](../development/tests.md#browser-and-file-runners)
 
 ## Frames
 
-The default run compares all 28 states of the 12 pages in `tests/frames/cloudsoup.sample.json` at the runner's default widths. Use `--all` for all 196 registered states.
+The default run compares all 28 states of the 12 pages in `tests/e2e/frames/cloudsoup.sample.json` at the runner's default widths. Use `--all` for all 196 registered states.
 
 ## Presses
 

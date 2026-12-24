@@ -1,4 +1,4 @@
-<!-- Written by scripts/generate/docs.mjs from pages.json; not edited by hand. -->
+<!-- Written by scripts/generate/docs.mjs from pages.mjs; not edited by hand. -->
 
 # States
 

@@ -21,12 +21,17 @@ it("reads the physical source and test mirrors, skipping fixture and runner modu
 		"src/shared/lib/read.mjs": logic,
 		"tests/unit/shared/read.test.mjs":
 			"import '../../../src/shared/lib/read.mjs';",
+		"src/shared/lib/paired.mjs": logic,
+		"tests/unit/shared/lib/paired.test.mjs":
+			"import '../../../../src/shared/lib/paired.mjs';",
 		"tests/unit/demo/absent.test.mjs": "import '../../../src/demo/absent.mjs';",
 	});
 	const result = runCheck("test-place", root);
 	assert.equal(result.code, 1, result.stderr);
 	assert.deepEqual(result.lines, [
 		"test-place: scripts/check/probe/missing.mjs: add the unit test scripts/tests/unit/check/probe/missing.test.mjs",
-		"test-place: 2 unit tests read, 1 unit tests with a directly identifiable source folder read, 1 unit tests without an identifiable source folder read, 1 mirrored unit tests read, 1 finding",
+		"test-place: src/shared/lib/read.mjs: add the unit test tests/unit/shared/lib/read.test.mjs",
+		"test-place: tests/unit/shared/read.test.mjs: no logic module at src/shared/read",
+		"test-place: 1 unit tests read, 0 unit tests with a directly identifiable source folder read, 1 unit tests without an identifiable source folder read, 3 mirrored unit tests read, 3 findings",
 	]);
 });

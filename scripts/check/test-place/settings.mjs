@@ -10,7 +10,7 @@ export const TEST_MIRRORS = Object.freeze([
 	Object.freeze({
 		sourcePrefix: REPOSITORY_LAYOUT.sourcePrefix,
 		unitPrefix: REPOSITORY_LAYOUT.siteUnitPrefix,
-		enabledFolders: Object.freeze([]),
+		enabledFolders: Object.freeze(["shared"]),
 	}),
 ]);
 

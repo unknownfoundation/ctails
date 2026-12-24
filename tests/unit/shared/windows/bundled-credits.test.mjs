@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import {
+	buildBundledAssetCredits,
+	readLicenceWordKey,
+} from "../../../../src/shared/windows/bundled-credits.mjs";
+
+const aws = { architecture_icons: "https://example.test/icons" };
+const icon = {
+	id: "architecture-icons",
+	source_address: "https://example.test/download",
+	licence_address: "https://example.test/icons",
+};
+const font = {
+	id: "besley",
+	licence: "ofl-1.1",
+	licence_address: "https://example.test/font-terms",
+};
+
+it("separates icon credits from fonts and groups only identical font licences", () => {
+	const second = { ...font, id: "separate-face" };
+	const credits = buildBundledAssetCredits([font, icon, second], aws);
+
+	assert.equal(credits.icon, icon);
+	assert.equal(credits.hasOwnIconSource, true);
+	assert.equal(credits.hasOwnIconLicence, false);
+	assert.deepEqual(
+		[...credits.fontRows],
+		[
+			{ asset: font, nameKey: "attribution.besley" },
+			{ asset: second, nameKey: null },
+		],
+	);
+	assert.equal(credits.first, font);
+	assert.equal(credits.hasSharedLicence, true);
+	assert.equal(buildBundledAssetCredits([icon], aws).hasSharedLicence, false);
+	assert.equal(
+		buildBundledAssetCredits(
+			[icon, font, { ...second, licence_address: "/other" }],
+			aws,
+		).hasSharedLicence,
+		false,
+	);
+});
+
+it("names an absent icon credit or an unsupported licence", () => {
+	assert.throws(
+		() => buildBundledAssetCredits([font], aws),
+		/Missing Architecture Icons credit/,
+	);
+	assert.equal(readLicenceWordKey(font), "credits.facesLicence");
+	assert.equal(
+		readLicenceWordKey({ licence: "mit" }),
+		"attribution.mitLicence",
+	);
+	assert.throws(
+		() => readLicenceWordKey({ licence: "unknown" }),
+		/Unknown asset licence unknown/,
+	);
+});

@@ -27,7 +27,7 @@ Opening Rules holds both clocks. Back returns directly to play. End game on the 
 
 ## Question Supply
 
-<!-- Written by scripts/generate/rules.mjs from locales/rules.json; not edited by hand. -->
+<!-- Written by scripts/generate/build-rules-documents.mjs from locales/rules.mjs; not edited by hand. -->
 
 No simple question free? A number card takes a harder question. It still moves you 1 rung.
 
@@ -35,7 +35,7 @@ No simple question free? A number card takes a harder question. It still moves y
 
 These values come from the product’s rules configuration.
 
-<!-- Written by scripts/generate/rules.mjs from config/rules/ladder.json; not edited by hand. -->
+<!-- Written by scripts/generate/build-rules-documents.mjs from config/rules/ladder.mjs; not edited by hand. -->
 
 | Key | Value |
 |---|---|

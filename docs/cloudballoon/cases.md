@@ -1,8 +1,8 @@
-<!-- Written by scripts/generate/docs.mjs from pages.json, tests/presses/cloudballoon.json, tests/motion/cloudballoon.json; not edited by hand. -->
+<!-- Written by scripts/generate/docs.mjs from pages.mjs, tests/e2e/presses/cloudballoon.json, tests/e2e/motion/cloudballoon.json; not edited by hand. -->
 
 # Cases
 
-Use this guide to find the pages included in the frame comparison and the controls or scenes exercised against a reference. [Testing](../repository/testing.md#browser-and-file-runners)
+Use this guide to find the pages included in the frame comparison and the controls or scenes exercised against a reference. [Testing](../development/tests.md#browser-and-file-runners)
 
 ## Frames
 
@@ -30,7 +30,7 @@ Named scenes exercise chains of actions in the registered order.
 | leaving a quiz, then staying | `cloudballoon/index.html?state=question&dialog=leave` | Press Keep answering. Press Escape. |
 | the last ten seconds behind About and the storage notice | `cloudballoon/index.html?state=question&signal=10&notice=1` | Open About. Wait longer than the remaining time. Press Escape. Dismiss the storage notice. Wait for time to run out. |
 | choose a length, open a short area, then reopen a larger area | `cloudballoon/index.html?state=setup` | Choose a length of 40 questions. Check that 40 is selected in Storage. Press Back. Open Cost, where the entire 18-question pool is offered. Press Back. Open Compute. Check that Compute restores 40. |
-| retry a failed area load | `cloudballoon/index.html?state=setup&load=failed` | Press Try again. Press Start. |
+| retry a failed area load | `cloudballoon/index.html?state=setup&area=cost&load=failed` | Press Try again. Press Start. |
 | show the two source chips | `cloudballoon/index.html?state=evidence` | Check the named AWS page link. |
 | toggle a numbered pick before confirming | `cloudballoon/index.html?state=picktwo` | Clear the selected answer. Pick an answer. Confirm the answers. Press Next question. |
 

@@ -38,7 +38,7 @@ The sound switch in the family bar controls the quiz sounds. A quiz row or answe
 
 ## Answer Clock
 
-“Start”, “Next question” and “Retry missed” open a question with the chosen time. The clock runs down continuously and announces each warning threshold once per question. The [answer clock specimens](../ui-design-system.html#answer-clock) show its readings and signals. Nothing adds time during a question.
+“Start”, “Next question” and “Retry missed” open a question with the chosen time. The clock runs down continuously and announces each warning threshold once per question. The answer clock specimens show its readings and signals. Nothing adds time during a question.
 
 The clock rests on a verdict, while a dialog or storage notice covers the question, and while the tab is hidden. Returning to the tab opens “Paused”. “Resume quiz” resumes from the time left.
 
@@ -46,9 +46,9 @@ At zero the horn sounds once and “Time is up.” appears. The quiz marks the r
 
 ## Right and Wrong
 
-A point requires an exact match to the set of right choices. The [verdict](../ui-design-system.html#verdict) distinguishes picked answers, omitted right answers and locked choices. The controls give screen readers “Right” or “Wrong”.
+A point requires an exact match to the set of right choices. The verdict distinguishes picked answers, omitted right answers and locked choices. The controls give screen readers “Right” or “Wrong”.
 
-Confirm becomes available when both picks are made. After a verdict, “Next question” advances the sitting and “See where you are” opens the last question’s report. The [question card](../ui-design-system.html#question) shows where the action sits.
+Confirm becomes available when both picks are made. After a verdict, “Next question” advances the sitting and “See where you are” opens the last question’s report. The question card shows where the action sits.
 
 | Verdict | What Happens |
 |---|---|
@@ -63,15 +63,15 @@ The large logo’s aerostat rises on entry and rises again when pressed. Press t
 
 These values come from the product’s rules configuration.
 
-<!-- Written by scripts/generate/rules.mjs from config/rules/quiz.json; not edited by hand. -->
+<!-- Written by scripts/generate/build-rules-documents.mjs from config/quiz-rules.mjs; not edited by hand. -->
 
 | Key | Value |
 |---|---|
 | `climb` | right 1, miss -1, floor 0 |
 | `length` | 20, 40, 60 |
+| `shouldOfferTwoAnswerQuestions` | true |
 | `signals` | signal 10, at 10, figure 10; signal 30, at 30, figure 30; signal 60, at 60, figure 1 |
 | `time` | choices (60, 120, 180), chosen 120 |
-| `twoAnswersEnabled` | true |
 
 The [configuration reference](../config.md) describes the settings.
 

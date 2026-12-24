@@ -1,0 +1,141 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import {
+	buildSourceLinkName,
+	listAnswerSources,
+	listAnswerSourceWordKeys,
+	listDistinctSourcePages,
+} from "../../../../src/shared/sources/source-policy.mjs";
+
+it("lists all six answer source templates and their fill words", () => {
+	assert.deepEqual(listAnswerSourceWordKeys(), [
+		"source.cloudSoup",
+		"source.awsPage",
+		"common.newTab",
+		"masthead.cloud",
+		"bar.products.cloudsoup",
+		"source.aws",
+	]);
+});
+
+it("keeps the first AWS citation for one page and retains the other sources in order", () => {
+	const cards = [{ address: "../card.html" }];
+	const awsPage = { address: "https://docs.aws.amazon.com/example#first" };
+	const announcement = {
+		address: "https://docs.aws.amazon.com/example#second",
+	};
+	const migrationGuide = { address: "https://docs.aws.amazon.com/guide" };
+
+	assert.deepEqual(
+		[
+			...listAnswerSources({
+				cards,
+				namedCards: true,
+				awsPage,
+				announcement,
+				migrationGuide,
+			}),
+		],
+		[
+			[cards[0], null],
+			[awsPage, "source.awsPage"],
+			[migrationGuide, "source.migrationGuide"],
+		],
+	);
+	assert.deepEqual(
+		[...listAnswerSources({ cards, namedCards: false, awsPage })],
+		[
+			[cards[0], "source.cloudSoup"],
+			[awsPage, "source.awsPage"],
+		],
+	);
+	assert.deepEqual(
+		[...listDistinctSourcePages([awsPage, announcement, migrationGuide])],
+		[awsPage, migrationGuide],
+	);
+});
+
+it("adds the source name and new-tab word after a different translated label", () => {
+	const source = { address: "/guide", name: "Storage guide" };
+	const words = {
+		"source.awsPage": "{provider} page",
+		"source.aws": "AWS",
+		"common.newTab": "(opens a new tab)",
+	};
+	const word = (key) => words[key];
+	const escapeText = (text) => text.replaceAll('"', "&quot;");
+
+	assert.deepEqual(
+		buildSourceLinkName({
+			source,
+			key: "source.awsPage",
+			word,
+			escape: escapeText,
+		}),
+		{
+			visible: "AWS page",
+			label: "AWS page — Storage guide (opens a new tab)",
+			labelFill:
+				"{&quot;provider&quot;:{&quot;label&quot;:&quot;source.aws&quot;}}",
+		},
+	);
+	assert.deepEqual(buildSourceLinkName({ source, word, escape: escapeText }), {
+		visible: "Storage guide",
+		label: "Storage guide (opens a new tab)",
+		labelFill: null,
+	});
+	assert.equal(
+		buildSourceLinkName({
+			source: { ...source, name: "AWS page" },
+			key: "source.awsPage",
+			word,
+			escape: escapeText,
+		}).label,
+		"AWS page (opens a new tab)",
+	);
+});
+
+it("names an empty citation or absent word instead of drawing an anonymous link", () => {
+	const source = { address: "/guide", name: "Guide" };
+	const escapeText = (value) => value;
+	const word = (key) =>
+		({
+			"source.migrationGuide": "Migration guide",
+			"common.newTab": "(opens a new tab)",
+		})[key];
+
+	assert.equal(
+		buildSourceLinkName({ source, word, escape: escapeText }).visible,
+		"Guide",
+	);
+	assert.throws(
+		() =>
+			buildSourceLinkName({
+				source: { ...source, name: "" },
+				key: "source.migrationGuide",
+				word,
+				escape: escapeText,
+			}),
+		/Missing source link name for \/guide/,
+	);
+	assert.throws(
+		() =>
+			buildSourceLinkName({
+				source,
+				key: "source.awsPage",
+				word,
+				escape: escapeText,
+			}),
+		/Missing source word source.awsPage/,
+	);
+	assert.throws(
+		() =>
+			buildSourceLinkName({
+				source,
+				key: "source.migrationGuide",
+				word: () => " ",
+				escape: escapeText,
+			}),
+		/Missing source word source.migrationGuide/,
+	);
+});

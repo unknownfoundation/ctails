@@ -10,7 +10,7 @@ Cloud Forest is a set of card games about AWS services for one to four players s
 |---|---|
 | [Last card](rules/last-card.md) | Empty your hand to win. |
 | [Ladder](rules/ladder.md) | Answer the cards in your hand to reach the top. |
-| [Collect](rules/collect.md) | Fill the list of five service entries with cards in your hand. |
+| [Collect](rules/collect.md) | Fill your list of three, four or five services with cards from your hand. |
 | [Flash cards](rules/flash.md) | Pick a board card and answer its question. Finish with the most points. |
 
 ## Set the Table
@@ -28,7 +28,7 @@ The game starts from the union of the selected areas and applies its eligibility
 
 The answering seat remains in turn until its window closes. The next seat to act then takes the turn, or the engine’s current seat if no action is due. The ask takes focus when the window opens, reveals an answer or changes to a result. When another player owns the next action, the portrait still identifies the responder.
 
-The [Design System](ui-design-system.html#table) shows the turn cue, card markings and question window. Every game’s rules window links to the deck page, which names each part of a card.
+The Design System shows the turn cue, card markings and question window. Every game’s rules window links to the deck page, which names each part of a card.
 
 The selected game’s rules say what starts the clock. Rules holds both clocks until Back returns directly to play. The shared [answer clock settings](config.md#answer-clock) describe its warning thresholds and covers.
 
@@ -46,7 +46,7 @@ The final standings show each seat’s name, animal, place, score and right answ
 
 Open the setup, table, rules and end addresses from the state list. [States](states.md) · [Keyboard](keyboard.md)
 
-Use [Cases](cases.md) for frame, press and motion coverage. A comparison needs a [reference build or design](../repository/testing.md#browser-runs). [Testing](../repository/testing.md) covers the table and game rule tests.
+Use [Cases](cases.md) for frame, press and motion coverage. A comparison needs a [reference build or design](../development/tests.md#browser-runs). [Testing](../development/tests.md) covers the table and game rule tests.
 
 ## Maintain the Game
 
@@ -56,8 +56,8 @@ Edit Forest’s labels in its locale namespaces. The [interface words reference]
 
 | File or Folder | What to Open It For |
 |---|---|
-| [App locales](../../src/apps/cloudforest/locales/) | Edit the game interface and rule sheet text. |
-| [Page registry](../../src/apps/cloudforest/pages.json) | Set the addresses and visible review states. |
-| [Build manifest](../../src/apps/cloudforest/build.json) | Set the resources included in the product build. |
+| [App locales](../../src/cloudforest/locales/) | Edit the game interface and rule sheet text. |
+| [Page registry](../../src/cloudforest/pages.mjs) | Set the addresses and visible review states. |
+| `src/cloudforest/pages/config.mjs` | Set the resources included in the product build. |
 
-The shared table tracks seats, cards and time. Each game applies its own moves and scoring. The [repository conventions](../repository/conventions.md) explain the app’s build and source layout. See [Build](../repository/build.md) for the product’s build and output.
+The shared table tracks seats, cards and time. Each game applies its own moves and scoring. The [Development Structure](../development/structure.md) explain the app’s build and source layout. See [Build](../development/build.md) for the product’s build and output.
