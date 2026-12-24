@@ -57,7 +57,7 @@ const checkRegistryKeys = (
 			)
 		)
 			findings.push(
-				`${registryPath}: the key "${key.key}" does not match a product, versioned Forest or shared key`,
+				`${registryPath}: the key "${key.key}" does not match a product, Forest or shared key`,
 			);
 		if (!managers.has(key.manager))
 			findings.push(

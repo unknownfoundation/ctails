@@ -5,11 +5,11 @@ import { describe, it } from "node:test";
 import { ruleBook } from "../../../src/cloudforest/pages/page-data.mjs";
 import { findGameRules as rules } from "../../../src/cloudforest/pages/rules.mjs";
 import { config } from "../../../src/cloudforest/pages/page-settings.mjs";
-import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 import {
+	buildCheckpointStore,
 	card,
 	makeSeats,
 	storeFixture,

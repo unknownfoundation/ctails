@@ -1,7 +1,9 @@
 // One record keeps typed names and the current table's setup, including through the result.
+import { readStoredProgress } from "../../shared/adapters/read-stored-progress.mjs";
 import { GAME } from "../consts/game-vocabulary.mjs";
 import { readStoredTableSettings, formatSeatName } from "../engine/offer.mjs";
-const SETTINGS_KEY = "cloudforest.settings.v7";
+const SETTINGS_KEY = "cloudforest.settings";
+const RETIRED_SETTINGS_KEY = "cloudforest.settings.v7";
 const SETTINGS_VERSION = 7;
 const isTextList = (value) =>
 	Array.isArray(value) && value.every((entry) => typeof entry === "string");
@@ -31,26 +33,37 @@ export function buildTableSettings({
 			: [];
 	}
 
+	function readRecord(storage, key) {
+		const progress = readStoredProgress({
+			store: storage,
+			key,
+			version: SETTINGS_VERSION,
+			valid: (record) =>
+				isTextList(record.names) &&
+				(record.table === null ||
+					Boolean(readStoredTableSettings(record.table))),
+		});
+		if (progress.state === "current") return progress.record;
+		if (progress.state !== "missing") storage.removeItem(key);
+		return null;
+	}
+
 	function read() {
 		if (keepsSettings) {
 			try {
-				const raw = readStorage().getItem(SETTINGS_KEY);
-				let value;
-				try {
-					value = JSON.parse(raw);
-				} catch (error) {
-					if (!(error instanceof SyntaxError)) throw error;
-				}
-				const names = buildNamesBySlot(
-					value?.v === SETTINGS_VERSION ? value.names : null,
-				);
-				const table =
-					value?.v === SETTINGS_VERSION
-						? readStoredTableSettings(value.table)
-						: null;
+				const storage = readStorage();
+				const current = readRecord(storage, SETTINGS_KEY);
+				const retired = readRecord(storage, RETIRED_SETTINGS_KEY);
+				const value = current ?? retired;
+				const names = buildNamesBySlot(value?.names);
+				const table = value?.table ?? null;
 				tableId =
 					table && typeof value.tableId === "string" ? value.tableId : null;
 				memory = { names, table };
+				if (retired) {
+					if (!current) write(memory, tableId);
+					if (keepsSettings) storage.removeItem(RETIRED_SETTINGS_KEY);
+				}
 			} catch {
 				showSettingsUnavailable();
 			}

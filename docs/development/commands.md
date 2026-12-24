@@ -95,6 +95,7 @@ npm run check -- test-scratch [--root=<folder>]
 npm run check -- text-button-padding [<site>] [--root=<folder>]
 npm run check -- texts [<site>] [--dry] [--root=<folder>]
 npm run check -- types [--root=<folder>]
+npm run check -- ui-catalogue [--root=<folder>]
 npm run check -- web-search-links [<site>] [--root=<folder>]
 npm run check -- web-search-rules [<site>] [--root=<folder>]
 npm run check -- weight [<site>] [--root=<folder>]
@@ -156,6 +157,7 @@ Generate reference files after editing their inputs. Normal builds use the check
 | A content JSON file | `npm run build:schema -- <file>` | A neighbouring schema with observed keys and value types. | `npm run check -- schemas` validates records. Review the schema against what the page accepts. |
 | The family’s font sources | `npm run build:fonts` | Local WOFF2 files and the font stylesheet. | Update the separately maintained [font notices](../../src/shared/assets/fonts/ofl.txt) when changing the font set. Build the affected products and run the asset and local resource checks. |
 | Family fonts and product names. | `npm run build:wordmarks -- src/shared` | Outlined wordmarks for the product links in the bar. | Compare the affected builds and frames. |
+| Family UI elements and site styles. | `npm run build:ui-catalogue` | The [UI catalogue](../ui/README.md). | The catalogue check compares its bytes and family coverage. |
 
 ## Review and Measurement
 

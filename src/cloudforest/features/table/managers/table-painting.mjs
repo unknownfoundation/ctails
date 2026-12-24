@@ -283,18 +283,17 @@ export function startTablePainting() {
 		show(persisted) {
 			if (persisted && playing?.table) applyVisibilityMove();
 		},
-		onStorage(key) {
-			if (
-				reviewing ||
-				isSetupReview() ||
-				!playing?.table ||
-				playing.table.endReason
-			)
+		async onStorage(key) {
+			const position = playing?.table;
+			if (reviewing || isSetupReview() || !position || position.endReason)
 				return;
 			const checkpoints = readCheckpointStore();
-			if (!checkpoints.observes(key) || checkpoints.matches(playing.table))
-				return;
-			showConflictCover();
+			if (
+				checkpoints.observes(key) &&
+				!(await checkpoints.matches(position)) &&
+				playing.table === position
+			)
+				showConflictCover();
 		},
 	});
 }

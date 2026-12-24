@@ -9,8 +9,8 @@ import { countDecksLeft as decksLeft } from "../../../../../../../src/cloudfores
 import { lastCardGame } from "../../../../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { requireAdmissibleQuestions } from "../../../../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import { resolveSelectedOffer } from "../../../../../../../src/cloudforest/engine/offer.mjs";
-import { buildCheckpointStore } from "../../../../../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import {
+	buildCheckpointStore,
 	storeFixture,
 	storeSnapshot,
 } from "../../../../../../support/cloudforest/fixtures.mjs";

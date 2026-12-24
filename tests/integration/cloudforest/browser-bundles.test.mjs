@@ -250,7 +250,7 @@ it("RR.01 the Forest opening head treats typed fixtures as public visits unless 
 				window: {
 					localStorage: {
 						getItem: () =>
-							saved ? "cloudforest.table-checkpoint.v18.ladder" : null,
+							saved ? "cloudforest.table-checkpoint.ladder" : null,
 					},
 				},
 			});

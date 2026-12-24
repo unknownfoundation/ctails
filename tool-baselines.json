@@ -1168,7 +1168,7 @@
     ]
   ],
   "duplicates": {
-    "clones": 40,
+    "clones": 39,
     "heldClones": [
       [
         [
@@ -1340,15 +1340,6 @@
           "388b0bf0a110f1af2e965c1339613a06c1e678ed427e588f8407da13af1f8363"
         ],
         "pre-existing duplication that formatting made visible"
-      ],
-      [
-        [
-          "tests/integration/cloudforest/browser-stores.test.mjs",
-          "4e33d2f0dad58741cb0d939d822a4aa187c237ca95fafe8c891e0fc3ff83addb",
-          "tests/integration/cloudforest/browser-stores.test.mjs",
-          "4e641ca062b1dea3b77cade8409f8d5864793824d96fc2789a877389f988ef31"
-        ],
-        "pre-existing duplication"
       ],
       [
         [
@@ -3066,7 +3057,7 @@
     [
       "file-length",
       "src/cloudforest/features/table/managers/table-painting.mjs",
-      "747 lines",
+      "746 lines",
       "Existing source or test finding held for refactoring."
     ],
     [
@@ -3318,7 +3309,7 @@
     [
       "file-length",
       "tests/integration/cloudforest/browser-stores.test.mjs",
-      "1767 lines",
+      "1761 lines",
       "Existing source or test finding held for refactoring."
     ],
     [

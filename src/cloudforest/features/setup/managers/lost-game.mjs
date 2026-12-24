@@ -30,6 +30,7 @@ export function startLostGameRecovery({
 
 	return buildCheckpointStore({
 		...source,
+		readClock: Date.now,
 		fingerprint: gameData.fingerprint,
 		lost: (game) => {
 			lostGame = game ?? GAME.lastCard;

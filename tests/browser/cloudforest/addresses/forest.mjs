@@ -36,7 +36,7 @@ import { forestControl } from "./measure-forest-control.mjs";
 startPageInputs();
 const GAME_TILE_COUNT = 4;
 const GAME_KEY = "cloudforest.current-table-key";
-const SETTINGS_KEY = "cloudforest.settings.v7";
+const SETTINGS_KEY = "cloudforest.settings";
 const QUESTION = "#question-window";
 const HEADING = "#question-heading";
 const TABLE = "#table";
@@ -669,7 +669,7 @@ const waitForRestoredQuestion = async (page, saved) => {
 
 const savedTableStorage = (table) => {
 	const key = findSnapshotKey(table.game);
-	return { [GAME_KEY]: key, [key]: table };
+	return { [GAME_KEY]: key, [key]: { ...table, savedAt: Date.now() } };
 };
 
 const restore = async (page, table) => {

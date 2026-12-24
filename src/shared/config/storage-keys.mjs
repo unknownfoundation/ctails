@@ -21,58 +21,65 @@ export default {
 			manager: "Forest answers",
 		},
 		{
-			key: "cloudforest.table-checkpoint.v18.last-card",
+			key: "cloudforest.table-checkpoint.last-card",
 			product: "Cloud Forest",
 			holds:
 				"the Last card game in progress, including the turn and the clocks",
 			written:
-				"after each accepted move, removed when the game ends or game choice opens",
+				"after each accepted move, removed when the game ends, game choice opens or the game expires",
 			format: 18,
 			manager: "Forest saved-game",
 			retired: [
+				"cloudforest.table-checkpoint.v18.last-card",
 				"cloudforest.game.v18.last-card",
 				"cloudforest.game.v17.last-card",
 				"cloudforest.game.v16.last-card",
 			],
 		},
 		{
-			key: "cloudforest.table-checkpoint.v18.ladder",
+			key: "cloudforest.table-checkpoint.ladder",
 			product: "Cloud Forest",
 			holds: "the Ladder game in progress, including the turn and the clocks",
 			written:
-				"after each accepted move, removed when the game ends or game choice opens",
+				"after each accepted move, removed when the game ends, game choice opens or the game expires",
 			format: 18,
 			manager: "Forest saved-game",
 			retired: [
+				"cloudforest.table-checkpoint.v18.ladder",
 				"cloudforest.game.v18.ladder",
 				"cloudforest.game.v17.ladder",
 				"cloudforest.game.v16.ladder",
 			],
 		},
 		{
-			key: "cloudforest.table-checkpoint.v18.collect",
+			key: "cloudforest.table-checkpoint.collect",
 			product: "Cloud Forest",
 			holds: "the Collect game in progress, including the turn and the clocks",
 			written:
-				"after each accepted move, removed when the game ends or game choice opens",
+				"after each accepted move, removed when the game ends, game choice opens or the game expires",
 			format: 18,
 			manager: "Forest saved-game",
 			retired: [
+				"cloudforest.table-checkpoint.v18.collect",
 				"cloudforest.game.v18.collect",
 				"cloudforest.game.v17.collect",
 				"cloudforest.game.v15.collect",
 			],
 		},
 		{
-			key: "cloudforest.table-checkpoint.v18.flash",
+			key: "cloudforest.table-checkpoint.flash",
 			product: "Cloud Forest",
 			holds:
 				"the Flash cards game in progress, including the turn and the clocks",
 			written:
-				"after each accepted move, removed when the game ends or game choice opens",
+				"after each accepted move, removed when the game ends, game choice opens or the game expires",
 			format: 18,
 			manager: "Forest saved-game",
-			retired: ["cloudforest.game.v18.flash", "cloudforest.game.v15.flash"],
+			retired: [
+				"cloudforest.table-checkpoint.v18.flash",
+				"cloudforest.game.v18.flash",
+				"cloudforest.game.v15.flash",
+			],
 		},
 		{
 			key: "cloudforest.current-table-key",
@@ -84,12 +91,13 @@ export default {
 			retired: ["cloudforest.game.current"],
 		},
 		{
-			key: "cloudforest.settings.v7",
+			key: "cloudforest.settings",
 			product: "Cloud Forest",
 			holds: "typed names by slot and the current table settings",
 			written: "a name changes, a game starts, or game choice opens",
 			format: 7,
 			manager: "Forest settings",
+			retired: ["cloudforest.settings.v7"],
 		},
 		{
 			key: "sound",

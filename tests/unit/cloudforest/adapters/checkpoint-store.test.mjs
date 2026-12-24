@@ -7,8 +7,8 @@ import assert from "node:assert/strict";
 import { ladderGame as ladder } from "../../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { startBoardGame } from "../../../support/cloudforest/board-game-position.mjs";
 import { lastCardTable } from "../../../support/cloudforest/sheet-table.mjs";
-import { buildCheckpointStore } from "../../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import {
+	buildCheckpointStore,
 	storeFixture,
 	storeSnapshot,
 } from "../../../support/cloudforest/fixtures.mjs";
@@ -84,7 +84,7 @@ describe("saved game", () => {
 					events: [],
 				});
 				const key = storeSnapshot(store, { ...base, game, v: 18 });
-				assert.equal(key, "cloudforest.table-checkpoint.v18." + game);
+				assert.equal(key, "cloudforest.table-checkpoint." + game);
 				assert.equal(fixture(store).loadPlayCheckpoint().table?.game, game);
 			},
 		);
@@ -147,7 +147,10 @@ describe("saved game", () => {
 					visible: true,
 					covers: ["pause"],
 				});
-				assert.deepEqual(JSON.parse(store.getItem(key)), checkpoint);
+				assert.deepEqual(JSON.parse(store.getItem(key)), {
+					...checkpoint,
+					savedAt: 0,
+				});
 				assert.deepEqual(table.question.picks, ["answer"]);
 				assert.equal(table.answerLeftMs, 29_000);
 				assert.ok(table.signalsSent.length);
@@ -175,7 +178,7 @@ describe("saved game", () => {
 			events: [],
 			changed: true,
 		});
-		assert.deepEqual(JSON.parse(store.getItem(key)), newer);
+		assert.deepEqual(JSON.parse(store.getItem(key)), { ...newer, savedAt: 0 });
 	});
 
 	it("restores a current one-character table ID behind Pause", () => {
@@ -277,16 +280,16 @@ describe("The saved table at opening", () => {
 	])
 		it(label + " opens " + outcome, async () => {
 			const store = storeFixture(),
-				key = "cloudforest.table-checkpoint.v18.last-card";
+				key = "cloudforest.table-checkpoint.last-card";
 			const { engine, table } = lastCardTable();
 			const fingerprint = table.fingerprint;
 			let lost = 0,
 				unavailable = 0;
 			store.setItem("cloudforest.current-table-key", key);
-			store.setItem(key, JSON.stringify(table));
+			store.setItem(key, JSON.stringify({ ...table, savedAt: 0 }));
 			edit(table, store, key);
 			if (["other Forest data", "other format"].includes(label))
-				store.setItem(key, JSON.stringify(table));
+				store.setItem(key, JSON.stringify({ ...table, savedAt: 0 }));
 			const keeper = buildCheckpointStore({
 				store,
 				exclusive: (fn) => fn(),
@@ -442,3 +445,48 @@ it("prunes a retired checkpoint without reading the old game", () => {
 		});
 	});
 }
+
+const dayMs = 24 * 60 * 60 * 1000;
+function buildTimedStore() {
+	const store = storeFixture();
+	let now = 100 * dayMs;
+	const visit = () =>
+		buildCheckpointStore({
+			store,
+			readClock: () => now,
+			exclusive: (act) => act(),
+			isCheckpointValid: () => true,
+		});
+	visit().saveCheckpointTransition(null, { table: base, events: [] });
+	return {
+		store,
+		visit,
+		advance: (days) => {
+			now += days * dayMs;
+		},
+	};
+}
+
+it("a checkpoint is retained at 13 and 14 days and removed at 15 days after the last accepted move", () => {
+	const { store, visit, advance } = buildTimedStore();
+	advance(13);
+	assert.equal(visit().loadPlayCheckpoint().table?.tableId, base.tableId);
+	advance(1);
+	assert.equal(visit().loadPlayCheckpoint().table?.tableId, base.tableId);
+	advance(1);
+	assert.equal(visit().loadPlayCheckpoint().table, null);
+	assert.equal(store.getItem(CURRENT_GAME_KEY), null);
+	assert.equal(store.getItem("cloudforest.table-checkpoint.last-card"), null);
+});
+
+it("an accepted move renews the expiry while an unchanged transition does not", () => {
+	const { visit, advance } = buildTimedStore();
+	advance(13);
+	const moved = { ...base, revision: 1 };
+	visit().saveCheckpointTransition(base, { table: moved, events: [] });
+	advance(13);
+	assert.equal(visit().loadPlayCheckpoint().table?.revision, 1);
+	visit().saveCheckpointTransition(moved, { table: moved, events: [] });
+	advance(2);
+	assert.equal(visit().loadPlayCheckpoint().table, null);
+});

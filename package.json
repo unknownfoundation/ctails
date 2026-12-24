@@ -10,6 +10,7 @@
 		"build": "node scripts/build/site/site.mjs --build",
 		"build:fonts": "node scripts/build/fonts/fonts.mjs",
 		"build:schema": "node scripts/build/schema/schema.mjs",
+		"build:ui-catalogue": "node scripts/build/ui-catalogue/ui-catalogue.mjs",
 		"build:wordmarks": "node scripts/build/wordmarks/wordmarks.mjs",
 		"check": "node scripts/run/gates/gates.mjs check",
 		"release:remove-build-inventory": "node scripts/release/remove-build-inventory/remove-build-inventory.mjs",

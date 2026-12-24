@@ -6,12 +6,12 @@ import {
 	seededCards,
 } from "../../support/cloudforest/seeded-table-opening.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
-import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { lastCardGame } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import {
+	buildCheckpointStore,
 	pickSeededAction,
 	storeFixture,
 	storedSnapshot,

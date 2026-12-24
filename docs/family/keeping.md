@@ -12,17 +12,17 @@ Open the [browser key registry](../../src/shared/config/storage-keys.mjs) to cha
 | --- | --- | --- | --- | --- |
 | `cloudballoon.answered.<area>` | Cloud Balloon | the area's question IDs answered right | a right answer is confirmed | 2 |
 | `cloudforest.answered.<area>` | Cloud Forest | the area's card IDs answered right | a right verdict is accepted | 1 |
-| `cloudforest.table-checkpoint.v18.last-card` | Cloud Forest | the Last card game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |
-| `cloudforest.table-checkpoint.v18.ladder` | Cloud Forest | the Ladder game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |
-| `cloudforest.table-checkpoint.v18.collect` | Cloud Forest | the Collect game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |
-| `cloudforest.table-checkpoint.v18.flash` | Cloud Forest | the Flash cards game in progress, including the turn and the clocks | after each accepted move, removed when the game ends or game choice opens | 18 |
+| `cloudforest.table-checkpoint.last-card` | Cloud Forest | the Last card game in progress, including the turn and the clocks | after each accepted move, removed when the game ends, game choice opens or the game expires | 18 |
+| `cloudforest.table-checkpoint.ladder` | Cloud Forest | the Ladder game in progress, including the turn and the clocks | after each accepted move, removed when the game ends, game choice opens or the game expires | 18 |
+| `cloudforest.table-checkpoint.collect` | Cloud Forest | the Collect game in progress, including the turn and the clocks | after each accepted move, removed when the game ends, game choice opens or the game expires | 18 |
+| `cloudforest.table-checkpoint.flash` | Cloud Forest | the Flash cards game in progress, including the turn and the clocks | after each accepted move, removed when the game ends, game choice opens or the game expires | 18 |
 | `cloudforest.current-table-key` | Cloud Forest | the key of the one game in progress | a snapshot is first committed, removed with the snapshot | — |
-| `cloudforest.settings.v7` | Cloud Forest | typed names by slot and the current table settings | a name changes, a game starts, or game choice opens | 7 |
+| `cloudforest.settings` | Cloud Forest | typed names by slot and the current table settings | a name changes, a game starts, or game choice opens | 7 |
 | `sound` | all four | `off` while silenced; no key while sound is on | the sound switch is pressed | — |
 
 <!-- End Keys -->
 
-Versioned values store JSON with the format version. Answer histories keep IDs oldest first. A value with a different version or invalid JSON reads as empty. Its next write replaces it. The sound preference uses the unversioned value in the table.
+The keys stay stable across storage format changes. JSON values carry the format version. Answer histories keep IDs oldest first. A value that fails its format or shape check is removed when read. The sound preference uses the value in the table.
 
 ## Answer History
 
@@ -44,9 +44,9 @@ Balloon rereads its area before recording a right answer. Its read and write are
 
 Cloud Balloon opens the quiz list on reload. Its only product store holds right answers. [Quiz Storage](../cloudballoon/rules/quiz.md#review-and-reload)
 
-Cloud Forest saves its game position after accepted moves, cover changes and active-play checkpoints. Reload validates its format, rules, data and position, discards older formats and unpointed snapshots, and restores the same phase behind pause. A plain visit without a compatible position opens **Choose a game**.
+Cloud Forest saves its game position after accepted moves, cover changes and active-play checkpoints. Reload validates its format, rules, data and position, discards older formats, unpointed snapshots and games older than two weeks since their last accepted move, and restores the same phase behind pause. A plain visit without a compatible position opens **Choose a game**.
 
-Finishing a game, choosing **End game** from its pause or confirming **Leave** from the table clears the position. **Restart game** starts a fresh table with the same choices. Returning from a game’s rules resumes both clocks. If the browser refuses to clear the save, Forest opens **Choose a game** for that visit and shows its storage notice. **Play again** opens setup with the finished table's seats and choices, and **Start** creates the next position. Going to **Choose a game** restores the setup defaults and keeps the names typed in each slot. An older settings record opens with empty names and default setup.
+Finishing a game, choosing **End game** from its pause or confirming **Leave** from the table clears the position. **Restart game** starts a fresh table with the same choices. Returning from a game’s rules resumes both clocks. If the browser refuses to clear the save, Forest opens **Choose a game** for that visit and shows its storage notice. **Play again** opens setup with the finished table's seats and choices, and **Start** creates the next position. Going to **Choose a game** restores the setup defaults and keeps the names typed in each slot. The former version-seven settings key moves its valid record to the stable key. Older or mismatched settings open with empty names and default setup.
 
 ## Shared Origin
 
@@ -64,8 +64,8 @@ Each key has one owner. Games, settings and answer history have independent fail
 | --- | --- | --- | --- |
 | Balloon answers | the product | `cloudballoon.answered.<area>` | read an area and add a right answer |
 | Forest answers | the product | `cloudforest.answered.<area>` | read an area, add a right answer and count what is left |
-| Forest saved-game | the product | `cloudforest.table-checkpoint.v18.last-card`, `cloudforest.table-checkpoint.v18.ladder`, `cloudforest.table-checkpoint.v18.collect`, `cloudforest.table-checkpoint.v18.flash`, `cloudforest.current-table-key` | restore, replace and clear the game in progress, and prune unused snapshots of the current format and remove retired snapshots |
-| Forest settings | the product | `cloudforest.settings.v7` | read and commit table settings and retain typed names through a reset |
+| Forest saved-game | the product | `cloudforest.table-checkpoint.last-card`, `cloudforest.table-checkpoint.ladder`, `cloudforest.table-checkpoint.collect`, `cloudforest.table-checkpoint.flash`, `cloudforest.current-table-key` | restore, replace and clear the game in progress, and prune unused snapshots of the current format and remove retired snapshots |
+| Forest settings | the product | `cloudforest.settings` | read and commit table settings and retain typed names through a reset |
 | the sound | the family | `sound` | say whether sound is on, switch it, forget |
 
 <!-- End Owners -->

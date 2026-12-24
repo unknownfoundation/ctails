@@ -9,9 +9,9 @@ import {
 	ruleBook,
 } from "../../../../../../src/cloudforest/pages/page-data.mjs";
 import { buildAreaCardRecords } from "../../../../../../src/cloudforest/pages/game-data.mjs";
-import { buildCheckpointStore } from "../../../../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { buildAnswerHistory } from "../../../../../../src/cloudforest/adapters/answer-history.mjs";
 import {
+	buildCheckpointStore,
 	makeSeats,
 	storeFixture,
 } from "../../../../../support/cloudforest/fixtures.mjs";

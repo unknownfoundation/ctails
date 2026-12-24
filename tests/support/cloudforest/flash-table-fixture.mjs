@@ -1,6 +1,6 @@
 // A made stock and a held save lock keep Flash deals and answer timing deterministic.
 import assert from "node:assert/strict";
-import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { buildCheckpointStore } from "./fixtures.mjs";
 import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
@@ -161,5 +161,8 @@ export function makeKeeper(
 		setItem: (key, value) => entries.set(key, value),
 		removeItem: (key) => entries.delete(key),
 	};
-	return { store, keeper: buildCheckpointStore({ store, exclusive }) };
+	return {
+		store,
+		keeper: buildCheckpointStore({ store, exclusive }),
+	};
 }

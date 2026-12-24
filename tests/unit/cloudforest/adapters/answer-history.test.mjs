@@ -82,3 +82,22 @@ describe("answers", () => {
 		assert.throws(() => a.saveAnsweredId("two", "A"), /A/);
 	});
 });
+
+it("a malformed Forest answer record is removed without touching the healthy area", () => {
+	const store = storeFixture();
+	store.setItem(
+		"cloudforest.answered.one",
+		JSON.stringify({ v: 1, ids: ["a", 4] }),
+	);
+	const healthy = JSON.stringify({ v: 1, ids: ["b"] });
+	store.setItem("cloudforest.answered.two", healthy);
+	assert.deepEqual(
+		buildAnswerHistory({
+			store,
+			areas: { one: ["a"], two: ["b"] },
+		}).readAnsweredIds("one"),
+		[],
+	);
+	assert.equal(store.getItem("cloudforest.answered.one"), null);
+	assert.equal(store.getItem("cloudforest.answered.two"), healthy);
+});

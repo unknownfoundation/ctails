@@ -15,7 +15,9 @@ export const startSound = (settings, apiName, soundQuery) => {
 	let isSoundOn = true;
 
 	try {
-		isSoundOn = localStorage.getItem(SOUND_STORAGE_KEY) !== SOUND_OFF_VALUE;
+		const saved = localStorage.getItem(SOUND_STORAGE_KEY);
+		isSoundOn = saved !== SOUND_OFF_VALUE;
+		if (saved !== null && isSoundOn) localStorage.removeItem(SOUND_STORAGE_KEY);
 	} catch {
 		// When storage is unavailable, the sound switch still works for the visit.
 		isSoundOn = true;

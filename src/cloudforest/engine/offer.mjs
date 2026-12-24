@@ -92,6 +92,16 @@ export function readStoredTableSettings(table) {
 		!Array.isArray(table) &&
 		typeof table.game === "string" &&
 		Array.isArray(table.seats) &&
+		table.seats.every(
+			(seat) =>
+				seat &&
+				typeof seat.id === "string" &&
+				Array.isArray(seat.slots) &&
+				seat.slots.every(Number.isSafeInteger) &&
+				Array.isArray(seat.animals) &&
+				seat.animals.every((animal) => typeof animal === "string") &&
+				seat.slots.length === seat.animals.length,
+		) &&
 		Array.isArray(table.areas) &&
 		table.areas.every((area) => typeof area === "string") &&
 		typeof table.way === "string" &&

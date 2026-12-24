@@ -217,7 +217,7 @@ describe("keys check", () => {
 	});
 
 	it("checks a retired snapshot key in its owner alongside the current key", () => {
-		const key = "cloudforest.game.v17.ladder",
+		const key = "cloudforest.table-checkpoint.ladder",
 			old = "cloudforest.game.v16.ladder";
 		const registry = {
 			managers: [{ manager: "memory", file: MANAGER_FILE }],
@@ -321,7 +321,7 @@ it("names an invalid key, its missing owner and a quiz outside the reference are
 	);
 	assert.deepEqual(result.lines, [
 		'keys: data/cloudballoon/catalogue.json: the quiz area "compute" is no area of Cloud Soup\'s',
-		'keys: src/shared/config/storage-keys.json: the key "Odd Name" does not match a product, versioned Forest or shared key',
+		'keys: src/shared/config/storage-keys.json: the key "Odd Name" does not match a product, Forest or shared key',
 		'keys: src/shared/config/storage-keys.json: the key "Odd Name" names the manager "absent", which the registry does not hold',
 		"keys: 2 registry keys read, 2 script files read, 1 areas read, 3 findings",
 	]);
@@ -350,7 +350,7 @@ it("the key check refuses an additional reader or writer, including a module or 
 	const balloon = "src/cloudballoon/adapters/";
 	const declarations = [
 		["table", forest + "checkpoint-store.mjs", "cloudforest.current-table-key"],
-		["settings", forest + "settings.mjs", "cloudforest.settings.v7"],
+		["settings", forest + "settings.mjs", "cloudforest.settings"],
 		["history", balloon + "answer-history.mjs", "cloudballoon.answered.<area>"],
 	];
 	const files = {
@@ -373,7 +373,7 @@ it("the key check refuses an additional reader or writer, including a module or 
 	for (const [file, source, finding] of [
 		[
 			"second-reader.mjs",
-			"window.localStorage.getItem('cloudforest.settings.v7');",
+			"window.localStorage.getItem('cloudforest.settings');",
 			storeTouch,
 		],
 		[
@@ -398,4 +398,21 @@ it("the key check refuses an additional reader or writer, including a module or 
 		);
 	}
 	assert.equal(inspectKeys(files).code, 0);
+});
+
+it("rejects a version embedded in an active storage key while permitting it among retired keys", () => {
+	const active = "cloudforest.table-checkpoint.v18.ladder";
+	const stable = "cloudforest.table-checkpoint.ladder";
+	const registration = (key, retired = []) =>
+		inspectKeys(
+			buildTree({
+				"src/shared/config/storage-keys.json": {
+					managers: REGISTRY.managers,
+					keys: [{ key, manager: "memory", retired }],
+				},
+				[MANAGER_FILE]: `const keys = ${JSON.stringify([key, ...retired])};`,
+			}),
+		);
+	assert.equal(registration(active).code, 1);
+	assert.equal(registration(stable, [active]).code, 0);
 });

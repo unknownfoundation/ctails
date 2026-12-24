@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { it } from "node:test";
 import { transformSync } from "esbuild";
-import { listTopLevelDelimiters } from "../../../../scripts/report/style-audit/read-style-facts.mjs";
+import { listTopLevelDelimiters } from "../../../../scripts/shared/delivery/css-declarations.mjs";
 import { BUNDLE_SETTINGS } from "../../../../scripts/shared/config/bundles.mjs";
 import { listMarkupNodes, parse } from "../../../../src/shared/build/html.mjs";
 import { renderSourceLinks } from "../../../../src/shared/sources/source-links.mjs";

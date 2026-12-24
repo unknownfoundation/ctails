@@ -263,7 +263,7 @@ describe("Forest pages", () => {
 		]
 			.map((match) => match[1])
 			.find((text) => text.includes("location.search"));
-		const saved = "cloudforest.table-checkpoint.v18.ladder";
+		const saved = "cloudforest.table-checkpoint.ladder";
 		for (const [search, pointer, expected] of [
 			["?state=choose", null, true],
 			["?screen=end", null, true],
@@ -333,7 +333,7 @@ describe("Forest pages", () => {
 			() => {
 				const { state, storage } = setup(query);
 				state.preferences.saveSeatNames(["Ada"]);
-				assert.equal(storage.has("cloudforest.settings.v7"), saved);
+				assert.equal(storage.has("cloudforest.settings"), saved);
 				assert.equal(state.preferences.read().names[0], "Ada");
 			},
 		);

@@ -200,7 +200,7 @@ export async function startPlaying(gameId, draft) {
 export async function loadPlayingCheckpoint() {
 	while (true) {
 		const checkpoints = readCheckpointStore();
-		const head = checkpoints.readCurrentCheckpoint();
+		const head = await checkpoints.readCurrentCheckpoint();
 		if (head) {
 			const restored = await loadPositionCheckpoint(head);
 			if (restored.changed) continue;

@@ -77,3 +77,17 @@ it("keeps the existing family API and syncs a late sound switch when storage is 
 	sound.applySoundPreference(false);
 	assert.equal(attributes.get("aria-pressed"), "false");
 });
+
+it("a stored sound value outside the preference contract is removed when read", (test) => {
+	const stored = new Map([["sound", "on"]]);
+	installBrowserGlobals(test, {
+		localStorage: {
+			getItem: (key) => stored.get(key) ?? null,
+			removeItem: (key) => stored.delete(key),
+		},
+		document: { readyState: "complete", querySelector: () => null },
+		window: {},
+	});
+	assert.equal(startSound({}, "sound", new URLSearchParams()).isOn(), true);
+	assert.equal(stored.has("sound"), false);
+});

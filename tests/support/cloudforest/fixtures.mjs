@@ -1,4 +1,6 @@
 // Made records use distinct IDs, evidence and five source-ordered distractors.
+import assert from "node:assert/strict";
+import { buildCheckpointStore as buildStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { findSnapshotKey } from "../../../src/cloudforest/engine/checkpoint-keys.mjs";
 
 const COVERS = new Set(["pause", "rules", "sleep", "hide"]);
@@ -66,12 +68,29 @@ export function pickSeededAction(actions, table, random) {
 	return choices[Math.floor(random() * choices.length)];
 }
 
+export const buildCheckpointStore = (options) =>
+	buildStore({ readClock: () => 0, ...options });
+
+export function assertStoredCheckpoint(store, key, table) {
+	assert.deepEqual(
+		JSON.parse(store.getItem(key)),
+		buildStoredCheckpoint({ ...table, runningSince: null }),
+	);
+}
+
+export function parseCheckpointTable(text) {
+	const { savedAt: _savedAt, ...table } = JSON.parse(text);
+	return table;
+}
+
 // A stored checkpoint consists of the snapshot and the pointer published after it.
 export function storeSnapshot(store, snapshot, game = snapshot.game) {
 	const key = findSnapshotKey(game);
 	store.setItem(
 		key,
-		typeof snapshot === "string" ? snapshot : JSON.stringify(snapshot),
+		typeof snapshot === "string"
+			? snapshot
+			: JSON.stringify(buildStoredCheckpoint(snapshot)),
 	);
 	store.setItem("cloudforest.current-table-key", key);
 	return key;
@@ -79,5 +98,8 @@ export function storeSnapshot(store, snapshot, game = snapshot.game) {
 
 export function storedSnapshot(store) {
 	const key = store.getItem("cloudforest.current-table-key");
-	return key === null ? null : JSON.parse(store.getItem(key));
+	if (key === null) return null;
+	return parseCheckpointTable(store.getItem(key));
 }
+
+const buildStoredCheckpoint = (table) => ({ ...table, savedAt: 0 });

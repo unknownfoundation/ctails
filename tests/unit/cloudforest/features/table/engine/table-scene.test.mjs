@@ -20,8 +20,10 @@ import {
 	lastCardTable,
 	shared,
 } from "../../../../../support/cloudforest/sheet-table.mjs";
-import { buildCheckpointStore } from "../../../../../../src/cloudforest/adapters/checkpoint-store.mjs";
-import { storeFixture } from "../../../../../support/cloudforest/fixtures.mjs";
+import {
+	buildCheckpointStore,
+	storeFixture,
+} from "../../../../../support/cloudforest/fixtures.mjs";
 
 const scene = (match) =>
 	buildSceneOf(match.table, match.events, {

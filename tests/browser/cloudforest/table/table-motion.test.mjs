@@ -145,7 +145,7 @@ const savedOpening = async (page, table, width = 1440, height) => {
 			"){localStorage.setItem(" +
 			JSON.stringify(key) +
 			"," +
-			JSON.stringify(JSON.stringify(table)) +
+			JSON.stringify(JSON.stringify({ ...table, savedAt: Date.now() })) +
 			");" +
 			"localStorage.setItem(" +
 			JSON.stringify(CURRENT_GAME_KEY) +

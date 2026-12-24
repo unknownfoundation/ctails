@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import {
+	buildCheckpointStore,
 	storeFixture,
 	storeSnapshot,
 } from "../../support/cloudforest/fixtures.mjs";

@@ -1,5 +1,6 @@
 // Audit the bundled stylesheets so the scale verdict reflects what the products deliver.
 // Usage: [--only=<site>] [--totals] [--colours]
+import { readCssWithoutComments } from "../../shared/delivery/css-declarations.mjs";
 import {
 	writeOutputLine,
 	writeProblemLine,
@@ -12,10 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITES } from "../../../src/sites.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
-import {
-	readCssWithoutComments,
-	measureStyleUses,
-} from "./read-style-facts.mjs";
+import { measureStyleUses } from "./read-style-facts.mjs";
 import {
 	readAuditScale,
 	parseLengthInPixels,

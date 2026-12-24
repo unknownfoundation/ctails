@@ -1,7 +1,14 @@
 // accepts a checkpoint only at its matching current key.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { makeSeats } from "../../../support/cloudforest/fixtures.mjs";
+import registry from "../../../../src/shared/config/storage-keys.mjs";
+import { buildCheckpointStore } from "../../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { buildAnswerHistory as buildForestHistory } from "../../../../src/cloudforest/adapters/answer-history.mjs";
+import { buildAnswerHistory as buildBalloonHistory } from "../../../../src/cloudballoon/adapters/answer-history.mjs";
+import {
+	makeSeats,
+	storeFixture,
+} from "../../../support/cloudforest/fixtures.mjs";
 import {
 	isSnapshot,
 	listSnapshotKeys,
@@ -19,19 +26,13 @@ it("accepts a checkpoint only at its matching current key", () => {
 		answerMs: 120000,
 	};
 	assert.deepEqual(listSnapshotKeys(), [
-		"cloudforest.table-checkpoint.v18.last-card",
-		"cloudforest.table-checkpoint.v18.ladder",
-		"cloudforest.table-checkpoint.v18.collect",
-		"cloudforest.table-checkpoint.v18.flash",
+		"cloudforest.table-checkpoint.last-card",
+		"cloudforest.table-checkpoint.ladder",
+		"cloudforest.table-checkpoint.collect",
+		"cloudforest.table-checkpoint.flash",
 	]);
-	assert.equal(
-		isSnapshot(flash, "cloudforest.table-checkpoint.v18.flash"),
-		true,
-	);
-	assert.equal(
-		isSnapshot(flash, "cloudforest.table-checkpoint.v18.ladder"),
-		false,
-	);
+	assert.equal(isSnapshot(flash, "cloudforest.table-checkpoint.flash"), true);
+	assert.equal(isSnapshot(flash, "cloudforest.table-checkpoint.ladder"), false);
 });
 
 describe("Browser stores at a Forest table", () => {
@@ -46,20 +47,106 @@ describe("Browser stores at a Forest table", () => {
 			areas: ["one"],
 			answerMs: 120000,
 		};
+		assert.equal(isSnapshot(table, "cloudforest.table-checkpoint.flash"), true);
 		assert.equal(
-			isSnapshot(table, "cloudforest.table-checkpoint.v18.flash"),
-			true,
-		);
-		assert.equal(
-			isSnapshot({ ...table, v: 8 }, "cloudforest.table-checkpoint.v18.flash"),
+			isSnapshot({ ...table, v: 8 }, "cloudforest.table-checkpoint.flash"),
 			false,
 		);
 		assert.equal(
 			isSnapshot(
 				{ ...table, tableId: "" },
-				"cloudforest.table-checkpoint.v18.flash",
+				"cloudforest.table-checkpoint.flash",
 			),
 			false,
 		);
 	});
+});
+
+const pointer = "cloudforest.current-table-key";
+const checkpoint = "cloudforest.table-checkpoint.ladder";
+const oldCheckpoint = "cloudforest.table-checkpoint.v18.ladder";
+const settings = "cloudforest.settings";
+const dayMs = 24 * 60 * 60 * 1000;
+const firstMove = 100 * dayMs;
+const table = {
+	v: 18,
+	game: "ladder",
+	tableId: "table",
+	revision: 0,
+	phase: "pick",
+	seats: [],
+	areas: ["one"],
+	answerMs: 120000,
+	covers: [],
+	visible: true,
+	runningSince: null,
+};
+const openCheckpoint = (store, readClock = () => firstMove) =>
+	buildCheckpointStore({
+		store,
+		readClock,
+		exclusive: (act) => act(),
+		isCheckpointValid: () => true,
+	});
+const forest = (store) =>
+	buildForestHistory({ store, areas: { one: ["a"], two: ["b"] } });
+const balloon = (store) =>
+	buildBalloonHistory({
+		store,
+		areas: { one: ["a"], two: ["b"] },
+		fingerprint: "current",
+	});
+
+it("the current registry and checkpoint keys bear no format version", () => {
+	assert.deepEqual(
+		listSnapshotKeys(),
+		["last-card", "ladder", "collect", "flash"].map(
+			(game) => `cloudforest.table-checkpoint.${game}`,
+		),
+	);
+	assert.ok(registry.keys.some(({ key }) => key === settings));
+	assert.ok(registry.keys.every(({ key }) => !/\.v\d+(?:\.|$)/.test(key)));
+});
+
+it("the first visit drops all retired checkpoints and keeps the base answer records byte for byte", () => {
+	const store = storeFixture();
+	const keys = [
+		...new Set([
+			oldCheckpoint,
+			...["last-card", "collect", "flash"].map(
+				(game) => `cloudforest.table-checkpoint.v18.${game}`,
+			),
+			...registry.keys
+				.filter(({ manager }) => manager === "Forest saved-game")
+				.flatMap(({ retired }) => retired ?? []),
+		]),
+	];
+	const answerRecords = {
+		"cloudforest.answered.one": JSON.stringify({ v: 1, ids: ["a"] }),
+		"cloudballoon.answered.one": JSON.stringify({
+			v: 2,
+			fingerprint: "current",
+			ids: ["a"],
+		}),
+	};
+	for (const [key, record] of Object.entries(answerRecords))
+		store.setItem(key, record);
+	for (const key of keys) store.setItem(key, JSON.stringify(table));
+	store.setItem(pointer, oldCheckpoint);
+	assert.deepEqual(openCheckpoint(store).loadPlayCheckpoint(), {
+		table: null,
+		events: [],
+	});
+	for (const key of [...keys, pointer])
+		assert.equal(store.getItem(key), null, key);
+	assert.deepEqual(forest(store).readAnsweredIds("one"), ["a"]);
+	assert.deepEqual(balloon(store).readAnsweredIds("one"), ["a"]);
+	for (const [key, record] of Object.entries(answerRecords))
+		assert.equal(store.getItem(key), record);
+	openCheckpoint(store).saveCheckpointTransition(null, { table, events: [] });
+	assert.equal(
+		openCheckpoint(store).loadPlayCheckpoint().table?.tableId,
+		table.tableId,
+	);
+	assert.equal(store.getItem(pointer), checkpoint);
 });

@@ -20,7 +20,7 @@ const options = {
 };
 const FRESH_ANSWER_SECONDS = 120;
 describe("settings", () => {
-	it("RM.12 opens empty when only v6 settings exist and saves current settings under v7", () => {
+	it("RM.12 opens empty when only v6 settings exist and saves current settings under the stable key", () => {
 		const store = storeFixture();
 		store.setItem(
 			"cloudforest.settings.v6",
@@ -56,7 +56,7 @@ describe("settings", () => {
 			names: ["Bea"],
 		};
 		preferences.save(draft, "new-table");
-		assert.equal(JSON.parse(store.getItem("cloudforest.settings.v7"))?.v, 7);
+		assert.equal(JSON.parse(store.getItem("cloudforest.settings"))?.v, 7);
 		assert.deepEqual(
 			buildTableSettings({
 				store,
@@ -72,7 +72,7 @@ describe("settings", () => {
 			s = buildTableSettings({ store: raw });
 		for (const areas of [{}, "storage", [false], null]) {
 			raw.setItem(
-				"cloudforest.settings.v7",
+				"cloudforest.settings",
 				JSON.stringify({
 					v: 7,
 					names: "Kay",
@@ -125,7 +125,7 @@ describe("settings", () => {
 		);
 		assert.equal(buildTableSettings({ store: raw }).read().table.decks, 2);
 		raw.setItem(
-			"cloudforest.settings.v7",
+			"cloudforest.settings",
 			JSON.stringify({
 				v: 7,
 				names: [],
@@ -188,6 +188,7 @@ describe("settings", () => {
 		preferences.save({
 			...preferences.buildNewTableSettings(buildOpeningSettings(options)),
 			names: ["  Ada  ", ""],
+			seats: [],
 			answerSeconds: 60,
 			way: "aloud",
 			areas: [],
@@ -284,11 +285,11 @@ describe("settings", () => {
 		});
 		assert.deepEqual(preferences.read(), { names: [], table: null });
 		store.setItem(
-			"cloudforest.settings.v7",
+			"cloudforest.settings",
 			JSON.stringify({ v: 7, names: [], table: null, tableId: "orphan" }),
 		);
 		preferences.saveSeatNames(["Ada"]);
-		assert.deepEqual(JSON.parse(store.getItem("cloudforest.settings.v7")), {
+		assert.deepEqual(JSON.parse(store.getItem("cloudforest.settings")), {
 			v: 7,
 			names: ["Ada"],
 			table: null,
@@ -309,12 +310,12 @@ describe("settings", () => {
 		});
 		assert.deepEqual(preferences.read(), { names: [], table: null });
 		preferences.clearTableSettings();
-		assert.equal(store.getItem("cloudforest.settings.v7"), null);
+		assert.equal(store.getItem("cloudforest.settings"), null);
 	});
 
 	it("N090 two trips to game choice keep current names by slot and reset the table settings", () => {
 		const store = storeFixture();
-		const key = "cloudforest.settings.v7";
+		const key = "cloudforest.settings";
 		const names = ["Ada", "", "Lin"];
 		const defaults = {
 			game: "ladder",
@@ -366,4 +367,55 @@ describe("settings", () => {
 			table: null,
 		});
 	});
+});
+
+const oldSettings = "cloudforest.settings.v7";
+const settings = "cloudforest.settings";
+const profile = {
+	v: 7,
+	names: ["Ada"],
+	table: {
+		game: "ladder",
+		seats: [],
+		areas: ["one"],
+		way: "pick",
+		answerSeconds: 120,
+		height: 5,
+		captionShown: true,
+	},
+	tableId: "table",
+};
+const openSettings = (store) =>
+	buildTableSettings({ store, maximumSeats: 4, maximumCharacters: 14 });
+
+it("migrates valid settings once and keeps typed names and the whole table configuration", () => {
+	const store = storeFixture();
+	store.setItem(oldSettings, JSON.stringify(profile));
+	assert.deepEqual(openSettings(store).readSettingsForTable("table"), {
+		...profile.table,
+		names: profile.names,
+	});
+	assert.equal(store.getItem(oldSettings), null);
+	assert.deepEqual(JSON.parse(store.getItem(settings)), profile);
+	const before = [...store.writes];
+	assert.deepEqual(openSettings(store).read().names, profile.names);
+	assert.deepEqual(store.writes, before);
+});
+
+it("invalid old settings are removed and their valid-looking names are not half-used", () => {
+	const store = storeFixture();
+	store.setItem(
+		oldSettings,
+		JSON.stringify({ ...profile, table: { ...profile.table, areas: false } }),
+	);
+	assert.deepEqual(openSettings(store).read(), { names: [], table: null });
+	assert.equal(store.getItem(oldSettings), null);
+	assert.equal(store.getItem(settings), null);
+});
+
+it("a malformed current settings record is removed on read", () => {
+	const store = storeFixture();
+	store.setItem(settings, JSON.stringify({ ...profile, names: ["Ada", 1] }));
+	assert.deepEqual(openSettings(store).read(), { names: [], table: null });
+	assert.equal(store.getItem(settings), null);
 });

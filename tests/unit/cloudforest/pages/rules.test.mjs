@@ -28,9 +28,9 @@ import {
 	gameCards,
 } from "../../../support/cloudforest/build-markup.mjs";
 import { config } from "../../../../src/cloudforest/pages/page-settings.mjs";
-import { buildCheckpointStore } from "../../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { cards as collectCards } from "../../../support/cloudforest/sheet-table.mjs";
 import {
+	buildCheckpointStore,
 	storeFixture,
 	storeSnapshot,
 } from "../../../support/cloudforest/fixtures.mjs";

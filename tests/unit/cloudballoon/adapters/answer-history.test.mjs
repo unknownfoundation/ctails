@@ -61,7 +61,7 @@ describe("Confirmed answers by area", () => {
 	});
 });
 
-it("keeps surviving answers after a redeploy and resets every area once on corruption", async () => {
+it("keeps surviving answers after a redeploy and drops the corrupt area while retaining healthy progress", async () => {
 	const { answers } = await subject();
 	const store = storeOf({
 		[key + "A"]: JSON.stringify({
@@ -81,7 +81,7 @@ it("keeps surviving answers after a redeploy and resets every area once on corru
 	store.setItem(key + "B", "{");
 	history = open();
 	assert.deepEqual(history.readAnsweredIds("B"), []);
-	assert.deepEqual(history.readAnsweredIds("A"), []);
+	assert.deepEqual(history.readAnsweredIds("A"), ["b"]);
 	assert.equal(notices, 1);
 	assert.deepEqual(open().readAnsweredIds("B"), []);
 	assert.equal(notices, 1);
@@ -114,7 +114,7 @@ for (const [name, raw] of [
 	["a corrupt legacy record", '{"v":1,"ids":["a",2]}'],
 ]) {
 	it(
-		name + " drops every saved area and shows the lost-progress notice once",
+		name + " drops the corrupt area and shows the lost-progress notice once",
 		async () => {
 			const { answers } = await subject();
 			const store = storeOf({
@@ -133,11 +133,11 @@ for (const [name, raw] of [
 				});
 			const history = open();
 			assert.deepEqual(history.readAnsweredIds("A"), []);
-			assert.deepEqual(history.readAnsweredIds("B"), []);
+			assert.deepEqual(history.readAnsweredIds("B"), ["d"]);
 			assert.equal(store.getItem(key + "A"), null);
-			assert.equal(store.getItem(key + "B"), null);
+			assert.equal(store.getItem(key + "B"), value(["d"]));
 			assert.equal(store.getItem("unrelated"), "keep");
-			assert.deepEqual(open().readAnsweredIds("B"), []);
+			assert.deepEqual(open().readAnsweredIds("B"), ["d"]);
 			assert.deepEqual(notices, ["lost"]);
 		},
 	);
@@ -328,4 +328,21 @@ it("a code error while reporting a lost record reaches the caller unchanged", as
 			}),
 		(error) => error === failure,
 	);
+});
+
+it("a malformed Balloon area is removed without resetting a valid neighboring area", async () => {
+	const { answers } = await subject();
+	const store = storeOf();
+	store.setItem("cloudballoon.answered.one", "{");
+	const healthy = JSON.stringify({ v: 2, fingerprint: "current", ids: ["b"] });
+	store.setItem("cloudballoon.answered.two", healthy);
+	const history = answers({
+		store,
+		areas: { one: ["a"], two: ["b"] },
+		fingerprint: "current",
+	});
+	assert.deepEqual(history.readAnsweredIds("one"), []);
+	assert.equal(store.getItem("cloudballoon.answered.one"), null);
+	assert.deepEqual(history.readAnsweredIds("two"), ["b"]);
+	assert.equal(store.getItem("cloudballoon.answered.two"), healthy);
 });

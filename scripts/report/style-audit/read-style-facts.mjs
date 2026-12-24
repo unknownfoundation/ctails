@@ -1,7 +1,10 @@
 // The stylesheet facts have no dependency on the scale or report.
 import { MS_PER_SECOND } from "./convert-style-units.mjs";
+import {
+	readDeclarations,
+	listTopLevelDelimiters,
+} from "../../shared/delivery/css-declarations.mjs";
 
-const CSS_BLOCK_DELIMITER = /[{}]/;
 const CSS_IMPORTANT_MARKER = /!important/;
 const FONT_SIZE_IN_SHORTHAND =
 	/(?:^|\s)((?:var\([^)]*\)|[\d.]+(?:px|rem|em)|clamp\([^)]*\)))(?:\/[^\s]+)?\s+["'\w]/;
@@ -21,62 +24,6 @@ const CALC_FUNCTION_PREFIX = /^calc\(/;
 const DURATION_UNIT_SUFFIX = /m?s\b/;
 
 const DEPTH = 8;
-
-export const readCssWithoutComments = (css) =>
-	css.replace(
-		/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\/\*[\s\S]*?\*\//g,
-		(token) => (token.startsWith("/*") ? "" : token),
-	);
-
-export function* listTopLevelDelimiters(text, punctuation) {
-	let depth = 0;
-	let quote;
-
-	for (let index = 0; index < text.length; index++) {
-		const character = text[index];
-		if (character === "\\") index++;
-		else if (quote) {
-			if (character === quote) quote = undefined;
-		} else if (character === '"' || character === "'") quote = character;
-		else if (character === "(") depth++;
-		else if (character === ")" && depth) depth--;
-		else if (depth === 0 && punctuation.includes(character)) yield index;
-	}
-}
-
-const readDeclarations = (css) => {
-	const declarations = [],
-		stack = [];
-	let start = 0;
-
-	for (const index of listTopLevelDelimiters(css, "{};")) {
-		const character = css[index];
-		const text = css.slice(start, index);
-		start = index + 1;
-		if (character === "{") {
-			stack.push(text.trim());
-			continue;
-		}
-		if (stack.length) declarations.push(...readDeclaration(text, stack.at(-1)));
-		if (character === "}") stack.pop();
-	}
-
-	return declarations;
-};
-
-const readDeclaration = (text, selector) => {
-	const colon = text.indexOf(":");
-
-	if (colon < 0) return [];
-
-	const property = text.slice(0, colon).trim(),
-		value = text.slice(colon + 1).trim();
-
-	if (!property || CSS_BLOCK_DELIMITER.test(property) || property.includes(" "))
-		return [];
-
-	return [{ property, value, selector: selector || "" }];
-};
 
 const parseCssValue = (value, separator) => {
 	const parts = [];

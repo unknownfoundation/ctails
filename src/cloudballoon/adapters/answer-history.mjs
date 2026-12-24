@@ -56,12 +56,11 @@ export function buildAnswerHistory({
 		return saved;
 	}
 
-	function clearProgress() {
-		memory.clear();
-		for (const area of readStoredAreas())
-			runStoreOperation(() =>
-				store.removeItem(ANSWERED_PROGRESS_KEY_PREFIX + area),
-			);
+	function clearAreaProgress(area) {
+		memory.delete(area);
+		runStoreOperation(() =>
+			store.removeItem(ANSWERED_PROGRESS_KEY_PREFIX + area),
+		);
 		if (isDurable && !hasReportedLoss) {
 			hasReportedLoss = true;
 			notice?.();
@@ -101,8 +100,8 @@ export function buildAnswerHistory({
 				continue;
 			}
 			if (!progress.record) {
-				clearProgress();
-				return;
+				clearAreaProgress(area);
+				continue;
 			}
 			if (progress.state === "changed") {
 				previous.add(area);
@@ -141,7 +140,7 @@ export function buildAnswerHistory({
 		if (progress?.state === "changed") loadPreviousProgress();
 		else if (progress?.state === "missing") memory.delete(area);
 		else if (progress?.record) saveMemoryProgress(area, progress.record.ids);
-		else if (progress) clearProgress();
+		else if (progress) clearAreaProgress(area);
 		return [...(memory.get(area) ?? [])];
 	}
 

@@ -1296,7 +1296,7 @@ test.describe("The built Forest table in a browser", () => {
       if(location.pathname===${JSON.stringify(forestIndex.pathname)}) {
         if(!location.search) {
           const key=${JSON.stringify(findSnapshotKey(checkpoint.game))};
-          localStorage.setItem(key,${JSON.stringify(JSON.stringify(checkpoint))});
+          localStorage.setItem(key,${JSON.stringify(JSON.stringify({ ...checkpoint, savedAt: Date.now() }))});
           localStorage.setItem('cloudforest.current-table-key',key);
         }
         const before=Element.prototype.before;

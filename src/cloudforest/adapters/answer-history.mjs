@@ -1,4 +1,5 @@
 // The right verdict is the only write to an area's ordered answer set.
+import { readStoredProgress } from "../../shared/adapters/read-stored-progress.mjs";
 const ANSWER_PREFIX = "cloudforest.answered.";
 
 export function buildAnswerHistory({ areas, store, origin, notice }) {
@@ -26,15 +27,18 @@ export function buildAnswerHistory({ areas, store, origin, notice }) {
 	function readAnsweredIds(area) {
 		const admitted = requireArea(area);
 		runStorageOperation((storage) => {
-			const text = storage.getItem(ANSWER_PREFIX + area);
-			let record;
-			try {
-				record = JSON.parse(text);
-			} catch (error) {
-				if (!(error instanceof SyntaxError)) throw error;
-			}
-			const ids =
-				record?.v === 1 && Array.isArray(record.ids) ? record.ids : [];
+			const key = ANSWER_PREFIX + area;
+			const progress = readStoredProgress({
+				store: storage,
+				key,
+				version: 1,
+				valid: (record) =>
+					Array.isArray(record.ids) &&
+					record.ids.every((id) => typeof id === "string"),
+			});
+			if (progress.state !== "missing" && progress.state !== "current")
+				storage.removeItem(key);
+			const ids = progress.record?.ids ?? [];
 			memory.set(area, [...new Set(ids.filter((id) => admitted.has(id)))]);
 		});
 		return [...(memory.get(area) ?? [])];

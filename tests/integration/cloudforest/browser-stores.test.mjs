@@ -25,7 +25,6 @@ import { describe, it } from "node:test";
 import { setImmediate as afterClick } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
 import { readEnding } from "../../../src/cloudforest/features/ending/views/ending-summary.mjs";
-import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { buildTableSettings } from "../../../src/cloudforest/adapters/table-settings.mjs";
 import { buildAnswerHistory } from "../../../src/cloudforest/adapters/answer-history.mjs";
 import { buildPlaySession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
@@ -38,6 +37,9 @@ import {
 	startBoardGame,
 } from "../../support/cloudforest/board-game-position.mjs";
 import {
+	buildCheckpointStore,
+	assertStoredCheckpoint,
+	parseCheckpointTable,
 	makeSeats,
 	storeFixture,
 	storeSnapshot,
@@ -48,12 +50,12 @@ import { catalogue } from "../../support/cloudforest/read-setup-catalogue.mjs";
 startPageInputs();
 
 const current = "cloudforest.current-table-key";
-const settingsKey = "cloudforest.settings.v7";
+const settingsKey = "cloudforest.settings";
 const answerKey = "cloudforest.answered.one";
 const soundKey = "sound";
-const flashKey = "cloudforest.table-checkpoint.v18.flash";
-const ladderKey = "cloudforest.table-checkpoint.v18.ladder";
-const lastCardKey = "cloudforest.table-checkpoint.v18.last-card";
+const flashKey = "cloudforest.table-checkpoint.flash";
+const ladderKey = "cloudforest.table-checkpoint.ladder";
+const lastCardKey = "cloudforest.table-checkpoint.last-card";
 const ALL_SEAT_COUNTS = [1, 2, 3, 4];
 const DURABLE_LADDER_REVISION = 3;
 const SAVED_RESULT_REVISION = 3;
@@ -195,6 +197,14 @@ async function finish(play, check = () => {}) {
 		check();
 	}
 	assert.ok(play.table.report, "the longest board finished");
+}
+
+async function assertOpensGameChoice(store) {
+	assert.deepEqual(await openPlainForest(store), {
+		screen: "setup",
+		notice: null,
+		painted: [],
+	});
 }
 
 async function openPlainForest(store) {
@@ -602,7 +612,10 @@ describe("Browser stores at a Forest table", () => {
 	it("9.01 restores the whole live question behind pause and removes an interrupted candidate", async () => {
 		const { store, play } = await active();
 		await act(play, "choose");
-		store.setItem(ladderKey, JSON.stringify({ ...play.table, game: "ladder" }));
+		store.setItem(
+			ladderKey,
+			JSON.stringify({ ...play.table, game: "ladder", savedAt: 0 }),
+		);
 		const next = visit(store);
 		await next.play.loadPlayCheckpoint();
 		assert.deepEqual(next.play.table, {
@@ -1336,7 +1349,7 @@ describe("Browser stores at a Forest table", () => {
 				store.key(index),
 			);
 			assert.equal(
-				keys.filter((key) => key.startsWith("cloudforest.table-checkpoint.v"))
+				keys.filter((key) => key.startsWith("cloudforest.table-checkpoint."))
 					.length,
 				snapshot ? 1 : 0,
 			);
@@ -1348,7 +1361,7 @@ describe("Browser stores at a Forest table", () => {
 				assert.equal(snapshot.zones.laid.length, reserved);
 				assert.ok(snapshot.results.length <= BOARD_SIZE);
 				assert.ok(
-					JSON.stringify(snapshot).length <
+					store.getItem(store.getItem(current)).length <
 						ids.length * MAXIMUM_CHECKPOINT_BYTES_PER_CARD,
 				);
 			}
@@ -1454,7 +1467,7 @@ describe("Browser stores at a Forest table", () => {
 			events: [{ type: "newerTableFound" }],
 		});
 		assert.equal(store.getItem(current), lastCardKey);
-		assert.deepEqual(JSON.parse(store.getItem(lastCardKey)), acceptedPosition);
+		assertStoredCheckpoint(store, lastCardKey, acceptedPosition);
 		assert.deepEqual(store.writes.slice(writeCount), [lastCardKey]);
 		assert.deepEqual(await paintConflict(stale), {
 			noticeHidden: false,
@@ -1525,17 +1538,13 @@ describe("Browser stores at a Forest table", () => {
 		const second = visit(first.store, engine, "orphan-flash");
 
 		await second.play.start(draft);
-
 		assert.equal(first.store.getItem(current), ladderKey);
 		assert.equal(first.store.getItem(ladderKey), original);
-		assert.deepEqual(JSON.parse(first.store.getItem(flashKey)), {
-			...second.play.table,
-			runningSince: null,
-		});
+		assertStoredCheckpoint(first.store, flashKey, second.play.table);
 		const reloaded = visit(first.store, ladderEngine);
 		await reloaded.play.loadPlayCheckpoint();
 		assert.deepEqual(reloaded.play.table, {
-			...JSON.parse(original),
+			...parseCheckpointTable(original),
 			covers: ["pause"],
 		});
 		assert.equal(reloaded.play.table.tableId, "original-ladder");
@@ -1583,23 +1592,12 @@ describe("Browser stores at a Forest table", () => {
 		const compatible = storedSnapshot(store);
 		assert.equal(engine.isCheckpointValid(compatible), true);
 		assert.equal(compatible.results.length, 1);
-		store.setItem(
-			flashKey,
-			JSON.stringify({ ...compatible, fingerprint: "previous-deck" }),
-		);
+		storeSnapshot(store, { ...compatible, fingerprint: "previous-deck" });
 
-		assert.deepEqual(await openPlainForest(store), {
-			screen: "setup",
-			notice: null,
-			painted: [],
-		});
+		await assertOpensGameChoice(store);
 		assert.equal(store.getItem(current), null);
 		assert.equal(store.getItem(flashKey), null);
-		assert.deepEqual(await openPlainForest(store), {
-			screen: "setup",
-			notice: null,
-			painted: [],
-		});
+		await assertOpensGameChoice(store);
 	});
 
 	for (const { caseId, shape, pointer, head } of [
@@ -1632,16 +1630,12 @@ describe("Browser stores at a Forest table", () => {
 					runningSince: null,
 				};
 				assert.equal(engine.isCheckpointValid(unpointed), true);
-				store.setItem(flashKey, JSON.stringify(unpointed));
+				store.setItem(flashKey, JSON.stringify({ ...unpointed, savedAt: 0 }));
 				store.setItem(current, pointer);
 				if (head !== undefined) store.setItem(pointer, head);
 				store.setItem(soundKey, "off");
 
-				assert.deepEqual(await openPlainForest(store), {
-					screen: "setup",
-					notice: null,
-					painted: [],
-				});
+				await assertOpensGameChoice(store);
 				assert.equal(store.getItem(current), null);
 				assert.equal(store.getItem(flashKey), null);
 				assert.equal(store.getItem(ladderKey), null);
@@ -1728,7 +1722,7 @@ describe("Browser stores at a Forest table", () => {
 		});
 	});
 
-	it("9.39 does not rewrite a stored value from another settings version", () => {
+	it("9.39 drops a stored value from another settings version", () => {
 		const { store, preferences } = visit();
 		const OLD_SETTINGS_VERSION = 4;
 		const obsolete = JSON.stringify({
@@ -1739,7 +1733,7 @@ describe("Browser stores at a Forest table", () => {
 		store.setItem(settingsKey, obsolete);
 		preferences.clearTableSettings();
 		assert.deepEqual(preferences.read(), { names: [], table: null });
-		assert.equal(store.getItem(settingsKey), obsolete);
+		assert.equal(store.getItem(settingsKey), null);
 	});
 
 	it("9.40 returning to game choice cannot reset settings written by a later Start", async () => {

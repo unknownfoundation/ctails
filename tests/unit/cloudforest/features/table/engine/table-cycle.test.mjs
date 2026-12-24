@@ -9,6 +9,7 @@ import {
 import { listCycleActions } from "../../../../../../src/cloudforest/features/table/engine/table-cycle.mjs";
 import { formatHandZone } from "../../../../../../src/cloudforest/features/table/engine/hands.mjs";
 import {
+	buildCheckpointStore,
 	card,
 	storeFixture,
 } from "../../../../../support/cloudforest/fixtures.mjs";
@@ -19,7 +20,6 @@ import {
 	ladderCards,
 	lastCardTable,
 } from "../../../../../support/cloudforest/sheet-table.mjs";
-import { buildCheckpointStore } from "../../../../../../src/cloudforest/adapters/checkpoint-store.mjs";
 
 it("OX.18 offers a deck press when there is no playable card", () => {
 	const seat = "first";
@@ -215,7 +215,7 @@ describe("The deck games at the table", () => {
 				const store = storeFixture(),
 					pointer = "cloudforest.current-table-key";
 				const retired = "cloudforest.game.v" + oldVersion + "." + id,
-					current = "cloudforest.table-checkpoint.v18." + id;
+					current = "cloudforest.table-checkpoint." + id;
 				const body = JSON.stringify({ ...match.table, v: oldVersion });
 				store.setItem(retired, body);
 				store.setItem(pointer, retired);

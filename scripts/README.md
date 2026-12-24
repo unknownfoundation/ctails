@@ -52,6 +52,7 @@ Run these commands from the repository root. Start with `npm run build` to build
 - [check/texts](check/texts/) — Checks that visible built text agrees with its marked source. `npm run check -- texts`
 - [check/tool-layout](check/tool-layout/) — Checks tool placement, the tool index and the repository command contracts. `npm run check -- tool-layout`
 - [check/types](check/types/) — Checks declared JavaScript roots with the TypeScript compiler. `npm run check -- types`
+- [check/ui-catalogue](check/ui-catalogue/) — Checks family element coverage and the generated catalogue's bytes. `npm run check -- ui-catalogue`
 - [check/unused-exports](check/unused-exports/) — Compares unused files and exports reported by Knip with the held baseline. `node scripts/check/unused-exports/unused-exports.mjs`
 - [check/web-search-links](check/web-search-links/) — Checks the placement, wording and address of Search the web links. `npm run check -- web-search-links`
 - [check/web-search-rules](check/web-search-rules/) — Checks the family search catalogue and the generated address length. `npm run check -- web-search-rules`
@@ -68,6 +69,7 @@ Run these commands from the repository root. Start with `npm run build` to build
 - [build/schema](build/schema/) — Infers a JSON schema from a content file. `npm run build:schema -- <content file>`
 - [build/site](build/site/) — Builds and assembles the sites with their shared files. `npm run build`
 - [build/stylesheets](build/stylesheets/) — Bundles a product's CSS and resolves its named media queries. `node scripts/build/stylesheets/stylesheets.mjs <site>`
+- [build/ui-catalogue](build/ui-catalogue/) — Generates the offline family UI reference. `npm run build:ui-catalogue`
 - [build/wordmarks](build/wordmarks/) — Draws product wordmarks using the checked-in fonts. `npm run build:wordmarks -- <shared folder>`
 
 ## Run
@@ -111,6 +113,7 @@ Run these commands from the repository root. Start with `npm run build` to build
 - [shared/repository](shared/repository/) — Finds repository files and prepares check and report output. Imported by other tools.
 - [shared/syntax](shared/syntax/) — Parses JavaScript and reads quoted text for checks. Imported by other tools.
 - [shared/testing](shared/testing/) — Prepares test fixtures and reads comparison builds and images. Imported by other tools.
+- [shared/ui-catalogue](shared/ui-catalogue/) — Reads the family elements and site styles, compares their geometry and renders the catalogue. Imported by other tools.
 
 ## Outside Tools
 

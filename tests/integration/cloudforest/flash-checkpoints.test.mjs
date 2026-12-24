@@ -4,14 +4,16 @@ import assert from "node:assert/strict";
 import { flashGame as flash } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { ladderGame as ladder } from "../../../src/cloudforest/pages/scheduled-rules.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import {
 	CURRENT_GAME_KEY,
 	isSnapshot,
 	findSnapshotKey,
 } from "../../../src/cloudforest/engine/checkpoint-keys.mjs";
 import { isSamePosition } from "../../../src/cloudforest/engine/checkpoint-version.mjs";
-import { storeFixture } from "../../support/cloudforest/fixtures.mjs";
+import {
+	buildCheckpointStore,
+	storeFixture,
+} from "../../support/cloudforest/fixtures.mjs";
 import {
 	makeDeck,
 	startBoardGame,
@@ -122,10 +124,10 @@ describe("Flash checkpoint", () => {
 			areas: [],
 			answerMs: ANSWER_INTERVAL_MS,
 		};
-		const key = "cloudforest.table-checkpoint.v18.flash";
+		const key = "cloudforest.table-checkpoint.flash";
 		assert.equal(isSnapshot(snapshot, key), true);
 		assert.equal(
-			isSnapshot(snapshot, "cloudforest.table-checkpoint.v18.ladder"),
+			isSnapshot(snapshot, "cloudforest.table-checkpoint.ladder"),
 			false,
 		);
 		for (const [field, value] of [
@@ -215,10 +217,10 @@ describe("Flash checkpoint", () => {
 		);
 		assert.equal(
 			store.getItem("cloudforest.current-table-key"),
-			"cloudforest.table-checkpoint.v18.flash",
+			"cloudforest.table-checkpoint.flash",
 		);
 		assert.equal(
-			JSON.parse(store.getItem("cloudforest.table-checkpoint.v18.flash")).v,
+			JSON.parse(store.getItem("cloudforest.table-checkpoint.flash")).v,
 			ACTIVE_CHECKPOINT_VERSION,
 		);
 		assert.equal(keep.loadPlayCheckpoint().table?.v, ACTIVE_CHECKPOINT_VERSION);

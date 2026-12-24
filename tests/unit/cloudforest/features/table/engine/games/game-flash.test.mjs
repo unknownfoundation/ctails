@@ -1067,10 +1067,10 @@ describe("Flash cards", () => {
 		const { keeper } = makeKeeper(entries);
 		const { table } = await keeper.start(engine, draft, inputs);
 		entries.set(
-			"cloudforest.table-checkpoint.v18.flash",
+			"cloudforest.table-checkpoint.flash",
 			JSON.stringify({
 				...table,
-				v: 18,
+				savedAt: 0,
 				covers: ["leave"],
 				runningSince: null,
 			}),

@@ -154,6 +154,7 @@ const GUIDE_COMMANDS = Object.freeze({
 	"Generate Commands": [
 		[null, "build:fonts"],
 		[null, "build:schema"],
+		[null, "build:ui-catalogue"],
 		[null, "build:wordmarks"],
 	],
 });

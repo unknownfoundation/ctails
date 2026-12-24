@@ -27,7 +27,7 @@ export default {
 			cloudballoon:
 				"Questions you answer right stay in this browser. Questions you have yet to answer right come first.",
 			cloudforest:
-				"A game in progress, typed names and the cards you answered right stay in this browser. New game starts from the default table settings.",
+				"Typed names and the cards you answered right stay in this browser, as does a game in progress for two weeks after its last move. New game starts from the default table settings.",
 		},
 		unofficial: {
 			title: "Unofficial",

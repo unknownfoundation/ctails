@@ -37,7 +37,6 @@ import { buildAnswerHistory } from "../../../src/cloudforest/adapters/answer-his
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { GAME } from "../../../src/cloudforest/consts/game-vocabulary.mjs";
 import { buildPlaces as places } from "../../../src/cloudforest/features/table/engine/table-rank.mjs";
-import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import { buildPlaySession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
 import { buildSeatsForTable } from "../../../src/cloudforest/engine/table-seats.mjs";
 import { calculateLaidTiltShare } from "../../../src/cloudforest/features/table/engine/layout/laid-tilt.mjs";
@@ -73,6 +72,7 @@ import { buildTableSettings } from "../../../src/cloudforest/adapters/table-sett
 import { buildEndPrompt as endPrompt } from "../../../src/cloudforest/features/table/engine/table-scene.mjs";
 import { tableSceneFor } from "../../support/cloudforest/scene-fixture.mjs";
 import {
+	buildCheckpointStore,
 	storeFixture,
 	storedSnapshot,
 } from "../../support/cloudforest/fixtures.mjs";

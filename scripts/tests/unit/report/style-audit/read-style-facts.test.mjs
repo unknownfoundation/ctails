@@ -1,9 +1,7 @@
+import { readCssWithoutComments } from "../../../../shared/delivery/css-declarations.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import {
-	measureStyleUses,
-	readCssWithoutComments,
-} from "../../../../report/style-audit/read-style-facts.mjs";
+import { measureStyleUses } from "../../../../report/style-audit/read-style-facts.mjs";
 
 it("quoted stylesheet text does not create false spacing declarations", () => {
 	const css =
